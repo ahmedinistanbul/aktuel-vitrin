@@ -318,16 +318,6 @@ export default {
       await logRubi(env, { at: new Date().toISOString(), lang, q: ('basket: ' + (message || (budget + ' ' + period))).slice(0, 120), items: basket.items.length, model: ai, error: null, kind: 'basket' });
       return json({ ok: true, ai, basket, summary });
     }
-    if (u.pathname === '/api/ai-test') {
-      if (!env.RUN_KEY || u.searchParams.get('key') !== env.RUN_KEY) return new Response('forbidden', { status: 403 });
-      const model = u.searchParams.get('model') || '@cf/qwen/qwen3-30b-a3b-fp8';
-      try {
-        const r = await env.AI.run(model, { messages: [{ role: 'user', content: 'Reply with the single word: ok' }], max_tokens: 20 });
-        return json({ ok: true, model, response: r });
-      } catch (e) {
-        return json({ ok: false, model, error: String((e && e.message) || e), stack: String((e && e.stack) || '').slice(0, 300) });
-      }
-    }
     if (u.pathname === '/admin' || u.pathname.startsWith('/admin/')) {
       const { handleAdmin } = await import('./admin.js');
       return handleAdmin(req, env, u, env.RUN_KEY);
@@ -376,12 +366,6 @@ export default {
       } catch (e) {
         return json({ ok: false, error: String((e && e.message) || e) }, 500);
       }
-    }
-    if (u.pathname === '/api/run') {
-      if (!env.RUN_KEY || u.searchParams.get('key') !== env.RUN_KEY) return new Response('forbidden', { status: 403 });
-      const steps = Math.min(parseInt(u.searchParams.get('steps') || '1', 10), 10);
-      const r = await tick(env, steps);
-      return new Response(JSON.stringify(r), { headers: { ...CORS, 'Content-Type': 'application/json' } });
     }
     // An API path must never answer 200 with HTML or prose: a monitor reading it
     // would call a missing endpoint healthy.

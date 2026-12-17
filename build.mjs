@@ -105,6 +105,10 @@ const T = {
     searchWord: 'بحث',
     addToList: 'أضف إلى القائمة',
     shareWhats: 'شارك على واتساب',
+    altSame: 'أرخص عند {store}: {price}',
+    altCat: 'أرخص في نفس القسم عند {store}: {price}',
+    altUnitNote: 'لنفس الوحدة',
+    altNone: 'لا يوجد أرخص منه في هذا الأسبوع',
     listTitle: 'قائمة مشترياتك',
     listLead: 'أضف ما تحتاجه من أي عرض، ونحسب لك تكلفة القائمة نفسها في كل متجر - ومن ينقصه صنف نقوله لك بدل أن نخمّن سعره.',
     storeWord: 'المتجر',
@@ -158,6 +162,10 @@ const T = {
     searchWord: 'Search',
     addToList: 'Add to list',
     shareWhats: 'Share on WhatsApp',
+    altSame: 'Cheaper at {store}: {price}',
+    altCat: 'Cheaper in the same aisle at {store}: {price}',
+    altUnitNote: 'for the same unit',
+    altNone: 'Nothing cheaper this week',
     listTitle: 'Your shopping list',
     listLead: 'Add what you need from any offer and we price the same list at every store - and say which store is missing an item instead of guessing its price.',
     storeWord: 'Store',
@@ -211,6 +219,10 @@ const T = {
     searchWord: 'Arama',
     addToList: 'Listeye ekle',
     shareWhats: "WhatsApp'ta paylaş",
+    altSame: '{store} daha ucuz: {price}',
+    altCat: 'Aynı reyonda daha ucuz, {store}: {price}',
+    altUnitNote: 'aynı birim için',
+    altNone: 'Bu hafta daha ucuzu yok',
     listTitle: 'Alışveriş listeniz',
     listLead: 'İhtiyacınızı herhangi bir fırsattan ekleyin; aynı listenin her marketteki tutarını hesaplıyoruz - bir ürünü olmayan marketi tahmin etmek yerine söylüyoruz.',
     storeWord: 'Market',
@@ -1207,6 +1219,29 @@ function offerSentence(o, lang) {
   return `${cat}: ${brand}${o.title}${unit} at ${storeName} for ${price}${was}${when}.`;
 }
 
+// A cheaper alternative is only shown when it is cheaper in a comparable way:
+// per unit when both sides have a unit price, otherwise by the shelf price. Same
+// product at another chain first, then the same aisle. Nothing is recommended on
+// a guess, and when there is nothing cheaper the page says that instead.
+const normTitle = (s2) => String(s2 || '').toLowerCase().replace(/[^a-z0-9\u00c0-\u024f\u0600-\u06ff]+/g, ' ').trim();
+const unitCost = (x) => (x.unit_price && Number(x.unit_price.value) > 0 ? Number(x.unit_price.value) : null);
+function cheaperAlt(o) {
+  const mine = unitCost(o);
+  const pool = data.offers.filter((x) => x.id !== o.id && x.store !== o.store && Number(x.price) > 0);
+  const cheaper = (x) => {
+    const u = unitCost(x);
+    if (mine && u) return u < mine;
+    if (!mine && !u) return Number(x.price) < Number(o.price);
+    return false;
+  };
+  const key = (x) => unitCost(x) || Number(x.price);
+  const pick = (arr) => arr.slice().sort((a, b) => key(a) - key(b))[0] || null;
+  const same = pick(pool.filter((x) => normTitle(x.title) === normTitle(o.title) && cheaper(x)));
+  if (same) return { x: same, same: true };
+  const cat = pick(pool.filter((x) => x.category === o.category && cheaper(x)));
+  return cat ? { x: cat, same: false } : null;
+}
+
 function pageOffer(lang, o, related) {
   IMG_SEQ = 0;
   const t = T[lang], l = LBL[lang];
@@ -1301,6 +1336,13 @@ ${alts}
         const sign = pct > 0 ? '+' : pct < 0 ? '\u2212' : '';
         const delta = `\u2066${sign}${Math.abs(pct)}%\u2069`;
         return `<section class="phist"><h2>${esc(t.priceHistory)}</h2><ul>${rows}</ul><p class="phist-note ${dir}">${esc(t.priceSince.replace('{p}', delta))}</p></section>`;
+      })()}
+      ${(() => {
+        const alt = cheaperAlt(o);
+        if (!alt) return `<p class="altline none">${esc(t.altNone)}</p>`;
+        const st3 = STORES.find((s3) => s3.id === alt.x.store);
+        const label = (alt.same ? t.altSame : t.altCat).replace('{store}', st3 ? st3.name : alt.x.store).replace('{price}', money(alt.x.price, lang));
+        return `<p class="altline"><a href="${esc(offerPath2(lang, alt.x.id))}">${esc(label)}</a>${alt.x.unit_price ? ` <span class="muted">· ${esc(t.altUnitNote)} \u2066${esc(moneyParts(alt.x.unit_price.value, lang).num)} \u20BA/${esc(alt.x.unit_price.unit)}\u2069</span>` : ''}</p>`;
       })()}
       <p class="cta-note">${esc(CTA_NOTE[lang])}</p>
     </div>
