@@ -2,9 +2,10 @@
 # stop being served, not linger until a TTL runs out.
 /*
   Cache-Control: public, max-age=0, must-revalidate
-# Assets are not content-hashed, so they cannot be cached immutably: a returning
-# visitor kept the first stylesheet they ever saw for a year, and every fix after it
-# was invisible to them. Revalidate instead; the ETag makes it a 304.
+# Assets are content-versioned by the build (/assets/app.css?v=<hash of the asset
+# files>), so a deploy changes the URL. They still revalidate rather than cache for
+# a year: an immutable copy of an unversioned URL is what kept every stylesheet fix
+# from ever reaching a browser that had visited once. The ETag makes it a 304.
 /assets/*
   Cache-Control: public, max-age=0, must-revalidate
 /data/page.json

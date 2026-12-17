@@ -871,7 +871,10 @@ function calendarTable(lang) {
       nextLabel: delta === 0 ? t.today : `${WD[lang][next.getUTCDay()]} ${fmtDate(next.toISOString().slice(0, 10), lang)}`,
       delta,
       lastLabel: lastIso ? fmtDate(lastIso, lang) : '-',
-      count: st.count || 0,
+      // The repaired count, the same one the chips and the header use: the state
+      // file still carries what the chain published, which is 223 for BİM against
+      // the 216 offers that survive the build's own repairs.
+      count: countsByStore[id] || 0,
     });
   }
   rows.sort((a, b) => a.delta - b.delta || b.count - a.count);
