@@ -362,8 +362,14 @@ await step('push-snapshot', () => {
   if (!token) throw new Error('no Cloudflare token in the environment');
   const env = { ...process.env, CLOUDFLARE_API_TOKEN: token };
   execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', 'offers:v1', '--path', 'data/published.json', '--remote'], { env, stdio: 'pipe' });
+  // A versioned copy of every snapshot we publish, so a bad catalogue can be put
+  // back: offers:v1 alone is overwritten and there is nothing to return to.
+  const deployId = (readJson('/tmp/deploy-last.json', {}) || {}).id;
+  if (deployId) {
+    execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', 'snapshot:' + deployId, '--path', 'data/published.json', '--remote'], { env, stdio: 'pipe' });
+  }
   execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', 'deploy:last', '--path', '/tmp/deploy-last.json', '--remote'], { env, stdio: 'pipe' });
-  return 'snapshot and deploy record pushed';
+  return 'snapshot and deploy record pushed' + (deployId ? ` (versioned as snapshot:${deployId})` : '');
 });
 
 await step('verify', () => {

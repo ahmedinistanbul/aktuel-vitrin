@@ -42,5 +42,11 @@ eq('publish guard: identical counts pass', g2.ok, true);
 const g3 = dropCheck({ sok: 537 }, { sok: 535 });
 eq('publish guard: a two-offer wobble passes', g3.ok, true);
 
+
+// Dates across a year boundary, with and without the label carrying its own years.
+eq('year boundary without years', parseTrDateLabel('29 Aralık-04 Ocak', '2026-12-30'), { start: '2026-12-29', end: '2027-01-04' });
+eq('year boundary with explicit years', parseTrDateLabel('28 Aralık 2026 - 03 Ocak 2027', '2026-12-29'), { start: '2026-12-28', end: '2027-01-03' });
+eq('single day with explicit year', parseTrDateLabel('1 Ocak 2027', '2026-12-30'), { start: '2027-01-01', end: '2027-01-01' });
+
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

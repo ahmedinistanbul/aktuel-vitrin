@@ -44,3 +44,18 @@ today; what it cannot yet do is run itself on a schedule, purge a withdrawn page
 from the edge cache, push an alert, or guarantee a rollback of the site data if
 the build fails. Those four are the difference between "one command" and
 "runs alone".
+
+## Rollback
+
+Every publish keeps a versioned copy of the snapshot it pushed, under the KV key
+`snapshot:<deploy id>`. To put a bad catalogue back:
+
+    # 1. find the last good deploy id
+    npx wrangler pages deployment list --project-name aktuel-vitrin | head
+    # 2. restore that snapshot as the live one
+    npx wrangler kv key get snapshot:<deploy id> --namespace-id c44dfca8042448949bd298df5cdb2ac9 --remote --text > data/published.json
+    npx wrangler kv key put offers:v1 --namespace-id c44dfca8042448949bd298df5cdb2ac9 --path data/published.json --remote
+    # 3. re-run the pipeline from that data (Actions), or deploy the same commit
+
+The offers themselves are also restored automatically: a step that fails after the
+site data was rewritten copies `data/offers.prev.json` back over `data/offers.json`.

@@ -54,6 +54,20 @@ export function parseTrDateLabel(label, refISO) {
   const refYear = ref.getUTCFullYear();
   const s = String(label).toLowerCase();
   const pad = (n) => String(n).padStart(2, '0');
+  // A label that carries its own years ("28 Aralık 2026 - 03 Ocak 2027") is read
+  // literally. Without this the day "26" of the year 2026 was taken for a day
+  // number and the range came out as 2027-01-26 to 2027-01-03.
+  const explicit = s.match(/(\d{1,2})\s+([a-zçğıöşü]+)\s+(\d{4})\s*[-–]\s*(\d{1,2})\s+([a-zçğıöşü]+)\s+(\d{4})/);
+  if (explicit) {
+    const a = MONTHS[explicit[2]];
+    const b = MONTHS[explicit[5]];
+    if (a && b) return { start: `${explicit[3]}-${pad(a)}-${pad(+explicit[1])}`, end: `${explicit[6]}-${pad(b)}-${pad(+explicit[4])}` };
+  }
+  const oneYear = s.match(/(\d{1,2})\s+([a-zçğıöşü]+)\s+(\d{4})/);
+  if (oneYear && MONTHS[oneYear[2]]) {
+    const d = `${oneYear[3]}-${pad(MONTHS[oneYear[2]])}-${pad(+oneYear[1])}`;
+    return { start: d, end: d };
+  }
   // "20 Kasım-20 Aralık": two dates that do not share a month. Without this the
   // range collapsed onto the first month and the end date was a month early.
   const twoMonths = s.match(/(\d{1,2})\s+([a-zçğıöşü]+)\s*[-–]\s*(\d{1,2})\s+([a-zçğıöşü]+)/);
@@ -69,7 +83,7 @@ export function parseTrDateLabel(label, refISO) {
       return { start: `${y1}-${pad(m1)}-${pad(+twoMonths[1])}`, end: `${y2}-${pad(m2)}-${pad(+twoMonths[3])}` };
     }
   }
-  const m = s.match(/(\d{1,2})\s*-\s*(\d{1,2})\s+([a-zçğıöşü]+)/);
+  const m = s.match(/(?<!\d)(\d{1,2})\s*-\s*(\d{1,2})\s+([a-zçğıöşü]+)/);
   if (m) {
     const mo = MONTHS[m[3]];
     if (!mo) return null;

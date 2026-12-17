@@ -79,7 +79,27 @@ async function describeTick(env, rounds = 6, size = 8) {
     let r;
     try { r = await describeBatch(env, snap.offers, size); } catch (e) { break; }
     done += r.done;
-    if (r.done) await env.DEALS.put(SNAPSHOT, JSON.stringify(snap));
+    if (r.done) {
+      // offers:v1 belongs to the publisher. A tick that read the snapshot, spent a
+      // minute on the model and then wrote its copy back would replace a catalogue
+      // that was published in the meantime with an older one - the same shape as
+      // the collision that took the site backwards. So: re-read, and if the
+      // snapshot changed, carry the new descriptions onto the newer copy instead of
+      // overwriting it.
+      const fresh = await env.DEALS.get(SNAPSHOT, 'json');
+      if (fresh && fresh.generated_at !== snap.generated_at && Array.isArray(fresh.offers)) {
+        const byId = new Map(snap.offers.map((o) => [o.id, o.desc]));
+        let moved = 0;
+        for (const o of fresh.offers) {
+          const d = byId.get(o.id);
+          if (d && (!o.desc || !o.desc.ar || !o.desc.en || !o.desc.tr)) { o.desc = d; moved++; }
+        }
+        if (moved) await env.DEALS.put(SNAPSHOT, JSON.stringify(fresh));
+        snap.offers = fresh.offers;
+      } else {
+        await env.DEALS.put(SNAPSHOT, JSON.stringify(snap));
+      }
+    }
     if (!r.done || !r.remaining) break;
   }
   return { done, remaining: missingOf() };
