@@ -205,6 +205,11 @@ function wordMatch(t, p) {
 // as well, or "أرخص زيت وحليب وبيض وخبز" only sees the first product.
 // Generic tail words that describe the assortment, not the product: a title ending
 // in one of these still names the product in the word before it.
+//
+// This list will grow. When a product goes missing from an answer, ask first
+// whether its title ends in a generic word like these - "Yeşil Zeytin Çeşitleri"
+// (63,00) was invisible for exactly that reason - and only then whether the
+// matcher is broken.
 const GENERIC_TAIL = new Set(['cesitleri', 'cesit', 'set', 'seti', 'paket', 'paketi', 'karisik', 'assorti', 'secme', 'secilmis', 'cesitler']);
 
 const stripArPrefix = (t) => {
@@ -224,7 +229,10 @@ const stripArPrefix = (t) => {
 
 function matchEntries(text) {
   const qt = tokens(text);
-  const variants = [qt, qt.map(stripArPrefix), qt.map((w) => correctWord(w) || w)];
+  // A word the catalogue uses is not a typo, however close it looks to a dictionary
+  // word: "koza" is a brand here and must not become "kola".
+  const fixable = (w) => (TITLE_VOCAB && TITLE_VOCAB.has(w) ? w : (correctWord(w) || w));
+  const variants = [qt, qt.map(stripArPrefix), qt.map(fixable)];
   const found = [];
   if (!qt.length) return found;
   for (const entry of LEX) {
@@ -399,6 +407,14 @@ const arMatches = (n) => {
 };
 
 let IDX_MEMO = null;
+// Every word the catalogue's own titles use. A question word that appears here is
+// not a typo: "Koza" is a brand in this week's offers, and correcting it to "kola"
+// turned a pyjama question into a cola question.
+let TITLE_VOCAB = null;
+// The product words the catalogue actually uses as the head of a title. Only these
+// can decide the type of a question; a word that merely appears in a title ("Milk"
+// in a hair serum) must not.
+let HEAD_VOCAB = null;
 
 // The packed index is a cache of a catalogue, and it must never outlive the code
 // that built it: a change to the tokenizer or to this layout against an unchanged
@@ -467,6 +483,14 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
   const entries = matchEntries(`${question} ${recentUser}`).sort((a, b) => b.pt.length - a.pt.length);
   const keywords = [...new Set([...((hint && hint.keywords) || []).map((w) => String(w))].filter(Boolean))];
   const qWords = [...new Set(tokens(question).flatMap((w) => [w, stripArPrefix(w)]))].filter((w) => w.length > 2 && !isStop(w));
+  // Nothing in the dictionary matched the question. Fall back to the words the
+  // catalogue itself uses: a question about something the dictionary has never
+  // heard of ("pijama takımı") can still reach a title whose product word it
+  // shares. Nothing is invented here - the words come from the question, and the
+  // title has to contain one of them in its head or tail for anything to answer.
+  if (!entries.length && qWords.length) {
+    for (const w of qWords.slice(0, 4)) entries.push({ q: [w], phrases: [[w]], pt: [], nonFood: NONFOOD.has(w) });
+  }
   const cheapAsked = /(cheapest|cheaper|cheap|أرخص|ارخص|الارخص|الأرخص|رخيص|ucuz|en ucuz)/.test(String(question).toLowerCase());
   const asksNonFood = entries.some((e) => e.nonFood);
   const storeAsked = (STORE_WORDS.find(([, re]) => re.test(String(question))) || [null])[0];
@@ -556,6 +580,8 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
     for (const [w, ids] of packed.t) exactIndex.set(w, pick(ids));
     for (const [bk, ids] of packed.b) tokIndex.set(bk, pick(ids));
     for (const [cat, ids] of packed.c) byCat.set(cat, ids.map((i) => byId.get(i)).filter(Boolean));
+    TITLE_VOCAB = new Set(packed.t.map(([w]) => w));
+    HEAD_VOCAB = new Set(offers.map((o) => { const h = headOf(o); return h.length ? h[h.length - 1] : ''; }).filter(Boolean));
     IDX_MEMO = { key: idxKey, tokIndex, exactIndex, byCat };
   }
   const candidatesFor = (words) => {
@@ -712,6 +738,11 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
         // head word first, and only then the cheaper row.
         const exactHead = e.phrases.some((ph) => ph.some((p) => lastWord && lastWord === p));
         const head = e.phrases.some((ph) => ph.some((p) => lastWord && wordMatch(lastWord, p)));
+        // Same type gate as a single-product question: the product word has to be
+        // in the head or the tail, not merely somewhere in the title. Without it a
+        // pyjama set matched "kola" and a milk question matched a hair serum.
+        const tailHit = tail.some((w) => e.phrases.some((ph) => ph.some((p) => w === p || sameToken(w, p))));
+        if (!exactHead && !head && !tailHit) return;
         const sc = 2 + (hintCats.has(o.category) ? 3 : 0) + (exactHead ? 3 : head ? 1 : 0);
         const cur = per[i];
         if (!cur.o || sc > cur.score || (sc === cur.score && o.price < cur.o.price)) per[i] = { o, score: sc };
@@ -791,6 +822,38 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
       })),
     };
   }
+  // A product of the wrong type is never offered. A candidate has to share a
+  // product type with what was asked: the same word family in its head, or a
+  // shared content word inside the category the question points at. Without this
+  // a pyjama question was answered with cola, because "Koza" and "Cola" shared a
+  // token the matcher knew. "I don't have it" is honest; a wrong product is not.
+  // The shopper's own last noun is the product type: "Cire Aseptine Papatya Krem"
+  // is a cream, not chamomile tea, and "Felix Kedi Maması" is cat food, not a
+  // flavour. When that word is one the catalogue itself uses, it decides the type
+  // and a candidate has to carry it in its head or tail.
+  const askedLast = qWords.length ? qWords[qWords.length - 1] : '';
+  const lastIsType = Boolean(askedLast && HEAD_VOCAB
+    && [...HEAD_VOCAB].some((h) => h === askedLast || wordMatch(h, askedLast)));
+  const typeOk = (o, entrySet) => {
+    const t = titleOf(o);
+    const tail = headOf(o);
+    const lastWord = tail.length ? tail[tail.length - 1] : '';
+    const es = entrySet || entries;
+    if (lastIsType) return tail.some((w) => w === askedLast || wordMatch(w, askedLast));
+    const family = es.some((e) => e.phrases.some((ph) => ph.some((p) =>
+      (lastWord && (lastWord === p || wordMatch(lastWord, p))) || tail.some((w) => w === p || sameToken(w, p)))));
+    if (family) return true;
+    // Same shelf, but the product word still has to be the head or the tail of the
+    // title: a shared flavour or brand word ("papatya", "adam", "çiçek") is not a
+    // product type, and accepting it offered chamomile tea to a shopper asking for
+    // a hand cream.
+    if (hintCats.size && hintCats.has(o.category)) {
+      return es.some((e) => e.phrases.some((ph) => ph.some((p) => tail.some((w) => wordMatch(w, p) || sameToken(w, p)))));
+    }
+    return false;
+  };
+  shortlist = shortlist.filter((o) => typeOk(o));
+
   if (!shortlist.length) return answered(NOT_COVERED[lang] || NOT_COVERED.en);
 
   // The thing actually asked for (the longest product phrase) has to be in the

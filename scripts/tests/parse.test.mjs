@@ -1,5 +1,5 @@
 // Run: node scripts/tests/parse.test.mjs
-import { trPrice, parseTrDateLabel } from '../../pipeline/parse.mjs';
+import { trPrice, parseTrDateLabel, decode } from '../../pipeline/parse.mjs';
 import { completeness, dropCheck } from '../ingest/lib.mjs';
 
 let pass = 0, fail = 0;
@@ -48,5 +48,35 @@ eq('year boundary without years', parseTrDateLabel('29 Aralık-04 Ocak', '2026-1
 eq('year boundary with explicit years', parseTrDateLabel('28 Aralık 2026 - 03 Ocak 2027', '2026-12-29'), { start: '2026-12-28', end: '2027-01-03' });
 eq('single day with explicit year', parseTrDateLabel('1 Ocak 2027', '2026-12-30'), { start: '2027-01-01', end: '2027-01-01' });
 
+// A title with an entity in it is a title nothing downstream can match, and it
+// reads as garbage on the page. One pass is not enough: "&amp;#231;" is a
+// double-encoded ç, and a bare & is a brand, not a broken entity.
+eq('decode numeric', decode('Havu&#231;'), 'Havuç');
+eq('decode double-encoded', decode('Havu&amp;#231;'), 'Havuç');
+eq('decode triple-encoded', decode('Havu&amp;amp;#231;'), 'Havuç');
+eq('decode hex', decode('&#xE7;ok'), 'çok');
+eq('decode several in one title', decode('S&#252;ta&#351; S&#252;t'), 'Sütaş Süt');
+eq('decode named', decode('Keks &amp; Kahve'), 'Keks & Kahve');
+eq('a bare ampersand is a brand', decode('Head&Shoulders Şampuan'), 'Head&Shoulders Şampuan');
+eq('an unknown entity is left alone', decode('A &nosuch; B'), 'A &nosuch; B');
+
+
+// The formats a Turkish catalogue emits, asserted against the shared parser rather
+// than a remembered number: a private copy that drifts is how Happy Center's own
+// parser read "1.299" as 129 lira and "1299.50" as 129950.
+// Every format a Turkish catalogue emits, with the value it must produce.
+for (const [raw, want] of [['1.299', 1299], ['1299.50', 1299.5], ['12,5', 12.5], ['1.299,5', 1299.5],
+  ['49,95', 49.95], ['1.299,50', 1299.5], ['85,00', 85], ['0,99', 0.99]]) {
+  eq(`trPrice ${raw}`, trPrice(raw), want);
+}
+
+// And the guard: no chain module may carry its own money parser or decoder again.
+import { readFileSync as _rf, readdirSync as _rd } from 'node:fs';
+for (const f of _rd('scripts/ingest/chains')) {
+  if (!f.endsWith('.mjs')) continue;
+  const src = _rf('scripts/ingest/chains/' + f, 'utf8');
+  eq(`${f} has no private price parser`, /const\s+price\s*=/.test(src), false);
+  eq(`${f} has no private decoder`, /const\s+decode\s*=/.test(src), false);
+}
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

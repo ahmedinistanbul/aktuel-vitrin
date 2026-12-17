@@ -96,7 +96,7 @@
   {
    "id": "happy-3",
    "store": "happy",
-   "title": "Mehmet Efendi T&#252;rk Kahvesi 100 Gr",
+   "title": "Mehmet Efendi Türk Kahvesi 100 Gr",
    "brand": "",
    "unit": "100 Gr",
    "price": 122.1,
@@ -112,7 +112,7 @@
   {
    "id": "happy-4",
    "store": "happy",
-   "title": "S&#252;taş S&#252;t %2.5 Yağlı Uht 1 lt",
+   "title": "Sütaş Süt %2.5 Yağlı Uht 1 lt",
    "brand": "",
    "unit": "1 lt",
    "price": 74.3,
@@ -160,7 +160,7 @@
   {
    "id": "happy-7",
    "store": "happy",
-   "title": "İ&#231;im S&#252;t Tam Yağlı Uht 1 lt",
+   "title": "İçim Süt Tam Yağlı Uht 1 lt",
    "brand": "",
    "unit": "1 lt",
    "price": 76.5,
@@ -192,7 +192,7 @@
   {
    "id": "happy-9",
    "store": "happy",
-   "title": "Havu&#231;",
+   "title": "Havuç",
    "brand": "",
    "unit": "",
    "price": 49.95,

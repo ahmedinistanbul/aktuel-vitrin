@@ -1,21 +1,10 @@
 // Happy Center publishes its weekly offers as product cards in plain HTML on
 // /aktuel: each card carries the product name, the price and the product page.
 import { classifyBim } from '../../../pipeline/taxonomy.mjs';
+import { decode, trPrice } from '../../../pipeline/parse.mjs';
 
 const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: ahmedinistanbul@gmail.com)';
 const URL = 'https://www.happycenter.com.tr/aktuel';
-
-const decode = (s) => String(s || '')
-  .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-  .replace(/&nbsp;/g, ' ').trim();
-
-const price = (s) => {
-  const m = String(s || '').match(/(\d{1,3}(?:\.\d{3})*,\d{2}|\d+[.,]\d{2})/);
-  if (!m) return null;
-  const raw = m[1];
-  const v = parseFloat(raw.replace(/\./g, '').replace(',', '.'));
-  return Number.isFinite(v) && v > 0 ? v : null;
-};
 
 export default {
   id: 'happy',
@@ -34,7 +23,7 @@ export default {
       const title = decode((b.match(/<img[^>]*title="([^"]+)"/) || [])[1] || '');
       const img = (b.match(/<img[^>]*src="([^"]+)"/) || [])[1] || '';
       const href = (b.match(/<div class="price">\s*<a href="([^"]+)"/) || [])[1] || '';
-      const p = price((b.match(/<div class="price">\s*<a[^>]*>([^<]+)</) || [])[1]);
+      const p = trPrice((b.match(/<div class="price">\s*<a[^>]*>([^<]+)</) || [])[1]);
       if (!id || !title || !p) continue;
       offers.push({
         id: 'happy-' + id,

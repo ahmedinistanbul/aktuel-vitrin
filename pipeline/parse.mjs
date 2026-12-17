@@ -2,14 +2,29 @@
 // Shared by the build-time fetch script and the Cloudflare Worker cron.
 // No dependencies. Pure functions over HTML strings.
 
-const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', '#39': "'" };
+// Named entities the chains actually emit. A bare "&" is not one of them:
+// "Head&Shoulders" is a brand, not a broken entity, so nothing here touches it.
+const ENT = {
+  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
+  ccedil: 'ç', Ccedil: 'Ç', uuml: 'ü', Uuml: 'Ü', ouml: 'ö', Ouml: 'Ö',
+  gbreve: 'ğ', Gbreve: 'Ğ', scedil: 'ş', Scedil: 'Ş', idot: 'ı', Idot: 'İ',
+  eacute: 'é', Eacute: 'É', aacute: 'á', agrave: 'à', egrave: 'è',
+  ndash: '–', mdash: '—', hellip: '…', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”',
+};
+// Decode until stable. A title can arrive double-encoded ("&amp;#231;" is "ç"), and
+// a single pass leaves "&#231;" behind - an entity in a product name, which nothing
+// downstream can match and which reads as garbage on a page.
 export function decode(s) {
-  return String(s || '')
-    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
-    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)))
-    .replace(/&([a-z]+|#39);/gi, (m, e) => (ENT[e] !== undefined ? ENT[e] : m))
-    .replace(/\s+/g, ' ')
-    .trim();
+  let out = String(s == null ? '' : s);
+  for (let i = 0; i < 4; i++) {
+    const next = out
+      .replace(/&#x([0-9a-f]+);/gi, (_, h) => { try { return String.fromCodePoint(parseInt(h, 16)); } catch { return _; } })
+      .replace(/&#(\d+);/g, (_, d) => { try { return String.fromCodePoint(parseInt(d, 10)); } catch { return _; } })
+      .replace(/&([a-z]+|#39);/gi, (m, e) => (ENT[e] !== undefined ? ENT[e] : m));
+    if (next === out) break;
+    out = next;
+  }
+  return out.replace(/\s+/g, ' ').trim();
 }
 
 // "1.299,50" / "1299,50" / "85,00" -> number
