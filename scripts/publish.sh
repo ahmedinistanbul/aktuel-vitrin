@@ -16,7 +16,15 @@ npx wrangler pages deploy dist --project-name aktuel-vitrin --branch main --comm
 
 # The API snapshot must be the same set of offers the pages were built from.
 npx wrangler kv key put --namespace-id c44dfca8042448949bd298df5cdb2ac9 offers:v1 --path data/published.json --remote >/dev/null
-api_count=$(curl -s "https://aktuel-vitrin-api.ahmedinistanbul.workers.dev/api/offers.json" | python3 -c 'import json,sys; print(len(json.load(sys.stdin).get("offers",[])))')
+# KV is eventually consistent: give it up to 90 seconds to serve the new snapshot
+# before calling the counts a disagreement.
+built_count=$(python3 -c 'import json; print(len(json.load(open("data/published.json"))["offers"]))')
+api_count=""
+for i in $(seq 1 18); do
+  api_count=$(curl -s "https://aktuel-vitrin-api.ahmedinistanbul.workers.dev/api/offers.json" | python3 -c 'import json,sys; print(len(json.load(sys.stdin).get("offers",[])))')
+  [ "$api_count" = "$built_count" ] && break
+  sleep 5
+done
 built_count=$(python3 -c 'import json; print(len(json.load(open("data/published.json"))["offers"]))')
 if [ "$api_count" != "$built_count" ]; then
   echo "API ($api_count) and build ($built_count) disagree on the offer count" >&2

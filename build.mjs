@@ -146,9 +146,10 @@ const STORES = [
   { id: 'carrefoursa', name: 'CarrefourSA', url: 'https://www.carrefoursa.com/kataloglar', catalogNote: { ar: 'كتالوج كارفور', en: 'CarrefourSA catalogue', tr: 'CarrefourSA katalog' } },
   { id: 'tarimkredi', name: 'Tarım Kredi', url: 'https://www.tarimkredi.org.tr/', catalogNote: { ar: 'أسعار تعاونية الزراعة', en: 'Tarım Kredi prices', tr: 'Tarım Kredi fiyatları' } },
   { id: 'hakmar', name: 'Hakmar', url: 'https://hakmar.com.tr/indirim/', catalogNote: { ar: 'نشرة الخصومات', en: 'Discount bulletin', tr: 'İndirim bülteni' } },
+  { id: 'happy', name: 'Happy Center', url: 'https://www.happycenter.com.tr/aktuel', catalogNote: { ar: 'عروض الأسبوع', en: "Week's offers", tr: 'Haftanın fırsatları' } },
 ];
 
-const STORE_BADGE = { bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', a101: 'A101', migros: 'Migros', carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar' };
+const STORE_BADGE = { bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', a101: 'A101', migros: 'Migros', carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar', happy: 'Happy Center' };
 const ACTIVE_STORES = () => STORES.filter((st) => data.offers.some((o) => o.store === st.id));
 
 // Chains we present but do not read at product level. Each URL is the chain's

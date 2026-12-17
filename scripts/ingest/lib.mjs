@@ -23,13 +23,29 @@ export const stateFile = (chain) => `${PATHS.state}/${chain}.json`;
 export const readState = (chain) => readJson(stateFile(chain), {});
 export const writeState = (chain, v) => writeJson(stateFile(chain), v);
 
+// One definition of "still on sale", shared by the ingest and the build, so the
+// snapshot, the KV state and the built pages cannot describe different sets.
+// A catalogue window that has ended is not an offer any more.
+export const istToday = (d = new Date()) => new Date(d.toLocaleString('en-US', { timeZone: 'Europe/Istanbul' })).toISOString().slice(0, 10);
+export const stillOnSale = (offers, today = istToday()) =>
+  (offers || []).filter((o) => !(o.valid && o.valid.end && o.valid.end < today));
+
 export const fingerprint = (offers) => {
   const parts = offers.map((o) => `${o.id}:${o.price}:${o.old_price || ''}`).sort();
   return createHash('sha1').update(parts.join('|')).digest('hex').slice(0, 16);
 };
 
 // Every rule here exists because a broken parse must never reach the site.
-export function validate(chain, offers, prev) {
+// A chain's floor comes from data/chains.json; a small chain that publishes 12
+// real offers is allowed a floor of 10, and the count stays in the run log.
+export function minProductsFor(chainId, dflt = 20) {
+  try {
+    const cfg = JSON.parse(readFileSync('data/chains.json', 'utf8'))[chainId] || {};
+    return Number.isFinite(cfg.min_products) ? cfg.min_products : dflt;
+  } catch { return dflt; }
+}
+
+export function validate(chain, offers, prev, minProducts = 20) {
   const problems = [];
   if (!Array.isArray(offers) || !offers.length) problems.push('no products parsed');
   const ids = new Set();
@@ -48,10 +64,12 @@ export function validate(chain, offers, prev) {
   if (badName) problems.push(`${badName} empty or too-short names`);
   if (badPrice) problems.push(`${badPrice} prices out of range`);
   if (badOld) problems.push(`${badOld} old prices below the new price`);
-  if ((offers || []).length < 20) problems.push(`only ${(offers || []).length} products, under the 20 minimum`);
-  const prevCount = prev && prev.count ? prev.count : 0;
-  if (prevCount && offers.length < prevCount * 0.6) {
-    problems.push(`product count dropped ${Math.round((1 - offers.length / prevCount) * 100)}% (${prevCount} -> ${offers.length})`);
+  if ((offers || []).length < minProducts) problems.push(`only ${(offers || []).length} products, under the ${minProducts} minimum for this chain`);
+  // Compare like with like: parsed counts against parsed counts. Older state files
+  // kept one count and it was the parsed number, so they still compare correctly.
+  const prevParsed = prev ? (prev.parsed_count || prev.count || 0) : 0;
+  if (prevParsed && offers.length < prevParsed * 0.6) {
+    problems.push(`product count dropped ${Math.round((1 - offers.length / prevParsed) * 100)}% (${prevParsed} -> ${offers.length})`);
   }
   return { ok: problems.length === 0, problems };
 }

@@ -10,7 +10,7 @@
 
 import { readFileSync, writeFileSync, existsSync, appendFileSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validate, lastRuns, isDue } from './ingest/lib.mjs';
+import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validate, minProductsFor, stillOnSale, lastRuns, isDue } from './ingest/lib.mjs';
 
 const args = process.argv.slice(2);
 const flag = (n) => args.includes('--' + n);
@@ -20,6 +20,14 @@ const NO_DEPLOY = flag('no-deploy');
 const ONLY = value('chain', null);
 const KEEP = flag('keep-dist');
 const NO_BUILD = flag('no-build');
+
+// The token comes from the environment first (Actions, any CI); the local file is
+// only a convenience on a developer box, and a missing one must not kill a run
+// after the site is already deployed.
+const cfToken = () => {
+  if (process.env.CLOUDFLARE_API_TOKEN) return process.env.CLOUDFLARE_API_TOKEN;
+  try { return readFileSync('.cf_token', 'utf8').trim(); } catch { return ''; }
+};
 
 const started = Date.now();
 const steps = [];
@@ -108,20 +116,21 @@ await step('fetch-parse-validate', async () => {
     }
     if (!cat) throw new Error(`${chain.id}: ${lastErr && lastErr.message}`);
     if (cat.blocker) { results.push(`${chain.id}: blocked (${cat.blocker.slice(0, 80)})`); continue; }
-    const check = validate(chain.id, cat.offers, prev);
+    const check = validate(chain.id, cat.offers, prev, minProductsFor(chain.id));
     if (!check.ok) throw new Error(`${chain.id}: validation failed - ${check.problems.join('; ')}`);
-    const fp = fingerprint(cat.offers);
-    if (fp === prev.fingerprint && !flag('force')) { results.push(`${chain.id}: unchanged (${cat.offers.length})`); continue; }
-    if (DRY) { results.push(`${chain.id}: dry ${cat.offers.length}`); continue; }
+    const live = stillOnSale(cat.offers);
+    const fp = fingerprint(live);
+    if (fp === prev.fingerprint && !flag('force')) { results.push(`${chain.id}: unchanged (${live.length} on sale)`); continue; }
+    if (DRY) { results.push(`${chain.id}: dry parsed ${cat.offers.length}, ${live.length} on sale`); continue; }
     // publish into the site data, keeping every other chain
     const data = readJson(PATHS.offers, { offers: [], sources: [] });
     const others = (data.offers || []).filter((o) => o.store !== chain.id);
-    const merged = { ...data, generated_at: new Date().toISOString(), offers: others.concat(cat.offers) };
+    const merged = { ...data, generated_at: new Date().toISOString(), offers: others.concat(live) };
     merged.sources = (data.sources || []).filter((s) => s.store !== chain.id)
       .concat([{ store: chain.id, name: chain.name, url: chain.source, status: 'ok', offers: cat.offers.length, catalog: cat.catalogueId }]);
     writeJson(PATHS.offers, merged);
-    writeState(chain.id, { ...prev, fingerprint: fp, catalogue_id: cat.catalogueId, catalogue_date: cat.catalogueDate || null, last_ok_at: new Date().toISOString(), count: cat.offers.length, last_result: 'ok' });
-    results.push(`${chain.id}: ${cat.offers.length} published`);
+    writeState(chain.id, { ...prev, fingerprint: fp, catalogue_id: cat.catalogueId, catalogue_date: cat.catalogueDate || null, last_ok_at: new Date().toISOString(), count: live.length, parsed_count: cat.offers.length, last_result: 'ok' });
+    results.push(`${chain.id}: ${live.length} published (${cat.offers.length} parsed)`);
   }
   return results.join(' | ');
 });
@@ -159,7 +168,8 @@ if (!NO_BUILD) await step('seo-gate', () => {
 // ---------- deploy + verify ----------
 const deployStep = () => {
   if (NO_DEPLOY || DRY) return 'skipped (no-deploy)';
-  const token = (process.env.CLOUDFLARE_API_TOKEN || '').trim() || readFileSync('.cf_token', 'utf8').trim();
+  const token = cfToken();
+  if (!token) throw new Error('no Cloudflare token in the environment');
   const env = { ...process.env, CLOUDFLARE_API_TOKEN: token };
   const out = execFileSync('npx', ['wrangler', 'pages', 'deploy', 'dist', '--project-name', 'aktuel-vitrin', '--branch', 'main', '--commit-dirty=true'], { env }).toString();
   const id = (out.match(/https:\/\/([a-z0-9]+)\.aktuel-vitrin\.pages\.dev/) || [])[1] || 'unknown';
@@ -169,9 +179,47 @@ const deployStep = () => {
 };
 await step('deploy', deployStep);
 
+const perChain = (list) => list.reduce((m, o) => ({ ...m, [o.store]: (m[o.store] || 0) + 1 }), {});
+
+await step('reconcile-state', () => {
+  // A state file is a cache of the snapshot it came from, so a stale one can be
+  // rebuilt from that snapshot - but only when the snapshot itself proves the
+  // published count is right. Anything else is left for the invariant to fail on.
+  if (DRY) return 'skipped';
+  const built = perChain(readJson('data/published.json', { offers: [] }).offers);
+  const repaired = [];
+  for (const [store, n] of Object.entries(built)) {
+    const st = readState(store);
+    if ((st.count || 0) === n) continue;
+    const snap = st.fingerprint ? readJson(`${PATHS.snapshots}/${store}-${st.fingerprint}.json`, null) : null;
+    if (!snap || stillOnSale(snap.offers).length !== n) continue;
+    writeState(store, { ...st, count: n, parsed_count: (snap.offers || []).length });
+    repaired.push(`${store} ${st.count || 0} -> ${n} of ${(snap.offers || []).length} parsed`);
+  }
+  return repaired.length ? 'repaired from snapshot: ' + repaired.join(', ') : 'state already agrees';
+});
+
+await step('invariant', () => {
+  // The one thing everything depends on: the site data, the built pages and every
+  // chain's state describe the same set of offers.
+  if (DRY) return 'skipped';
+  const published = readJson('data/published.json', { offers: [] }).offers;
+  const built = perChain(published);
+  const live = perChain(stillOnSale(readJson(PATHS.offers, { offers: [] }).offers));
+  const drifted = Object.keys({ ...built, ...live }).filter((s) => (built[s] || 0) !== (live[s] || 0));
+  if (drifted.length) {
+    throw new Error('built pages and on-sale offers disagree: ' + drifted.map((s) => `${s} built ${built[s] || 0} vs on sale ${live[s] || 0}`).join(', '));
+  }
+  const mismatched = Object.entries(built).filter(([store, n]) => (readState(store).count || 0) !== n);
+  if (mismatched.length) {
+    throw new Error('state and published snapshot disagree: ' + mismatched.map(([store, n]) => `${store} state ${readState(store).count || 0} vs published ${n}`).join(', '));
+  }
+  return `${published.length} offers, ${Object.keys(built).length} chains, build and state agree`;
+});
 await step('push-snapshot', () => {
   if (NO_DEPLOY || DRY) return 'skipped';
-  const token = (process.env.CLOUDFLARE_API_TOKEN || '').trim() || readFileSync('.cf_token', 'utf8').trim();
+  const token = cfToken();
+  if (!token) throw new Error('no Cloudflare token in the environment');
   const env = { ...process.env, CLOUDFLARE_API_TOKEN: token };
   execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', 'offers:v1', '--path', 'data/published.json', '--remote'], { env, stdio: 'pipe' });
   execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', 'deploy:last', '--path', '/tmp/deploy-last.json', '--remote'], { env, stdio: 'pipe' });
@@ -203,7 +251,8 @@ await step('status', () => {
     runs: log,
   };
   writeFileSync('/tmp/ingest-status.json', JSON.stringify(status));
-  const token = (process.env.CLOUDFLARE_API_TOKEN || '').trim() || readFileSync('.cf_token', 'utf8').trim();
+  const token = cfToken();
+  if (!token) return 'status not pushed: no token in the environment';
   execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', 'ingest:status', '--path', '/tmp/ingest-status.json', '--remote'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: token }, stdio: 'pipe' });
   return 'run log and status pushed';
 });

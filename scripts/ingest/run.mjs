@@ -13,7 +13,7 @@ import { readFileSync, existsSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import {
   PATHS, readJson, writeJson, stateFile, readState, writeState,
-  fingerprint, validate, logRun, lastRuns, isDue,
+  fingerprint, validate, minProductsFor, stillOnSale, logRun, lastRuns, isDue,
 } from './lib.mjs';
 
 // Chains are discovered from the directory: adding a chain is a file drop plus a
@@ -85,7 +85,12 @@ for (const chain of targets) {
       throw new Error('blocked: ' + cat.blocker);
     }
 
-    const check = validate(chain.id, cat.offers, prev);
+    // Validate everything the chain published, then keep only what is still on
+    // sale: the expired rows are the reason a "published" count and the live count
+    // used to disagree by 91.
+    const check = validate(chain.id, cat.offers, prev, minProductsFor(chain.id));
+    const live = stillOnSale(cat.offers);
+    entry.parsed_live = live.length;
     if (!check.ok) {
       entry.problems = check.problems;
       entry.result = 'failed';
@@ -113,11 +118,11 @@ for (const chain of targets) {
           ...data,
           generated_at: new Date().toISOString(),
           week_label: data.week_label,
-          offers: others.concat(cat.offers),
+          offers: others.concat(live),
         };
         merged.sources = (data.sources || []).filter((s) => s.store !== chain.id)
           .concat([{ store: chain.id, name: chain.name, url: chain.source, status: 'ok', offers: cat.offers.length, catalog: cat.catalogueId }]);
-        entry.published = publish ? cat.offers.length : 0;
+        entry.published = publish ? live.length : 0;
         // A dry run is not a success: it must never read as "published and fine".
         entry.result = publish ? 'ok' : 'dry-run';
         if (publish) {
@@ -146,7 +151,8 @@ for (const chain of targets) {
           catalogue_id: cat.catalogueId,
           catalogue_date: cat.catalogueDate,
           last_ok_at: entry.at,
-          count: cat.offers.length,
+          count: live.length,
+          parsed_count: cat.offers.length,
           last_result: entry.result,
         });
       }

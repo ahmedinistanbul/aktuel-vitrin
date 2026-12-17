@@ -8,7 +8,8 @@
   ],
   "enabled": true,
   "source": "https://www.bim.com.tr/Categories/100/aktuel-urunler.aspx",
-  "scope": "weekly catalogue: current wave + live discount + home delivery"
+  "scope": "weekly catalogue: current wave + live discount + home delivery",
+  "min_products": 20
  },
  "sok": {
   "name": "Şok",
@@ -17,7 +18,8 @@
   ],
   "enabled": true,
   "source": "https://www.sokmarket.com.tr/indirimli-urunler-cms-pl1",
-  "scope": "week's deals listing"
+  "scope": "week's deals listing",
+  "min_products": 20
  },
  "hakmar": {
   "name": "Hakmar",
@@ -37,6 +39,17 @@
   ],
   "enabled": true,
   "source": "https://www.bizimtoptan.com.tr/",
-  "scope": "deal products from its own pages, plain HTML"
+  "scope": "deal products from its own pages, plain HTML",
+  "min_products": 20
+ },
+ "happy": {
+  "name": "Happy Center",
+  "days": [
+   3
+  ],
+  "enabled": true,
+  "source": "https://www.happycenter.com.tr/aktuel",
+  "scope": "weekly offers, plain HTML product cards",
+  "min_products": 10
  }
 }
