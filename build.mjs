@@ -914,12 +914,13 @@ ${isHome ? '<link rel="stylesheet" href="/assets/chat.css">' : ''}
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"${esc(BRAND[lang])}","url":"${esc(SITE)}","inLanguage":["ar","en","tr"]}</script>
 </head>
 <body data-api="${CHAT_API}" data-lang="${lang}">
+<a class="skip" href="#main">${esc(lang === 'ar' ? 'تخطَّ إلى المحتوى' : lang === 'tr' ? 'İçeriğe geç' : 'Skip to content')}</a>
 <header class="site-head"><div class="wrap head-in">
   <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
   <nav class="head-nav">${ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('')}<a href="${esc(pathFor({ kind: 'baskets' }, lang))}">${esc(t.baskets)}</a><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a><a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a></nav>
   <div class="lang">${langLinks}</div>
 </div></header>
-<main class="wrap">
+<main class="wrap" id="main">
   <section class="topbar">
     ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<span class="weekline"><span class="live"></span><span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · <b>${offers.length}</b> ${esc(t.offers)}</span>`}
     <h1 class="h1-compact">${esc(h1)}</h1>
@@ -1154,7 +1155,7 @@ if (ONLY.includes('ar')) {
 <body data-lang="ar">
 <header class="site-head"><div class="wrap head-in"><a class="brand" href="/">${esc(BRAND.ar)}</a>
 <nav class="head-nav"><a href="/best/">${esc(T.ar.bestDeals)}</a><a href="/prices/">${esc(T.ar.priceIndex)}</a><a href="/list/">${esc(T.ar.myList)}</a></nav></div></header>
-<main class="wrap">
+<main class="wrap" id="main">
 <h1>الصفحة غير موجودة</h1>
 <p class="lead">الرابط الذي فتحته لم يعد موجوداً، أو لم يكن موجوداً أصلاً. ابحث عن المنتج، أو ابدأ من أحد المتاجر.</p>
 <form class="search404" action="/" method="get" role="search"><input type="search" name="q" placeholder="${esc(T.ar.search)}" aria-label="${esc(T.ar.search)}"><button type="submit">${esc(T.ar.searchWord)}</button></form>
@@ -1559,7 +1560,7 @@ ${alts}
   <nav class="head-nav">${ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('')}</nav>
   <div class="lang">${langLinks}</div>
 </div></header>
-<main class="wrap">
+<main class="wrap" id="main">
   <nav class="crumb"><a href="${esc(pathFor({ kind: 'home' }, lang))}">${esc(t.home)}</a> / <a href="${esc(pathFor({ kind: 'store', store: o.store }, lang))}">${esc(storeName)}</a> / <a href="${esc(pathFor({ kind: 'cat', slug: o.category }, lang))}">${esc(catName)}</a></nav>
   <article class="offer">
     <div class="offer-media">

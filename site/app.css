@@ -33,7 +33,7 @@ img { max-width: 100%; display: block; }
   border-bottom: 1px solid var(--line);
 }
 .head-in { display: flex; align-items: center; gap: 10px; height: 58px; }
-.brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; letter-spacing: -0.02em; }
+.brand { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 800; font-size: 17px; letter-spacing: -0.02em; }
 .brand .dot {
   width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center;
   background: linear-gradient(135deg, #E11D48, #F97316); color: #fff; font-size: 14px; font-weight: 800;
@@ -42,7 +42,7 @@ img { max-width: 100%; display: block; }
 .head-nav a { padding: 7px 11px; border-radius: 10px; font-size: 14px; color: #374151; font-weight: 600; }
 .head-nav a:hover { background: #fff; }
 .lang { margin-inline-start: auto; display: flex; gap: 2px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
-.lang a { font-size: 12.5px; font-weight: 700; padding: 5px 9px; border-radius: 999px; color: #6B7280; }
+.lang a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; font-size: 13px; font-weight: 700; padding: 0 11px; border-radius: 999px; color: #6B7280; }
 .lang a[aria-current="true"] { background: var(--ink); color: #fff; }
 
 /* hero */
@@ -77,7 +77,7 @@ select.sortsel {
 .chips::-webkit-scrollbar { display: none; }
 .chip {
   flex: none; border: 1px solid var(--line); background: #fff; color: #374151; border-radius: 999px;
-  padding: 8px 13px; font-size: 13.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; font-size: 13.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
   font-family: inherit;
 }
 .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
@@ -100,13 +100,13 @@ select.sortsel {
 .disc {
   direction: ltr; unicode-bidi: isolate;
   position: absolute; inset-block-start: 8px; inset-inline-end: 8px;
-  background: var(--accent); color: #fff; font-weight: 800; font-size: 12px;
+  background: var(--accent); color: #fff; font-weight: 800; font-size: 12.5px;
   padding: 4px 8px; border-radius: 999px; letter-spacing: .01em;
   box-shadow: 0 2px 8px rgba(225,29,72,.28);
 }
 .body { padding: 10px 11px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .row1 { display: flex; align-items: center; gap: 6px; }
-.store { font-size: 10.5px; font-weight: 800; color: #fff; padding: 3px 7px; border-radius: 7px; letter-spacing: .03em; }
+.store { font-size: 12px; font-weight: 800; color: #fff; padding: 3px 7px; border-radius: 7px; letter-spacing: .03em; }
 .store.bim { background: var(--bim); }
 .store.sok { background: var(--sok); }
 .store.bizimtoptan { background: #C8102E; }
@@ -528,3 +528,9 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 .chains404 { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
 .chains404 a { display: inline-block; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line, #e5e7eb); text-decoration: none; color: inherit; }
 .casenote { display: inline-block; margin: .35rem 0 0; padding: 4px 10px; border-radius: 8px; background: #103d2c; color: #fff; font-size: 12px; font-weight: 700; }
+
+/* 10. Keyboard: a visible focus ring everywhere it matters, and a skip link. */
+:focus-visible { outline: 3px solid #103d2c; outline-offset: 2px; border-radius: 6px; }
+.search input:focus-visible, #q:focus-visible, .search404 input:focus-visible { outline: 3px solid #103d2c; outline-offset: 2px; }
+.skip { position: absolute; inset-inline-start: -9999px; top: 8px; background: #103d2c; color: #fff; padding: 10px 16px; border-radius: 10px; z-index: 999; font-weight: 700; }
+.skip:focus { inset-inline-start: 8px; }

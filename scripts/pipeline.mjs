@@ -147,9 +147,15 @@ await step('fetch-parse-validate', async () => {
     // publish into the site data, keeping every other chain
     const data = readJson(PATHS.offers, { offers: [], sources: [] });
     const others = (data.offers || []).filter((o) => o.store !== chain.id);
-    const merged = { ...data, generated_at: new Date().toISOString(), offers: others.concat(live) };
+    const mergedOffers = others.concat(live);
+    // The counts are derived, so they are recomputed here rather than carried over
+    // from whatever the file said last time: 571 total beside 869 offers is a lie a
+    // reader has no way to check.
+    const counts = { total: mergedOffers.length };
+    for (const o of mergedOffers) counts[o.store] = (counts[o.store] || 0) + 1;
+    const merged = { ...data, generated_at: new Date().toISOString(), offers: mergedOffers, counts };
     merged.sources = (data.sources || []).filter((s) => s.store !== chain.id)
-      .concat([{ store: chain.id, name: chain.name, url: chain.source, status: 'ok', offers: cat.offers.length, catalog: cat.catalogueId }]);
+      .concat([{ store: chain.id, name: chain.name, url: chain.source, status: 'ok', offers: mergedOffers.filter((o) => o.store === chain.id).length, catalog: cat.catalogueId }]);
     writeJson(PATHS.offers, merged);
     writeState(chain.id, { ...prev, fingerprint: fp, catalogue_id: cat.catalogueId, catalogue_date: cat.catalogueDate || null, last_ok_at: new Date().toISOString(), count: live.length, parsed_count: cat.offers.length, expired_count: cat.offers.length - live.length, advertised: advertised, duplicate_links: duplicateLinks, cards: cards, last_result: 'ok' });
     results.push(`${chain.id}: ${live.length} published (${cat.offers.length} parsed)`);
