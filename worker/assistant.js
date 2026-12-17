@@ -72,15 +72,14 @@ const NOT_COVERED = {
 // the week only has chicken nuggets). Say the match is not exact instead of
 // presenting the nearest thing as the answer.
 // One money format, the same as every card: Turkish grouping, comma decimals, ₺.
-// The answer text used to say "32.5 TL" while the cards under it said "32,50 ₺".
 const tl = (v) => {
   try { return new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v) + ' \u20BA'; }
   catch (e) { return (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' \u20BA'; }
 };
 
+// Never deny a match and then list it: these say what the offers are, not that the
+// question went unanswered.
 const NO_EXACT = {
-  // Never deny a match and then list it: these say what the offers are, not that
-  // the question went unanswered.
   ar: (list) => `أقرب اللي موجود في عروض هذا الأسبوع: ${list}.`,
   en: (list) => `The closest offers this week: ${list}.`,
   tr: (list) => `Bu hafta en yakın fırsatlar: ${list}.`,
@@ -470,6 +469,46 @@ export async function ask(env, snapshot, question, lang, history, prevIds) {
     const t = titleOf(o);
     return e.phrases.reduce((n, ph) => n + (ph.every((p) => t.includes(p)) ? 1 : 0), 0);
   };
+  // One index per request: bucket every title and description token, and keep the
+  // offers per category. A question then looks up candidates instead of scoring
+  // all 862 offers, which is what pushed a four-product question over the Worker
+  // CPU limit. Matching itself is unchanged - the same wordMatch decides.
+  const bucketOf = (w) => stripArPrefix(w).slice(0, 3);
+  const tokIndex = new Map();
+  const exactIndex = new Map();
+  const byCat = new Map();
+  const poolSet = new Set(pool);
+  for (const o of offers) {
+    const seen = new Set();
+    for (const w of titleOf(o)) seen.add(w);
+    for (const w of aboutOf(o)) seen.add(w);
+    for (const w of seen) {
+      const b = bucketOf(w);
+      let bs = tokIndex.get(b);
+      if (!bs) tokIndex.set(b, bs = new Set());
+      bs.add(o);
+      let ex = exactIndex.get(w);
+      if (!ex) exactIndex.set(w, ex = new Set());
+      ex.add(o);
+    }
+    let cat = byCat.get(o.category);
+    if (!cat) byCat.set(o.category, cat = []);
+    cat.push(o);
+  }
+  const candidatesFor = (words) => {
+    const out = new Set();
+    for (const w of words) {
+      const ex = exactIndex.get(w);
+      if (ex) for (const o of ex) out.add(o);
+      const bs = tokIndex.get(bucketOf(w));
+      if (bs) for (const o of bs) out.add(o);
+      // A word shorter than the bucket ("un", "et") can still be the stem of a
+      // longer one, so sweep the buckets that start with it.
+      if (w.length < 3) for (const [k, v] of tokIndex) if (k.startsWith(w)) for (const o of v) out.add(o);
+    }
+    return out;
+  };
+
   const scoreOf = (o, kws, words) => {
     let s = 0;
     // A named product type is the strongest signal there is, and a compound one
@@ -514,11 +553,26 @@ export async function ask(env, snapshot, question, lang, history, prevIds) {
     const t = titleOf(o);
     return entries.some((e) => e.phrases.some((ph) => ph.every((p) => t.some((w) => wordMatch(w, p)))));
   };
-  const ranked = (kws, words) => pool
-    .filter(allowed)
-    .map((o) => ({ o, score: scoreOf(o, kws, words), exact: entries.reduce((n, e) => n + exactOf(o, e), 0), hit: titleHit(o) }))
-    .filter((x) => x.score >= 2)
-    .sort((a, b) => b.score - a.score || b.exact - a.exact || (b.o.discount_pct || 0) - (a.o.discount_pct || 0));
+  const ranked = (kws, words) => {
+    const want = new Set();
+    for (const e of entries) for (const ph of e.phrases) for (const t of ph) want.add(t);
+    for (const k of kws) for (const t of tokens(k)) want.add(t);
+    for (const w of words) want.add(w);
+    let base = pool;
+    if (want.size) {
+      const cand = candidatesFor(want);
+      // A shelf match scores on its own (the category hint), so those rows have
+      // to be candidates even when no word of theirs matched.
+      for (const cat of cats) for (const o of byCat.get(cat) || []) cand.add(o);
+      for (const cat of hintCats) for (const o of byCat.get(cat) || []) cand.add(o);
+      base = [...cand].filter((o) => poolSet.has(o));
+    }
+    return base
+      .filter(allowed)
+      .map((o) => ({ o, score: scoreOf(o, kws, words), exact: entries.reduce((n, e) => n + exactOf(o, e), 0), hit: titleHit(o) }))
+      .filter((x) => x.score >= 2)
+      .sort((a, b) => b.score - a.score || b.exact - a.exact || (b.o.discount_pct || 0) - (a.o.discount_pct || 0));
+  };
 
   // Two chains named in one question: answer the comparison, with the difference
   // stated. "أرخص حليب شوك ولا بيم" is the question a shopper actually asks.

@@ -13,6 +13,13 @@ const ASSET_V = (() => {
     .map((f) => { try { return readFileSync(f, 'utf8'); } catch { return ''; } }).join('\n')).digest('hex').slice(0, 8);
 })();
 const asset = (f) => `/assets/${f}?v=${ASSET_V}`;
+// The chat script is served under a static filename, so the page has to name the
+// version it wants: a browser that never revalidates would otherwise keep an old
+// chat.js for as long as its cache says. Same mechanism the CSS links use.
+const CHAT_V = (() => {
+  try { return createHash('sha256').update(readFileSync('site/chat.js')).digest('hex').slice(0, 8); } catch { return ''; }
+})();
+const CHAT_SRC = '/assets/chat.js' + (CHAT_V ? '?v=' + CHAT_V : '');
 const BRAND = (() => { try { return JSON.parse(readFileSync('data/brand.json', 'utf8')); } catch { return { ar: 'أكتويل فيترين', en: 'Aktüel Vitrin', tr: 'Aktüel Vitrin' }; } })();
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -122,7 +129,7 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${pathFor
 </main>
 <footer class="site-foot"><div class="wrap foot-in"><div><h2>Aktüel Vitrin</h2><p class="small">BİM · Şok · Bizim Toptan · Happy Center</p></div></div></footer>
 <script id="ui" type="application/json">${JSON.stringify({ t, cats: Object.fromEntries(CATEGORIES.map((c) => [c.slug, c[lang]])), months: MONTHS[lang] })}</script>
-<script src="/assets/chat.js" defer></script>
+<script src="${CHAT_SRC}" defer></script>
 </body></html>`;
   const dir = 'dist' + pathFor(lang, 'chat');
   mkdirSync(dir, { recursive: true });

@@ -3,6 +3,19 @@
    back to the cached page; assets come from the cache; nothing under /api is ever
    cached, because a stale price is worse than no price. */
 const CACHE = 'av-__BUILD__';
+
+// The one page the service worker may show for a URL it has never seen: a plain
+// notice, in the site's three languages, with a retry. It is deliberately not the
+// site shell, so it can never be mistaken for the page that was asked for.
+const OFFLINE = `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>غير متصل - Aktüel Vitrin</title>
+<body style="font:16px/1.6 system-ui,sans-serif;margin:0;padding:2rem 1.25rem;background:#FAF6F0;color:#103d2c">
+<h1 style="font-size:1.25rem;margin:0 0 .75rem">هذه الصفحة غير محفوظة على جهازك</h1>
+<p style="margin:0 0 .5rem">الاتصال انقطع قبل أن نحمّلها. أعد المحاولة بعد لحظات.</p>
+<p style="margin:0 0 1rem;direction:ltr;text-align:left">This page is not saved on your device. Check your connection and try again.</p>
+<p style="margin:0 0 1rem;direction:ltr;text-align:left">Bu sayfa cihazınızda kayıtlı değil. Bağlantınızı kontrol edip tekrar deneyin.</p>
+<p><a href="#" onclick="location.reload();return false" style="display:inline-block;padding:.7rem 1.1rem;border-radius:999px;background:#103d2c;color:#fff;text-decoration:none;font-weight:700">إعادة المحاولة / Retry / Tekrar dene</a></p>
+</body></html>`;
+
 const SHELL = ['/', '/assets/app.css', '/assets/app.js', '/assets/lexicon.js', '/assets/sheets.js', '/assets/list.js', '/manifest.webmanifest', '/data/page.json'];
 
 self.addEventListener('install', (e) => {
@@ -20,7 +33,16 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; }).catch(() => caches.match(req).then((hit) => hit || caches.match('/'))));
+    e.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; }).catch(async () => {
+      // A failed navigation used to fall back to caches.match('/') - the home page
+      // served at whatever URL was asked for. That is how a returning visitor saw
+      // the home page under /store/sok/ once, right after a deploy, while the edge
+      // was switching and the request failed. Only this URL's own cached copy is a
+      // correct answer; if there is none, say so instead of showing another page.
+      const hit = await caches.match(req, { ignoreSearch: true });
+      if (hit) return hit;
+      return new Response(OFFLINE, { status: 503, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+    }));
     return;
   }
   // Assets come from the cache and are refreshed in the background: cache-first

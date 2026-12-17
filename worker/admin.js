@@ -151,9 +151,13 @@ async function adminData(env) {
   } catch (e) { versions = []; }
   versions.sort((a, b) => String(b.at).localeCompare(String(a.at)));
   // The pipeline pushes the same catalogue under each deploy id, so three rows
-  // with one timestamp are one version, not three.
+  // with one timestamp and one total are one version, not three. Same timestamp
+  // with a different total is a different catalogue and must stay.
   const seenAt = new Set();
-  versions = versions.filter((v) => (seenAt.has(v.at) ? false : (seenAt.add(v.at), true)));
+  versions = versions.filter((v) => {
+    const k = String(v.at) + '|' + v.total;
+    return seenAt.has(k) ? false : (seenAt.add(k), true);
+  });
   const prev = versions.find((v) => v.at && snap.generated_at && String(v.at) < String(snap.generated_at)) || null;
   const dayAgo = versions.find((v) => v.at && Date.now() - new Date(v.at).getTime() >= 20 * 3600e3) || null;
   const deltaOf = (from) => {
@@ -372,7 +376,11 @@ async function load(){
   const dlt=DATA.delta;
   document.getElementById('deployline').textContent=(DATA.deploy?('last deploy '+DATA.deploy.id+' at '+fmt(DATA.deploy.at)+' (Istanbul)'):'no deploy recorded yet')
     +(dlt?(' · since the previous publish ('+fmt(dlt.since)+'): '+(dlt.total>=0?'+':'')+dlt.total+' offers'+Object.keys(dlt.by_chain).map(k=>' · '+k+' '+(dlt.by_chain[k]>=0?'+':'')+dlt.by_chain[k]).join(''))
-      :((DATA.versions||[]).length?(' · no earlier snapshot to compare with yet (every version so far carries the same catalogue)'):' · no versioned snapshots in KV yet'));
+      :((DATA.versions||[]).length
+        ? ((DATA.versions.some(v=>DATA.snapshot&&v.at===DATA.snapshot.generated_at&&v.total===DATA.snapshot.total))
+          ? ' · no earlier snapshot to compare with yet (every version so far carries the same catalogue)'
+          : ' · the live catalogue is not among the versioned snapshots - nothing to restore to it')
+        : ' · no versioned snapshots in KV yet'));
   const alerts=(DATA.alerts||[]);
   document.getElementById('alerts').innerHTML=alerts.length?alerts.map(a=>'<div class="row" style="margin:4px 0"><span class="pill '+a.level+'">'+a.level+'</span><span>'+esc(a.text)+'</span></div>').join(''):'<span class="pill ok">all clear</span>';
   document.getElementById('chains').innerHTML='<tr><th>Chain</th><th>Live products</th><th>Last run</th><th>Publication day</th><th>Catalogue</th><th>State</th><th>Actions</th></tr>'+

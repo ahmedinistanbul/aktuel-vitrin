@@ -297,8 +297,22 @@ const deployStep = () => {
   const out = execFileSync('npx', ['wrangler', 'pages', 'deploy', 'dist', '--project-name', 'aktuel-vitrin', '--branch', 'main', '--commit-dirty=true'], { env }).toString();
   const id = (out.match(/https:\/\/([a-z0-9]+)\.aktuel-vitrin\.pages\.dev/) || [])[1] || 'unknown';
   const pages = execFileSync('bash', ['-lc', 'find dist -name index.html | wc -l']).toString().trim();
-  writeJson('/tmp/deploy-last.json', { id, at: new Date().toISOString(), pages: Number(pages) });
-  return { detail: `deploy ${id}, ${pages} pages` };
+  // The record has to be able to say what shipped and whether it was degraded: a
+  // record that cannot say "degraded" is the silence we just closed. This is the
+  // file push-snapshot puts in KV as deploy:last, so it is the record the status
+  // endpoint and the admin page read.
+  const snap = readJson('data/published.json', { offers: [], freshness: [] });
+  const fresh = snap.freshness || [];
+  const stale = fresh.filter((f) => f.stale).map((f) => f.chain);
+  writeJson('/tmp/deploy-last.json', {
+    id,
+    at: new Date().toISOString(),
+    pages: Number(pages),
+    offers: (snap.offers || []).length,
+    degraded: stale.join(','),
+    freshness: fresh,
+  });
+  return { detail: `deploy ${id}, ${pages} pages, ${(snap.offers || []).length} offers${stale.length ? ', DEGRADED: ' + stale.join(',') : ''}` };
 };
 const perChain = (list) => list.reduce((m, o) => ({ ...m, [o.store]: (m[o.store] || 0) + 1 }), {});
 
@@ -421,8 +435,8 @@ await step('verify', () => {
   if (NO_DEPLOY || DRY) return 'skipped';
   const css = execFileSync('bash', ['-lc', 'curl -s "https://aktuel-vitrin.pages.dev/assets/app.css?v=$(date +%s)"']).toString();
   if (!css.includes('--brand')) throw new Error('served app.css is not the real stylesheet');
-  // KV is eventually consistent: publish.sh already allows up to 90 seconds, and
-  // this check read it once. One slow propagation turned a good deploy into a red
+  // KV is eventually consistent: the snapshot push allows up to 90 seconds, and this
+  // check used to read it once. One slow propagation turned a good deploy into a red
   // run, so it waits for the same window before it calls a disagreement.
   const built = readJson('data/published.json', { offers: [] }).offers.length;
   let apiCount = -1;
