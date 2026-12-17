@@ -385,7 +385,15 @@ function pageShell({ lang, route, title, desc, body, offers, h1, lead, scope }) 
   const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(url(route, l))}">`).join('\n');
   const langLinks = LANGS.map((l) => `<a href="${esc(pathFor(route, l))}" data-lang-link="1" hreflang="${l}" lang="${l}" ${l === lang ? 'aria-current="true"' : ''}>${T[l].switchName}</a>`).join('');
   const readDate = fmtDate(String(data.generated_at || '').slice(0, 10), lang);
-  const payload = JSON.stringify(offers).replace(/</g, '\\u003c');
+  // Only the fields the page's own scripts read: the full offer objects carry three
+  // descriptions each and a source URL, and none of that is used in the browser.
+  const CLIENT_FIELDS = ['id', 'title', 'brand', 'unit', 'price', 'old_price', 'discount_pct', 'store', 'category', 'image', 'valid', 'source', 'price_stamped'];
+  const slim = (o) => {
+    const out = {};
+    for (const k of CLIENT_FIELDS) if (o[k] !== undefined && o[k] !== null) out[k] = o[k];
+    return out;
+  };
+  const payload = JSON.stringify(offers.map(slim)).replace(/</g, '\\u003c');
   const ui = JSON.stringify({
     cats: Object.fromEntries(CATEGORIES.map((c) => [c.slug, c[lang]])),
     months: MONTHS[lang], catalogue: t.catalogue, weekDeals: t.weekDeals, shown: t.shown, loadMore: t.loadMore,
