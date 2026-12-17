@@ -1,34 +1,53 @@
-/* Shopping list: the visitor's items, and what the same list costs at each chain.
-   Everything is computed in the browser from the offers payload already on the
-   page. Nothing is stored on a server, and nothing is invented: a chain that does
-   not carry an item is shown as missing it, never priced for it. */
+/* Shopping list: the visitor's items with quantities, and what the same list costs
+   at each chain. Everything is computed in the browser from the offers payload
+   already on the page. Nothing is stored on a server, and nothing is invented: a
+   chain that does not carry an item is shown as missing it, never priced for it. */
 (function () {
   var LANG = document.body.getAttribute('data-lang') || 'ar';
-  var KEY = 'av:list:v1';
+  var KEY = 'av:list:v2';
+  var OLD = 'av:list:v1';
   var S = {
-    ar: { empty: 'قائمتك فارغة. أضف منتجات من أي عرض بزر + .', item: 'المنتج', store: 'المتجر', price: 'السعر', remove: 'حذف',
+    ar: { empty: 'قائمتك فارغة. أضف منتجات من أي عرض بزر + .', remove: 'حذف', less: 'أنقص', more: 'أضف واحداً',
           perChain: 'تكلفة القائمة في كل متجر', cheapest: 'الأرخص', missing: 'ينقصه {n}', complete: 'كل الأصناف متوفرة',
-          total: 'المجموع', none: 'لا يوجد', clear: 'إفراغ القائمة', count: '{n} صنفاً', noComplete: 'لا يوجد متجر واحد فيه كل الأصناف - الأرقام أدناه لما يوفره كل متجر.' },
-    en: { empty: 'Your list is empty. Add products from any offer with the + button.', item: 'Item', store: 'Store', price: 'Price', remove: 'Remove',
+          clear: 'إفراغ القائمة', count: '{n} صنفاً', noComplete: 'لا يوجد متجر واحد فيه كل الأصناف - الأرقام أدناه لما يوفره كل متجر.', each: 'الحبة' },
+    en: { empty: 'Your list is empty. Add products from any offer with the + button.', remove: 'Remove', less: 'One less', more: 'One more',
           perChain: 'What this list costs at each store', cheapest: 'Cheapest', missing: '{n} missing', complete: 'has everything',
-          total: 'Total', none: 'none', clear: 'Empty the list', count: '{n} items', noComplete: 'No single store has everything on this list - the totals below cover what each one carries.' },
-    tr: { empty: 'Listeniz boş. Herhangi bir fırsattan + düğmesiyle ürün ekleyin.', item: 'Ürün', store: 'Market', price: 'Fiyat', remove: 'Kaldır',
+          clear: 'Empty the list', count: '{n} items', noComplete: 'No single store has everything on this list - the totals below cover what each one carries.', each: 'each' },
+    tr: { empty: 'Listeniz boş. Herhangi bir fırsattan + düğmesiyle ürün ekleyin.', remove: 'Kaldır', less: 'Bir eksilt', more: 'Bir ekle',
           perChain: 'Bu listenin her marketteki tutarı', cheapest: 'En ucuz', missing: '{n} eksik', complete: 'hepsi var',
-          total: 'Toplam', none: 'yok', clear: 'Listeyi boşalt', count: '{n} ürün', noComplete: 'Bu listedeki her şeyi taşıyan tek bir market yok - aşağıdaki tutarlar her marketin taşıdığını kapsıyor.' },
+          clear: 'Listeyi boşalt', count: '{n} ürün', noComplete: 'Bu listedeki her şeyi taşıyan tek bir market yok - aşağıdaki tutarlar her marketin taşıdığını kapsıyor.', each: 'adet' },
   }[LANG];
 
   var NAMES = { bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', happy: 'Happy Center', a101: 'A101', migros: 'Migros', carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar' };
   var ORDER = ['bim', 'sok', 'bizimtoptan', 'happy', 'a101', 'migros', 'carrefoursa', 'tarimkredi', 'hakmar'];
 
-  function ids() { try { var v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
-  function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a.slice(0, 200))); } catch (e) {} }
+  function read() {
+    try {
+      var v = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (Array.isArray(v)) return v.filter(function (x) { return x && x.id; }).map(function (x) { return { id: String(x.id), qty: Math.max(1, Math.min(99, Number(x.qty) || 1)) }; });
+      var old = JSON.parse(localStorage.getItem(OLD) || '[]');
+      if (Array.isArray(old)) return old.filter(function (id) { return typeof id === 'string'; }).map(function (id) { return { id: id, qty: 1 }; });
+    } catch (e) {}
+    return [];
+  }
+  function write(a) { try { localStorage.setItem(KEY, JSON.stringify(a.slice(0, 200))); } catch (e) {} }
   function money(v) { return (Math.round(v * 100) / 100).toFixed(2).replace('.', LANG === 'en' ? '.' : ','); }
 
   window.avList = {
-    ids: ids,
-    add: function (id) { var a = ids(); if (a.indexOf(id) < 0) { a.push(id); save(a); } render(); syncBar(); },
-    remove: function (id) { save(ids().filter(function (x) { return x !== id; })); render(); syncBar(); },
-    count: function () { return ids().length; },
+    items: read,
+    add: function (id) {
+      var a = read();
+      var hit = null;
+      a.forEach(function (x) { if (x.id === id) hit = x; });
+      if (hit) hit.qty = Math.min(99, hit.qty + 1); else a.push({ id: String(id), qty: 1 });
+      write(a); render(); syncBar();
+    },
+    setQty: function (id, qty) {
+      var a = read().map(function (x) { return x.id === id ? { id: x.id, qty: Math.max(1, Math.min(99, qty)) } : x; });
+      write(a); render(); syncBar();
+    },
+    remove: function (id) { write(read().filter(function (x) { return x.id !== id; })); render(); syncBar(); },
+    count: function () { return read().reduce(function (n, x) { return n + x.qty; }, 0); },
   };
 
   // A link can carry a list: /list/?ids=a,b,c. Merged into the saved list, so a
@@ -36,10 +55,15 @@
   (function seedFromLink() {
     var m = /[?&]ids=([^&]+)/.exec(location.search);
     if (!m) return;
-    var incoming = decodeURIComponent(m[1]).split(',').filter(Boolean);
-    var a = ids();
-    incoming.forEach(function (id) { if (a.indexOf(id) < 0) a.push(id); });
-    save(a);
+    var a = read();
+    // "id" or "id:2" - a shared list carries quantities with it.
+    decodeURIComponent(m[1]).split(',').filter(Boolean).forEach(function (part) {
+      var bits = part.split(':');
+      var id = bits[0];
+      var qty = Math.max(1, Math.min(99, Number(bits[1]) || 1));
+      if (!a.some(function (x) { return x.id === id; })) a.push({ id: id, qty: qty });
+    });
+    write(a);
   })();
 
   var ALL = [];
@@ -47,10 +71,12 @@
   var byId = {};
   ALL.forEach(function (o) { byId[o.id] = o; });
 
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+
   function syncBar() {
     var bar = document.getElementById('listbar');
     if (!bar) return;
-    var n = ids().length;
+    var n = window.avList.count();
     bar.hidden = n === 0;
     var c = bar.querySelector('.listbar-n');
     if (c) c.textContent = S.count.replace('{n}', String(n));
@@ -59,51 +85,64 @@
   function render() {
     var root = document.getElementById('list-root');
     if (!root) return;
-    var items = ids().map(function (id) { return byId[id]; }).filter(Boolean);
-    if (!items.length) {
-      root.innerHTML = '<p class="listempty">' + S.empty + '</p>';
-      return;
-    }
-    var rows = items.map(function (o) {
-      return '<li class="lrow"><a class="ltitle" href="' + (LANG === 'ar' ? '/offer/' : '/' + LANG + '/offer/') + o.id + '/">' + esc(o.title) + '</a>' +
+    var items = read().map(function (x) {
+      var o = byId[x.id];
+      return o ? { offer: o, qty: x.qty } : null;
+    }).filter(Boolean);
+    if (!items.length) { root.innerHTML = '<p class="listempty">' + S.empty + '</p>'; return; }
+
+    var rows = items.map(function (it) {
+      var o = it.offer;
+      var href = (LANG === 'ar' ? '/offer/' : '/' + LANG + '/offer/') + o.id + '/';
+      return '<li class="lrow">' +
+        '<a class="ltitle" href="' + href + '">' + esc(o.title) + '</a>' +
         '<span class="lstore">' + esc(NAMES[o.store] || o.store) + '</span>' +
-        '<span class="lprice">' + money(o.price) + ' ₺</span>' +
+        '<span class="lqty"><button class="lstep" type="button" data-dec="' + esc(o.id) + '" aria-label="' + S.less + '">−</button>' +
+        '<b>' + it.qty + '</b><button class="lstep" type="button" data-inc="' + esc(o.id) + '" aria-label="' + S.more + '">+</button></span>' +
+        '<span class="lprice">' + money(o.price * it.qty) + ' ₺</span>' +
+        (it.qty > 1 ? '<span class="leach">' + money(o.price) + ' ₺ ' + S.each + '</span>' : '') +
         '<button class="lrm" type="button" data-rm="' + esc(o.id) + '" aria-label="' + S.remove + '">×</button></li>';
     }).join('');
 
-    var stores = ORDER.filter(function (s) { return items.some(function (o) { return o.store === s; }); });
+    var stores = ORDER.filter(function (s) { return items.some(function (it) { return it.offer.store === s; }); });
     var totals = stores.map(function (s) {
-      var have = items.filter(function (o) { return o.store === s; });
-      var sum = have.reduce(function (a, o) { return a + o.price; }, 0);
-      return { store: s, total: sum, have: have.length, missing: items.length - have.length };
+      var have = items.filter(function (it) { return it.offer.store === s; });
+      var sum = have.reduce(function (a, it) { return a + it.offer.price * it.qty; }, 0);
+      return { store: s, total: sum, missing: items.length - have.length };
     }).sort(function (a, b) {
       if (a.missing !== b.missing) return a.missing - b.missing;
       return a.total - b.total;
     });
-    var best = totals.length ? totals[0] : null;
+    // One rule, one place: a chain is the cheapest only if it carries every item.
+    var best = totals.filter(function (t) { return t.missing === 0; })[0] || null;
     var trows = totals.map(function (t) {
-      var pill = (best && t.store === best.store && t.missing === 0) ? '<span class="lpill">' + S.cheapest + '</span>' : '';
+      var isBest = !!(best && t.store === best.store);
+      var pill = isBest ? '<span class="lpill">' + S.cheapest + '</span>' : '';
       var miss = t.missing ? S.missing.replace('{n}', String(t.missing)) : S.complete;
-      return '<li class="lchain' + (best && t.store === best.store && t.missing === 0 ? ' best' : '') + '">' +
+      return '<li class="lchain' + (isBest ? ' best' : '') + '">' +
         '<span class="lname">' + esc(NAMES[t.store] || t.store) + pill + '</span>' +
         '<span class="lmiss">' + esc(miss) + '</span>' +
         '<span class="ltotal">' + money(t.total) + ' ₺</span></li>';
     }).join('');
 
-    var note = totals.some(function (t) { return t.missing === 0; }) ? '' : '<p class="lnote">' + S.noComplete + '</p>';
+    var note = best ? '' : '<p class="lnote">' + S.noComplete + '</p>';
     root.innerHTML = '<ul class="llist">' + rows + '</ul>' +
       '<h2 class="lh2">' + S.perChain + '</h2>' + note + '<ul class="lchains">' + trows + '</ul>' +
       '<button class="chip" type="button" id="lclear">' + S.clear + '</button>';
   }
 
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
-
   document.addEventListener('click', function (e) {
-    var add = e.target.closest ? e.target.closest('[data-add]') : null;
+    var el = e.target.closest ? e.target : null;
+    if (!el) return;
+    var add = el.closest('[data-add]');
     if (add) { e.preventDefault(); e.stopPropagation(); window.avList.add(add.getAttribute('data-add')); return; }
-    var rm = e.target.closest ? e.target.closest('[data-rm]') : null;
+    var inc = el.closest('[data-inc]');
+    if (inc) { e.preventDefault(); var i1 = inc.getAttribute('data-inc'); var cur = read().filter(function (x) { return x.id === i1; })[0]; window.avList.setQty(i1, (cur ? cur.qty : 1) + 1); return; }
+    var dec = el.closest('[data-dec]');
+    if (dec) { e.preventDefault(); var i2 = dec.getAttribute('data-dec'); var c2 = read().filter(function (x) { return x.id === i2; })[0]; if (c2 && c2.qty > 1) window.avList.setQty(i2, c2.qty - 1); else window.avList.remove(i2); return; }
+    var rm = el.closest('[data-rm]');
     if (rm) { e.preventDefault(); window.avList.remove(rm.getAttribute('data-rm')); return; }
-    if (e.target.id === 'lclear') { save([]); render(); syncBar(); }
+    if (el.id === 'lclear') { write([]); render(); syncBar(); }
   });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { render(); syncBar(); });
