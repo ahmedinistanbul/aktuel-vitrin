@@ -6,13 +6,9 @@ name: pipeline
 # not a schedule table: 07:30 Istanbul is 04:30 UTC in winter.
 
 on:
-  # TEMPORARY: the schedule is switched off until the BİM state/published
-  # disagreement is fixed. A forced bim run set state to 314 offers while
-  # data/published.json and the live site still carry 223, so a scheduled run
-  # could skip a real update or publish a set that disagrees with the panel.
-  # Re-enable by restoring the two cron entries below once that is settled:
-  #   - cron: '30 4 * * *'   # 07:30 Europe/Istanbul (winter)
-  #   - cron: '30 15 * * *'
+  schedule:
+    - cron: '30 4 * * *'    # 07:30 Europe/Istanbul (winter)
+    - cron: '30 15 * * *'   # 18:30 Europe/Istanbul (winter)
   workflow_dispatch:
     inputs:
       chain:
