@@ -11,7 +11,18 @@ const NUM = (s) => {
 
 // "500 g", "1,5 kg", "2 lt", "330 ml", "1 L", "6 x 200 ml", "12'li", "36'lı"
 export function parseSize(title, unit) {
-  const text = `${title || ''} ${unit || ''}`.toLowerCase().replace(/\u00a0/g, ' ');
+  // The merchant's own unit field wins over a guess from the title: it is the
+  // field the chain fills in, and a title can carry two numbers ("36 g 36'lı").
+  const fromUnit = parseText(unit);
+  if (fromUnit.grams || fromUnit.litres) {
+    const fromTitle = parseText(title);
+    return { grams: fromUnit.grams, litres: fromUnit.litres, pieces: fromUnit.pieces || fromTitle.pieces };
+  }
+  return parseText(title);
+}
+
+function parseText(raw) {
+  const text = String(raw || '').toLowerCase().replace(/\u00a0/g, ' ');
   let grams = null;
   let litres = null;
   let pieces = null;

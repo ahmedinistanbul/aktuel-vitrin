@@ -419,3 +419,5 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
   font-size: .95rem; cursor: pointer; color: var(--brand, #0b6b4f); }
 .leach { grid-column: 1 / -1; font-size: .72rem; color: var(--muted, #6b7280); }
 .lrow { grid-template-columns: 1fr auto auto auto auto; }
+
+.calnote { font-size: .78rem; color: var(--muted, #6b7280); margin: .6rem 0 0; }

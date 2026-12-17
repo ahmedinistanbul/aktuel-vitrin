@@ -88,11 +88,12 @@ const T = {
     listTitle: 'قائمة مشترياتك',
     listLead: 'أضف ما تحتاجه من أي عرض، ونحسب لك تكلفة القائمة نفسها في كل متجر - ومن ينقصه صنف نقوله لك بدل أن نخمّن سعره.',
     storeWord: 'المتجر',
-    publishesOn: 'ينزل الكتالوج أيام',
+    publishesOn: 'أيام نتحقق من كتالوج جديد',
     lastRead: 'آخر قراءة',
-    nextExpected: 'الكتالوج القادم',
+    nextExpected: 'الكتالوج القادم المتوقع',
     offersWord: 'عرضاً',
     today: 'اليوم',
+    calNote: 'هذه أيام الزحف عندنا لا مواعيد معلنة من المتجر: قد يقدّم المتجر كتالوجه أو يؤخره، ونتحقق كل يوم في الموعد.',
     storeNow: 'عروض المتجر اليوم',
     priceBands: { u50: 'أقل من 50 ₺', '50-100': '50–100 ₺', '100-200': '100–200 ₺', '200p': '200 ₺ وأكثر' },
     catalogue: 'كتالوج', weekDeals: 'عروض الأسبوع',
@@ -127,11 +128,12 @@ const T = {
     listTitle: 'Your shopping list',
     listLead: 'Add what you need from any offer and we price the same list at every store - and say which store is missing an item instead of guessing its price.',
     storeWord: 'Store',
-    publishesOn: 'New catalogue on',
+    publishesOn: 'Days we check for a new catalogue',
     lastRead: 'Last read',
-    nextExpected: 'Next catalogue',
+    nextExpected: 'Expected next catalogue',
     offersWord: 'offers',
     today: 'today',
+    calNote: 'These are our check days, not dates the store announced: a store can move its catalogue earlier or later, and we look again on the scheduled day.',
     storeNow: "This store's offers today",
     priceBands: { u50: 'under 50 ₺', '50-100': '50–100 ₺', '100-200': '100–200 ₺', '200p': '200 ₺ and up' },
     catalogue: 'Catalogue', weekDeals: "Week's deals",
@@ -166,11 +168,12 @@ const T = {
     listTitle: 'Alışveriş listeniz',
     listLead: 'İhtiyacınızı herhangi bir fırsattan ekleyin; aynı listenin her marketteki tutarını hesaplıyoruz - bir ürünü olmayan marketi tahmin etmek yerine söylüyoruz.',
     storeWord: 'Market',
-    publishesOn: 'Yeni katalog günleri',
+    publishesOn: 'Yeni katalog kontrol günlerimiz',
     lastRead: 'Son okuma',
-    nextExpected: 'Sıradaki katalog',
+    nextExpected: 'Beklenen sonraki katalog',
     offersWord: 'fırsat',
     today: 'bugün',
+    calNote: 'Bunlar marketin ilan ettiği tarihler değil, bizim kontrol günlerimiz: market kataloğunu öne veya geriye alabilir; planlanan günde yeniden bakıyoruz.',
     storeNow: 'Bu marketin güncel fırsatları',
     priceBands: { u50: '50 ₺ altı', '50-100': '50–100 ₺', '100-200': '100–200 ₺', '200p': '200 ₺ ve üzeri' },
     catalogue: 'Katalog', weekDeals: 'Haftanın Fırsatları',
@@ -541,6 +544,7 @@ function calendarTable(lang) {
   </li>`).join('');
   return `<section class="cal">
   <ul class="callist">${body}</ul>
+  <p class="calnote">${esc(t.calNote)}</p>
 </section>`;
 }
 
