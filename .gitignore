@@ -11,7 +11,3 @@ data/snapshots/
 # local wrangler cache (account ids, temp builds)
 .wrangler/
 worker/.wrangler/
-
-# local wrangler cache (account ids, temp builds)
-.wrangler/
-worker/.wrangler/
