@@ -59,3 +59,17 @@ Every publish keeps a versioned copy of the snapshot it pushed, under the KV key
 
 The offers themselves are also restored automatically: a step that fails after the
 site data was rewritten copies `data/offers.prev.json` back over `data/offers.json`.
+
+## Reading the run history
+
+Health and run history are read from the deployed status endpoint, never from a
+local `data/pipeline-runs.jsonl`. That file in a working tree is a snapshot of
+whenever the tree was packed, so it goes stale the moment CI runs, and judging
+the pipeline from it reports it as stopped while it is publishing.
+
+    node scripts/status-check.mjs
+
+It prints the newest runs, any failures, each chain's state and the API's offer
+counts. The status object's `runs` array is the pipeline's own history
+(`data/pipeline-runs.jsonl`); `ingest_runs` is the retired ingest runner's
+chain-level log, kept for reference only and never a health signal.

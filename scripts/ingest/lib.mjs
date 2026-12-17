@@ -114,7 +114,18 @@ export function logRun(entry) {
   appendFileSync(PATHS.log, JSON.stringify(entry) + '\n');
 }
 
+// The run history is the pipeline's own log. data/ingest-log.jsonl belongs to the
+// retired ingest runner: it stopped at 2026-12-17T00:28 and reading it made the
+// status claim the pipeline had stopped there while it kept publishing.
+const RUN_LOG = 'data/pipeline-runs.jsonl';
 export function lastRuns(limit = 40) {
+  if (!existsSync(RUN_LOG)) return [];
+  const lines = readFileSync(RUN_LOG, 'utf8').trim().split('\n').filter(Boolean);
+  return lines.slice(-limit).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+}
+// The old chain-level log, kept only so the admin can still read the retired
+// runner's history if anyone asks what it did.
+export function legacyIngestRuns(limit = 40) {
   if (!existsSync(PATHS.log)) return [];
   const lines = readFileSync(PATHS.log, 'utf8').trim().split('\n').filter(Boolean);
   return lines.slice(-limit).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);

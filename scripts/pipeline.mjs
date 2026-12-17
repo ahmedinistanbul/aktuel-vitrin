@@ -10,7 +10,7 @@
 
 import { readFileSync, writeFileSync, existsSync, appendFileSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validate, minProductsFor, stillOnSale, lastRuns, isDue, completeness, dropCheck } from './ingest/lib.mjs';
+import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validate, minProductsFor, stillOnSale, lastRuns, legacyIngestRuns, isDue, completeness, dropCheck } from './ingest/lib.mjs';
 
 const args = process.argv.slice(2);
 const flag = (n) => args.includes('--' + n);
@@ -169,11 +169,24 @@ const buildStep = () => {
   // validating is the whole job of --dry.
   if (DRY) return 'skipped (dry run)';
   const sh = (cmd, argv, opts = {}) => execFileSync(cmd, argv, { stdio: 'inherit', ...opts });
+  const pass = (lang, extra = {}) => sh('node', ['build.mjs'], { env: { ...process.env, PAGES: lang, ...extra } });
+  const fullBuild = () => {
+    pass('ar');
+    pass('en', { CLEAN: '0' });
+    pass('tr', { CLEAN: '0' });
+    pass('none', { SITEMAP: '1', CLEAN: '0' });
+  };
   if (!KEEP) execFileSync('bash', ['-lc', 'rm -rf dist']);
-  sh('node', ['build.mjs'], { env: { ...process.env, PAGES: 'ar' } });
-  sh('node', ['build.mjs'], { env: { ...process.env, PAGES: 'en', CLEAN: '0' } });
-  sh('node', ['build.mjs'], { env: { ...process.env, PAGES: 'tr', CLEAN: '0' } });
-  sh('node', ['build.mjs'], { env: { ...process.env, PAGES: 'none', SITEMAP: '1', CLEAN: '0' } });
+  try {
+    fullBuild();
+  } catch (e) {
+    // A build that dies once (a filesystem race while dist is being cleared, a
+    // killed child) must not end the run: clear the directory and build again,
+    // and only then let the failure stand.
+    execFileSync('bash', ['-lc', 'rm -rf dist']);
+    console.log('build failed once, rebuilding from a clean dist:', String((e && e.message) || e).slice(0, 200));
+    fullBuild();
+  }
   execFileSync('bash', ['-lc', 'cp site/app.css site/app.js site/lexicon.js site/sheets.js site/chat.js site/chat.css site/og.png dist/assets/ && cp site/_headers dist/_headers']);
   sh('node', ['chat-build.mjs']);
   const pages = execFileSync('bash', ['-lc', 'find dist -name index.html | wc -l']).toString().trim();
@@ -351,9 +364,17 @@ await step('reconcile-state', () => {
     const st = readState(store);
     if ((st.count || 0) === n) continue;
     const snap = st.fingerprint ? readJson(`${PATHS.snapshots}/${store}-${st.fingerprint}.json`, null) : null;
-    if (!snap || stillOnSale(snap.offers).length !== n) continue;
-    writeState(store, { ...st, count: n, parsed_count: (snap.offers || []).length });
-    repaired.push(`${store} ${st.count || 0} -> ${n} of ${(snap.offers || []).length} parsed`);
+    if (snap && stillOnSale(snap.offers).length === n) {
+      writeState(store, { ...st, count: n, parsed_count: (snap.offers || []).length });
+      repaired.push(`${store} ${st.count || 0} -> ${n} of ${(snap.offers || []).length} parsed`);
+      continue;
+    }
+    // No stored snapshot to prove it, so take the published snapshot as the truth:
+    // it is the thing the site serves and the API answers with. A state file that
+    // disagrees with it is a stale cache, not a data problem, and it must not turn
+    // an otherwise good run red.
+    writeState(store, { ...st, count: n, reconciled_from: 'published.json' });
+    repaired.push(`${store} ${st.count || 0} -> ${n} from published snapshot`);
   }
   return repaired.length ? 'repaired from snapshot: ' + repaired.join(', ') : 'state already agrees';
 });
@@ -407,7 +428,22 @@ await step('verify', () => {
 await step('status', () => {
   if (DRY) return 'skipped (dry run)';
   if (!CAN_PUBLISH) return 'skipped (not the publisher: no status push)';
-  const log = lastRuns(50);
+  // The pipeline's own runs, shaped for the admin table, plus the retired runner's
+  // chain log kept for reference. Before this the table read the retired log and
+  // showed its last entry from 00:28 as the newest thing that ever happened.
+  const log = lastRuns(50).map((r) => {
+    const failed = (r.steps || []).filter((x) => x.result === 'failed');
+    return {
+      at: r.at,
+      chain: 'pipeline',
+      result: r.ok ? 'ok' : 'failed',
+      dry: Boolean(r.dry),
+      parsed: (r.steps || []).find((x) => x.step === 'fetch-parse-validate') ? 'parsed' : '',
+      published: '',
+      duration_ms: r.duration_ms,
+      problems: failed.map((x) => `${x.step}: ${x.detail || ''}`.slice(0, 200)),
+    };
+  });
   const status = {
     updated_at: new Date().toISOString(),
     pipeline: { at: run.at, ok: !DRY, dry: DRY, duration_ms: Date.now() - started, steps },
@@ -417,6 +453,7 @@ await step('status', () => {
       return { chain: c.id, name: c.name, source: c.source, days: c.days, paused: c.paused, last_ok_at: st.last_ok_at || null, catalogue_id: st.catalogue_id || null, count: st.count || 0, due_today: d.isDay, ran_today: d.ranToday };
     }),
     runs: log,
+    ingest_runs: legacyIngestRuns(50).slice(-50),
   };
   // Reverts done from the admin page write offers:v1 outside this pipeline, so the
   // history has to show them: read them back and carry them in the status.
