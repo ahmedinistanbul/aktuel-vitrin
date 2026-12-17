@@ -90,6 +90,15 @@ const T = {
     noSize: 'الحجم غير مذكور',
     archiveLink: 'أرشيف كتالوجات هذا المتجر',
     calendar: 'مواعيد الكتالوجات',
+    priceIndex: 'مؤشر الأسعار',
+    priceIndexLead: 'متوسط سعر سلة ثابتة: المنتجات التي ظهرت في كل أسبوع سجّلناه، لكل متجر على حدة. لا نضيف تقديراً ولا نقطة بداية من عندنا.',
+    basedOnWeeks: 'مبني على {n}',
+    weekOne: 'أسبوع واحد مسجّل',
+    weeksMany: 'أسابيع مسجّلة',
+    weekCol: 'الأسبوع',
+    basketOf: 'سلة {n} منتج',
+    needTwo: 'المقارنة تحتاج أسبوعاً ثانياً',
+    changeCol: 'التغير',
     priceHistory: 'سعر هذا المنتج في الأسابيع السابقة',
     priceSince: 'التغير منذ أول أسبوع سجّلناه: {p}',
     myList: 'قائمتي',
@@ -133,6 +142,15 @@ const T = {
     noSize: 'Size not stated',
     archiveLink: "This store's catalogue archive",
     calendar: 'Catalogue calendar',
+    priceIndex: 'Price index',
+    priceIndexLead: 'The average price of a fixed basket: the products that appear in every week we recorded, per chain. No estimate and no baseline of our own.',
+    basedOnWeeks: 'Based on {n}',
+    weekOne: 'recorded week',
+    weeksMany: 'recorded weeks',
+    weekCol: 'Week',
+    basketOf: 'basket of {n}',
+    needTwo: 'a comparison needs a second week',
+    changeCol: 'Change',
     priceHistory: 'This product in earlier weeks',
     priceSince: 'Change since the first week we recorded: {p}',
     myList: 'My list',
@@ -176,6 +194,15 @@ const T = {
     noSize: 'Boyut belirtilmemiş',
     archiveLink: 'Bu marketin katalog arşivi',
     calendar: 'Katalog takvimi',
+    priceIndex: 'Fiyat endeksi',
+    priceIndexLead: 'Sabit bir sepetin ortalama fiyatı: kaydettiğimiz her haftada görünen ürünler, zincir bazında. Kendi tahminimizi veya başlangıç noktamızı eklemiyoruz.',
+    basedOnWeeks: '{n} haftaya dayanıyor',
+    weekOne: 'kayıtlı hafta',
+    weeksMany: 'kayıtlı hafta',
+    weekCol: 'Hafta',
+    basketOf: '{n} ürünlük sepet',
+    needTwo: 'karşılaştırma ikinci bir hafta ister',
+    changeCol: 'Değişim',
     priceHistory: 'Bu ürünün önceki haftalardaki fiyatı',
     priceSince: 'Kaydettiğimiz ilk haftadan bu yana değişim: {p}',
     myList: 'Listem',
@@ -375,6 +402,7 @@ const pathFor = (route, lang) => {
   if (route.kind === 'cat') return `${base}category/${route.slug}/`;
   if (route.kind === 'catalog') return `${base}catalog/${route.store}/${route.week}/`;
   if (route.kind === 'calendar') return `${base}calendar/`;
+  if (route.kind === 'monthly') return `${base}prices/`;
   if (route.kind === 'list') return `${base}list/`;
   if (route.kind === 'searchIndex') return `${base}search/`;
   if (route.kind === 'search') return `${route.lang ? (route.lang === 'ar' ? '/' : `/${route.lang}/`) : base}search/${route.slug}/`;
@@ -531,6 +559,66 @@ const WD = {
   tr: ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'],
 };
 // The no-JavaScript entry to search: a real GET form plus the pages that exist.
+// The monthly index: a fixed basket per chain, built only from products that
+// appear in every week we have recorded. With one week there is nothing to
+// compare, so the page says how many weeks it rests on and shows no change
+// rather than a line drawn from a baseline we invented.
+function monthlyBlock(lang) {
+  const t = T[lang];
+  const weeks = HISTORY.map((h) => h.week).sort();
+  if (!weeks.length) return `<section class="monidx"><p>${esc(lang === 'ar' ? 'لا يوجد أسبوع مسجّل بعد.' : lang === 'tr' ? 'Henüz kayıtlı hafta yok.' : 'No week recorded yet.')}</p></section>`;
+  const priceAt = (h) => {
+    const m = new Map();
+    for (const r of (h.rows || [])) {
+      const row = Array.isArray(r) ? { id: r[0], store: r[1], price: r[2] } : r;
+      if (!row || !row.id || !(Number(row.price) > 0)) continue;
+      const store = row.store || (OFFER_BY_ID.get(row.id) || {}).store || '';
+      m.set(row.id, { price: Number(row.price), store });
+    }
+    return m;
+  };
+  const byWeek = new Map(weeks.map((w) => [w, priceAt(HISTORY.find((h) => h.week === w) || { rows: [] })]));
+  const stores = ACTIVE_STORES().map((st) => st.id);
+  const keys = ['all', ...stores];
+  const basket = {};
+  for (const k of keys) {
+    let keep = null;
+    for (const w of weeks) {
+      const ids = new Set();
+      for (const [id, v] of byWeek.get(w)) if (k === 'all' || v.store === k) ids.add(id);
+      keep = keep === null ? ids : new Set([...keep].filter((id) => ids.has(id)));
+    }
+    basket[k] = keep || new Set();
+  }
+  const avgOf = (k, w) => {
+    let sum = 0; let n = 0;
+    for (const id of basket[k]) { const v = byWeek.get(w).get(id); if (v) { sum += v.price; n++; } }
+    return n ? { avg: sum / n, n } : null;
+  };
+  const first = {};
+  for (const k of keys) first[k] = avgOf(k, weeks[0]);
+  const last = weeks[weeks.length - 1];
+  const nameOf = (k) => (k === 'all' ? (lang === 'ar' ? 'كل المتاجر' : lang === 'tr' ? 'Tüm marketler' : 'All stores') : (STORE_BY_ID[k] || { name: k }).name);
+  const cards = keys.map((k) => {
+    const a2 = avgOf(k, last);
+    if (!a2) return '';
+    let delta = '';
+    if (weeks.length > 1 && first[k] && first[k].avg > 0) {
+      const pct = Math.round(((a2.avg - first[k].avg) / first[k].avg) * 100);
+      const sign = pct > 0 ? '+' : pct < 0 ? '\u2212' : '';
+      delta = `<span class="mchg ${pct < 0 ? 'down' : pct > 0 ? 'up' : 'flat'}">\u2066${sign}${Math.abs(pct)}%\u2069</span>`;
+    }
+    return `<li><div class="mname">${esc(nameOf(k))}</div><div class="mrow"><b>${esc(money(a2.avg, lang))}</b>${delta}</div><div class="msmall">${esc(t.basketOf.replace('{n}', a2.n))}</div></li>`;
+  }).join('');
+  const based = t.basedOnWeeks.replace('{n}', `\u2066${weeks.length}\u2069`);
+  const from = weekLabel(...(isoWeekRange(weeks[0]) || [weeks[0], weeks[0]]), lang);
+  const to = weekLabel(...(isoWeekRange(last) || [last, last]), lang);
+  return `<section class="monidx">
+  <p class="mlead"><b>${esc(based)}</b> ${esc(weeks.length === 1 ? t.weekOne : t.weeksMany)} · ${esc(from)}${weeks.length > 1 ? ` — ${esc(to)}` : ''}${weeks.length === 1 ? ` · ${esc(t.needTwo)}` : ''}</p>
+  <ul class="mcards">${cards}</ul>
+</section>`;
+}
+
 function searchIndexBlock(lang) {
   const t = T[lang];
   const links = STAPLES.map((st) => `<a class="staple" href="${esc(staplePath(st, lang))}">${esc(st[lang] || st.tr)}</a>`).join('');
@@ -666,12 +754,12 @@ ${isHome ? '<link rel="stylesheet" href="/assets/chat.css">' : ''}
 <body data-api="${CHAT_API}" data-lang="${lang}">
 <header class="site-head"><div class="wrap head-in">
   <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
-  <nav class="head-nav">${ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('')}<a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a></nav>
+  <nav class="head-nav">${ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('')}<a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a></nav>
   <div class="lang">${langLinks}</div>
 </div></header>
 <main class="wrap">
   <section class="topbar">
-    ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex') ? '' : `<span class="weekline"><span class="live"></span><span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · <b>${offers.length}</b> ${esc(t.offers)}</span>`}
+    ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly') ? '' : `<span class="weekline"><span class="live"></span><span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · <b>${offers.length}</b> ${esc(t.offers)}</span>`}
     <h1 class="h1-compact">${esc(h1)}</h1>
     ${(() => {
       // A page nobody links to is a page nobody finds: the store page points at its
@@ -686,17 +774,17 @@ ${isHome ? '<link rel="stylesheet" href="/assets/chat.css">' : ''}
       return '';
     })()}
   </section>
-  ${scope === 'searchIndex' ? searchIndexBlock(lang) : scope === 'calendar' ? calendarTable(lang) : scope === 'list' ? `<section id="list-root" class="listpage"></section>` : `<section class="controls">
+  ${scope === 'searchIndex' ? searchIndexBlock(lang) : scope === 'monthly' ? monthlyBlock(lang) : scope === 'calendar' ? calendarTable(lang) : scope === 'list' ? `<section id="list-root" class="listpage"></section>` : `<section class="controls">
     <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}"></label>
     <button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>${esc(t.filter)}</span><span class="fcount" id="fcount" hidden>0</span></button>
   </section>`}
-  ${(scope === 'store' || scope === 'catalog' || scope === 'calendar' || scope === 'list' || scope === 'searchIndex') ? '' : `<div class="chips storerow">${storeChips}</div>`}
+  ${(scope === 'store' || scope === 'catalog' || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly') ? '' : `<div class="chips storerow">${storeChips}</div>`}
   ${isHome ? `<div class="chips dealrow">${[30, 40, 50].map((b) => `<a class="chip" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `خصم \u2066${b}%\u2069 وأكثر` : lang === 'tr' ? `%${b} ve üzeri` : `${b}% off and more`)}</a>`).join('')}</div>` : ''}
   ${isHome ? `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi" aria-controls="rubi-sheet"><span class="rubi-badge" aria-hidden="true">\u2726</span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>` : ''}
-  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex') ? '' : `<div class="sectrow"><h2>${esc(t.allOffers)}</h2><span class="sortnote">${esc(t.sortSmart)}</span></div>`}
-  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex') ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => cardHTML(o, lang)).join('\n')}</div>`}
+  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly') ? '' : `<div class="sectrow"><h2>${esc(t.allOffers)}</h2><span class="sortnote">${esc(t.sortSmart)}</span></div>`}
+  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly') ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => cardHTML(o, lang)).join('\n')}</div>`}
   <div id="empty" class="empty" style="display:none"><p id="empty-msg">${esc(t.noResults)}</p><button class="chip" type="button" data-clear="all">${esc(t.clearAll)}</button></div>
-  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex') ? '' : `<div class="count" id="count">${esc(t.shown.replace('{n}', String(Math.min(40, offers.length))).replace('{m}', String(offers.length)))}</div>
+  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly') ? '' : `<div class="count" id="count">${esc(t.shown.replace('{n}', String(Math.min(40, offers.length))).replace('{m}', String(offers.length)))}</div>
   <div class="more"><button id="more-btn" type="button">${esc(t.loadMore)}</button>${moreRoute ? `<noscript><style>.morelink{display:inline-block}</style></noscript><a class="morelink" href="${esc(pathFor(moreRoute, lang))}" rel="next">${esc(t.loadMore)}</a>` : ''}</div>`}
   ${isHome ? chainsHTML(lang) : ''}
 </main>
@@ -726,7 +814,7 @@ ${isHome ? `<script id="ui" type="application/json">${chatUi(lang)}</script><scr
 }
 
 // ---- routes ----
-const routes = [{ kind: 'home' }, { kind: 'calendar' }, { kind: 'list' }, { kind: 'searchIndex' }];
+const routes = [{ kind: 'home' }, { kind: 'calendar' }, { kind: 'list' }, { kind: 'searchIndex' }, { kind: 'monthly' }];
 // One page per staple query, in each language: the queries people actually type,
 // answered without JavaScript. Anything else still needs the script.
 const slugOf = (s) => String(s).toLowerCase()
@@ -931,6 +1019,12 @@ for (const lang of LANGS) {
         : lang === 'tr'
           ? `Bu hafta «${w}» ile eşleşen tüm fırsatlar, en yakın eşleşme önce. JavaScript gerekmeyen sabit sayfa.`
           : `Every offer this week matching “${w}”, closest match first. A static page that works without JavaScript.`;
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+    } else if (route.kind === 'monthly') {
+      scope = 'monthly';
+      h1 = t.priceIndex;
+      lead = t.priceIndexLead;
       title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
     } else if (route.kind === 'page') {

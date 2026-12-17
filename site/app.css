@@ -451,3 +451,22 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 .phist-note { font-size: .8rem; margin: .45rem 0 0; color: var(--muted, #6b7280); }
 .phist-note.down { color: #0b6b4f; }
 .phist-note.up { color: #b42318; }
+
+/* Monthly price index */
+.monidx { margin: 1.2rem 0 2rem; }
+.monidx .mlead { font-size: .9rem; color: var(--muted, #6b7280); margin: 0 0 .8rem; }
+.mtable { overflow-x: auto; }
+.mtable table { width: 100%; border-collapse: collapse; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.mtable th, .mtable td { padding: .45rem .5rem; border-bottom: 1px solid var(--line, #e5e7eb); text-align: start; vertical-align: top; }
+.mtable thead th { font-size: .78rem; color: var(--muted, #6b7280); font-weight: 600; }
+.mtable td b { display: block; }
+.mtable .msmall { font-size: .72rem; color: var(--muted, #9ca3af); }
+.mtable .mchg { font-size: .75rem; font-weight: 700; }
+.mtable .mchg.down { color: #0b6b4f; }
+.mtable .mchg.up { color: #b42318; }
+.mcards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .6rem; }
+.mcards li { border: 1px solid var(--line, #e5e7eb); border-radius: 12px; padding: .6rem .7rem; background: #fff; }
+.mcards .mname { font-size: .78rem; color: var(--muted, #6b7280); font-weight: 600; }
+.mcards .mrow { display: flex; align-items: baseline; gap: .4rem; margin: .15rem 0 .1rem; direction: ltr; unicode-bidi: isolate; }
+.mcards .mrow b { font-size: 1.05rem; font-weight: 800; color: var(--brand, #103d2c); }
+.mcards .msmall { font-size: .72rem; color: var(--muted, #9ca3af); }
