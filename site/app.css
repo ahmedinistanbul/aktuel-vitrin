@@ -441,3 +441,13 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 .staple { padding: .4rem .8rem; border: 1px solid var(--line, #e5e7eb); border-radius: 999px; text-decoration: none; color: inherit; font-size: .85rem; }
 
 .dealrow .chip { text-decoration: none; }
+
+/* Price history on the offer page: only drawn when there are two weeks to compare. */
+.phist { margin: 1.2rem 0; }
+.phist h2 { font-size: .95rem; margin: 0 0 .5rem; }
+.phist ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .25rem; }
+.phist li { display: flex; justify-content: space-between; font-size: .85rem; padding: .3rem .55rem; border: 1px solid var(--line, #e5e7eb); border-radius: 8px; font-variant-numeric: tabular-nums; }
+.phist li b { direction: ltr; unicode-bidi: isolate; font-weight: 700; }
+.phist-note { font-size: .8rem; margin: .45rem 0 0; color: var(--muted, #6b7280); }
+.phist-note.down { color: #0b6b4f; }
+.phist-note.up { color: #b42318; }

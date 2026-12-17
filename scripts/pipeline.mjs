@@ -36,11 +36,11 @@ const cfToken = () => {
 
 const started = Date.now();
 const steps = [];
-const run = { at: new Date().toISOString(), steps, ok: false };
+const run = { at: new Date().toISOString(), steps, ok: false, dry: DRY };
 
 async function step(name, fn) {
   const t0 = Date.now();
-  const entry = { step: name, at: new Date().toISOString(), result: 'running' };
+  const entry = { step: name, at: new Date().toISOString(), result: 'running', dry: DRY };
   steps.push(entry);
   try {
     const out = await fn();
@@ -72,7 +72,9 @@ async function step(name, fn) {
 function finish() {
   run.duration_ms = Date.now() - started;
   run.finished_at = new Date().toISOString();
-  appendFileSync('data/pipeline-runs.jsonl', JSON.stringify(run) + '\n');
+  // A dry run is logged as a dry run: the history must never read as a publish.
+  appendFileSync('data/pipeline-runs.jsonl', JSON.stringify({ ...run, dry: DRY }) + '\n');
+  if (DRY) console.log('DRY RUN - nothing published, nothing deployed');
   try {
     const log = readJson('data/pipeline-last.json', {});
     if (!DRY) writeJson('data/pipeline-last.json', { ...run, previous_at: log.at || null });
@@ -400,7 +402,7 @@ await step('status', () => {
   const log = lastRuns(50);
   const status = {
     updated_at: new Date().toISOString(),
-    pipeline: { at: run.at, ok: true, duration_ms: Date.now() - started, steps },
+    pipeline: { at: run.at, ok: !DRY, dry: DRY, duration_ms: Date.now() - started, steps },
     chains: Object.values(CHAINS).map((c) => {
       const st = readState(c.id);
       const d = isDue(c, now);

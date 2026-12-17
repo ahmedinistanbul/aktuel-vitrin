@@ -90,6 +90,8 @@ const T = {
     noSize: 'الحجم غير مذكور',
     archiveLink: 'أرشيف كتالوجات هذا المتجر',
     calendar: 'مواعيد الكتالوجات',
+    priceHistory: 'سعر هذا المنتج في الأسابيع السابقة',
+    priceSince: 'التغير منذ أول أسبوع سجّلناه: {p}',
     myList: 'قائمتي',
     searchWord: 'بحث',
     addToList: 'أضف إلى القائمة',
@@ -131,6 +133,8 @@ const T = {
     noSize: 'Size not stated',
     archiveLink: "This store's catalogue archive",
     calendar: 'Catalogue calendar',
+    priceHistory: 'This product in earlier weeks',
+    priceSince: 'Change since the first week we recorded: {p}',
     myList: 'My list',
     searchWord: 'Search',
     addToList: 'Add to list',
@@ -172,6 +176,8 @@ const T = {
     noSize: 'Boyut belirtilmemiş',
     archiveLink: 'Bu marketin katalog arşivi',
     calendar: 'Katalog takvimi',
+    priceHistory: 'Bu ürünün önceki haftalardaki fiyatı',
+    priceSince: 'Kaydettiğimiz ilk haftadan bu yana değişim: {p}',
     myList: 'Listem',
     searchWord: 'Arama',
     addToList: 'Listeye ekle',
@@ -455,6 +461,10 @@ const catLabelOf = (o, lang) => {
   return 'Fırsat Ürünleri';
 };
 
+// The cards a visitor sees before scrolling load with the page; a card that is
+// waiting on a lazy fetch reads as a blank tile, and a blank tile is the most
+// visible defect a price card can have. Reset per page.
+let IMG_SEQ = 0;
 function cardHTML(o, lang) {
   const t = T[lang];
   const pr = moneyParts(o.price, lang);
@@ -470,7 +480,7 @@ function cardHTML(o, lang) {
     ? (stampIso ? t.priceReadOn.replace('{d}', fmtDate(stampIso, lang)) : readTxt)
     : (endIso ? t.endsOn.replace('{d}', fmtDate(endIso, lang)) : readTxt);
   return `<a class="card" href="${esc(offerPath(lang, o.id))}">
-<div class="thumb">${o.discount_pct ? `<span class="disc">\u2212${o.discount_pct}%</span>` : ''}<span class="addbtn" role="button" tabindex="0" data-add="${esc(o.id)}" aria-label="${esc(t.addToList)}">+</span><span class="store ${o.store}">${STORE_BADGE[o.store]}</span><img src="${esc(imgOf(o))}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="400" height="320" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"></div>
+<div class="thumb">${o.discount_pct ? `<span class="disc">\u2212${o.discount_pct}%</span>` : ''}<span class="addbtn" role="button" tabindex="0" data-add="${esc(o.id)}" aria-label="${esc(t.addToList)}">+</span><span class="store ${o.store}">${STORE_BADGE[o.store]}</span><img src="${esc(imgOf(o))}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="400" height="320" loading="${IMG_SEQ++ < 6 ? 'eager' : 'lazy'}" decoding="async" onerror="this.style.visibility='hidden'"></div>
 <div class="body"><h3 class="title">${esc(o.title)}</h3>${o.unit ? `<div class="unit">\u2066${esc(o.unit)}\u2069</div>` : ''}
 <div class="prices"><span class="price"><span class="num">${esc(pr.num)}</span><span class="cur">${pr.cur}</span></span>${o.old_price ? `<span class="old">${money(o.old_price, lang)}</span>` : ''}</div>
 ${o.unit_price ? `<div class="unitp">${esc(unitLine(o.unit_price))}</div>` : `<div class="unitp muted">${esc(t.noSize)}</div>`}
@@ -680,7 +690,7 @@ ${isHome ? '<link rel="stylesheet" href="/assets/chat.css">' : ''}
     <button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>${esc(t.filter)}</span><span class="fcount" id="fcount" hidden>0</span></button>
   </section>`}
   ${(scope === 'store' || scope === 'catalog' || scope === 'calendar' || scope === 'list' || scope === 'searchIndex') ? '' : `<div class="chips storerow">${storeChips}</div>`}
-  ${isHome ? `<div class="chips dealrow">${[30, 40, 50].map((b) => `<a class="chip" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `خصم ${b}% وأكثر` : lang === 'tr' ? `%${b} ve üzeri` : `${b}% off and more`)}</a>`).join('')}</div>` : ''}
+  ${isHome ? `<div class="chips dealrow">${[30, 40, 50].map((b) => `<a class="chip" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `خصم \u2066${b}%\u2069 وأكثر` : lang === 'tr' ? `%${b} ve üzeri` : `${b}% off and more`)}</a>`).join('')}</div>` : ''}
   ${isHome ? `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi" aria-controls="rubi-sheet"><span class="rubi-badge" aria-hidden="true">\u2726</span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>` : ''}
   ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex') ? '' : `<div class="sectrow"><h2>${esc(t.allOffers)}</h2><span class="sortnote">${esc(t.sortSmart)}</span></div>`}
   ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex') ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => cardHTML(o, lang)).join('\n')}</div>`}
@@ -755,6 +765,22 @@ const HISTORY = (() => {
 // current offer of the same id. When the product is gone from the current week the
 // row cannot be shown and is left out rather than shown without a title.
 const OFFER_BY_ID = new Map(data.offers.map((o) => [o.id, o]));
+// Every price we have recorded for a product, week by week. A product shows a
+// history block only when there are two points to compare: one point is not a trend.
+const PRICE_HISTORY = (() => {
+  const m = new Map();
+  for (const h of HISTORY) {
+    for (const r of h.rows) {
+      const row = Array.isArray(r) ? { id: r[0], price: r[2] } : r;
+      if (!row || !row.id) continue;
+      if (!m.has(row.id)) m.set(row.id, []);
+      m.get(row.id).push({ week: h.week, price: row.price });
+    }
+  }
+  for (const list of m.values()) list.sort((a, b) => (a.week < b.week ? -1 : 1));
+  return m;
+})();
+
 const normRow = (r) => {
   if (!Array.isArray(r)) return { ...r };
   const o = OFFER_BY_ID.get(r[0]);
@@ -865,13 +891,14 @@ let pages = 0;
 for (const lang of LANGS) {
   const t = T[lang];
   for (const route of routes) {
+    IMG_SEQ = 0;
     const offers = route.kind === 'search' ? offersFor(route, lang) : sortOffers(offersFor(route));
     let h1 = t.h1, lead = t.lead, title, desc, scope = 'all';
     if (route.kind === 'deals') {
       scope = 'deals';
-      h1 = lang === 'ar' ? `خصومات ${route.band}% وأكثر` : lang === 'tr' ? `%${route.band} ve üzeri indirimler` : `${route.band}% off and more`;
+      h1 = lang === 'ar' ? `خصومات \u2066${route.band}%\u2069 وأكثر` : lang === 'tr' ? `%${route.band} ve üzeri indirimler` : `${route.band}% off and more`;
       lead = lang === 'ar'
-        ? `كل عرض هذا الأسبوع بخصم ${route.band}% أو أكثر، مرتباً بالأنسب. صفحة ثابتة تعمل بلا جافاسكربت.`
+        ? `كل عرض هذا الأسبوع بخصم \u2066${route.band}%\u2069 أو أكثر، مرتباً بالأنسب. صفحة ثابتة تعمل بلا جافاسكربت.`
         : lang === 'tr'
           ? `Bu hafta %${route.band} ve üzeri indirimli tüm fırsatlar, öne çıkanlar önce. JavaScript gerekmeyen sabit sayfa.`
           : `Every offer this week at ${route.band}% off or more, best matches first. A static page that works without JavaScript.`;
@@ -1059,6 +1086,7 @@ function offerSentence(o, lang) {
 }
 
 function pageOffer(lang, o, related) {
+  IMG_SEQ = 0;
   const t = T[lang], l = LBL[lang];
   const isLive = o.source === 'marketfiyati';
   const liveIso = isLive && o.price_stamped ? trStampToIso(o.price_stamped) : null;
@@ -1135,7 +1163,22 @@ ${alts}
         <div><dt>${esc(l.read)}</dt><dd>${esc(isLive && liveIso ? fmtDate(liveIso, lang) : readOn)}</dd></div>
         ${isLive ? `<div><dt>${esc(l.source)}</dt><dd>Market Fiyatı</dd></div>` : ''}
       </dl>
-      <a class="cta" href="${esc(o.url)}" target="_blank" rel="noopener nofollow">${esc(CTA[lang])} ↗</a>
+      ${(() => {
+        const hist = (PRICE_HISTORY.get(o.id) || []).slice(-8);
+        if (hist.length < 2) return '';
+        const first = hist[0].price; const last = hist[hist.length - 1].price;
+        const pct = first > 0 ? Math.round(((last - first) / first) * 100) : 0;
+        const dir = pct < 0 ? 'down' : pct > 0 ? 'up' : 'flat';
+        const rows = hist.map((h) => {
+          const r = isoWeekRange(h.week);
+          const label = r ? weekLabel(r[0], r[1], lang) : h.week;
+          const p = moneyParts(h.price, lang);
+          return `<li><span>${esc(label)}</span><b><span class="num">${esc(p.num)}</span> <span class="cur">${esc(p.cur)}</span></b></li>`;
+        }).join('');
+        const sign = pct > 0 ? '+' : pct < 0 ? '\u2212' : '';
+        const delta = `\u2066${sign}${Math.abs(pct)}%\u2069`;
+        return `<section class="phist"><h2>${esc(t.priceHistory)}</h2><ul>${rows}</ul><p class="phist-note ${dir}">${esc(t.priceSince.replace('{p}', delta))}</p></section>`;
+      })()}
       <p class="cta-note">${esc(CTA_NOTE[lang])}</p>
     </div>
   </article>

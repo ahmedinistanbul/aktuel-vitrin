@@ -16,8 +16,11 @@ node chat-build.mjs
 if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then export CLOUDFLARE_API_TOKEN=$(cat .cf_token); fi
 npx wrangler pages deploy dist --project-name aktuel-vitrin --branch main --commit-dirty=true
 
-# The API snapshot must be the same set of offers the pages were built from.
-npx wrangler kv key put --namespace-id c44dfca8042448949bd298df5cdb2ac9 offers:v1 --path data/published.json --remote >/dev/null
+# offers:v1 is NOT written here. It has one writer, the snapshot step in
+# scripts/pipeline.mjs, which publishes only after validation, the completeness
+# gate and a comparison against the last good snapshot. A second writer here could
+# replace a newer validated snapshot with an older one, so this script deploys the
+# pages and nothing else.
 # KV is eventually consistent: give it up to 90 seconds to serve the new snapshot
 # before calling the counts a disagreement.
 built_count=$(python3 -c 'import json; print(len(json.load(open("data/published.json"))["offers"]))')
