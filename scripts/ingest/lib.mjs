@@ -142,3 +142,27 @@ export function isDue(chain, now = new Date()) {
   const isDay = chain.days.includes(dow);
   return { due: isDay && !ranToday, isDay, ranToday };
 }
+
+// How a run appears in the status history. The outcome is decided by the steps,
+// not by a flag that is still false when the status is built: a run whose entry is
+// written before its verdict reads "failed" on a green run, which is the same lie
+// as leaving it out.
+export function runForStatus(r) {
+  const steps = (r && r.steps) || [];
+  const failed = steps.filter((x) => x && x.result === 'failed');
+  // Only a failed step makes a run failed. `ok` is false until the run ends, so
+  // trusting it here labelled every in-flight green run as failed; and a real
+  // failure always leaves a failed step behind, because step() records it before
+  // it rethrows.
+  const bad = failed.length > 0;
+  return {
+    at: (r && r.at) || null,
+    chain: 'pipeline',
+    result: bad ? 'failed' : 'ok',
+    dry: Boolean(r && r.dry),
+    parsed: steps.some((x) => x.step === 'fetch-parse-validate') ? 'parsed' : '',
+    published: '',
+    duration_ms: (r && r.duration_ms) || null,
+    problems: failed.map((x) => `${x.step}: ${x.detail || ''}`.slice(0, 200)),
+  };
+}

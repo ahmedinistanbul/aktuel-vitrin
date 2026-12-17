@@ -10,7 +10,7 @@
 
 import { readFileSync, writeFileSync, existsSync, appendFileSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validate, minProductsFor, stillOnSale, lastRuns, isDue, completeness, dropCheck } from './ingest/lib.mjs';
+import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validate, minProductsFor, stillOnSale, lastRuns, runForStatus, isDue, completeness, dropCheck } from './ingest/lib.mjs';
 
 const args = process.argv.slice(2);
 const flag = (n) => args.includes('--' + n);
@@ -434,21 +434,8 @@ await step('status', () => {
   // This run's own entry goes in before the file is read, because finish() appends
   // it only after every step has run: a status that can never describe the run that
   // produced it is one run behind for ever.
-  const mapRun = (r) => {
-    const failed = (r.steps || []).filter((x) => x.result === 'failed');
-    return {
-      at: r.at,
-      chain: 'pipeline',
-      result: (r.ok === false || failed.length) ? 'failed' : 'ok',
-      dry: Boolean(r.dry),
-      parsed: (r.steps || []).find((x) => x.step === 'fetch-parse-validate') ? 'parsed' : '',
-      published: '',
-      duration_ms: r.duration_ms,
-      problems: failed.map((x) => `${x.step}: ${x.detail || ''}`.slice(0, 200)),
-    };
-  };
-  const inFlight = mapRun({ ...run, duration_ms: Date.now() - started });
-  const log = [...lastRuns(49).map(mapRun), inFlight];
+  const inFlight = runForStatus({ ...run, duration_ms: Date.now() - started });
+  const log = [...lastRuns(49).map(runForStatus), inFlight];
   const status = {
     updated_at: new Date().toISOString(),
     pipeline: { at: run.at, ok: !DRY, dry: DRY, duration_ms: Date.now() - started, steps },
