@@ -9,13 +9,13 @@
   var S = {
     ar: { empty: 'قائمتك فارغة. أضف منتجات من أي عرض بزر + .', remove: 'حذف', less: 'أنقص', more: 'أضف واحداً',
           perChain: 'تكلفة القائمة في كل متجر', cheapest: 'الأرخص', missing: 'ينقصه {n}', complete: 'كل الأصناف متوفرة',
-          clear: 'إفراغ القائمة', share: 'شارك على واتساب', shareText: 'قائمتي من عروض هذا الأسبوع ({n} صنفاً):', count: '{n} صنفاً', noComplete: 'لا يوجد متجر واحد فيه كل الأصناف - الأرقام أدناه لما يوفره كل متجر.', each: 'الحبة' },
+          clear: 'إفراغ القائمة', share: 'شارك على واتساب', copy: 'انسخ رابط القائمة', copied: 'تم نسخ الرابط', soon: 'ينتهي قريباً', nudge: '{n} صنفاً في قائمتك ينتهي عرضه خلال يومين أو أقل.', shareText: 'قائمتي من عروض هذا الأسبوع ({n} صنفاً):', count: '{n} صنفاً', noComplete: 'لا يوجد متجر واحد فيه كل الأصناف - الأرقام أدناه لما يوفره كل متجر.', each: 'الحبة' },
     en: { empty: 'Your list is empty. Add products from any offer with the + button.', remove: 'Remove', less: 'One less', more: 'One more',
           perChain: 'What this list costs at each store', cheapest: 'Cheapest', missing: '{n} missing', complete: 'has everything',
-          clear: 'Empty the list', share: 'Share on WhatsApp', shareText: 'My list from this week\u2019s offers ({n} items):', count: '{n} items', noComplete: 'No single store has everything on this list - the totals below cover what each one carries.', each: 'each' },
+          clear: 'Empty the list', share: 'Share on WhatsApp', copy: 'Copy the list link', copied: 'Link copied', soon: 'Ends soon', nudge: '{n} items on your list end within two days or less.', shareText: 'My list from this week\u2019s offers ({n} items):', count: '{n} items', noComplete: 'No single store has everything on this list - the totals below cover what each one carries.', each: 'each' },
     tr: { empty: 'Listeniz boş. Herhangi bir fırsattan + düğmesiyle ürün ekleyin.', remove: 'Kaldır', less: 'Bir eksilt', more: 'Bir ekle',
           perChain: 'Bu listenin her marketteki tutarı', cheapest: 'En ucuz', missing: '{n} eksik', complete: 'hepsi var',
-          clear: 'Listeyi boşalt', share: "WhatsApp'ta paylaş", shareText: 'Bu haftanın fırsatlarından listem ({n} ürün):', count: '{n} ürün', noComplete: 'Bu listedeki her şeyi taşıyan tek bir market yok - aşağıdaki tutarlar her marketin taşıdığını kapsıyor.', each: 'adet' },
+          clear: 'Listeyi boşalt', share: "WhatsApp'ta paylaş", copy: 'Liste bağlantısını kopyala', copied: 'Bağlantı kopyalandı', soon: 'Yakında bitiyor', nudge: 'Listenizdeki {n} ürünün fırsatı iki gün veya daha kısa sürede bitiyor.', shareText: 'Bu haftanın fırsatlarından listem ({n} ürün):', count: '{n} ürün', noComplete: 'Bu listedeki her şeyi taşıyan tek bir market yok - aşağıdaki tutarlar her marketin taşıdığını kapsıyor.', each: 'adet' },
   }[LANG];
 
   var NAMES = { bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', happy: 'Happy Center', a101: 'A101', migros: 'Migros', carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar' };
@@ -82,6 +82,12 @@
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
 
+  // The list as a link: ids with quantities, the same syntax the page reads back.
+  function shareLink(items) {
+    var qs = items.map(function (x) { return x.qty > 1 ? x.id + ':' + x.qty : x.id; }).join(',');
+    return location.origin + location.pathname + (qs ? '?ids=' + qs : '');
+  }
+
   function syncBar() {
     var bar = document.getElementById('listbar');
     if (!bar) return;
@@ -89,6 +95,15 @@
     bar.hidden = n === 0;
     var c = bar.querySelector('.listbar-n');
     if (c) c.textContent = S.count.replace('{n}', String(n));
+  }
+
+  // Whole days until the offer's own end date, or null when the chain gave none.
+  function daysLeft(o) {
+    var end = o && o.valid && o.valid.end;
+    if (!end) return null;
+    var t = Date.parse(end + 'T23:59:59');
+    if (isNaN(t)) return null;
+    return Math.floor((t - Date.now()) / 86400000);
   }
 
   function render() {
@@ -109,6 +124,7 @@
         '<span class="lqty"><button class="lstep" type="button" data-dec="' + esc(o.id) + '" aria-label="' + S.less + '">−</button>' +
         '<b>' + it.qty + '</b><button class="lstep" type="button" data-inc="' + esc(o.id) + '" aria-label="' + S.more + '">+</button></span>' +
         '<span class="lprice">' + money(o.price * it.qty) + ' ₺</span>' +
+        (daysLeft(o) !== null && daysLeft(o) <= 2 ? '<span class="lsoon">' + S.soon + '</span>' : '') +
         (it.qty > 1 ? '<span class="leach">' + money(o.price) + ' ₺ ' + S.each + '</span>' : '') +
         '<button class="lrm" type="button" data-rm="' + esc(o.id) + '" aria-label="' + S.remove + '">×</button></li>';
     }).join('');
@@ -135,9 +151,14 @@
     }).join('');
 
     var note = best ? '' : '<p class="lnote">' + S.noComplete + '</p>';
-    root.innerHTML = '<ul class="llist">' + rows + '</ul>' +
+    // An expiry nudge: the offer's own end date, counted in whole days from today.
+    // Nothing is estimated and nothing is nudged without a date the chain published.
+    var soon = items.filter(function (x) { return daysLeft(x.offer) !== null && daysLeft(x.offer) <= 2; });
+    var nudge = soon.length ? '<p class="lnudge">' + S.nudge.replace('{n}', soon.length) + '</p>' : '';
+    root.innerHTML = nudge + '<ul class="llist">' + rows + '</ul>' +
       '<h2 class="lh2">' + S.perChain + '</h2>' + note + '<ul class="lchains">' + trows + '</ul>' +
       '<button class="chip" type="button" id="lclear">' + S.clear + '</button>' +
+      '<button class="chip" type="button" id="lcopy">' + S.copy + '</button>' +
       '<a class="chip lshare" id="lshare" href="#" target="_blank" rel="noopener nofollow">' + S.share + '</a>';
   }
 
@@ -161,11 +182,20 @@
     var rm = el.closest('[data-rm]');
     if (rm) { e.preventDefault(); window.avList.remove(rm.getAttribute('data-rm')); return; }
     if (el.id === 'lclear') { write([]); render(); syncBar(); return; }
+    if (el.id === 'lcopy') {
+      e.preventDefault();
+      var items3 = read();
+      var link = shareLink(items3);
+      var done = function () { el.textContent = S.copied; setTimeout(function () { el.textContent = S.copy; }, 2000); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, function () { window.prompt(S.copy, link); });
+      else window.prompt(S.copy, link);
+      return;
+    }
     if (el.id === 'lshare') {
       e.preventDefault();
       var items2 = read();
       if (!items2.length) return;
-      var href = location.origin + location.pathname + (location.search || '');
+      var href = shareLink(items2);
       var text = S.shareText.replace('{n}', items2.length) + ' ' + href;
       window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
       el.setAttribute('href', 'https://wa.me/?text=' + encodeURIComponent(text));

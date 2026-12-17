@@ -12,6 +12,10 @@
   var ALL = [];
   var loaded = false;
   var loading = null;
+  // The service worker keeps the shell and the last offers payload for a weak
+  // connection. It never caches /api: a stale price is worse than no price.
+  try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(function () {}); } catch (e) {}
+
   var SRC = document.documentElement.getAttribute('data-offers-src') || '/data/page.json';
   function loadAll() {
     if (loaded) return Promise.resolve(ALL);

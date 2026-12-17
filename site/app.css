@@ -500,3 +500,22 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 /* Brand pages */
 .brandgrid { margin: 1rem 0 2rem; }
 .brandline a { color: var(--brand, #103d2c); text-decoration: underline; text-underline-offset: 2px; }
+
+/* List: expiry nudge and copy link */
+.lnudge { margin: 0 0 .7rem; padding: .55rem .7rem; border-radius: 10px; background: #fff7ed; color: #9a3412; font-size: .82rem; font-weight: 600; }
+.lsoon { font-size: .7rem; font-weight: 700; color: #b45309; white-space: nowrap; }
+
+/* Occasion baskets */
+.baskets { display: grid; gap: .8rem; margin: 1rem 0 2rem; }
+@media (min-width: 640px) { .baskets { grid-template-columns: 1fr 1fr; } }
+.basket { border: 1px solid var(--line, #e5e7eb); border-radius: 14px; padding: .8rem; background: #fff; }
+.basket h2 { font-size: .95rem; margin: 0 0 .5rem; }
+.bitems { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; font-size: .82rem; }
+.bitems li { display: flex; gap: .4rem; align-items: baseline; justify-content: space-between; }
+.bitems a { color: inherit; text-decoration: none; flex: 1; }
+.bitems .bsmall { color: var(--muted, #9ca3af); font-size: .72rem; white-space: nowrap; }
+.bitems b { direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+.btotal { display: flex; justify-content: space-between; border-top: 1px solid var(--line, #e5e7eb); margin-top: .5rem; padding-top: .4rem; font-weight: 800; }
+.btotal b { direction: ltr; unicode-bidi: isolate; color: var(--brand, #103d2c); }
+.bmissing { font-size: .74rem; color: #b45309; margin-top: .2rem; }
+.bbtn { display: block; text-align: center; margin-top: .6rem; padding: 10px; border-radius: 12px; background: var(--brand, #103d2c); color: #fff; text-decoration: none; font-weight: 700; font-size: .85rem; }

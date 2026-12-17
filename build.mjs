@@ -119,6 +119,11 @@ const T = {
     searchWord: 'بحث',
     addToList: 'أضف إلى القائمة',
     shareWhats: 'شارك على واتساب',
+    baskets: 'سلال المناسبات',
+    basketsLead: 'سلال جاهزة من عروض هذا الأسبوع: نختار الأرخص في كل صنف من أصناف السلة، ونعرض المجموع. السلة تُضاف إلى قائمتك بضغطة واحدة.',
+    basketAdd: 'أضف السلة إلى قائمتي',
+    basketTotal: 'المجموع',
+    basketMissing: 'ناقص: {n}',
     bestDeals: 'أقوى الخصومات',
     bestLead: 'أكبر نسب الخصم في كتالوجات هذا الأسبوع، ومعها سعر الوحدة حتى يُرى الخصم على حقيقته: نسبة كبيرة على عبوة صغيرة ليست دائماً أرخص.',
     bestRule: 'مرتبة بنسبة الخصم، ولا يظهر العرض إلا إذا كان له سعر وحدة معروف أو كان خصمه ٤٠٪ أو أكثر.',
@@ -180,6 +185,11 @@ const T = {
     searchWord: 'Search',
     addToList: 'Add to list',
     shareWhats: 'Share on WhatsApp',
+    baskets: 'Occasion baskets',
+    basketsLead: 'Ready baskets from this week\u2019s offers: we take the cheapest offer for each item in the basket and show the total. One tap puts the basket on your list.',
+    basketAdd: 'Add the basket to my list',
+    basketTotal: 'Total',
+    basketMissing: 'missing: {n}',
     bestDeals: 'Biggest discounts',
     bestLead: 'The largest percentage discounts in this week\u2019s catalogues, each shown with its unit price, because a big percentage on a small pack is not always the cheaper buy.',
     bestRule: 'Ordered by discount. An offer appears when it has a known unit price or a discount of 40% or more.',
@@ -241,6 +251,11 @@ const T = {
     searchWord: 'Arama',
     addToList: 'Listeye ekle',
     shareWhats: "WhatsApp'ta paylaş",
+    baskets: 'Fırsat sepetleri',
+    basketsLead: 'Bu haftanın fırsatlarından hazır sepetler: sepetin her kalemi için en ucuz fırsatı alıyoruz ve toplamı gösteriyoruz. Tek dokunuşla listenize eklenir.',
+    basketAdd: 'Sepeti listeme ekle',
+    basketTotal: 'Toplam',
+    basketMissing: 'eksik: {n}',
     bestDeals: 'En yüksek indirimler',
     bestLead: 'Bu haftanın kataloglarındaki en yüksek yüzde indirimleri, birim fiyatıyla birlikte: küçük paketteki büyük yüzde her zaman daha ucuz değildir.',
     bestRule: 'İndirime göre sıralı. Bir fırsat, birim fiyatı biliniyorsa veya indirimi %40 ve üzerindeyse listelenir.',
@@ -445,6 +460,7 @@ const pathFor = (route, lang) => {
   if (route.kind === 'calendar') return `${base}calendar/`;
   if (route.kind === 'monthly') return `${base}prices/`;
   if (route.kind === 'best') return `${base}best/`;
+  if (route.kind === 'baskets') return `${base}baskets/`;
   if (route.kind === 'brand') return `${base}brand/${route.slug}/`;
   if (route.kind === 'list') return `${base}list/`;
   if (route.kind === 'searchIndex') return `${base}search/`;
@@ -611,6 +627,70 @@ const WD = {
 // cannot compare: an offer needs a known unit price or a discount of 40% or more.
 // A brand page: every offer of one brand this week, rendered statically so it
 // works without JavaScript, with the same card as everywhere else.
+// Occasion baskets: a fixed list of things one occasion needs, each filled with
+// the cheapest offer that actually matches it this week. A basket that cannot be
+// filled says what is missing instead of quietly pricing a shorter basket.
+const BASKETS = [
+  { key: 'breakfast', ar: 'سلة الفطور', en: 'Breakfast basket', tr: 'Kahvaltı sepeti',
+    cats: ['dairy-breakfast', 'bakery', 'pantry', 'drinks', 'fruits-vegetables'],
+    words: ['süt', 'yumurta', 'peynir', 'zeytin', 'çay', 'tereyağı'] },
+  { key: 'coffee', ar: 'سلة القهوة', en: 'Coffee basket', tr: 'Kahve sepeti',
+    cats: ['dairy-breakfast', 'pantry', 'snacks', 'drinks'],
+    words: ['kahvesi', 'toz şeker', 'süt', 'bisküvi'] },
+  { key: 'cleaning', ar: 'سلة التنظيف', en: 'Cleaning basket', tr: 'Temizlik sepeti',
+    cats: ['cleaning', 'home-living', 'paper'],
+    words: ['deterjan', 'çamaşır', 'bulaşık', 'yumuşatıcı'] },
+  { key: 'snacks', ar: 'سلة السناكس', en: 'Snack basket', tr: 'Atıştırmalık sepeti',
+    cats: ['snacks', 'drinks'],
+    words: ['cips', 'çikolata', 'kola', 'bisküvi', 'kek'] },
+];
+const basketLower = (v) => String(v || '').toLocaleLowerCase('tr');
+// A staple word inside a snack name is not that staple: "Alpella Sütlü Bisküvi"
+// is a biscuit, not milk. A basket fills a word only from a title that carries the
+// word as a word and is not a snack.
+const SNACK_MARKERS = ['bisküvi', 'çerez', 'cips', 'kek', 'gofret', 'bar', 'sakız', 'çikolata', 'kraker', 'kurabiye'];
+// Words that mean the product is not food at all, whatever word appears later in
+// the name: "Colgate White Çay & Kahve ... Diş Macunu" is toothpaste.
+const NONFOOD_MARKERS = ['diş macunu', 'diş fırçası', 'şampuan', 'sabun', 'duş jeli', 'deodorant', 'krem', 'temizleyici', 'deterjan', 'çamaşır suyu', 'yumuşatıcı', 'peçete', 'havlu', 'poşet'];
+function basketItems(b) {
+  const out = []; const used = new Set();
+  for (const w of b.words) {
+    const isSnackWord = ['cips', 'çikolata', 'bisküvi', 'kek'].includes(w);
+    // The word has to sit near the front of the name, where the product says what
+    // it is: "Colgate White Çay & Kahve ... Diş Macunu" is toothpaste, not coffee.
+    const posOf = (t2) => {
+      const words = t2.split(/[^a-zçğıöşü0-9,%.]+/).filter(Boolean);
+      if (w.includes(' ')) {
+        const i = t2.indexOf(w);
+        if (i < 0) return -1;
+        return t2.slice(0, i).split(/[^a-zçğıöşü0-9,%.]+/).filter(Boolean).length;
+      }
+      return words.findIndex((x) => x === w);
+    };
+    const cand = data.offers
+      .filter((o) => { const t2 = basketLower(o.title); const pos = posOf(t2); const food = ['breakfast', 'coffee', 'snacks'].includes(b.key); return !used.has(o.id) && (b.cats || []).includes(o.category) && pos >= 0 && pos <= 3 && (isSnackWord || !SNACK_MARKERS.some((m) => t2.includes(m))) && (!food || !NONFOOD_MARKERS.some((m) => t2.includes(m))); })
+      .sort((x, y) => (Number((x.unit_price || {}).value) || Number(x.price)) - (Number((y.unit_price || {}).value) || Number(y.price)))[0];
+    if (cand) { used.add(cand.id); out.push({ word: w, o: cand }); }
+  }
+  return out;
+}
+function basketsBlock(lang) {
+  const t = T[lang];
+  const cards = BASKETS.map((b) => {
+    const items = basketItems(b);
+    const total = items.reduce((a, it) => a + Number(it.o.price), 0);
+    const missing = b.words.length - items.length;
+    const ids = items.map((it) => it.o.id).join(',');
+    const rows = items.map((it) => `<li><a href="${esc(offerPath(lang, it.o.id))}">${esc(it.o.title)}</a><span class="bsmall">${esc(STORES.find((s5) => s5.id === it.o.store) ? STORES.find((s5) => s5.id === it.o.store).name : it.o.store)}</span><b>${esc(money(it.o.price, lang))}</b></li>`).join('');
+    return `<article class="basket"><h2>${esc(b[lang] || b.en)}</h2>
+<ul class="bitems">${rows}</ul>
+<div class="btotal"><span>${esc(t.basketTotal)}</span><b>${esc(money(total, lang))}</b></div>
+${missing ? `<div class="bmissing">${esc(t.basketMissing.replace('{n}', missing))}</div>` : ''}
+<a class="bbtn" href="${esc(pathFor({ kind: 'list' }, lang))}?ids=${esc(ids)}">${esc(t.basketAdd)}</a></article>`;
+  }).join('');
+  return `<section class="baskets">${cards}</section>`;
+}
+
 function brandBlock(lang, route) {
   const b = BRAND_BY_SLUG.get(route.slug);
   if (!b) return '';
@@ -798,6 +878,8 @@ function pageShell({ lang, route, title, desc, body, offers, h1, lead, scope }) 
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(url(route, lang))}">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#103d2c">
 ${alts}
 <link rel="alternate" hreflang="x-default" href="${esc(url(route, 'ar'))}">
 <meta property="og:type" content="website">
@@ -826,12 +908,12 @@ ${isHome ? '<link rel="stylesheet" href="/assets/chat.css">' : ''}
 <body data-api="${CHAT_API}" data-lang="${lang}">
 <header class="site-head"><div class="wrap head-in">
   <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
-  <nav class="head-nav">${ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('')}<a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a><a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a></nav>
+  <nav class="head-nav">${ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('')}<a href="${esc(pathFor({ kind: 'baskets' }, lang))}">${esc(t.baskets)}</a><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a><a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a></nav>
   <div class="lang">${langLinks}</div>
 </div></header>
 <main class="wrap">
   <section class="topbar">
-    ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand') ? '' : `<span class="weekline"><span class="live"></span><span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · <b>${offers.length}</b> ${esc(t.offers)}</span>`}
+    ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<span class="weekline"><span class="live"></span><span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · <b>${offers.length}</b> ${esc(t.offers)}</span>`}
     <h1 class="h1-compact">${esc(h1)}</h1>
     ${(() => {
       // A page nobody links to is a page nobody finds: the store page points at its
@@ -846,17 +928,17 @@ ${isHome ? '<link rel="stylesheet" href="/assets/chat.css">' : ''}
       return '';
     })()}
   </section>
-  ${scope === 'searchIndex' ? searchIndexBlock(lang) : scope === 'brand' ? brandBlock(lang, route) : scope === 'best' ? bestBlock(lang) : scope === 'monthly' ? monthlyBlock(lang) : scope === 'calendar' ? calendarTable(lang) : scope === 'list' ? `<section id="list-root" class="listpage"></section>` : `<section class="controls">
+  ${scope === 'searchIndex' ? searchIndexBlock(lang) : scope === 'baskets' ? basketsBlock(lang) : scope === 'brand' ? brandBlock(lang, route) : scope === 'best' ? bestBlock(lang) : scope === 'monthly' ? monthlyBlock(lang) : scope === 'calendar' ? calendarTable(lang) : scope === 'list' ? `<section id="list-root" class="listpage"></section>` : `<section class="controls">
     <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}"></label>
     <button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>${esc(t.filter)}</span><span class="fcount" id="fcount" hidden>0</span></button>
   </section>`}
-  ${(scope === 'store' || scope === 'catalog' || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand') ? '' : `<div class="chips storerow">${storeChips}</div>`}
+  ${(scope === 'store' || scope === 'catalog' || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<div class="chips storerow">${storeChips}</div>`}
   ${isHome ? `<div class="chips dealrow">${[30, 40, 50].map((b) => `<a class="chip" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `خصم \u2066${b}%\u2069 وأكثر` : lang === 'tr' ? `%${b} ve üzeri` : `${b}% off and more`)}</a>`).join('')}</div>` : ''}
   ${isHome ? `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi" aria-controls="rubi-sheet"><span class="rubi-badge" aria-hidden="true">\u2726</span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>` : ''}
-  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand') ? '' : `<div class="sectrow"><h2>${esc(t.allOffers)}</h2><span class="sortnote">${esc(t.sortSmart)}</span></div>`}
-  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand') ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => cardHTML(o, lang)).join('\n')}</div>`}
+  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<div class="sectrow"><h2>${esc(t.allOffers)}</h2><span class="sortnote">${esc(t.sortSmart)}</span></div>`}
+  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => cardHTML(o, lang)).join('\n')}</div>`}
   <div id="empty" class="empty" style="display:none"><p id="empty-msg">${esc(t.noResults)}</p><button class="chip" type="button" data-clear="all">${esc(t.clearAll)}</button></div>
-  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand') ? '' : `<div class="count" id="count">${esc(t.shown.replace('{n}', String(Math.min(40, offers.length))).replace('{m}', String(offers.length)))}</div>
+  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<div class="count" id="count">${esc(t.shown.replace('{n}', String(Math.min(40, offers.length))).replace('{m}', String(offers.length)))}</div>
   <div class="more"><button id="more-btn" type="button">${esc(t.loadMore)}</button>${moreRoute ? `<noscript><style>.morelink{display:inline-block}</style></noscript><a class="morelink" href="${esc(pathFor(moreRoute, lang))}" rel="next">${esc(t.loadMore)}</a>` : ''}</div>`}
   ${isHome ? chainsHTML(lang) : ''}
 </main>
@@ -886,7 +968,7 @@ ${isHome ? `<script id="ui" type="application/json">${chatUi(lang)}</script><scr
 }
 
 // ---- routes ----
-const routes = [{ kind: 'home' }, { kind: 'calendar' }, { kind: 'list' }, { kind: 'searchIndex' }, { kind: 'monthly' }, { kind: 'best' }];
+const routes = [{ kind: 'home' }, { kind: 'calendar' }, { kind: 'list' }, { kind: 'searchIndex' }, { kind: 'monthly' }, { kind: 'best' }, { kind: 'baskets' }];
 // One page per staple query, in each language: the queries people actually type,
 // answered without JavaScript. Anything else still needs the script.
 const slugOf = (s) => String(s).toLowerCase()
@@ -1064,6 +1146,27 @@ ${VERIFY_META}<title>${lang === 'ar' ? 'الصفحة غير موجودة' : lang
 
 
 copyFileSync('site/_headers', 'dist/_headers');
+// PWA: a manifest, two icons and a service worker. The worker file lives at the
+// site root so its scope covers every page.
+copyFileSync('site/sw.js', 'dist/sw.js');
+copyFileSync('site/icon-192.png', 'dist/icon-192.png');
+copyFileSync('site/icon-512.png', 'dist/icon-512.png');
+writeFileSync('dist/manifest.webmanifest', JSON.stringify({
+  name: BRAND.ar + ' — ' + BRAND.en,
+  short_name: BRAND.en,
+  start_url: '/',
+  scope: '/',
+  display: 'standalone',
+  background_color: '#ffffff',
+  theme_color: '#103d2c',
+  lang: 'ar',
+  dir: 'rtl',
+  icons: [
+    { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+    { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+    { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+  ],
+}, null, 2) + '\n');
 copyFileSync('site/app.css', 'dist/assets/app.css');
 copyFileSync('site/app.js', 'dist/assets/app.js');
 copyFileSync('site/lexicon.js', 'dist/assets/lexicon.js');
@@ -1107,6 +1210,12 @@ for (const lang of LANGS) {
         : lang === 'tr'
           ? `Bu hafta «${w}» ile eşleşen tüm fırsatlar, en yakın eşleşme önce. JavaScript gerekmeyen sabit sayfa.`
           : `Every offer this week matching “${w}”, closest match first. A static page that works without JavaScript.`;
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+    } else if (route.kind === 'baskets') {
+      scope = 'baskets';
+      h1 = t.baskets;
+      lead = t.basketsLead;
       title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
     } else if (route.kind === 'brand') {
