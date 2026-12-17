@@ -377,7 +377,7 @@ const pathFor = (route, lang) => {
   if (route.kind === 'calendar') return `${base}calendar/`;
   if (route.kind === 'list') return `${base}list/`;
   if (route.kind === 'searchIndex') return `${base}search/`;
-  if (route.kind === 'search') return `${base}search/${route.slug}/`;
+  if (route.kind === 'search') return `${route.lang ? (route.lang === 'ar' ? '/' : `/${route.lang}/`) : base}search/${route.slug}/`;
   if (route.kind === 'deals') return `${base}deals/${route.band}/`;
   if (route.kind === 'page') {
     return route.base === 'store' ? `${base}store/${route.store}/page/${route.n}/` : `${base}page/${route.n}/`;
@@ -533,7 +533,7 @@ const WD = {
 // The no-JavaScript entry to search: a real GET form plus the pages that exist.
 function searchIndexBlock(lang) {
   const t = T[lang];
-  const links = STAPLES.map((st) => `<a class="staple" href="${esc(pathFor({ kind: 'search', slug: slugOf(st.tr), q: st }, lang))}">${esc(st[lang] || st.tr)}</a>`).join('');
+  const links = STAPLES.map((st) => `<a class="staple" href="${esc(staplePath(st, lang))}">${esc(st[lang] || st.tr)}</a>`).join('');
   return `<section class="searchidx">
   <form action="${esc(pathFor({ kind: 'home' }, lang))}" method="get" role="search">
     <input type="search" name="q" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}">
@@ -590,8 +590,9 @@ function calendarTable(lang) {
 function pageShell({ lang, route, title, desc, body, offers, h1, lead, scope }) {
   const t = T[lang];
   const isHome = route.kind === 'home';
-  const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(url(route, l))}">`).join('\n');
-  const langLinks = LANGS.map((l) => `<a href="${esc(pathFor(route, l))}" data-lang-link="1" hreflang="${l}" lang="${l}" ${l === lang ? 'aria-current="true"' : ''}>${T[l].switchName}</a>`).join('');
+  const linkIn = (l) => (route.kind === 'search' ? staplePath(route.q, l) : pathFor(route, l));
+  const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(SITE + linkIn(l))}">`).join('\n');
+  const langLinks = LANGS.map((l) => `<a href="${esc(linkIn(l))}" data-lang-link="1" hreflang="${l}" lang="${l}" ${l === lang ? 'aria-current="true"' : ''}>${T[l].switchName}</a>`).join('');
   const readDate = fmtDate(String(data.generated_at || '').slice(0, 10), lang);
   // Only the fields the page's own scripts read: the full offer objects carry three
   // descriptions each and a source URL, and none of that is used in the browser.
@@ -731,7 +732,13 @@ const routes = [{ kind: 'home' }, { kind: 'calendar' }, { kind: 'list' }, { kind
 const slugOf = (s) => String(s).toLowerCase()
   .replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c')
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-for (const st of STAPLES) routes.push({ kind: 'search', slug: slugOf(st.tr), q: st });
+// A staple page carries its own language's word in the URL: a visitor who reads
+// «حليب» should not be sent to /search/sut/. The Arabic letters survive as they
+// are, because there is nothing to transliterate them into.
+const langBase = (l) => (l === 'ar' ? '/' : `/${l}/`);
+const slugFor = (st, l) => slugOf(st[l] || st.tr) || String(st[l] || st.tr);
+const staplePath = (st, l) => `${langBase(l)}search/${slugFor(st, l)}/`;
+for (const st of STAPLES) for (const l of LANGS) routes.push({ kind: 'search', slug: slugFor(st, l), q: st, lang: l });
 // Discount bands as pages, so the chips have a link behind them: 30%+, 40%+, 50%+.
 for (const band of [30, 40, 50]) {
   if (data.offers.filter((o) => (o.discount_pct || 0) >= band).length >= 10) routes.push({ kind: 'deals', band });
@@ -892,6 +899,7 @@ for (const lang of LANGS) {
   const t = T[lang];
   for (const route of routes) {
     IMG_SEQ = 0;
+    if (route.lang && route.lang !== lang) continue;
     const offers = route.kind === 'search' ? offersFor(route, lang) : sortOffers(offersFor(route));
     let h1 = t.h1, lead = t.lead, title, desc, scope = 'all';
     if (route.kind === 'deals') {
@@ -1026,10 +1034,27 @@ console.log(`offers file: ${Math.round(Buffer.byteLength(JSON.stringify(slimAll)
 writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 const urls = [];
 for (const route of routes) {
-  const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${url(route, l)}"/>`).join('\n');
-  for (const l of LANGS) urls.push(`  <url>\n    <loc>${url(route, l)}</loc>\n    <lastmod>${data.generated_at.slice(0, 10)}</lastmod>\n${alts}\n  </url>`);
+  const sitemapLink = (l) => (route.kind === 'search' ? SITE + staplePath(route.q, l) : url(route, l));
+  const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${sitemapLink(l)}"/>`).join('\n');
+  for (const l of LANGS) {
+    if (route.kind === 'search' && route.lang !== l) continue;
+    urls.push(`  <url>\n    <loc>${sitemapLink(l)}</loc>\n    <lastmod>${data.generated_at.slice(0, 10)}</lastmod>\n${alts}\n  </url>`);
+  }
 }
 writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`);
+// The staple pages used to carry the Turkish slug in every language. Those URLs
+// still exist in links and in what search engines indexed, so each one redirects
+// to the page for the language it was serving.
+const redir = [];
+for (const st of STAPLES) {
+  for (const l of LANGS) {
+    const from = `${langBase(l)}search/${slugOf(st.tr)}/`;
+    const to = staplePath(st, l);
+    if (from !== to) redir.push(`${encodeURI(from)} ${encodeURI(to)} 301`);
+  }
+}
+writeFileSync('dist/_redirects', redir.join('\n') + '\n');
+console.log(`redirects: ${redir.length}`);
 
 console.log(`built ${pages} pages, ${data.offers.length} offers, week ${data.week_label}`);
 // Appended to build.mjs: one page per offer in each language.
@@ -1221,8 +1246,12 @@ for (let i = 0; i < jobs.length; i += 40) {
 // sitemap, now with every offer page
 const allUrls = [];
 for (const route of routes) {
-  const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${url(route, l)}"/>`).join('\n');
-  for (const l of LANGS) allUrls.push(`  <url>\n    <loc>${url(route, l)}</loc>\n    <lastmod>${data.generated_at.slice(0, 10)}</lastmod>\n${alts}\n  </url>`);
+  const sitemapLink = (l) => (route.kind === 'search' ? SITE + staplePath(route.q, l) : url(route, l));
+  const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${sitemapLink(l)}"/>`).join('\n');
+  for (const l of LANGS) {
+    if (route.kind === 'search' && route.lang !== l) continue;
+    allUrls.push(`  <url>\n    <loc>${sitemapLink(l)}</loc>\n    <lastmod>${data.generated_at.slice(0, 10)}</lastmod>\n${alts}\n  </url>`);
+  }
 }
 for (const o of data.offers) {
   const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${SITE + offerPath2(l, o.id)}"/>`).join('\n');

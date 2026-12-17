@@ -410,6 +410,13 @@ await step('status', () => {
     }),
     runs: log,
   };
+  // Reverts done from the admin page write offers:v1 outside this pipeline, so the
+  // history has to show them: read them back and carry them in the status.
+  try {
+    const rl = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'revert:log', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', '--remote', '--text'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: cfToken() }, stdio: 'pipe' }).toString();
+    const reverts = JSON.parse(rl || '[]');
+    if (Array.isArray(reverts) && reverts.length) status.reverts = reverts.slice(-20);
+  } catch (e) { /* no revert log yet */ }
   writeFileSync('/tmp/ingest-status.json', JSON.stringify(status));
   const token = cfToken();
   if (!token) return 'status not pushed: no token in the environment';

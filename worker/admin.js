@@ -304,6 +304,15 @@ export async function handleAdmin(req, env, url, RUN_KEY) {
         } else {
           const cur = (await env.DEALS.get('offers:v1', 'json')) || {};
           await env.DEALS.put('offers:v1', JSON.stringify(vs));
+          // A revert is the one deliberate second write of offers:v1, so it is
+          // recorded where the run history reads: the next pipeline run folds this
+          // list into ingest:status, and a reverted state is visible there instead
+          // of only in the KV key.
+          try {
+            const rl = (await env.DEALS.get('revert:log', 'json')) || [];
+            rl.push({ at: new Date().toISOString(), restored: key, generated_at: vs.generated_at || null, was: cur.generated_at || null, total: vs.offers.length });
+            await env.DEALS.put('revert:log', JSON.stringify(rl.slice(-50)));
+          } catch (e) { /* the revert itself already landed; the log is the second thing */ }
           result = {
             ok: true, restored: key, generated_at: vs.generated_at, total: vs.offers.length,
             was: cur.generated_at || null,
