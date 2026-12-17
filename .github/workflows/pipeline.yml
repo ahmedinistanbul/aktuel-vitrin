@@ -39,6 +39,14 @@ jobs:
       - name: Parser tests
         run: node scripts/tests/parse.test.mjs
 
+      # pipeline/history.mjs reads BİM's older catalogues and writes one file per
+      # catalogue under data/history/. Nothing in scripts/pipeline.mjs calls it, so
+      # without this step the week's price history is never produced at all.
+      # A failure here must not block the deploy, but it must be visible.
+      - name: Price history
+        continue-on-error: true
+        run: node pipeline/history.mjs || echo "::warning::price history was not written this run"
+
       - name: Pipeline
         env:
           # Named, never filled in here. Set these in the repository settings:
@@ -59,15 +67,16 @@ jobs:
         run: |
           git config user.name "aktuel-vitrin-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add data/ingest-log.jsonl data/pipeline-runs.jsonl data/state data/published.json data/offers.json || true
+          git add data/ingest-log.jsonl data/pipeline-runs.jsonl data/state data/published.json data/offers.json data/history || true
           git diff --cached --quiet || git commit -m "pipeline run $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           # Rebase onto anything a human pushed while the pipeline was running,
           # so a run never fights a person's commit. One retry, never a force push.
           if git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push; then
             echo "run log pushed"
           else
-            echo "run log push failed after a rebase and one retry; leaving it for the next run, not forcing"
             git rebase --abort 2>/dev/null || true
+            echo "::error::run log push failed after a rebase and one retry - the state, the snapshot and this run's history are NOT on main"
+            exit 1
           fi
 
       - name: Upload the run log
@@ -78,4 +87,5 @@ jobs:
           path: |
             data/pipeline-runs.jsonl
             data/ingest-log.jsonl
+            data/history
           if-no-files-found: ignore
