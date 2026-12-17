@@ -63,9 +63,21 @@ export function parseSize(title, unit) {
 }
 
 // Price per kilo or per litre, only when the size is known.
+// The per-unit price, written the way a shopper compares: a kilo or a litre for a
+// pack that size and up, per 100 g or 100 ml for anything smaller. Nobody weighs a
+// 30 ml cream by the litre, and 1166.67 ₺/L on a hand cream reads as broken
+// arithmetic even when the division is right.
 export function unitPrice(price, size) {
   if (!Number.isFinite(price) || !size) return null;
-  if (size.grams && size.grams > 0) return { value: (price / size.grams) * 1000, unit: 'kg' };
-  if (size.litres && size.litres > 0) return { value: price / size.litres, unit: 'L' };
+  if (size.grams && size.grams > 0) {
+    return size.grams >= 1000
+      ? { value: price / (size.grams / 1000), unit: 'kg' }
+      : { value: price / (size.grams / 100), unit: '100g' };
+  }
+  if (size.litres && size.litres > 0) {
+    return size.litres >= 1
+      ? { value: price / size.litres, unit: 'L' }
+      : { value: price / (size.litres * 10), unit: '100ml' };
+  }
   return null;
 }

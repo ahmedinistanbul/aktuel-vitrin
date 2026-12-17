@@ -373,3 +373,16 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 
 /* The archive link under a store heading, and back from an archive week. */
 .archlink { display: inline-block; margin-top: .35rem; font-size: .82rem; color: var(--brand, #0b6b4f); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 1px; }
+
+
+/* The catalogue calendar: one block per store, readable on a phone. */
+.cal { margin: 1rem 0 2rem; }
+.callist { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.calrow { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: .15rem .6rem;
+  padding: .7rem .85rem; border: 1px solid var(--line, #e5e7eb); border-radius: 12px; background: #fff; }
+.calname { font-weight: 700; color: var(--brand, #0b6b4f); text-decoration: none; }
+.calcount { font-size: .8rem; color: var(--muted, #6b7280); font-variant-numeric: tabular-nums; }
+.calmeta { grid-column: 1 / -1; margin: .2rem 0 0; display: flex; flex-wrap: wrap; gap: .35rem 1rem; }
+.calmeta div { display: flex; gap: .3rem; font-size: .8rem; }
+.calmeta dt { color: var(--muted, #6b7280); }
+.calmeta dd { margin: 0; font-weight: 500; }

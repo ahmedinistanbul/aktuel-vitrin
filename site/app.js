@@ -24,7 +24,30 @@
     '200p': function (p) { return p >= 200; },
   };
 
-  var state = { store: scopeStore || '', cat: scopeCat || '', disc: '', price: '', q: '', sort: 'disc', shown: PAGE };
+  // The first screen decides whether a visitor stays: staples first, ending soonest
+  // inside that, and at most two of the same product side by side. Discount stays
+  // an option in the sort menu, not the default.
+  var STAPLE = { pantry: 1, 'dairy-breakfast': 1, 'meat-deli': 1, 'fruits-vegetables': 1, bakery: 1, frozen: 1, drinks: 1 };
+  function smartOrder(list) {
+    var endKey = function (o) { return (o.valid && o.valid.end) ? o.valid.end : '9999-12-31'; };
+    var ordered = list.slice().sort(function (a, b) {
+      var d = (STAPLE[b.category] ? 1 : 0) - (STAPLE[a.category] ? 1 : 0);
+      if (d) return d;
+      var ea = endKey(a), eb = endKey(b);
+      if (ea < eb) return -1; if (ea > eb) return 1;
+      return a.price - b.price;
+    });
+    var seen = {}, out = [];
+    for (var i = 0; i < ordered.length; i++) {
+      var o = ordered[i];
+      var k = (o.brand || '') + '|' + String(o.title || '').slice(0, 18).toLowerCase();
+      var n = seen[k] || 0;
+      if (n >= 2 && out.length < 40) continue;
+      seen[k] = n + 1; out.push(o);
+    }
+    return out;
+  }
+  var state = { store: scopeStore || '', cat: scopeCat || '', disc: '', price: '', q: '', sort: 'smart', shown: PAGE };
 
   function readUrl() {
     var u = new URLSearchParams(location.search);
@@ -108,7 +131,7 @@
       '<span class="store ' + o.store + '">' + (BADGE[o.store] || o.store) + '</span>' +
       '<img src="' + esc(img(o)) + '" alt="' + esc((o.brand ? o.brand + ' ' : '') + o.title) + '" width="400" height="320" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'"></div>' +
       '<div class="body"><h3 class="title">' + esc(o.title) + '</h3>' +
-      (o.unit ? '<div class="unit">' + esc(o.unit) + '</div>' : '') +
+      (o.unit ? '<div class="unit">' + '\u2066' + esc(o.unit) + '\u2069' + '</div>' : '') +
       '<div class="prices"><span class="price"><span class="num">' + esc(moneyNum(o.price)) + '</span><span class="cur">\u20BA</span></span>' +
       (o.old_price ? '<span class="old">' + money(o.old_price) + '</span>' : '') + '</div>' +
       (o.unit_price ? '<div class="unitp">' + '\u2066' + esc(o.unit_price.value.toFixed(2)) + ' \u20BA/' + esc(o.unit_price.unit) + '\u2069' + '</div>' : '') +
@@ -139,6 +162,7 @@
     // A search ranks by relevance first; the chosen sort only breaks ties. Otherwise
     // a 50%-off bra beats a litre of milk for the query "süt".
     if (q) out.sort(function (a, b) { return (b._rank || 0) - (a._rank || 0); });
+    else if (state.sort === 'smart') out = smartOrder(out);
     else if (state.sort === 'disc') out.sort(function (a, b) { return (b.discount_pct || 0) - (a.discount_pct || 0) || a.price - b.price; });
     else if (state.sort === 'asc') out.sort(function (a, b) { return a.price - b.price; });
     else if (state.sort === 'desc') out.sort(function (a, b) { return b.price - a.price; });

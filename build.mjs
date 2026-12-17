@@ -76,12 +76,19 @@ const T = {
     updated: 'آخر تحديث',
     offers: 'عرض',
     allStores: 'كل المتاجر', allCats: 'كل الأقسام',
-    search: 'ابحث عن منتج…', sortDisc: 'أعلى خصم', sortAsc: 'الأرخص أولاً', sortDesc: 'الأغلى أولاً',
+    search: 'ابحث عن منتج…', sortSmart: 'الأنسب أولاً', sortDisc: 'أعلى خصم', sortAsc: 'الأرخص أولاً', sortDesc: 'الأغلى أولاً',
     loadMore: 'عرض المزيد', shown: 'عرض {n} من {m}', noResults: 'لا توجد عروض مطابقة.',
     disc: 'خصم', price: 'السعر', any: 'الكل', activeFilters: 'فلاتر مفعّلة', clearAll: 'مسح الكل',
     emptyWhy: 'لا توجد عروض تطابق {f}. جرّب تخفيف الفلاتر أو مسحها.',
     noSize: 'الحجم غير مذكور',
     archiveLink: 'أرشيف كتالوجات هذا المتجر',
+    calendar: 'مواعيد الكتالوجات',
+    storeWord: 'المتجر',
+    publishesOn: 'ينزل الكتالوج أيام',
+    lastRead: 'آخر قراءة',
+    nextExpected: 'الكتالوج القادم',
+    offersWord: 'عرضاً',
+    today: 'اليوم',
     storeNow: 'عروض المتجر اليوم',
     priceBands: { u50: 'أقل من 50 ₺', '50-100': '50–100 ₺', '100-200': '100–200 ₺', '200p': '200 ₺ وأكثر' },
     catalogue: 'كتالوج', weekDeals: 'عروض الأسبوع',
@@ -104,12 +111,19 @@ const T = {
     updated: 'Updated',
     offers: 'offers',
     allStores: 'All stores', allCats: 'All categories',
-    search: 'Search a product…', sortDisc: 'Biggest discount', sortAsc: 'Price: low to high', sortDesc: 'Price: high to low',
+    search: 'Search a product…', sortSmart: 'Best matches first', sortDisc: 'Biggest discount', sortAsc: 'Price: low to high', sortDesc: 'Price: high to low',
     loadMore: 'Show more', shown: 'Showing {n} of {m}', noResults: 'No offers match.',
     disc: 'Discount', price: 'Price', any: 'Any', activeFilters: 'Active filters', clearAll: 'Clear all',
     emptyWhy: 'No offers match {f}. Try loosening or clearing the filters.',
     noSize: 'Size not stated',
     archiveLink: "This store's catalogue archive",
+    calendar: 'Catalogue calendar',
+    storeWord: 'Store',
+    publishesOn: 'New catalogue on',
+    lastRead: 'Last read',
+    nextExpected: 'Next catalogue',
+    offersWord: 'offers',
+    today: 'today',
     storeNow: "This store's offers today",
     priceBands: { u50: 'under 50 ₺', '50-100': '50–100 ₺', '100-200': '100–200 ₺', '200p': '200 ₺ and up' },
     catalogue: 'Catalogue', weekDeals: "Week's deals",
@@ -132,12 +146,19 @@ const T = {
     updated: 'Güncellendi',
     offers: 'ürün',
     allStores: 'Tüm marketler', allCats: 'Tüm kategoriler',
-    search: 'Ürün ara…', sortDisc: 'En yüksek indirim', sortAsc: 'Fiyat: artan', sortDesc: 'Fiyat: azalan',
+    search: 'Ürün ara…', sortSmart: 'Öne çıkanlar', sortDisc: 'En yüksek indirim', sortAsc: 'Fiyat: artan', sortDesc: 'Fiyat: azalan',
     loadMore: 'Daha fazla', shown: '{n} / {m} gösteriliyor', noResults: 'Eşleşen fırsat yok.',
     disc: 'İndirim', price: 'Fiyat', any: 'Tümü', activeFilters: 'Aktif filtreler', clearAll: 'Tümünü temizle',
     emptyWhy: '{f} için fırsat yok. Filtreleri gevşetmeyi veya temizlemeyi deneyin.',
     noSize: 'Boyut belirtilmemiş',
     archiveLink: 'Bu marketin katalog arşivi',
+    calendar: 'Katalog takvimi',
+    storeWord: 'Market',
+    publishesOn: 'Yeni katalog günleri',
+    lastRead: 'Son okuma',
+    nextExpected: 'Sıradaki katalog',
+    offersWord: 'fırsat',
+    today: 'bugün',
     storeNow: 'Bu marketin güncel fırsatları',
     priceBands: { u50: '50 ₺ altı', '50-100': '50–100 ₺', '100-200': '100–200 ₺', '200p': '200 ₺ ve üzeri' },
     catalogue: 'Katalog', weekDeals: 'Haftanın Fırsatları',
@@ -322,6 +343,7 @@ const pathFor = (route, lang) => {
   if (route.kind === 'store') return `${base}store/${route.store}/`;
   if (route.kind === 'cat') return `${base}category/${route.slug}/`;
   if (route.kind === 'catalog') return `${base}catalog/${route.store}/${route.week}/`;
+  if (route.kind === 'calendar') return `${base}calendar/`;
   if (route.kind === 'chat') return `${base}chat/`;
   return base;
 };
@@ -378,7 +400,11 @@ const WEEK_END = (() => {
 })();
 // The size the chain published, and the price per kilo or litre when it is known.
 // Nothing is guessed: no size means no per-unit price, and the page says so.
+// Clothing carries a garment size (S-M, 4-5 Yaş), not a weight or a volume, so it
+// never gets a per-unit price even if a stray number parses as one.
+const NO_UNIT_CATS = new Set(['clothing']);
 const withUnitPrice = (o) => {
+  if (NO_UNIT_CATS.has(o.category)) return o;
   const size = parseSize(o.title, o.unit);
   if (size.grams || size.litres || size.pieces) o.size = size;
   const up = unitPrice(o.price, size);
@@ -413,7 +439,7 @@ function cardHTML(o, lang) {
     : (endIso ? t.endsOn.replace('{d}', fmtDate(endIso, lang)) : readTxt);
   return `<a class="card" href="${esc(offerPath(lang, o.id))}">
 <div class="thumb">${o.discount_pct ? `<span class="disc">\u2212${o.discount_pct}%</span>` : ''}<span class="store ${o.store}">${STORE_BADGE[o.store]}</span><img src="${esc(imgOf(o))}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="400" height="320" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"></div>
-<div class="body"><h3 class="title">${esc(o.title)}</h3>${o.unit ? `<div class="unit">${esc(o.unit)}</div>` : ''}
+<div class="body"><h3 class="title">${esc(o.title)}</h3>${o.unit ? `<div class="unit">\u2066${esc(o.unit)}\u2069</div>` : ''}
 <div class="prices"><span class="price"><span class="num">${esc(pr.num)}</span><span class="cur">${pr.cur}</span></span>${o.old_price ? `<span class="old">${money(o.old_price, lang)}</span>` : ''}</div>
 ${o.unit_price ? `<div class="unitp">${esc(unitLine(o.unit_price))}</div>` : `<div class="unitp muted">${esc(t.noSize)}</div>`}
 ${endTxt ? `<div class="meta endline"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(endTxt)}</div>` : ''}</div></a>`;
@@ -429,7 +455,81 @@ const trStampToIso = (s) => {
 // algorithm would otherwise reorder it to "kg / 500.00", so it is isolated.
 const unitLine = (up) => `\u2066${up.value.toFixed(2)} \u20BA/${up.unit}\u2069`;
 
-const sortOffers = (list) => [...list].sort((a, b) => (b.discount_pct || 0) - (a.discount_pct || 0) || a.price - b.price);
+// The first screen decides whether a visitor stays. Sorted by discount it was the
+// clearance bin: hand creams, a lollipop, a toy car. The default now puts the
+// staples a household actually shops for first, ends the soonest inside that, and
+// keeps at most two of the same product side by side.
+const STAPLE_CATS = new Set(['pantry', 'dairy-breakfast', 'meat-deli', 'fruits-vegetables', 'bakery', 'frozen', 'drinks']);
+const endKey = (o) => (o.valid && o.valid.end ? o.valid.end : '9999-12-31');
+const smartSort = (list) => {
+  const ordered = [...list].sort((a, b) =>
+    (STAPLE_CATS.has(b.category) ? 1 : 0) - (STAPLE_CATS.has(a.category) ? 1 : 0)
+    || (endKey(a) < endKey(b) ? -1 : endKey(a) > endKey(b) ? 1 : 0)
+    || a.price - b.price);
+  const seen = new Map();
+  const out = [];
+  for (const o of ordered) {
+    const k = `${o.brand || ''}|${String(o.title || '').slice(0, 18).toLowerCase()}`;
+    const n = seen.get(k) || 0;
+    if (n >= 2 && out.length < 40) continue;
+    seen.set(k, n + 1);
+    out.push(o);
+  }
+  return out;
+};
+const sortOffers = (list) => smartSort(list);
+
+
+// ---- catalogue calendar ----
+// Each chain's publishing days come from data/chains.json, the same schedule the
+// crawl runs on, so the page cannot drift from what the pipeline actually does.
+const WD = {
+  ar: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
+  en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  tr: ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'],
+};
+function calendarTable(lang) {
+  const t = T[lang];
+  const chains = JSON.parse(readFileSync('data/chains.json', 'utf8'));
+  const todayIso = String(data.generated_at || new Date().toISOString()).slice(0, 10);
+  const todayDow = new Date(todayIso + 'T12:00:00Z').getUTCDay();
+  const rows = [];
+  for (const [id, c] of Object.entries(chains)) {
+    if (!c.enabled) continue;
+    const days = (c.days || []).slice().sort((a, b) => a - b);
+    if (!days.length) continue;
+    const deltas = days.map((d) => (d - todayDow + 7) % 7);
+    const delta = Math.min(...deltas);
+    const next = new Date(new Date(todayIso + 'T12:00:00Z').getTime() + delta * 86400000);
+    let st = {};
+    try { st = JSON.parse(readFileSync(`data/state/${id}.json`, 'utf8')); } catch { st = {}; }
+    const lastIso = st.last_ok_at ? String(st.last_ok_at).slice(0, 10) : null;
+    rows.push({
+      id, name: c.name, days,
+      dayNames: days.map((d) => WD[lang][d]).join(lang === 'ar' ? ' و' : ', '),
+      nextIso: next.toISOString().slice(0, 10),
+      nextLabel: delta === 0 ? t.today : `${WD[lang][next.getUTCDay()]} ${fmtDate(next.toISOString().slice(0, 10), lang)}`,
+      delta,
+      lastLabel: lastIso ? fmtDate(lastIso, lang) : '-',
+      count: st.count || 0,
+    });
+  }
+  rows.sort((a, b) => a.delta - b.delta || b.count - a.count);
+  // A list of rows rather than a table: on a phone a five-column table either
+  // scrolls sideways or drops columns, and both hide the numbers people came for.
+  const body = rows.map((r) => `<li class="calrow">
+    <a class="calname" href="${esc(pathFor({ kind: 'store', store: r.id }, lang))}">${esc(r.name)}</a>
+    <span class="calcount"><b>${r.count}</b> ${esc(t.offers)}</span>
+    <dl class="calmeta">
+      <div><dt>${esc(t.publishesOn)}</dt><dd>${esc(r.dayNames)}</dd></div>
+      <div><dt>${esc(t.nextExpected)}</dt><dd>${esc(r.nextLabel)}</dd></div>
+      <div><dt>${esc(t.lastRead)}</dt><dd>${esc(r.lastLabel)}</dd></div>
+    </dl>
+  </li>`).join('');
+  return `<section class="cal">
+  <ul class="callist">${body}</ul>
+</section>`;
+}
 
 function pageShell({ lang, route, title, desc, body, offers, h1, lead, scope }) {
   const t = T[lang];
@@ -502,12 +602,12 @@ ${isHome ? '<link rel="stylesheet" href="/assets/chat.css">' : ''}
 <body data-api="${CHAT_API}" data-lang="${lang}">
 <header class="site-head"><div class="wrap head-in">
   <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
-  <nav class="head-nav">${ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('')}</nav>
+  <nav class="head-nav">${ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('')}<a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a></nav>
   <div class="lang">${langLinks}</div>
 </div></header>
 <main class="wrap">
   <section class="topbar">
-    <span class="weekline"><span class="live"></span><span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · <b>${offers.length}</b> ${esc(t.offers)}</span>
+    ${scope === 'calendar' ? '' : `<span class="weekline"><span class="live"></span><span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · <b>${offers.length}</b> ${esc(t.offers)}</span>`}
     <h1 class="h1-compact">${esc(h1)}</h1>
     ${(() => {
       // A page nobody links to is a page nobody finds: the store page points at its
@@ -522,17 +622,17 @@ ${isHome ? '<link rel="stylesheet" href="/assets/chat.css">' : ''}
       return '';
     })()}
   </section>
-  <section class="controls">
+  ${scope === 'calendar' ? calendarTable(lang) : `<section class="controls">
     <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}"></label>
     <button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>${esc(t.filter)}</span><span class="fcount" id="fcount" hidden>0</span></button>
-  </section>
-  ${(scope === 'store' || scope === 'catalog') ? '' : `<div class="chips storerow">${storeChips}</div>`}
+  </section>`}
+  ${(scope === 'store' || scope === 'catalog' || scope === 'calendar') ? '' : `<div class="chips storerow">${storeChips}</div>`}
   ${isHome ? `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi" aria-controls="rubi-sheet"><span class="rubi-badge" aria-hidden="true">\u2726</span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>` : ''}
-  <div class="sectrow"><h2>${esc(t.allOffers)}</h2><span class="sortnote">${esc(t.sortDisc)}</span></div>
-  <div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => cardHTML(o, lang)).join('\n')}</div>
+  ${scope === 'calendar' ? '' : `<div class="sectrow"><h2>${esc(t.allOffers)}</h2><span class="sortnote">${esc(t.sortSmart)}</span></div>`}
+  ${scope === 'calendar' ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => cardHTML(o, lang)).join('\n')}</div>`}
   <div id="empty" class="empty" style="display:none"><p id="empty-msg">${esc(t.noResults)}</p><button class="chip" type="button" data-clear="all">${esc(t.clearAll)}</button></div>
-  <div class="count" id="count">${esc(t.shown.replace('{n}', String(Math.min(40, offers.length))).replace('{m}', String(offers.length)))}</div>
-  <div class="more"><button id="more-btn" type="button">${esc(t.loadMore)}</button></div>
+  ${scope === 'calendar' ? '' : `<div class="count" id="count">${esc(t.shown.replace('{n}', String(Math.min(40, offers.length))).replace('{m}', String(offers.length)))}</div>
+  <div class="more"><button id="more-btn" type="button">${esc(t.loadMore)}</button></div>`}
   ${isHome ? chainsHTML(lang) : ''}
 </main>
 <footer class="site-foot"><div class="wrap foot-in">
@@ -545,7 +645,7 @@ ${scope === 'store' ? '' : `<div class="chips">${storeChips}</div>`}
 ${scope === 'cat' ? '' : `<div class="chips">${catChips}</div>`}
 <div class="chips">${discChips}</div>
 <div class="chips">${priceChips}</div>
-<label class="sortfield"><span>${esc(t.sortBy)}</span><select id="sort" class="sortsel"><option value="disc">${esc(t.sortDisc)}</option><option value="asc">${esc(t.sortAsc)}</option><option value="desc">${esc(t.sortDesc)}</option></select></label>
+<label class="sortfield"><span>${esc(t.sortBy)}</span><select id="sort" class="sortsel"><option value="smart">${esc(t.sortSmart)}</option><option value="disc">${esc(t.sortDisc)}</option><option value="asc">${esc(t.sortAsc)}</option><option value="desc">${esc(t.sortDesc)}</option></select></label>
 <div class="active" id="active-filters"></div>
 </div><div class="sheet-foot"><button type="button" class="btn-primary" data-close>${esc(t.showAll.replace('{n}', String(offers.length)))}</button></div></div></div>
 <script id="ui-strings" type="application/json">${ui}</script>
@@ -559,7 +659,7 @@ ${isHome ? `<script id="ui" type="application/json">${chatUi(lang)}</script><scr
 }
 
 // ---- routes ----
-const routes = [{ kind: 'home' }];
+const routes = [{ kind: 'home' }, { kind: 'calendar' }];
 for (const s of STORES) if (data.offers.some((o) => o.store === s.id)) routes.push({ kind: 'store', store: s.id });
 const catCountsAll = {};
 data.offers.forEach((o) => { catCountsAll[o.category] = (catCountsAll[o.category] || 0) + 1; });
@@ -597,6 +697,7 @@ for (const c of CATALOG) routes.push(c);
 
 const offersFor = (route) => {
   if (route.kind === 'catalog') return route.rows;
+  if (route.kind === 'calendar') return [];
   if (route.kind === 'home') return data.offers;
   if (route.kind === 'store') return data.offers.filter((o) => o.store === route.store);
   return data.offers.filter((o) => o.category === route.slug);
@@ -671,7 +772,17 @@ for (const lang of LANGS) {
   for (const route of routes) {
     const offers = sortOffers(offersFor(route));
     let h1 = t.h1, lead = t.lead, title, desc, scope = 'all';
-    if (route.kind === 'catalog') {
+    if (route.kind === 'calendar') {
+      scope = 'calendar';
+      h1 = t.calendar;
+      lead = lang === 'ar'
+        ? 'كل متجر وموعده: اليوم الذي ينزل فيه الكتالوج الجديد، وآخر مرة قرأناه، والعدد الذي وجدناه. المواعيد من جدول النشر الذي يشغّل الزحف، لا من قائمة نكتبها بيدنا.'
+        : lang === 'tr'
+          ? 'Her market ve takvimi: yeni kataloğun indiği günler, en son ne zaman okuduğumuz ve kaç ürün bulduğumuz. Günler elle tutulan bir liste değil, taramayı çalıştıran yayın takviminden geliyor.'
+          : 'Each store and its schedule: the days its new catalogue lands, when we last read it, and how many products we found. The days come from the publishing schedule the crawl runs on, not from a list kept by hand.';
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+    } else if (route.kind === 'catalog') {
       const s2 = STORE_BY_ID[route.store] || { name: route.store };
       const range = isoWeekRange(route.week);
       const wl = range ? weekLabel(range[0], range[1], lang) : route.week;
