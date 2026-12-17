@@ -477,6 +477,7 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
   // CPU limit. Matching itself is unchanged - the same wordMatch decides.
   const bucketOf = (w) => stripArPrefix(w).slice(0, 3);
   const poolSet = new Set(pool);
+  const poolIds = new Set(pool.map((o) => o.id));
   // The index depends only on the catalogue, never on the question. Build it once
   // per isolate (memo keyed by generated_at) and leave a compact copy in KV so a
   // cold isolate reads instead of tokenising 862 offers inside one request. Both
@@ -598,7 +599,7 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
       // to be candidates even when no word of theirs matched.
       for (const cat of cats) for (const o of byCat.get(cat) || []) cand.add(o);
       for (const cat of hintCats) for (const o of byCat.get(cat) || []) cand.add(o);
-      base = [...cand].filter((o) => poolSet.has(o));
+      base = [...cand].filter((o) => poolIds.has(o.id));
     }
     return base
       .filter(allowed)
@@ -924,4 +925,5 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
     })),
   };
 }
+
 

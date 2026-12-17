@@ -48,6 +48,14 @@ jobs:
       - name: Run history tests
         run: node scripts/tests/runs.test.mjs
 
+      # The chat matcher memoised Sets of offer objects and filtered the per-request
+      # pool by object identity, so a warm Worker isolate answered the no-match line
+      # for every question after the first. This test asks four questions twice in
+      # one process: it fails 8 of 13 against the old assistant and passes 13 of 13
+      # against the fixed one. Carried from the 2026-12-17bb archive's pipeline.yml.
+      - name: Chat answer tests
+        run: node scripts/tests/assistant.test.mjs
+
       - name: Pipeline
         env:
           # Named, never filled in here. Set these in the repository settings:

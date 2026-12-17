@@ -140,8 +140,18 @@ async function adminData(env) {
   // the panel can say what changed and offer a way back.
   let versions = [];
   try {
-    const list = await env.DEALS.list({ prefix: 'snapshot:', limit: 12 });
-    for (const k of list.keys) {
+    // KV lists keys in lexicographic order and deploy ids are random hex, so one
+    // page of 12 returns the twelve alphabetically first ids - never the newest
+    // ones. Page the whole prefix, then sort by time below.
+    const keys = [];
+    let cursor;
+    for (let page = 0; page < 10; page++) {
+      const list = await env.DEALS.list({ prefix: 'snapshot:', limit: 1000, cursor });
+      for (const k of list.keys) keys.push(k);
+      cursor = list.list_complete ? null : list.cursor;
+      if (!cursor) break;
+    }
+    for (const k of keys) {
       const vs = await env.DEALS.get(k.name, 'json');
       if (!vs || !Array.isArray(vs.offers)) continue;
       const by = {};
@@ -377,7 +387,7 @@ async function load(){
   document.getElementById('deployline').textContent=(DATA.deploy?('last deploy '+DATA.deploy.id+' at '+fmt(DATA.deploy.at)+' (Istanbul)'):'no deploy recorded yet')
     +(dlt?(' · since the previous publish ('+fmt(dlt.since)+'): '+(dlt.total>=0?'+':'')+dlt.total+' offers'+Object.keys(dlt.by_chain).map(k=>' · '+k+' '+(dlt.by_chain[k]>=0?'+':'')+dlt.by_chain[k]).join(''))
       :((DATA.versions||[]).length
-        ? ((DATA.versions.some(v=>DATA.snapshot&&v.at===DATA.snapshot.generated_at&&v.total===DATA.snapshot.total))
+        ? ((DATA.versions.some(v=>DATA.snapshot&&v.at&&v.at===DATA.snapshot.generated_at))
           ? ' · no earlier snapshot to compare with yet (every version so far carries the same catalogue)'
           : ' · the live catalogue is not among the versioned snapshots - nothing to restore to it')
         : ' · no versioned snapshots in KV yet'));
@@ -389,7 +399,7 @@ async function load(){
     DATA.runs.map(r=>'<tr><td class="muted">'+esc(fmt(r.at))+'</td><td>'+esc(r.chain)+'</td><td>'+pill(r.result)+'</td><td>'+esc(r.parsed)+'</td><td>'+esc(r.published)+'</td><td class="muted">'+esc((r.problems||[]).join('; ')||r.note||'')+'</td></tr>').join('');
   const vers=DATA.versions||[];
   document.getElementById('versions').innerHTML='<tr><th>Published</th><th>Version</th><th>Total</th><th>By chain</th><th>Now</th><th></th></tr>'+
-    (vers.length?vers.map((v,i)=>'<tr><td class="muted">'+esc(fmt(v.at))+'</td><td><code>'+esc(v.id)+'</code></td><td>'+esc(v.total)+'</td><td class="muted">'+Object.keys(v.by_chain).map(k=>esc(k)+' '+v.by_chain[k]).join(' · ')+'</td><td>'+((DATA.snapshot&&v.at===DATA.snapshot.generated_at&&v.total===DATA.snapshot.total)?'<span class="pill ok">current</span>':(i===0?'<span class="pill warn">not live</span>':''))+'</td><td>'+((DATA.snapshot&&v.at===DATA.snapshot.generated_at&&v.total===DATA.snapshot.total)?'':'<button class="danger" onclick="revert(\\''+esc(v.key)+'\\',\\''+esc(v.id)+'\\')">Restore</button>')+'</td></tr>').join(''):'<tr><td colspan="6" class="muted">No versioned snapshots in KV yet. The pipeline writes snapshot:&lt;deploy id&gt; on every publish; until it does, there is nothing to restore.</td></tr>');
+    (vers.length?vers.map((v,i)=>'<tr><td class="muted">'+esc(fmt(v.at))+'</td><td><code>'+esc(v.id)+'</code></td><td>'+esc(v.total)+'</td><td class="muted">'+Object.keys(v.by_chain).map(k=>esc(k)+' '+v.by_chain[k]).join(' · ')+'</td><td>'+((DATA.snapshot&&v.at&&v.at===DATA.snapshot.generated_at)?'<span class="pill ok">current</span>':(i===0?'<span class="pill warn">not live</span>':''))+'</td><td>'+((DATA.snapshot&&v.at&&v.at===DATA.snapshot.generated_at)?'':'<button class="danger" onclick="revert(\\''+esc(v.key)+'\\',\\''+esc(v.id)+'\\')">Restore</button>')+'</td></tr>').join(''):'<tr><td colspan="6" class="muted">No versioned snapshots in KV yet. The pipeline writes snapshot:&lt;deploy id&gt; on every publish; until it does, there is nothing to restore.</td></tr>');
   const rb=DATA.rubi||{};
   document.getElementById('rubi').innerHTML=[['Questions',rb.total||0],['Answered with products',rb.answered_with_products||0],['Prose only',(rb.total||0)-(rb.answered_with_products||0)],['Model answered',rb.modelled||0],['Model errors',rb.model_errors||0]].map(([k,v])=>'<div class="kpi"><b>'+esc(v)+'</b><span>'+esc(k)+'</span></div>').join('');
   document.getElementById('rubilist').innerHTML='<tr><th>When</th><th>Language</th><th>Question</th><th>Products</th></tr>'+(rb.last||[]).slice(-20).reverse().map(q=>'<tr><td class="muted">'+esc(fmt(q.at))+'</td><td>'+esc(q.lang)+'</td><td>'+esc(q.q)+'</td><td>'+esc(q.items||0)+'</td></tr>').join('');
@@ -429,5 +439,6 @@ load();
 
   return json({ ok: false, error: 'not found' }, 404);
 }
+
 
 
