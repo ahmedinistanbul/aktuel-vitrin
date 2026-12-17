@@ -213,6 +213,19 @@
     'oyuncak', 'süpriz', 'supriz', 'kafalar', 'çikolata', 'cikolata', 'gofret', 'kraker', 'bisküvi', 'biskuvi',
     'şekerleme', 'sekerleme', 'candy', 'toy'];
 
+  // Turkish writes its compounds with a space, so "süt" is a token inside "süt
+  // mısır" (sweetcorn) exactly as it is in "süt" (milk). A search for milk must not
+  // return canned corn: these are the compounds we know where a query word names
+  // something else. The list is the honest limit of the rule.
+  var COMPOUND = ['sut misir', 'sut tozu', 'sutlac', 'sutlu kahve', 'sutlu cikolata', 'sut receli', 'sut dilimi', 'sut muhallebi'];
+  function inCompound(tok, j) {
+    var pairs = [];
+    if (j + 1 < tok.length) pairs.push(tok[j] + ' ' + tok[j + 1]);
+    if (j > 0) pairs.push(tok[j - 1] + ' ' + tok[j]);
+    for (var i = 0; i < pairs.length; i++) if (COMPOUND.indexOf(pairs[i]) !== -1) return true;
+    return false;
+  }
+
   function scoreOffer(query, offer, catName) {
     var words = tokens(query).filter(function (w) { return w.length > 2 && !isStop(w); })
       .concat(lexiconKeywords(query).map(norm));
@@ -224,8 +237,13 @@
     var score = 0, hits = 0;
     for (var i = 0; i < words.length; i++) {
       var w = words[i];
-      var isExact = false;
-      for (var j = 0; j < titleTok.length; j++) if (titleTok[j] === w) { isExact = true; break; }
+      var isExact = false, vetoed = false;
+      for (var j = 0; j < titleTok.length; j++) {
+        if (titleTok[j] !== w) continue;
+        if (inCompound(titleTok, j)) { vetoed = true; continue; }
+        isExact = true; break;
+      }
+      if (vetoed && !isExact) continue;
       if (isExact) { score += 6; hits++; }
       else if (hasToken(hay, w)) { score += 2; hits++; }
     }

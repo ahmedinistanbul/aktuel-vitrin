@@ -6,7 +6,14 @@
 import { parseSize } from './size.mjs';
 
 // Words that change what the product is rather than how it is packed.
-export const VARIANT = new Set(['çilek', 'kavun', 'mango', 'ananas', 'böğürtlen', 'limon', 'portakal', 'elma', 'vişne', 'kiraz',
+export // Packaging and format words that do not change what the product is. Anything
+// else that appears on one side only means a different product: "Laviva" against
+// "Piko" are two Ülker chocolate lines, not one product in two packs.
+const NOISE = new Set(['pet', 'dar', 'agiz', 'ağız', 'teneke', 'kutu', 'şişe', 'sisе', 'cam', 'kavanoz', 'kase', 'poşet',
+  'poset', 'adet', 'klasik', 'mid', 'size', 'mini', 'maxi', 'büyük', 'buyuk', 'boy', 'boy', 'çeşitleri', 'cesitleri',
+  'orijinal', 'ekonomik', 'paket', 'ambalaj', 'yenilebilir', 'tube', 'sprey', 'ice', 'tea', 'buzlu']);
+
+const VARIANT = new Set(['çilek', 'kavun', 'mango', 'ananas', 'böğürtlen', 'limon', 'portakal', 'elma', 'vişne', 'kiraz',
   'vanilya', 'vanilyalı', 'kakaolu', 'fındıklı', 'fındık', 'muz', 'şeftali', 'karpuz', 'nar', 'üzüm', 'sade', 'light',
   'zero', 'şekersiz', 'tuzsuz', 'tuzlu', 'acılı', 'acı', 'tatlı', 'mavi', 'sarı', 'kırmızı', 'yeşil', 'beyaz', 'siyah',
   'tam', 'yarım', 'yağsız', 'yağlı', 'organik', 'kepekli', 'tam', 'buğday', 'çavdar', 'keçi', 'koyun', 'laktozsuz',
@@ -16,7 +23,12 @@ const STOP = new Set(['ve', 'ile', 'veya', 'icin', 'için', 'the', 'and', 'with'
   'ml', 'kg', 'gr', 'lt', 'cl', 'pk', 'cm', 'mm', 'li', 'lu', 'siz', 'suz', 'x',
   'من', 'في', 'على', 'مع', 'أو', 'و', 'ال', 'هذا', 'هذه', 'عدد', 'كيلو', 'جرام']);
 
-const fold = (v) => String(v == null ? '' : v).toLocaleLowerCase('tr-TR').replace(/[^a-z0-9çğıöşü]+/g, ' ').trim();
+// Turkish lower-casing turns "I" into "ı", so "Ice" becomes "ıce" and never
+// matches the word "ice". Fold the dotless i to a plain one for comparison; the
+// display strings are untouched.
+const fold = (v) => String(v == null ? '' : v).toLocaleLowerCase('tr-TR')
+  .replace(/ı/g, 'i')
+  .replace(/[^a-z0-9çğıöşü]+/g, ' ').trim();
 
 export function tokens(title) {
   return fold(title).split(' ').filter((w) => w.length >= 3 && !STOP.has(w) && !/^\d+$/.test(w));
@@ -57,12 +69,18 @@ export function brandVocab(offers) {
   return v;
 }
 
+// Şok and Happy publish no brand, so look for a known brand word anywhere in the
+// name, not only at the front: "Ülker Çikolatalı Gofret" and "Çikolatalı Gofret
+// Ülker" are the same product. The longest match wins, so "ülker bizim" is not
+// read as just "ülker".
 export function brandOf(o, vocab) {
   const own = fold(o.brand);
   if (own) return own;
-  const first = tokens(o.title)[0];
-  if (first && vocab && vocab.has(first)) return first;
-  return '';
+  if (!vocab) return '';
+  const ts = tokens(o.title);
+  let best = '';
+  for (const w of ts) if (vocab.has(w) && w.length > best.length) best = w;
+  return best;
 }
 
 const sameBrand = (a, b, vocab) => {
@@ -99,17 +117,19 @@ export function sameProduct(a, b, brandSet, vocab) {
   // A qualifier on one side and not the other is a different product: "Fuse Tea
   // Çilek" and "Fuse Tea Mango" share two words and are not the same drink, and a
   // fat percentage or a colour is the same kind of difference.
-  const onlyA = ta.filter((w) => !tb.has(w));
-  const onlyB = [...tb].filter((w) => !new Set(ta).has(w));
+  const setA = new Set(ta);
+  const onlyA = ta.filter((w) => !tb.has(w) && !NOISE.has(w));
+  const onlyB = [...tb].filter((w) => !setA.has(w) && !NOISE.has(w));
   if (onlyA.some((w) => VARIANT.has(w)) || onlyB.some((w) => VARIANT.has(w))) return null;
-  // And the two names have to be mostly the same name: "Pet" or "Dar Ağız" is
-  // packaging noise, but half the words differing means something else changed.
-  if (shared.length / Math.min(ta.length, tb.size) < 0.6) return null;
+  // Any other word on one side only is a different product line.
+  if (onlyA.length || onlyB.length) return null;
   const sa = sizeOf(a); const sb = sizeOf(b);
   if (!sa || !sb || sa.kind !== sb.kind) return null;
   const diff = Math.abs(sa.v - sb.v) / Math.max(sa.v, sb.v);
-  if (diff > SIZE_TOL) return null;
-  return { shared, size: sa, sizeDiff: diff };
+  // Same product, two packs. Tier one is the same purchase and can show shelf
+  // prices; tier two is a different pack and may only ever show a per-unit price,
+  // because 35 g beside 840 g reads as a bargain when it is not one.
+  return { shared, size: sa, sizeDiff: diff, tier: diff <= SIZE_TOL ? 1 : 2 };
 }
 
 // Groups of offers that are the same product, keyed by the sorted ids.

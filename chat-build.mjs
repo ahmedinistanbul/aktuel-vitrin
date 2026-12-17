@@ -5,6 +5,9 @@ import { CATEGORIES } from './pipeline/taxonomy.mjs';
 const SITE = process.env.SITE || 'https://aktuel-vitrin.pages.dev';
 const data = JSON.parse(readFileSync('data/offers.json', 'utf8'));
 const API = 'https://aktuel-vitrin-api.ahmedinistanbul.workers.dev';
+// The same brand string the rest of the site reads, in the reader's script: the
+// Arabic page was showing the Latin "Aktüel Vitrin" in its own header.
+const BRAND = (() => { try { return JSON.parse(readFileSync('data/brand.json', 'utf8')); } catch { return { ar: 'أكتويل فيترين', en: 'Aktüel Vitrin', tr: 'Aktüel Vitrin' }; } })();
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const LANGS = ['ar', 'en', 'tr'];
@@ -82,7 +85,7 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${pathFor
 </head>
 <body data-api="${API}" data-lang="${lang}">
 <header class="site-head"><div class="wrap head-in">
-  <a class="brand" href="${pathFor(lang, 'home')}"><span class="dot">₺</span>Aktüel Vitrin</a>
+  <a class="brand" href="${pathFor(lang, 'home')}"><span class="dot">₺</span>${esc(BRAND[lang] || BRAND.tr)}</a>
   <nav class="head-nav"><a href="${pathFor(lang, 'home')}">${t.home}</a><a href="${pathFor(lang, 'chat')}">${t.chat}</a></nav>
   <div class="lang">${langLinks}</div>
 </div></header>

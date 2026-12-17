@@ -2,7 +2,7 @@
    connection still gets the site. Navigations go to the network first and fall
    back to the cached page; assets come from the cache; nothing under /api is ever
    cached, because a stale price is worse than no price. */
-const CACHE = 'av-v3';
+const CACHE = 'av-v4';
 const SHELL = ['/', '/assets/app.css', '/assets/app.js', '/assets/lexicon.js', '/assets/sheets.js', '/assets/list.js', '/manifest.webmanifest', '/data/page.json'];
 
 self.addEventListener('install', (e) => {
@@ -23,7 +23,18 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; }).catch(() => caches.match(req).then((hit) => hit || caches.match('/'))));
     return;
   }
-  if (url.pathname.startsWith('/assets/') || url.pathname === '/data/page.json') {
-    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; })));
+  // Assets come from the cache and are refreshed in the background: cache-first
+  // meant a returning visitor kept the stylesheet from their first visit, and a
+  // fixed page kept looking broken to them long after the fix shipped.
+  if (url.pathname.startsWith('/assets/')) {
+    e.respondWith(caches.match(req).then((hit) => {
+      const net = fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; }).catch(() => hit);
+      return hit || net;
+    }));
+    return;
+  }
+  // The offers payload is data, so the network wins and the cache is the fallback.
+  if (url.pathname === '/data/page.json') {
+    e.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; }).catch(() => caches.match(req)));
   }
 });

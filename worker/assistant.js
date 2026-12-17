@@ -71,10 +71,19 @@ const NOT_COVERED = {
 // Asked for something the catalogue does not carry at all (chicken breast, when
 // the week only has chicken nuggets). Say the match is not exact instead of
 // presenting the nearest thing as the answer.
+// One money format, the same as every card: Turkish grouping, comma decimals, ₺.
+// The answer text used to say "32.5 TL" while the cards under it said "32,50 ₺".
+const tl = (v) => {
+  try { return new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v) + ' \u20BA'; }
+  catch (e) { return (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' \u20BA'; }
+};
+
 const NO_EXACT = {
-  ar: (list) => `ما فيش مطابقة بالظبط لسؤالك في عروض الأسبوع. أقرب اللي موجود: ${list}.`,
-  en: (list) => `I don't have an exact match for that this week. The closest offers are: ${list}.`,
-  tr: (list) => `Sorunuza tam uyan bir ürün bu hafta yok. En yakın fırsatlar: ${list}.`,
+  // Never deny a match and then list it: these say what the offers are, not that
+  // the question went unanswered.
+  ar: (list) => `أقرب اللي موجود في عروض هذا الأسبوع: ${list}.`,
+  en: (list) => `The closest offers this week: ${list}.`,
+  tr: (list) => `Bu hafta en yakın fırsatlar: ${list}.`,
 };
 
 // --- What the question is actually about ------------------------------------
@@ -367,9 +376,9 @@ function qtyLine(o, qty, lang) {
   const packs = Math.max(1, Math.ceil(qty.base / size.base));
   const total = Math.round(packs * o.price * 100) / 100;
   const unit = o.unit ? ` (${o.unit})` : '';
-  if (lang === 'ar') return ` لـ ${qty.label}: ${packs} × ${o.title}${unit} = ${total} TL.`;
-  if (lang === 'tr') return ` ${qty.label} için: ${packs} × ${o.title}${unit} = ${total} TL.`;
-  return ` For ${qty.label}: ${packs} × ${o.title}${unit} = ${total} TL.`;
+  if (lang === 'ar') return ` لـ ${qty.label}: ${packs} × ${o.title}${unit} = ${tl(total)}.`;
+  if (lang === 'tr') return ` ${qty.label} için: ${packs} × ${o.title}${unit} = ${tl(total)}.`;
+  return ` For ${qty.label}: ${packs} × ${o.title}${unit} = ${tl(total)}.`;
 }
 
 const arMatches = (n) => {
@@ -593,7 +602,7 @@ export async function ask(env, snapshot, question, lang, history, prevIds) {
     }
     const found = per.map((x) => x.o).filter(Boolean);
     if (found.length >= 2) {
-      const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${Math.round(o.price * 100) / 100} TL`;
+      const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${tl(o.price)}`;
       const head = cheapAsked
         ? (lang === 'ar' ? 'الأرخص لكل حاجة: ' : lang === 'tr' ? 'Her biri için en ucuz: ' : 'Cheapest for each: ')
         : (lang === 'ar' ? 'عروض مطابقة لكل حاجة: ' : lang === 'tr' ? 'Her biri için eşleşen fırsatlar: ' : 'Matching offers for each: ');
@@ -651,7 +660,7 @@ export async function ask(env, snapshot, question, lang, history, prevIds) {
   // unrelated product under "we don't have that" is worse than an empty answer.
   if (!shortlist.length && carried.length) {
     const byPrice = carried.slice().sort((a, b) => a.price - b.price);
-    const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${Math.round(o.price * 100) / 100} TL`;
+    const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${tl(o.price)}`;
     const top = cheapAsked ? byPrice[0] : byPrice[0];
     const answer = cheapAsked
       ? (lang === 'ar' ? `الأرخص من اللي فوق: ${line(top)}.` : lang === 'tr' ? `Yukarıdakilerin en ucuzu: ${line(top)}.` : `Cheapest of those: ${line(top)}.`)
@@ -673,7 +682,7 @@ export async function ask(env, snapshot, question, lang, history, prevIds) {
   const primary = entries[0];
   const primaryHit = (o) => Boolean(primary && primary.phrases.some((ph) => ph.every((p) => titleOf(o).some((w) => wordMatch(w, p)))));
   if (primary && !shortlist.some(primaryHit)) {
-    const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${Math.round(o.price * 100) / 100} TL`;
+    const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${tl(o.price)}`;
     const near = shortlist.slice().sort((a, b) => (primaryHit(b) ? 1 : 0) - (primaryHit(a) ? 1 : 0)).slice(0, 3);
     const list = near.map(line).join(lang === 'ar' ? '، ' : ', ');
     const where = storeAsked ? (STORE_NAME[storeAsked] || storeAsked) : '';
@@ -717,7 +726,7 @@ export async function ask(env, snapshot, question, lang, history, prevIds) {
     && !STORE_WORDS.some(([id, re]) => id && re.test(w))
     && !shortlist.some((o) => titleOf(o).some((x) => wordMatch(x, w))));
   if (unmatched.length) {
-    const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${Math.round(o.price * 100) / 100} TL`;
+    const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${tl(o.price)}`;
     // The closest offers are the ones on the right shelf first: for "tavuk göğüs"
     // that is the chicken counter, not a chicken-shaped chocolate.
     const nearest = shortlist.slice().sort((a, b) => (hintCats.has(b.category) ? 1 : 0) - (hintCats.has(a.category) ? 1 : 0)).slice(0, 3);
@@ -741,7 +750,7 @@ export async function ask(env, snapshot, question, lang, history, prevIds) {
     const byPrice = shortlist.slice().sort((a, b) => a.price - b.price || (b.discount_pct || 0) - (a.discount_pct || 0));
     const top = byPrice[0];
     const n = shortlist.length;
-    const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${Math.round(o.price * 100) / 100} TL`;
+    const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${tl(o.price)}`;
     const answer = n === 1
       ? (lang === 'ar' ? `الأرخص: ${line(top)}.` : lang === 'tr' ? `En ucuz: ${line(top)}.` : `Cheapest: ${line(top)}.`)
       : lang === 'ar' ? `الأرخص من ${arMatches(n)}: ${line(top)}.`
@@ -796,7 +805,7 @@ export async function ask(env, snapshot, question, lang, history, prevIds) {
   // reply). When it does, the answer is still true: the matching rows and their
   // prices come from the snapshot, not from the model.
   if (!answer) {
-    const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${Math.round(o.price * 100) / 100} TL`;
+    const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${tl(o.price)}`;
     const top = shortlist.slice(0, 3).map(line).join(lang === 'ar' ? '، ' : ', ');
     answer = lang === 'ar' ? `عروض مطابقة هذا الأسبوع: ${top}.` : lang === 'tr' ? `Bu haftanın eşleşen fırsatları: ${top}.` : `Matching offers this week: ${top}.`;
     const q = parseQty(question);

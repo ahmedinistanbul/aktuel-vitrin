@@ -27,6 +27,20 @@ for (const o of data.offers) {
   o.title = t2; if (o.brand) o.brand = b2;
 }
 if (decodedTitles) console.log('decoded entities in', decodedTitles, 'titles');
+// The same product listed twice in one catalogue at the same price is one offer,
+// not two. Two identical cards in a row read as a bug, and they were: three
+// "Limon Aromalı C Vitaminli Maden Suyu" cards at 72,50 ₺. The first row is kept.
+(() => {
+  const seen = new Set(); const keep = [];
+  for (const o of data.offers) {
+    const k = `${o.store}|${String(o.title || '').trim().toLowerCase()}|${Number(o.price)}`;
+    if (seen.has(k)) continue;
+    seen.add(k); keep.push(o);
+  }
+  const dropped = data.offers.length - keep.length;
+  if (dropped) console.log(`dedupe: dropped ${dropped} repeated rows (same shop, title and price)`);
+  data.offers = keep;
+})();
 
 // Live shelf prices from Market Fiyatı (marketfiyati.org.tr). These are not
 // weekly catalogue offers: each one carries the timestamp the source reports
@@ -578,7 +592,7 @@ function cardHTML(o, lang) {
 <div class="thumb">${o.discount_pct ? `<span class="disc">\u2212${o.discount_pct}%</span>` : ''}<span class="addbtn" role="button" tabindex="0" data-add="${esc(o.id)}" aria-label="${esc(t.addToList)}">+</span><span class="store ${o.store}">${STORE_BADGE[o.store]}</span>${o.store === 'bizimtoptan' ? `<span class="caselab">${esc(t.casePrice)}</span>` : ''}<img src="${esc(imgOf(o))}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="400" height="320" loading="${IMG_SEQ++ < 6 ? 'eager' : 'lazy'}" decoding="async" onerror="this.style.visibility='hidden'"></div>
 <div class="body"><h3 class="title">${esc(o.title)}</h3>${o.unit ? `<div class="unit">\u2066${esc(o.unit)}\u2069</div>` : ''}
 <div class="prices"><span class="price"><span class="num">${esc(pr.num)}</span><span class="cur">${pr.cur}</span></span>${o.old_price ? `<span class="old">${money(o.old_price, lang)}</span>` : ''}</div>
-${o.unit_price ? `<div class="unitp">${esc(unitLine(o.unit_price, lang))}</div>` : `<div class="unitp muted">${esc(t.noSize)}</div>`}
+${o.unit_price ? `<div class="unitp">${esc(unitLine(o.unit_price, lang))}</div>` : (o.unit ? '' : `<div class="unitp muted">${esc(t.noSize)}</div>`)}
 ${endTxt ? `<div class="meta endline"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(endTxt)}</div>` : ''}</div></a>`;
 }
 
@@ -604,13 +618,30 @@ const smartSort = (list) => {
     || (endKey(a) < endKey(b) ? -1 : endKey(a) > endKey(b) ? 1 : 0)
     || a.price - b.price);
   const seen = new Map();
-  const out = [];
+  const kept = [];
   for (const o of ordered) {
     const k = `${o.brand || ''}|${String(o.title || '').slice(0, 18).toLowerCase()}`;
     const n = seen.get(k) || 0;
-    if (n >= 2 && out.length < 40) continue;
+    if (n >= 2 && kept.length < 40) continue;
     seen.set(k, n + 1);
-    out.push(o);
+    kept.push(o);
+  }
+  // Sorted by price alone, the cheapest chain took the first two screens: 80 BİM
+  // cards before another shop appeared. Each chain keeps its own order, but the
+  // page deals them out in turn so the first screen shows more than one shop.
+  const queues = new Map();
+  for (const o of kept) {
+    if (!queues.has(o.store)) queues.set(o.store, []);
+    queues.get(o.store).push(o);
+  }
+  const out = [];
+  let pushed = true;
+  while (pushed) {
+    pushed = false;
+    for (const q of queues.values()) {
+      const next = q.shift();
+      if (next) { out.push(next); pushed = true; }
+    }
   }
   return out;
 };
@@ -738,8 +769,11 @@ function monthlyBlock(lang) {
     return m;
   };
   const byWeek = new Map(weeks.map((w) => [w, priceAt(HISTORY.find((h) => h.week === w) || { rows: [] })]));
+  // Each chain's basket is its own set of products, so four baskets side by side
+  // are four different things: the cross-store row is gone. What is left is each
+  // chain's own basket followed across the weeks we recorded.
   const stores = ACTIVE_STORES().map((st) => st.id);
-  const keys = ['all', ...stores];
+  const keys = stores;
   const basket = {};
   for (const k of keys) {
     let keep = null;
@@ -835,7 +869,7 @@ function calendarTable(lang) {
 </section>`;
 }
 
-function pageShell({ lang, route, title, desc, body, offers, h1, lead, scope }) {
+function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead, scope }) {
   const t = T[lang];
   const isHome = route.kind === 'home';
   const linkIn = (l) => (route.kind === 'search' ? staplePath(route.q, l) : pathFor(route, l));
@@ -863,11 +897,16 @@ function pageShell({ lang, route, title, desc, body, offers, h1, lead, scope }) 
     months: MONTHS[lang], catalogue: t.catalogue, weekDeals: t.weekDeals, shown: t.shown, loadMore: t.loadMore,
     noResults: t.noResults, disc: t.disc, price: t.price, any: t.any, priceBands: t.priceBands,
     activeFilters: t.activeFilters, clearAll: t.clearAll, emptyWhy: t.emptyWhy,
-    endsOn: t.endsOn, priceReadOn: t.priceReadOn, weekEnd: WEEK_END, filterWord: t.filter, addToList: t.addToList,
+    endsOn: t.endsOn, priceReadOn: t.priceReadOn, weekEnd: WEEK_END, filterWord: t.filter, addToList: t.addToList, noSize: t.noSize,
   }).replace(/</g, '\\u003c');
+  // The counts are the whole set the page belongs to, not the slice on this page:
+  // "Şok 0" on page 2 of a list that holds 537 Şok offers is a false zero, and a
+  // zero chip can only lead to an empty page.
+  const chipOffers = allOffers || offers;
   const storeChips = `<button class="chip" data-f-store="" aria-pressed="true">${esc(t.allStores)}</button>` +
-    ACTIVE_STORES().map((s) => `<button class="chip" data-f-store="${s.id}" aria-pressed="false">${esc(s.name)}<span class="n">${offers.filter((o) => o.store === s.id).length}</span></button>`).join('') +
-    (isHome ? `<a class="chip chip-link" href="#chains">${esc(CHAIN_T[lang].all)}<span class="n">${CHAINS.length + ACTIVE_STORES().length}</span></a>` : '');
+    ACTIVE_STORES().map((s) => ({ s, n: chipOffers.filter((o) => o.store === s.id).length }))
+      .filter((x) => x.n > 0)
+      .map((x) => `<button class="chip" data-f-store="${x.s.id}" aria-pressed="false">${esc(x.s.name)}<span class="n">${x.n}</span></button>`).join('');
   const catCounts = {};
   offers.forEach((o) => { catCounts[o.category] = (catCounts[o.category] || 0) + 1; });
   const topCats = CATEGORIES.filter((c) => catCounts[c.slug]).sort((a, b) => catCounts[b.slug] - catCounts[a.slug]).slice(0, 14);
@@ -922,7 +961,7 @@ ${isHome ? '<link rel="stylesheet" href="/assets/chat.css">' : ''}
 </div></header>
 <main class="wrap" id="main">
   <section class="topbar">
-    ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<span class="weekline"><span class="live"></span><span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · <b>${offers.length}</b> ${esc(t.offers)}</span>`}
+    ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<span class="weekline"><span class="live"></span><span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · <b id="topcount">${(allOffers || offers).length}</b> ${esc(t.offers)}</span>`}
     <h1 class="h1-compact">${esc(h1)}</h1>
     ${(() => {
       // A page nobody links to is a page nobody finds: the store page points at its
@@ -1336,7 +1375,12 @@ for (const lang of LANGS) {
       title = `${t.h1} — ${BRAND[lang]}`;
       desc = t.lead;
     }
-    const html = pageShell({ lang, route, title, desc, h1, lead, offers, scope });
+    // A paginated page still knows how many offers the whole list holds, so its
+    // chips and header count the list, not the forty cards in front of the reader.
+    const allOffers = route.kind === 'page'
+      ? (route.base === 'store' ? data.offers.filter((o) => o.store === route.store) : data.offers)
+      : undefined;
+    const html = pageShell({ lang, route, title, desc, h1, lead, offers, allOffers, scope });
     const dir = 'dist' + pathFor(route, lang);
     mkdirSync(dir, { recursive: true });
     writeFileSync(dir + 'index.html', html);

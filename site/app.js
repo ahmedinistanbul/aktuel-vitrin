@@ -59,13 +59,29 @@
       if (ea < eb) return -1; if (ea > eb) return 1;
       return a.price - b.price;
     });
-    var seen = {}, out = [];
+    var seen = {}, kept = [];
     for (var i = 0; i < ordered.length; i++) {
       var o = ordered[i];
       var k = (o.brand || '') + '|' + String(o.title || '').slice(0, 18).toLowerCase();
       var n = seen[k] || 0;
-      if (n >= 2 && out.length < 40) continue;
-      seen[k] = n + 1; out.push(o);
+      if (n >= 2 && kept.length < 40) continue;
+      seen[k] = n + 1; kept.push(o);
+    }
+    // Dealt out chain by chain, the same order the server renders, so the first
+    // screen shows more than one shop and the page does not reshuffle on load.
+    var q = {}, order2 = [];
+    for (var j = 0; j < kept.length; j++) {
+      var st = kept[j].store;
+      if (!q[st]) { q[st] = []; order2.push(st); }
+      q[st].push(kept[j]);
+    }
+    var out = [], more = true;
+    while (more) {
+      more = false;
+      for (var m = 0; m < order2.length; m++) {
+        var next = q[order2[m]].shift();
+        if (next) { out.push(next); more = true; }
+      }
     }
     return out;
   }
@@ -156,7 +172,8 @@
       (o.unit ? '<div class="unit">' + '\u2066' + esc(o.unit) + '\u2069' + '</div>' : '') +
       '<div class="prices"><span class="price"><span class="num">' + esc(moneyNum(o.price)) + '</span><span class="cur">\u20BA</span></span>' +
       (o.old_price ? '<span class="old">' + money(o.old_price) + '</span>' : '') + '</div>' +
-      (o.unit_price ? '<div class="unitp">' + '\u2066' + esc(moneyNum(o.unit_price.value)) + ' \u20BA/' + esc(o.unit_price.unit) + '\u2069' + '</div>' : '') +
+      (o.unit_price ? '<div class="unitp">' + '\u2066' + esc(moneyNum(o.unit_price.value)) + ' \u20BA/' + esc(o.unit_price.unit) + '\u2069' + '</div>'
+        : (o.unit ? '' : '<div class="unitp muted">' + esc(T.noSize || '') + '</div>')) +
       (end ? '<div class="meta endline"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>' + esc(end) + '</div>' : '') +
       '</div></a>';
   }
@@ -243,6 +260,10 @@
     grid.innerHTML = list.slice(0, state.shown).map(card).join('');
     var cnt = document.getElementById('count');
     if (cnt) cnt.textContent = T.shown.replace('{n}', Math.min(state.shown, list.length)).replace('{m}', list.length);
+    // The header says how many offers the reader is looking at, not how many the
+    // page was built with: filtered to BİM it used to keep saying 869.
+    var top = document.getElementById('topcount');
+    if (top) top.textContent = String(list.length);
     var more = document.getElementById('more-btn');
     if (more) more.style.display = list.length > state.shown ? '' : 'none';
     var empty = document.getElementById('empty');

@@ -201,6 +201,22 @@ if (isMain) {
   const out = arg('out', 'data/offers.json');
   const maxSokPages = parseInt(arg('max-sok-pages', '16'), 10);
   const data = await collect({ maxSokPages });
+  // A chain that lists the same product twice at the same price has one offer, not
+  // two: three identical cards in a row on the home page came from exactly that.
+  // The first row is kept and the drop is printed, never silent.
+  {
+    const seen = new Set(); const keep = [];
+    for (const o of data.offers) {
+      const k = `${o.store}|${String(o.title || '').trim().toLowerCase()}|${Number(o.price)}`;
+      if (seen.has(k)) continue;
+      seen.add(k); keep.push(o);
+    }
+    const dropped = data.offers.length - keep.length;
+    if (dropped) console.log('dedupe: dropped', dropped, 'repeated rows (same shop, title and price)');
+    data.offers = keep;
+    if (data.counts) for (const k of Object.keys(data.counts)) if (k !== 'total') data.counts[k] = keep.filter((o) => o.store === k).length;
+    if (data.counts) data.counts.total = keep.length;
+  }
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, JSON.stringify(data, null, 1));
   console.log('sources:', JSON.stringify(data.sources.map((s) => ({ store: s.store, status: s.status, offers: s.offers, pages: s.pages, catalogs: s.catalogs && s.catalogs.map((c) => `${c.label}:${c.offers}`) }))));

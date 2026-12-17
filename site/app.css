@@ -534,3 +534,9 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 .search input:focus-visible, #q:focus-visible, .search404 input:focus-visible { outline: 3px solid #103d2c; outline-offset: 2px; }
 .skip { position: absolute; inset-inline-start: -9999px; top: 8px; background: #103d2c; color: #fff; padding: 10px 16px; border-radius: 10px; z-index: 999; font-weight: 700; }
 .skip:focus { inset-inline-start: 8px; }
+
+/* The floating list pill sits over the last lines of the page: the content gets
+   room to clear it, and the pill gets a shadow so it reads as floating. */
+.site-foot { padding-bottom: 5.5rem; }
+.listpage, .monidx, .baskets, .calendar { padding-bottom: 4.5rem; }
+.listbar a { box-shadow: 0 6px 18px rgba(16, 61, 44, .28); }

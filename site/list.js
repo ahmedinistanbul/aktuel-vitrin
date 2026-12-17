@@ -9,13 +9,13 @@
   var S = {
     ar: { empty: 'قائمتك فارغة. أضف منتجات من أي عرض بزر + .', remove: 'حذف', less: 'أنقص', more: 'أضف واحداً',
           perChain: 'تكلفة القائمة في كل متجر', cheapest: 'الأرخص', missing: 'ينقصه {n}', complete: 'كل الأصناف متوفرة',
-          clear: 'إفراغ القائمة', share: 'شارك على واتساب', copy: 'انسخ رابط القائمة', copied: 'تم نسخ الرابط', soon: 'ينتهي قريباً', nudge: '{n} صنفاً في قائمتك ينتهي عرضه خلال يومين أو أقل.', shareText: 'قائمتي من عروض هذا الأسبوع ({n} صنفاً):', count: '{n} صنفاً', noComplete: 'لا يوجد متجر واحد فيه كل الأصناف - الأرقام أدناه لما يوفره كل متجر.', each: 'الحبة' },
+          clear: 'إفراغ القائمة', share: 'شارك على واتساب', copy: 'انسخ رابط القائمة', copied: 'تم نسخ الرابط', soon: 'ينتهي قريباً', shareText: 'قائمتي من عروض هذا الأسبوع:', count: { one: 'صنف واحد', many: '{n} صنف' }, qty: { one: 'قطعة واحدة', many: '{n} قطعة' }, nudge: { one: 'صنف واحد في قائمتك ينتهي عرضه خلال يومين أو أقل.', many: '{n} صنفاً في قائمتك ينتهي عرضه خلال يومين أو أقل.' }, noComplete: 'لا يوجد متجر واحد فيه كل الأصناف - الأرقام أدناه لما يوفره كل متجر.', each: 'الحبة' },
     en: { empty: 'Your list is empty. Add products from any offer with the + button.', remove: 'Remove', less: 'One less', more: 'One more',
           perChain: 'What this list costs at each store', cheapest: 'Cheapest', missing: '{n} missing', complete: 'has everything',
-          clear: 'Empty the list', share: 'Share on WhatsApp', copy: 'Copy the list link', copied: 'Link copied', soon: 'Ends soon', nudge: '{n} items on your list end within two days or less.', shareText: 'My list from this week\u2019s offers ({n} items):', count: '{n} items', noComplete: 'No single store has everything on this list - the totals below cover what each one carries.', each: 'each' },
+          clear: 'Empty the list', share: 'Share on WhatsApp', copy: 'Copy the list link', copied: 'Link copied', soon: 'Ends soon', shareText: 'My list from this week\u2019s offers:', count: { one: '1 item', many: '{n} items' }, qty: { one: '1 unit', many: '{n} units' }, nudge: { one: '1 item on your list ends within two days or less.', many: '{n} items on your list end within two days or less.' }, noComplete: 'No single store has everything on this list - the totals below cover what each one carries.', each: 'each' },
     tr: { empty: 'Listeniz boş. Herhangi bir fırsattan + düğmesiyle ürün ekleyin.', remove: 'Kaldır', less: 'Bir eksilt', more: 'Bir ekle',
           perChain: 'Bu listenin her marketteki tutarı', cheapest: 'En ucuz', missing: '{n} eksik', complete: 'hepsi var',
-          clear: 'Listeyi boşalt', share: "WhatsApp'ta paylaş", copy: 'Liste bağlantısını kopyala', copied: 'Bağlantı kopyalandı', soon: 'Yakında bitiyor', nudge: 'Listenizdeki {n} ürünün fırsatı iki gün veya daha kısa sürede bitiyor.', shareText: 'Bu haftanın fırsatlarından listem ({n} ürün):', count: '{n} ürün', noComplete: 'Bu listedeki her şeyi taşıyan tek bir market yok - aşağıdaki tutarlar her marketin taşıdığını kapsıyor.', each: 'adet' },
+          clear: 'Listeyi boşalt', share: "WhatsApp'ta paylaş", copy: 'Liste bağlantısını kopyala', copied: 'Bağlantı kopyalandı', soon: 'Yakında bitiyor', shareText: 'Bu haftanın fırsatlarından listem:', count: { one: '1 ürün', many: '{n} ürün' }, qty: { one: '1 adet', many: '{n} adet' }, nudge: { one: 'Listenizdeki 1 ürünün fırsatı iki gün veya daha kısa sürede bitiyor.', many: 'Listenizdeki {n} ürünün fırsatı iki gün veya daha kısa sürede bitiyor.' }, noComplete: 'Bu listedeki her şeyi taşıyan tek bir market yok - aşağıdaki tutarlar her marketin taşıdığını kapsıyor.', each: 'adet' },
   }[LANG];
 
   var NAMES = { bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', happy: 'Happy Center', a101: 'A101', migros: 'Migros', carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar' };
@@ -31,7 +31,15 @@
     return [];
   }
   function write(a) { try { localStorage.setItem(KEY, JSON.stringify(a.slice(0, 200))); } catch (e) {} }
-  function money(v) { return (Math.round(v * 100) / 100).toFixed(2).replace('.', LANG === 'en' ? '.' : ','); }
+  // One money format on the whole site, in every language: Turkish grouping, comma
+  // decimals. The list used to print "65.00" in English while every card said
+  // "65,00".
+  function money(v) { return (Math.round(v * 100) / 100).toFixed(2).replace('.', ','); }
+  // "1 items" is not English: a count of one gets its own wording in each language.
+  function plural(n, key) {
+    var forms = S[key];
+    return (n === 1 ? forms.one : forms.many).replace('{n}', String(n));
+  }
 
   window.avList = {
     items: read,
@@ -47,7 +55,10 @@
       write(a); render(); syncBar();
     },
     remove: function (id) { write(read().filter(function (x) { return x.id !== id; })); render(); syncBar(); },
-    count: function () { return read().reduce(function (n, x) { return n + x.qty; }, 0); },
+    // Distinct products, not units: one product with quantity 2 is one item, and
+    // the pill used to call it "2 صنفاً".
+    count: function () { return read().length; },
+    units: function () { return read().reduce(function (n, x) { return n + x.qty; }, 0); },
   };
 
   // A link can carry a list: /list/?ids=a,b,c. Merged into the saved list, so a
@@ -92,9 +103,10 @@
     var bar = document.getElementById('listbar');
     if (!bar) return;
     var n = window.avList.count();
+    var u = window.avList.units();
     bar.hidden = n === 0;
     var c = bar.querySelector('.listbar-n');
-    if (c) c.textContent = S.count.replace('{n}', String(n));
+    if (c) c.textContent = plural(n, 'count');
   }
 
   // Whole days until the offer's own end date, or null when the chain gave none.
@@ -154,7 +166,7 @@
     // An expiry nudge: the offer's own end date, counted in whole days from today.
     // Nothing is estimated and nothing is nudged without a date the chain published.
     var soon = items.filter(function (x) { return daysLeft(x.offer) !== null && daysLeft(x.offer) <= 2; });
-    var nudge = soon.length ? '<p class="lnudge">' + S.nudge.replace('{n}', soon.length) + '</p>' : '';
+    var nudge = soon.length ? '<p class="lnudge">' + plural(soon.length, 'nudge') + '</p>' : '';
     root.innerHTML = nudge + '<ul class="llist">' + rows + '</ul>' +
       '<h2 class="lh2">' + S.perChain + '</h2>' + note + '<ul class="lchains">' + trows + '</ul>' +
       '<button class="chip" type="button" id="lclear">' + S.clear + '</button>' +
@@ -196,7 +208,7 @@
       var items2 = read();
       if (!items2.length) return;
       var href = shareLink(items2);
-      var text = S.shareText.replace('{n}', items2.length) + ' ' + href;
+      var text = S.shareText + ' ' + plural(items2.length, 'count') + ' ' + href;
       window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
       el.setAttribute('href', 'https://wa.me/?text=' + encodeURIComponent(text));
       return;
