@@ -241,8 +241,8 @@ function rateOk(ip, limit = 40, windowMs = 60000) {
 }
 
 // KV-backed limiter for the expensive path (the model), since isolate memory is not shared.
-async function kvRate(env, ip, limit = 6, windowSec = 60) {
-  const key = 'rl:' + ip;
+async function kvRate(env, ip, limit = 6, windowSec = 60, bucket = 'rl') {
+  const key = bucket + ':' + ip;
   const now = Date.now();
   const cur = await env.DEALS.get(key, 'json');
   if (!cur || now - cur.t > windowSec * 1000) {
@@ -261,19 +261,32 @@ async function withTimeout(promise, ms, label) {
   try { return await Promise.race([promise, timeout]); } finally { clearTimeout(timer); }
 }
 
+// What Rubi was asked and whether the model answered. The admin panel reads this,
+// so "0 questions" now means nobody asked, not "nothing records them".
+async function logRubi(env, entry) {
+  try {
+    const cur = (await env.DEALS.get('rubi:log', 'json')) || { total: 0, answered_with_products: 0, modelled: 0, last: [] };
+    cur.total = (cur.total || 0) + 1;
+    if (entry.items > 0) cur.answered_with_products = (cur.answered_with_products || 0) + 1;
+    if (entry.model) cur.modelled = (cur.modelled || 0) + 1;
+    if (entry.error) { cur.last_error = { at: entry.at, message: String(entry.error).slice(0, 200) }; cur.model_errors = (cur.model_errors || 0) + 1; }
+    cur.last = (cur.last || []).concat([entry]).slice(-50);
+    cur.updated_at = entry.at;
+    await env.DEALS.put('rubi:log', JSON.stringify(cur));
+  } catch (e) { /* a log write must never fail a question */ }
+}
+
 function json(obj, status = 200) {
   return new Response(JSON.stringify(obj), {
     status,
-    headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' },
+    headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
   });
 }
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
-  'Cache-Control': 'no-store',
   'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
   'Access-Control-Allow-Headers': 'content-type',
-  'Cache-Control': 'public, max-age=300',
 };
 
 export default {
@@ -291,15 +304,20 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
     if (u.pathname === '/api/offers.json' || u.pathname === '/data/offers.json') {
       const body = (await env.DEALS.get(SNAPSHOT)) || '{"offers":[]}';
-      return new Response(body, { headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' } });
+      return new Response(body, { headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300' } });
     }
     if (u.pathname === '/api/meta.json') {
       const snap = await env.DEALS.get(SNAPSHOT, 'json');
       const st = await env.DEALS.get(STATE, 'json');
+      // counts by chain, from the offers themselves: the snapshot's own counts
+      // object has been known to list two chains out of four, which reads as if
+      // the other two had published nothing.
+      const byChain = {};
+      for (const o of (snap && snap.offers) || []) byChain[o.store] = (byChain[o.store] || 0) + 1;
       return new Response(
         JSON.stringify({
           generated_at: snap && snap.generated_at,
-          counts: snap && snap.counts,
+          counts: { total: (snap && snap.offers && snap.offers.length) || 0, ...byChain },
           week_label: snap && snap.week_label,
           run: st ? { progress: st.idx + '/' + st.queue.length, started: st.started, errors: st.errors.slice(0, 5) } : null,
         }),
@@ -348,6 +366,7 @@ export default {
       let summary = '';
       if (ai) { try { summary = await withTimeout(writeSummary(env, basket, lang, message), 12000, 'summary'); } catch (e) { summary = ''; } }
       if (!summary) summary = fallbackSummary(basket, lang);
+      await logRubi(env, { at: new Date().toISOString(), lang, q: ('basket: ' + (message || (budget + ' ' + period))).slice(0, 120), items: basket.items.length, model: ai, error: null, kind: 'basket' });
       return json({ ok: true, ai, basket, summary });
     }
     if (u.pathname === '/api/ai-test') {
@@ -426,16 +445,23 @@ export default {
       });
     }
     if (u.pathname === '/api/ask' && req.method === 'POST') {
+      // Every question can reach the model, so it is limited like the basket is:
+      // a cheap per-isolate counter first, then a shared KV counter.
+      const ip = req.headers.get('cf-connecting-ip') || 'unknown';
+      if (!rateOk(ip)) return json({ ok: false, error: 'too many requests' }, 429);
+      if (!(await kvRate(env, ip, 12, 60, 'rla'))) return json({ ok: false, error: 'too many requests, try again in a minute' }, 429);
       let body;
       try { body = await req.json(); } catch { return json({ ok: false, error: 'bad json' }, 400); }
       const snap = await env.DEALS.get(SNAPSHOT, 'json');
       if (!snap || !snap.offers || !snap.offers.length) return json({ ok: false, error: 'no snapshot yet' }, 503);
+      snap.offers = liveOffers(snap);
       const lang = ['ar', 'en', 'tr'].includes(body.lang) ? body.lang : 'en';
       const question = String(body.message || '').slice(0, 300);
       if (!question) return json({ ok: false, error: 'empty question' }, 400);
       try {
         const res = await ask(env, snap, question, lang, body.history);
-        return json({ ok: true, mode: 'answer', answer: res.answer, items: res.items, generated_at: snap.generated_at });
+        await logRubi(env, { at: new Date().toISOString(), lang, q: question.slice(0, 120), items: res.items.length, model: Boolean(res.model), error: res.modelError || null });
+        return json({ ok: true, mode: 'answer', answer: res.answer, items: res.items, model: Boolean(res.model), generated_at: snap.generated_at });
       } catch (e) {
         return json({ ok: false, error: String((e && e.message) || e) }, 500);
       }
@@ -454,3 +480,4 @@ export default {
     return new Response('Aktüel Vitrin refresh API. See /api/meta.json', { headers: CORS });
   },
 };
+

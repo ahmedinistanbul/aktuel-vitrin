@@ -68,7 +68,7 @@ export function buildBasket(offers, opts) {
   const avoid = new Set((opts.avoid || []).filter(Boolean));
   const dropGroups = new Set((opts.drop_groups || []).filter((g) => GROUPS[g]));
   const addGroups = (opts.add_groups || []).filter((g) => GROUPS[g]);
-  const onlyStore = opts.only_store && ['bim', 'sok', 'bizimtoptan'].includes(opts.only_store) ? opts.only_store : '';
+  const onlyStore = opts.only_store && ['bim', 'sok', 'bizimtoptan', 'happy'].includes(opts.only_store) ? opts.only_store : '';
   const cheaper = !!opts.cheaper;
   const prevIds = Array.isArray(opts.prev_ids) ? opts.prev_ids.slice(0, 40) : [];
 
@@ -184,7 +184,7 @@ export async function readIntent(env, message, lang, history) {
   const sys = [
     'You convert a shopper message into JSON for a Turkish supermarket basket builder.',
     'Reply with JSON only, no prose:',
-    '{"budget": number|null, "period": "day"|"week"|"month", "avoid": string[], "cheaper": boolean, "only_store": "bim"|"sok"|null, "add_groups": string[], "drop_groups": string[]}',
+    '{"budget": number|null, "period": "day"|"week"|"month", "avoid": string[], "cheaper": boolean, "only_store": "bim"|"sok"|"bizimtoptan"|"happy"|null, "add_groups": string[], "drop_groups": string[]}',
     'Groups you may use in add_groups/drop_groups: protein, dairy, produce, pantry, snacks, drinks, household.',
     'avoid may only contain: meat-deli, dairy-breakfast, fruits-vegetables, pantry, snacks, drinks, cleaning, personal-care, frozen, bakery, baby-kids, pets, home-living, clothing, supplements, ready-food.',
     'budget is in Turkish lira. period defaults to "week". Set cheaper true when they ask for cheaper or lower cost.',
@@ -220,17 +220,24 @@ export async function writeSummary(env, basket, lang, message) {
   return out.replace(/^["'\s]+|["'\s]+$/g, '').slice(0, 400);
 }
 
+const arCount = (n) => (n === 1 ? 'منتج واحد' : n === 2 ? 'منتجين' : n >= 3 && n <= 10 ? `${n} منتجات` : `${n} منتج`);
+
 export function fallbackSummary(basket, lang) {
   const t = {
-    ar: (b) => `سلتك ${b.items.length} منتج بإجمالي ${b.total.toFixed(2)} ₺ داخل ميزانية ${b.budget.toFixed(2)} ₺.` + (b.left_out.length ? ` ما لم يتسع له: ${b.left_out.map((x) => x.ar).join('، ')}.` : ''),
+    ar: (b) => `سلتك فيها ${arCount(b.items.length)} بإجمالي ${b.total.toFixed(2)} ₺ داخل ميزانية ${b.budget.toFixed(2)} ₺.` + (b.left_out.length ? ` ما لم يتسع له: ${b.left_out.map((x) => x.ar).join('، ')}.` : ''),
     en: (b) => `Your basket has ${b.items.length} items totalling ${b.total.toFixed(2)} ₺ inside a ${b.budget.toFixed(2)} ₺ budget.` + (b.left_out.length ? ` Left out: ${b.left_out.map((x) => x.en).join(', ')}.` : ''),
     tr: (b) => `Sepetinizde ${b.items.length} ürün var, toplam ${b.total.toFixed(2)} ₺ ve ${b.budget.toFixed(2)} ₺ bütçe içinde.` + (b.left_out.length ? ` Sığmayanlar: ${b.left_out.map((x) => x.tr).join(', ')}.` : ''),
   };
   return (t[lang] || t.en)(basket);
 }
 
+// Arabic and Persian digits, which is what an Arabic keyboard types by default:
+// the chat's own placeholder ("٥٠٠ ليرة لأسبوع") used to fail on this.
+const DIGIT = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9', '۰': '0', '۱': '1', '۲': '2', '۳': '3', '۴': '4', '۵': '5', '۶': '6', '۷': '7', '۸': '8', '۹': '9' };
+export const asciiDigits = (s) => String(s == null ? '' : s).replace(/[٠-٩۰-۹]/g, (c) => DIGIT[c] || c);
+
 export function parseIntentLocal(message) {
-  const t = String(message || '').toLowerCase();
+  const t = asciiDigits(message).toLowerCase();
   const m1 = t.match(/(\d{2,6})(?:[.,]\d{1,2})?\s*(?:tl|lira|₺|ليرة|ليره)/);
   const m2 = t.match(/(?:bütçe|butce|budget|ميزانية)\D{0,8}(\d{2,6})/);
   const m3 = t.match(/(\d{2,6})/);
@@ -249,6 +256,10 @@ export function parseIntentLocal(message) {
   if (/(atıştırma|snack|سناك)/.test(t)) drop_groups.push('snacks');
   const add_groups = [];
   if (/(kahvaltı|breakfast|فطار|إفطار)/.test(t)) add_groups.push('dairy');
-  const only_store = /şok|sok/.test(t) ? 'sok' : /\bbim\b|bİm/.test(t) ? 'bim' : null;
+  const only_store = /şok|sok|شوك/.test(t) ? 'sok'
+    : /\bbim\b|bİm|بيم/.test(t) ? 'bim'
+    : /bizim\s?toptan|بيزيم/.test(t) ? 'bizimtoptan'
+    : /happy\s?center|\bhappy\b|هابي/.test(t) ? 'happy' : null;
   return { budget, period, avoid, cheaper, only_store, add_groups, drop_groups };
 }
+

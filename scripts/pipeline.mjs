@@ -10,11 +10,16 @@
 
 import { readFileSync, writeFileSync, existsSync, appendFileSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validate, minProductsFor, stillOnSale, lastRuns, isDue } from './ingest/lib.mjs';
+import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validate, minProductsFor, stillOnSale, lastRuns, isDue, completeness, dropCheck } from './ingest/lib.mjs';
 
 const args = process.argv.slice(2);
 const flag = (n) => args.includes('--' + n);
 const value = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
+// GitHub Actions is the single publisher. A box run may fetch, parse, build and
+// verify, but it must not deploy or push a snapshot unless someone asks for it
+// explicitly - two publishers overwriting each other is how the site went
+// backwards once already.
+const CAN_PUBLISH = flag('deploy') || process.env.GITHUB_ACTIONS === 'true' || process.env.AV_DEPLOY === '1';
 const DRY = flag('dry');
 const NO_DEPLOY = flag('no-deploy');
 const ONLY = value('chain', null);
@@ -70,7 +75,7 @@ function finish() {
   appendFileSync('data/pipeline-runs.jsonl', JSON.stringify(run) + '\n');
   try {
     const log = readJson('data/pipeline-last.json', {});
-    writeJson('data/pipeline-last.json', { ...run, previous_at: log.at || null });
+    if (!DRY) writeJson('data/pipeline-last.json', { ...run, previous_at: log.at || null });
   } catch { /* the log line above is the record that matters */ }
 }
 
@@ -104,6 +109,7 @@ const istDow = (d = new Date()) => IST(d).getUTCDay();
 const now = new Date();
 const targets = ONLY ? [CHAINS[ONLY]].filter(Boolean) : Object.values(CHAINS).filter((c) => dueToday(c, now));
 
+const failures = [];
 await step('fetch-parse-validate', async () => {
   if (!targets.length) return 'no chain due';
   const results = [];
@@ -114,13 +120,27 @@ await step('fetch-parse-validate', async () => {
     for (let attempt = 0; attempt < 2 && !cat; attempt++) {
       try { cat = await chain.fetchCatalogue(); } catch (e) { lastErr = e; }
     }
-    if (!cat) throw new Error(`${chain.id}: ${lastErr && lastErr.message}`);
+    // One chain's bad day must not stop the others from publishing: record it and
+    // carry on, and let the run end as failed with the reason named.
+    if (!cat) { failures.push(`${chain.id}: ${(lastErr && lastErr.message) || 'no catalogue'}`); results.push(`${chain.id}: FAILED - ${(lastErr && lastErr.message) || 'no catalogue'}`); continue; }
     if (cat.blocker) { results.push(`${chain.id}: blocked (${cat.blocker.slice(0, 80)})`); continue; }
     const check = validate(chain.id, cat.offers, prev, minProductsFor(chain.id));
-    if (!check.ok) throw new Error(`${chain.id}: validation failed - ${check.problems.join('; ')}`);
+    if (!check.ok) { failures.push(`${chain.id}: validation failed - ${check.problems.join('; ')}`); results.push(`${chain.id}: FAILED validation - ${check.problems.join('; ')}`); continue; }
     const live = stillOnSale(cat.offers);
+    const advertised = cat.advertised || prev.advertised || null;
+    const duplicateLinks = cat.duplicates != null ? cat.duplicates : (prev.duplicate_links || 0);
+    const cards = cat.cards != null ? cat.cards : (prev.cards || null);
     const fp = fingerprint(live);
-    if (fp === prev.fingerprint && !flag('force')) { results.push(`${chain.id}: unchanged (${live.length} on sale)`); continue; }
+    if (fp === prev.fingerprint && !flag('force')) {
+      // Same catalogue, but we may have learned the chain's total or its card count
+      // since the last publish. Keep both, so the completeness gate can compare
+      // them - a chain with no published total is proven by cards, not by a number.
+      if ((advertised && advertised !== prev.advertised) || (cards && cards !== prev.cards) || (duplicateLinks && duplicateLinks !== prev.duplicate_links)) {
+        writeState(chain.id, { ...prev, advertised: advertised || prev.advertised || null, duplicate_links: duplicateLinks, cards });
+      }
+      results.push(`${chain.id}: unchanged (${live.length} on sale)${advertised ? `, advertised ${advertised}` : ''}`);
+      continue;
+    }
     if (DRY) { results.push(`${chain.id}: dry parsed ${cat.offers.length}, ${live.length} on sale`); continue; }
     // publish into the site data, keeping every other chain
     const data = readJson(PATHS.offers, { offers: [], sources: [] });
@@ -129,14 +149,17 @@ await step('fetch-parse-validate', async () => {
     merged.sources = (data.sources || []).filter((s) => s.store !== chain.id)
       .concat([{ store: chain.id, name: chain.name, url: chain.source, status: 'ok', offers: cat.offers.length, catalog: cat.catalogueId }]);
     writeJson(PATHS.offers, merged);
-    writeState(chain.id, { ...prev, fingerprint: fp, catalogue_id: cat.catalogueId, catalogue_date: cat.catalogueDate || null, last_ok_at: new Date().toISOString(), count: live.length, parsed_count: cat.offers.length, last_result: 'ok' });
+    writeState(chain.id, { ...prev, fingerprint: fp, catalogue_id: cat.catalogueId, catalogue_date: cat.catalogueDate || null, last_ok_at: new Date().toISOString(), count: live.length, parsed_count: cat.offers.length, expired_count: cat.offers.length - live.length, advertised: advertised, duplicate_links: duplicateLinks, cards: cards, last_result: 'ok' });
     results.push(`${chain.id}: ${live.length} published (${cat.offers.length} parsed)`);
   }
-  return results.join(' | ');
+  return results.join(' | ') + (failures.length ? `  ||  ${failures.length} chain(s) failed` : '');
 });
 
 // ---------- build ----------
 const buildStep = () => {
+  // A dry run writes nothing: no dist, no data/published.json. Parsing and
+  // validating is the whole job of --dry.
+  if (DRY) return 'skipped (dry run)';
   const sh = (cmd, argv, opts = {}) => execFileSync(cmd, argv, { stdio: 'inherit', ...opts });
   if (!KEEP) execFileSync('bash', ['-lc', 'rm -rf dist']);
   sh('node', ['build.mjs'], { env: { ...process.env, PAGES: 'ar' } });
@@ -184,6 +207,41 @@ await step('merge-descriptions', () => {
 await step('build', buildStep);
 
 // ---------- seo gate ----------
+// One compact record per ISO week, written before anything is deployed. Nothing
+// reconstructs a week that was not stored, so this runs on every real run.
+const isoWeek = (d) => {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - day);
+  const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  const n = Math.ceil(((t - y0) / 86400000 + 1) / 7);
+  return `${t.getUTCFullYear()}-W${String(n).padStart(2, '0')}`;
+};
+
+await step('weekly-snapshot', () => {
+  if (DRY || NO_BUILD) return 'skipped';
+  const pub = readJson('data/published.json', { offers: [] });
+  if (!pub.offers || !pub.offers.length) return 'skipped: nothing published';
+  const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Istanbul' }));
+  const week = isoWeek(now);
+  const day = now.toISOString().slice(0, 10);
+  const file = `data/history/${week}.json`;
+  const prev = readJson(file, null);
+  const map = new Map(((prev && prev.rows) || []).map((r) => [r[0], r]));
+  let added = 0;
+  for (const o of pub.offers) {
+    const row = [o.id, o.store, Math.round(o.price * 100) / 100, day];
+    const had = map.get(o.id);
+    if (!had) { map.set(o.id, row); added++; } else if (row[2] < had[2]) map.set(o.id, row);
+  }
+  writeJson(file, {
+    week, day, updated_at: now.toISOString(),
+    count: map.size, added_today: added,
+    rows: [...map.values()].sort((a, b) => (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : a[2] - b[2])),
+  });
+  return `${week}: ${map.size} products stored (+${added} new today)`;
+});
+
 if (!NO_BUILD) await step('seo-gate', () => {
   const out = execFileSync('node', ['scripts/seo-check.mjs']).toString();
   const fatal = (out.match(/(\d+) fatal/) || [])[1] || '0';
@@ -195,6 +253,7 @@ if (!NO_BUILD) await step('seo-gate', () => {
 // ---------- deploy + verify ----------
 const deployStep = () => {
   if (NO_DEPLOY || DRY) return 'skipped (no-deploy)';
+  if (!CAN_PUBLISH) return 'skipped (not the publisher: run with --deploy to publish)';
   const token = cfToken();
   if (!token) throw new Error('no Cloudflare token in the environment');
   const env = { ...process.env, CLOUDFLARE_API_TOKEN: token };
@@ -204,9 +263,62 @@ const deployStep = () => {
   writeJson('/tmp/deploy-last.json', { id, at: new Date().toISOString(), pages: Number(pages) });
   return { detail: `deploy ${id}, ${pages} pages` };
 };
+const perChain = (list) => list.reduce((m, o) => ({ ...m, [o.store]: (m[o.store] || 0) + 1 }), {});
+
+await step('completeness-gate', () => {
+  // Never publish a partial catalogue silently: compare what we published per chain
+  // against the total the chain itself advertises.
+  if (DRY) return 'skipped';
+  const published = perChain(readJson('data/published.json', { offers: [] }).offers);
+  const lines = [];
+  const bad = [];
+  const sources = readJson('data/chains.json', {});
+  for (const [store, n] of Object.entries(published)) {
+    const st = readState(store);
+    const mode = (sources[store] && sources[store].total_source) || 'none';
+    if (mode === 'page-payload') {
+      // The chain's total counts the same product twice when it lists it on two
+      // pages, so compare against advertised minus the duplicate links we saw.
+      const expected = st.advertised ? st.advertised - (st.duplicate_links || 0) : null;
+      const c = completeness({ chain: store, advertised: expected, parsed: st.parsed_count, live: st.count, published: n });
+      lines.push(`${store} ${c.known ? `${c.got}/${c.expected} page total` : 'total unknown'}`);
+      if (!c.ok) bad.push(`${store}: ${c.reason}`);
+    } else if (mode === 'rendered-cards') {
+      // No published total: the proof is that every card the chain rendered became
+      // a product. Cards rendered but not parsed is a parser drop, not a nuance.
+      if (!st.cards) { lines.push(`${store} no card count recorded yet`); continue; }
+      const rendered = st.cards - (st.duplicate_links || 0);
+      const missing = rendered - st.parsed_count;
+      const limit = Math.max(3, Math.round(rendered * 0.02));
+      lines.push(`${store} ${st.parsed_count}/${rendered} cards`);
+      if (missing > limit) bad.push(`${store}: ${missing} of ${rendered} rendered cards did not become products (parsed ${st.parsed_count})`);
+    } else {
+      lines.push(`${store} total unknown`);
+    }
+  }
+  if (bad.length) throw new Error('catalogue incomplete - ' + bad.join('; '));
+  return lines.join(' | ');
+});
+await step('publish-guard', () => {
+  // Never deploy a catalogue that is materially smaller than what is already live
+  // unless that is deliberate (--allow-drop).
+  if (DRY || NO_DEPLOY || !CAN_PUBLISH) return 'skipped';
+  const built = perChain(readJson('data/published.json', { offers: [] }).offers);
+  let live = null;
+  try {
+    live = JSON.parse(execFileSync('bash', ['-lc', 'curl -s --max-time 15 https://aktuel-vitrin-api.ahmedinistanbul.workers.dev/api/offers.json']).toString());
+  } catch (e) { live = null; }
+  if (!live || !Array.isArray(live.offers) || !live.offers.length) return 'skipped: live counts unavailable';
+  const liveCounts = perChain(live.offers);
+  const check = dropCheck(liveCounts, built);
+  const line = Object.keys({ ...liveCounts, ...built }).map((s2) => `${s2} ${liveCounts[s2] || 0}->${built[s2] || 0}`).join(' | ');
+  if (!check.ok && !flag('allow-drop')) {
+    throw new Error('refusing to publish less than is live: ' + check.drops.map((d) => `${d.store} ${d.was} -> ${d.now} (loses ${d.lost})`).join('; ') + '  [' + line + ']');
+  }
+  return line + (check.ok ? '' : ' (drop allowed by --allow-drop)');
+});
 await step('deploy', deployStep);
 
-const perChain = (list) => list.reduce((m, o) => ({ ...m, [o.store]: (m[o.store] || 0) + 1 }), {});
 
 await step('reconcile-state', () => {
   // A state file is a cache of the snapshot it came from, so a stale one can be
@@ -245,6 +357,7 @@ await step('invariant', () => {
 });
 await step('push-snapshot', () => {
   if (NO_DEPLOY || DRY) return 'skipped';
+  if (!CAN_PUBLISH) return 'skipped (not the publisher)';
   const token = cfToken();
   if (!token) throw new Error('no Cloudflare token in the environment');
   const env = { ...process.env, CLOUDFLARE_API_TOKEN: token };
@@ -266,6 +379,8 @@ await step('verify', () => {
 });
 
 await step('status', () => {
+  if (DRY) return 'skipped (dry run)';
+  if (!CAN_PUBLISH) return 'skipped (not the publisher: no status push)';
   const log = lastRuns(50);
   const status = {
     updated_at: new Date().toISOString(),

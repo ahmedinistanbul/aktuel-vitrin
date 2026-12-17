@@ -27,6 +27,7 @@ export default {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const html = await res.text();
     const offers = [];
+    const cards = (html.match(/id="urun-/g) || []).length;
     const blocks = html.split('<div id="urun-');
     for (const b of blocks.slice(1)) {
       const id = (b.match(/^(\d+)"/) || [])[1];
@@ -53,6 +54,6 @@ export default {
       });
     }
     if (!offers.length) throw new Error('no product cards matched on ' + URL);
-    return { catalogueId: 'happy-aktuel', offers };
+    return { catalogueId: 'happy-aktuel', offers, cards };
   },
 };

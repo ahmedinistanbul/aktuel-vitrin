@@ -19,10 +19,14 @@ export default {
   async fetchCatalogue() {
     const offers = [];
     const seen = new Set();
+    let cards = 0;
     for (const u of URLS) {
       const res = await fetch(u, { headers: { 'User-Agent': UA, 'Accept-Language': 'tr' } });
       if (!res.ok) continue;
       const html = await res.text();
+      // Every card the page renders, so the completeness gate can prove that a
+      // rendered card never disappears silently.
+      cards += (html.match(/data-enhanced-productclick=/g) || []).length;
       for (const o of parseBizimToptan(html, u)) {
         if (seen.has(o.id)) continue;
         seen.add(o.id);
@@ -32,6 +36,6 @@ export default {
       }
     }
     if (!offers.length) throw new Error('no products parsed from any of the three pages');
-    return { catalogueId: 'bizimtoptan-deals', offers };
+    return { catalogueId: 'bizimtoptan-deals', offers, cards, duplicates: Math.max(0, cards - offers.length) };
   },
 };

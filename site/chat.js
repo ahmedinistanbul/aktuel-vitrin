@@ -8,7 +8,7 @@
   var LANG = document.body.getAttribute('data-lang') || document.documentElement.getAttribute('data-lang') || 'en';
   var API = document.body.getAttribute('data-api') || '';
   var OFFER_BASE = LANG === 'ar' ? '/offer/' : '/' + LANG + '/offer/';
-  var BADGE = { bim: 'B\u0130M', sok: '\u015eok', bizimtoptan: 'Bizim Toptan' };
+  var BADGE = { bim: 'B\u0130M', sok: '\u015eok', bizimtoptan: 'Bizim Toptan', happy: 'Happy Center' };
   var history = [];
   var lastIds = [];
   var period = 'week';
@@ -27,7 +27,7 @@
     catch (e) { return v.toFixed(2) + ' \u20BA'; }
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function img(o) { return o.store === 'sok' ? o.image.replace('width=216,height=216', 'width=400,height=400') : o.image; }
+  function img(o) { var u = o && o.image ? String(o.image) : ''; return o.store === 'sok' ? u.replace('width=216,height=216', 'width=400,height=400') : u; }
   function label(l) { return l && (l[LANG] || l.en) || ''; }
 
   document.querySelectorAll('[data-period]').forEach(function (b) {
@@ -146,6 +146,14 @@
     e.preventDefault();
     var q = (askIn.value || '').trim();
     if (!q) { askIn.focus(); return; }
+    // A basket request typed into the question box ("سلة أسبوع بـ 500 ليرة")
+    // belongs to the basket builder, which knows budgets and periods; the
+    // question endpoint answered it with products of 500 ml.
+    if (/[0-9\u0660-\u0669\u06f0-\u06f9]{2,6}/.test(q) && /(سلة|سلّة|sepet|basket|lira|ليرة|ليره|tl|₺)/i.test(q)) {
+      msg.value = q; askIn.value = '';
+      form.requestSubmit();
+      return;
+    }
     bubble('user', esc(q));
     askIn.value = '';
     askSend.disabled = true;
@@ -181,3 +189,4 @@
     }
   } catch (e) {}
 })();
+

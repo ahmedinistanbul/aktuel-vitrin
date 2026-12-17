@@ -93,31 +93,49 @@ pre{background:#0F1B15;color:#D5F65B;padding:12px;border-radius:10px;overflow:au
 .login{max-width:380px;margin:12vh auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:12px}
 </style></head><body>${body}${extra}</body></html>`;
 
+// The four chains that publish today, plus Hakmar while it is still blocked.
+// The old list came from worker/ingest.js, which only ever knew BİM and Şok, so
+// the panel showed 869 offers and accounted for 760 of them.
+const CHAIN_META = [
+  { id: 'bim', name: 'BİM' },
+  { id: 'sok', name: 'Şok' },
+  { id: 'bizimtoptan', name: 'Bizim Toptan' },
+  { id: 'happy', name: 'Happy Center' },
+  { id: 'hakmar', name: 'Hakmar' },
+];
+
+// A catalogue day is a Turkish calendar day, the same rule the pipeline and
+// /api/ingest-status.json use.
+const istanbul = (d = new Date()) => new Date(d.toLocaleString('en-US', { timeZone: 'Europe/Istanbul' }));
+const istDay = (d) => istanbul(d).getDay();
+const istDate = (d) => istanbul(d).toISOString().slice(0, 10);
+
 async function adminData(env) {
   const snap = (await env.DEALS.get('offers:v1', 'json')) || { offers: [] };
   const log = (await env.DEALS.get('ingest:status', 'json')) || { chains: [], runs: [] };
   const deploy = (await env.DEALS.get('deploy:last', 'json')) || null;
-  const rubi = (await env.DEALS.get('rubi:log', 'json')) || { total: 0, answered_with_products: 0, last: [] };
+  const rubi = (await env.DEALS.get('rubi:log', 'json')) || { total: 0, answered_with_products: 0, modelled: 0, last: [] };
   const actions = (await env.DEALS.get('admin:actions', 'json')) || [];
   const offers = snap.offers || [];
   const byChain = {};
   for (const o of offers) byChain[o.store] = (byChain[o.store] || 0) + 1;
   const described = offers.filter((o) => o.desc && o.desc.ar && o.desc.en && o.desc.tr).length;
   const now = new Date();
-  const chains = Object.values((await import('./ingest.js')).CHAINS).map((c) => {
-    const st = (log.chains || []).find((x) => x.chain === c.id) || {};
-    const runs = (log.runs || []).filter((r) => r.chain === c.id);
+  const chains = [];
+  for (const meta of CHAIN_META) {
+    const st = (log.chains || []).find((x) => x.chain === meta.id) || {};
+    const runs = (log.runs || []).filter((r) => r.chain === meta.id);
     const last = runs[runs.length - 1] || null;
-    return {
-      chain: c.id, name: c.name, source: c.source, days: c.days,
-      paused: false, // filled in by the caller, which has the paused flags
-      products_live: byChain[c.id] || 0,
+    chains.push({
+      chain: meta.id, name: st.name || meta.name, source: st.source || null, days: st.days || [],
+      paused: (await env.DEALS.get('chain:paused:' + meta.id)) === '1',
+      products_live: byChain[meta.id] || 0,
       last_run: last, catalogue_id: st.catalogue_id || null,
       last_ok_at: st.last_ok_at || null,
-      due_today: c.days.includes(now.getDay()),
-    };
-  });
-  for (const c of chains) c.paused = (await env.DEALS.get('chain:paused:' + c.chain)) === '1';
+      last_ok_products: st.count || null,
+      due_today: (st.days || []).includes(istDay(now)),
+    });
+  }
   const cache = ((await env.DEALS.get('cache:check', 'json')) || {}).checked || [];
   const out = {
     ok: true,
@@ -143,7 +161,7 @@ function alertsOf(d) {
     if (last && last.result === 'failed') out.push({ level: 'bad', text: `${c.name}: last run failed - ${(last.problems || []).join('; ')}` });
     if (last && last.parsed && last.prev_count && last.parsed < last.prev_count * 0.6) out.push({ level: 'bad', text: `${c.name}: product count dropped over 40% (${last.prev_count} -> ${last.parsed})` });
     if (c.due_today && !c.paused) {
-      const ok = c.last_ok_at && String(c.last_ok_at).slice(0, 10) === new Date().toISOString().slice(0, 10);
+      const ok = c.last_ok_at && istDate(new Date(c.last_ok_at)) === istDate();
       if (!ok) out.push({ level: 'warn', text: `${c.name}: catalogue day and no successful run yet today` });
     }
     if (c.paused) out.push({ level: 'skip', text: `${c.name}: paused` });
@@ -178,6 +196,7 @@ export async function handleAdmin(req, env, url, RUN_KEY) {
   }
 
   if (path === '/admin/login') {
+    const ip = req.headers.get('cf-connecting-ip') || 'unknown';
     if (req.method === 'GET') {
       return html(page('Admin sign-in', `<main><form class="login" method="post" id="loginform">
         <b>Aktüel Vitrin admin</b>
@@ -188,10 +207,16 @@ export async function handleAdmin(req, env, url, RUN_KEY) {
         const r=await fetch('/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:document.getElementById('password').value})});
         if(r.ok){location.href='/admin'}else{document.getElementById('err').textContent='Wrong password'}})</script>`));
     }
+    const rlKey = 'admin:rl:' + ip;
+    const rl = (await env.DEALS.get('admin:rl:' + ip, 'json')) || { n: 0, t: Date.now() };
+    if (Date.now() - rl.t > 900e3) { rl.n = 0; rl.t = Date.now(); }
+    if (rl.n >= 10) return json({ ok: false, error: 'too many attempts, wait 15 minutes' }, 429);
     const body = await req.json().catch(() => ({}));
     const stored = await env.DEALS.get('admin:hash');
     if (!stored) return json({ ok: false, error: 'no password set yet' }, 409);
     if (!(await verifyPassword(String(body.password || ''), stored))) {
+      rl.n += 1; rl.t = rl.t || Date.now();
+      await env.DEALS.put(rlKey, JSON.stringify(rl), { expirationTtl: 3600 });
       await env.DEALS.put('admin:login_failed', JSON.stringify({ at: new Date().toISOString() }));
       return json({ ok: false, error: 'wrong password' }, 401);
     }
@@ -214,8 +239,25 @@ export async function handleAdmin(req, env, url, RUN_KEY) {
     const started = Date.now();
     let result = { ok: false, error: 'unknown action' };
     if (action === 'run' && chain) {
-      const { runChain } = await import('./ingest.js');
-      result = await runChain(env, chain);
+      // Dry by design. The old button called runChain(), which writes offers:v1
+      // straight from the Worker: that bypasses the completeness gate and the
+      // rebuild, so the API would change while the pages did not. This fetches
+      // and parses the chain and reports what it found, and writes nothing.
+      const { CHAINS, validateOffers } = await import('./ingest.js');
+      const c = CHAINS[chain];
+      if (!c) {
+        result = { ok: false, error: 'chain ' + chain + ' is not ingestable from the Worker; run the pipeline' };
+      } else {
+        const startedAt = Date.now();
+        try {
+          const cat = await c.fetchCatalogue();
+          const prev = parseInt((await env.DEALS.get('ingest:count:' + chain)) || '0', 10);
+          const check = validateOffers(cat.offers, prev);
+          result = { ok: check.ok, dry: true, chain, catalogue_id: cat.catalogueId, parsed: cat.offers.length, problems: check.problems || [], duration_ms: Date.now() - startedAt, note: 'dry run: nothing written' };
+        } catch (e) {
+          result = { ok: false, dry: true, chain, error: String((e && e.message) || e).slice(0, 300), duration_ms: Date.now() - startedAt };
+        }
+      }
     } else if (action === 'pause' && chain) {
       await env.DEALS.put('chain:paused:' + chain, '1');
       result = { ok: true, message: chain + ' paused' };
@@ -246,15 +288,16 @@ export async function handleAdmin(req, env, url, RUN_KEY) {
   <section><h2>Alerts</h2><div id="alerts" class="muted">loading…</div></section>
   <section><h2>Chains</h2><div style="overflow:auto"><table id="chains"></table></div></section>
   <section><h2>Run log (last 50)</h2><div style="overflow:auto"><table id="runs"></table></div></section>
-  <section><h2>Cache</h2><p class="muted">Paths withdrawn from the site that must not still be served. Check runs from the Worker against the live host.</p>
-    <div class="row"><input id="paths" value="/store/a101/ /offer/mf-a101-1YXB/" style="max-width:420px"><button class="primary" onclick="checkCache()">Check now</button></div>
+  <section><h2>Cache</h2><p class="muted">Paths withdrawn from the site that must not still be served. The check fetches each path from the live host and looks for withdrawn content.</p>
+    <div class="row"><input id="paths" value="" placeholder="/offer/sok-12345/ (paths that must not be served)" style="max-width:420px"><button class="primary" onclick="checkCache()">Check now</button></div>
     <div id="cache" class="muted" style="margin-top:10px">not checked in this session</div></section>
-  <section><h2>Rubi</h2><div class="kpis" id="rubi"></div><div style="overflow:auto"><table id="rubilist"></table></div></section>
+  <section><h2>Rubi</h2><div class="kpis" id="rubi"></div><p class="muted" id="rubierr"></p><div style="overflow:auto"><table id="rubilist"></table></div></section>
   <section><h2>Descriptions</h2><div class="kpis" id="desc"></div></section>
   <section><h2>Actions taken</h2><div style="overflow:auto"><table id="actions"></table></div></section>
   <section><h2>Not available here</h2><p class="muted">Rebuild and deploy need a Node build, which the Worker cannot run. Publishing still happens through <code>scripts/publish.sh</code>; this panel shows the last deploy id and time instead of pretending to trigger one.</p></section>
 </main>
 <script>
+const fmt=(v)=>{if(!v)return '—';try{return new Date(v).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'short',timeStyle:'short'})}catch(e){return String(v).slice(0,16).replace('T',' ')}};
 const esc=(s)=>String(s==null?'':s).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pill=(r)=>r==='ok'?'<span class="pill ok">ok</span>':r==='skipped'?'<span class="pill skip">skipped</span>':r==='failed'?'<span class="pill bad">failed</span>':'<span class="pill skip">'+esc(r||'—')+'</span>';
 let DATA=null;
@@ -264,25 +307,28 @@ async function load(){
   const s=DATA.snapshot||{};
   document.getElementById('kpis').innerHTML=[
     ['Total offers',s.total],['BİM',s.by_chain?.bim||0],['Şok',s.by_chain?.sok||0],
+    ['Bizim Toptan',s.by_chain?.bizimtoptan||0],['Happy Center',s.by_chain?.happy||0],
     ['Pages',DATA.deploy?.pages||'—'],['Deploy',DATA.deploy?.id||'—'],
-    ['Snapshot',(s.generated_at||'').slice(0,16).replace('T',' ')],
+    ['Snapshot',fmt(s.generated_at)],
   ].map(([k,v])=>'<div class="kpi"><b>'+esc(v)+'</b><span>'+esc(k)+'</span></div>').join('');
-  document.getElementById('deployline').textContent=DATA.deploy?('last deploy '+DATA.deploy.id+' at '+DATA.deploy.at):'no deploy recorded yet';
+  document.getElementById('deployline').textContent=DATA.deploy?('last deploy '+DATA.deploy.id+' at '+fmt(DATA.deploy.at)+' (Istanbul)'):'no deploy recorded yet';
   const alerts=(DATA.alerts||[]);
   document.getElementById('alerts').innerHTML=alerts.length?alerts.map(a=>'<div class="row" style="margin:4px 0"><span class="pill '+a.level+'">'+a.level+'</span><span>'+esc(a.text)+'</span></div>').join(''):'<span class="pill ok">all clear</span>';
   document.getElementById('chains').innerHTML='<tr><th>Chain</th><th>Live products</th><th>Last run</th><th>Publication day</th><th>Catalogue</th><th>State</th><th>Actions</th></tr>'+
-    DATA.chains.map(c=>{const l=c.last_run||{};return '<tr><td><b>'+esc(c.name)+'</b></td><td>'+c.products_live+'</td><td>'+pill(l.result)+' <span class="muted">'+esc((l.at||'').slice(0,16).replace('T',' '))+' · '+esc(l.duration_ms||0)+'ms · '+esc(l.parsed||0)+' parsed · '+esc(l.published||0)+' published</span></td><td>'+c.days.map(d=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d]).join(' ')+'</td><td>'+esc(c.catalogue_id||'—')+'</td><td>'+(c.paused?'<span class="pill warn">paused</span>':'<span class="pill ok">active</span>')+'</td><td><div class="row"><button onclick="act(\\'run\\',\\''+c.chain+'\\')">Run now</button><button onclick="act(\\''+(c.paused?'resume':'pause')+'\\',\\''+c.chain+'\\')">'+(c.paused?'Resume':'Pause')+'</button></div></td></tr>'}).join('');
+    DATA.chains.map(c=>{const l=c.last_run||{};const okNewer=c.last_ok_at&&(!l.at||String(c.last_ok_at)>String(l.at));const lastLine=okNewer?('<span class="pill ok">ok</span> <span class="muted">'+esc(fmt(c.last_ok_at))+' · '+esc(c.last_ok_products||c.products_live)+' published</span>'):(pill(l.result)+' <span class="muted">'+esc(fmt(l.at))+' · '+esc(l.duration_ms||0)+'ms · '+esc(l.parsed||0)+' parsed · '+esc(l.published||0)+' published</span>');return '<tr><td><b>'+esc(c.name)+'</b></td><td>'+c.products_live+'</td><td>'+lastLine+'</td><td>'+c.days.map(d=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d]).join(' ')+'</td><td>'+esc(c.catalogue_id||'—')+'</td><td>'+(c.paused?'<span class="pill warn">paused</span>':'<span class="pill ok">active</span>')+'</td><td><div class="row"><button onclick="act(\\'run\\',\\''+c.chain+'\\')">Dry run</button><button onclick="act(\\''+(c.paused?'resume':'pause')+'\\',\\''+c.chain+'\\')">'+(c.paused?'Resume':'Pause')+'</button></div></td></tr>'}).join('');
   document.getElementById('runs').innerHTML='<tr><th>When</th><th>Chain</th><th>Result</th><th>Parsed</th><th>Published</th><th>Reason</th></tr>'+
-    DATA.runs.map(r=>'<tr><td class="muted">'+esc((r.at||'').slice(0,16).replace('T',' '))+'</td><td>'+esc(r.chain)+'</td><td>'+pill(r.result)+'</td><td>'+esc(r.parsed)+'</td><td>'+esc(r.published)+'</td><td class="muted">'+esc((r.problems||[]).join('; ')||r.note||'')+'</td></tr>').join('');
+    DATA.runs.map(r=>'<tr><td class="muted">'+esc(fmt(r.at))+'</td><td>'+esc(r.chain)+'</td><td>'+pill(r.result)+'</td><td>'+esc(r.parsed)+'</td><td>'+esc(r.published)+'</td><td class="muted">'+esc((r.problems||[]).join('; ')||r.note||'')+'</td></tr>').join('');
   const rb=DATA.rubi||{};
-  document.getElementById('rubi').innerHTML=[['Questions',rb.total||0],['Answered with products',rb.answered_with_products||0],['Prose only',(rb.total||0)-(rb.answered_with_products||0)]].map(([k,v])=>'<div class="kpi"><b>'+esc(v)+'</b><span>'+esc(k)+'</span></div>').join('');
-  document.getElementById('rubilist').innerHTML='<tr><th>When</th><th>Language</th><th>Question</th><th>Products</th></tr>'+(rb.last||[]).slice(-20).reverse().map(q=>'<tr><td class="muted">'+esc((q.at||'').slice(0,16).replace('T',' '))+'</td><td>'+esc(q.lang)+'</td><td>'+esc(q.q)+'</td><td>'+esc(q.items||0)+'</td></tr>').join('');
+  document.getElementById('rubi').innerHTML=[['Questions',rb.total||0],['Answered with products',rb.answered_with_products||0],['Prose only',(rb.total||0)-(rb.answered_with_products||0)],['Model answered',rb.modelled||0],['Model errors',rb.model_errors||0]].map(([k,v])=>'<div class="kpi"><b>'+esc(v)+'</b><span>'+esc(k)+'</span></div>').join('');
+  document.getElementById('rubilist').innerHTML='<tr><th>When</th><th>Language</th><th>Question</th><th>Products</th></tr>'+(rb.last||[]).slice(-20).reverse().map(q=>'<tr><td class="muted">'+esc(fmt(q.at))+'</td><td>'+esc(q.lang)+'</td><td>'+esc(q.q)+'</td><td>'+esc(q.items||0)+'</td></tr>').join('');
+  const rbErr=DATA.rubi&&DATA.rubi.last_error;
+  document.getElementById('rubierr').textContent=rbErr?('last model error '+fmt(rbErr.at)+': '+rbErr.message):(rb&&rb.total?('model answered '+((rb.modelled||0))+' of '+(rb.total||0)+' questions'):'');
   const d=DATA.descriptions||{};
   document.getElementById('desc').innerHTML=[['Described',(d.done||0)+' / '+(d.total||0)],['Arabic',d.by_lang?.ar||0],['English',d.by_lang?.en||0],['Turkish',d.by_lang?.tr||0]].map(([k,v])=>'<div class="kpi"><b>'+esc(v)+'</b><span>'+esc(k)+'</span></div>').join('');
-  document.getElementById('actions').innerHTML='<tr><th>When</th><th>Action</th><th>Chain</th><th>Result</th></tr>'+(DATA.actions||[]).map(a=>'<tr><td class="muted">'+esc((a.at||'').slice(0,16).replace('T',' '))+'</td><td>'+esc(a.action)+'</td><td>'+esc(a.chain||'')+'</td><td>'+(a.ok?'<span class="pill ok">ok</span>':'<span class="pill bad">failed</span>')+' <span class="muted">'+esc((a.result||'').slice(0,120))+'</span></td></tr>').join('');
+  document.getElementById('actions').innerHTML='<tr><th>When</th><th>Action</th><th>Chain</th><th>Result</th></tr>'+(DATA.actions||[]).map(a=>'<tr><td class="muted">'+esc(fmt(a.at))+'</td><td>'+esc(a.action)+'</td><td>'+esc(a.chain||'')+'</td><td>'+(a.ok?'<span class="pill ok">ok</span>':'<span class="pill bad">failed</span>')+' <span class="muted">'+esc((a.result||'').slice(0,120))+'</span></td></tr>').join('');
 }
 async function act(action,chain){
-  if((action==='pause'||action==='run')&&!confirm(action==='pause'?('Pause '+chain+'? Its schedule stops until resumed.'):('Run '+chain+' now? It fetches the chain and, if valid, publishes the snapshot.')))return;
+  if((action==='pause'||action==='run')&&!confirm(action==='pause'?('Pause '+chain+'? Its schedule stops until resumed.'):('Dry-run '+chain+' now? It fetches and parses the chain and writes nothing - publishing stays with the pipeline.')))return;
   const r=await fetch('/admin/action',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action,chain})});
   const j=await r.json(); alert(action+' '+chain+': '+(j.ok?'ok':'failed')+(j.problems?' - '+j.problems.join('; '):''));
   load();
@@ -305,3 +351,4 @@ load();
 
   return json({ ok: false, error: 'not found' }, 404);
 }
+

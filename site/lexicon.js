@@ -13,7 +13,19 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   var TRMAP = { 'ı': 'i', 'ş': 's', 'ğ': 'g', 'ü': 'u', 'ö': 'o', 'ç': 'c', 'â': 'a', 'î': 'i', 'û': 'u' };
 
+  // Memoised: sameToken normalises both sides on every comparison, and the chat
+  // compares a whole catalogue against a question, so the same short strings are
+  // folded thousands of times in one request.
+  var NORM_CACHE = new Map();
   function norm(s) {
+    var key = String(s == null ? '' : s);
+    var hit = NORM_CACHE.get(key);
+    if (hit !== undefined) return hit;
+    var out = normUncached(key);
+    if (NORM_CACHE.size < 20000) NORM_CACHE.set(key, out);
+    return out;
+  }
+  function normUncached(s) {
     return String(s == null ? '' : s)
       .toLocaleLowerCase('tr')
       .replace(/[\u0300-\u036f]/g, '')

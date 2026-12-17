@@ -9,9 +9,11 @@ PAGES=ar node build.mjs
 PAGES=en CLEAN=0 node build.mjs
 PAGES=tr CLEAN=0 node build.mjs
 SITEMAP=1 CLEAN=0 PAGES=none node build.mjs
-cp site/app.css site/app.js site/sheets.js site/chat.js site/chat.css dist/assets/
+cp site/app.css site/app.js site/lexicon.js site/sheets.js site/chat.js site/chat.css dist/assets/
 node chat-build.mjs
-export CLOUDFLARE_API_TOKEN=$(cat .cf_token)
+# The token comes from the environment first (Actions has no .cf_token file on
+# disk); the local file is only a convenience on the box.
+if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then export CLOUDFLARE_API_TOKEN=$(cat .cf_token); fi
 npx wrangler pages deploy dist --project-name aktuel-vitrin --branch main --commit-dirty=true
 
 # The API snapshot must be the same set of offers the pages were built from.

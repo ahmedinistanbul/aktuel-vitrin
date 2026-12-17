@@ -17,6 +17,7 @@ export default {
       catalogueId: labels.join(' + ') || 'bim',
       catalogueDate: (offers[0] && offers[0].valid && offers[0].valid.start) || null,
       offers,
+      cards: src.cards || null,
       note: src.status,
     };
   },

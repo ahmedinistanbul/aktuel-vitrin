@@ -36,7 +36,7 @@ async function getText(url, tries = 2) {
 export async function collect(opts = {}) {
   const only = opts.stores ? new Set(opts.stores) : null;
   const want = (id) => !only || only.has(id);
-  const maxSokPages = opts.maxSokPages ?? 16;
+  const maxSokPages = opts.maxSokPages ?? 80;
   const delay = opts.delay ?? 500;
   const today = iso(opts.today ?? new Date());
   const sources = [];
@@ -54,12 +54,14 @@ export async function collect(opts = {}) {
     const eveTeslim = tabs.filter((t) => t.group === 'eveteslim' && t.win.start <= today && t.win.end >= today);
     const picked = [current, ...upcoming.slice(0, 1), ...ranges, ...eveTeslim].filter(Boolean);
     let bimCount = 0;
+    let bimCards = 0;
     const catalogs = [];
     for (const t of picked) {
       const url = `${BIM_URL}?top=1&Bim_AktuelTarihKey=${t.key}`;
       try {
         const html = await getText(url);
         const list = parseBimCatalog(html, t.key, t.label, url, t.group);
+        bimCards += (html.match(/<div class="product col-xl-3/g) || []).length;
         for (const o of list) {
           if (seen.has(o.id)) continue;
           seen.add(o.id);
@@ -74,9 +76,9 @@ export async function collect(opts = {}) {
       }
       await sleep(delay);
     }
-    sources.push({ store: 'bim', name: 'BİM', url: BIM_URL, status: bimCount ? 'ok' : 'empty', catalogs, offers: bimCount });
+    sources.push({ store: 'bim', cards: bimCards, name: 'BİM', url: BIM_URL, status: bimCount ? 'ok' : 'empty', catalogs, offers: bimCount });
   } catch (e) {
-    sources.push({ store: 'bim', name: 'BİM', url: BIM_URL, status: 'failed', error: String(e.message || e), offers: 0 });
+    sources.push({ store: 'bim', cards: bimCards, name: 'BİM', url: BIM_URL, status: 'failed', error: String(e.message || e), offers: 0 });
   }
 
   // ---- Şok: its own category pages for category names, then the week's deals list ----
@@ -95,15 +97,30 @@ export async function collect(opts = {}) {
     }
     let sokCount = 0;
     let pages = 0;
+    let advertised = null;
+    let totalPages = null;
+    let linkTotal = 0;
     const allLinks = new Set();
     for (let p = 1; p <= maxSokPages; p++) {
       let html;
       try {
         html = await getText(`${SOK_URL}?page=${p}`);
       } catch { break; }
+      // The chain publishes its own totals in the page payload: read them, so the
+      // loop follows the catalogue to its real end instead of a page ceiling, and
+      // so the run can prove it reached it.
+      if (p === 1) {
+        // The payload is JSON inside the HTML, so the quotes arrive escaped.
+        const tot = html.match(/\\?"totalElements\\?"\s*:\s*(\d+)/);
+        const tp = html.match(/\\?"totalPages\\?"\s*:\s*(\d+)/);
+        if (tot) advertised = Number(tot[1]);
+        if (tp) totalPages = Number(tp[1]);
+      }
       const links = sokProductLinks(html);
+      linkTotal += links.length;
       const fresh = links.filter((l) => !allLinks.has(l));
       if (!fresh.length) break;
+      if (totalPages && p >= totalPages) { pages = p; await sleep(delay); break; }
       for (const o of parseSokList(html)) {
         if (seen.has(o.id)) continue;
         seen.add(o.id);
@@ -118,7 +135,7 @@ export async function collect(opts = {}) {
       pages = p;
       await sleep(delay);
     }
-    sources.push({ store: 'sok', name: 'Şok', url: SOK_URL, status: sokCount ? 'ok' : 'empty', catalog: 'Haftanın Fırsatları', pages, offers: sokCount });
+    sources.push({ store: 'sok', name: 'Şok', url: SOK_URL, status: sokCount ? 'ok' : 'empty', catalog: 'Haftanın Fırsatları', pages, total_pages: totalPages, advertised, duplicate_links: linkTotal - allLinks.size, offers: sokCount });
   } catch (e) {
     sources.push({ store: 'sok', name: 'Şok', url: SOK_URL, status: 'failed', error: String(e.message || e), offers: 0 });
   }
@@ -126,9 +143,11 @@ export async function collect(opts = {}) {
   // ---- Bizim Toptan ----
   if (want('bizimtoptan')) try {
     let btCount = 0;
+    let btCards = 0;
     for (const u of [BT_URL, BT_URL2]) {
       try {
         const html = await getText(u);
+        btCards += (html.match(/data-enhanced-productclick=/g) || []).length;
         for (const o of parseBizimToptan(html, u)) {
           if (seen.has(o.id)) continue;
           seen.add(o.id);
@@ -140,7 +159,7 @@ export async function collect(opts = {}) {
       } catch { /* keep the other page */ }
       await sleep(delay);
     }
-    sources.push({ store: 'bizimtoptan', name: 'Bizim Toptan', url: BT_URL, status: btCount ? 'ok' : 'empty', offers: btCount });
+    sources.push({ store: 'bizimtoptan', cards: btCards, duplicate_cards: Math.max(0, btCards - btCount), name: 'Bizim Toptan', url: BT_URL, status: btCount ? 'ok' : 'empty', offers: btCount });
   } catch (e) {
     sources.push({ store: 'bizimtoptan', name: 'Bizim Toptan', url: BT_URL, status: 'failed', error: String(e.message || e), offers: 0 });
   }

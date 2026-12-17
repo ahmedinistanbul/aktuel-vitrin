@@ -8,11 +8,14 @@ export default {
   source: 'https://www.sokmarket.com.tr/indirimli-urunler-cms-pl1',
   days: [3], // Wednesday
   async fetchCatalogue() {
-    const res = await collect({ stores: ['sok'], delay: 400, maxSokPages: 16 });
+    const res = await collect({ stores: ['sok'], delay: 400, maxSokPages: 80 });
     const src = (res.sources || []).find((s) => s.store === 'sok') || {};
     const offers = (res.offers || []).filter((o) => o.store === 'sok');
     return {
       catalogueId: `sok-${src.pages || 0}p`,
+      advertised: src.advertised || null,
+      duplicates: src.duplicate_links || 0,
+      totalPages: src.total_pages || null,
       catalogueDate: null,
       offers,
       note: src.status,

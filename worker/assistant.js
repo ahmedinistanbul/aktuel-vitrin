@@ -1,6 +1,6 @@
 // Rubi: product descriptions and open questions, both grounded in the snapshot.
 import { MODEL, textOf } from './basket.js';
-import { tokens, sameToken, hasToken, isStop, lexiconKeywords } from './lexicon.js';
+import { tokens, sameToken, hasToken, isStop, lexiconKeywords, LEX, norm } from './lexicon.js';
 
 function extractJson(text) {
   if (!text) return null;
@@ -63,14 +63,216 @@ const dedupe = (offers) => {
 };
 
 const NOT_COVERED = {
-  ar: 'عروض هذا الأسبوع لا تشمل هذا المنتج.',
-  en: "This week's offers do not include that.",
-  tr: 'Bu haftanın fırsatlarında bu ürün yok.',
+  ar: 'ما لقيت في عروض هذا الأسبوع حاجة مطابقة لسؤالك. أنا بجاوب من كتالوجات الأسبوع بس.',
+  en: "I couldn't find a match in this week's offers. I answer only from this week's catalogues.",
+  tr: 'Bu haftanın fırsatlarında sorunuza uyan bir ürün bulamadım. Yalnızca bu haftanın kataloglarından yanıt veriyorum.',
 };
 
-// Open question: the model reads the question and the shortlist, the code supplies
-// the facts. Retrieval is token-based (see lexicon.js) so a product that is in the
-// snapshot is found whether it is asked for in Arabic, English or Turkish.
+// Asked for something the catalogue does not carry at all (chicken breast, when
+// the week only has chicken nuggets). Say the match is not exact instead of
+// presenting the nearest thing as the answer.
+const NO_EXACT = {
+  ar: (list) => `ما فيش مطابقة بالظبط لسؤالك في عروض الأسبوع. أقرب اللي موجود: ${list}.`,
+  en: (list) => `I don't have an exact match for that this week. The closest offers are: ${list}.`,
+  tr: (list) => `Sorunuza tam uyan bir ürün bu hafta yok. En yakın fırsatlar: ${list}.`,
+};
+
+// --- What the question is actually about ------------------------------------
+//
+// The catalogue is Turkish, so an Arabic or English question has to become
+// Turkish product words (site/lexicon.js does that). A word is not enough on its
+// own: "yağ" is in "Ayçiçek Yağı" (sunflower oil) and in "Yağ Sökücü Sprey"
+// (grease remover), and "süt" is in "Süt" (milk) and in "Fön Sütü" (hair milk).
+// So the words that name one product type are required together, and a food
+// question never answers with a cleaning, pet or personal-care product.
+
+// Words that name a compound product type: every token is required.
+const COMPOUND = new Map([
+  ['sunflower oil', [['aycicek', 'yag']]],
+  ['oil', [['aycicek', 'yag']]],
+  ['زيت', [['aycicek', 'yag']]],
+  ['زيت عباد الشمس', [['aycicek', 'yag']]],
+  ['زيت دوار الشمس', [['aycicek', 'yag']]],
+  ['olive oil', [['zeytinyagi'], ['zeytin', 'yag']]],
+  ['زيت زيتون', [['zeytinyagi'], ['zeytin', 'yag']]],
+]);
+
+// Entries that are not food. When one of these is what was asked for, the food
+// filter below stays out of the way.
+const NONFOOD_ASKED = new Set([
+  'shampoo', 'شامبو', 'detergent', 'منظف', 'مسحوق غسيل', 'diapers', 'diaper', 'nappy', 'حفاضات', 'حفاض',
+  'toilet paper', 'tissues', 'مناديل', 'مناديل ورقية', 'bleach', 'كلور', 'مبيض', 'deodorant', 'مزيل عرق',
+  'razor', 'شفرات', 'ماكينة حلاقة', 'toothpaste', 'معجون اسنان', 'معجون أسنان', 'soap', 'صابون',
+  'towel', 'منشفة', 'فوطة', 'baby', 'طفل', 'بيبي',
+]);
+
+// A food question must not be answered with these. Normalised tokens, so they
+// match what tokens() produces ("Sökücü" -> "sokucu", "Fön" -> "fon").
+const NONFOOD = new Set([
+  'fon', 'sprey', 'sokucu', 'sampuan', 'deterjan', 'parfum', 'krem', 'losyon', 'yumusatici', 'temizleyici',
+  'bulasik', 'camasir', 'sabun', 'tiras', 'jilet', 'islak', 'havlu', 'kagit', 'poset', 'pil', 'ampul',
+  'kedi', 'kopek', 'kus', 'mama', 'pet', 'oyuncak', 'mutfak', 'tava', 'tencere', 'bardak', 'tabak',
+  'saklama', 'oda', 'kokusu', 'deodorant', 'maske', 'gunes', 'nemlendirici', 'sac', 'boya', 'cila', 'kir',
+  // sweets that borrow a staple's name ("Süpriz Yumurta" is a chocolate egg)
+  'supriz', 'cikolata', 'gofret', 'jelibon', 'sakiz', 'draje', 'lokum', 'helva', 'kek', 'kurabiye', 'muffin', 'browni', 'waffle', 'cips',
+]);
+const SWEET_Q = /(chocolate|sweet|candy|cikolata|çikolata|حلويات|شوكولاتة|شكولاتة|حلو|tatlı|şeker|سكر|bonbon)/i;
+
+// Things a shopper asks for that the catalogue may simply not have. If the
+// question asks for one and nothing in the match carries it, say so instead of
+// answering with the nearest product. Gluten matters: a wrong answer here is a
+// health answer.
+const ATTRIBUTES = [
+  { q: /(gluten[-\s]?free|no gluten|بدون جلوتين|بدون غلوتين|خالي من الجلوتين|خالى من الجلوتين|جلوتين|glutensiz)/i, tr: 'glutensiz', label: { ar: 'خالي من الجلوتين', en: 'gluten-free', tr: 'glutensiz' } },
+  { q: /(sugar[-\s]?free|no sugar|بدون سكر|خالي من السكر|sekersiz|şekersiz)/i, tr: 'sekersiz', label: { ar: 'بدون سكر', en: 'sugar-free', tr: 'şekersiz' } },
+  { q: /(lactose[-\s]?free|no lactose|بدون لاكتوز|laktozsuz)/i, tr: 'laktozsuz', label: { ar: 'بدون لاكتوز', en: 'lactose-free', tr: 'laktozsuz' } },
+  { q: /(\bvegan\b|نباتي)/i, tr: 'vegan', label: { ar: 'نباتي', en: 'vegan', tr: 'vegan' } },
+];
+
+const NO_ATTRIBUTE = {
+  ar: (l) => `ما لقيت خيار ${l.ar} في عروض هذا الأسبوع.`,
+  en: (l) => `There is no ${l.en} option in this week's offers.`,
+  tr: (l) => `Bu haftanın fırsatlarında ${l.tr} bir ürün yok.`,
+};
+
+// What shelf the asked product sits on. The catalogue's own categories are not
+// reliable enough to filter on (a hair milk is filed as dairy), but they are a
+// good tie-break: real milk over milk chocolate, chicken over chicken-shaped
+// chocolate.
+const CATEGORY_HINT = new Map([
+  ['sunflower oil', 'pantry'], ['oil', 'pantry'], ['olive oil', 'pantry'], ['rice', 'pantry'],
+  ['pasta', 'pantry'], ['flour', 'pantry'], ['sugar', 'pantry'], ['salt', 'pantry'], ['honey', 'pantry'],
+  ['lentils', 'pantry'], ['chickpeas', 'pantry'], ['beans', 'pantry'], ['semolina', 'pantry'],
+  ['mayonnaise', 'pantry'], ['ketchup', 'pantry'], ['tuna', 'pantry'], ['olives', 'pantry'],
+  ['tea', 'drinks'], ['coffee', 'drinks'], ['juice', 'drinks'], ['cola', 'drinks'], ['water', 'drinks'],
+  ['milk', 'dairy-breakfast'], ['cheese', 'dairy-breakfast'], ['yogurt', 'dairy-breakfast'],
+  ['yoghurt', 'dairy-breakfast'], ['butter', 'dairy-breakfast'], ['egg', 'dairy-breakfast'], ['eggs', 'dairy-breakfast'],
+  ['chicken', 'meat-deli'], ['meat', 'meat-deli'], ['beef', 'meat-deli'], ['lamb', 'meat-deli'], ['sausage', 'meat-deli'],
+  ['bread', 'bakery'],
+  ['chocolate', 'snacks'], ['biscuit', 'snacks'], ['cookies', 'snacks'], ['cereal', 'snacks'], ['nuts', 'snacks'], ['jam', 'snacks'],
+  ['tomato', 'fruits-vegetables'], ['cucumber', 'fruits-vegetables'], ['potato', 'fruits-vegetables'],
+  ['onion', 'fruits-vegetables'], ['banana', 'fruits-vegetables'], ['apple', 'fruits-vegetables'],
+  ['orange', 'fruits-vegetables'], ['lemon', 'fruits-vegetables'],
+  ['shampoo', 'personal-care'], ['soap', 'personal-care'], ['toothpaste', 'personal-care'],
+  ['deodorant', 'personal-care'], ['razor', 'personal-care'],
+  ['detergent', 'cleaning'], ['bleach', 'cleaning'], ['diapers', 'baby-kids'], ['diaper', 'baby-kids'],
+  ['toilet paper', 'paper'], ['frozen', 'frozen'], ['ice cream', 'frozen'], ['towel', 'home-living'],
+]);
+
+// A store named in the question narrows the answer to that store.
+const STORE_WORDS = [
+  ['bim', /(\bbim\b|bİM|بيم)/i],
+  ['sok', /(\bşok\b|\bsok\b|شوك)/i],
+  ['bizimtoptan', /(bizim\s?toptan|بيزيم)/i],
+  ['happy', /(happy\s?center|\bhappy\b|هابي)/i],
+];
+
+function phraseIn(hayTokens, phraseTokens) {
+  for (let i = 0; i + phraseTokens.length <= hayTokens.length; i++) {
+    let all = true;
+    for (let k = 0; k < phraseTokens.length; k++) {
+      if (!sameToken(phraseTokens[k], hayTokens[i + k])) { all = false; break; }
+    }
+    if (all) return true;
+  }
+  return false;
+}
+
+// One product word against one title word. A title word may carry a Turkish
+// suffix (süt -> sütlü) but may not be a shorter, different word: "zeytin"
+// (olive) must not satisfy "zeytinyağı" (olive oil).
+function wordMatch(t, p) {
+  if (t === p) return true;
+  if (!sameToken(t, p)) return false;
+  // sameToken also accepts a title word that is a truncation of the query word
+  // ("zeytin" for "zeytinyağı"); a different product, so reject that unless the
+  // two differ by a letter or two.
+  if (p.startsWith(t) && p !== t) return p.length - t.length <= 2;
+  return true;
+}
+
+// Every lexicon entry the question touches, with the Turkish phrases that would
+// satisfy it. A compound type needs all of its words; a synonym list needs one.
+// Arabic glues its conjunctions on: "وحليب" is "و" + "حليب". Match the bare word
+// as well, or "أرخص زيت وحليب وبيض وخبز" only sees the first product.
+const stripArPrefix = (t) => (t.length > 3 && /^[وفبكل]/.test(t) && !/^[وفبكل]$/.test(t) ? t.slice(1) : t);
+
+function matchEntries(text) {
+  const qt = tokens(text);
+  const variants = [qt, qt.map(stripArPrefix)];
+  const found = [];
+  if (!qt.length) return found;
+  for (const entry of LEX) {
+    for (const q of entry.q) {
+      const pt = tokens(q);
+      if (pt.length && variants.some((v) => phraseIn(v, pt))) { found.push({ q, pt, entry }); break; }
+    }
+  }
+  // A Turkish question ("süt", "tavuk") has no lexicon phrase of its own: the
+  // question words are already the catalogue words, so match them against each
+  // entry's Turkish list and give the entry the same treatment.
+  for (const entry of LEX) {
+    if (found.some((f) => f.entry === entry)) continue;
+    const compoundTr = COMPOUND.get(norm(entry.q[0]));
+    const alts = compoundTr || entry.tr.map((t) => tokens(t)).filter((a) => a.length);
+    for (const pt of alts) {
+      if (!pt.length) continue;
+      if (pt.every((p) => variants.some((v) => v.some((w) => wordMatch(w, p))))) { found.push({ q: entry.q[0], pt, entry, turkish: true }); break; }
+    }
+  }
+  // A bare Turkish head word on its own: "yağ" is the oil shelf, the same as
+  // "ayçiçek yağı". The catalogue spells the shelf that way ("Ayçiçek Yağı"), so
+  // the single word has to resolve too, or the Turkish question silently drops
+  // the product the Arabic and English one keeps.
+  for (const entry of LEX) {
+    if (found.some((f) => f.entry === entry)) continue;
+    for (const t of entry.tr) {
+      const pt = tokens(t);
+      if (pt.length !== 1) continue;
+      const covered = found.some((f) => f.pt.some((x) => sameToken(x, pt[0])));
+      if (covered) continue;
+      if (variants.some((v) => v.some((w) => wordMatch(w, pt[0])))) {
+        found.push({ q: entry.q[0], pt, entry, turkish: true, weak: true });
+        break;
+      }
+    }
+  }
+  // "زيت زيتون" also contains "زيت", and "olive oil" contains "oil": keep the
+  // longer phrase and drop the shorter one it swallows, or olive oil would
+  // answer with sunflower oil.
+  const kept = found.filter((a) => !found.some((b) => b !== a && b.pt.length > a.pt.length
+    && a.pt.every((t) => b.pt.some((u) => sameToken(t, u)))));
+  const mapped = kept.map((m) => {
+    const compound = COMPOUND.get(norm(m.q));
+    const phrases = compound || m.entry.tr.map((t) => tokens(t)).filter((a) => a.length);
+    const hintKey = norm(m.turkish ? m.entry.q[0] : m.q);
+    return { q: m.q, pt: m.pt, phrases, nonFood: NONFOOD_ASKED.has(m.q), hintKey, compound: Boolean(compound) };
+  });
+  // "olive oil" also matches the olives entry, because "zeytin" sits inside
+  // "zeytinyağı". When a compound type matched, drop the entry whose words it
+  // already contains, or one product would be counted as two.
+  const compoundTokens = new Set();
+  for (const k of mapped) if (k.compound) for (const ph of k.phrases) for (const t of ph) compoundTokens.add(t);
+  return mapped.filter((k) => k.compound
+    || !k.phrases.every((ph) => ph.every((t) => compoundTokens.has(t))));
+}
+
+// Question scaffolding, not product words: "which store has the cheapest oil"
+// must not report "store" as a product the catalogue lacks.
+const FILLER = new Set([
+  'store', 'stores', 'shop', 'shops', 'chain', 'chains', 'market', 'markets', 'supermarket', 'available',
+  'sell', 'sells', 'selling', 'carry', 'carries', 'find', 'looking', 'look', 'list', 'all', 'any', 'whole',
+  'متجر', 'متاجر', 'محل', 'سلسلة', 'فين', 'اين', 'أي', 'اي', 'افضل', 'عرضكم', 'عنده', 'عندها', 'عندهم', 'فيه', 'فيها',
+  'hangi', 'market', 'magaza', 'zincir', 'nerede', 'satiliyor', 'bulunur', 'hepsi',
+]);
+
+const arMatches = (n) => {
+  if (n === 1) return 'عرض مطابق';
+  if (n === 2) return 'عرضين مطابقين';
+  if (n >= 3 && n <= 10) return `${n} عروض مطابقة`;
+  return `${n} عرض مطابق`;
+};
+
 export async function ask(env, snapshot, question, lang, history) {
   const offers = dedupe(snapshot.offers || []);
   const turns = (history || [])
@@ -78,7 +280,7 @@ export async function ask(env, snapshot, question, lang, history) {
     .slice(-4)
     .map((m) => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content).slice(0, 300) }));
   const recentUser = turns.filter((m) => m.role === 'user').map((m) => m.content).join(' ');
-  const answered = (text) => ({ answer: text, items: [] });
+  const answered = (text) => ({ answer: text, items: [], model: false, modelError });
 
   if (!offers.length) return answered(NOT_COVERED[lang] || NOT_COVERED.en);
 
@@ -86,6 +288,8 @@ export async function ask(env, snapshot, question, lang, history) {
   //    the two things being compared
   const hintSys = 'You convert a shopper question about Turkish supermarket offers into JSON: {"keywords":["turkish words to search product titles"],"categories":["one of: fruits-vegetables, meat-deli, dairy-breakfast, bakery, frozen, pantry, snacks, drinks, personal-care, baby-kids, cleaning, paper, pets, clothing, home-living, supplements, ready-food, other"],"kind":"list|compare|recipe|cheapest|other","subjects":["turkish words for the first thing","turkish words for the second thing"]}. subjects is empty unless kind is compare. Use the earlier turns to understand the latest question. Reply with JSON only.';
   let hint = null;
+  let model = false;
+  let modelError = null;
   try {
     const r = await env.AI.run(MODEL, {
       messages: [
@@ -97,63 +301,267 @@ export async function ask(env, snapshot, question, lang, history) {
       temperature: 0.1,
     });
     hint = extractJson(textOf(r));
-  } catch (e) { hint = null; }
+    model = Boolean(hint);
+  } catch (e) { hint = null; modelError = String((e && e.message) || e); }
 
   const kind = (hint && hint.kind) || 'list';
   const cats = new Set((hint && hint.categories) || []);
-  const keywords = [...new Set([
-    ...((hint && hint.keywords) || []).map((w) => String(w)),
-    ...lexiconKeywords(question),
-    ...lexiconKeywords(recentUser),
-  ].filter(Boolean))];
-  const qWords = tokens(question).filter((w) => w.length > 2 && !isStop(w));
+  const entries = matchEntries(`${question} ${recentUser}`).sort((a, b) => b.pt.length - a.pt.length);
+  const keywords = [...new Set([...((hint && hint.keywords) || []).map((w) => String(w))].filter(Boolean))];
+  const qWords = [...new Set(tokens(question).flatMap((w) => [w, stripArPrefix(w)]))].filter((w) => w.length > 2 && !isStop(w));
+  const cheapAsked = /(cheapest|cheaper|cheap|أرخص|ارخص|الارخص|الأرخص|رخيص|ucuz|en ucuz)/.test(String(question).toLowerCase());
+  const asksNonFood = entries.some((e) => e.nonFood);
+  const storeAsked = (STORE_WORDS.find(([, re]) => re.test(String(question))) || [null])[0];
+  const pool = storeAsked ? offers.filter((o) => o.store === storeAsked) : offers;
 
+  const UNITS = new Set(['l', 'lt', 'ml', 'cl', 'kg', 'g', 'gr', 'adet', 'li', 'x', 'pk', 'paket', 'kutu', 'sise', 'teneke', 'koli', 'demet', 'top', 'rulo', 'm', 'cm', 'mm', 'gr', 'lt']);
+  // Tokenising a title is the hot path: one question touches hundreds of offers,
+  // and the Worker has a hard CPU ceiling. Cache both sides per request.
+  const titleCache = new Map();
+  const aboutCache = new Map();
+  const titleOf = (o) => {
+    let t = titleCache.get(o.id);
+    if (!t) { t = tokens(o.title || ''); titleCache.set(o.id, t); }
+    return t;
+  };
+  // The product type is the last real word of a Turkish title, past the size:
+  // "Ülker Ayçiçek Yağı 1 L" ends in "yağı", not in "1 L".
+  const headOf = (o) => {
+    const t = titleOf(o).filter((w) => !UNITS.has(w) && !/^\d+([.,]\d+)?$/.test(w) && !/^%/.test(w));
+    return t.slice(-2);
+  };
+  const aboutOf = (o) => {
+    let t = aboutCache.get(o.id);
+    if (!t) { t = tokens(o.desc ? [o.desc.tr, o.desc.en, o.desc.ar].filter(Boolean).join(' ') : ''); aboutCache.set(o.id, t); }
+    return t;
+  };
+  const phraseScore = (o, ph) => {
+    const t = titleOf(o);
+    if (ph.every((p) => t.some((w) => wordMatch(w, p)))) return ph.length >= 2 ? 4 : 2;
+    const d = aboutOf(o);
+    if (d.length && ph.every((p) => d.some((w) => wordMatch(w, p)))) return 1;
+    return 0;
+  };
+
+  const hintCats = new Set(entries.map((e) => (e.hintKey ? CATEGORY_HINT.get(e.hintKey) : null)).filter(Boolean));
+  const exactOf = (o, e) => {
+    const t = titleOf(o);
+    return e.phrases.reduce((n, ph) => n + (ph.every((p) => t.includes(p)) ? 1 : 0), 0);
+  };
   const scoreOf = (o, kws, words) => {
-    const hay = tokens([o.title, o.brand, o.desc ? o.desc.tr : ''].filter(Boolean).join(' '));
     let s = 0;
+    // A named product type is the strongest signal there is, and a compound one
+    // ("ayçiçek yağı") beats a single shared word ("yağ").
+    for (const e of entries) for (const ph of e.phrases) s = Math.max(s, phraseScore(o, ph));
+    const t = titleOf(o);
+    const d = aboutOf(o);
     for (const k of kws) {
       const kt = tokens(k);
-      if (kt.length && kt.every((t) => hasToken(hay, t))) s += 3;
+      if (!kt.length) continue;
+      if (kt.every((x) => t.some((w) => wordMatch(w, x)))) s += 2;
+      else if (d.length && kt.every((x) => d.some((w) => wordMatch(w, x)))) s += 1;
     }
-    for (const w of words) if (hasToken(hay, w)) s += 2;
+    for (const w of words) {
+      if (t.some((x) => wordMatch(x, w))) s += 2;
+      else if (d.some((x) => wordMatch(x, w))) s += 1;
+    }
     if (cats.has(o.category)) s += 2;
+    if (hintCats.has(o.category)) s += 3;
+    // Turkish titles name the product type last ("Sancak Tulum Peyniri"), so a
+    // match on the last word is the product itself, not a flavour of something
+    // else ("Peynir Aromalı Mısır Çerezi").
+    const tail = headOf(o);
+    const lastWord = tail.length ? tail[tail.length - 1] : '';
+    // The head word decides the product: "Yeşil Zeytin" is olives, "Zeytinyağı"
+    // is oil that happens to start with the same letters.
+    if (entries.some((e) => e.phrases.some((ph) => ph.some((p2) => lastWord && lastWord === p2)))) s += 3;
+    else if (entries.some((e) => e.phrases.some((ph) => ph.some((p2) => lastWord && wordMatch(lastWord, p2))))) s += 1;
+    else if (entries.some((e) => e.phrases.some((ph) => ph.some((p2) => tail.some((w) => wordMatch(w, p2)))))) s += 1;
     return s > 0 ? s + (o.discount_pct || 0) / 100 : 0;
   };
 
-  const ranked = (kws, words) => offers
-    .map((o) => ({ o, score: scoreOf(o, kws, words) }))
+  const sweetsAsked = SWEET_Q.test(String(question));
+  const allowed = (o) => {
+    if (asksNonFood || sweetsAsked) return true;
+    const t = titleOf(o);
+    for (const w of t) for (const n of NONFOOD) if (sameToken(w, n)) return false;
+    return true;
+  };
+
+  const titleHit = (o) => {
+    const t = titleOf(o);
+    return entries.some((e) => e.phrases.some((ph) => ph.every((p) => t.some((w) => wordMatch(w, p)))));
+  };
+  const ranked = (kws, words) => pool
+    .filter(allowed)
+    .map((o) => ({ o, score: scoreOf(o, kws, words), exact: entries.reduce((n, e) => n + exactOf(o, e), 0), hit: titleHit(o) }))
     .filter((x) => x.score >= 2)
-    .sort((a, b) => b.score - a.score);
+    .sort((a, b) => b.score - a.score || b.exact - a.exact || (b.o.discount_pct || 0) - (a.o.discount_pct || 0));
+
+  // Several products in one question ("cheapest oil, milk, eggs and bread").
+  // The model used to compose this; with the model gone it is one cheapest row
+  // per product, computed in a single pass over the catalogue.
+  const attrAsked = ATTRIBUTES.some((a) => a.q.test(String(question)));
+  if (entries.length >= 2 && kind !== 'compare' && !attrAsked) {
+    const want = entries.slice(0, 4);
+    const per = want.map(() => ({ o: null, score: 0 }));
+    for (const o of pool) {
+      if (!(o.price > 0) || !allowed(o)) continue;
+      const t = titleOf(o);
+      const tail = headOf(o);
+      const lastWord = tail.length ? tail[tail.length - 1] : '';
+      want.forEach((e, i) => {
+        const hit = e.phrases.some((ph) => ph.every((p) => t.some((w) => wordMatch(w, p))));
+        if (!hit) return;
+        // Same rule as a single-product question: the right shelf and the right
+        // head word first, and only then the cheaper row.
+        const exactHead = e.phrases.some((ph) => ph.some((p) => lastWord && lastWord === p));
+        const head = e.phrases.some((ph) => ph.some((p) => lastWord && wordMatch(lastWord, p)));
+        const sc = 2 + (hintCats.has(o.category) ? 3 : 0) + (exactHead ? 3 : head ? 1 : 0);
+        const cur = per[i];
+        if (!cur.o || sc > cur.score || (sc === cur.score && o.price < cur.o.price)) per[i] = { o, score: sc };
+      });
+    }
+    const found = per.map((x) => x.o).filter(Boolean);
+    if (found.length >= 2) {
+      const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${Math.round(o.price * 100) / 100} TL`;
+      const head = cheapAsked
+        ? (lang === 'ar' ? 'الأرخص لكل حاجة: ' : lang === 'tr' ? 'Her biri için en ucuz: ' : 'Cheapest for each: ')
+        : (lang === 'ar' ? 'عروض مطابقة لكل حاجة: ' : lang === 'tr' ? 'Her biri için eşleşen fırsatlar: ' : 'Matching offers for each: ');
+      const missing = want.length - found.length;
+      const miss = missing
+        ? (lang === 'ar' ? ` (و${missing} من اللي سألت عنه مش في عروض الأسبوع)` : lang === 'tr' ? ` (${missing} tanesi bu hafta yok)` : ` (${missing} of them are not in this week's offers)`)
+        : '';
+      return {
+        answer: head + found.map(line).join(lang === 'ar' ? '، ' : '; ') + '.' + miss,
+        model,
+        modelError,
+        items: found.map((o) => ({
+          id: o.id, title: o.title, store: o.store, store_name: STORE_NAME[o.store] || o.store,
+          price: Math.round(o.price * 100) / 100, old_price: o.old_price || null,
+          image: o.image, unit: o.unit || '', desc: o.desc || null, category: o.category,
+        })),
+      };
+    }
+  }
 
   let shortlist = [];
   if (kind === 'compare' && Array.isArray(hint && hint.subjects) && hint.subjects.length >= 2) {
-    // A comparison needs both sides on the table: six rows per side, whatever the
-    // score of the other side would have been.
+    // A comparison needs both sides on the table: six rows per side, whatever
+    // the score of the other side would have been.
     for (const subject of hint.subjects.slice(0, 2)) {
       const side = ranked([String(subject), ...lexiconKeywords(String(subject))], tokens(String(subject)).filter((w) => !isStop(w)));
       shortlist.push(...side.slice(0, 6).map((x) => x.o));
     }
     shortlist = [...new Set(shortlist)];
   }
-  if (!shortlist.length) shortlist = ranked(keywords, qWords).slice(0, 40).map((x) => x.o);
+  if (!shortlist.length) {
+    const r = ranked(keywords, qWords);
+    // Only the best tier answers the question: an offer that merely shares one
+    // word with it is not a match, and must never be presented as one.
+    const hitAny = r.some((x) => x.hit);
+    const hinted = r.filter((x) => x.hit && hintCats.has(x.o.category));
+    // A word that appears in the title exactly as asked outranks everything:
+    // "zeytin" is olives even though the catalogue files olives under the wrong
+    // shelf, and "yumurta" is eggs, not a chocolate egg.
+    const exactAny = r.filter((x) => x.exact > 0);
+    const base = exactAny.length && exactAny[0].score >= r[0].score - 1.5
+      ? exactAny
+      : hinted.length ? hinted : hitAny ? r.filter((x) => x.hit) : r;
+    const top = base.length ? base[0].score : 0;
+    // The same product type as the best match, or nothing: a cheaper row on the
+    // same shelf is not an answer to "olive oil".
+    const topHit = Boolean(base.length && base[0].hit);
+    shortlist = base.filter((x) => x.score >= top - 1.5 && (!topHit || x.hit)).slice(0, 40).map((x) => x.o);
+  }
   if (!shortlist.length && cats.size) {
-    shortlist = offers.filter((o) => cats.has(o.category))
+    shortlist = pool.filter((o) => cats.has(o.category))
       .sort((a, b) => (b.discount_pct || 0) - (a.discount_pct || 0)).slice(0, 20);
   }
   // Nothing in the snapshot matches the question: say so, and show nothing. An
   // unrelated product under "we don't have that" is worse than an empty answer.
   if (!shortlist.length) return answered(NOT_COVERED[lang] || NOT_COVERED.en);
 
+  // The thing actually asked for (the longest product phrase) has to be in the
+  // answer. If the week's catalogue or that store simply does not carry it, say
+  // so instead of listing what is on the same shelf.
+  const primary = entries[0];
+  const primaryHit = (o) => Boolean(primary && primary.phrases.some((ph) => ph.every((p) => titleOf(o).some((w) => wordMatch(w, p)))));
+  if (primary && !shortlist.some(primaryHit)) {
+    const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${Math.round(o.price * 100) / 100} TL`;
+    const near = shortlist.slice().sort((a, b) => (primaryHit(b) ? 1 : 0) - (primaryHit(a) ? 1 : 0)).slice(0, 3);
+    const list = near.map(line).join(lang === 'ar' ? '، ' : ', ');
+    const where = storeAsked ? (STORE_NAME[storeAsked] || storeAsked) : '';
+    const msg = storeAsked
+      ? (lang === 'ar' ? `ما فيش ${where} في عروض هذا الأسبوع. أقرب اللي موجود: ${list}.`
+        : lang === 'tr' ? `${where} bu hafta bunu getirmemiş. En yakın fırsatlar: ${list}.`
+        : `${where} does not have that this week. The closest offers are: ${list}.`)
+      : (NO_EXACT[lang] || NO_EXACT.en)(list);
+    return {
+      answer: msg,
+      model,
+      modelError,
+      items: near.map((o) => ({
+        id: o.id, title: o.title, store: o.store, store_name: STORE_NAME[o.store] || o.store,
+        price: Math.round(o.price * 100) / 100, old_price: o.old_price || null,
+        image: o.image, unit: o.unit || '', desc: o.desc || null, category: o.category,
+      })),
+    };
+  }
+
+  // A stated requirement the catalogue cannot meet is a "no", not the nearest
+  // product. Checked before "cheapest", so "cheapest gluten free bread" cannot
+  // answer with wheat flour.
+  for (const a of ATTRIBUTES) {
+    if (!a.q.test(String(question))) continue;
+    const has = shortlist.some((o) => {
+      const t = tokens([o.title, o.desc ? o.desc.tr : ''].join(' '));
+      return t.some((w) => wordMatch(w, a.tr));
+    });
+    if (!has) return answered((NO_ATTRIBUTE[lang] || NO_ATTRIBUTE.en)(a.label));
+  }
+
+  // A word the shopper used that names nothing in this week's catalogue
+  // ("göğüs" in tavuk göğüs) means the match is close, not exact. Say that.
+  const covered = new Set();
+  for (const e of entries) { for (const t of e.pt) covered.add(t); for (const ph of e.phrases) for (const t of ph) covered.add(t); }
+  for (const [, re] of STORE_WORDS) if (re.test(String(question))) covered.add('store');
+  const inSet = (set, w) => [...set].some((x) => sameToken(x, w));
+  const unmatched = qWords.filter((w) => !inSet(covered, w) && !inSet(FILLER, w)
+    && !STORE_WORDS.some(([id, re]) => id && re.test(w))
+    && !shortlist.some((o) => titleOf(o).some((x) => wordMatch(x, w))));
+  if (unmatched.length) {
+    const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${Math.round(o.price * 100) / 100} TL`;
+    // The closest offers are the ones on the right shelf first: for "tavuk göğüs"
+    // that is the chicken counter, not a chicken-shaped chocolate.
+    const nearest = shortlist.slice().sort((a, b) => (hintCats.has(b.category) ? 1 : 0) - (hintCats.has(a.category) ? 1 : 0)).slice(0, 3);
+    const list = nearest.map(line).join(lang === 'ar' ? '، ' : ', ');
+    return {
+      answer: (NO_EXACT[lang] || NO_EXACT.en)(list),
+      model,
+      modelError,
+      items: nearest.map((o) => ({
+        id: o.id, title: o.title, store: o.store, store_name: STORE_NAME[o.store] || o.store,
+        price: Math.round(o.price * 100) / 100, old_price: o.old_price || null,
+        image: o.image, unit: o.unit || '', desc: o.desc || null, category: o.category,
+      })),
+    };
+  }
+
   // "Cheapest" is arithmetic, so the code answers it, not the model: sort by price
   // and let the sentence be a template over the computed row. This has to work with
   // the model switched off, which is also the fallback when a call fails.
-  const cheapAsked = /(cheapest|cheaper|cheap|أرخص|ارخص|الارخص|الأرخص|رخيص|ucuz|en ucuz)/.test(String(question).toLowerCase());
   if (cheapAsked) {
     const byPrice = shortlist.slice().sort((a, b) => a.price - b.price || (b.discount_pct || 0) - (a.discount_pct || 0));
     const top = byPrice[0];
+    const n = shortlist.length;
     const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${Math.round(o.price * 100) / 100} TL`;
-    const answer = lang === 'ar' ? `الأرخص: ${line(top)}.` : lang === 'tr' ? `En ucuz: ${line(top)}.` : `Cheapest: ${line(top)}.`;
-    return { answer, items: byPrice.slice(0, 3).map((o) => ({
+    const answer = n === 1
+      ? (lang === 'ar' ? `الأرخص: ${line(top)}.` : lang === 'tr' ? `En ucuz: ${line(top)}.` : `Cheapest: ${line(top)}.`)
+      : lang === 'ar' ? `الأرخص من ${arMatches(n)}: ${line(top)}.`
+      : lang === 'tr' ? `Eşleşen ${n} fırsatın en ucuzu: ${line(top)}.`
+      : `Cheapest of ${n} matching offers: ${line(top)}.`;
+    return { answer, model, modelError, items: byPrice.slice(0, 3).map((o) => ({
       id: o.id, title: o.title, store: o.store, store_name: STORE_NAME[o.store] || o.store,
       price: Math.round(o.price * 100) / 100, old_price: o.old_price || null,
       image: o.image, unit: o.unit || '', desc: o.desc || null, category: o.category,
@@ -171,12 +579,12 @@ export async function ask(env, snapshot, question, lang, history) {
     `You are Rubi, a shopping assistant for Turkish supermarket offers. Answer in ${LANGS[lang] || 'English'} in at most ${compare ? 70 : 45} words.`,
     'Use only the products in the list; never invent a product, a price or a store.',
     compare ? 'Compare the two products the shopper asked about: which is the better deal and why.' : '',
-    'If the list has nothing that answers the question, set covered to false and say in one sentence that this week\'s offers do not cover it, with no ids.',
+    'If the list has nothing that answers the question, or the question is not about this week\'s supermarket offers at all, set covered to false and say in one sentence that this week\'s offers do not cover it, with no ids.',
     'Reply with JSON only: {"answer":"...","ids":["ids of the products you actually used, at most 8"],"covered":true}',
   ].filter(Boolean).join(' ');
   let answer = '';
   let ids = [];
-  let covered = true;
+  let coveredQ = true;
   try {
     const r = await env.AI.run(MODEL, {
       messages: [
@@ -191,9 +599,10 @@ export async function ask(env, snapshot, question, lang, history) {
     if (out) {
       answer = String(out.answer || '').slice(0, 400);
       ids = Array.isArray(out.ids) ? out.ids : [];
-      if (out.covered === false) covered = false;
+      if (out.covered === false) coveredQ = false;
+      if (answer) model = true;
     }
-  } catch (e) { /* fall through */ }
+  } catch (e) { modelError = String((e && e.message) || e); }
 
   // The model is the only thing here that can fail (quota, timeout, a bad JSON
   // reply). When it does, the answer is still true: the matching rows and their
@@ -212,7 +621,7 @@ export async function ask(env, snapshot, question, lang, history) {
     seen.add(k);
     pick.push(o);
   };
-  if (covered) {
+  if (coveredQ) {
     for (const id of ids) add(shortlist.find((o) => o.id === id));
     // The model named no ids but did not deny the question: show the best real
     // matches it was given, never a discount-ordered filler.
@@ -220,6 +629,8 @@ export async function ask(env, snapshot, question, lang, history) {
   }
   return {
     answer,
+    model,
+    modelError,
     items: pick.slice(0, 8).map((o) => ({
       id: o.id, title: o.title, store: o.store, store_name: STORE_NAME[o.store] || o.store,
       price: Math.round(o.price * 100) / 100, old_price: o.old_price || null,

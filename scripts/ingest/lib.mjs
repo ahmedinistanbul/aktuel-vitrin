@@ -74,6 +74,41 @@ export function validate(chain, offers, prev, minProducts = 20) {
   return { ok: problems.length === 0, problems };
 }
 
+
+// A catalogue is only published whole. The chain tells us how many products it
+// lists; we count what we parsed, what is still on sale, and what we published, and
+// the run fails when the published count is short of the chain's own number beyond
+// a small tolerance. A chain that publishes no total is logged as unknown, never
+// silently passed as complete.
+export function completeness({ chain, advertised, parsed, live, published, tolerance = 0.02 }) {
+  if (!advertised || !Number.isFinite(advertised)) {
+    return { ok: true, known: false, reason: 'chain publishes no total' };
+  }
+  const expected = advertised;
+  const got = published != null ? published : live;
+  const short = expected - got;
+  const limit = Math.max(5, Math.round(expected * tolerance));
+  if (short > limit) {
+    return { ok: false, known: true, expected, got, short, expired: parsed - live, reason: `${got} of ${expected} (${short} short, tolerance ${limit})` };
+  }
+  return { ok: true, known: true, expected, got, short: Math.max(0, short), expired: parsed - live };
+}
+
+
+// Publishing less than what is already live must never happen silently: a chain's
+// count dropping materially is either a deliberate decision or a broken run, and
+// the run has to say which. This is the completeness gate one level up.
+export function dropCheck(liveCounts, newCounts, { tolerance = 0.05, floor = 3 } = {}) {
+  const drops = [];
+  for (const [store, was] of Object.entries(liveCounts || {})) {
+    const now = newCounts[store] || 0;
+    if (!was) continue;
+    const lost = was - now;
+    if (lost > Math.max(floor, Math.round(was * tolerance))) drops.push({ store, was, now, lost });
+  }
+  return { ok: drops.length === 0, drops };
+}
+
 export function logRun(entry) {
   mkdirSync('data', { recursive: true });
   appendFileSync(PATHS.log, JSON.stringify(entry) + '\n');
@@ -87,11 +122,19 @@ export function lastRuns(limit = 40) {
 
 // A chain is due when today is one of its publication days and it has not had a
 // successful run since midnight. Nothing is inferred about catalogues we cannot see.
+// A publication day is a Turkish calendar day. The box and the runners keep UTC,
+// and between 21:00 and 24:00 UTC it is already tomorrow in Istanbul, so both the
+// weekday and the "ran today" comparison have to be read in Istanbul time or a
+// chain that published after midnight reads as not having run, and a Wednesday
+// catalogue reads as Tuesday's.
 export function isDue(chain, now = new Date()) {
-  const dow = now.getDay();
-  const today = now.toISOString().slice(0, 10);
+  const ist = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Istanbul' }));
+  const dow = ist.getDay();
+  const today = istToday(now);
   const st = readState(chain.id);
-  const ranToday = st.last_ok_at && String(st.last_ok_at).slice(0, 10) === today;
+  const ranToday = st.last_ok_at
+    ? new Date(new Date(st.last_ok_at).toLocaleString('en-US', { timeZone: 'Europe/Istanbul' })).toISOString().slice(0, 10) === today
+    : false;
   const isDay = chain.days.includes(dow);
   return { due: isDay && !ranToday, isDay, ranToday };
 }

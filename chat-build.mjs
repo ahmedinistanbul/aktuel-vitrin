@@ -111,7 +111,7 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${pathFor
   </form>
   <p class="small chat-note">${updated} · ${data.offers.length} ${t.items}</p>
 </main>
-<footer class="site-foot"><div class="wrap foot-in"><div><h2>Aktüel Vitrin</h2><p class="small">BİM · Şok</p></div></div></footer>
+<footer class="site-foot"><div class="wrap foot-in"><div><h2>Aktüel Vitrin</h2><p class="small">BİM · Şok · Bizim Toptan · Happy Center</p></div></div></footer>
 <script id="ui" type="application/json">${JSON.stringify({ t, cats: Object.fromEntries(CATEGORIES.map((c) => [c.slug, c[lang]])), months: MONTHS[lang] })}</script>
 <script src="/assets/chat.js" defer></script>
 </body></html>`;
@@ -120,3 +120,4 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${pathFor
   writeFileSync(dir + 'index.html', html);
 }
 console.log('chat pages built:', LANGS.map((l) => pathFor(l, 'chat')).join(' '));
+
