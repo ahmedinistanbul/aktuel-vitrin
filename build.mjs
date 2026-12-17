@@ -91,7 +91,7 @@ const T = {
     h1: 'عروض السوبرماركت هذا الأسبوع في تركيا',
     h1store: (n) => `عروض ${n} هذا الأسبوع`,
     h1cat: (n) => `عروض ${n} هذا الأسبوع`,
-    lead: 'نجمع كتالوجات السوبرماركت الأسبوعية من مواقع المتاجر الرسمية ونعرضها هنا بالعربية والإنجليزية والتركية: كل عرض بسعره وحجمه وتاريخ قراءته.',
+    lead: 'نجمع كتالوجات السوبرماركت الأسبوعية من مواقع المتاجر الرسمية ونعرضها هنا بالعربية والإنجليزية والتركية: كل عرض بسعره وتاريخ قراءته.',
     weekOf: (s) => `أسبوع ${s}`,
     readLine: 'قُرئ في {d}',
     updated: 'آخر تحديث',
@@ -118,6 +118,8 @@ const T = {
     myList: 'قائمتي',
     searchWord: 'بحث',
     addToList: 'أضف إلى القائمة',
+    casePrice: 'سعر الكرتونة',
+    noEndDate: 'تاريخ الانتهاء غير معلن',
     shareWhats: 'شارك على واتساب',
     baskets: 'سلال المناسبات',
     basketsLead: 'سلال جاهزة من عروض هذا الأسبوع: نختار الأرخص في كل صنف من أصناف السلة، ونعرض المجموع. السلة تُضاف إلى قائمتك بضغطة واحدة.',
@@ -157,7 +159,7 @@ const T = {
     h1: "This week's supermarket deals in Turkey",
     h1store: (n) => `${n} deals this week`,
     h1cat: (n) => `${n} deals this week`,
-    lead: 'We read the weekly supermarket catalogues from the chains’ own sites and show them here in Arabic, English and Turkish: every offer with its price, its size and the date we read it.',
+    lead: 'We read the weekly supermarket catalogues from the chains’ own sites and show them here in Arabic, English and Turkish: every offer with its price and the date we read it.',
     weekOf: (s) => `Week of ${s}`,
     readLine: 'Read on {d}',
     updated: 'Updated',
@@ -184,6 +186,8 @@ const T = {
     myList: 'My list',
     searchWord: 'Search',
     addToList: 'Add to list',
+    casePrice: 'Case price',
+    noEndDate: 'End date not announced',
     shareWhats: 'Share on WhatsApp',
     baskets: 'Occasion baskets',
     basketsLead: 'Ready baskets from this week\u2019s offers: we take the cheapest offer for each item in the basket and show the total. One tap puts the basket on your list.',
@@ -250,6 +254,8 @@ const T = {
     myList: 'Listem',
     searchWord: 'Arama',
     addToList: 'Listeye ekle',
+    casePrice: 'Koli fiyatı',
+    noEndDate: 'Bitiş tarihi açıklanmadı',
     shareWhats: "WhatsApp'ta paylaş",
     baskets: 'Fırsat sepetleri',
     basketsLead: 'Bu haftanın fırsatlarından hazır sepetler: sepetin her kalemi için en ucuz fırsatı alıyoruz ve toplamı gösteriyoruz. Tek dokunuşla listenize eklenir.',
@@ -563,11 +569,13 @@ function cardHTML(o, lang) {
   // The chain's own end date when it published one, and the date we read the
   // catalogue when it did not - never a week the chain never claimed.
   const readTxt = t.readLine.replace('{d}', fmtDate(String(data.generated_at || '').slice(0, 10), lang));
+  // An offer with no end date says that plainly instead of borrowing the read date,
+  // which is not the same thing.
   const endTxt = isLive
     ? (stampIso ? t.priceReadOn.replace('{d}', fmtDate(stampIso, lang)) : readTxt)
-    : (endIso ? t.endsOn.replace('{d}', fmtDate(endIso, lang)) : readTxt);
+    : (endIso ? t.endsOn.replace('{d}', fmtDate(endIso, lang)) : t.noEndDate);
   return `<a class="card" href="${esc(offerPath(lang, o.id))}">
-<div class="thumb">${o.discount_pct ? `<span class="disc">\u2212${o.discount_pct}%</span>` : ''}<span class="addbtn" role="button" tabindex="0" data-add="${esc(o.id)}" aria-label="${esc(t.addToList)}">+</span><span class="store ${o.store}">${STORE_BADGE[o.store]}</span><img src="${esc(imgOf(o))}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="400" height="320" loading="${IMG_SEQ++ < 6 ? 'eager' : 'lazy'}" decoding="async" onerror="this.style.visibility='hidden'"></div>
+<div class="thumb">${o.discount_pct ? `<span class="disc">\u2212${o.discount_pct}%</span>` : ''}<span class="addbtn" role="button" tabindex="0" data-add="${esc(o.id)}" aria-label="${esc(t.addToList)}">+</span><span class="store ${o.store}">${STORE_BADGE[o.store]}</span>${o.store === 'bizimtoptan' ? `<span class="caselab">${esc(t.casePrice)}</span>` : ''}<img src="${esc(imgOf(o))}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="400" height="320" loading="${IMG_SEQ++ < 6 ? 'eager' : 'lazy'}" decoding="async" onerror="this.style.visibility='hidden'"></div>
 <div class="body"><h3 class="title">${esc(o.title)}</h3>${o.unit ? `<div class="unit">\u2066${esc(o.unit)}\u2069</div>` : ''}
 <div class="prices"><span class="price"><span class="num">${esc(pr.num)}</span><span class="cur">${pr.cur}</span></span>${o.old_price ? `<span class="old">${money(o.old_price, lang)}</span>` : ''}</div>
 ${o.unit_price ? `<div class="unitp">${esc(unitLine(o.unit_price, lang))}</div>` : `<div class="unitp muted">${esc(t.noSize)}</div>`}
@@ -701,7 +709,7 @@ function brandBlock(lang, route) {
 function bestBlock(lang) {
   const t = T[lang];
   const rows = data.offers
-    .filter((o) => Number(o.discount_pct) >= 20 && (o.unit_price || Number(o.discount_pct) >= 40))
+    .filter((o) => Number(o.discount_pct) >= 20 && o.old_price && (o.unit_price || Number(o.discount_pct) >= 40))
     .sort((a, b) => (Number(b.discount_pct) - Number(a.discount_pct)) || (Number(a.price) - Number(b.price)))
     .slice(0, 40);
   if (!rows.length) return `<section class="bestlist"><p class="muted">${esc(lang === 'ar' ? 'لا توجد خصومات مسجّلة هذا الأسبوع.' : lang === 'tr' ? 'Bu hafta kayıtlı indirim yok.' : 'No discounts recorded this week.')}</p></section>`;
@@ -954,7 +962,7 @@ ${scope === 'cat' ? '' : `<div class="chips">${catChips}</div>`}
 <div class="chips">${priceChips}</div>
 <label class="sortfield"><span>${esc(t.sortBy)}</span><select id="sort" class="sortsel"><option value="smart">${esc(t.sortSmart)}</option><option value="disc">${esc(t.sortDisc)}</option><option value="asc">${esc(t.sortAsc)}</option><option value="desc">${esc(t.sortDesc)}</option></select></label>
 <div class="active" id="active-filters"></div>
-</div><div class="sheet-foot"><button type="button" class="btn-primary" data-close>${esc(t.showAll.replace('{n}', String(offers.length)))}</button></div></div></div>
+</div><div class="sheet-foot"><button type="button" class="btn-primary" id="sheet-apply" data-close>${esc(t.showAll.replace('{n}', String(offers.length)))}</button></div></div></div>
 <script id="ui-strings" type="application/json">${ui}</script>
 
 <script src="/assets/lexicon.js" defer></script>
@@ -1068,7 +1076,8 @@ const offersFor = (route, lang) => {
   // any chain, and the per-chain totals compare all of them.
   if (route.kind === 'list') return data.offers;
   if (route.kind === 'searchIndex') return [];
-  if (route.kind === 'deals') return data.offers.filter((o) => (o.discount_pct || 0) >= route.band);
+  // A discount needs a basis: an offer with no old price has no percentage to rank.
+  if (route.kind === 'deals') return data.offers.filter((o) => (o.discount_pct || 0) >= route.band && o.old_price);
   if (route.kind === 'search') {
     const q = route.q[lang] || route.q.tr;
     const scored = data.offers
@@ -1132,16 +1141,28 @@ if (CLEAN) rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist/assets', { recursive: true });
 mkdirSync('dist/data', { recursive: true });
 if (ONLY.includes('ar')) {
-  const notFound = (lang) => `<!doctype html><html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-${VERIFY_META}<title>${lang === 'ar' ? 'الصفحة غير موجودة' : lang === 'tr' ? 'Sayfa bulunamadı' : 'Page not found'} — ${BRAND[lang]}</title>
-<link rel="stylesheet" href="/assets/app.css"></head><body>
-<header class="site-head"><div class="wrap head-in"><a class="brand" href="/"><span class="dot">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
-<nav class="head-nav"><a href="/">العربية</a><a href="/en/">English</a><a href="/tr/">Türkçe</a></nav></div></header>
-<main class="wrap" style="padding:48px 0"><h1>${lang === 'ar' ? 'الصفحة غير موجودة' : lang === 'tr' ? 'Sayfa bulunamadı' : 'Page not found'}</h1>
-<p>${lang === 'ar' ? 'الرابط الذي فتحته لم يعد موجوداً. العروض الحالية في الصفحة الرئيسية.' : lang === 'tr' ? 'Açtığın bağlantı artık yok. Güncel fırsatlar ana sayfada.' : 'That link is gone. This week\'s offers are on the home page.'}</p>
-<p><a class="btn-primary" style="display:inline-block;padding:12px 18px;border-radius:12px;background:#103D2C;color:#fff;text-decoration:none;font-weight:700" href="/">${lang === 'ar' ? 'كل العروض' : lang === 'tr' ? 'Tüm fırsatlar' : 'All offers'}</a></p></main></body></html>`;
-  writeFileSync('dist/404.html', notFound('en'));
+  const notFound = () => `<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الصفحة غير موجودة — ${esc(BRAND.ar)}</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/og.png">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body data-lang="ar">
+<header class="site-head"><div class="wrap head-in"><a class="brand" href="/">${esc(BRAND.ar)}</a>
+<nav class="head-nav"><a href="/best/">${esc(T.ar.bestDeals)}</a><a href="/prices/">${esc(T.ar.priceIndex)}</a><a href="/list/">${esc(T.ar.myList)}</a></nav></div></header>
+<main class="wrap">
+<h1>الصفحة غير موجودة</h1>
+<p class="lead">الرابط الذي فتحته لم يعد موجوداً، أو لم يكن موجوداً أصلاً. ابحث عن المنتج، أو ابدأ من أحد المتاجر.</p>
+<form class="search404" action="/" method="get" role="search"><input type="search" name="q" placeholder="${esc(T.ar.search)}" aria-label="${esc(T.ar.search)}"><button type="submit">${esc(T.ar.searchWord)}</button></form>
+<h2 class="lh2">${esc(T.ar.store)}</h2>
+<ul class="chains404">${ACTIVE_STORES().map((s) => `<li><a href="${esc(pathFor({ kind: 'store', store: s.id }, 'ar'))}">${esc(s.name)}</a></li>`).join('')}</ul>
+<p><a class="btn-primary" style="display:inline-block;padding:12px 18px;border-radius:12px;background:#103D2C;color:#fff;text-decoration:none;font-weight:700" href="/">كل العروض</a></p>
+</main></body></html>`;
+  writeFileSync('dist/404.html', notFound());
 }
 
 
@@ -1549,6 +1570,7 @@ ${alts}
       <h1>${esc(o.title)}</h1>
       ${o.brand ? `<div class="brandline">${BRAND_BY_SLUG.has(slugOf(o.brand)) ? `<a href="${esc(pathFor({ kind: 'brand', slug: slugOf(o.brand) }, lang))}">${esc(o.brand)}</a>` : esc(o.brand)}</div>` : ''}
       <div class="offer-price"><span class="price-big"><span class="num">${esc(moneyParts(o.price, lang).num)}</span><span class="cur">₺</span></span>${o.old_price ? `<span class="old">${money(o.old_price, lang)}</span>` : ''}${o.discount_pct ? `<span class="save">−${o.discount_pct}%</span>` : ''}</div>
+      ${o.store === 'bizimtoptan' ? `<div class="casenote">${esc(t.casePrice)}</div>` : ''}
       ${isLive && liveIso ? `<div class="offer-end"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(t.priceReadOn.replace('{d}', fmtDate(liveIso, lang)))}</div>` : ''}
       ${endIso ? `<div class="offer-end"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(t.endsOn.replace('{d}', fmtDate(endIso, lang)))}</div>` : ''}
       <button class="btn-add" type="button" data-add="${esc(o.id)}"><span aria-hidden="true">+</span> ${esc(t.addToList)}</button>
@@ -1613,7 +1635,15 @@ let offerPages = 0;
 const jobs = [];
 for (const lang of LANGS.filter((l) => ONLY.includes(l))) {
   for (const o of data.offers) {
-    const related = (byCat[o.category] || []).filter((x) => x.id !== o.id).slice(0, 6);
+    const pool = data.offers.filter((x) => x.id !== o.id && x.store !== o.store);
+    const mineTokens = new Set(String(o.title || '').toLowerCase().split(/[^a-zçğıöşü0-9]+/).filter((w) => w.length >= 4));
+    const shares = (x) => String(x.title || '').toLowerCase().split(/[^a-zçğıöşü0-9]+/).some((w) => w.length >= 4 && mineTokens.has(w));
+    const sameKind = pool.filter((x) => x.category === o.category && shares(x));
+    const sameCat = pool.filter((x) => x.category === o.category);
+    const sameChain = data.offers.filter((x) => x.id !== o.id && x.store === o.store && x.category === o.category);
+    const related = [...sameKind, ...sameCat, ...sameChain]
+      .filter((x, i, arr) => arr.findIndex((y) => y.id === x.id) === i)
+      .slice(0, 6);
     const dir = 'dist' + offerPath2(lang, o.id);
     const html = pageOffer(lang, o, related);
     jobs.push({ dir, html });

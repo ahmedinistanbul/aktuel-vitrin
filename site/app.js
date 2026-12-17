@@ -235,6 +235,10 @@
       return;
     }
     var list = filtered();
+    // The apply button says how many offers it will show, not how many the page
+    // holds: "show 12 offers" while twelve are on screen, never 869.
+    var apply = document.getElementById('sheet-apply');
+    if (apply && T.showAll) apply.textContent = T.showAll.replace('{n}', String(list.length));
     if (reset) state.shown = PAGE;
     grid.innerHTML = list.slice(0, state.shown).map(card).join('');
     var cnt = document.getElementById('count');
