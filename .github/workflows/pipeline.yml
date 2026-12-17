@@ -18,6 +18,9 @@ on:
         description: 'Dry run: parse and validate, publish nothing'
         type: boolean
         default: false
+      archive_sha256:
+        description: 'SHA-256 of the archive this commit was built from (optional)'
+        required: false
 
 concurrency:
   group: pipeline
@@ -63,6 +66,48 @@ jobs:
           ALERT_FROM: ${{ secrets.ALERT_FROM }}
         run: node scripts/alert.mjs
 
+      # One line per release in releases.jsonl, so a year from now a live build can
+      # be traced to the exact bytes that produced it: the commit, its tree, the
+      # archive it came from, the deploy id and the route count.
+      - name: Release record
+        if: always()
+        env:
+          ARCHIVE_SHA256: ${{ inputs.archive_sha256 }}
+        run: |
+          node - <<'NODE'
+          const { execSync } = require('child_process');
+          const fs = require('fs');
+          const sh = (cmd) => execSync(cmd, { encoding: 'utf8' }).trim();
+          let last = {};
+          try {
+            const lines = fs.readFileSync('data/pipeline-runs.jsonl', 'utf8').trim().split('\n');
+            last = JSON.parse(lines[lines.length - 1]);
+          } catch { /* no run log yet: the line is still worth writing */ }
+          const steps = last.steps || [];
+          const detail = (name) => ((steps.find((s) => s.step === name) || {}).detail) || '';
+          const deploy = detail('deploy').match(/deploy ([0-9a-f]+), (\d+) pages/);
+          const built = detail('build').match(/(\d+) pages, (\d+) offers/);
+          const trySh = (cmd) => { try { return sh(cmd); } catch { return null; } };
+          const line = {
+            at: new Date().toISOString(),
+            run: process.env.GITHUB_RUN_ID
+              ? process.env.GITHUB_REPOSITORY + '/actions/runs/' + process.env.GITHUB_RUN_ID
+              : null,
+            commit: process.env.GITHUB_SHA || null,
+            tree: trySh('git rev-parse HEAD^{tree}'),
+            archive_sha256: trySh('git archive HEAD | sha256sum').split(' ')[0],
+            archive_input: process.env.ARCHIVE_SHA256 || null,
+            deploy_id: deploy ? deploy[1] : null,
+            routes: deploy ? Number(deploy[2]) : (built ? Number(built[1]) : null),
+            offers: built ? Number(built[2]) : null,
+            fingerprint: trySh("find dist -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum").split(' ')[0],
+            ok: last.ok === true,
+            dry: last.dry === true,
+          };
+          fs.appendFileSync('releases.jsonl', JSON.stringify(line) + '\n');
+          console.log('release recorded:', line.commit, line.deploy_id || '(no deploy)', line.routes || '');
+          NODE
+
       # The run log is the record that it ran at all: commit it so the next run,
       # and anyone reading the repo, can see what happened without the dashboard.
       - name: Commit the run log
@@ -70,7 +115,7 @@ jobs:
         run: |
           git config user.name "aktuel-vitrin-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add data/ingest-log.jsonl data/pipeline-runs.jsonl data/state data/published.json data/offers.json data/history || true
+          git add releases.jsonl data/ingest-log.jsonl data/pipeline-runs.jsonl data/state data/published.json data/offers.json data/history || true
           git diff --cached --quiet || git commit -m "pipeline run $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           # Rebase onto anything a human pushed while the pipeline was running,
           # so a run never fights a person's commit. One retry, never a force push.
