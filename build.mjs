@@ -13,6 +13,20 @@ const LEX = globalThis.AVLEX;
 const SITE = process.env.SITE || 'https://aktuel-vitrin.pages.dev';
 const VERIFY_META = '<meta name="google-site-verification" content="_WcVKm9TcupGXr69gLryQ_J33GqNgDW8YGEiKjmvXpo" />';
 const data = JSON.parse(readFileSync('data/offers.json', 'utf8'));
+// Some chain feeds carry HTML entities inside the product name ("T&#252;rk"), and
+// they reach the page as literal text. Decode once, here, so every title the site
+// shows and every title the matcher reads is the real word.
+const decodeEnt = (v) => String(v == null ? '' : v)
+  .replace(/&#(\d+);/g, (m, d) => String.fromCharCode(Number(d)))
+  .replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCharCode(parseInt(h, 16)))
+  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+let decodedTitles = 0;
+for (const o of data.offers) {
+  const t2 = decodeEnt(o.title); const b2 = decodeEnt(o.brand);
+  if (t2 !== o.title || b2 !== o.brand) decodedTitles++;
+  o.title = t2; if (o.brand) o.brand = b2;
+}
+if (decodedTitles) console.log('decoded entities in', decodedTitles, 'titles');
 
 // Live shelf prices from Market Fiyatı (marketfiyati.org.tr). These are not
 // weekly catalogue offers: each one carries the timestamp the source reports
@@ -431,6 +445,7 @@ const pathFor = (route, lang) => {
   if (route.kind === 'calendar') return `${base}calendar/`;
   if (route.kind === 'monthly') return `${base}prices/`;
   if (route.kind === 'best') return `${base}best/`;
+  if (route.kind === 'brand') return `${base}brand/${route.slug}/`;
   if (route.kind === 'list') return `${base}list/`;
   if (route.kind === 'searchIndex') return `${base}search/`;
   if (route.kind === 'search') return `${route.lang ? (route.lang === 'ar' ? '/' : `/${route.lang}/`) : base}search/${route.slug}/`;
@@ -594,6 +609,15 @@ const WD = {
 // The week's biggest discounts, each with its unit price, because a large
 // percentage on a small pack is not the cheaper buy. Nothing is ranked that we
 // cannot compare: an offer needs a known unit price or a discount of 40% or more.
+// A brand page: every offer of one brand this week, rendered statically so it
+// works without JavaScript, with the same card as everywhere else.
+function brandBlock(lang, route) {
+  const b = BRAND_BY_SLUG.get(route.slug);
+  if (!b) return '';
+  const list = b.offers.slice().sort((x, y) => (Number(y.discount_pct || 0) - Number(x.discount_pct || 0)) || (Number(x.price) - Number(y.price)));
+  return `<section class="brandgrid"><div class="grid">${list.map((o) => cardHTML(o, lang)).join('\n')}</div></section>`;
+}
+
 function bestBlock(lang) {
   const t = T[lang];
   const rows = data.offers
@@ -807,7 +831,7 @@ ${isHome ? '<link rel="stylesheet" href="/assets/chat.css">' : ''}
 </div></header>
 <main class="wrap">
   <section class="topbar">
-    ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best') ? '' : `<span class="weekline"><span class="live"></span><span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · <b>${offers.length}</b> ${esc(t.offers)}</span>`}
+    ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand') ? '' : `<span class="weekline"><span class="live"></span><span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · <b>${offers.length}</b> ${esc(t.offers)}</span>`}
     <h1 class="h1-compact">${esc(h1)}</h1>
     ${(() => {
       // A page nobody links to is a page nobody finds: the store page points at its
@@ -822,17 +846,17 @@ ${isHome ? '<link rel="stylesheet" href="/assets/chat.css">' : ''}
       return '';
     })()}
   </section>
-  ${scope === 'searchIndex' ? searchIndexBlock(lang) : scope === 'best' ? bestBlock(lang) : scope === 'monthly' ? monthlyBlock(lang) : scope === 'calendar' ? calendarTable(lang) : scope === 'list' ? `<section id="list-root" class="listpage"></section>` : `<section class="controls">
+  ${scope === 'searchIndex' ? searchIndexBlock(lang) : scope === 'brand' ? brandBlock(lang, route) : scope === 'best' ? bestBlock(lang) : scope === 'monthly' ? monthlyBlock(lang) : scope === 'calendar' ? calendarTable(lang) : scope === 'list' ? `<section id="list-root" class="listpage"></section>` : `<section class="controls">
     <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}"></label>
     <button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>${esc(t.filter)}</span><span class="fcount" id="fcount" hidden>0</span></button>
   </section>`}
-  ${(scope === 'store' || scope === 'catalog' || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best') ? '' : `<div class="chips storerow">${storeChips}</div>`}
+  ${(scope === 'store' || scope === 'catalog' || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand') ? '' : `<div class="chips storerow">${storeChips}</div>`}
   ${isHome ? `<div class="chips dealrow">${[30, 40, 50].map((b) => `<a class="chip" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `خصم \u2066${b}%\u2069 وأكثر` : lang === 'tr' ? `%${b} ve üzeri` : `${b}% off and more`)}</a>`).join('')}</div>` : ''}
   ${isHome ? `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi" aria-controls="rubi-sheet"><span class="rubi-badge" aria-hidden="true">\u2726</span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>` : ''}
-  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best') ? '' : `<div class="sectrow"><h2>${esc(t.allOffers)}</h2><span class="sortnote">${esc(t.sortSmart)}</span></div>`}
-  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best') ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => cardHTML(o, lang)).join('\n')}</div>`}
+  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand') ? '' : `<div class="sectrow"><h2>${esc(t.allOffers)}</h2><span class="sortnote">${esc(t.sortSmart)}</span></div>`}
+  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand') ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => cardHTML(o, lang)).join('\n')}</div>`}
   <div id="empty" class="empty" style="display:none"><p id="empty-msg">${esc(t.noResults)}</p><button class="chip" type="button" data-clear="all">${esc(t.clearAll)}</button></div>
-  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best') ? '' : `<div class="count" id="count">${esc(t.shown.replace('{n}', String(Math.min(40, offers.length))).replace('{m}', String(offers.length)))}</div>
+  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand') ? '' : `<div class="count" id="count">${esc(t.shown.replace('{n}', String(Math.min(40, offers.length))).replace('{m}', String(offers.length)))}</div>
   <div class="more"><button id="more-btn" type="button">${esc(t.loadMore)}</button>${moreRoute ? `<noscript><style>.morelink{display:inline-block}</style></noscript><a class="morelink" href="${esc(pathFor(moreRoute, lang))}" rel="next">${esc(t.loadMore)}</a>` : ''}</div>`}
   ${isHome ? chainsHTML(lang) : ''}
 </main>
@@ -875,6 +899,22 @@ const langBase = (l) => (l === 'ar' ? '/' : `/${l}/`);
 const slugFor = (st, l) => slugOf(st[l] || st.tr) || String(st[l] || st.tr);
 const staplePath = (st, l) => `${langBase(l)}search/${slugFor(st, l)}/`;
 for (const st of STAPLES) for (const l of LANGS) routes.push({ kind: 'search', slug: slugFor(st, l), q: st, lang: l });
+// One page per brand we actually carry, from the catalogue itself: a brand with
+// fewer than three offers this week is not a page, it is a row on someone else's.
+const BRANDS = (() => {
+  const m = new Map();
+  for (const o of data.offers) {
+    const name = String(o.brand || '').trim();
+    if (!name) continue;
+    const slug = slugOf(name);
+    if (!slug) continue;
+    if (!m.has(slug)) m.set(slug, { slug, name, offers: [] });
+    m.get(slug).offers.push(o);
+  }
+  return [...m.values()].filter((b) => b.offers.length >= 3).sort((a, b) => b.offers.length - a.offers.length);
+})();
+const BRAND_BY_SLUG = new Map(BRANDS.map((b) => [b.slug, b]));
+for (const b of BRANDS) routes.push({ kind: 'brand', slug: b.slug });
 // Discount bands as pages, so the chips have a link behind them: 30%+, 40%+, 50%+.
 for (const band of [30, 40, 50]) {
   if (data.offers.filter((o) => (o.discount_pct || 0) >= band).length >= 10) routes.push({ kind: 'deals', band });
@@ -1067,6 +1107,13 @@ for (const lang of LANGS) {
         : lang === 'tr'
           ? `Bu hafta «${w}» ile eşleşen tüm fırsatlar, en yakın eşleşme önce. JavaScript gerekmeyen sabit sayfa.`
           : `Every offer this week matching “${w}”, closest match first. A static page that works without JavaScript.`;
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+    } else if (route.kind === 'brand') {
+      scope = 'brand';
+      const b = BRAND_BY_SLUG.get(route.slug);
+      h1 = b ? b.name : route.slug;
+      lead = lang === 'ar' ? `كل عروض ${h1} هذا الأسبوع (${b ? b.offers.length : 0}).` : lang === 'tr' ? `Bu hafta ${h1} ürünlerinin tüm fırsatları (${b ? b.offers.length : 0}).` : `Every ${h1} offer this week (${b ? b.offers.length : 0}).`;
       title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
     } else if (route.kind === 'best') {
@@ -1294,16 +1341,11 @@ const sharesTypeWord = (a, b) => {
   const A = altTokens(a); const B = altTokens(b);
   const setB = new Set(B);
   const shared = A.filter((w) => setB.has(w));
+  // Two shared non-brand words, full stop. One shared word kept producing pairs
+  // that read as a joke (a face wash against a shaving foam, bananas against a
+  // baby purée), and a missing line costs nothing while a silly one costs trust.
   const sharedType = shared.filter((w) => !BRAND_TOKENS.has(w));
-  if (sharedType.length >= 2) return true;
-  if (sharedType.length === 1) {
-    // One shared word is enough only when it is the head of the shorter title
-    // ("Tıraş Köpüğü" against a shaving foam), not a word that merely appears in
-    // a long name ("Muz" in a baby purée is not a banana).
-    const shorter = A.length <= B.length ? A : B;
-    return shorter.length <= 2 && shorter[shorter.length - 1] === sharedType[0];
-  }
-  return false;
+  return sharedType.length >= 2;
 };
 const comparable = (o, x) => {
   const mine = Number(o.price); const theirs = Number(x.price);
@@ -1396,7 +1438,7 @@ ${alts}
     <div class="offer-body">
       <div class="row1"><span class="store ${o.store}">${esc(storeName)}</span><span class="cat">${esc(catName)}</span></div>
       <h1>${esc(o.title)}</h1>
-      ${o.brand ? `<div class="brandline">${esc(o.brand)}</div>` : ''}
+      ${o.brand ? `<div class="brandline">${BRAND_BY_SLUG.has(slugOf(o.brand)) ? `<a href="${esc(pathFor({ kind: 'brand', slug: slugOf(o.brand) }, lang))}">${esc(o.brand)}</a>` : esc(o.brand)}</div>` : ''}
       <div class="offer-price"><span class="price-big"><span class="num">${esc(moneyParts(o.price, lang).num)}</span><span class="cur">₺</span></span>${o.old_price ? `<span class="old">${money(o.old_price, lang)}</span>` : ''}${o.discount_pct ? `<span class="save">−${o.discount_pct}%</span>` : ''}</div>
       ${isLive && liveIso ? `<div class="offer-end"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(t.priceReadOn.replace('{d}', fmtDate(liveIso, lang)))}</div>` : ''}
       ${endIso ? `<div class="offer-end"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(t.endsOn.replace('{d}', fmtDate(endIso, lang)))}</div>` : ''}

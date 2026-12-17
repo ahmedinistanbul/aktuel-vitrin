@@ -496,3 +496,7 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 .bprice b { font-size: .92rem; font-weight: 800; color: var(--brand, #103d2c); }
 .bwas { text-decoration: line-through; color: var(--muted, #9ca3af); margin-inline-start: .3rem; }
 .bunit { white-space: nowrap; }
+
+/* Brand pages */
+.brandgrid { margin: 1rem 0 2rem; }
+.brandline a { color: var(--brand, #103d2c); text-decoration: underline; text-underline-offset: 2px; }
