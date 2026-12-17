@@ -52,7 +52,7 @@ const LANGS = { ar: 'Arabic', en: 'English', tr: 'Turkish' };
 
 // The same product reaches us more than once (BİM lists one product on several
 // catalogue pages under different ids), so the same row must never be shown twice.
-const dedupe = (offers) => {
+export const dedupe = (offers) => {
   const seen = new Map();
   for (const o of offers) {
     const key = o.store + '|' + tokens(o.title).join(' ');
@@ -389,6 +389,37 @@ const arMatches = (n) => {
 
 let IDX_MEMO = null;
 
+// The packed index is a cache of a catalogue, and it must never outlive the code
+// that built it: a change to the tokenizer or to this layout against an unchanged
+// catalogue would otherwise read back an index made by the old code. Bump the
+// format version whenever either changes, and the old keys simply stop matching.
+const IDX_FORMAT = 2;
+const bucketOf = (w) => stripArPrefix(w).slice(0, 3);
+export function indexKey(generated_at, count) {
+  return 'idx:v' + IDX_FORMAT + ':' + String(generated_at || '') + '|' + count;
+}
+
+// Build and pack the index from an offers array. Exported so the publishing
+// pipeline can write it once at publish time: the worker then only ever reads it,
+// and no request - not even the first after a publish - pays the full build.
+export function packedIndex(offers) {
+  const t = new Map();
+  const b = new Map();
+  const c = new Map();
+  for (const o of offers) {
+    const words = new Set();
+    for (const w of tokens(o.title || '')) words.add(w);
+    for (const w of tokens(o.desc ? [o.desc.tr, o.desc.en, o.desc.ar].filter(Boolean).join(' ') : '')) words.add(w);
+    for (const w of words) {
+      const bk = bucketOf(w);
+      let bs = b.get(bk); if (!bs) b.set(bk, bs = []); bs.push(o.id);
+      let ex = t.get(w); if (!ex) t.set(w, ex = []); ex.push(o.id);
+    }
+    let cat = c.get(o.category); if (!cat) c.set(o.category, cat = []); cat.push(o.id);
+  }
+  return { t: [...t], b: [...b], c: [...c] };
+}
+
 export async function ask(env, snapshot, question, lang, history, prevIds, ctx) {
   const offers = dedupe(snapshot.offers || []);
   const turns = (history || [])
@@ -475,51 +506,25 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
   // offers per category. A question then looks up candidates instead of scoring
   // all 862 offers, which is what pushed a four-product question over the Worker
   // CPU limit. Matching itself is unchanged - the same wordMatch decides.
-  const bucketOf = (w) => stripArPrefix(w).slice(0, 3);
   const poolSet = new Set(pool);
   const poolIds = new Set(pool.map((o) => o.id));
   // The index depends only on the catalogue, never on the question. Build it once
-  // per isolate (memo keyed by generated_at) and leave a compact copy in KV so a
-  // cold isolate reads instead of tokenising 862 offers inside one request. Both
-  // halves matter: the memo keeps a warm isolate free, the KV copy covers the cold
-  // start that was still blowing the CPU limit.
-  const idxKey = String(snapshot.generated_at || '') + '|' + offers.length;
+  // per isolate (memo keyed by generated_at) and read a packed copy from KV when a
+  // cold isolate has none. The publishing pipeline writes that copy at publish time,
+  // so a cold isolate normally reads instead of tokenising 862 offers.
+  const idxKey = indexKey(snapshot.generated_at, offers.length);
   let tokIndex, exactIndex, byCat;
   if (IDX_MEMO && IDX_MEMO.key === idxKey) {
     ({ tokIndex, exactIndex, byCat } = IDX_MEMO);
   } else {
     const byId = new Map(offers.map((o) => [o.id, o]));
-    let loaded = null;
-    try { if (env && env.DEALS) loaded = await env.DEALS.get('idx:' + idxKey, 'json'); } catch (e) { loaded = null; }
-    if (loaded && Array.isArray(loaded.t) && Array.isArray(loaded.b) && Array.isArray(loaded.c)) {
-      const pick = (ids) => new Set(ids.map((i) => byId.get(i)).filter(Boolean));
-      tokIndex = new Map(); exactIndex = new Map(); byCat = new Map();
-      for (const [w, ids] of loaded.t) exactIndex.set(w, pick(ids));
-      for (const [b, ids] of loaded.b) tokIndex.set(b, pick(ids));
-      for (const [c, ids] of loaded.c) byCat.set(c, ids.map((i) => byId.get(i)).filter(Boolean));
-    } else {
-      tokIndex = new Map(); exactIndex = new Map(); byCat = new Map();
-  for (const o of offers) {
-    const seen = new Set();
-    for (const w of titleOf(o)) seen.add(w);
-    for (const w of aboutOf(o)) seen.add(w);
-    for (const w of seen) {
-      const b = bucketOf(w);
-      let bs = tokIndex.get(b);
-      if (!bs) tokIndex.set(b, bs = new Set());
-      bs.add(o);
-      let ex = exactIndex.get(w);
-      if (!ex) exactIndex.set(w, ex = new Set());
-      ex.add(o);
-    }
-    let cat = byCat.get(o.category);
-    if (!cat) byCat.set(o.category, cat = []);
-    cat.push(o);
-  }
+    let packed = null;
+    try { if (env && env.DEALS) packed = await env.DEALS.get(idxKey, 'json'); } catch (e) { packed = null; }
+    if (!packed || !Array.isArray(packed.t) || !Array.isArray(packed.b) || !Array.isArray(packed.c)) {
+      packed = packedIndex(offers);
       try {
         if (env && env.DEALS) {
-          const pack = (m) => [...m].map(([k, v]) => [k, [...v].map((o) => o.id)]);
-          const write = env.DEALS.put('idx:' + idxKey, JSON.stringify({ t: pack(exactIndex), b: pack(tokIndex), c: [...byCat].map(([k, arr]) => [k, arr.map((o) => o.id)]) }), { expirationTtl: 604800 });
+          const write = env.DEALS.put(idxKey, JSON.stringify(packed), { expirationTtl: 604800 });
           // waitUntil, not fire-and-forget: an unawaited promise can be cancelled when the
           // request ends, which would leave every cold isolate rebuilding the index while
           // the code looked correct. Without a ctx the write is awaited instead.
@@ -527,6 +532,14 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
         }
       } catch (e) {}
     }
+    // Rehydrate against THIS request's offers, so membership checks that compare
+    // objects still hold. Filtering by id was not enough once a memo was involved:
+    // see the poolIds filter below.
+    const pick = (ids) => new Set(ids.map((i) => byId.get(i)).filter(Boolean));
+    tokIndex = new Map(); exactIndex = new Map(); byCat = new Map();
+    for (const [w, ids] of packed.t) exactIndex.set(w, pick(ids));
+    for (const [bk, ids] of packed.b) tokIndex.set(bk, pick(ids));
+    for (const [cat, ids] of packed.c) byCat.set(cat, ids.map((i) => byId.get(i)).filter(Boolean));
     IDX_MEMO = { key: idxKey, tokIndex, exactIndex, byCat };
   }
   const candidatesFor = (words) => {

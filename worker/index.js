@@ -189,18 +189,30 @@ function rateOk(ip, limit = 40, windowMs = 60000) {
 }
 
 // KV-backed limiter for the expensive path (the model), since isolate memory is not shared.
-async function kvRate(env, ip, limit = 6, windowSec = 60, bucket = 'rl') {
-  const key = bucket + ':' + ip;
-  const now = Date.now();
-  const cur = await env.DEALS.get(key, 'json');
-  if (!cur || now - cur.t > windowSec * 1000) {
-    await env.DEALS.put(key, JSON.stringify({ n: 1, t: now }), { expirationTtl: 120 });
+let RATE_FAILS = 0;
+// Rate limiting lives in the colo cache, not in KV, and that is deliberate.
+// Trade-off: the limit is per-colo rather than global, so a distributed attacker
+// gets more headroom than a shared counter would give. KV writes cost quota on a
+// free account, and a refused write used to take the whole chat down with a 500 -
+// this is abuse damping, not security, and Cloudflare's edge sits underneath it.
+// Do not "fix" this back to KV to make the limit global.
+async function cacheRate(req, limit, windowSec, bucket) {
+  try {
+    const ip = req.headers.get('cf-connecting-ip') || 'unknown';
+    const win = Math.floor(Date.now() / (windowSec * 1000));
+    const url = new URL('https://rate.internal/' + bucket + '/' + win + '/' + encodeURIComponent(ip));
+    const hit = await caches.default.match(url);
+    const n = hit ? Number(await hit.text()) || 0 : 0;
+    if (n >= limit) return false;
+    await caches.default.put(url, new Response(String(n + 1), { headers: { 'cache-control': 'max-age=' + windowSec } }));
+    return true;
+  } catch (e) {
+    // A limiter is a courtesy against abuse, never the product: if the counter
+    // cannot be read or written, allow the request and record it.
+    RATE_FAILS++;
+    if (RATE_FAILS <= 3 || RATE_FAILS % 100 === 0) console.warn('rate limiter unavailable, allowing request:', (e && e.message) || e);
     return true;
   }
-  if (cur.n >= limit) return false;
-  cur.n++;
-  await env.DEALS.put(key, JSON.stringify(cur), { expirationTtl: 120 });
-  return true;
 }
 
 async function withTimeout(promise, ms, label) {
@@ -210,18 +222,37 @@ async function withTimeout(promise, ms, label) {
 }
 
 // What Rubi was asked and whether the model answered. The admin panel reads this,
-// so "0 questions" now means nobody asked, not "nothing records them".
-async function logRubi(env, entry) {
+// so "0 questions" means nobody asked, not "nothing records them".
+// Buffered per isolate: one KV write per flush instead of one per question, and the
+// flush rides ctx.waitUntil on the request that trips it, so it is delivered after
+// the response is sent. A timer is not used on purpose - a Worker has no reliable
+// background flush, and a cancelled timer would leave holes in the panel's log.
+const RUBI_BUF = [];
+const RUBI_FLUSH_EVERY = 10;
+const RUBI_MAX_AGE_MS = 5 * 60 * 1000;
+async function flushRubi(env) {
+  const batch = RUBI_BUF.splice(0);
+  if (!batch.length) return;
   try {
     const cur = (await env.DEALS.get('rubi:log', 'json')) || { total: 0, answered_with_products: 0, modelled: 0, last: [] };
-    cur.total = (cur.total || 0) + 1;
-    if (entry.items > 0) cur.answered_with_products = (cur.answered_with_products || 0) + 1;
-    if (entry.model) cur.modelled = (cur.modelled || 0) + 1;
-    if (entry.error) { cur.last_error = { at: entry.at, message: String(entry.error).slice(0, 200) }; cur.model_errors = (cur.model_errors || 0) + 1; }
-    cur.last = (cur.last || []).concat([entry]).slice(-50);
-    cur.updated_at = entry.at;
+    for (const entry of batch) {
+      cur.total = (cur.total || 0) + 1;
+      if (entry.items > 0) cur.answered_with_products = (cur.answered_with_products || 0) + 1;
+      if (entry.model) cur.modelled = (cur.modelled || 0) + 1;
+      if (entry.error) { cur.last_error = { at: entry.at, message: String(entry.error).slice(0, 200) }; cur.model_errors = (cur.model_errors || 0) + 1; }
+    }
+    cur.last = (cur.last || []).concat(batch).slice(-50);
+    cur.updated_at = batch[batch.length - 1].at;
     await env.DEALS.put('rubi:log', JSON.stringify(cur));
   } catch (e) { /* a log write must never fail a question */ }
+}
+function logRubi(env, entry, ctx) {
+  RUBI_BUF.push(entry);
+  const old = RUBI_BUF.length && (Date.now() - new Date(RUBI_BUF[0].at).getTime() > RUBI_MAX_AGE_MS);
+  if (RUBI_BUF.length < RUBI_FLUSH_EVERY && !old) return null;
+  const write = flushRubi(env);
+  if (ctx && typeof ctx.waitUntil === 'function') { ctx.waitUntil(write); return null; }
+  return write;
 }
 
 function json(obj, status = 200) {
@@ -244,6 +275,7 @@ export default {
       try { await describeTick(env, 6, 8); } catch (e) { /* backfill is best effort */ }
       // A heartbeat every tick, so "nothing happened" can be told apart from
       // "the cron stopped running".
+      try { await flushRubi(env); } catch (e) { /* the buffer is best effort */ }
       try { await env.DEALS.put('heartbeat', JSON.stringify({ at: new Date().toISOString() })); } catch (e) { /* KV hiccup */ }
     })());
   },
@@ -288,7 +320,7 @@ export default {
       let intent = null;
       let ai = false;
       if (!deterministic) {
-        if (!(await kvRate(env, ip))) return json({ ok: false, error: 'too many requests, try again in a minute' }, 429);
+        if (!(await cacheRate(req, 6, 60, 'rl'))) return json({ ok: false, error: 'too many requests, try again in a minute' }, 429);
         try {
           intent = await withTimeout(readIntent(env, message, lang, body.history), 12000, 'intent');
           ai = !!intent;
@@ -315,7 +347,7 @@ export default {
       let summary = '';
       if (ai) { try { summary = await withTimeout(writeSummary(env, basket, lang, message), 12000, 'summary'); } catch (e) { summary = ''; } }
       if (!summary) summary = fallbackSummary(basket, lang);
-      await logRubi(env, { at: new Date().toISOString(), lang, q: ('basket: ' + (message || (budget + ' ' + period))).slice(0, 120), items: basket.items.length, model: ai, error: null, kind: 'basket' });
+      logRubi(env, { at: new Date().toISOString(), lang, q: ('basket: ' + (message || (budget + ' ' + period))).slice(0, 120), items: basket.items.length, model: ai, error: null, kind: 'basket' }, ctx);
       return json({ ok: true, ai, basket, summary });
     }
     if (u.pathname === '/admin' || u.pathname.startsWith('/admin/')) {
@@ -367,7 +399,7 @@ export default {
       // a cheap per-isolate counter first, then a shared KV counter.
       const ip = req.headers.get('cf-connecting-ip') || 'unknown';
       if (!rateOk(ip)) return json({ ok: false, error: 'too many requests' }, 429);
-      if (!(await kvRate(env, ip, 12, 60, 'rla'))) return json({ ok: false, error: 'too many requests, try again in a minute' }, 429);
+      if (!(await cacheRate(req, 12, 60, 'rla'))) return json({ ok: false, error: 'too many requests, try again in a minute' }, 429);
       let body;
       try { body = await req.json(); } catch { return json({ ok: false, error: 'bad json' }, 400); }
       const snap = await loadSnap(env);
@@ -378,7 +410,7 @@ export default {
       if (!question) return json({ ok: false, error: 'empty question' }, 400);
       try {
         const res = await ask(env, snap, question, lang, body.history, Array.isArray(body.prev_ids) ? body.prev_ids.slice(0, 12) : [], ctx);
-        await logRubi(env, { at: new Date().toISOString(), lang, q: question.slice(0, 120), items: res.items.length, model: Boolean(res.model), error: res.modelError || null });
+        logRubi(env, { at: new Date().toISOString(), lang, q: question.slice(0, 120), items: res.items.length, model: Boolean(res.model), error: res.modelError || null }, ctx);
         return json({ ok: true, mode: 'answer', answer: res.answer, items: res.items, model: Boolean(res.model), generated_at: snap.generated_at });
       } catch (e) {
         return json({ ok: false, error: String((e && e.message) || e) }, 500);
@@ -392,5 +424,6 @@ export default {
     return new Response('Aktüel Vitrin refresh API. See /api/meta.json', { headers: CORS });
   },
 };
+
 
 

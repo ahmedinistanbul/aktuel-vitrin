@@ -35,6 +35,20 @@ check('skipped step is not a problem', dry.problems, []);
 // No steps at all is not a failure either: it is a run that never got going.
 check('empty run does not read failed', runForStatus({ at: 'x', ok: false, steps: [] }).result, 'ok');
 
+// A cause the log cannot finish spelling is half a record. The short line must end
+// on a word with an ellipsis, and the whole text must ride along in the same entry.
+const LONG = 'Cloudflare API error: Your account has reached the free usage limit for this resource, and the write was refused after three retries with backoff. The snapshot for deploy 3b3a5539 was not written, so the deploy record and the API still point at the previous snapshot while the pages are the new build.';
+const longRun = runForStatus({
+  at: '2026-12-17T13:03:09.925Z',
+  steps: [{ step: 'push-snapshot', result: 'failed', detail: LONG.slice(0, 300), detail_full: LONG }],
+  duration_ms: 1000,
+});
+check('short problem says it was cut', longRun.problems[0].endsWith('\u2026'), true);
+check('short problem is a real prefix of the cause', LONG.startsWith(longRun.problems[0].replace(/^push-snapshot: /, '').replace(/\u2026$/, '')), true);
+check('short problem is shorter than the cause', longRun.problems[0].length < LONG.length, true);
+check('full cause is kept in the same entry', longRun.problems_full && longRun.problems_full[0].includes('was not written'), true);
+check('full cause is the whole message', longRun.problems_full && longRun.problems_full[0].endsWith('while the pages are the new build.'), true);
+
 if (fail.length) {
   console.error(`${pass} passed, ${fail.length} failed`);
   for (const f of fail) console.error('  ' + f);

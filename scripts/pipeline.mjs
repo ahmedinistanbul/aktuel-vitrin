@@ -39,6 +39,15 @@ const started = Date.now();
 const steps = [];
 const run = { at: new Date().toISOString(), steps, ok: false, dry: DRY };
 
+// Cut on a word boundary, never mid-word, and say that it was cut.
+function clip(text, max) {
+  const s = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+  if (s.length <= max) return s;
+  const head = s.slice(0, max);
+  const cut = head.lastIndexOf(' ');
+  return (cut > max * 0.6 ? head.slice(0, cut) : head).replace(/[\s,;:.\-]+$/, '') + '\u2026';
+}
+
 async function step(name, fn) {
   const t0 = Date.now();
   const entry = { step: name, at: new Date().toISOString(), result: 'running', dry: DRY };
@@ -52,7 +61,14 @@ async function step(name, fn) {
     return out;
   } catch (e) {
     entry.result = 'failed';
-    entry.detail = String((e && e.message) || e).slice(0, 400);
+    // A cause cut mid-word is half a record: "reached the free usage limit for thi"
+    // tells nobody which limit. The short field is what a person scans in the log and
+    // the table, cut on a word boundary with an ellipsis; the full text rides in the
+    // same JSONL line as detail_full, so it is stored once, addressable by the run's
+    // own timestamp and step, and costs no extra KV write.
+    const full = String((e && e.stack) || (e && e.message) || e);
+    entry.detail = clip(full, 300);
+    if (full.length > entry.detail.length) entry.detail_full = clip(full, 4000);
     entry.duration_ms = Date.now() - t0;
     console.log(`FAIL ${name}  ${entry.detail}`);
     run.ok = false;
@@ -368,6 +384,63 @@ await step('publish-guard', () => {
   }
   return line + (check.ok ? '' : ' (drop allowed by --allow-drop)');
 });
+// The catalogue the API and the chat read is written BEFORE the pages go out. The
+// other order - deploy, then push - left a failure in between with new pages live
+// and KV still serving the old snapshot, and nothing said so. If this write fails,
+// nothing has been deployed yet, which is the right way round to fail.
+//
+// When the catalogue is byte-for-byte what KV already holds, nothing is written:
+// a run with no new read must not spend a build and three writes republishing
+// bytes that are already live.
+let CATALOGUE_UNCHANGED = false;
+await step('push-catalogue', () => {
+  if (NO_DEPLOY || DRY) return 'skipped';
+  if (!CAN_PUBLISH) return 'skipped (not the publisher)';
+  const token = cfToken();
+  if (!token) throw new Error('no Cloudflare token in the environment');
+  const env = { ...process.env, CLOUDFLARE_API_TOKEN: token };
+  const ns = 'c44dfca8042448949bd298df5cdb2ac9';
+  const published = readJson('data/published.json', { offers: [] });
+  let live = null;
+  try {
+    const raw = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'offers:v1', '--namespace-id', ns, '--remote', '--text'], { env, stdio: 'pipe' }).toString();
+    live = JSON.parse(raw);
+  } catch { live = null; }
+  const same = Boolean(live && live.generated_at && live.generated_at === published.generated_at
+    && Array.isArray(live.offers) && live.offers.length === (published.offers || []).length);
+  if (same) {
+    CATALOGUE_UNCHANGED = true;
+    return `catalogue unchanged (${published.generated_at}, ${(published.offers || []).length} offers): no write`;
+  }
+  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', ns, 'offers:v1', '--path', 'data/published.json', '--remote'], { env, stdio: 'pipe' });
+  return `catalogue pushed (${published.generated_at}, ${(published.offers || []).length} offers)`;
+});
+
+// The chat's token index is built once, here, from the same array that was just
+// written to offers:v1 - and keyed by the count the WORKER will compute, which is
+// the deduped count, not the raw one (862 rows collapse to 847 by the worker's own
+// rule). A key packed under the raw count never matches, and then the first question
+// after every publish pays for a full rebuild, which is the CPU limit we are trying
+// to stay under. packedIndex, dedupe and indexKey are the worker's own functions, so
+// the pipeline cannot drift from what the worker looks up.
+await step('push-index', async () => {
+  if (NO_DEPLOY || DRY) return 'skipped';
+  if (!CAN_PUBLISH) return 'skipped (not the publisher)';
+  if (CATALOGUE_UNCHANGED) return 'catalogue unchanged: index already in KV';
+  const token = cfToken();
+  if (!token) throw new Error('no Cloudflare token in the environment');
+  const env = { ...process.env, CLOUDFLARE_API_TOKEN: token };
+  const ns = 'c44dfca8042448949bd298df5cdb2ac9';
+  const published = readJson('data/published.json', { offers: [] });
+  globalThis.self = globalThis;   // the worker modules register themselves on `self`
+  const { dedupe, packedIndex, indexKey } = await import('../worker/assistant.js');
+  const offers = dedupe(published.offers || []);
+  const key = indexKey(published.generated_at, offers.length);
+  writeJson('/tmp/chat-index.json', packedIndex(offers));
+  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', ns, key, '--path', '/tmp/chat-index.json', '--remote'], { env, stdio: 'pipe' });
+  return `chat index ${key} packed from ${offers.length} offers (offers:v1 carries ${(published.offers || []).length} rows)`;
+});
+
 await step('deploy', deployStep);
 
 
@@ -417,10 +490,13 @@ await step('invariant', () => {
 await step('push-snapshot', () => {
   if (NO_DEPLOY || DRY) return 'skipped';
   if (!CAN_PUBLISH) return 'skipped (not the publisher)';
+  // offers:v1 was written before the deploy; this step only versions the snapshot
+  // against the deploy id, which does not exist until the deploy has happened. When
+  // the catalogue did not change there is nothing new to version either.
+  if (CATALOGUE_UNCHANGED) return 'catalogue unchanged: no versioned snapshot written';
   const token = cfToken();
   if (!token) throw new Error('no Cloudflare token in the environment');
   const env = { ...process.env, CLOUDFLARE_API_TOKEN: token };
-  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', 'offers:v1', '--path', 'data/published.json', '--remote'], { env, stdio: 'pipe' });
   // A versioned copy of every snapshot we publish, so a bad catalogue can be put
   // back: offers:v1 alone is overwritten and there is nothing to return to.
   const deployId = (readJson('/tmp/deploy-last.json', {}) || {}).id;

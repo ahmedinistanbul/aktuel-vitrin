@@ -147,6 +147,15 @@ export function isDue(chain, now = new Date()) {
 // not by a flag that is still false when the status is built: a run whose entry is
 // written before its verdict reads "failed" on a green run, which is the same lie
 // as leaving it out.
+// Same rule as the pipeline's own clip: cut on a word boundary, say it was cut.
+function clip(text, max) {
+  const s = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+  if (s.length <= max) return s;
+  const head = s.slice(0, max);
+  const cut = head.lastIndexOf(' ');
+  return (cut > max * 0.6 ? head.slice(0, cut) : head).replace(/[\s,;:.\-]+$/, '') + '\u2026';
+}
+
 export function runForStatus(r) {
   const steps = (r && r.steps) || [];
   const failed = steps.filter((x) => x && x.result === 'failed');
@@ -163,6 +172,11 @@ export function runForStatus(r) {
     parsed: steps.some((x) => x.step === 'fetch-parse-validate') ? 'parsed' : '',
     published: '',
     duration_ms: (r && r.duration_ms) || null,
-    problems: failed.map((x) => `${x.step}: ${x.detail || ''}`.slice(0, 200)),
+    problems: failed.map((x) => clip(`${x.step}: ${x.detail || ''}`, 200)),
+    // The table shows the short line; the full cause is here, in the same status
+    // write, for anyone who needs to cite it.
+    ...(failed.some((x) => x.detail_full)
+      ? { problems_full: failed.map((x) => `${x.step}: ${clip(x.detail_full || x.detail || '', 4000)}`) }
+      : {}),
   };
 }
