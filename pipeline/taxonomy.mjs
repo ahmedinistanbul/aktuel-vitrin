@@ -49,8 +49,9 @@ export const SOK_CATEGORY_IDS = {
 const RULES = [
   ['pets', ['KEDI MAMASI', 'KÖPEK MAMASI', 'KEDİ', 'KÖPEK', 'KUŞ YEMİ', 'AKVARYUM', 'EVEL DOST']],
   ['baby-kids', ['BEBEK', 'ÇOCUK', 'MAMA', 'BEBEK BEZİ', 'EMZİK', 'BİBERON', 'ISLAK HAVLU']],
-  ['personal-care', ['ŞAMPUAN', 'DUŞ JELİ', 'DİŞ MACUNU', 'DİŞ FIRÇA', 'PARFÜM', 'DEODORANT', 'TRAŞ', 'JİLET', 'PED ', 'HİJYENİK PED', 'KREM', 'RUJ', 'MASKARA', 'SAÇ BOYASI', 'EL KREMİ', 'YÜZ TEMİZLE', 'GÜNEŞ KREMİ', 'TIRAŞ']],
-  ['cleaning', ['DETERJAN', 'ÇAMAŞIR SUYU', 'BULAŞIK', 'YUMUŞATICI', 'TEMİZLİK', 'OVMA', 'CAM SİL', 'KİREÇ ÇÖZ', 'YAĞ ÇÖZ', 'ÇAMAŞIR SABUNU', 'BULAŞIK MAKİNESİ TABLET']],
+  ['personal-care', ['MASCARA', 'MASKARA', 'EYELINER', 'LIP BALM', 'LIP CARE', 'CONCEALER', 'ROLL ON', 'ROLL-ON', 'BODY MIST', 'DEO SPREY', 'PREZERVATİF', 'VAZELİN', 'BANYO LİFİ', 'YÜZ TAŞI', 'KAĞIT TÖRPÜ', 'TIRNAK MAKASI', 'CIMBIZ', 'SAÇ FIRÇA', 'SAÇ TARAĞI', 'KETEN TAÇ', 'YILBAŞI TACI', 'HİDROFİL PAMUK', 'AĞIZ BAKIM SUYU', 'MAKYAJ TEMİZLEME', 'ERİYEN MASKE', 'SAÇ KÖPÜĞÜ', 'SAÇ YAĞI', 'WAX', 'PUTTY', 'JÖLE',
+    'ŞAMPUAN', 'DUŞ JELİ', 'DİŞ MACUNU', 'DİŞ FIRÇA', 'PARFÜM', 'DEODORANT', 'TRAŞ', 'JİLET', 'PED ', 'HİJYENİK PED', 'KREM', 'RUJ', 'MASKARA', 'SAÇ BOYASI', 'EL KREMİ', 'YÜZ TEMİZLE', 'GÜNEŞ KREMİ', 'TIRAŞ']],
+  ['cleaning', ['ASPEROX', 'KİR VE YAĞ', 'LAVABO', 'FAYANS', 'DETERJAN', 'ÇAMAŞIR SUYU', 'BULAŞIK', 'YUMUŞATICI', 'TEMİZLİK', 'OVMA', 'CAM SİL', 'KİREÇ ÇÖZ', 'YAĞ ÇÖZ', 'ÇAMAŞIR SABUNU', 'BULAŞIK MAKİNESİ TABLET']],
   ['paper', ['PEÇETE', 'TUVALET KAĞIDI', 'KAĞIT HAVLU', 'HAVLU KAĞIT', 'RULO KAĞIT', 'KAĞIT HAVLU']],
   ['home-living', ['TENCERE', 'TAVA', 'SAHAN', 'RONDO', 'KASE', 'BARDAK', 'TABAK', 'ÇATAL', 'KAŞIK', 'BIÇAK', 'MUTFAK', 'HALI', 'YASTIK', 'YATAK', 'BATTANİYE', 'AMPUL', 'PİL ', 'MUM', 'SÜPÜRGE', 'ÜTÜ', 'SAKLAMA KABI', 'NEVRESİM']],
   ['clothing', ['TİŞÖRT', 'PANTOLON', 'ÇORAP', 'AYAKKABI', 'MONT', 'KAZAK', 'ELBİSE', 'PİJAMA', 'İÇ ÇAMAŞIR', 'EŞOFMAN', 'GÖMLEK', 'TERLİK', 'BERE', 'ATKI', 'ŞORT']],
@@ -59,11 +60,12 @@ const RULES = [
   ['meat-deli', ['DANA', 'KUZU', 'TAVUK', 'HİNDİ', 'KAVURMA', 'SUCUK', 'SALAM', 'SOSİS', 'PASTIRMA', 'FÜME', 'KIYMA', 'BONFİLE', 'PİLİÇ', 'BALIK', 'JAMBON', 'ANTRIKOT', 'KANAT', 'BAGET', 'BUT ']],
   ['dairy-breakfast', ['SÜT', 'YOĞURT', 'PEYNİR', 'TEREYAĞ', 'MARGARİN', 'KAYMAK', 'AYRAN', 'LABNE', 'KAŞAR', 'YUMURTA', 'ZEYTİN', 'BAL ', 'BALI', 'REÇEL', 'TAHİN', 'SÜRME PEYNİR', 'LOR ', 'KEFİR', 'KREMA PEYNİR']],
   ['bakery', ['EKMEK', 'PİDE', 'LAVAŞ', 'BÖREK', 'BÖREĞİ', 'SİMİT', 'POĞAÇA', 'GRİSİNİ', 'GRİSSİNİ', 'BAGET EKMEK']],
-  ['pantry', ['AYÇİÇEK YAĞI', 'ZEYTİNYAĞI', 'SIVI YAĞ', 'UN ', 'ŞEKER', 'PİRİNÇ', 'MAKARNA', 'NOODLE', 'MANTI', 'BULGUR', 'SALÇA', 'BAHARAT', 'TUZ ', 'SİRKE', 'KONSERVE', 'NOHUT', 'MERCİMEK', 'KURU FASULYE', 'ÇAY ', 'KAHVE', 'KAKAO', 'KARBONAT', 'NUTELLA', 'FISTIK EZMESİ', 'PEKMEZ', 'SOS ', 'MAYONEZ', 'KETÇAP', 'HARDAL', 'TURŞU', 'GALETA UNU', 'HİNDİSTAN CEVİZİ YAĞI']],
-  ['snacks', ['CİPS', 'ÇİKOLATA', 'GOFRET', 'BİSKÜVİ', 'KRAKER', 'KURUYEMİŞ', 'FINDIK', 'FISTIĞI', 'CEVİZ', 'LOKUM', 'BAR ', 'SAKIZ', 'ŞEKERLEME', 'KEK', 'KURABİYE', 'PATLAMIŞ MISIR', 'MISIR', 'ÇEREZ', 'TATLI', 'TRİLEÇE', 'HELVA', 'TOFİTA', 'DRAJE']],
-  ['drinks', ['SU ', 'MEYVE SUYU', 'KOLA', 'GAZOZ', 'SODA', 'MİNERALLİ', 'ENERJİ İÇECE', 'İÇECEK', 'LİMONATA', 'ŞALGAM', 'SOĞUK ÇAY', 'MADEN SUYU', 'LATTE', 'NESCAFE']],
-  ['fruits-vegetables', ['MEYVE', 'SEBZE', 'DOMATES', 'SALATALIK', 'MUZ', 'ELMA', 'PORTAKAL', 'PATATES', 'SOĞAN', 'LİMON', 'BİBER', 'KABAK', 'PATLICAN', 'HAVUÇ', 'ÇİLEK', 'ÜZÜM', 'AVOKADO', 'MANDALİNA', 'NAR ', 'KİVİ', 'ANANAS', 'SARIMSAK', 'MAYDANOZ']],
-  ['ready-food', ['HAZIR YEMEK', 'PİZZA', 'DÖNER', 'LAHMACUN', 'SANDVİÇ', 'TOST', 'KÖFTE']],
+  ['pantry', ['AYÇİÇEK YAĞI', 'ZEYTİNYAĞI', 'SIVI YAĞ', 'KIZARTMALIK YAĞ', 'BUĞDAY UNU', 'HİNDİSTAN CEVİZİ', 'KABARTMA TOZU', 'SOS ', 'RANCH', 'CHIPOTLE', 'UN ', 'ŞEKER', 'PİRİNÇ', 'MAKARNA', 'NOODLE', 'MANTI', 'BULGUR', 'SALÇA', 'BAHARAT', 'TUZ ', 'SİRKE', 'KONSERVE', 'NOHUT', 'MERCİMEK', 'KURU FASULYE', 'ÇAY ', 'KAHVE', 'KAKAO', 'KARBONAT', 'NUTELLA', 'FISTIK EZMESİ', 'PEKMEZ', 'SOS ', 'MAYONEZ', 'KETÇAP', 'HARDAL', 'TURŞU', 'GALETA UNU', 'HİNDİSTAN CEVİZİ YAĞI']],
+  ['snacks', ['CİPS', 'ÇİKOLATA', 'GOFRET', 'BİSKÜVİ', 'KRAKER', 'KURUYEMİŞ', 'FINDIK', 'FISTIĞI', 'CEVİZ', 'LOKUM', 'BAR ', 'SAKIZ', 'ŞEKERLEME', 'KEK', 'KURABİYE', 'PATLAMIŞ MISIR', 'MISIR', 'ÇEREZ', 'TATLI', 'TRİLEÇE', 'HELVA', 'TOFİTA', 'DRAJE',
+    'PASTİL', 'ÇEKİRDEK', 'ÇEKİRDEĞİ', 'DİDO', 'ÇİZİ', 'ALBENİ', 'OLALA', 'METRO BÜYÜK BOY', 'GUMMY', 'NAPOLİTEN', 'EKLER', 'PATLAK', 'ONE O', 'ONEO', 'COCOSTAR', 'CHOCOBITE', 'HALLEY', 'HANIMELLER', 'ÇOKONAT', 'SOUR PATCH', 'HARIBO', 'KITKAT', 'LOLLIPOP', 'SLIMY']],
+  ['drinks', ['COLA', 'ICED TEA', 'ICE TEA', 'ÇAMLICA', 'SU ', 'MEYVE SUYU', 'KOLA', 'GAZOZ', 'SODA', 'MİNERALLİ', 'ENERJİ İÇECE', 'İÇECEK', 'LİMONATA', 'ŞALGAM', 'SOĞUK ÇAY', 'MADEN SUYU', 'LATTE', 'NESCAFE']],
+  ['fruits-vegetables', ['KAYISI', 'BEZELYE', 'MEYVE', 'SEBZE', 'DOMATES', 'SALATALIK', 'MUZ', 'ELMA', 'PORTAKAL', 'PATATES', 'SOĞAN', 'LİMON', 'BİBER', 'KABAK', 'PATLICAN', 'HAVUÇ', 'ÇİLEK', 'ÜZÜM', 'AVOKADO', 'MANDALİNA', 'NAR ', 'KİVİ', 'ANANAS', 'SARIMSAK', 'MAYDANOZ']],
+  ['ready-food', ['HAMBURGER', 'HAZIR YEMEK', 'PİZZA', 'DÖNER', 'LAHMACUN', 'SANDVİÇ', 'TOST', 'KÖFTE']],
 ];
 
 // Unambiguous food words win over cosmetic words like KREM in "kremalı".
@@ -81,25 +83,30 @@ const STRONG_FOOD = [
 const NON_FOOD = [
   ['personal-care', ['ŞAMPUAN', 'DİŞ MACUNU', 'DİŞ FIRÇA', 'DİŞ İPİ', 'MASKARA', 'RUJ', 'OJE', 'EYELINER', 'FAR ', 'PARFÜM', 'DEODORANT', 'ROLL-ON', 'TIRAŞ', 'JİLET', 'HİJYENİK PED', 'ISLAK HAVLU', 'SAÇ BOYASI', 'SAÇ SPREY', 'SAÇ MASKESİ', 'SAÇ KREMİ', 'SAÇ SERUMU', 'ŞEKİLLENDİRİCİ', 'FÖN SÜTÜ', 'YÜZ TEMİZLEME', 'YÜZ TONİK', 'YÜZ KREMİ', 'BB KREM', 'EL KREMİ', 'GÜNEŞ KREMİ', 'VÜCUT LOSYON', 'EL LOSYON', 'BODY MIST', 'VÜCUT MIST', 'DUŞ JELİ', 'SABUN', 'GÖZ ALICI', 'PALETTE GÖZ', 'TONİK', 'SERUM', 'MASKARA', 'KAPATICI', 'ALLIK', 'FONDÖTEN', 'KOLAJEN KREM']],
   ['cleaning', ['DETERJAN', 'ÇAMAŞIR SUYU', 'BULAŞIK TABLET', 'YUMUŞATICI', 'OVMA KREMİ', 'KİREÇ ÇÖZÜCÜ', 'YAĞ ÇÖZÜCÜ', 'CAM TEMİZLEYİCİ', 'YÜZEY TEMİZLEYİCİ']],
-  ['paper', ['TUVALET KAĞIDI', 'KAĞIT HAVLU', 'PEÇETE', 'RULO KAĞIT']],
-  ['home-living', ['TENCERE', 'TAVA ', 'FİNCAN', 'BARDAK', 'TABAK', 'ÇATAL', 'KAŞIK', 'BIÇAK SETİ', 'SAKLAMA KABI', 'NEVRESİM', 'BATTANİYE', 'HALI', 'AMPUL', 'SÜPÜRGE', ' ÜTÜ ']],
-  ['clothing', ['TİŞÖRT', 'PANTOLON', 'ÇORAP', 'MONT', 'KAZAK', 'PİJAMA', 'İÇ ÇAMAŞIR', 'EŞOFMAN', 'GÖMLEK', 'TERLİK']],
+  ['paper', ['PİŞİRME KAĞIDI', 'KAĞIT MENDİL', 'TUVALET KAĞIDI', 'KAĞIT HAVLU', 'PEÇETE', 'RULO KAĞIT']],
+  ['home-living', ['RAF DÜZENLEYİCİ', 'KESME TAHTASI', 'ÇAMAŞIR SEPETİ', 'KURUTMALIK', 'KUPA', 'SÜRAHİ', 'VAZO', 'ÇARŞAF', 'PASPAS', 'MEZURA', 'SIRT ÇANTASI', 'ŞEMSİYE', 'TENCERE', 'TAVA ', 'FİNCAN', 'BARDAK', 'TABAK', 'ÇATAL', 'KAŞIK', 'BIÇAK SETİ', 'SAKLAMA KABI', 'NEVRESİM', 'BATTANİYE', 'HALI', 'AMPUL', 'SÜPÜRGE', ' ÜTÜ ']],
+  ['clothing', ['TİŞÖRT', 'PANTOLON', 'ÇORAP', 'MONT', 'KAZAK', 'PİJAMA', 'İÇ ÇAMAŞIR', 'EŞOFMAN', 'GÖMLEK', 'TERLİK', 'KAŞKORSE', 'TAYT', 'POLAR KADIN', ' ŞAL ', 'ŞAPKA', 'SIRT ÇANTASI', 'PELÜŞ ÇANTA', 'BERE', 'ATKI']],
 ];
 const decodeEnt = (v) => String(v == null ? '' : v)
   .replace(/&#(\d+);/g, (m, d) => String.fromCharCode(Number(d)))
   .replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCharCode(parseInt(h, 16)))
   .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
 
+// Turkish upper-casing turns "i" into "İ", so a keyword written with a plain I
+// never matches a name that contains an i ("Eyeliner" becomes "EYELİNER"). Fold
+// both sides the same way, or half the English-named cosmetics stay uncategorised.
+const foldTr = (v) => String(v == null ? '' : v).toLocaleUpperCase('tr-TR').replace(/\u0130/g, 'I');
+
 export function classifyBim(title, brand) {
-  const t = ' ' + decodeEnt(title).toLocaleUpperCase('tr-TR') + ' ' + decodeEnt(brand).toLocaleUpperCase('tr-TR') + ' ';
+  const t = ' ' + foldTr(decodeEnt(title)) + ' ' + foldTr(decodeEnt(brand)) + ' ';
   for (const [slug, words] of NON_FOOD) {
-    for (const w of words) if (t.includes(w.toLocaleUpperCase('tr-TR'))) return slug;
+    for (const w of words) if (t.includes(foldTr(w))) return slug;
   }
   for (const [slug, words] of STRONG_FOOD) {
-    for (const w of words) if (t.includes(w)) return slug;
+    for (const w of words) if (t.includes(foldTr(w))) return slug;
   }
   for (const [slug, words] of RULES) {
-    for (const w of words) if (t.includes(w.toLocaleUpperCase('tr-TR'))) return slug;
+    for (const w of words) if (t.includes(foldTr(w))) return slug;
   }
   return 'other';
 }
