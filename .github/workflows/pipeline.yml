@@ -55,6 +55,13 @@ jobs:
           #   CLOUDFLARE_ACCOUNT_ID - the account that owns the Pages project
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # The pipeline runs scripts/alert.mjs itself on the success path (its own
+          # 'alert' step), and without the key alert.mjs falls back to a dry run -
+          # so a stale read was detected and never emailed. Same two secrets the
+          # failure-path Alerts step below uses, so both paths reach the same inbox.
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_TO: ${{ secrets.ALERT_TO }}
+          ALERT_FROM: ${{ secrets.ALERT_FROM }}
         run: |
           ARGS=""
           if [ -n "${{ inputs.chain }}" ]; then ARGS="$ARGS --chain ${{ inputs.chain }}"; fi
