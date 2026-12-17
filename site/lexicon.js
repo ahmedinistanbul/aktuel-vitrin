@@ -226,6 +226,14 @@
     return false;
   }
 
+  // A hair product is not milk: "Morfose Milk Therapy" and "Elidor Fön Sütü" are
+  // not a worse milk, they are not milk at all. Words that change what the product
+  // is exclude the offer outright; food words only demote it.
+  var HARD_TRAP = ['therapy', 'mask', 'serum', 'şampuan', 'sampuan', 'krem', 'losyon', 'saç', 'sac', 'fön', 'fon',
+    'roll on', 'deodorant', 'parfüm', 'parfum', 'çamaşır', 'camasir', 'deterjan', 'yumuşatıcı', 'yumusatici',
+    'temizleyici', 'sütyen', 'sutyen', 'çorap', 'corap', 'tayt', 'gömlek', 'gomlek', 'pantolon', 'elbise',
+    'oyuncak', 'süpriz', 'supriz', 'diş macunu', 'dis macunu', 'diş fırçası', 'dis fircasi', 'sabun', 'duş jeli', 'dus jeli'];
+
   function scoreOffer(query, offer, catName) {
     var words = tokens(query).filter(function (w) { return w.length > 2 && !isStop(w); })
       .concat(lexiconKeywords(query).map(norm));
@@ -250,6 +258,10 @@
     if (!hits) return 0;
     score += FOOD[offer.category] ? 3 : -4;
     var hayText = ' ' + norm(title + ' ' + (offer.brand || '')) + ' ';
+    for (var h = 0; h < HARD_TRAP.length; h++) {
+      var ht = norm(HARD_TRAP[h]);
+      if (ht && hayText.indexOf(' ' + ht) !== -1 && qn.indexOf(ht) === -1) return 0;
+    }
     for (var t = 0; t < TRAP.length; t++) {
       var tr = norm(TRAP[t]);
       if (tr && hayText.indexOf(' ' + tr) !== -1 && qn.indexOf(tr) === -1) { score -= 8; break; }

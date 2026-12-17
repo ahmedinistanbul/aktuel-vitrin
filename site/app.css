@@ -540,3 +540,8 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 .site-foot { padding-bottom: 5.5rem; }
 .listpage, .monidx, .baskets, .calendar { padding-bottom: 4.5rem; }
 .listbar a { box-shadow: 0 6px 18px rgba(16, 61, 44, .28); }
+/* The list's three actions are one block: stacked full width on a phone, side by
+   side when there is room, so none of them is an orphan on a second row. */
+.lbtns { display: grid; grid-template-columns: 1fr; gap: .5rem; margin: 1rem 0 .5rem; }
+.lbtns .chip { width: 100%; text-align: center; }
+@media (min-width: 520px) { .lbtns { grid-template-columns: repeat(3, 1fr); } }

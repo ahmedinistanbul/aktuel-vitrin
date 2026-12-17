@@ -1,5 +1,6 @@
 // Builds the basket-chat pages (3 languages) into dist/. Run: node chat-build.mjs
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { CATEGORIES } from './pipeline/taxonomy.mjs';
 
 const SITE = process.env.SITE || 'https://aktuel-vitrin.pages.dev';
@@ -7,6 +8,11 @@ const data = JSON.parse(readFileSync('data/offers.json', 'utf8'));
 const API = 'https://aktuel-vitrin-api.ahmedinistanbul.workers.dev';
 // The same brand string the rest of the site reads, in the reader's script: the
 // Arabic page was showing the Latin "Aktüel Vitrin" in its own header.
+const ASSET_V = (() => {
+  return createHash('sha1').update(['site/app.css', 'site/app.js', 'site/lexicon.js', 'site/sheets.js', 'site/list.js', 'site/chat.css']
+    .map((f) => { try { return readFileSync(f, 'utf8'); } catch { return ''; } }).join('\n')).digest('hex').slice(0, 8);
+})();
+const asset = (f) => `/assets/${f}?v=${ASSET_V}`;
 const BRAND = (() => { try { return JSON.parse(readFileSync('data/brand.json', 'utf8')); } catch { return { ar: 'أكتويل فيترين', en: 'Aktüel Vitrin', tr: 'Aktüel Vitrin' }; } })();
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -28,7 +34,7 @@ const T = {
     total: 'الإجمالي', budgetWord: 'الميزانية', left: 'باقي', items: 'منتج', leftOut: 'لم يتسع له',
     empty: 'لا توجد منتجات بهذه الميزانية.', needBudget: 'اكتب الميزانية أولاً.',
     suggestions: ['سلة أسبوع بـ 500 ليرة', 'أرخص سلة بـ 200 ليرة ليوم واحد', 'شهر بـ 2000 ليرة بدون ألبان'],
-    openOffer: 'تفاصيل العرض', err: 'حدث خطأ، جرّب مرة أخرى.', cheaperAt: 'أرخص في', alsoAt: 'أيضاً في', alternatives: 'بدائل أرخص', fits: 'يدخل في الميزانية', stillOver: 'ما زال فوق الميزانية', restored: 'هذه سلتك السابقة، تابع منها.', askPh: 'اسأل روبي أي سؤال…', askSend: 'اسأل', askThink: 'أفكر…', askErr: 'مش قادر أرد دلوقتي، جرّب تاني.',
+    openOffer: 'تفاصيل العرض', err: 'حدث خطأ، جرّب مرة أخرى.', cheaperAt: 'أرخص في', alsoAt: 'أيضاً في', alternatives: 'بدائل أرخص', fits: 'يدخل في الميزانية', stillOver: 'ما زال فوق الميزانية', restored: 'هذه سلتك السابقة، تابع منها.', askPh: 'اسأل روبي…', askSend: 'اسأل', askThink: 'أفكر…', askErr: 'مش قادر أرد دلوقتي، جرّب تاني.',
     home: 'الرئيسية', stores: 'المتاجر', chat: 'السلة',
   },
   en: {
@@ -41,7 +47,7 @@ const T = {
     total: 'Total', budgetWord: 'Budget', left: 'Left', items: 'items', leftOut: 'Did not fit',
     empty: 'Nothing fits that budget.', needBudget: 'Enter a budget first.',
     suggestions: ['A week for 500 lira', 'Cheapest day basket for 200 lira', 'A month for 2000 lira, no dairy'],
-    openOffer: 'Offer details', err: 'Something went wrong, try again.', cheaperAt: 'Cheaper at', alsoAt: 'Also at', alternatives: 'Cheaper alternatives', fits: 'fits the budget', stillOver: 'still over budget', restored: 'This is your last basket, carry on from it.', askPh: 'Ask Rubi anything…', askSend: 'Ask', askThink: 'Thinking…', askErr: 'I could not answer just now, try again.',
+    openOffer: 'Offer details', err: 'Something went wrong, try again.', cheaperAt: 'Cheaper at', alsoAt: 'Also at', alternatives: 'Cheaper alternatives', fits: 'fits the budget', stillOver: 'still over budget', restored: 'This is your last basket, carry on from it.', askPh: 'Ask Rubi…', askSend: 'Ask', askThink: 'Thinking…', askErr: 'I could not answer just now, try again.',
     home: 'Home', stores: 'Stores', chat: 'Basket',
   },
   tr: {
@@ -54,7 +60,7 @@ const T = {
     total: 'Toplam', budgetWord: 'Bütçe', left: 'Kalan', items: 'ürün', leftOut: 'Sığmayanlar',
     empty: 'Bu bütçeye ürün yok.', needBudget: 'Önce bütçeyi yaz.',
     suggestions: ['500 liralık haftalık sepet', '200 liraya en ucuz günlük sepet', '2000 liralık aylık, sütsüz'],
-    openOffer: 'Fırsat detayı', err: 'Bir hata oldu, tekrar dene.', cheaperAt: 'Daha ucuz:', alsoAt: 'Ayrıca', alternatives: 'Daha ucuz alternatifler', fits: 'bütçeye giriyor', stillOver: 'hâlâ bütçe üstü', restored: 'Bu son sepetin, buradan devam et.', askPh: 'Rubi’ye her şeyi sor…', askSend: 'Sor', askThink: 'Düşünüyorum…', askErr: 'Şu an cevap veremedim, tekrar dene.',
+    openOffer: 'Fırsat detayı', err: 'Bir hata oldu, tekrar dene.', cheaperAt: 'Daha ucuz:', alsoAt: 'Ayrıca', alternatives: 'Daha ucuz alternatifler', fits: 'bütçeye giriyor', stillOver: 'hâlâ bütçe üstü', restored: 'Bu son sepetin, buradan devam et.', askPh: 'Rubi’ye sor…', askSend: 'Sor', askThink: 'Düşünüyorum…', askErr: 'Şu an cevap veremedim, tekrar dene.',
     home: 'Ana sayfa', stores: 'Marketler', chat: 'Sepet',
   },
 };
@@ -79,8 +85,8 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${pathFor
 <meta name="theme-color" content="#FAF6F0">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/app.css">
-<link rel="stylesheet" href="/assets/chat.css">
+<link rel="stylesheet" href="${asset('app.css')}">
+<link rel="stylesheet" href="${asset('chat.css')}">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Rubi","inLanguage":"${t.htmlLang}","isPartOf":{"@type":"WebSite","name":"Aktüel Vitrin","url":"https://aktuel-vitrin.pages.dev"}}</script>
 </head>
 <body data-api="${API}" data-lang="${lang}">

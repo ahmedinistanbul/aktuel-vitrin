@@ -169,9 +169,11 @@
     var nudge = soon.length ? '<p class="lnudge">' + plural(soon.length, 'nudge') + '</p>' : '';
     root.innerHTML = nudge + '<ul class="llist">' + rows + '</ul>' +
       '<h2 class="lh2">' + S.perChain + '</h2>' + note + '<ul class="lchains">' + trows + '</ul>' +
+      '<div class="lbtns">' +
       '<button class="chip" type="button" id="lclear">' + S.clear + '</button>' +
       '<button class="chip" type="button" id="lcopy">' + S.copy + '</button>' +
-      '<a class="chip lshare" id="lshare" href="#" target="_blank" rel="noopener nofollow">' + S.share + '</a>';
+      '<a class="chip lshare" id="lshare" href="#" target="_blank" rel="noopener nofollow">' + S.share + '</a>' +
+      '</div>';
   }
 
   document.addEventListener('click', function (e) {

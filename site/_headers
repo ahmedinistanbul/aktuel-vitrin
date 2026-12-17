@@ -2,7 +2,10 @@
 # stop being served, not linger until a TTL runs out.
 /*
   Cache-Control: public, max-age=0, must-revalidate
+# Assets are not content-hashed, so they cannot be cached immutably: a returning
+# visitor kept the first stylesheet they ever saw for a year, and every fix after it
+# was invisible to them. Revalidate instead; the ETag makes it a 304.
 /assets/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=0, must-revalidate
 /data/page.json
   Cache-Control: public, max-age=300, stale-while-revalidate=86400

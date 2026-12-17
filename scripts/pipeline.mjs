@@ -64,6 +64,9 @@ async function step(name, fn) {
         entry.rolled_back = true;
       }
     } catch { /* the log line records the failure either way */ }
+    // Push the status before exiting: a red run that deployed something has to say
+    // so in the status the admin page reads, not leave the previous run as current.
+    try { await pushStatus(); } catch { /* the exit code and the log line still record the failure */ }
     finish();
     process.exit(1);
   }
@@ -417,15 +420,26 @@ await step('verify', () => {
   if (NO_DEPLOY || DRY) return 'skipped';
   const css = execFileSync('bash', ['-lc', 'curl -s "https://aktuel-vitrin.pages.dev/assets/app.css?v=$(date +%s)"']).toString();
   if (!css.includes('--brand')) throw new Error('served app.css is not the real stylesheet');
-  const api = JSON.parse(execFileSync('bash', ['-lc', 'curl -s https://aktuel-vitrin-api.ahmedinistanbul.workers.dev/api/offers.json']).toString());
+  // KV is eventually consistent: publish.sh already allows up to 90 seconds, and
+  // this check read it once. One slow propagation turned a good deploy into a red
+  // run, so it waits for the same window before it calls a disagreement.
   const built = readJson('data/published.json', { offers: [] }).offers.length;
-  if (api.offers.length !== built) throw new Error(`API ${api.offers.length} vs build ${built}`);
+  let apiCount = -1;
+  for (let i = 0; i < 18; i++) {
+    apiCount = JSON.parse(execFileSync('bash', ['-lc', 'curl -s https://aktuel-vitrin-api.ahmedinistanbul.workers.dev/api/offers.json']).toString()).offers.length;
+    if (apiCount === built) break;
+    execFileSync('bash', ['-lc', 'sleep 5']);
+  }
+  if (apiCount !== built) throw new Error(`API ${apiCount} vs build ${built} after 90s`);
   const notFound = execFileSync('bash', ['-lc', 'curl -s -o /dev/null -w "%{http_code}" https://aktuel-vitrin.pages.dev/no-such-page-xyz']).toString().trim();
   if (notFound !== '404') throw new Error('unknown paths are not 404 (' + notFound + ')');
-  return `css real, api ${api.offers.length} = build ${built}, 404 ok`;
+  return `css real, api ${apiCount} = build ${built}, 404 ok`;
 });
 
-await step('status', () => {
+// The status push is a function, not just a step: a run that fails after it has
+// deployed must still leave a status that says so, instead of leaving the
+// previous run looking current.
+async function pushStatus() {
   if (DRY) return 'skipped (dry run)';
   if (!CAN_PUBLISH) return 'skipped (not the publisher: no status push)';
   // The pipeline's own runs, shaped for the admin table, plus the retired runner's
@@ -438,7 +452,7 @@ await step('status', () => {
   const log = [...lastRuns(49).map(runForStatus), inFlight];
   const status = {
     updated_at: new Date().toISOString(),
-    pipeline: { at: run.at, ok: !DRY, dry: DRY, duration_ms: Date.now() - started, steps },
+    pipeline: { at: run.at, ok: !DRY && steps.every((x) => x.result === 'ok'), dry: DRY, duration_ms: Date.now() - started, steps },
     chains: Object.values(CHAINS).map((c) => {
       const st = readState(c.id);
       const d = isDue(c, now);
@@ -458,7 +472,9 @@ await step('status', () => {
   if (!token) return 'status not pushed: no token in the environment';
   execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', 'ingest:status', '--path', '/tmp/ingest-status.json', '--remote'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: token }, stdio: 'pipe' });
   return 'run log and status pushed';
-});
+}
+
+await step('status', pushStatus);
 
 run.ok = true;
 finish();

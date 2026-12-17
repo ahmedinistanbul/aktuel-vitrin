@@ -2,7 +2,7 @@
    connection still gets the site. Navigations go to the network first and fall
    back to the cached page; assets come from the cache; nothing under /api is ever
    cached, because a stale price is worse than no price. */
-const CACHE = 'av-v4';
+const CACHE = 'av-__BUILD__';
 const SHELL = ['/', '/assets/app.css', '/assets/app.js', '/assets/lexicon.js', '/assets/sheets.js', '/assets/list.js', '/manifest.webmanifest', '/data/page.json'];
 
 self.addEventListener('install', (e) => {

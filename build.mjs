@@ -1,4 +1,5 @@
 // Build the static site: node build.mjs
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
 import { parseSize, unitPrice } from './pipeline/size.mjs';
 import { CATEGORIES, CAT_BY_SLUG } from './pipeline/taxonomy.mjs';
@@ -20,6 +21,16 @@ const decodeEnt = (v) => String(v == null ? '' : v)
   .replace(/&#(\d+);/g, (m, d) => String.fromCharCode(Number(d)))
   .replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCharCode(parseInt(h, 16)))
   .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+// Assets are cached for a year, so a fixed stylesheet could never reach a visitor
+// who had loaded the site once. Every asset URL now carries a hash of the assets
+// themselves: a deploy that changes them changes the URL, and the old copy in a
+// browser cache is simply never asked for again.
+const ASSET_V = (() => {
+  return createHash('sha1').update(['site/app.css', 'site/app.js', 'site/lexicon.js', 'site/sheets.js', 'site/list.js', 'site/chat.css']
+    .map((f) => { try { return readFileSync(f, 'utf8'); } catch { return ''; } }).join('\n')).digest('hex').slice(0, 8);
+})();
+const asset = (f) => `/assets/${f}?v=${ASSET_V}`;
+
 let decodedTitles = 0;
 for (const o of data.offers) {
   const t2 = decodeEnt(o.title); const b2 = decodeEnt(o.brand);
@@ -140,6 +151,7 @@ const T = {
     basketAdd: 'أضف السلة إلى قائمتي',
     basketTotal: 'المجموع',
     basketMissing: 'ناقص: {n}',
+    basketMissingNamed: 'ناقص {n}: {w} — لا يوجد عرض مطابق هذا الأسبوع.',
     bestDeals: 'أقوى الخصومات',
     bestLead: 'أكبر نسب الخصم في كتالوجات هذا الأسبوع، ومعها سعر الوحدة حتى يُرى الخصم على حقيقته: نسبة كبيرة على عبوة صغيرة ليست دائماً أرخص.',
     bestRule: 'مرتبة بنسبة الخصم، ولا يظهر العرض إلا إذا كان له سعر وحدة معروف أو كان خصمه ٤٠٪ أو أكثر.',
@@ -208,6 +220,7 @@ const T = {
     basketAdd: 'Add the basket to my list',
     basketTotal: 'Total',
     basketMissing: 'missing: {n}',
+    basketMissingNamed: 'missing {n}: {w} — no matching offer this week.',
     bestDeals: 'Biggest discounts',
     bestLead: 'The largest percentage discounts in this week\u2019s catalogues, each shown with its unit price, because a big percentage on a small pack is not always the cheaper buy.',
     bestRule: 'Ordered by discount. An offer appears when it has a known unit price or a discount of 40% or more.',
@@ -276,6 +289,7 @@ const T = {
     basketAdd: 'Sepeti listeme ekle',
     basketTotal: 'Toplam',
     basketMissing: 'eksik: {n}',
+    basketMissingNamed: 'eksik {n}: {w} — bu hafta uyan fırsat yok.',
     bestDeals: 'En yüksek indirimler',
     bestLead: 'Bu haftanın kataloglarındaki en yüksek yüzde indirimleri, birim fiyatıyla birlikte: küçük paketteki büyük yüzde her zaman daha ucuz değildir.',
     bestRule: 'İndirime göre sıralı. Bir fırsat, birim fiyatı biliniyorsa veya indirimi %40 ve üzerindeyse listelenir.',
@@ -375,7 +389,7 @@ const CHAT_T = {
     err: 'حدث خطأ، جرّب مرة أخرى.', cheaperAt: 'أرخص في', alsoAt: 'أيضاً في',
     alternatives: 'بدائل أرخص', fits: 'يدخل في الميزانية', stillOver: 'ما زال فوق الميزانية',
     restored: 'هذه سلتك السابقة، تابع منها.',
-    askPh: 'اسأل روبي أي سؤال…', askSend: 'اسأل', askThink: 'أفكر…', askErr: 'مش قادر أرد دلوقتي، جرّب تاني.', askHint: 'مثال: إيه أرخص بديل للبن؟', answer: 'إجابة روبي',
+    askPh: 'اسأل روبي…', askSend: 'اسأل', askThink: 'أفكر…', askErr: 'مش قادر أرد دلوقتي، جرّب تاني.', askHint: 'مثال: إيه أرخص بديل للبن؟', answer: 'إجابة روبي',
   },
   en: {
     h: 'Tell me your budget, and I build a basket from this week’s offers',
@@ -388,7 +402,7 @@ const CHAT_T = {
     err: 'Something went wrong, try again.', cheaperAt: 'Cheaper at', alsoAt: 'Also at',
     alternatives: 'Cheaper alternatives', fits: 'fits the budget', stillOver: 'still over budget',
     restored: 'This is your last basket, carry on from it.',
-    askPh: 'Ask Rubi anything…', askSend: 'Ask', askThink: 'Thinking…', askErr: 'I could not answer just now, try again.', askHint: 'e.g. what is the cheapest coffee alternative?', answer: 'Rubi',
+    askPh: 'Ask Rubi…', askSend: 'Ask', askThink: 'Thinking…', askErr: 'I could not answer just now, try again.', askHint: 'e.g. what is the cheapest coffee alternative?', answer: 'Rubi',
   },
   tr: {
     h: 'Bütçeni söyle, bu haftanın fırsatlarından sepet kuralım',
@@ -401,7 +415,7 @@ const CHAT_T = {
     err: 'Bir hata oldu, tekrar dene.', cheaperAt: 'Daha ucuz:', alsoAt: 'Ayrıca',
     alternatives: 'Daha ucuz alternatifler', fits: 'bütçeye giriyor', stillOver: 'hâlâ bütçe üstü',
     restored: 'Bu son sepetin, buradan devam et.',
-    askPh: 'Rubi’ye her şeyi sor…', askSend: 'Sor', askThink: 'Düşünüyorum…', askErr: 'Şu an cevap veremedim, tekrar dene.', askHint: 'örn. en ucuz kahve alternatifi ne?', answer: 'Rubi',
+    askPh: 'Rubi’ye sor…', askSend: 'Sor', askThink: 'Düşünüyorum…', askErr: 'Şu an cevap veremedim, tekrar dene.', askHint: 'örn. en ucuz kahve alternatifi ne?', answer: 'Rubi',
   },
 };
 function chatUi(lang) {
@@ -693,6 +707,7 @@ const SNACK_MARKERS = ['bisküvi', 'çerez', 'cips', 'kek', 'gofret', 'bar', 'sa
 const NONFOOD_MARKERS = ['diş macunu', 'diş fırçası', 'şampuan', 'sabun', 'duş jeli', 'deodorant', 'krem', 'temizleyici', 'deterjan', 'çamaşır suyu', 'yumuşatıcı', 'peçete', 'havlu', 'poşet'];
 function basketItems(b) {
   const out = []; const used = new Set();
+  const unfilled = [];
   for (const w of b.words) {
     const isSnackWord = ['cips', 'çikolata', 'bisküvi', 'kek'].includes(w);
     // The word has to sit near the front of the name, where the product says what
@@ -709,8 +724,9 @@ function basketItems(b) {
     const cand = data.offers
       .filter((o) => { const t2 = basketLower(o.title); const pos = posOf(t2); const food = ['breakfast', 'coffee', 'snacks'].includes(b.key); return !used.has(o.id) && (b.cats || []).includes(o.category) && pos >= 0 && pos <= 3 && (isSnackWord || !SNACK_MARKERS.some((m) => t2.includes(m))) && (!food || !NONFOOD_MARKERS.some((m) => t2.includes(m))); })
       .sort((x, y) => (Number((x.unit_price || {}).value) || Number(x.price)) - (Number((y.unit_price || {}).value) || Number(y.price)))[0];
-    if (cand) { used.add(cand.id); out.push({ word: w, o: cand }); }
+    if (cand) { used.add(cand.id); out.push({ word: w, o: cand }); } else { unfilled.push(w); }
   }
+  out.unfilled = unfilled;
   return out;
 }
 function basketsBlock(lang) {
@@ -719,12 +735,14 @@ function basketsBlock(lang) {
     const items = basketItems(b);
     const total = items.reduce((a, it) => a + Number(it.o.price), 0);
     const missing = b.words.length - items.length;
+    // "ناقص: 1" told nobody anything: the words that found no offer are named.
+    const missingWords = (items.unfilled || []).join(lang === 'ar' ? '، ' : ', ');
     const ids = items.map((it) => it.o.id).join(',');
     const rows = items.map((it) => `<li><a href="${esc(offerPath(lang, it.o.id))}">${esc(it.o.title)}</a><span class="bsmall">${esc(STORES.find((s5) => s5.id === it.o.store) ? STORES.find((s5) => s5.id === it.o.store).name : it.o.store)}</span><b>${esc(money(it.o.price, lang))}</b></li>`).join('');
     return `<article class="basket"><h2>${esc(b[lang] || b.en)}</h2>
 <ul class="bitems">${rows}</ul>
 <div class="btotal"><span>${esc(t.basketTotal)}</span><b>${esc(money(total, lang))}</b></div>
-${missing ? `<div class="bmissing">${esc(t.basketMissing.replace('{n}', missing))}</div>` : ''}
+${missing ? `<div class="bmissing">${esc(t.basketMissingNamed.replace('{n}', missing).replace('{w}', missingWords))}</div>` : ''}
 <a class="bbtn" href="${esc(pathFor({ kind: 'list' }, lang))}?ids=${esc(ids)}">${esc(t.basketAdd)}</a></article>`;
   }).join('');
   return `<section class="baskets">${cards}</section>`;
@@ -841,9 +859,14 @@ function calendarTable(lang) {
     let st = {};
     try { st = JSON.parse(readFileSync(`data/state/${id}.json`, 'utf8')); } catch { st = {}; }
     const lastIso = st.last_ok_at ? String(st.last_ok_at).slice(0, 10) : null;
+    // The configured days are the chain's publishing days; the read date is what we
+    // actually did. When a read landed on another weekday, that weekday is named
+    // too, so "we check on Wednesdays" never sits above a Thursday read.
+    const readDow = lastIso ? new Date(lastIso + 'T12:00:00Z').getUTCDay() : null;
+    const shownDays = readDow !== null && !days.includes(readDow) ? [...days, readDow].sort((a, b) => a - b) : days;
     rows.push({
       id, name: c.name, days,
-      dayNames: days.map((d) => WD[lang][d]).join(lang === 'ar' ? ' و' : ', '),
+      dayNames: shownDays.map((d) => WD[lang][d]).join(lang === 'ar' ? ' و' : ', '),
       nextIso: next.toISOString().slice(0, 10),
       nextLabel: delta === 0 ? t.today : `${WD[lang][next.getUTCDay()]} ${fmtDate(next.toISOString().slice(0, 10), lang)}`,
       delta,
@@ -947,8 +970,8 @@ ${alts}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/app.css">
-${isHome ? '<link rel="stylesheet" href="/assets/chat.css">' : ''}
+<link rel="stylesheet" href="${asset('app.css')}">
+${isHome ? '<link rel="stylesheet" href="' + asset('chat.css') + '">' : ''}
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23E11D48'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3E%E2%82%BA%3C/text%3E%3C/svg%3E">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"${esc(BRAND[lang])}","url":"${esc(SITE)}","inLanguage":["ar","en","tr"]}</script>
 </head>
@@ -961,7 +984,7 @@ ${isHome ? '<link rel="stylesheet" href="/assets/chat.css">' : ''}
 </div></header>
 <main class="wrap" id="main">
   <section class="topbar">
-    ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<span class="weekline"><span class="live"></span><span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · <b id="topcount">${(allOffers || offers).length}</b> ${esc(t.offers)}</span>`}
+    ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'baskets') ? '' : `<span class="weekline"><span class="live"></span><span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · <b id="topcount">${(allOffers || offers).length}</b> ${esc(t.offers)}</span>`}
     <h1 class="h1-compact">${esc(h1)}</h1>
     ${(() => {
       // A page nobody links to is a page nobody finds: the store page points at its
@@ -986,7 +1009,7 @@ ${isHome ? '<link rel="stylesheet" href="/assets/chat.css">' : ''}
   ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<div class="sectrow"><h2>${esc(t.allOffers)}</h2><span class="sortnote">${esc(t.sortSmart)}</span></div>`}
   ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => cardHTML(o, lang)).join('\n')}</div>`}
   <div id="empty" class="empty" style="display:none"><p id="empty-msg">${esc(t.noResults)}</p><button class="chip" type="button" data-clear="all">${esc(t.clearAll)}</button></div>
-  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<div class="count" id="count">${esc(t.shown.replace('{n}', String(Math.min(40, offers.length))).replace('{m}', String(offers.length)))}</div>
+  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<div class="count" id="count">${esc(t.shown.replace('{n}', String(Math.min(40, offers.length))).replace('{m}', String((allOffers || offers).length)))}</div>
   <div class="more"><button id="more-btn" type="button">${esc(t.loadMore)}</button>${moreRoute ? `<noscript><style>.morelink{display:inline-block}</style></noscript><a class="morelink" href="${esc(pathFor(moreRoute, lang))}" rel="next">${esc(t.loadMore)}</a>` : ''}</div>`}
   ${isHome ? chainsHTML(lang) : ''}
 </main>
@@ -1005,10 +1028,10 @@ ${scope === 'cat' ? '' : `<div class="chips">${catChips}</div>`}
 </div><div class="sheet-foot"><button type="button" class="btn-primary" id="sheet-apply" data-close>${esc(t.showAll.replace('{n}', String(offers.length)))}</button></div></div></div>
 <script id="ui-strings" type="application/json">${ui}</script>
 
-<script src="/assets/lexicon.js" defer></script>
-<script src="/assets/app.js" defer></script>
-<script src="/assets/sheets.js" defer></script>
-<script src="/assets/list.js" defer></script>
+<script src="${asset('lexicon.js')}" defer></script>
+<script src="${asset('app.js')}" defer></script>
+<script src="${asset('sheets.js')}" defer></script>
+<script src="${asset('list.js')}" defer></script>
 <div class="listbar" id="listbar" hidden><a href="${esc(pathFor({ kind: 'list' }, lang))}"><span class="listbar-n">0</span></a></div>
 ${isHome ? `<script id="ui" type="application/json">${chatUi(lang)}</script><script src="/assets/chat.js" defer></script>` : ''}
 </body>
@@ -1132,6 +1155,9 @@ const offersFor = (route, lang) => {
     const all = sortOffers(route.base === 'store' ? data.offers.filter((o) => o.store === route.store) : data.offers);
     return all.slice((route.n - 1) * PER_PAGE, route.n * PER_PAGE);
   }
+  // A brand page lists the offers that carry that brand, so its header count and
+  // its grid come from the same set.
+  if (route.kind === 'brand') return data.offers.filter((o) => slugOf(o.brand) === route.slug);
   if (route.kind === 'home') return data.offers;
   if (route.kind === 'store') return data.offers.filter((o) => o.store === route.store);
   return data.offers.filter((o) => o.category === route.slug);
@@ -1189,7 +1215,7 @@ if (ONLY.includes('ar')) {
 <title>الصفحة غير موجودة — ${esc(BRAND.ar)}</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/og.png">
-<link rel="stylesheet" href="/assets/app.css">
+<link rel="stylesheet" href="${asset('app.css')}">
 </head>
 <body data-lang="ar">
 <header class="site-head"><div class="wrap head-in"><a class="brand" href="/">${esc(BRAND.ar)}</a>
@@ -1209,7 +1235,11 @@ if (ONLY.includes('ar')) {
 copyFileSync('site/_headers', 'dist/_headers');
 // PWA: a manifest, two icons and a service worker. The worker file lives at the
 // site root so its scope covers every page.
-copyFileSync('site/sw.js', 'dist/sw.js');
+// The cache name carries the build, so a deploy always retires the previous
+// cache instead of leaving visitors on the assets of their first visit.
+{
+  writeFileSync('dist/sw.js', readFileSync('site/sw.js', 'utf8').replace(/__BUILD__/g, ASSET_V));
+}
 copyFileSync('site/icon-192.png', 'dist/icon-192.png');
 copyFileSync('site/icon-512.png', 'dist/icon-512.png');
 writeFileSync('dist/manifest.webmanifest', JSON.stringify({
@@ -1560,6 +1590,9 @@ function pageOffer(lang, o, related) {
   const endIso = isLive ? null : ((o.valid && o.valid.end) || null);
   const store = STORES.find((s) => s.id === o.store);
   const storeName = store ? store.name : o.store;
+  // The chain's own page for this product, when it published one. The note under
+  // the button says a store link opens in a new window, so there is one to open.
+  const outUrl = (() => { const u = String(o.url || o.source_url || ''); return /^https?:\/\//.test(u) ? u : ''; })();
   const catName = CAT_BY_SLUG[o.category] ? CAT_BY_SLUG[o.category][lang] : '';
   const sentence = offerSentence(o, lang);
   const title = `${o.title}${o.brand ? ' · ' + o.brand : ''} — ${storeName} ${money(o.price, lang)} | ${BRAND[lang]}`;
@@ -1594,7 +1627,7 @@ ${alts}
 <meta name="theme-color" content="#FAF6F0">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/app.css">
+<link rel="stylesheet" href="${asset('app.css')}">
 
 <script type="application/ld+json">${jsonld.replace(/</g, '\\u003c')}</script>
 </head>
@@ -1626,6 +1659,7 @@ ${alts}
         ${o.unit ? `<div><dt>${esc(l.size)}</dt><dd>\u2066${esc(o.unit)}\u2069</dd></div>` : ''}
         <div><dt>${esc(l.unitPrice)}</dt><dd>${o.unit_price ? esc(unitLine(o.unit_price, lang)) : `<span class="muted">${esc(t.noSize)}</span>`}</dd></div>
         <div><dt>${esc(l.store)}</dt><dd>${esc(storeName)}</dd></div>
+        ${outUrl ? `<div><dt>${esc(l.source)}</dt><dd><a href="${esc(outUrl)}" target="_blank" rel="noopener nofollow">${esc(storeName)} \u2197</a></dd></div>` : ''}
         <div><dt>${esc(l.cat)}</dt><dd><a href="${esc(pathFor({ kind: 'cat', slug: o.category }, lang))}">${esc(catName)}</a></dd></div>
         <div><dt>${esc(l.cat2)}</dt><dd>${esc(catLabelOf(o, lang))}</dd></div>
         ${valid ? `<div><dt>${esc(l.valid)}</dt><dd>${esc(valid)}</dd></div>` : ''}
@@ -1665,13 +1699,26 @@ ${alts}
   <div><h2>${esc(t.sources)}</h2><ul>${ACTIVE_STORES().map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener nofollow">${esc(s.name)} — ${esc(s.catalogNote[lang])}</a></li>`).join('')}</ul><p class="small">${esc(t.sourcesNote)}</p></div>
   <div><h2>${esc(t.updated)}</h2><p>${esc(updatedLabel(lang))} · ${esc(t.lastChecked)}</p><p class="small">${esc(t.disclaimer)}</p></div>
 </div></footer>
-<script src="/assets/lexicon.js" defer></script>
-<script src="/assets/app.js" defer></script>
-<script src="/assets/sheets.js" defer></script>
-<script src="/assets/list.js" defer></script>
+<script src="${asset('lexicon.js')}" defer></script>
+<script src="${asset('app.js')}" defer></script>
+<script src="${asset('sheets.js')}" defer></script>
+<script src="${asset('list.js')}" defer></script>
 <div class="listbar" id="listbar" hidden><a href="${esc(pathFor({ kind: 'list' }, lang))}"><span class="listbar-n">0</span></a></div>
 </body></html>`;
 }
+
+// The related strip under an offer should stay on the same kind of thing: a milk
+// offer used to end with a jar of honey because both sit in dairy-breakfast. The
+// kind word in the title decides before the aisle does.
+const KIND_WORDS = ['süt', 'peynir', 'yoğurt', 'ayran', 'yumurta', 'tereyağı', 'zeytin', 'bal', 'reçel', 'kahve', 'çay',
+  'makarna', 'bulgur', 'pirinç', 'un', 'şeker', 'tuz', 'yağ', 'salça', 'ketçap', 'mayonez', 'hardal', 'turşu',
+  'cips', 'kraker', 'bisküvi', 'çikolata', 'gofret', 'kek', 'gofret', 'deterjan', 'şampuan', 'sabun', 'çamaşır',
+  'peçete', 'havlu', 'mama', 'konserve', 'mısır', 'bezelye', 'fasulye', 'nohut', 'mercimek', 'su', 'kola',
+  'dondurma', 'et', 'tavuk', 'sucuk', 'salam', 'sosis', 'ekmek', 'irmik', 'nişasta'];
+const kindOf = (title) => {
+  const toks = new Set(String(title || '').toLowerCase().split(/[^a-zçğıöşü0-9]+/).filter(Boolean));
+  return KIND_WORDS.filter((w) => toks.has(w));
+};
 
 const fsp = await import('node:fs/promises');
 const byCat = {};
@@ -1683,10 +1730,12 @@ for (const lang of LANGS.filter((l) => ONLY.includes(l))) {
     const pool = data.offers.filter((x) => x.id !== o.id && x.store !== o.store);
     const mineTokens = new Set(String(o.title || '').toLowerCase().split(/[^a-zçğıöşü0-9]+/).filter((w) => w.length >= 4));
     const shares = (x) => String(x.title || '').toLowerCase().split(/[^a-zçğıöşü0-9]+/).some((w) => w.length >= 4 && mineTokens.has(w));
+    const mine = new Set(kindOf(o.title));
+    const sameThing = mine.size ? pool.filter((x) => kindOf(x.title).some((w) => mine.has(w))) : [];
     const sameKind = pool.filter((x) => x.category === o.category && shares(x));
     const sameCat = pool.filter((x) => x.category === o.category);
     const sameChain = data.offers.filter((x) => x.id !== o.id && x.store === o.store && x.category === o.category);
-    const related = [...sameKind, ...sameCat, ...sameChain]
+    const related = [...sameThing, ...sameKind, ...sameCat, ...sameChain]
       .filter((x, i, arr) => arr.findIndex((y) => y.id === x.id) === i)
       .slice(0, 6);
     const dir = 'dist' + offerPath2(lang, o.id);
