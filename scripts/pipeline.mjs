@@ -254,7 +254,9 @@ await step('weekly-snapshot', () => {
   return `${week}: ${map.size} products stored (+${added} new today)`;
 });
 
-if (!NO_BUILD) await step('seo-gate', () => {
+// A dry run builds nothing, so there is no dist to check: running the gate there
+// could only fail, and a dry mode that fails every time is not a dry mode.
+if (!NO_BUILD && !DRY) await step('seo-gate', () => {
   const out = execFileSync('node', ['scripts/seo-check.mjs']).toString();
   const fatal = (out.match(/(\d+) fatal/) || [])[1] || '0';
   const sitemap = (out.match(/sitemap: (\d+) URLs, (\d+) without a page/) || []);

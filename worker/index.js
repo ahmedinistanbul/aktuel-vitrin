@@ -328,44 +328,6 @@ export default {
         return json({ ok: false, model, error: String((e && e.message) || e), stack: String((e && e.stack) || '').slice(0, 300) });
       }
     }
-    if (u.pathname === '/api/describe-debug') {
-      if (!env.RUN_KEY || u.searchParams.get('key') !== env.RUN_KEY) return new Response('forbidden', { status: 403 });
-      const snap = await env.DEALS.get(SNAPSHOT, 'json');
-      const one = (snap.offers || []).filter((o) => !o.desc)[0];
-      const r = await env.AI.run(MODEL_FOR_DEBUG, {
-        messages: [
-          { role: 'system', content: 'You describe supermarket products briefly and plainly.' },
-          { role: 'user', content: 'Product name (Turkish supermarket): ' + one.title + '\nWrite one plain line in each language saying what the product is and what it is for. Reply with exactly three lines: AR: ... / EN: ... / TR: ...' },
-        ],
-        max_tokens: 160,
-        temperature: 0.2,
-      });
-      return json({ ok: true, id: one.id, title: one.title, keys: Object.keys(r || {}), rawType: typeof r, raw: r, text: textOf(r) });
-    }
-    if (u.pathname === '/api/describe') {
-      if (!env.RUN_KEY || u.searchParams.get('key') !== env.RUN_KEY) return new Response('forbidden', { status: 403 });
-      const snap = await loadSnap(env);
-      if (!snap || !snap.offers) return json({ ok: false, error: 'no snapshot' }, 503);
-      const rounds = Math.min(parseInt(u.searchParams.get('rounds') || '1', 10), 6);
-      const size = Math.min(parseInt(u.searchParams.get('size') || '6', 10), 10);
-      let done = 0;
-      for (let i = 0; i < rounds; i++) {
-        const r = await describeBatch(env, snap.offers, size);
-        done += r.done;
-        if (!r.remaining || !r.done) break;
-      }
-      if (u.searchParams.get("debug") === "1") return json({ ok: true, done, raw: globalThis.__DEBUG_DESC || null });
-      await saveDescs(env, snap.offers);
-      const remaining = snap.offers.filter((o) => !o.desc || !o.desc.ar || !o.desc.en || !o.desc.tr).length;
-      return json({ ok: true, done, remaining, total: snap.offers.length });
-    }
-    if (u.pathname === '/api/describe-tick') {
-      if (!env.RUN_KEY || u.searchParams.get('key') !== env.RUN_KEY) return new Response('forbidden', { status: 403 });
-      const rounds = Math.min(parseInt(u.searchParams.get('rounds') || '6', 10), 12);
-      const size = Math.min(parseInt(u.searchParams.get('size') || '8', 10), 10);
-      const r = await describeTick(env, rounds, size);
-      return json({ ok: true, ...r });
-    }
     if (u.pathname === '/admin' || u.pathname.startsWith('/admin/')) {
       const { handleAdmin } = await import('./admin.js');
       return handleAdmin(req, env, u, env.RUN_KEY);

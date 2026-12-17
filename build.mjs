@@ -514,7 +514,7 @@ function cardHTML(o, lang) {
 <div class="thumb">${o.discount_pct ? `<span class="disc">\u2212${o.discount_pct}%</span>` : ''}<span class="addbtn" role="button" tabindex="0" data-add="${esc(o.id)}" aria-label="${esc(t.addToList)}">+</span><span class="store ${o.store}">${STORE_BADGE[o.store]}</span><img src="${esc(imgOf(o))}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="400" height="320" loading="${IMG_SEQ++ < 6 ? 'eager' : 'lazy'}" decoding="async" onerror="this.style.visibility='hidden'"></div>
 <div class="body"><h3 class="title">${esc(o.title)}</h3>${o.unit ? `<div class="unit">\u2066${esc(o.unit)}\u2069</div>` : ''}
 <div class="prices"><span class="price"><span class="num">${esc(pr.num)}</span><span class="cur">${pr.cur}</span></span>${o.old_price ? `<span class="old">${money(o.old_price, lang)}</span>` : ''}</div>
-${o.unit_price ? `<div class="unitp">${esc(unitLine(o.unit_price))}</div>` : `<div class="unitp muted">${esc(t.noSize)}</div>`}
+${o.unit_price ? `<div class="unitp">${esc(unitLine(o.unit_price, lang))}</div>` : `<div class="unitp muted">${esc(t.noSize)}</div>`}
 ${endTxt ? `<div class="meta endline"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(endTxt)}</div>` : ''}</div></a>`;
 }
 
@@ -526,7 +526,7 @@ const trStampToIso = (s) => {
 // The price per kilo or litre, written the way the shelf does: ₺/kg, ₺/L.
 // "500.00 ₺/kg" is one left-to-right run. Inside an Arabic line the bidi
 // algorithm would otherwise reorder it to "kg / 500.00", so it is isolated.
-const unitLine = (up) => `\u2066${up.value.toFixed(2)} \u20BA/${up.unit}\u2069`;
+const unitLine = (up, lang) => `\u2066${moneyParts(up.value, lang).num} \u20BA/${up.unit}\u2069`;
 
 // The first screen decides whether a visitor stays. Sorted by discount it was the
 // clearance bin: hand creams, a lollipop, a toy car. The default now puts the
@@ -1278,7 +1278,7 @@ ${alts}
       <dl class="facts">
         ${o.brand ? `<div><dt>${esc(l.brand)}</dt><dd>${esc(o.brand)}</dd></div>` : ''}
         ${o.unit ? `<div><dt>${esc(l.size)}</dt><dd>\u2066${esc(o.unit)}\u2069</dd></div>` : ''}
-        <div><dt>${esc(l.unitPrice)}</dt><dd>${o.unit_price ? esc(unitLine(o.unit_price)) : `<span class="muted">${esc(t.noSize)}</span>`}</dd></div>
+        <div><dt>${esc(l.unitPrice)}</dt><dd>${o.unit_price ? esc(unitLine(o.unit_price, lang)) : `<span class="muted">${esc(t.noSize)}</span>`}</dd></div>
         <div><dt>${esc(l.store)}</dt><dd>${esc(storeName)}</dd></div>
         <div><dt>${esc(l.cat)}</dt><dd><a href="${esc(pathFor({ kind: 'cat', slug: o.category }, lang))}">${esc(catName)}</a></dd></div>
         <div><dt>${esc(l.cat2)}</dt><dd>${esc(catLabelOf(o, lang))}</dd></div>
