@@ -329,10 +329,15 @@ const url = (route, lang) => SITE + pathFor(route, lang);
 
 // The Monday and Sunday of an ISO week, so a week is written as dates a shopper reads.
 // "14-20 ديسمبر" when the week sits inside one month, otherwise both dates.
+// Arabic joins the two days with the word "إلى": a hyphen between two numbers is
+// a neutral character, so in a right-to-left line the bidi algorithm reverses the
+// pair and the week reads 20-14. A word cannot be reversed, and it reads better.
 const weekLabel = (a, b, lang) => {
   const fa = fmtDate(a, lang); const fb = fmtDate(b, lang);
+  const da = (fa.match(/^\d+/) || [''])[0]; const db = (fb.match(/^\d+/) || [''])[0];
   const ma = fa.replace(/^\d+\s*/, ''); const mb = fb.replace(/^\d+\s*/, '');
-  return ma === mb ? `${fa.match(/^\d+/)[0]}-${fb}` : `${fa} - ${fb}`;
+  if (lang === 'ar') return ma === mb ? `${da} \u0625\u0644\u0649 ${db} ${ma}` : `${fa} \u0625\u0644\u0649 ${fb}`;
+  return ma === mb ? `${da}-${db} ${ma}` : `${fa} - ${fb}`;
 };
 
 const isoWeekRange = (week) => {
