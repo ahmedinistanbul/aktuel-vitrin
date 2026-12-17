@@ -175,6 +175,8 @@ const CHAINS = [
   { id: 'happy', name: 'Happy Center', acc: '#E4002B', url: 'https://www.happycenter.com.tr/aktuel' },
 ];
 
+const BRAND = (() => { try { return JSON.parse(readFileSync('data/brand.json', 'utf8')); } catch { return { ar: 'Aktüel Vitrin', en: 'Aktüel Vitrin', tr: 'Aktüel Vitrin' }; } })();
+
 const CHAIN_T = {
   ar: { h: 'كل المتاجر', note: 'كل متاجر تركيا في مكان واحد. البطاقات المعلّمة بـ«نقرأه كل أسبوع» تفتح صفحات عروضنا، والباقي يفتح كتالوج المتجر على موقعه الرسمي.', open: 'كتالوج المتجر', ours: 'نقرأه كل أسبوع', offer: 'عرضًا', all: 'كل المتاجر' },
   en: { h: 'Every store', note: 'Every Turkish chain in one place. Cards marked “we read it weekly” open our own offer pages; the rest open that store’s own catalogue.', open: 'Store catalogue', ours: 'We read it weekly', offer: 'offers', all: 'All stores' },
@@ -432,7 +434,7 @@ ${isHome ? '<link rel="stylesheet" href="/assets/chat.css">' : ''}
 </head>
 <body data-api="${CHAT_API}" data-lang="${lang}">
 <header class="site-head"><div class="wrap head-in">
-  <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>Aktüel Vitrin</a>
+  <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
   <nav class="head-nav">${ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('')}</nav>
   <div class="lang">${langLinks}</div>
 </div></header>
@@ -538,7 +540,7 @@ if (ONLY.includes('ar')) {
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 ${VERIFY_META}<title>${lang === 'ar' ? 'الصفحة غير موجودة' : lang === 'tr' ? 'Sayfa bulunamadı' : 'Page not found'} — Aktüel Vitrin</title>
 <link rel="stylesheet" href="/assets/app.css"></head><body>
-<header class="site-head"><div class="wrap head-in"><a class="brand" href="/"><span class="dot">₺</span>Aktüel Vitrin</a>
+<header class="site-head"><div class="wrap head-in"><a class="brand" href="/"><span class="dot">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
 <nav class="head-nav"><a href="/">العربية</a><a href="/en/">English</a><a href="/tr/">Türkçe</a></nav></div></header>
 <main class="wrap" style="padding:48px 0"><h1>${lang === 'ar' ? 'الصفحة غير موجودة' : lang === 'tr' ? 'Sayfa bulunamadı' : 'Page not found'}</h1>
 <p>${lang === 'ar' ? 'الرابط الذي فتحته لم يعد موجوداً. العروض الحالية في الصفحة الرئيسية.' : lang === 'tr' ? 'Açtığın bağlantı artık yok. Güncel fırsatlar ana sayfada.' : 'That link is gone. This week\'s offers are on the home page.'}</p>
@@ -711,7 +713,7 @@ ${alts}
 </head>
 <body data-api="${CHAT_API}" data-lang="${lang}">
 <header class="site-head"><div class="wrap head-in">
-  <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>Aktüel Vitrin</a>
+  <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
   <nav class="head-nav">${ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('')}</nav>
   <div class="lang">${langLinks}</div>
 </div></header>
