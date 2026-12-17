@@ -2,6 +2,14 @@
 # Build the three languages and deploy. Called by the ingest runner after a
 # catalogue passes validation. Fails loudly rather than leaving a half-built dist.
 set -euo pipefail
+# The only publisher is the GitHub workflow, through scripts/pipeline.mjs. This
+# script is kept for a deliberate local rebuild, but it refuses to deploy unless it
+# is running in Actions or someone says so explicitly: a hand-run must not race CI
+# or replace a validated publication.
+if [ "${GITHUB_ACTIONS:-}" != "true" ] && [ "${ALLOW_LOCAL_DEPLOY:-}" != "1" ]; then
+  echo "publish.sh: refusing to deploy outside GitHub Actions (set ALLOW_LOCAL_DEPLOY=1 to override)." >&2
+  exit 2
+fi
 cd "$(dirname "$0")/.."
 pkill -f "node build.mjs" 2>/dev/null || true
 rm -rf dist

@@ -10,7 +10,7 @@
 
 import { readFileSync, writeFileSync, existsSync, appendFileSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validate, minProductsFor, stillOnSale, lastRuns, legacyIngestRuns, isDue, completeness, dropCheck } from './ingest/lib.mjs';
+import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validate, minProductsFor, stillOnSale, lastRuns, isDue, completeness, dropCheck } from './ingest/lib.mjs';
 
 const args = process.argv.slice(2);
 const flag = (n) => args.includes('--' + n);
@@ -431,19 +431,24 @@ await step('status', () => {
   // The pipeline's own runs, shaped for the admin table, plus the retired runner's
   // chain log kept for reference. Before this the table read the retired log and
   // showed its last entry from 00:28 as the newest thing that ever happened.
-  const log = lastRuns(50).map((r) => {
+  // This run's own entry goes in before the file is read, because finish() appends
+  // it only after every step has run: a status that can never describe the run that
+  // produced it is one run behind for ever.
+  const mapRun = (r) => {
     const failed = (r.steps || []).filter((x) => x.result === 'failed');
     return {
       at: r.at,
       chain: 'pipeline',
-      result: r.ok ? 'ok' : 'failed',
+      result: (r.ok === false || failed.length) ? 'failed' : 'ok',
       dry: Boolean(r.dry),
       parsed: (r.steps || []).find((x) => x.step === 'fetch-parse-validate') ? 'parsed' : '',
       published: '',
       duration_ms: r.duration_ms,
       problems: failed.map((x) => `${x.step}: ${x.detail || ''}`.slice(0, 200)),
     };
-  });
+  };
+  const inFlight = mapRun({ ...run, duration_ms: Date.now() - started });
+  const log = [...lastRuns(49).map(mapRun), inFlight];
   const status = {
     updated_at: new Date().toISOString(),
     pipeline: { at: run.at, ok: !DRY, dry: DRY, duration_ms: Date.now() - started, steps },
@@ -453,7 +458,6 @@ await step('status', () => {
       return { chain: c.id, name: c.name, source: c.source, days: c.days, paused: c.paused, last_ok_at: st.last_ok_at || null, catalogue_id: st.catalogue_id || null, count: st.count || 0, due_today: d.isDay, ran_today: d.ranToday };
     }),
     runs: log,
-    ingest_runs: legacyIngestRuns(50).slice(-50),
   };
   // Reverts done from the admin page write offers:v1 outside this pipeline, so the
   // history has to show them: read them back and carry them in the status.

@@ -9,6 +9,16 @@
 //
 // Exit code 0 = ran and fine (or nothing was due). Non-zero = a run failed.
 
+
+// RETIRED. The scheduled pipeline is scripts/pipeline.mjs, run by the GitHub
+// workflow; this runner predates it and its log stopped being written on
+// 2026-12-17. It is kept only as a reference and refuses to run unless someone
+// says so on purpose.
+if (process.env.RETIRED_RUNNER_OK !== '1') {
+  console.error('scripts/ingest/run.mjs is retired: the pipeline is scripts/pipeline.mjs (set RETIRED_RUNNER_OK=1 to run it anyway).');
+  process.exit(2);
+}
+
 import { readFileSync, existsSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import {

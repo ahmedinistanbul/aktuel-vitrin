@@ -32,4 +32,3 @@ for (const c of status.chains || []) {
   console.log(`  ${c.chain.padEnd(12)} count ${String(c.count || 0).padStart(4)}  last_ok ${c.last_ok_at || '—'}  due_today ${c.due_today}  ran_today ${c.ran_today}${c.paused ? '  PAUSED' : ''}`);
 }
 console.log(`api offers: ${(offers.offers || []).length} ${JSON.stringify(byStore)}`);
-if (status.ingest_runs) console.log(`legacy ingest log entries: ${status.ingest_runs.length} (retired runner, reference only)`);

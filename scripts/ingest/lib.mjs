@@ -123,13 +123,6 @@ export function lastRuns(limit = 40) {
   const lines = readFileSync(RUN_LOG, 'utf8').trim().split('\n').filter(Boolean);
   return lines.slice(-limit).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
 }
-// The old chain-level log, kept only so the admin can still read the retired
-// runner's history if anyone asks what it did.
-export function legacyIngestRuns(limit = 40) {
-  if (!existsSync(PATHS.log)) return [];
-  const lines = readFileSync(PATHS.log, 'utf8').trim().split('\n').filter(Boolean);
-  return lines.slice(-limit).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
-}
 
 // A chain is due when today is one of its publication days and it has not had a
 // successful run since midnight. Nothing is inferred about catalogues we cannot see.
