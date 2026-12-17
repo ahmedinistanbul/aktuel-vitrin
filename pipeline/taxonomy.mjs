@@ -74,8 +74,27 @@ const STRONG_FOOD = [
   ['pantry', ['AYÇİÇEK YAĞI', 'ZEYTİNYAĞI', 'MAKARNA', 'PİRİNÇ', 'BULGUR', 'UN ', 'ŞEKER', 'SALÇA', 'TUZ ']],
 ];
 
+// A cosmetic or household word wins over any food word in the same name. Without
+// this, a hair dye called "Koyu Kahve" is a drink and a toothpaste named "Çay &
+// Kahve" is a beverage, and the wrong category then feeds the related strip, the
+// search ranking and the aisle comparison at once.
+const NON_FOOD = [
+  ['personal-care', ['ŞAMPUAN', 'DİŞ MACUNU', 'DİŞ FIRÇA', 'DİŞ İPİ', 'MASKARA', 'RUJ', 'OJE', 'EYELINER', 'FAR ', 'PARFÜM', 'DEODORANT', 'ROLL-ON', 'TIRAŞ', 'JİLET', 'HİJYENİK PED', 'ISLAK HAVLU', 'SAÇ BOYASI', 'SAÇ SPREY', 'SAÇ MASKESİ', 'SAÇ KREMİ', 'SAÇ SERUMU', 'ŞEKİLLENDİRİCİ', 'FÖN SÜTÜ', 'YÜZ TEMİZLEME', 'YÜZ TONİK', 'YÜZ KREMİ', 'BB KREM', 'EL KREMİ', 'GÜNEŞ KREMİ', 'VÜCUT LOSYON', 'EL LOSYON', 'BODY MIST', 'VÜCUT MIST', 'DUŞ JELİ', 'SABUN', 'GÖZ ALICI', 'PALETTE GÖZ', 'TONİK', 'SERUM', 'MASKARA', 'KAPATICI', 'ALLIK', 'FONDÖTEN', 'KOLAJEN KREM']],
+  ['cleaning', ['DETERJAN', 'ÇAMAŞIR SUYU', 'BULAŞIK TABLET', 'YUMUŞATICI', 'OVMA KREMİ', 'KİREÇ ÇÖZÜCÜ', 'YAĞ ÇÖZÜCÜ', 'CAM TEMİZLEYİCİ', 'YÜZEY TEMİZLEYİCİ']],
+  ['paper', ['TUVALET KAĞIDI', 'KAĞIT HAVLU', 'PEÇETE', 'RULO KAĞIT']],
+  ['home-living', ['TENCERE', 'TAVA ', 'FİNCAN', 'BARDAK', 'TABAK', 'ÇATAL', 'KAŞIK', 'BIÇAK SETİ', 'SAKLAMA KABI', 'NEVRESİM', 'BATTANİYE', 'HALI', 'AMPUL', 'SÜPÜRGE', ' ÜTÜ ']],
+  ['clothing', ['TİŞÖRT', 'PANTOLON', 'ÇORAP', 'MONT', 'KAZAK', 'PİJAMA', 'İÇ ÇAMAŞIR', 'EŞOFMAN', 'GÖMLEK', 'TERLİK']],
+];
+const decodeEnt = (v) => String(v == null ? '' : v)
+  .replace(/&#(\d+);/g, (m, d) => String.fromCharCode(Number(d)))
+  .replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCharCode(parseInt(h, 16)))
+  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
+
 export function classifyBim(title, brand) {
-  const t = ' ' + String(title || '').toLocaleUpperCase('tr-TR') + ' ' + String(brand || '').toLocaleUpperCase('tr-TR') + ' ';
+  const t = ' ' + decodeEnt(title).toLocaleUpperCase('tr-TR') + ' ' + decodeEnt(brand).toLocaleUpperCase('tr-TR') + ' ';
+  for (const [slug, words] of NON_FOOD) {
+    for (const w of words) if (t.includes(w.toLocaleUpperCase('tr-TR'))) return slug;
+  }
   for (const [slug, words] of STRONG_FOOD) {
     for (const w of words) if (t.includes(w)) return slug;
   }
