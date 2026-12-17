@@ -66,10 +66,19 @@
     write(a);
   })();
 
-  var ALL = [];
-  try { ALL = JSON.parse(document.getElementById('page-data').textContent) || []; } catch (e) { ALL = []; }
+  // The offers file the listing pages use. The list is drawn once it arrives; the
+  // page has nothing to paint before that, so it shows the empty state meanwhile.
   var byId = {};
-  ALL.forEach(function (o) { byId[o.id] = o; });
+  function index(j) {
+    var arr = Array.isArray(j) ? j : (j && j.offers) || [];
+    byId = {};
+    arr.forEach(function (o) { byId[o.id] = o; });
+  }
+  try { var inline = JSON.parse((document.getElementById('page-data') || {}).textContent || '[]'); if (inline && inline.length) index(inline); } catch (e) {}
+  var SRC = document.documentElement.getAttribute('data-offers-src') || '/data/page.json';
+  fetch(SRC, { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (j) { if (!Object.keys(byId).length) index(j); render(); })
+    .catch(function () {});
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
 

@@ -388,7 +388,7 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 .calmeta dd { margin: 0; font-weight: 500; }
 
 /* Add-to-list button on every card, and the bar that says how many are on the list. */
-.addbtn { position: absolute; top: .4rem; inset-inline-end: .4rem; width: 26px; height: 26px; border-radius: 50%;
+.addbtn { position: absolute; inset-block-end: .4rem; inset-inline-end: .4rem; width: 26px; height: 26px; border-radius: 50%;
   display: grid; place-items: center; background: rgba(255,255,255,.94); color: var(--brand, #0b6b4f);
   font-size: 1.05rem; font-weight: 700; line-height: 1; box-shadow: 0 1px 3px rgba(0,0,0,.18); cursor: pointer; z-index: 3; }
 .addbtn:active { transform: scale(.92); }

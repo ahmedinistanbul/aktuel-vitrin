@@ -3,10 +3,28 @@
    survives a language switch, and is mirrored in localStorage. */
 (function () {
   var grid = document.getElementById('grid');
+  if (!grid) return;
+  // The offers arrive as a separate cacheable file rather than inline in every page.
+  // The cards on the first screen are already in the HTML, so nothing waits on this
+  // fetch to paint; it is pulled at idle, and any search, filter or sort that lands
+  // first simply waits for the same request.
   var dataEl = document.getElementById('page-data');
-  if (!grid || !dataEl) return;
-  var ALL;
-  try { ALL = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  var ALL = [];
+  var loaded = false;
+  var loading = null;
+  var SRC = document.documentElement.getAttribute('data-offers-src') || '/data/page.json';
+  function loadAll() {
+    if (loaded) return Promise.resolve(ALL);
+    if (loading) return loading;
+    loading = fetch(SRC, { credentials: 'omit' })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (j) { ALL = Array.isArray(j) ? j : (j && j.offers) || []; loaded = ALL.length > 0; return ALL; })
+      .catch(function () { return ALL; });
+    return loading;
+  }
+  if (dataEl) {
+    try { var inline = JSON.parse(dataEl.textContent); if (Array.isArray(inline) && inline.length) { ALL = inline; loaded = true; } } catch (e) {}
+  }
   var LANG = document.documentElement.getAttribute('data-lang') || 'tr';
   var T = JSON.parse(document.getElementById('ui-strings').textContent);
   var PAGE = 40;
@@ -206,6 +224,12 @@
   }
 
   function render(reset) {
+    if (!loaded) {
+      // Nothing to filter yet: keep the server-rendered cards on screen and render
+      // once the file arrives, so a fast tap never blanks the grid.
+      loadAll().then(function () { if (loaded) render(reset); });
+      return;
+    }
     var list = filtered();
     if (reset) state.shown = PAGE;
     grid.innerHTML = list.slice(0, state.shown).map(card).join('');
@@ -259,7 +283,11 @@
   readUrl();
   if (q && state.q) q.value = state.q;
   syncChips();
-  render(true);
+  var wantsView = !!(state.q || state.store !== (scopeStore || '') || state.cat !== (scopeCat || '') || state.disc || state.price || state.sort !== 'smart');
+  if (loaded) render(true);
+  else if (wantsView) render(true);          // a filtered URL renders once the file lands
+  if (window.requestIdleCallback) window.requestIdleCallback(loadAll, { timeout: 2500 });
+  else setTimeout(loadAll, 1200);
 
   function refreshFromApi() {
     if (!API || !window.fetch) return;

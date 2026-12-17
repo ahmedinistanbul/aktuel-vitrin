@@ -584,7 +584,7 @@ function pageShell({ lang, route, title, desc, body, offers, h1, lead, scope }) 
     ['u50', '50-100', '100-200', '200p'].map((k) => `<button class="chip" data-f-price="${k}" aria-pressed="false">${esc(t.priceBands[k])}</button>`).join('');
   const first = sortOffers(offers).slice(0, 40);
   return `<!doctype html>
-<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-generated="${data.generated_at}" data-offer-base="${lang === 'ar' ? '/offer/' : '/' + lang + '/offer/'}">
+<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-generated="${data.generated_at}" data-offers-src="/data/page.json" data-offer-base="${lang === 'ar' ? '/offer/' : '/' + lang + '/offer/'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -666,7 +666,7 @@ ${scope === 'cat' ? '' : `<div class="chips">${catChips}</div>`}
 <div class="active" id="active-filters"></div>
 </div><div class="sheet-foot"><button type="button" class="btn-primary" data-close>${esc(t.showAll.replace('{n}', String(offers.length)))}</button></div></div></div>
 <script id="ui-strings" type="application/json">${ui}</script>
-<script id="page-data" type="application/json">${payload}</script>
+
 <script src="/assets/lexicon.js" defer></script>
 <script src="/assets/app.js" defer></script>
 <script src="/assets/sheets.js" defer></script>
@@ -867,6 +867,17 @@ for (const lang of LANGS) {
 
 // data + robots + sitemap
 writeFileSync('dist/data/offers.json', JSON.stringify(data));
+
+// The offers the pages filter over, as one cacheable file instead of inline in every
+// page. Same fields the inline payload used to carry, so nothing downstream changes.
+const PAGE_FIELDS = ['id', 'title', 'brand', 'unit', 'price', 'old_price', 'discount_pct', 'store', 'category', 'image', 'valid', 'source', 'price_stamped', 'unit_price'];
+const slimAll = data.offers.map((o) => {
+  const out = {};
+  for (const k of PAGE_FIELDS) if (o[k] !== undefined && o[k] !== null) out[k] = o[k];
+  return out;
+});
+writeFileSync('dist/data/page.json', JSON.stringify(slimAll).replace(/</g, '\\u003c'));
+console.log(`offers file: ${Math.round(Buffer.byteLength(JSON.stringify(slimAll)) / 1024)} KB for ${slimAll.length} offers`);
 writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 const urls = [];
 for (const route of routes) {
