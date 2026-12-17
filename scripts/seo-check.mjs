@@ -85,6 +85,35 @@ try {
   console.log(`sitemap: ${urls.length} URLs, ${missing.length} without a page`);
 } catch { problems.push({ url: '/sitemap.xml', problem: 'sitemap missing from the build' }); }
 
+// robots.txt is the other half of discovery: the sitemap is only found because
+// robots.txt points at it, so a build that ships one without the other publishes a
+// sitemap nothing asks for. A whole-site Disallow is the same failure with a worse
+// symptom, and it is one line away from the rule that points at the sitemap.
+try {
+  const robots = readFileSync('dist/robots.txt', 'utf8');
+  if (!/^Sitemap:\s*https:\/\/aktuel-vitrin\.pages\.dev\/sitemap\.xml\s*$/m.test(robots)) {
+    problems.push({ url: '/robots.txt', problem: 'robots.txt has no Sitemap line for this site' });
+  }
+  if (/^Disallow:\s*\/\s*$/m.test(robots)) problems.push({ url: '/robots.txt', problem: 'robots.txt disallows the whole site' });
+  console.log(`robots.txt: ${robots.split('\n').filter((l) => l.trim()).length} lines`);
+} catch { problems.push({ url: '/robots.txt', problem: 'robots.txt missing from the build' }); }
+
+// The top-level 404.html is what stops Cloudflare Pages from falling back to
+// index.html: without it, every path it cannot match - /sitemap.xml included -
+// answers 200 with the home page, and Search Console refuses a sitemap it is handed
+// the home page for. The page itself must not claim to be the home page either: a
+// 404 whose canonical points at the site root tells Google the junk URL is the site.
+try {
+  const nf = readFileSync('dist/404.html', 'utf8');
+  const home = readFileSync('dist/index.html', 'utf8');
+  const titleOf = (h) => ((h.match(/<title>([^<]*)<\/title>/) || [])[1] || '').trim();
+  if (!/<meta name="robots" content="noindex">/.test(nf)) problems.push({ url: '/404.html', problem: '404.html does not carry noindex' });
+  if (/rel="canonical"/.test(nf)) problems.push({ url: '/404.html', problem: '404.html claims a canonical' });
+  if (!titleOf(nf)) problems.push({ url: '/404.html', problem: '404.html has no title' });
+  else if (titleOf(nf) === titleOf(home)) problems.push({ url: '/404.html', problem: '404.html carries the home page title' });
+  console.log(`404.html: noindex ${/<meta name="robots" content="noindex">/.test(nf) ? 'yes' : 'no'}, canonical ${/rel="canonical"/.test(nf) ? 'yes' : 'no'}`);
+} catch { problems.push({ url: '/404.html', problem: '404.html missing from the build: Pages would answer every missing path with the home page' }); }
+
 const dupTitles = [...seenTitles.entries()].filter(([, n]) => n > 3).slice(0, 10);
 for (const [t, n] of dupTitles) problems.push({ url: `${n} pages`, problem: `duplicate title: ${t.slice(0, 60)}` });
 
@@ -96,7 +125,7 @@ for (const p of problems) {
 // These are the ones that must never ship. Image dimensions and short descriptions
 // are reported but do not block, because a fix for them is cosmetic next to a
 // page with no canonical at all.
-const FATAL = [/^no <title>/, /^no meta description/, /^no canonical/, /^hreflang missing/, /^no JSON-LD/, /^JSON-LD does not parse/, /offer missing/];
+const FATAL = [/^no <title>/, /^no meta description/, /^no canonical/, /^hreflang missing/, /^no JSON-LD/, /^JSON-LD does not parse/, /^offer missing/, /^sitemap missing from the build/, /^robots\.txt missing from the build/, /^robots\.txt has no Sitemap line/, /^robots\.txt disallows/, /^404\.html missing from the build/, /^404\.html claims a canonical/, /^404\.html does not carry noindex/, /^404\.html carries the home page title/, /^404\.html has no title/];
 const fatal = problems.filter((p) => FATAL.some((re) => re.test(p.problem)));
 console.log(`checked ${checked} pages, ${problems.length} problems, ${fatal.length} fatal`);
 for (const [k, n] of Object.entries(byProblem).sort((a, b) => b[1] - a[1])) {

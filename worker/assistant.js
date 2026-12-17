@@ -492,7 +492,12 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
     for (const w of qWords.slice(0, 4)) entries.push({ q: [w], phrases: [[w]], pt: [], nonFood: NONFOOD.has(w) });
   }
   const cheapAsked = /(cheapest|cheaper|cheap|أرخص|ارخص|الارخص|الأرخص|رخيص|ucuz|en ucuz)/.test(String(question).toLowerCase());
-  const asksNonFood = entries.some((e) => e.nonFood);
+  // A non-food question is recognised by any word it uses, not only by a lexicon
+  // entry: "Saç Spreyi" and "Avantaj Paketi" carried the answer past the NONFOOD
+  // filter as if the shopper had asked for food, and every matching offer was
+  // dropped by the rule that exists to keep food questions food-only.
+  const asksNonFood = entries.some((e) => e.nonFood)
+    || qWords.some((w) => [...NONFOOD].some((n) => sameToken(w, n)));
   const storeAsked = (STORE_WORDS.find(([, re]) => re.test(String(question))) || [null])[0];
   const storesAsked = STORE_WORDS.filter(([, re]) => re.test(String(question))).map(([id]) => id);
   // "and the cheapest of those?" has no product of its own: it points at the
@@ -853,6 +858,13 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
     return false;
   };
   shortlist = shortlist.filter((o) => typeOk(o));
+  // A question about a whole category ("temizlik", "pyjamas") names no product word
+  // that any single title carries, so the gate empties the list. That is not an
+  // unknown product - the category the question points at is the answer, and the
+  // earlier category fallback ran before the gate and was then thrown away by it.
+  if (!shortlist.length && hintCats.size && !lastIsType) {
+    shortlist = pool.filter((o) => hintCats.has(o.category) && allowed(o)).slice(0, 40);
+  }
 
   if (!shortlist.length) return answered(NOT_COVERED[lang] || NOT_COVERED.en);
 

@@ -37,6 +37,11 @@ const cfToken = () => {
 
 const started = Date.now();
 const steps = [];
+// The run's tail runs once, from either the success path or a failed step. It is
+// declared here, with the run state, because a failure can happen before the tail
+// code at the bottom of this file is reached and a `let` down there would still be
+// in its temporal dead zone when the failure path calls it.
+let tailRan = false;
 const run = { at: new Date().toISOString(), steps, ok: false, dry: DRY };
 
 // Cut on a word boundary, never mid-word, and say that it was cut.
@@ -48,7 +53,7 @@ function clip(text, max) {
   return (cut > max * 0.6 ? head.slice(0, cut) : head).replace(/[\s,;:.\-]+$/, '') + '\u2026';
 }
 
-async function step(name, fn) {
+async function step(name, fn, opts = {}) {
   const t0 = Date.now();
   const entry = { step: name, at: new Date().toISOString(), result: 'running', dry: DRY };
   steps.push(entry);
@@ -81,12 +86,23 @@ async function step(name, fn) {
         entry.rolled_back = true;
       }
     } catch { /* the log line records the failure either way */ }
-    // Push the status before exiting: a red run that deployed something has to say
-    // so in the status the admin page reads, not leave the previous run as current.
-    try { await pushStatus(); } catch { /* the exit code and the log line still record the failure */ }
-    finish();
+    // A failed step still ends with a status push and an alert. This used to push
+    // the status here and exit on the spot, so a red run never reached the alert
+    // step: the run history filled with failures and the inbox stayed empty. A
+    // tail step that fails must not re-enter the tail, hence opts.tail.
+    if (opts.tail) return;
+    await runTail();
     process.exit(1);
   }
+}
+
+// alert.mjs decides what to send by reading data/pipeline-last.json, so this run's
+// own record has to be on disk before the alert runs, not after it.
+function writeLastRun() {
+  try {
+    const log = readJson('data/pipeline-last.json', {});
+    if (!DRY) writeJson('data/pipeline-last.json', { ...run, previous_at: log.at || null });
+  } catch { /* the JSONL line below is the record that matters */ }
 }
 
 function finish() {
@@ -95,10 +111,7 @@ function finish() {
   // A dry run is logged as a dry run: the history must never read as a publish.
   appendFileSync('data/pipeline-runs.jsonl', JSON.stringify({ ...run, dry: DRY }) + '\n');
   if (DRY) console.log('DRY RUN - nothing published, nothing deployed');
-  try {
-    const log = readJson('data/pipeline-last.json', {});
-    if (!DRY) writeJson('data/pipeline-last.json', { ...run, previous_at: log.at || null });
-  } catch { /* the log line above is the record that matters */ }
+  writeLastRun();
 }
 
 // ---------- chains ----------
@@ -304,12 +317,57 @@ if (!NO_BUILD && !DRY) await step('seo-gate', () => {
 });
 
 // ---------- deploy + verify ----------
-const deployStep = () => {
+// What an unknown path gets is decided in two places. In the repository, by the
+// top-level dist/404.html: Pages serves it for any path it cannot match, and its
+// absence is what turns on the single-page-app fallback, where every missing path -
+// /sitemap.xml included - answers 200 with the home page HTML. Search Console
+// refused the sitemap as unfetchable for sixteen hours that way, because it was
+// handed the home page's canonical at an XML URL. The second place is the Pages
+// project, which can also be set to the SPA fallback explicitly; that leaves no
+// trace in any diff here, so it is read before every deploy and the run stops rather
+// than publishing on top of a fallback that can swallow an asset.
+const NOT_FOUND_MODE = '404-page';
+async function pagesProject(token) {
+  const headers = { authorization: `Bearer ${token}`, 'content-type': 'application/json' };
+  let account = process.env.CLOUDFLARE_ACCOUNT_ID || '';
+  if (!account) {
+    const res = await fetch('https://api.cloudflare.com/client/v4/accounts', { headers });
+    const body = await res.json().catch(() => ({}));
+    account = ((body.result || [])[0] || {}).id || '';
+    if (!res.ok || !account) throw new Error('cannot list the Cloudflare accounts: ' + clip(JSON.stringify(body.errors || body), 160));
+  }
+  const base = `https://api.cloudflare.com/client/v4/accounts/${account}/pages/projects/aktuel-vitrin`;
+  const res = await fetch(base, { headers });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error('cannot read the Pages project: ' + clip(JSON.stringify(body.errors || body), 160));
+  return { base, headers, project: body.result || {} };
+}
+async function checkNotFoundMode(token) {
+  const { project } = await pagesProject(token);
+  const mode = (((project.deployment_configs || {}).production) || {}).not_found_handling;
+  if (mode === 'single-page-application') {
+    throw new Error('the Pages project is set to the single-page-application fallback: every missing path, /sitemap.xml included, would answer 200 with the home page (set not_found_handling back to ' + NOT_FOUND_MODE + ' in the Pages project settings)');
+  }
+  return mode ? `not_found_handling ${mode}` : `not_found_handling unset: the top-level 404.html disables the fallback`;
+}
+
+const deployStep = async () => {
   if (NO_DEPLOY || DRY) return 'skipped (no-deploy)';
   if (!CAN_PUBLISH) return 'skipped (not the publisher: run with --deploy to publish)';
   const token = cfToken();
   if (!token) throw new Error('no Cloudflare token in the environment');
   const env = { ...process.env, CLOUDFLARE_API_TOKEN: token };
+  // A read that fails (an API hiccup, a token without Pages:Read) is not a reason to
+  // stop a deploy: the live probes in the verify step below are the hard gate.
+  let modeNote = 'fallback mode unchecked';
+  try {
+    modeNote = await checkNotFoundMode(token);
+  } catch (e) {
+    // Only a project actually set to the SPA fallback stops the deploy; a read that
+    // failed for any other reason is reported and the live probes below judge it.
+    if (/single-page-application/.test(String(e && e.message))) throw e;
+    modeNote = 'fallback mode unchecked: ' + clip(String((e && e.message) || e), 120);
+  }
   const out = execFileSync('npx', ['wrangler', 'pages', 'deploy', 'dist', '--project-name', 'aktuel-vitrin', '--branch', 'main', '--commit-dirty=true'], { env }).toString();
   const id = (out.match(/https:\/\/([a-z0-9]+)\.aktuel-vitrin\.pages\.dev/) || [])[1] || 'unknown';
   const pages = execFileSync('bash', ['-lc', 'find dist -name index.html | wc -l']).toString().trim();
@@ -328,7 +386,7 @@ const deployStep = () => {
     degraded: stale.join(','),
     freshness: fresh,
   });
-  return { detail: `deploy ${id}, ${pages} pages, ${(snap.offers || []).length} offers${stale.length ? ', DEGRADED: ' + stale.join(',') : ''}` };
+  return { detail: `deploy ${id}, ${pages} pages, ${(snap.offers || []).length} offers${stale.length ? ', DEGRADED: ' + stale.join(',') : ''}, ${modeNote}` };
 };
 const perChain = (list) => list.reduce((m, o) => ({ ...m, [o.store]: (m[o.store] || 0) + 1 }), {});
 
@@ -507,7 +565,7 @@ await step('push-snapshot', () => {
   return 'snapshot and deploy record pushed' + (deployId ? ` (versioned as snapshot:${deployId})` : '');
 });
 
-await step('verify', () => {
+await step('verify', async () => {
   if (NO_DEPLOY || DRY) return 'skipped';
   const css = execFileSync('bash', ['-lc', 'curl -s "https://aktuel-vitrin.pages.dev/assets/app.css?v=$(date +%s)"']).toString();
   if (!css.includes('--brand')) throw new Error('served app.css is not the real stylesheet');
@@ -524,7 +582,29 @@ await step('verify', () => {
   if (apiCount !== built) throw new Error(`API ${apiCount} vs build ${built} after 90s`);
   const notFound = execFileSync('bash', ['-lc', 'curl -s -o /dev/null -w "%{http_code}" https://aktuel-vitrin.pages.dev/no-such-page-xyz']).toString().trim();
   if (notFound !== '404') throw new Error('unknown paths are not 404 (' + notFound + ')');
-  return `css real, api ${apiCount} = build ${built}, 404 ok`;
+  // The sitemap is the only route Google has to 2,900 pages, and it was refused as
+  // unfetchable when an XML URL answered with the app shell instead. Two things have
+  // to hold after every deploy: the real assets answer as themselves, and a path that
+  // does not exist answers 404 rather than a page with a 200.
+  const probe = async (path) => {
+    const res = await fetch('https://aktuel-vitrin.pages.dev' + path, { cache: 'no-store', headers: { 'cache-control': 'no-cache' } });
+    return { status: res.status, type: res.headers.get('content-type') || '', body: await res.text() };
+  };
+  const sm = await probe('/sitemap.xml');
+  if (sm.status !== 200) throw new Error(`/sitemap.xml answered ${sm.status}`);
+  if (!/xml/i.test(sm.type)) throw new Error(`/sitemap.xml answered as ${sm.type}`);
+  if (!/^(<\?xml|<urlset)/.test(sm.body.trim())) throw new Error('/sitemap.xml is not XML: the fallback page was served at its URL');
+  const smUrls = (sm.body.match(/<loc>/g) || []).length;
+  if (smUrls < 100) throw new Error(`/sitemap.xml holds ${smUrls} URLs`);
+  const rb = await probe('/robots.txt');
+  const rbSitemap = /^Sitemap:/m.test(rb.body);
+  if (rb.status !== 200 || !rbSitemap) throw new Error(`/robots.txt answered ${rb.status} and ${rbSitemap ? 'names' : 'does not name'} a sitemap`);
+  const stamp = Date.now();
+  for (const path of [`/no-such-asset-${stamp}.xml`, `/no-such-asset-${stamp}.txt`]) {
+    const r = await probe(path);
+    if (r.status !== 404) throw new Error(`${path} answered ${r.status} ${r.type}, not 404: the fallback is being served at asset URLs (not_found_handling has to be ${NOT_FOUND_MODE})`);
+  }
+  return `css real, api ${apiCount} = build ${built}, 404 ok, sitemap ${smUrls} URLs as XML, missing .xml/.txt 404`;
 });
 
 // The status push is a function, not just a step: a run that fails after it has
@@ -571,21 +651,36 @@ async function pushStatus() {
   return 'run log and status pushed';
 }
 
-// The alert path runs on every publish run: a failed run, a chain that dropped, or
-// a chain whose prices are older than its own cadence. A send that fails is logged
-// and dropped by alert.mjs itself; an alert must never be the reason a publish fails.
-await step('alert', () => {
+// The last thing a run does, green or red: push the status, then alert, then write
+// the record. The alert is in the finally because the status push is the step most
+// likely to fail (a KV quota, an expired token), and a red run whose own alert never
+// ran is a run nobody hears about. There is exactly one alert call site: alert.mjs
+// has no cross-run dedupe, so a second one would send the same failure twice.
+async function runTail() {
+  if (tailRan) return;
+  tailRan = true;
+  run.ok = !steps.some((s) => s.result === 'failed');
   try {
-    const out = execFileSync('bash', ['-lc', 'node scripts/alert.mjs'], { env: process.env, stdio: 'pipe' }).toString().trim();
-    return out.split('\n').pop() || 'no alert needed';
-  } catch (e) {
-    return 'alert step could not run: ' + String((e && e.message) || e).slice(0, 120);
+    await step('status', pushStatus, { tail: true });
+  } finally {
+    run.duration_ms = Date.now() - started;
+    writeLastRun();
+    // The alert path covers a failed run, a chain that dropped, and a chain whose
+    // prices are older than its own cadence. A send that fails is logged and dropped
+    // by alert.mjs itself; an alert must never be the reason a publish fails. A dry
+    // run asks for a dry alert, so a "publish nothing" run cannot email either.
+    await step('alert', () => {
+      try {
+        const out = execFileSync('bash', ['-lc', 'node scripts/alert.mjs' + (DRY ? ' --dry-run' : '')], { env: process.env, stdio: 'pipe' }).toString().trim();
+        return out.split('\n').pop() || 'no alert needed';
+      } catch (e) {
+        return 'alert step could not run: ' + String((e && e.message) || e).slice(0, 120);
+      }
+    }, { tail: true });
+    finish();
   }
-});
+}
 
-await step('status', pushStatus);
-
-run.ok = true;
-finish();
+await runTail();
 console.log(`pipeline finished in ${Math.round((Date.now() - started) / 1000)}s`);
 
