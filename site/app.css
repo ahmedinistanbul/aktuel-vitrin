@@ -428,3 +428,6 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
   font: inherit; font-weight: 700; font-size: .9rem; cursor: pointer; }
 .btn-add span { font-size: 1.1rem; line-height: 1; }
 .btn-add.done { background: var(--brand, #0b6b4f); color: #fff; }
+
+/* The no-JavaScript "more" link: hidden when scripts run, shown when they do not. */
+.morelink { display: none; }

@@ -360,6 +360,9 @@ const pathFor = (route, lang) => {
   if (route.kind === 'catalog') return `${base}catalog/${route.store}/${route.week}/`;
   if (route.kind === 'calendar') return `${base}calendar/`;
   if (route.kind === 'list') return `${base}list/`;
+  if (route.kind === 'page') {
+    return route.base === 'store' ? `${base}store/${route.store}/page/${route.n}/` : `${base}page/${route.n}/`;
+  }
   if (route.kind === 'chat') return `${base}chat/`;
   return base;
 };
@@ -557,6 +560,13 @@ function pageShell({ lang, route, title, desc, body, offers, h1, lead, scope }) 
   // Only the fields the page's own scripts read: the full offer objects carry three
   // descriptions each and a source URL, and none of that is used in the browser.
   const CLIENT_FIELDS = ['id', 'title', 'brand', 'unit', 'price', 'old_price', 'discount_pct', 'store', 'category', 'image', 'valid', 'source', 'price_stamped', 'unit_price'];
+  // Where "more" goes with JavaScript off: page 2 of this same list.
+  const moreBase = route.kind === 'page' ? route.base : route.kind;
+  const moreTotal = moreBase === 'home' ? data.offers.length
+    : moreBase === 'store' ? data.offers.filter((o) => o.store === route.store).length : 0;
+  const moreNext = route.kind === 'page' ? route.n + 1 : 2;
+  const moreRoute = moreTotal > (moreNext - 1) * PER_PAGE
+    ? { kind: 'page', base: moreBase, store: route.store, n: moreNext } : null;
   const slim = (o) => {
     const out = {};
     for (const k of CLIENT_FIELDS) if (o[k] !== undefined && o[k] !== null) out[k] = o[k];
@@ -649,7 +659,7 @@ ${isHome ? '<link rel="stylesheet" href="/assets/chat.css">' : ''}
   ${(scope === 'calendar' || scope === 'list') ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => cardHTML(o, lang)).join('\n')}</div>`}
   <div id="empty" class="empty" style="display:none"><p id="empty-msg">${esc(t.noResults)}</p><button class="chip" type="button" data-clear="all">${esc(t.clearAll)}</button></div>
   ${(scope === 'calendar' || scope === 'list') ? '' : `<div class="count" id="count">${esc(t.shown.replace('{n}', String(Math.min(40, offers.length))).replace('{m}', String(offers.length)))}</div>
-  <div class="more"><button id="more-btn" type="button">${esc(t.loadMore)}</button></div>`}
+  <div class="more"><button id="more-btn" type="button">${esc(t.loadMore)}</button>${moreRoute ? `<noscript><style>.morelink{display:inline-block}</style></noscript><a class="morelink" href="${esc(pathFor(moreRoute, lang))}" rel="next">${esc(t.loadMore)}</a>` : ''}</div>`}
   ${isHome ? chainsHTML(lang) : ''}
 </main>
 <footer class="site-foot"><div class="wrap foot-in">
@@ -680,6 +690,15 @@ ${isHome ? `<script id="ui" type="application/json">${chatUi(lang)}</script><scr
 // ---- routes ----
 const routes = [{ kind: 'home' }, { kind: 'calendar' }, { kind: 'list' }];
 for (const s of STORES) if (data.offers.some((o) => o.store === s.id)) routes.push({ kind: 'store', store: s.id });
+// Real pages behind the "more" control, so the list is walkable with JavaScript off
+// and every offer is reachable by a link from the page before it.
+const PER_PAGE = 40;
+const pageCountOf = (n) => Math.ceil(n / PER_PAGE);
+for (const base of routes.slice()) {
+  if (base.kind !== 'home' && base.kind !== 'store') continue;
+  const total = base.kind === 'home' ? data.offers.length : data.offers.filter((o) => o.store === base.store).length;
+  for (let n = 2; n <= pageCountOf(total); n++) routes.push({ kind: 'page', base: base.kind, store: base.store, n });
+}
 const catCountsAll = {};
 data.offers.forEach((o) => { catCountsAll[o.category] = (catCountsAll[o.category] || 0) + 1; });
 for (const c of CATEGORIES) if ((catCountsAll[c.slug] || 0) >= 3) routes.push({ kind: 'cat', slug: c.slug });
@@ -720,6 +739,10 @@ const offersFor = (route) => {
   // The list page needs every offer on the page: the visitor's items can come from
   // any chain, and the per-chain totals compare all of them.
   if (route.kind === 'list') return data.offers;
+  if (route.kind === 'page') {
+    const all = sortOffers(route.base === 'store' ? data.offers.filter((o) => o.store === route.store) : data.offers);
+    return all.slice((route.n - 1) * PER_PAGE, route.n * PER_PAGE);
+  }
   if (route.kind === 'home') return data.offers;
   if (route.kind === 'store') return data.offers.filter((o) => o.store === route.store);
   return data.offers.filter((o) => o.category === route.slug);
@@ -795,7 +818,22 @@ for (const lang of LANGS) {
   for (const route of routes) {
     const offers = sortOffers(offersFor(route));
     let h1 = t.h1, lead = t.lead, title, desc, scope = 'all';
-    if (route.kind === 'list') {
+    if (route.kind === 'page') {
+      scope = route.base === 'store' ? 'store' : 'all';
+      const st2 = route.base === 'store' ? (STORE_BY_ID[route.store] || { name: route.store }) : null;
+      const total2 = route.base === 'store' ? data.offers.filter((o) => o.store === route.store).length : data.offers.length;
+      const pages = pageCountOf(total2);
+      h1 = st2
+        ? (lang === 'ar' ? `عروض ${st2.name} - صفحة ${route.n}` : lang === 'tr' ? `${st2.name} fırsatları - sayfa ${route.n}` : `${st2.name} offers - page ${route.n}`)
+        : (lang === 'ar' ? `كل العروض - صفحة ${route.n}` : lang === 'tr' ? `Tüm fırsatlar - sayfa ${route.n}` : `All offers - page ${route.n}`);
+      lead = lang === 'ar'
+        ? `الصفحة ${route.n} من ${pages}، بنفس ترتيب الصفحة الأولى. تعمل بلا جافاسكربت.`
+        : lang === 'tr'
+          ? `${pages} sayfanın ${route.n}. sayfası, ilk sayfayla aynı sırada. JavaScript gerekmez.`
+          : `Page ${route.n} of ${pages}, in the same order as the first page. Works without JavaScript.`;
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+    } else if (route.kind === 'list') {
       scope = 'list';
       h1 = t.listTitle;
       lead = t.listLead;
