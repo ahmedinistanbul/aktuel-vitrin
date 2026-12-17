@@ -370,3 +370,6 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 /* The price per kilo or litre, under the shelf price. */
 .unitp { font-size: .78rem; color: var(--muted, #6b7280); margin-top: .15rem; font-variant-numeric: tabular-nums; }
 .unitp.muted { font-style: italic; }
+
+/* The archive link under a store heading, and back from an archive week. */
+.archlink { display: inline-block; margin-top: .35rem; font-size: .82rem; color: var(--brand, #0b6b4f); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 1px; }

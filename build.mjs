@@ -1,5 +1,5 @@
 // Build the static site: node build.mjs
-import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
 import { parseSize, unitPrice } from './pipeline/size.mjs';
 import { CATEGORIES, CAT_BY_SLUG } from './pipeline/taxonomy.mjs';
 
@@ -81,6 +81,8 @@ const T = {
     disc: 'خصم', price: 'السعر', any: 'الكل', activeFilters: 'فلاتر مفعّلة', clearAll: 'مسح الكل',
     emptyWhy: 'لا توجد عروض تطابق {f}. جرّب تخفيف الفلاتر أو مسحها.',
     noSize: 'الحجم غير مذكور',
+    archiveLink: 'أرشيف كتالوجات هذا المتجر',
+    storeNow: 'عروض المتجر اليوم',
     priceBands: { u50: 'أقل من 50 ₺', '50-100': '50–100 ₺', '100-200': '100–200 ₺', '200p': '200 ₺ وأكثر' },
     catalogue: 'كتالوج', weekDeals: 'عروض الأسبوع',
     endsOn: 'ينتهي {d}', priceReadOn: 'السعر في {d}', filter: 'فلترة', allOffers: 'كل العروض', sortBy: 'الترتيب', showAll: 'اعرض {n} عرضاً', close: 'إغلاق',
@@ -107,6 +109,8 @@ const T = {
     disc: 'Discount', price: 'Price', any: 'Any', activeFilters: 'Active filters', clearAll: 'Clear all',
     emptyWhy: 'No offers match {f}. Try loosening or clearing the filters.',
     noSize: 'Size not stated',
+    archiveLink: "This store's catalogue archive",
+    storeNow: "This store's offers today",
     priceBands: { u50: 'under 50 ₺', '50-100': '50–100 ₺', '100-200': '100–200 ₺', '200p': '200 ₺ and up' },
     catalogue: 'Catalogue', weekDeals: "Week's deals",
     endsOn: 'Ends {d}', priceReadOn: 'Price as of {d}', filter: 'Filter', allOffers: 'All offers', sortBy: 'Sort', showAll: 'Show {n} offers', close: 'Close',
@@ -133,6 +137,8 @@ const T = {
     disc: 'İndirim', price: 'Fiyat', any: 'Tümü', activeFilters: 'Aktif filtreler', clearAll: 'Tümünü temizle',
     emptyWhy: '{f} için fırsat yok. Filtreleri gevşetmeyi veya temizlemeyi deneyin.',
     noSize: 'Boyut belirtilmemiş',
+    archiveLink: 'Bu marketin katalog arşivi',
+    storeNow: 'Bu marketin güncel fırsatları',
     priceBands: { u50: '50 ₺ altı', '50-100': '50–100 ₺', '100-200': '100–200 ₺', '200p': '200 ₺ ve üzeri' },
     catalogue: 'Katalog', weekDeals: 'Haftanın Fırsatları',
     endsOn: "{d}'e kadar", priceReadOn: "{d} fiyatı", filter: 'Filtrele', allOffers: 'Tüm fırsatlar', sortBy: 'Sırala', showAll: '{n} fırsatı göster', close: 'Kapat',
@@ -156,6 +162,7 @@ const STORES = [
   { id: 'happy', name: 'Happy Center', url: 'https://www.happycenter.com.tr/aktuel', catalogNote: { ar: 'عروض الأسبوع', en: "Week's offers", tr: 'Haftanın fırsatları' } },
 ];
 
+const STORE_BY_ID = Object.fromEntries(STORES.map((x) => [x.id, x]));
 const STORE_BADGE = { bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', a101: 'A101', migros: 'Migros', carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar', happy: 'Happy Center' };
 const ACTIVE_STORES = () => STORES.filter((st) => data.offers.some((o) => o.store === st.id));
 
@@ -314,10 +321,31 @@ const pathFor = (route, lang) => {
   if (route.kind === 'home') return base;
   if (route.kind === 'store') return `${base}store/${route.store}/`;
   if (route.kind === 'cat') return `${base}category/${route.slug}/`;
+  if (route.kind === 'catalog') return `${base}catalog/${route.store}/${route.week}/`;
   if (route.kind === 'chat') return `${base}chat/`;
   return base;
 };
 const url = (route, lang) => SITE + pathFor(route, lang);
+
+// The Monday and Sunday of an ISO week, so a week is written as dates a shopper reads.
+// "14-20 ديسمبر" when the week sits inside one month, otherwise both dates.
+const weekLabel = (a, b, lang) => {
+  const fa = fmtDate(a, lang); const fb = fmtDate(b, lang);
+  const ma = fa.replace(/^\d+\s*/, ''); const mb = fb.replace(/^\d+\s*/, '');
+  return ma === mb ? `${fa.match(/^\d+/)[0]}-${fb}` : `${fa} - ${fb}`;
+};
+
+const isoWeekRange = (week) => {
+  const m = /^(\d{4})-W(\d{2})$/.exec(week || '');
+  if (!m) return null;
+  const y = Number(m[1]); const n = Number(m[2]);
+  const jan4 = new Date(Date.UTC(y, 0, 4));
+  const dow = jan4.getUTCDay() || 7;
+  const mon = new Date(jan4.getTime() + (n - 1) * 7 * 86400000 - (dow - 1) * 86400000);
+  const sun = new Date(mon.getTime() + 6 * 86400000);
+  const iso = (d) => d.toISOString().slice(0, 10);
+  return [iso(mon), iso(sun)];
+};
 // The date we last read the price source, written in the reader's language.
 const liveStamp = (lang) => {
   const iso = MF_MARKET && MF_MARKET.generated_at ? String(MF_MARKET.generated_at).slice(0, 10) : null;
@@ -476,12 +504,24 @@ ${isHome ? '<link rel="stylesheet" href="/assets/chat.css">' : ''}
   <section class="topbar">
     <span class="weekline"><span class="live"></span><span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · <b>${offers.length}</b> ${esc(t.offers)}</span>
     <h1 class="h1-compact">${esc(h1)}</h1>
+    ${(() => {
+      // A page nobody links to is a page nobody finds: the store page points at its
+      // week archive, and each archive page points back at the store.
+      if (route.kind === 'store') {
+        const last = CATALOG.filter((c) => c.store === route.store).sort((a, b) => (a.week < b.week ? 1 : -1))[0];
+        const lr = last && isoWeekRange(last.week);
+        const lw = lr ? weekLabel(lr[0], lr[1], lang) : (last ? last.week : '');
+        return last ? `<a class="archlink" href="${esc(pathFor(last, lang))}">${esc(t.archiveLink)} \u2066${esc(lw)}\u2069</a>` : '';
+      }
+      if (route.kind === 'catalog') return `<a class="archlink" href="${esc(pathFor({ kind: 'store', store: route.store }, lang))}">${esc(t.storeNow)}</a>`;
+      return '';
+    })()}
   </section>
   <section class="controls">
     <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}"></label>
     <button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>${esc(t.filter)}</span><span class="fcount" id="fcount" hidden>0</span></button>
   </section>
-  ${scope === 'store' ? '' : `<div class="chips storerow">${storeChips}</div>`}
+  ${(scope === 'store' || scope === 'catalog') ? '' : `<div class="chips storerow">${storeChips}</div>`}
   ${isHome ? `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi" aria-controls="rubi-sheet"><span class="rubi-badge" aria-hidden="true">\u2726</span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>` : ''}
   <div class="sectrow"><h2>${esc(t.allOffers)}</h2><span class="sortnote">${esc(t.sortDisc)}</span></div>
   <div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => cardHTML(o, lang)).join('\n')}</div>
@@ -520,7 +560,38 @@ const catCountsAll = {};
 data.offers.forEach((o) => { catCountsAll[o.category] = (catCountsAll[o.category] || 0) + 1; });
 for (const c of CATEGORIES) if ((catCountsAll[c.slug] || 0) >= 3) routes.push({ kind: 'cat', slug: c.slug });
 
+// One page per chain per week, built from the weekly snapshots in data/history.
+// The snapshot is the only record of that week's prices, so a week that was never
+// stored never gets a page: nothing is reconstructed after the fact.
+const HISTORY = (() => {
+  const dir = 'data/history';
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).filter((f) => /^\d{4}-W\d{2}\.json$/.test(f)).map((f) => {
+    const j = JSON.parse(readFileSync(`${dir}/${f}`, 'utf8'));
+    return { week: j.week || f.replace('.json', ''), rows: j.rows || [] };
+  });
+})();
+// Older snapshots hold [id, store, price, day]; the product is recovered from the
+// current offer of the same id. When the product is gone from the current week the
+// row cannot be shown and is left out rather than shown without a title.
+const OFFER_BY_ID = new Map(data.offers.map((o) => [o.id, o]));
+const normRow = (r) => {
+  if (!Array.isArray(r)) return { ...r };
+  const o = OFFER_BY_ID.get(r[0]);
+  if (!o) return null;
+  return { id: r[0], store: r[1], price: r[2], title: o.title, unit: o.unit || '', image: o.image || '', category: o.category || '', old_price: o.old_price ?? null, discount_pct: o.discount_pct ?? null, valid: o.valid || null };
+};
+const CATALOG = [];
+for (const h of HISTORY) {
+  for (const st of STORES) {
+    const rows = h.rows.map(normRow).filter((r) => r && r.store === st.id && r.title);
+    if (rows.length >= 3) CATALOG.push({ kind: 'catalog', store: st.id, week: h.week, rows });
+  }
+}
+for (const c of CATALOG) routes.push(c);
+
 const offersFor = (route) => {
+  if (route.kind === 'catalog') return route.rows;
   if (route.kind === 'home') return data.offers;
   if (route.kind === 'store') return data.offers.filter((o) => o.store === route.store);
   return data.offers.filter((o) => o.category === route.slug);
@@ -595,7 +666,20 @@ for (const lang of LANGS) {
   for (const route of routes) {
     const offers = sortOffers(offersFor(route));
     let h1 = t.h1, lead = t.lead, title, desc, scope = 'all';
-    if (route.kind === 'store') {
+    if (route.kind === 'catalog') {
+      const s2 = STORE_BY_ID[route.store] || { name: route.store };
+      const range = isoWeekRange(route.week);
+      const wl = range ? weekLabel(range[0], range[1], lang) : route.week;
+      scope = 'catalog';
+      h1 = lang === 'ar' ? `كتالوج ${s2.name} أسبوع ${wl}` : lang === 'tr' ? `${s2.name} kataloğu, ${wl} haftası` : `${s2.name} catalogue, week of ${wl}`;
+      lead = lang === 'ar'
+        ? `${route.rows.length} منتجاً سجّلناه من كتالوج ${s2.name} في هذا الأسبوع، بالسعر الذي كان معروضاً حينها. صفحة أرشيف: الأسعار لا تتحدث بعد الأسبوع.`
+        : lang === 'tr'
+          ? `${s2.name} kataloğundan o hafta kaydettiğimiz ${route.rows.length} ürün, o günkü raf fiyatıyla. Arşiv sayfası: fiyatlar hafta kapandıktan sonra güncellenmez.`
+          : `The ${route.rows.length} products we recorded from the ${s2.name} catalogue that week, at the price shown then. An archive page: prices do not change after the week closes.`;
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+    } else if (route.kind === 'store') {
       const s = STORES.find((x) => x.id === route.store);
       scope = 'store';
       const isPriceStore = data.offers.some((o) => o.store === s.id && o.source === 'marketfiyati');
