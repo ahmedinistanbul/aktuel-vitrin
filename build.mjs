@@ -105,6 +105,10 @@ const T = {
     searchWord: 'بحث',
     addToList: 'أضف إلى القائمة',
     shareWhats: 'شارك على واتساب',
+    bestDeals: 'أقوى الخصومات',
+    bestLead: 'أكبر نسب الخصم في كتالوجات هذا الأسبوع، ومعها سعر الوحدة حتى يُرى الخصم على حقيقته: نسبة كبيرة على عبوة صغيرة ليست دائماً أرخص.',
+    bestRule: 'مرتبة بنسبة الخصم، ولا يظهر العرض إلا إذا كان له سعر وحدة معروف أو كان خصمه ٤٠٪ أو أكثر.',
+    bestUnit: 'سعر الوحدة',
     altSame: 'أرخص عند {store}: {price}',
     altCat: 'أرخص في نفس القسم عند {store}: {price}',
     altUnitNote: 'لنفس الوحدة',
@@ -162,6 +166,10 @@ const T = {
     searchWord: 'Search',
     addToList: 'Add to list',
     shareWhats: 'Share on WhatsApp',
+    bestDeals: 'Biggest discounts',
+    bestLead: 'The largest percentage discounts in this week\u2019s catalogues, each shown with its unit price, because a big percentage on a small pack is not always the cheaper buy.',
+    bestRule: 'Ordered by discount. An offer appears when it has a known unit price or a discount of 40% or more.',
+    bestUnit: 'Unit price',
     altSame: 'Cheaper at {store}: {price}',
     altCat: 'Cheaper in the same aisle at {store}: {price}',
     altUnitNote: 'for the same unit',
@@ -219,6 +227,10 @@ const T = {
     searchWord: 'Arama',
     addToList: 'Listeye ekle',
     shareWhats: "WhatsApp'ta paylaş",
+    bestDeals: 'En yüksek indirimler',
+    bestLead: 'Bu haftanın kataloglarındaki en yüksek yüzde indirimleri, birim fiyatıyla birlikte: küçük paketteki büyük yüzde her zaman daha ucuz değildir.',
+    bestRule: 'İndirime göre sıralı. Bir fırsat, birim fiyatı biliniyorsa veya indirimi %40 ve üzerindeyse listelenir.',
+    bestUnit: 'Birim fiyat',
     altSame: '{store} daha ucuz: {price}',
     altCat: 'Aynı reyonda daha ucuz, {store}: {price}',
     altUnitNote: 'aynı birim için',
@@ -418,6 +430,7 @@ const pathFor = (route, lang) => {
   if (route.kind === 'catalog') return `${base}catalog/${route.store}/${route.week}/`;
   if (route.kind === 'calendar') return `${base}calendar/`;
   if (route.kind === 'monthly') return `${base}prices/`;
+  if (route.kind === 'best') return `${base}best/`;
   if (route.kind === 'list') return `${base}list/`;
   if (route.kind === 'searchIndex') return `${base}search/`;
   if (route.kind === 'search') return `${route.lang ? (route.lang === 'ar' ? '/' : `/${route.lang}/`) : base}search/${route.slug}/`;
@@ -578,6 +591,26 @@ const WD = {
 // appear in every week we have recorded. With one week there is nothing to
 // compare, so the page says how many weeks it rests on and shows no change
 // rather than a line drawn from a baseline we invented.
+// The week's biggest discounts, each with its unit price, because a large
+// percentage on a small pack is not the cheaper buy. Nothing is ranked that we
+// cannot compare: an offer needs a known unit price or a discount of 40% or more.
+function bestBlock(lang) {
+  const t = T[lang];
+  const rows = data.offers
+    .filter((o) => Number(o.discount_pct) >= 20 && (o.unit_price || Number(o.discount_pct) >= 40))
+    .sort((a, b) => (Number(b.discount_pct) - Number(a.discount_pct)) || (Number(a.price) - Number(b.price)))
+    .slice(0, 40);
+  if (!rows.length) return `<section class="bestlist"><p class="muted">${esc(lang === 'ar' ? 'لا توجد خصومات مسجّلة هذا الأسبوع.' : lang === 'tr' ? 'Bu hafta kayıtlı indirim yok.' : 'No discounts recorded this week.')}</p></section>`;
+  const li = rows.map((o, i) => {
+    const st4 = STORES.find((s4) => s4.id === o.store);
+    return `<li><a class="brow" href="${esc(offerPath(lang, o.id))}">
+<span class="bhead"><span class="brank">${i + 1}</span><b class="bt">${esc(o.title)}</b><span class="bdisc">\u2066\u2212${esc(o.discount_pct)}%\u2069</span></span>
+<span class="bmeta"><span class="bstore">${esc(st4 ? st4.name : o.store)}</span><span class="bprice"><b>${esc(money(o.price, lang))}</b>${o.old_price ? `<span class="bwas">${esc(money(o.old_price, lang))}</span>` : ''}</span>${o.unit_price ? `<span class="bunit">${esc(t.bestUnit)} \u2066${esc(moneyParts(o.unit_price.value, lang).num)} \u20BA/${esc(o.unit_price.unit)}\u2069</span>` : ''}</span>
+</a></li>`;
+  }).join('');
+  return `<section class="bestlist"><p class="mlead">${esc(t.bestRule)}</p><ol class="bestul">${li}</ol></section>`;
+}
+
 function monthlyBlock(lang) {
   const t = T[lang];
   const weeks = HISTORY.map((h) => h.week).sort();
@@ -769,12 +802,12 @@ ${isHome ? '<link rel="stylesheet" href="/assets/chat.css">' : ''}
 <body data-api="${CHAT_API}" data-lang="${lang}">
 <header class="site-head"><div class="wrap head-in">
   <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
-  <nav class="head-nav">${ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('')}<a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a></nav>
+  <nav class="head-nav">${ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('')}<a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a><a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a></nav>
   <div class="lang">${langLinks}</div>
 </div></header>
 <main class="wrap">
   <section class="topbar">
-    ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly') ? '' : `<span class="weekline"><span class="live"></span><span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · <b>${offers.length}</b> ${esc(t.offers)}</span>`}
+    ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best') ? '' : `<span class="weekline"><span class="live"></span><span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · <b>${offers.length}</b> ${esc(t.offers)}</span>`}
     <h1 class="h1-compact">${esc(h1)}</h1>
     ${(() => {
       // A page nobody links to is a page nobody finds: the store page points at its
@@ -789,17 +822,17 @@ ${isHome ? '<link rel="stylesheet" href="/assets/chat.css">' : ''}
       return '';
     })()}
   </section>
-  ${scope === 'searchIndex' ? searchIndexBlock(lang) : scope === 'monthly' ? monthlyBlock(lang) : scope === 'calendar' ? calendarTable(lang) : scope === 'list' ? `<section id="list-root" class="listpage"></section>` : `<section class="controls">
+  ${scope === 'searchIndex' ? searchIndexBlock(lang) : scope === 'best' ? bestBlock(lang) : scope === 'monthly' ? monthlyBlock(lang) : scope === 'calendar' ? calendarTable(lang) : scope === 'list' ? `<section id="list-root" class="listpage"></section>` : `<section class="controls">
     <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}"></label>
     <button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>${esc(t.filter)}</span><span class="fcount" id="fcount" hidden>0</span></button>
   </section>`}
-  ${(scope === 'store' || scope === 'catalog' || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly') ? '' : `<div class="chips storerow">${storeChips}</div>`}
+  ${(scope === 'store' || scope === 'catalog' || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best') ? '' : `<div class="chips storerow">${storeChips}</div>`}
   ${isHome ? `<div class="chips dealrow">${[30, 40, 50].map((b) => `<a class="chip" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `خصم \u2066${b}%\u2069 وأكثر` : lang === 'tr' ? `%${b} ve üzeri` : `${b}% off and more`)}</a>`).join('')}</div>` : ''}
   ${isHome ? `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi" aria-controls="rubi-sheet"><span class="rubi-badge" aria-hidden="true">\u2726</span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>` : ''}
-  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly') ? '' : `<div class="sectrow"><h2>${esc(t.allOffers)}</h2><span class="sortnote">${esc(t.sortSmart)}</span></div>`}
-  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly') ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => cardHTML(o, lang)).join('\n')}</div>`}
+  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best') ? '' : `<div class="sectrow"><h2>${esc(t.allOffers)}</h2><span class="sortnote">${esc(t.sortSmart)}</span></div>`}
+  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best') ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => cardHTML(o, lang)).join('\n')}</div>`}
   <div id="empty" class="empty" style="display:none"><p id="empty-msg">${esc(t.noResults)}</p><button class="chip" type="button" data-clear="all">${esc(t.clearAll)}</button></div>
-  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly') ? '' : `<div class="count" id="count">${esc(t.shown.replace('{n}', String(Math.min(40, offers.length))).replace('{m}', String(offers.length)))}</div>
+  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best') ? '' : `<div class="count" id="count">${esc(t.shown.replace('{n}', String(Math.min(40, offers.length))).replace('{m}', String(offers.length)))}</div>
   <div class="more"><button id="more-btn" type="button">${esc(t.loadMore)}</button>${moreRoute ? `<noscript><style>.morelink{display:inline-block}</style></noscript><a class="morelink" href="${esc(pathFor(moreRoute, lang))}" rel="next">${esc(t.loadMore)}</a>` : ''}</div>`}
   ${isHome ? chainsHTML(lang) : ''}
 </main>
@@ -829,7 +862,7 @@ ${isHome ? `<script id="ui" type="application/json">${chatUi(lang)}</script><scr
 }
 
 // ---- routes ----
-const routes = [{ kind: 'home' }, { kind: 'calendar' }, { kind: 'list' }, { kind: 'searchIndex' }, { kind: 'monthly' }];
+const routes = [{ kind: 'home' }, { kind: 'calendar' }, { kind: 'list' }, { kind: 'searchIndex' }, { kind: 'monthly' }, { kind: 'best' }];
 // One page per staple query, in each language: the queries people actually type,
 // answered without JavaScript. Anything else still needs the script.
 const slugOf = (s) => String(s).toLowerCase()
@@ -1036,6 +1069,12 @@ for (const lang of LANGS) {
           : `Every offer this week matching “${w}”, closest match first. A static page that works without JavaScript.`;
       title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
+    } else if (route.kind === 'best') {
+      scope = 'best';
+      h1 = t.bestDeals;
+      lead = t.bestLead;
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
     } else if (route.kind === 'monthly') {
       scope = 'monthly';
       h1 = t.priceIndex;
@@ -1225,6 +1264,36 @@ function offerSentence(o, lang) {
 // a guess, and when there is nothing cheaper the page says that instead.
 const normTitle = (s2) => String(s2 || '').toLowerCase().replace(/[^a-z0-9\u00c0-\u024f\u0600-\u06ff]+/g, ' ').trim();
 const unitCost = (x) => (x.unit_price && Number(x.unit_price.value) > 0 ? Number(x.unit_price.value) : null);
+// Words that say nothing about what a product is, plus unit noise and the
+// category names themselves, which every product in the aisle would share.
+const ALT_STOP = new Set(['ve', 'ile', 'veya', 'icin', 'için', 'the', 'and', 'with', 'for', 'of', 'to', 'in', 'on', 'bir', 'adet', 'ml', 'kg', 'gr', 'lt', 'pk', 'cm', 'mm', 'li', 'lu', 'siz', 'suz', 'من', 'في', 'على', 'مع', 'أو', 'و', 'ال', 'هذا', 'هذه', 'عدد', 'كيلو', 'جرام']);
+const CAT_TOKENS = (() => {
+  const set = new Set();
+  for (const c of CATEGORIES) for (const l of LANGS) String(c[l] || '').toLowerCase().split(/[^a-z0-9\u0600-\u06ff]+/).forEach((w) => { if (w.length >= 3) set.add(w); });
+  return set;
+})();
+const altTokens = (s2) => normTitle(s2).split(' ').filter((w) => w.length >= 3 && !ALT_STOP.has(w) && !CAT_TOKENS.has(w) && !/^\d+$/.test(w));
+// One shared word is often a brand or a colour ("kahve" in a hair dye and in a
+// coffee glass). Two shared words, or one shared word when the shorter title has
+// almost nothing else in it, is the line between a real alternative and a word
+// that happens to appear twice.
+const sharesTypeWord = (a, b) => {
+  const A = altTokens(a); const B = altTokens(b);
+  const setB = new Set(B);
+  const shared = A.filter((w) => setB.has(w));
+  if (shared.length >= 2) return true;
+  if (shared.length === 1) return Math.min(A.length, B.length) <= 2;
+  return false;
+};
+const comparable = (o, x) => {
+  const mine = Number(o.price); const theirs = Number(x.price);
+  if (!(mine > 0) || !(theirs > 0) || theirs >= mine) return false;
+  // A fifth of the price is a different product, not a cheaper one.
+  if (theirs < mine * 0.35) return false;
+  const mu = unitCost(o); const xu = unitCost(x);
+  if (mu && xu && xu < mu * 0.35) return false;
+  return sharesTypeWord(o.title, x.title);
+};
 function cheaperAlt(o) {
   const mine = unitCost(o);
   const pool = data.offers.filter((x) => x.id !== o.id && x.store !== o.store && Number(x.price) > 0);
@@ -1238,7 +1307,11 @@ function cheaperAlt(o) {
   const pick = (arr) => arr.slice().sort((a, b) => key(a) - key(b))[0] || null;
   const same = pick(pool.filter((x) => normTitle(x.title) === normTitle(o.title) && cheaper(x)));
   if (same) return { x: same, same: true };
-  const cat = pick(pool.filter((x) => x.category === o.category && cheaper(x)));
+  // The same aisle is not the same product: a wok pan is not cheaper because a
+  // 49 lira dish sits in the same aisle. A fallback suggestion has to share a
+  // product-type word with the original and be in the same price league, or it is
+  // a different product and the page says nothing cheaper instead.
+  const cat = pick(pool.filter((x) => x.category === o.category && cheaper(x) && comparable(o, x)));
   return cat ? { x: cat, same: false } : null;
 }
 

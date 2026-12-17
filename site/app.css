@@ -477,7 +477,22 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 .lshare { text-decoration: none; }
 
 /* Cheaper alternative */
-.altline { font-size: .9rem; margin: .8rem 0 0; }
-.altline a { color: var(--brand, #103d2c); font-weight: 700; text-decoration: none; border-bottom: 1px solid rgba(16,61,44,.25); }
-.altline .muted { color: var(--muted, #9ca3af); font-size: .8rem; }
+.altline { font-size: .9rem; margin: 1rem 0 0; line-height: 1.5; }
+.altline a { color: var(--brand, #103d2c); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.altline .muted { color: var(--muted, #9ca3af); font-size: .8rem; white-space: nowrap; }
 .altline.none { color: var(--muted, #9ca3af); }
+
+/* Best deals */
+.bestul { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .5rem; }
+.bestul li { border-bottom: 1px solid var(--line, #e5e7eb); padding-bottom: .5rem; }
+.brow { display: block; text-decoration: none; color: inherit; }
+.bhead { display: flex; align-items: baseline; gap: .45rem; }
+.brank { font-size: .74rem; color: var(--muted, #9ca3af); font-variant-numeric: tabular-nums; min-width: 1.1rem; }
+.bt { font-size: .88rem; line-height: 1.35; flex: 1; }
+.bdisc { font-size: .8rem; font-weight: 800; color: #b42318; white-space: nowrap; }
+.bmeta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; margin: .2rem 0 0 1.55rem; font-size: .76rem; color: var(--muted, #6b7280); }
+.bstore { font-weight: 700; color: var(--brand, #103d2c); }
+.bprice { direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+.bprice b { font-size: .92rem; font-weight: 800; color: var(--brand, #103d2c); }
+.bwas { text-decoration: line-through; color: var(--muted, #9ca3af); margin-inline-start: .3rem; }
+.bunit { white-space: nowrap; }
