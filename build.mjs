@@ -71,6 +71,7 @@ const T = {
     h1cat: (n) => `عروض ${n} هذا الأسبوع`,
     lead: 'نجمع كتالوجات السوبرماركت الأسبوعية من مواقع المتاجر الرسمية ونعرضها هنا بالعربية والإنجليزية والتركية: كل عرض بسعره وحجمه وتاريخ قراءته.',
     weekOf: (s) => `أسبوع ${s}`,
+    readLine: 'قُرئ في {d}',
     updated: 'آخر تحديث',
     offers: 'عرض',
     allStores: 'كل المتاجر', allCats: 'كل الأقسام',
@@ -95,6 +96,7 @@ const T = {
     h1cat: (n) => `${n} deals this week`,
     lead: 'We read the weekly supermarket catalogues from the chains’ own sites and show them here in Arabic, English and Turkish: every offer with its price, its size and the date we read it.',
     weekOf: (s) => `Week of ${s}`,
+    readLine: 'Read on {d}',
     updated: 'Updated',
     offers: 'offers',
     allStores: 'All stores', allCats: 'All categories',
@@ -119,6 +121,7 @@ const T = {
     h1cat: (n) => `${n} fırsatları`,
     lead: 'Haftalık market kataloglarını marketlerin kendi sitelerinden okuyup burada Arapça, İngilizce ve Türkçe gösteriyoruz: her fırsat fiyatı, gramajı ve okunma tarihiyle.',
     weekOf: (s) => `${s} haftası`,
+    readLine: '{d} tarihinde okundu',
     updated: 'Güncellendi',
     offers: 'ürün',
     allStores: 'Tüm marketler', allCats: 'Tüm kategoriler',
@@ -356,9 +359,12 @@ function cardHTML(o, lang) {
   // No catalogue end date means no end date is shown: a fallback week end would
   // be a date we invented.
   const endIso = (o.valid && o.valid.end) || null;
+  // The chain's own end date when it published one, and the date we read the
+  // catalogue when it did not - never a week the chain never claimed.
+  const readTxt = t.readLine.replace('{d}', fmtDate(String(data.generated_at || '').slice(0, 10), lang));
   const endTxt = isLive
-    ? (stampIso ? t.priceReadOn.replace('{d}', fmtDate(stampIso, lang)) : '')
-    : (endIso ? t.endsOn.replace('{d}', fmtDate(endIso, lang)) : '');
+    ? (stampIso ? t.priceReadOn.replace('{d}', fmtDate(stampIso, lang)) : readTxt)
+    : (endIso ? t.endsOn.replace('{d}', fmtDate(endIso, lang)) : readTxt);
   return `<a class="card" href="${esc(offerPath(lang, o.id))}">
 <div class="thumb">${o.discount_pct ? `<span class="disc">\u2212${o.discount_pct}%</span>` : ''}<span class="store ${o.store}">${STORE_BADGE[o.store]}</span><img src="${esc(imgOf(o))}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="400" height="320" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"></div>
 <div class="body"><h3 class="title">${esc(o.title)}</h3>${o.unit ? `<div class="unit">${esc(o.unit)}</div>` : ''}
@@ -378,6 +384,7 @@ function pageShell({ lang, route, title, desc, body, offers, h1, lead, scope }) 
   const isHome = route.kind === 'home';
   const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(url(route, l))}">`).join('\n');
   const langLinks = LANGS.map((l) => `<a href="${esc(pathFor(route, l))}" data-lang-link="1" hreflang="${l}" lang="${l}" ${l === lang ? 'aria-current="true"' : ''}>${T[l].switchName}</a>`).join('');
+  const readDate = fmtDate(String(data.generated_at || '').slice(0, 10), lang);
   const payload = JSON.stringify(offers).replace(/</g, '\\u003c');
   const ui = JSON.stringify({
     cats: Object.fromEntries(CATEGORIES.map((c) => [c.slug, c[lang]])),
@@ -414,7 +421,7 @@ ${alts}
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(url(route, lang))}">
 <meta property="og:locale" content="${lang === 'ar' ? 'ar_TR' : lang === 'tr' ? 'tr_TR' : 'en_GB'}">
-<meta property="og:site_name" content="Aktüel Vitrin">
+<meta property="og:site_name" content="${esc(BRAND[lang])}">
 <meta property="og:image" content="${SITE}/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -430,7 +437,7 @@ ${alts}
 <link rel="stylesheet" href="/assets/app.css">
 ${isHome ? '<link rel="stylesheet" href="/assets/chat.css">' : ''}
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23E11D48'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3E%E2%82%BA%3C/text%3E%3C/svg%3E">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Aktüel Vitrin","url":"${esc(SITE)}","inLanguage":["ar","en","tr"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"${esc(BRAND[lang])}","url":"${esc(SITE)}","inLanguage":["ar","en","tr"]}</script>
 </head>
 <body data-api="${CHAT_API}" data-lang="${lang}">
 <header class="site-head"><div class="wrap head-in">
@@ -440,7 +447,7 @@ ${isHome ? '<link rel="stylesheet" href="/assets/chat.css">' : ''}
 </div></header>
 <main class="wrap">
   <section class="topbar">
-    <span class="weekline"><span class="live"></span><span class="wk"><bdi dir="${t.dir}">${esc(t.weekOf(weekRange(lang)))}</bdi></span> · <b>${offers.length}</b> ${esc(t.offers)}</span>
+    <span class="weekline"><span class="live"></span><span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · <b>${offers.length}</b> ${esc(t.offers)}</span>
     <h1 class="h1-compact">${esc(h1)}</h1>
   </section>
   <section class="controls">
@@ -538,7 +545,7 @@ mkdirSync('dist/data', { recursive: true });
 if (ONLY.includes('ar')) {
   const notFound = (lang) => `<!doctype html><html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-${VERIFY_META}<title>${lang === 'ar' ? 'الصفحة غير موجودة' : lang === 'tr' ? 'Sayfa bulunamadı' : 'Page not found'} — Aktüel Vitrin</title>
+${VERIFY_META}<title>${lang === 'ar' ? 'الصفحة غير موجودة' : lang === 'tr' ? 'Sayfa bulunamadı' : 'Page not found'} — ${BRAND[lang]}</title>
 <link rel="stylesheet" href="/assets/app.css"></head><body>
 <header class="site-head"><div class="wrap head-in"><a class="brand" href="/"><span class="dot">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
 <nav class="head-nav"><a href="/">العربية</a><a href="/en/">English</a><a href="/tr/">Türkçe</a></nav></div></header>
@@ -577,7 +584,7 @@ for (const lang of LANGS) {
         h1 = t.h1store(s.name);
         lead = lang === 'ar' ? `كل عروض ${s.name} من الكتالوج الرسمي، مع السعر قبل الخصم ونسبة التخفيض.` : lang === 'tr' ? `${s.name} kataloğundaki tüm fırsatlar; indirimli fiyat, eski fiyat ve indirim oranıyla.` : `Every ${s.name} offer from its own catalogue, with the old price and the discount shown.`;
       }
-      title = `${h1} — Aktüel Vitrin`;
+      title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
     } else if (route.kind === 'cat') {
       const c = CAT_BY_SLUG[route.slug];
@@ -588,10 +595,10 @@ for (const lang of LANGS) {
         : lang === 'tr'
           ? `Bu hafta Türkiye market kataloglarındaki tüm ${c.tr} fırsatları - BİM, Şok, Bizim Toptan ve Happy Center - indirimli fiyat ve eski fiyatla, marketlerin kendi sitelerinden okundu.`
           : `Every ${c.en.toLowerCase()} offer in this week's Turkish supermarket catalogues - BİM, Şok, Bizim Toptan and Happy Center - with the price, the old price and the discount, read from the chains' own sites.`;
-      title = `${h1} — Aktüel Vitrin`;
+      title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
     } else {
-      title = `${t.h1} — Aktüel Vitrin`;
+      title = `${t.h1} — ${BRAND[lang]}`;
       desc = t.lead;
     }
     const html = pageShell({ lang, route, title, desc, h1, lead, offers, scope });
@@ -675,7 +682,7 @@ function pageOffer(lang, o, related) {
   const storeName = store ? store.name : o.store;
   const catName = CAT_BY_SLUG[o.category] ? CAT_BY_SLUG[o.category][lang] : '';
   const sentence = offerSentence(o, lang);
-  const title = `${o.title}${o.brand ? ' · ' + o.brand : ''} — ${storeName} ${money(o.price, lang)} | Aktüel Vitrin`;
+  const title = `${o.title}${o.brand ? ' · ' + o.brand : ''} — ${storeName} ${money(o.price, lang)} | ${BRAND[lang]}`;
   const desc = sentence.slice(0, 300);
   const img = imgOf(o);
   const alts = LANGS.map((x) => `<link rel="alternate" hreflang="${x}" href="${esc(SITE + offerPath2(x, o.id))}">`).join('\n');
