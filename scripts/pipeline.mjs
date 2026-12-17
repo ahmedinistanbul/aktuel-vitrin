@@ -159,7 +159,7 @@ if (!NO_BUILD) await step('seo-gate', () => {
 // ---------- deploy + verify ----------
 const deployStep = () => {
   if (NO_DEPLOY || DRY) return 'skipped (no-deploy)';
-  const token = readFileSync('.cf_token', 'utf8').trim();
+  const token = (process.env.CLOUDFLARE_API_TOKEN || '').trim() || readFileSync('.cf_token', 'utf8').trim();
   const env = { ...process.env, CLOUDFLARE_API_TOKEN: token };
   const out = execFileSync('npx', ['wrangler', 'pages', 'deploy', 'dist', '--project-name', 'aktuel-vitrin', '--branch', 'main', '--commit-dirty=true'], { env }).toString();
   const id = (out.match(/https:\/\/([a-z0-9]+)\.aktuel-vitrin\.pages\.dev/) || [])[1] || 'unknown';
@@ -171,7 +171,7 @@ await step('deploy', deployStep);
 
 await step('push-snapshot', () => {
   if (NO_DEPLOY || DRY) return 'skipped';
-  const token = readFileSync('.cf_token', 'utf8').trim();
+  const token = (process.env.CLOUDFLARE_API_TOKEN || '').trim() || readFileSync('.cf_token', 'utf8').trim();
   const env = { ...process.env, CLOUDFLARE_API_TOKEN: token };
   execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', 'offers:v1', '--path', 'data/published.json', '--remote'], { env, stdio: 'pipe' });
   execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', 'deploy:last', '--path', '/tmp/deploy-last.json', '--remote'], { env, stdio: 'pipe' });
@@ -203,7 +203,7 @@ await step('status', () => {
     runs: log,
   };
   writeFileSync('/tmp/ingest-status.json', JSON.stringify(status));
-  const token = readFileSync('.cf_token', 'utf8').trim();
+  const token = (process.env.CLOUDFLARE_API_TOKEN || '').trim() || readFileSync('.cf_token', 'utf8').trim();
   execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', 'ingest:status', '--path', '/tmp/ingest-status.json', '--remote'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: token }, stdio: 'pipe' });
   return 'run log and status pushed';
 });
