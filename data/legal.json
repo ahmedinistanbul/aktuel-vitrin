@@ -1,0 +1,908 @@
+{
+ "heading": {
+  "ar": "قانوني",
+  "en": "Legal",
+  "tr": "Yasal"
+ },
+ "pages": [
+  {
+   "slug": "privacy",
+   "nav": {
+    "ar": "سياسة الخصوصية",
+    "en": "Privacy policy",
+    "tr": "Gizlilik politikası"
+   },
+   "title": {
+    "ar": "سياسة الخصوصية",
+    "en": "Privacy policy",
+    "tr": "Gizlilik politikası"
+   },
+   "description": {
+    "ar": "الصفحة دي بتقول إيه اللي نعرفه عنك، وإيه اللي ما نعرفهوش، وبنعمل إيه بالقليل اللي بيعدّي علينا. قراءتها دقيقتين.",
+    "en": "This page says what we know about you, what we do not, and what we do with the little that passes through us. It takes two minutes.",
+    "tr": "Bu sayfa sizinle ilgili ne bildiğimizi, ne bilmediğimizi ve elimizden geçen az veriyle ne yaptığımızı anlatır. İki dakikada okunur."
+   },
+   "updated_line": {
+    "ar": "آخر تحديث: ١٧ ديسمبر ٢٠٢٦",
+    "en": "Last updated: 17 December 2026",
+    "tr": "Son güncelleme: 17 Aralık 2026"
+   },
+   "sections_by_lang": {
+    "ar": [
+     {
+      "heading": "",
+      "body": [
+       {
+        "type": "p",
+        "text": "الصفحة دي بتقول إيه اللي نعرفه عنك، وإيه اللي ما نعرفهوش، وبنعمل إيه بالقليل اللي بيعدّي علينا. قراءتها دقيقتين."
+       }
+      ]
+     },
+     {
+      "heading": "مين إحنا",
+      "body": [
+       {
+        "type": "p",
+        "text": "الموقع ده بيشغّله M919 Group، شركة مسجّلة في مصر. العنوان: عمارات العبور، صلاح سالم، القاهرة ١١٨١١، مصر."
+       },
+       {
+        "type": "p",
+        "text": "لأي طلب خصوصية أو طلب قانوني: info@m919ltd.com"
+       }
+      ]
+     },
+     {
+      "heading": "اللي ما بنجمعهوش",
+      "body": [
+       {
+        "type": "p",
+        "text": "ما بنعرفش اسمك ولا تليفونك ولا إيميلك، إلا لو أنت كتبتهم في الشات."
+       },
+       {
+        "type": "ul",
+        "items": [
+         "مفيش حسابات، ولا تسجيل دخول.",
+         "مفيش نشرة بريدية.",
+         "مفيش دفع، ولا بطاقات.",
+         "مفيش فورم بيبعتلنا بياناتك.",
+         "مفيش تحليلات، ولا شبكات إعلانات، ولا أدوات تتبّع."
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "الشات (روبي)",
+      "body": [
+       {
+        "type": "p",
+        "text": "لما بتسأل، سؤالك بيروح لسيرفرنا علشان يتجاوب. بعض الأسئلة بتمر على نموذج ذكاء اصطناعي شغال جوه Cloudflare، نفس الشركة اللي بتقدّم الصفحات، وقد يُرسل مع السؤال جزء من سياق المحادثة الأخير. الأسعار وأسماء المنتجات دايمًا بتتقرأ من بيانات الكتالوج، مش من النموذج. إحنا ما بنعرفش مدة احتفاظ Cloudflare بالسؤال بعد ما بيتعالج."
+       },
+       {
+        "type": "p",
+        "text": "في سجل الشات بنحفظ: أول ١٢٠ حرف من سؤالك، واللغة، والوقت، وعدد المنتجات اللي اتطابقت، وهل النموذج هو اللي رد، ونص خطأ النموذج لو حصل خطأ. ما بنحفظش نص الجواب، ولا عنوان IP، ولا أي معرّف ليك. اللي بنحفظه من المحادثة هو المقتطف ده وبس. السجل ده بنشوفه في لوحة إدارة بكلمة سر. ليه: علشان نشوف الشات بيغلط فين فنصلّحه، ونعرف الزوار بيسألوا عن إيه. ما بنبيعهش، ولا بنستخدمه في إعلانات."
+       },
+       {
+        "type": "p",
+        "text": "السجل بيمسك آخر ٥٠ سؤال: كل سؤال جديد بيدخل، والأقدم بيخرج. والحذف بالعدد مش بالتاريخ، فلو الأسئلة قليلة، السؤال القديم ممكن يفضل موجود."
+       },
+       {
+        "type": "p",
+        "text": "ما تكتبش في الشات بيانات شخصية السؤال مش محتاجها. سؤال عن سعر مش محتاج اسمك ولا عنوانك."
+       }
+      ]
+     },
+     {
+      "heading": "عنوان IP",
+      "body": [
+       {
+        "type": "p",
+        "text": "بنستخدم IP الزائر علشان نعدّ الطلبات ونمنع الإغراق، والعدّ بيعيش دقيقة وبينتهي لوحده. ما بنحفظش IP مع السؤال في سجل الشات."
+       },
+       {
+        "type": "p",
+        "text": "وزي أي موقع، Cloudflare بتشوف بيانات الاتصال العادية (زي IP ونوع المتصفح) علشان توصّل الصفحات وتحميها."
+       }
+      ]
+     },
+     {
+      "heading": "الصور بتيجي من عند المتاجر",
+      "body": [
+       {
+        "type": "p",
+        "text": "خطوط الموقع وصفحه وأكواده بتتحمّل من سيرفرنا. الاستثناء صور المنتجات: بتتحمّل من سيرفرات صور المتاجر نفسها — BİM وŞok وBizim Toptan وHappy Center — فالسيرفرات دي بتشوف IP جهازك وقت تحميل الصور. ما بنبعتلهاش حاجة تانية."
+       }
+      ]
+     },
+     {
+      "heading": "الاستضافة",
+      "body": [
+       {
+        "type": "p",
+        "text": "الصفحات شغالة على Cloudflare، والشات كمان. طلبك بيعدّي على سيرفراتها، ودي ممكن تكون خارج تركيا وخارج الاتحاد الأوروبي."
+       }
+      ]
+     },
+     {
+      "heading": "الكوكيز",
+      "body": [
+       {
+        "type": "p",
+        "text": "مفيش. ولا واحد."
+       }
+      ]
+     },
+     {
+      "heading": "حقوقك",
+      "body": [
+       {
+        "type": "p",
+        "text": "لو أنت في تركيا (KVKK) أو في الاتحاد الأوروبي أو بريطانيا (GDPR): من حقك تسأل إحنا بنحفظ عنك إيه، وتطلب تصحيحه أو مسحه، وتعترض على حفظه."
+       },
+       {
+        "type": "p",
+        "text": "اكتب لـ info@m919ltd.com وبنرد على كل طلب. ومن حقك تشتكي لهيئة حماية البيانات في بلدك."
+       },
+       {
+        "type": "p",
+        "text": "عملياً، اللي بنحفظه عنك في الغالب سؤال كتبته في الشات."
+       }
+      ]
+     },
+     {
+      "heading": "الأطفال",
+      "body": [
+       {
+        "type": "p",
+        "text": "الموقع مش موجّه للأطفال، وما بنحفظش بياناتهم عن قصد."
+       }
+      ]
+     },
+     {
+      "heading": "التغييرات",
+      "body": [
+       {
+        "type": "p",
+        "text": "لما بنغيّر الصفحة دي بنكتب التاريخ فوق وبنقول اتغيّر إيه."
+       }
+      ]
+     },
+     {
+      "heading": "التلات لغات",
+      "body": [
+       {
+        "type": "p",
+        "text": "العربي والإنجليزي والتركي بيقولوا نفس الحاجة."
+       }
+      ]
+     }
+    ],
+    "en": [
+     {
+      "heading": "",
+      "body": [
+       {
+        "type": "p",
+        "text": "This page says what we know about you, what we do not, and what we do with the little that passes through us. It takes two minutes."
+       }
+      ]
+     },
+     {
+      "heading": "Who we are",
+      "body": [
+       {
+        "type": "p",
+        "text": "This site is run by M919 Group, a company registered in Egypt. Address: Al-Obour Buildings, Salah Salem, Cairo 11811, Egypt."
+       },
+       {
+        "type": "p",
+        "text": "For privacy or any legal request: info@m919ltd.com"
+       }
+      ]
+     },
+     {
+      "heading": "What we do not collect",
+      "body": [
+       {
+        "type": "p",
+        "text": "We do not know your name, phone or email unless you type them into the chat."
+       },
+       {
+        "type": "ul",
+        "items": [
+         "No accounts, no sign-in.",
+         "No newsletter.",
+         "No payments, no cards.",
+         "No forms that send us your details.",
+         "No analytics, no ad networks, no tracking."
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "The chat (Rubi)",
+      "body": [
+       {
+        "type": "p",
+        "text": "When you ask something, your question goes to our server to be answered. Some questions are passed to an AI model that runs inside Cloudflare, the same company that serves the pages, and part of the recent conversation may be sent with a question that needs context. Prices and product names always come from the catalogue data, never from the model. We do not know how long Cloudflare keeps a question after it is processed."
+       },
+       {
+        "type": "p",
+        "text": "In the chat log we keep: the first 120 characters of your question, the language, the time, how many products matched, whether the model answered, and the model error text if there was one. We do not keep the answer text, your IP address, or any identifier for you. What we keep of the conversation is that excerpt and nothing more. We read the log in a password-protected admin panel. Why: to see where the chat is wrong and fix it, and to know what visitors ask about. We do not sell it and we do not use it for ads."
+       },
+       {
+        "type": "p",
+        "text": "The log holds the last 50 questions: a new question comes in, the oldest drops out. Records roll by count, not by date, so an old entry can stay if few people ask."
+       },
+       {
+        "type": "p",
+        "text": "Do not type personal details the question does not need. A question about a price does not need your name or your address."
+       }
+      ]
+     },
+     {
+      "heading": "IP address",
+      "body": [
+       {
+        "type": "p",
+        "text": "We use a visitor's IP to count requests and stop flooding, and the count lives for a minute and then expires. We do not keep the IP with the question in the chat log."
+       },
+       {
+        "type": "p",
+        "text": "Like any website, Cloudflare sees ordinary connection data, such as the IP address and browser type, in order to deliver the pages and protect them."
+       }
+      ]
+     },
+     {
+      "heading": "Images come from the stores",
+      "body": [
+       {
+        "type": "p",
+        "text": "The site loads its fonts, styles and code from our own server. The exception is product images: they load from the stores' own image servers (BİM, Şok, Bizim Toptan, Happy Center), so those servers see your device's IP while the images load. We send them nothing else."
+       }
+      ]
+     },
+     {
+      "heading": "Hosting",
+      "body": [
+       {
+        "type": "p",
+        "text": "The pages run on Cloudflare, and so does the chat. Your request passes through its servers, which may be outside Turkey and outside the EU."
+       }
+      ]
+     },
+     {
+      "heading": "Cookies",
+      "body": [
+       {
+        "type": "p",
+        "text": "None. Not one."
+       }
+      ]
+     },
+     {
+      "heading": "Your rights",
+      "body": [
+       {
+        "type": "p",
+        "text": "If you are in Turkey (KVKK), or in the EU or UK (GDPR), you can ask what we hold about you, ask us to correct or delete it, and object to us keeping it."
+       },
+       {
+        "type": "p",
+        "text": "Write to info@m919ltd.com and we answer every request. You can also complain to your data protection authority."
+       },
+       {
+        "type": "p",
+        "text": "In practice, what we hold about you is usually a question you typed into the chat."
+       }
+      ]
+     },
+     {
+      "heading": "Children",
+      "body": [
+       {
+        "type": "p",
+        "text": "The site is not aimed at children, and we do not knowingly keep their data."
+       }
+      ]
+     },
+     {
+      "heading": "Changes",
+      "body": [
+       {
+        "type": "p",
+        "text": "When this page changes we put the date at the top and say what changed."
+       }
+      ]
+     },
+     {
+      "heading": "Three languages",
+      "body": [
+       {
+        "type": "p",
+        "text": "Arabic, English and Turkish say the same thing."
+       }
+      ]
+     }
+    ],
+    "tr": [
+     {
+      "heading": "",
+      "body": [
+       {
+        "type": "p",
+        "text": "Bu sayfa sizinle ilgili ne bildiğimizi, ne bilmediğimizi ve elimizden geçen az veriyle ne yaptığımızı anlatır. İki dakikada okunur."
+       }
+      ]
+     },
+     {
+      "heading": "Biz kimiz",
+      "body": [
+       {
+        "type": "p",
+        "text": "Bu siteyi Mısır'da kayıtlı bir şirket olan M919 Group işletiyor. Adres: Al-Obour Binaları, Salah Salem, Kahire 11811, Mısır."
+       },
+       {
+        "type": "p",
+        "text": "Gizlilik ve hukuki talepler için: info@m919ltd.com"
+       }
+      ]
+     },
+     {
+      "heading": "Toplamadıklarımız",
+      "body": [
+       {
+        "type": "p",
+        "text": "Adınızı, telefonunuzu, e-postanızı bilmiyoruz; sohbete kendiniz yazmadıkça."
+       },
+       {
+        "type": "ul",
+        "items": [
+         "Hesap yok, giriş yok.",
+         "Bülten yok.",
+         "Ödeme yok, kart yok.",
+         "Bize bilgi gönderen form yok.",
+         "Analitik yok, reklam ağı yok, izleme yok."
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "Sohbet (Rubi)",
+      "body": [
+       {
+        "type": "p",
+        "text": "Bir soru sorduğunuzda sorunuz yanıtlanmak üzere sunucumuza gider. Bazı sorular Cloudflare içinde çalışan bir yapay zekâ modeline gider; sayfaları sunan şirket de odur ve bağlam gereken bir soruyla birlikte konuşmanın son kısmı gönderilebilir. Fiyatlar ve ürün adları her zaman katalog verisinden gelir, modelden değil. Cloudflare'in soruyu işledikten sonra ne kadar sakladığını bilmiyoruz."
+       },
+       {
+        "type": "p",
+        "text": "Sohbet kaydında şunları tutuyoruz: sorunuzun ilk 120 karakteri, dil, saat, kaç ürünün eşleştiği, yanıtı modelin verip vermediği ve varsa modelin hata metni. Yanıt metnini, IP adresinizi ya da sizi tanıtan bir bilgiyi tutmuyoruz. Konuşmadan tuttuğumuz tek şey bu kısaltılmış soru. Kaydı parolayla korunan bir yönetim panelinde okuyoruz. Neden: sohbetin nerede yanıldığını görüp düzeltmek ve ziyaretçilerin ne sorduğunu bilmek için. Satmıyoruz ve reklam için kullanmıyoruz."
+       },
+       {
+        "type": "p",
+        "text": "Kayıt son 50 soruyu tutar: yeni soru gelir, en eski kayıt düşer. Silme sayıya göre işler, tarihe göre değil; soru azsa eski kayıt yerinde kalabilir."
+       },
+       {
+        "type": "p",
+        "text": "Sohbete ihtiyacı olmayan kişisel bilgileri yazmayın. Fiyat sorusu adınızı ya da adresinizi gerektirmez."
+       }
+      ]
+     },
+     {
+      "heading": "IP adresi",
+      "body": [
+       {
+        "type": "p",
+        "text": "Ziyaretçinin IP adresini istekleri saymak ve aşırı yüklenmeyi durdurmak için kullanıyoruz; sayım bir dakika yaşıyor ve kendiliğinden bitiyor. IP adresini sohbet kaydında soruyla birlikte tutmuyoruz."
+       },
+       {
+        "type": "p",
+        "text": "Her site gibi Cloudflare de sayfaları iletmek ve korumak için olağan bağlantı verilerini (IP adresi, tarayıcı türü gibi) görür."
+       }
+      ]
+     },
+     {
+      "heading": "Görseller mağazalardan gelir",
+      "body": [
+       {
+        "type": "p",
+        "text": "Sitenin yazı tipleri, stilleri ve kodları kendi sunucumuzdan yükleniyor. Tek istisna ürün görselleri: mağazaların kendi görsel sunucularından yükleniyorlar (BİM, Şok, Bizim Toptan, Happy Center), yani görseller yüklenirken o sunucular cihazınızın IP adresini görüyor. Onlara başka bir şey göndermiyoruz."
+       }
+      ]
+     },
+     {
+      "heading": "Barındırma",
+      "body": [
+       {
+        "type": "p",
+        "text": "Sayfalar Cloudflare üzerinde çalışıyor, sohbet de öyle. İsteğiniz onun sunucularından geçiyor; bu sunucular Türkiye'nin ve Avrupa Birliği'nin dışında olabilir."
+       }
+      ]
+     },
+     {
+      "heading": "Çerezler",
+      "body": [
+       {
+        "type": "p",
+        "text": "Hiç yok. Bir tane bile."
+       }
+      ]
+     },
+     {
+      "heading": "Haklarınız",
+      "body": [
+       {
+        "type": "p",
+        "text": "Türkiye'deyseniz (KVKK) ya da AB'de veya Birleşik Krallık'taysanız (GDPR): hakkınızda ne sakladığımızı sorabilir, düzeltilmesini veya silinmesini isteyebilir, saklamamıza itiraz edebilirsiniz."
+       },
+       {
+        "type": "p",
+        "text": "info@m919ltd.com adresine yazın; her talebi yanıtlıyoruz. Ülkenizdeki veri koruma kurumuna da şikâyet edebilirsiniz."
+       },
+       {
+        "type": "p",
+        "text": "Pratikte hakkınızda sakladığımız şey genellikle sohbete yazdığınız bir sorudur."
+       }
+      ]
+     },
+     {
+      "heading": "Çocuklar",
+      "body": [
+       {
+        "type": "p",
+        "text": "Site çocuklara yönelik değil; çocuklardan bilerek veri saklamıyoruz."
+       }
+      ]
+     },
+     {
+      "heading": "Değişiklikler",
+      "body": [
+       {
+        "type": "p",
+        "text": "Bu sayfa değiştiğinde tarihi en üste yazıyoruz ve neyin değiştiğini söylüyoruz."
+       }
+      ]
+     },
+     {
+      "heading": "Üç dil",
+      "body": [
+       {
+        "type": "p",
+        "text": "Arapça, İngilizce ve Türkçe aynı şeyi söylüyor."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "slug": "terms",
+   "nav": {
+    "ar": "شروط الاستخدام",
+    "en": "Terms of use",
+    "tr": "Kullanım koşulları"
+   },
+   "title": {
+    "ar": "شروط الاستخدام",
+    "en": "Terms of use",
+    "tr": "Kullanım koşulları"
+   },
+   "description": {
+    "ar": "بنقرأ الكتالوجات اللي المتاجر بتنشرها — BİM وŞok وBizim Toptan وHappy Center — مرة كل أسبوع، وبنعرض أسعارها وخصوماتها وسعر الوحدة. ما بنبيعش حاجة، ولا بنوصّل حاجة، ولا بنحجزلك حاجة.",
+    "en": "We read the catalogues the chains publish (BİM, Şok, Bizim Toptan, Happy Center) once a week and show their prices, discounts and unit prices. We do not sell anything, deliver anything, or hold anything for you.",
+    "tr": "Zincirlerin yayımladığı katalogları (BİM, Şok, Bizim Toptan, Happy Center) haftada bir okuyor; fiyatlarını, indirimlerini ve birim fiyatlarını gösteriyoruz. Hiçbir şey satmıyoruz, teslim etmiyoruz, sizin için ayırmıyoruz."
+   },
+   "updated_line": {
+    "ar": "آخر تحديث: ١٧ ديسمبر ٢٠٢٦",
+    "en": "Last updated: 17 December 2026",
+    "tr": "Son güncelleme: 17 Aralık 2026"
+   },
+   "sections_by_lang": {
+    "ar": [
+     {
+      "heading": "الموقع ده إيه",
+      "body": [
+       {
+        "type": "p",
+        "text": "بنقرأ الكتالوجات اللي المتاجر بتنشرها — BİM وŞok وBizim Toptan وHappy Center — مرة كل أسبوع، وبنعرض أسعارها وخصوماتها وسعر الوحدة. ما بنبيعش حاجة، ولا بنوصّل حاجة، ولا بنحجزلك حاجة."
+       }
+      ]
+     },
+     {
+      "heading": "الأسعار",
+      "body": [
+       {
+        "type": "p",
+        "text": "السعر اللي بتشوفه هو اللي نشرته السلسلة في كتالوجها، ومعه تاريخ الكتالوج ورابط المنتج. السعر ممكن يتغيّر أو الكمية تخلص في المتجر، والسعر اللي بيتحسب هو اللي عند الكاشير، فتحقّق قبل ما تشتري."
+       }
+      ]
+     },
+     {
+      "heading": "إحنا مش تابعين للمتاجر",
+      "body": [
+       {
+        "type": "p",
+        "text": "مفيش سلسلة بتشغّل الموقع ده ولا بترعاه ولا ليها علاقة بيه. أسماء المتاجر وشعاراتها ملك أصحابها. الصور والأسعار ملك المتاجر، وبنعرضها زي ما اتنشرت."
+       }
+      ]
+     },
+     {
+      "heading": "الشات مساعد، مش متجر",
+      "body": [
+       {
+        "type": "p",
+        "text": "روبي بيقرأ سؤالك وبيجاوب من عروض الأسبوع. ممكن يغلط، وممكن ما يلاقيش اللي بتدور عليه. الجواب مش وعد بسعر ولا بحجز ولا بتوفّر. مفيش بيع بينّا وبينك."
+       }
+      ]
+     },
+     {
+      "heading": "الاستخدام المعقول",
+      "body": [
+       {
+        "type": "p",
+        "text": "ما تغرقش الشات بالطلبات، وما تسحبش الموقع بسكريبت بكميات كبيرة، وما تحاولش تعطّله ولا توصل لحاجة مش بتاعتك."
+       }
+      ]
+     },
+     {
+      "heading": "التوفر",
+      "body": [
+       {
+        "type": "p",
+        "text": "الموقع ممكن يقف أو يتأخر. ما بنوعدش إنه شغال دايماً ولا إن الأسعار محدّثة بالدقيقة."
+       }
+      ]
+     },
+     {
+      "heading": "المسؤولية",
+      "body": [
+       {
+        "type": "p",
+        "text": "بنكتب الصفحات دي بصدق وبنحاول نسيب الأسعار صح، بس ما نقدرش نضمنها. مسؤوليتنا محدودة في الحد اللي القانون بيسمح بيه. مفيش حاجة في الصفحة دي بتاخد منك حقوقك كونه مستهلك بموجب القانون."
+       }
+      ]
+     },
+     {
+      "heading": "الإعلانات والروابط الأفلييت",
+      "body": [
+       {
+        "type": "p",
+        "text": "مفيش إعلانات في الموقع النهاردة، ولا روابط أفلييت، ولا ترتيب مدفوع. ترتيب العروض في القايمة ما حدش بيشتريه."
+       },
+       {
+        "type": "p",
+        "text": "لو أضفنا بعدين رابط أفلييت، هنكتب جنبه بوضوح إنه رابط بعمولة، وهنحدّث الصفحة دي وقتها."
+       }
+      ]
+     },
+     {
+      "heading": "التغييرات",
+      "body": [
+       {
+        "type": "p",
+        "text": "بنحدّث الصفحة دي لما نحتاج، وبنكتب التاريخ فوق."
+       },
+       {
+        "type": "p",
+        "text": "التواصل: info@m919ltd.com. المشغّل: M919 Group، عمارات العبور، صلاح سالم، القاهرة ١١٨١١، مصر"
+       }
+      ]
+     }
+    ],
+    "en": [
+     {
+      "heading": "What this site is",
+      "body": [
+       {
+        "type": "p",
+        "text": "We read the catalogues the chains publish (BİM, Şok, Bizim Toptan, Happy Center) once a week and show their prices, discounts and unit prices. We do not sell anything, deliver anything, or hold anything for you."
+       }
+      ]
+     },
+     {
+      "heading": "Prices",
+      "body": [
+       {
+        "type": "p",
+        "text": "The price you see is the one the chain published in its catalogue, with the catalogue date and a link to the product. A price can change or sell out in store, and the price at the till is the one that counts, so check before you buy."
+       }
+      ]
+     },
+     {
+      "heading": "We are not part of the stores",
+      "body": [
+       {
+        "type": "p",
+        "text": "No chain runs, endorses or is connected to this site. Store names and logos belong to their owners. Images and prices belong to the stores; we show them as published."
+       }
+      ]
+     },
+     {
+      "heading": "The chat is an assistant, not a shop",
+      "body": [
+       {
+        "type": "p",
+        "text": "Rubi reads your question and answers from this week's offers. It can be wrong, and it may have nothing for what you want. An answer is not a promise of a price, a reservation or stock. There is no sale between us."
+       }
+      ]
+     },
+     {
+      "heading": "Fair use",
+      "body": [
+       {
+        "type": "p",
+        "text": "Do not flood the chat, do not pull the site at volume with a script, and do not try to break it or reach what is not yours."
+       }
+      ]
+     },
+     {
+      "heading": "Availability",
+      "body": [
+       {
+        "type": "p",
+        "text": "The site can go down or fall behind. We do not promise it always works, or that prices are current to the minute."
+       }
+      ]
+     },
+     {
+      "heading": "Liability",
+      "body": [
+       {
+        "type": "p",
+        "text": "We write these pages honestly and try to keep prices right, but we cannot guarantee it. Our liability is limited to the extent the law allows. Nothing on this page takes away rights you have as a consumer under the law."
+       }
+      ]
+     },
+     {
+      "heading": "Ads and affiliate links",
+      "body": [
+       {
+        "type": "p",
+        "text": "There are no ads on the site today, no affiliate links and no paid placement. Nobody buys their position in the offer list."
+       },
+       {
+        "type": "p",
+        "text": "If we add an affiliate link later, we will label it plainly next to the link and update this page at the time."
+       }
+      ]
+     },
+     {
+      "heading": "Changes",
+      "body": [
+       {
+        "type": "p",
+        "text": "We update this page when we need to and put the date at the top."
+       },
+       {
+        "type": "p",
+        "text": "Contact: info@m919ltd.com. Operator: M919 Group, Al-Obour Buildings, Salah Salem, Cairo 11811, Egypt"
+       }
+      ]
+     }
+    ],
+    "tr": [
+     {
+      "heading": "Bu site nedir",
+      "body": [
+       {
+        "type": "p",
+        "text": "Zincirlerin yayımladığı katalogları (BİM, Şok, Bizim Toptan, Happy Center) haftada bir okuyor; fiyatlarını, indirimlerini ve birim fiyatlarını gösteriyoruz. Hiçbir şey satmıyoruz, teslim etmiyoruz, sizin için ayırmıyoruz."
+       }
+      ]
+     },
+     {
+      "heading": "Fiyatlar",
+      "body": [
+       {
+        "type": "p",
+        "text": "Gördüğünüz fiyat, zincirin kendi kataloğunda yayımladığı fiyat; yanında katalog tarihi ve ürün bağlantısı var. Fiyat değişebilir, stok bitebilir; geçerli olan kasadaki fiyattır, almadan önce kontrol edin."
+       }
+      ]
+     },
+     {
+      "heading": "Mağazalarla bağımız yok",
+      "body": [
+       {
+        "type": "p",
+        "text": "Bu siteyi hiçbir zincir işletmiyor, desteklemiyor, onunla bağlantılı değil. Mağaza adları ve logoları sahiplerinindir. Görseller ve fiyatlar mağazalarındır; biz onları yayımlandığı gibi gösteriyoruz."
+       }
+      ]
+     },
+     {
+      "heading": "Sohbet bir mağaza değil, bir yardımcı",
+      "body": [
+       {
+        "type": "p",
+        "text": "Rubi sorunuzu okur ve bu haftanın fırsatlarından yanıtlar. Yanılabilir, aradığınız şey onda olmayabilir. Verdiği yanıt fiyat, rezervasyon ya da stok sözü değildir. Aramızda bir satış yok."
+       }
+      ]
+     },
+     {
+      "heading": "Makul kullanım",
+      "body": [
+       {
+        "type": "p",
+        "text": "Sohbeti istek yağmuruna tutmayın, siteyi script ile toplu çekmeyin, bozmaya ya da size ait olmayan yerlere erişmeye çalışmayın."
+       }
+      ]
+     },
+     {
+      "heading": "Erişilebilirlik",
+      "body": [
+       {
+        "type": "p",
+        "text": "Site kapanabilir ya da geride kalabilir. Her zaman çalışacağına, fiyatların dakikası dakikasına güncel olduğuna söz vermiyoruz."
+       }
+      ]
+     },
+     {
+      "heading": "Sorumluluk",
+      "body": [
+       {
+        "type": "p",
+        "text": "Bu sayfaları dürüstçe yazıyoruz ve fiyatları doğru tutmaya çalışıyoruz; ama garanti edemiyoruz. Sorumluluğumuz hukukun izin verdiği ölçüde sınırlı. Bu sayfadaki hiçbir şey tüketici olarak kanundan doğan haklarınızı elinizden almaz."
+       }
+      ]
+     },
+     {
+      "heading": "Reklamlar ve iş ortağı bağlantıları",
+      "body": [
+       {
+        "type": "p",
+        "text": "Sitede bugün reklam yok, iş ortağı (affiliate) bağlantısı yok, ücretli yerleştirme yok. Fırsat listesindeki sırasını kimse satın almıyor."
+       },
+       {
+        "type": "p",
+        "text": "İleride bir iş ortağı bağlantısı eklersek bağlantının yanına bunu açıkça yazarız ve o zaman bu sayfayı güncelleriz."
+       }
+      ]
+     },
+     {
+      "heading": "Değişiklikler",
+      "body": [
+       {
+        "type": "p",
+        "text": "Gerektiğinde bu sayfayı güncelleriz ve tarihi en üste yazarız."
+       },
+       {
+        "type": "p",
+        "text": "İletişim: info@m919ltd.com. İşletmeci: M919 Group, Al-Obour Binaları, Salah Salem, Kahire 11811, Mısır"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "slug": "storage",
+   "nav": {
+    "ar": "ما يخزّنه الموقع على جهازك",
+    "en": "What this site stores on your device",
+    "tr": "Bu site cihazınızda ne saklar"
+   },
+   "title": {
+    "ar": "ما يخزّنه الموقع على جهازك",
+    "en": "What this site stores on your device",
+    "tr": "Bu site cihazınızda ne saklar"
+   },
+   "description": {
+    "ar": "إحنا ما بنحطش أي كوكي. وما بنطلبش منك توافق على حاجة، لأن مفيش حاجة هنا بتتبعك.",
+    "en": "We set none. And we do not ask you to accept anything, because nothing here follows you.",
+    "tr": "Hiç çerez kullanmıyoruz. Sizden bir şeyi kabul etmenizi de istemiyoruz, çünkü burada sizi izleyen bir şey yok."
+   },
+   "updated_line": {},
+   "sections_by_lang": {
+    "ar": [
+     {
+      "heading": "مفيش كوكيز",
+      "body": [
+       {
+        "type": "p",
+        "text": "إحنا ما بنحطش أي كوكي. وما بنطلبش منك توافق على حاجة، لأن مفيش حاجة هنا بتتبعك."
+       }
+      ]
+     },
+     {
+      "heading": "أشياء صغيرة بتفضل على جهازك",
+      "body": [
+       {
+        "type": "ul",
+        "items": [
+         "نسخة تشتغل بدون إنترنت: الموقع بيحفظ آخر صفحات فتحتها وملف العروض، فالصفحة تفتح لو الاتصال ضعيف. بتتشال لما تمسح بيانات الموقع من المتصفح.",
+         "آخر فلتر استخدمته (الترتيب، القسم، البحث)، فبيرجع زي ما سيبته في الزيارة الجاية.",
+         "سلتك وآخر حاجة بنيتها: الميزانية والمدة والعروض. بتفضل ٧ أيام.",
+         "قايمتك (صفحة «القائمة»)."
+        ]
+       },
+       {
+        "type": "p",
+        "text": "الفلاتر والقايمة والنسخة اللي بتشتغل بدون إنترنت بتفضل على جهازك. علشان تمسحها: إعدادات المتصفح ← مسح بيانات الموقع."
+       },
+       {
+        "type": "p",
+        "text": "آخر سلة بتفضل محفوظة في متصفحك ٧ أيام. لما تطلب بناء سلة، طلبك والميزانية والمدة بتتبعت للسيرفر عشان يقترح العروض. تقدر تمسح النسخة المحفوظة من إعدادات المتصفح."
+       },
+       {
+        "type": "p",
+        "text": "أما سؤالك في الشات فحاجة تانية: بيخرج من جهازك ويروح لسيرفرنا. ده مشروح في سياسة الخصوصية."
+       }
+      ]
+     }
+    ],
+    "en": [
+     {
+      "heading": "No cookies",
+      "body": [
+       {
+        "type": "p",
+        "text": "We set none. And we do not ask you to accept anything, because nothing here follows you."
+       }
+      ]
+     },
+     {
+      "heading": "A few small things stay on your device",
+      "body": [
+       {
+        "type": "ul",
+        "items": [
+         "An offline copy: the site saves the last pages you opened and the offers file, so a page opens when the signal is weak. Clearing site data removes it.",
+         "Your last filter (sort, category, search), so it is still there next time.",
+         "Your basket and the last thing you built: budget, period and offers. Kept for 7 days.",
+         "Your list (the \"list\" page)."
+        ]
+       },
+       {
+        "type": "p",
+        "text": "Your filters, your list and the offline copy stay on your device. To delete them, clear site data for this site in your browser."
+       },
+       {
+        "type": "p",
+        "text": "Your last basket stays saved in your browser for 7 days. When you ask for a basket, your request, the budget and the period are sent to our server so it can suggest the offers. You can delete the saved copy from your browser settings."
+       },
+       {
+        "type": "p",
+        "text": "Your chat question is different: it leaves your device and goes to our server. That is in the privacy policy."
+       }
+      ]
+     }
+    ],
+    "tr": [
+     {
+      "heading": "Çerez yok",
+      "body": [
+       {
+        "type": "p",
+        "text": "Hiç çerez kullanmıyoruz. Sizden bir şeyi kabul etmenizi de istemiyoruz, çünkü burada sizi izleyen bir şey yok."
+       }
+      ]
+     },
+     {
+      "heading": "Cihazınızda kalan birkaç küçük şey",
+      "body": [
+       {
+        "type": "ul",
+        "items": [
+         "Çevrimdışı kopya: site son açtığınız sayfaları ve fırsat dosyasını saklar; bağlantı zayıfken sayfa açılır. Tarayıcıda site verilerini temizleyince silinir.",
+         "Son filtreniz (sıralama, kategori, arama). Bir sonraki gelişinizde yerinde durur.",
+         "Sepetiniz ve son kurduğunuz sepet: bütçe, süre ve fırsatlar. 7 gün kalır.",
+         "Listeniz (\"liste\" sayfası)."
+        ]
+       },
+       {
+        "type": "p",
+        "text": "Filtreleriniz, listeniz ve çevrimdışı kopya cihazınızda kalır. Silmek için tarayıcınızda bu sitenin verilerini temizleyin."
+       },
+       {
+        "type": "p",
+        "text": "Son sepetiniz tarayıcınızda 7 gün kayıtlı kalır. Sepet istediğinizde isteğiniz, bütçeniz ve süreniz fırsatları önerebilmemiz için sunucumuza gönderilir. Kayıtlı kopyayı tarayıcı ayarlarınızdan silebilirsiniz."
+       },
+       {
+        "type": "p",
+        "text": "Sohbete yazdığınız soru başka: cihazınızdan çıkıp sunucumuza gider. O, gizlilik politikasında."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

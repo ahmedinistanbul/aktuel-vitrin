@@ -24,6 +24,14 @@ const BRAND = (() => { try { return JSON.parse(readFileSync('data/brand.json', '
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const LANGS = ['ar', 'en', 'tr'];
+
+// The chat page carries the same legal row as every other page. Same manifest, same
+// rule: no manifest entry, no link, and nothing pointing at a page that was not built.
+const LEGAL = (() => { try { return JSON.parse(readFileSync('data/legal.json', 'utf8')); } catch { return { pages: [] }; } })();
+const LEGAL_PAGES = Array.isArray(LEGAL.pages) ? LEGAL.pages.filter((x) => x && x.slug) : [];
+const legalRow = (lang) => (LEGAL_PAGES.length
+  ? `<div class="legal-links"><h2>${esc(LEGAL.heading ? (LEGAL.heading[lang] || LEGAL.heading.en) : '')}</h2><ul>${LEGAL_PAGES.map((x) => `<li><a href="${esc((lang === 'ar' ? '/' : '/' + lang + '/') + x.slug + '/')}">${esc((x.nav && (x.nav[lang] || x.nav.en)) || x.slug)}</a></li>`).join('')}</ul></div>`
+  : '');
 const MONTHS = {
   ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
   en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
@@ -126,7 +134,7 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${pathFor
   </form>
   <p class="small chat-note">${updated} · ${data.offers.length} ${t.items}</p>
 </main>
-<footer class="site-foot"><div class="wrap foot-in"><div><h2>Aktüel Vitrin</h2><p class="small">BİM · Şok · Bizim Toptan · Happy Center</p></div></div></footer>
+<footer class="site-foot"><div class="wrap foot-in"><div><h2>Aktüel Vitrin</h2><p class="small">BİM · Şok · Bizim Toptan · Happy Center</p></div>${legalRow(lang)}</div></footer>
 <script id="ui" type="application/json">${JSON.stringify({ t, cats: Object.fromEntries(CATEGORIES.map((c) => [c.slug, c[lang]])), months: MONTHS[lang] })}</script>
 <script src="${CHAT_SRC}" defer></script>
 </body></html>`;

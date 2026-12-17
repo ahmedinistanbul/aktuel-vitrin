@@ -144,6 +144,14 @@ const dropExpired = (list) => list.filter((o) => !(o.valid && o.valid.end && o.v
 data.offers = dropExpired(data.offers);
 
 const LANGS = ['ar', 'en', 'tr'];
+
+// The legal pages are the approved text and nothing else: the manifest carries the
+// wording for each page in each language, and an empty manifest means no legal page
+// exists and no footer link points at one. Nothing here invents a sentence.
+const LEGAL = (() => {
+  try { return JSON.parse(readFileSync('data/legal.json', 'utf8')); } catch { return { pages: [] }; }
+})();
+const LEGAL_PAGES = Array.isArray(LEGAL.pages) ? LEGAL.pages.filter((p) => p && p.slug) : [];
 const ONLY = (process.env.PAGES || 'ar,en,tr').split(',');
 const CLEAN = process.env.CLEAN !== '0';
 const MONTHS = {
@@ -531,6 +539,12 @@ const updatedLabel = (lang) => {
   return d;
 };
 
+// One row of links at the bottom of every page, and only for pages that exist. A
+// link to a page that was never built is a 404 in the footer of the whole site.
+const legalLinks = (lang) => (LEGAL_PAGES.length
+  ? `<div class="legal-links"><h2>${esc(LEGAL.heading ? (LEGAL.heading[lang] || LEGAL.heading.en) : '')}</h2><ul>${LEGAL_PAGES.map((p) => `<li><a href="${esc(pathFor({ kind: 'legal', slug: p.slug }, lang))}">${esc((p.nav && (p.nav[lang] || p.nav.en)) || p.slug)}</a></li>`).join('')}</ul></div>`
+  : '');
+
 const pathFor = (route, lang) => {
   const base = lang === 'ar' ? '/' : `/${lang}/`;
   if (route.kind === 'home') return base;
@@ -549,6 +563,7 @@ const pathFor = (route, lang) => {
   if (route.kind === 'page') {
     return route.base === 'store' ? `${base}store/${route.store}/page/${route.n}/` : `${base}page/${route.n}/`;
   }
+  if (route.kind === 'legal') return `${base}${route.slug}/`;
   if (route.kind === 'chat') return `${base}chat/`;
   return base;
 };
@@ -1064,6 +1079,7 @@ ${ICON_LINKS}
 <footer class="site-foot"><div class="wrap foot-in">
   <div><h2>${esc(t.sources)}</h2><ul>${ACTIVE_STORES().map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener nofollow">${esc(s.name)} — ${esc(s.catalogNote[lang])}</a></li>`).join('')}</ul><p class="small">${esc(t.sourcesNote)}</p></div>
   <div><h2>${esc(t.updated)}</h2><p>${esc(updatedLabel(lang))} · ${esc(t.lastChecked)}</p><p class="small">${esc(t.disclaimer)}</p><p class="small">${esc(t.footNote)}</p></div>
+${legalLinks(lang)}
 </div></footer>
 ${isHome ? `<div class="sheet" id="rubi-sheet" hidden><div class="sheet-panel rubi-panel"><div class="sheet-head"><h2>Rubi</h2><button type="button" class="sheet-x" data-close>${esc(t.close)}</button></div><div class="sheet-body">${builderHTML(lang)}</div></div></div>` : ''}
 <div class="sheet" id="filter-sheet" hidden><div class="sheet-panel"><div class="sheet-head"><h2>${esc(t.filter)}</h2><button type="button" class="sheet-x" data-close>${esc(t.close)}</button></div><div class="sheet-body">
@@ -1088,6 +1104,7 @@ ${isHome ? `<script id="ui" type="application/json">${chatUi(lang)}</script><scr
 
 // ---- routes ----
 const routes = [{ kind: 'home' }, { kind: 'calendar' }, { kind: 'list' }, { kind: 'searchIndex' }, { kind: 'monthly' }, { kind: 'best' }, { kind: 'baskets' }];
+for (const lp of LEGAL_PAGES) routes.push({ kind: 'legal', slug: lp.slug });
 // One page per staple query, in each language: the queries people actually type,
 // answered without JavaScript. Anything else still needs the script.
 const slugOf = (s) => String(s).toLowerCase()
@@ -1289,10 +1306,80 @@ ${ICON_LINKS}
 <p><a class="btn-primary" style="display:inline-block;padding:12px 18px;border-radius:12px;background:#103D2C;color:#fff;text-decoration:none;font-weight:700" href="${esc(home)}">${esc(t.allOffers)}</a></p>
 </main></body></html>`;
 }
+// A legal page is the approved text, set in the site's own shell: same header, same
+// footer, same type. Nothing is composed here. Every sentence comes from
+// data/legal.json, and a page that is not in the manifest is not written and not
+// linked. It is an indexable page, so it carries what the SEO gate requires: title,
+// description, canonical, the three hreflang alternates, and one JSON-LD block.
+function pageLegal(lang, page) {
+  const t = T[lang];
+  const route = { kind: 'legal', slug: page.slug };
+  const here = url(route, lang);
+  const pick = (v) => (v && (v[lang] || v.en)) || '';
+  const title = pick(page.title);
+  const desc = pick(page.description);
+  const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(url(route, l))}">`).join('\n');
+  // The manifest is already per language: a section's heading and its paragraphs are
+  // the approved words for this language, not a map to pick from.
+  const block = (b) => {
+    if (!b) return '';
+    if (b.type === 'ul') {
+      return `<ul>${(b.items || []).map((it) => `<li>${esc(it)}</li>`).join('')}</ul>`;
+    }
+    return `<p>${esc(b.text)}</p>`;
+  };
+  const sections = (page.sections_by_lang && page.sections_by_lang[lang]) || [];
+  const body = sections.map((sec) => `<section>
+${sec.heading ? `<h2>${esc(sec.heading)}</h2>` : ''}
+${(sec.body || []).map(block).join('\n')}
+</section>`).join('\n');
+  // The approved text carries its own date line ("last updated: 17 December 2026")
+  // and its own sentence saying the date is written above the text, so the line is
+  // set at the top of the page, in the words the file gives, not reformatted.
+  const updated = (page.updated_line && page.updated_line[lang])
+    ? `<p class="legal-updated">${esc(page.updated_line[lang])}</p>`
+    : '';
+  return `<!doctype html>
+<html lang="${t.htmlLang}" dir="${t.dir}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)} — ${esc(BRAND[lang])}</title>
+<meta name="description" content="${esc(desc)}">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="${esc(here)}">
+${alts}
+${ICON_LINKS}
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/manrope-latin.woff2" crossorigin>
+<link rel="stylesheet" href="${asset('app.css')}">
+<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebPage', name: title, description: desc, url: here, inLanguage: lang, isPartOf: { '@type': 'WebSite', name: BRAND[lang], url: SITE } })}</script>
+</head>
+<body data-lang="${lang}">
+<header class="site-head"><div class="wrap head-in"><a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang])}</a>
+<nav class="head-nav"><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a><a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a></nav></div></header>
+<main class="wrap legal" id="main">
+<h1>${esc(title)}</h1>
+${updated}
+${body}
+<p class="backlink"><a href="${esc(pathFor({ kind: 'home' }, lang))}">← ${esc(lang === 'ar' ? 'العودة إلى العروض' : lang === 'tr' ? 'Fırsatlara dön' : 'Back to the deals')}</a></p>
+</main>
+<footer class="site-foot"><div class="wrap foot-in">
+  <div><h2>${esc(t.sources)}</h2><ul>${ACTIVE_STORES().map((st) => `<li><a href="${esc(st.url)}" target="_blank" rel="noopener nofollow">${esc(st.name)}</a></li>`).join('')}</ul></div>
+  <div><h2>${esc(t.updated)}</h2><p>${esc(updatedLabel(lang))} · ${esc(t.lastChecked)}</p><p class="small">${esc(t.disclaimer)}</p></div>
+  ${legalLinks(lang)}
+</div></footer>
+</body></html>`;
+}
+
 for (const lang of LANGS.filter((l) => ONLY.includes(l))) {
   const file = 'dist/' + (lang === 'ar' ? '' : lang + '/') + '404.html';
   if (lang !== 'ar') mkdirSync('dist/' + lang, { recursive: true });
   writeFileSync(file, notFoundPage(lang));
+  for (const lp of LEGAL_PAGES) {
+    const target = 'dist/' + (lang === 'ar' ? '' : lang + '/') + lp.slug + '/index.html';
+    mkdirSync('dist/' + (lang === 'ar' ? '' : lang + '/') + lp.slug, { recursive: true });
+    writeFileSync(target, pageLegal(lang, lp));
+  }
 }
 
 
@@ -1340,6 +1427,7 @@ for (const lang of LANGS) {
   for (const route of routes) {
     IMG_SEQ = 0;
     if (route.lang && route.lang !== lang) continue;
+    if (route.kind === 'legal') continue;
     const offers = route.kind === 'search' ? offersFor(route, lang) : sortOffers(offersFor(route));
     let h1 = t.h1, lead = t.lead, title, desc, scope = 'all';
     if (route.kind === 'deals') {
@@ -1768,6 +1856,7 @@ ${alts}
 <footer class="site-foot"><div class="wrap foot-in">
   <div><h2>${esc(t.sources)}</h2><ul>${ACTIVE_STORES().map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener nofollow">${esc(s.name)} — ${esc(s.catalogNote[lang])}</a></li>`).join('')}</ul><p class="small">${esc(t.sourcesNote)}</p></div>
   <div><h2>${esc(t.updated)}</h2><p>${esc(updatedLabel(lang))} · ${esc(t.lastChecked)}</p><p class="small">${esc(t.disclaimer)}</p></div>
+${legalLinks(lang)}
 </div></footer>
 <script src="${asset('lexicon.js')}" defer></script>
 <script src="${asset('app.js')}" defer></script>
