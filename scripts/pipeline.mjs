@@ -42,7 +42,7 @@ const steps = [];
 // code at the bottom of this file is reached and a `let` down there would still be
 // in its temporal dead zone when the failure path calls it.
 let tailRan = false;
-const run = { at: new Date().toISOString(), steps, ok: false, dry: DRY };
+const run = { at: new Date().toISOString(), run_id: process.env.GITHUB_RUN_ID || '', run_attempt: process.env.GITHUB_RUN_ATTEMPT || '', steps, ok: false, dry: DRY };
 
 // Cut on a word boundary, never mid-word, and say that it was cut.
 function clip(text, max) {

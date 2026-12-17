@@ -39,6 +39,16 @@ jobs:
         with:
           node-version: '22'
 
+      # This run's own identity, for the Alerts step below. Matching the run record by
+      # clock is not good enough: two runs can start minutes apart, and a slow setup
+      # drifts. GitHub gives every run a run id and a run attempt, and this is where
+      # the job writes its own down, outside the repository.
+      - name: Stamp this run
+        run: |
+          printf '{"run_id":"%s","run_attempt":"%s","at":"%s"}\n' \
+            "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > /tmp/run-stamp.json
+          cat /tmp/run-stamp.json
+
       - name: Parser tests
         run: node scripts/tests/parse.test.mjs
 
@@ -76,19 +86,109 @@ jobs:
           if [ "${{ inputs.dry }}" = "true" ]; then ARGS="$ARGS --dry --no-deploy"; fi
           node scripts/pipeline.mjs $ARGS
 
-      # One email per real event, decided from the run's own recorded result.
-      # if: always() matters: the pipeline exits 1 on failure, and that is exactly
-      # the run whose alert must not be skipped.
-      # Only on a failed run: scripts/pipeline.mjs now runs scripts/alert.mjs itself
-      # as its own 'alert' step on the success path, and alert.mjs has no cross-run
-      # dedupe, so if: always() here would email every alert twice.
+      # The fallback alert, and only the fallback.
+      # scripts/pipeline.mjs alerts from its own tail on every run it reaches, and it
+      # writes this run's record before it does. alert.mjs has no cross-run dedupe, so
+      # calling it here unconditionally would email every failure twice. What still
+      # needs this step is the run the tail never reached: a crash, an OOM, a timeout,
+      # a failure before the tail exists.
+      #
+      # The record is matched to this run by GitHub's run id and run attempt, never by
+      # clock. A record from another run - or no record at all - also means that
+      # data/pipeline-last.json, which alert.mjs reads, still describes that older run,
+      # so the fallback writes this run's own failure into it first. Otherwise the one
+      # email a crash earns would report the previous run's failure as today's.
       - name: Alerts
         if: failure()
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           ALERT_TO: ${{ secrets.ALERT_TO }}
           ALERT_FROM: ${{ secrets.ALERT_FROM }}
-        run: node scripts/alert.mjs
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const read = (p, fb) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return fb; } };
+          const stamp = read('/tmp/run-stamp.json', null);
+          let last = null;
+          try {
+            const lines = fs.readFileSync('data/pipeline-runs.jsonl', 'utf8').trim().split('\n');
+            last = JSON.parse(lines[lines.length - 1]);
+          } catch { /* the pipeline died before it could log anything */ }
+
+          // Exact identity, never a clock. pipeline.mjs records the run id and the run
+          // attempt it inherited from GITHUB_RUN_ID / GITHUB_RUN_ATTEMPT, and this job
+          // wrote its own down in /tmp/run-stamp.json before the pipeline started.
+          const isThisRun = (r) => !!(r && stamp && r.run_id !== undefined
+            && String(r.run_id) === stamp.run_id
+            && String(r.run_attempt || '') === stamp.run_attempt);
+
+          const mine = isThisRun(last);
+          const alertStep = mine ? (last.steps || []).find((s) => s.step === 'alert') : null;
+          const tailAttempted = !!alertStep && !/could not run/i.test(alertStep.detail || '');
+          const decision = {
+            run_id: stamp && stamp.run_id,
+            run_attempt: stamp && stamp.run_attempt,
+            mine,
+            tailAttempted,
+            send: !tailAttempted,
+            input: 'none',
+          };
+          // What alert.mjs will read is decided here, never assumed from the run log.
+          // data/pipeline-last.json can belong to another run even when this run's
+          // record exists - the tail writes it inside a try/catch, so that write can
+          // be swallowed - and then it would report the previous failure as today's.
+          if (decision.send) {
+            if (isThisRun(read('data/pipeline-last.json', null))) {
+              decision.input = 'repo';
+            } else {
+              // This run's own record if there is one, otherwise a minimal statement
+              // of what the workflow knows. Either way it is written outside the
+              // repository, as input to the alert only.
+              decision.input = 'private';
+              const source = mine ? last : {
+                at: (stamp && stamp.at) || new Date().toISOString(),
+                run_id: (stamp && stamp.run_id) || process.env.GITHUB_RUN_ID || '',
+                run_attempt: (stamp && stamp.run_attempt) || process.env.GITHUB_RUN_ATTEMPT || '',
+                ok: false,
+                dry: false,
+                steps: [{
+                  step: 'pipeline',
+                  result: 'failed',
+                  detail: 'the run stopped before the pipeline recorded its own failure; the failing step is named in the run log',
+                }],
+              };
+              fs.writeFileSync('/tmp/alert-source.json', JSON.stringify(source));
+            }
+          }
+          fs.writeFileSync('/tmp/alert-decision.json', JSON.stringify(decision));
+          console.log(JSON.stringify(decision));
+          NODE
+          INPUT=$(node -e 'process.stdout.write(require("/tmp/alert-decision.json").input)')
+          if [ "$INPUT" = "none" ]; then
+            echo "the pipeline tail already attempted this run's alert; not sending a second copy"
+            exit 0
+          fi
+          if [ "$INPUT" = "repo" ]; then
+            echo "data/pipeline-last.json is this run's; alerting from here"
+            node scripts/alert.mjs
+            exit 0
+          fi
+          # The record alert.mjs would read belongs to another run, so it is given this
+          # run's failure in a private copy of the tree. The repository's own data is
+          # not touched: nothing in this step may overwrite a real pipeline result, and
+          # the record written here exists only as input to the alert.
+          echo "the pipeline never recorded this run's failure; alerting from a private copy"
+          rm -rf /tmp/alert-run
+          mkdir -p /tmp/alert-run/data
+          cp data/offers.prev.json data/published.json data/chains.json /tmp/alert-run/data/ 2>/dev/null || true
+          cp -a data/state /tmp/alert-run/data/ 2>/dev/null || true
+          cp /tmp/alert-source.json /tmp/alert-run/data/pipeline-last.json
+          ( cd /tmp/alert-run && node "$GITHUB_WORKSPACE/scripts/alert.mjs" )
+          # The alert log is the durable evidence of that attempt. Append it; never
+          # replace anything that is already there.
+          if [ -s /tmp/alert-run/data/alert-log.jsonl ]; then
+            cat /tmp/alert-run/data/alert-log.jsonl >> data/alert-log.jsonl
+          fi
 
       # One line per release in releases.jsonl, so a year from now a live build can
       # be traced to the exact bytes that produced it: the commit, its tree, the
