@@ -1,0 +1,31 @@
+name: worker-deploy
+
+# The Worker is deployed by hand on purpose: it is not part of the page build, and
+# a Worker deploy replaces the code that serves /api/* while the pages stay put.
+# Runs only when someone dispatches it, with the same Cloudflare token the
+# pipeline uses (repo secret), so the token never has to leave the vault.
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: worker-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Deploy the Worker
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler deploy
