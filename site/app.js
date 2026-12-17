@@ -127,7 +127,7 @@
   function card(o) {
     var end = endLabel(o);
     return '<a class="card" href="' + esc(OFFER_BASE + o.id + '/') + '">' +
-      '<div class="thumb">' + (o.discount_pct ? '<span class="disc">\u2212' + o.discount_pct + '%</span>' : '') +
+      '<div class="thumb">' + (o.discount_pct ? '<span class="disc">\u2212' + o.discount_pct + '%</span>' : '') + '<span class="addbtn" role="button" tabindex="0" data-add="' + esc(o.id) + '" aria-label="' + esc(T.addToList || '') + '">+</span>' +
       '<span class="store ' + o.store + '">' + (BADGE[o.store] || o.store) + '</span>' +
       '<img src="' + esc(img(o)) + '" alt="' + esc((o.brand ? o.brand + ' ' : '') + o.title) + '" width="400" height="320" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'"></div>' +
       '<div class="body"><h3 class="title">' + esc(o.title) + '</h3>' +

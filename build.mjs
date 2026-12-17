@@ -83,6 +83,10 @@ const T = {
     noSize: 'الحجم غير مذكور',
     archiveLink: 'أرشيف كتالوجات هذا المتجر',
     calendar: 'مواعيد الكتالوجات',
+    myList: 'قائمتي',
+    addToList: 'أضف إلى القائمة',
+    listTitle: 'قائمة مشترياتك',
+    listLead: 'أضف ما تحتاجه من أي عرض، ونحسب لك تكلفة القائمة نفسها في كل متجر - ومن ينقصه صنف نقوله لك بدل أن نخمّن سعره.',
     storeWord: 'المتجر',
     publishesOn: 'ينزل الكتالوج أيام',
     lastRead: 'آخر قراءة',
@@ -118,6 +122,10 @@ const T = {
     noSize: 'Size not stated',
     archiveLink: "This store's catalogue archive",
     calendar: 'Catalogue calendar',
+    myList: 'My list',
+    addToList: 'Add to list',
+    listTitle: 'Your shopping list',
+    listLead: 'Add what you need from any offer and we price the same list at every store - and say which store is missing an item instead of guessing its price.',
     storeWord: 'Store',
     publishesOn: 'New catalogue on',
     lastRead: 'Last read',
@@ -153,6 +161,10 @@ const T = {
     noSize: 'Boyut belirtilmemiş',
     archiveLink: 'Bu marketin katalog arşivi',
     calendar: 'Katalog takvimi',
+    myList: 'Listem',
+    addToList: 'Listeye ekle',
+    listTitle: 'Alışveriş listeniz',
+    listLead: 'İhtiyacınızı herhangi bir fırsattan ekleyin; aynı listenin her marketteki tutarını hesaplıyoruz - bir ürünü olmayan marketi tahmin etmek yerine söylüyoruz.',
     storeWord: 'Market',
     publishesOn: 'Yeni katalog günleri',
     lastRead: 'Son okuma',
@@ -344,6 +356,7 @@ const pathFor = (route, lang) => {
   if (route.kind === 'cat') return `${base}category/${route.slug}/`;
   if (route.kind === 'catalog') return `${base}catalog/${route.store}/${route.week}/`;
   if (route.kind === 'calendar') return `${base}calendar/`;
+  if (route.kind === 'list') return `${base}list/`;
   if (route.kind === 'chat') return `${base}chat/`;
   return base;
 };
@@ -438,7 +451,7 @@ function cardHTML(o, lang) {
     ? (stampIso ? t.priceReadOn.replace('{d}', fmtDate(stampIso, lang)) : readTxt)
     : (endIso ? t.endsOn.replace('{d}', fmtDate(endIso, lang)) : readTxt);
   return `<a class="card" href="${esc(offerPath(lang, o.id))}">
-<div class="thumb">${o.discount_pct ? `<span class="disc">\u2212${o.discount_pct}%</span>` : ''}<span class="store ${o.store}">${STORE_BADGE[o.store]}</span><img src="${esc(imgOf(o))}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="400" height="320" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"></div>
+<div class="thumb">${o.discount_pct ? `<span class="disc">\u2212${o.discount_pct}%</span>` : ''}<span class="addbtn" role="button" tabindex="0" data-add="${esc(o.id)}" aria-label="${esc(t.addToList)}">+</span><span class="store ${o.store}">${STORE_BADGE[o.store]}</span><img src="${esc(imgOf(o))}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="400" height="320" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"></div>
 <div class="body"><h3 class="title">${esc(o.title)}</h3>${o.unit ? `<div class="unit">\u2066${esc(o.unit)}\u2069</div>` : ''}
 <div class="prices"><span class="price"><span class="num">${esc(pr.num)}</span><span class="cur">${pr.cur}</span></span>${o.old_price ? `<span class="old">${money(o.old_price, lang)}</span>` : ''}</div>
 ${o.unit_price ? `<div class="unitp">${esc(unitLine(o.unit_price))}</div>` : `<div class="unitp muted">${esc(t.noSize)}</div>`}
@@ -551,7 +564,7 @@ function pageShell({ lang, route, title, desc, body, offers, h1, lead, scope }) 
     months: MONTHS[lang], catalogue: t.catalogue, weekDeals: t.weekDeals, shown: t.shown, loadMore: t.loadMore,
     noResults: t.noResults, disc: t.disc, price: t.price, any: t.any, priceBands: t.priceBands,
     activeFilters: t.activeFilters, clearAll: t.clearAll, emptyWhy: t.emptyWhy,
-    endsOn: t.endsOn, priceReadOn: t.priceReadOn, weekEnd: WEEK_END, filterWord: t.filter,
+    endsOn: t.endsOn, priceReadOn: t.priceReadOn, weekEnd: WEEK_END, filterWord: t.filter, addToList: t.addToList,
   }).replace(/</g, '\\u003c');
   const storeChips = `<button class="chip" data-f-store="" aria-pressed="true">${esc(t.allStores)}</button>` +
     ACTIVE_STORES().map((s) => `<button class="chip" data-f-store="${s.id}" aria-pressed="false">${esc(s.name)}<span class="n">${offers.filter((o) => o.store === s.id).length}</span></button>`).join('') +
@@ -602,12 +615,12 @@ ${isHome ? '<link rel="stylesheet" href="/assets/chat.css">' : ''}
 <body data-api="${CHAT_API}" data-lang="${lang}">
 <header class="site-head"><div class="wrap head-in">
   <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
-  <nav class="head-nav">${ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('')}<a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a></nav>
+  <nav class="head-nav">${ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('')}<a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a></nav>
   <div class="lang">${langLinks}</div>
 </div></header>
 <main class="wrap">
   <section class="topbar">
-    ${scope === 'calendar' ? '' : `<span class="weekline"><span class="live"></span><span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · <b>${offers.length}</b> ${esc(t.offers)}</span>`}
+    ${(scope === 'calendar' || scope === 'list') ? '' : `<span class="weekline"><span class="live"></span><span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · <b>${offers.length}</b> ${esc(t.offers)}</span>`}
     <h1 class="h1-compact">${esc(h1)}</h1>
     ${(() => {
       // A page nobody links to is a page nobody finds: the store page points at its
@@ -622,16 +635,16 @@ ${isHome ? '<link rel="stylesheet" href="/assets/chat.css">' : ''}
       return '';
     })()}
   </section>
-  ${scope === 'calendar' ? calendarTable(lang) : `<section class="controls">
+  ${scope === 'calendar' ? calendarTable(lang) : scope === 'list' ? `<section id="list-root" class="listpage"></section>` : `<section class="controls">
     <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}"></label>
     <button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>${esc(t.filter)}</span><span class="fcount" id="fcount" hidden>0</span></button>
   </section>`}
-  ${(scope === 'store' || scope === 'catalog' || scope === 'calendar') ? '' : `<div class="chips storerow">${storeChips}</div>`}
+  ${(scope === 'store' || scope === 'catalog' || scope === 'calendar' || scope === 'list') ? '' : `<div class="chips storerow">${storeChips}</div>`}
   ${isHome ? `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi" aria-controls="rubi-sheet"><span class="rubi-badge" aria-hidden="true">\u2726</span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>` : ''}
-  ${scope === 'calendar' ? '' : `<div class="sectrow"><h2>${esc(t.allOffers)}</h2><span class="sortnote">${esc(t.sortSmart)}</span></div>`}
-  ${scope === 'calendar' ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => cardHTML(o, lang)).join('\n')}</div>`}
+  ${(scope === 'calendar' || scope === 'list') ? '' : `<div class="sectrow"><h2>${esc(t.allOffers)}</h2><span class="sortnote">${esc(t.sortSmart)}</span></div>`}
+  ${(scope === 'calendar' || scope === 'list') ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => cardHTML(o, lang)).join('\n')}</div>`}
   <div id="empty" class="empty" style="display:none"><p id="empty-msg">${esc(t.noResults)}</p><button class="chip" type="button" data-clear="all">${esc(t.clearAll)}</button></div>
-  ${scope === 'calendar' ? '' : `<div class="count" id="count">${esc(t.shown.replace('{n}', String(Math.min(40, offers.length))).replace('{m}', String(offers.length)))}</div>
+  ${(scope === 'calendar' || scope === 'list') ? '' : `<div class="count" id="count">${esc(t.shown.replace('{n}', String(Math.min(40, offers.length))).replace('{m}', String(offers.length)))}</div>
   <div class="more"><button id="more-btn" type="button">${esc(t.loadMore)}</button></div>`}
   ${isHome ? chainsHTML(lang) : ''}
 </main>
@@ -653,13 +666,15 @@ ${scope === 'cat' ? '' : `<div class="chips">${catChips}</div>`}
 <script src="/assets/lexicon.js" defer></script>
 <script src="/assets/app.js" defer></script>
 <script src="/assets/sheets.js" defer></script>
+<script src="/assets/list.js" defer></script>
+<div class="listbar" id="listbar" hidden><a href="${esc(pathFor({ kind: 'list' }, lang))}"><span class="listbar-n">0</span></a></div>
 ${isHome ? `<script id="ui" type="application/json">${chatUi(lang)}</script><script src="/assets/chat.js" defer></script>` : ''}
 </body>
 </html>`;
 }
 
 // ---- routes ----
-const routes = [{ kind: 'home' }, { kind: 'calendar' }];
+const routes = [{ kind: 'home' }, { kind: 'calendar' }, { kind: 'list' }];
 for (const s of STORES) if (data.offers.some((o) => o.store === s.id)) routes.push({ kind: 'store', store: s.id });
 const catCountsAll = {};
 data.offers.forEach((o) => { catCountsAll[o.category] = (catCountsAll[o.category] || 0) + 1; });
@@ -698,6 +713,9 @@ for (const c of CATALOG) routes.push(c);
 const offersFor = (route) => {
   if (route.kind === 'catalog') return route.rows;
   if (route.kind === 'calendar') return [];
+  // The list page needs every offer on the page: the visitor's items can come from
+  // any chain, and the per-chain totals compare all of them.
+  if (route.kind === 'list') return data.offers;
   if (route.kind === 'home') return data.offers;
   if (route.kind === 'store') return data.offers.filter((o) => o.store === route.store);
   return data.offers.filter((o) => o.category === route.slug);
@@ -764,6 +782,7 @@ copyFileSync('site/_headers', 'dist/_headers');
 copyFileSync('site/app.css', 'dist/assets/app.css');
 copyFileSync('site/app.js', 'dist/assets/app.js');
 copyFileSync('site/lexicon.js', 'dist/assets/lexicon.js');
+copyFileSync('site/list.js', 'dist/assets/list.js');
 copyFileSync('site/og.png', 'dist/assets/og.png');
 
 let pages = 0;
@@ -772,7 +791,13 @@ for (const lang of LANGS) {
   for (const route of routes) {
     const offers = sortOffers(offersFor(route));
     let h1 = t.h1, lead = t.lead, title, desc, scope = 'all';
-    if (route.kind === 'calendar') {
+    if (route.kind === 'list') {
+      scope = 'list';
+      h1 = t.listTitle;
+      lead = t.listLead;
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+    } else if (route.kind === 'calendar') {
       scope = 'calendar';
       h1 = t.calendar;
       lead = lang === 'ar'
