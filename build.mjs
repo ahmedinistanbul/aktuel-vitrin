@@ -69,7 +69,7 @@ const T = {
     h1: 'عروض السوبرماركت هذا الأسبوع في تركيا',
     h1store: (n) => `عروض ${n} هذا الأسبوع`,
     h1cat: (n) => `عروض ${n} هذا الأسبوع`,
-    lead: 'نجمع كتالوجات BİM وŞok الأسبوعية من مواقعهم الرسمية ونعرضها هنا بالعربية والإنجليزية والتركية. كل عرض يفتح على صفحة المنتج عند المتجر.',
+    lead: 'نجمع كتالوجات السوبرماركت الأسبوعية من مواقع المتاجر الرسمية ونعرضها هنا بالعربية والإنجليزية والتركية: كل عرض بسعره وحجمه وتاريخ قراءته.',
     weekOf: (s) => `أسبوع ${s}`,
     updated: 'آخر تحديث',
     offers: 'عرض',
@@ -93,7 +93,7 @@ const T = {
     h1: "This week's supermarket deals in Turkey",
     h1store: (n) => `${n} deals this week`,
     h1cat: (n) => `${n} deals this week`,
-    lead: 'We read the weekly BİM and Şok catalogues from their own sites and show them here in Arabic, English and Turkish. Every offer opens the store’s own product page.',
+    lead: 'We read the weekly supermarket catalogues from the chains’ own sites and show them here in Arabic, English and Turkish: every offer with its price, its size and the date we read it.',
     weekOf: (s) => `Week of ${s}`,
     updated: 'Updated',
     offers: 'offers',
@@ -117,7 +117,7 @@ const T = {
     h1: 'Bu haftanın market fırsatları',
     h1store: (n) => `${n} bu haftanın fırsatları`,
     h1cat: (n) => `${n} fırsatları`,
-    lead: 'BİM ve Şok’un haftalık kataloglarını kendi sitelerinden okuyup burada Arapça, İngilizce ve Türkçe gösteriyoruz. Her fırsat mağazanın kendi ürün sayfasına gider.',
+    lead: 'Haftalık market kataloglarını marketlerin kendi sitelerinden okuyup burada Arapça, İngilizce ve Türkçe gösteriyoruz: her fırsat fiyatı, gramajı ve okunma tarihiyle.',
     weekOf: (s) => `${s} haftası`,
     updated: 'Güncellendi',
     offers: 'ürün',
@@ -412,6 +412,14 @@ ${alts}
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(url(route, lang))}">
 <meta property="og:locale" content="${lang === 'ar' ? 'ar_TR' : lang === 'tr' ? 'tr_TR' : 'en_GB'}">
+<meta property="og:site_name" content="Aktüel Vitrin">
+<meta property="og:image" content="${SITE}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${SITE}/assets/og.png">
 <meta name="google-site-verification" content="_WcVKm9TcupGXr69gLryQ_J33GqNgDW8YGEiKjmvXpo" />
 <meta name="theme-color" content="#FAF6F0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -543,6 +551,7 @@ copyFileSync('site/_headers', 'dist/_headers');
 copyFileSync('site/app.css', 'dist/assets/app.css');
 copyFileSync('site/app.js', 'dist/assets/app.js');
 copyFileSync('site/lexicon.js', 'dist/assets/lexicon.js');
+copyFileSync('site/og.png', 'dist/assets/og.png');
 
 let pages = 0;
 for (const lang of LANGS) {
@@ -573,10 +582,10 @@ for (const lang of LANGS) {
       scope = 'cat';
       h1 = t.h1cat(c[lang]);
       lead = lang === 'ar'
-        ? `كل عروض ${c.ar} في كتالوجات BİM وŞok لهذا الأسبوع، بالسعر قبل الخصم ونسبته وتاريخ انتهاء الكتالوج، مع رابط صفحة المنتج عند المتجر.`
+        ? `كل عروض ${c.ar} في كتالوجات السوبرماركت التركية لهذا الأسبوع - BİM وŞok وBizim Toptan وHappy Center - بالسعر قبل الخصم ونسبته، مقروءة من مواقع المتاجر.`
         : lang === 'tr'
-          ? `Bu hafta BİM ve Şok kataloglarındaki tüm ${c.tr} fırsatları; indirimli fiyat, eski fiyat, indirim oranı ve katalog bitiş tarihiyle, her ürünün market sayfası bağlantısıyla birlikte.`
-          : `Every ${c.en.toLowerCase()} offer in this week's BİM and Şok catalogues, with the price, the old price, the discount and the catalogue end date, each linking to the store's own product page.`;
+          ? `Bu hafta Türkiye market kataloglarındaki tüm ${c.tr} fırsatları - BİM, Şok, Bizim Toptan ve Happy Center - indirimli fiyat ve eski fiyatla, marketlerin kendi sitelerinden okundu.`
+          : `Every ${c.en.toLowerCase()} offer in this week's Turkish supermarket catalogues - BİM, Şok, Bizim Toptan and Happy Center - with the price, the old price and the discount, read from the chains' own sites.`;
       title = `${h1} — Aktüel Vitrin`;
       desc = lead;
     } else {

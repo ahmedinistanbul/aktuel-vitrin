@@ -166,7 +166,7 @@ const buildStep = () => {
   sh('node', ['build.mjs'], { env: { ...process.env, PAGES: 'en', CLEAN: '0' } });
   sh('node', ['build.mjs'], { env: { ...process.env, PAGES: 'tr', CLEAN: '0' } });
   sh('node', ['build.mjs'], { env: { ...process.env, PAGES: 'none', SITEMAP: '1', CLEAN: '0' } });
-  execFileSync('bash', ['-lc', 'cp site/app.css site/app.js site/lexicon.js site/sheets.js site/chat.js site/chat.css dist/assets/ && cp site/_headers dist/_headers']);
+  execFileSync('bash', ['-lc', 'cp site/app.css site/app.js site/lexicon.js site/sheets.js site/chat.js site/chat.css site/og.png dist/assets/ && cp site/_headers dist/_headers']);
   sh('node', ['chat-build.mjs']);
   const pages = execFileSync('bash', ['-lc', 'find dist -name index.html | wc -l']).toString().trim();
   const published = readJson('data/published.json', { offers: [] });
