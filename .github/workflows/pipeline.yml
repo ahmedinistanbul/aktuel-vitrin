@@ -42,6 +42,12 @@ jobs:
       - name: Parser tests
         run: node scripts/tests/parse.test.mjs
 
+      # The run-history shape: a green run must not be labelled failed, and a failed
+      # run must name the step that failed. scripts/tests/runs.test.mjs came with the
+      # 2026-12-17ar archive, whose own pipeline.yml also added this step.
+      - name: Run history tests
+        run: node scripts/tests/runs.test.mjs
+
       - name: Pipeline
         env:
           # Named, never filled in here. Set these in the repository settings:
