@@ -470,3 +470,8 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 .mcards .mrow { display: flex; align-items: baseline; gap: .4rem; margin: .15rem 0 .1rem; direction: ltr; unicode-bidi: isolate; }
 .mcards .mrow b { font-size: 1.05rem; font-weight: 800; color: var(--brand, #103d2c); }
 .mcards .msmall { font-size: .72rem; color: var(--muted, #9ca3af); }
+
+/* Share */
+.btn-share { display: inline-block; margin: .5rem 0 0 .5rem; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--line, #e5e7eb); color: var(--brand, #103d2c); font-weight: 700; text-decoration: none; font-size: .9rem; }
+.btn-share::before { content: "\2197"; margin-inline-end: 6px; }
+.lshare { text-decoration: none; }

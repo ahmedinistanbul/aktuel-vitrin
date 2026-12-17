@@ -9,13 +9,13 @@
   var S = {
     ar: { empty: 'قائمتك فارغة. أضف منتجات من أي عرض بزر + .', remove: 'حذف', less: 'أنقص', more: 'أضف واحداً',
           perChain: 'تكلفة القائمة في كل متجر', cheapest: 'الأرخص', missing: 'ينقصه {n}', complete: 'كل الأصناف متوفرة',
-          clear: 'إفراغ القائمة', count: '{n} صنفاً', noComplete: 'لا يوجد متجر واحد فيه كل الأصناف - الأرقام أدناه لما يوفره كل متجر.', each: 'الحبة' },
+          clear: 'إفراغ القائمة', share: 'شارك على واتساب', shareText: 'قائمتي من عروض هذا الأسبوع ({n} صنفاً):', count: '{n} صنفاً', noComplete: 'لا يوجد متجر واحد فيه كل الأصناف - الأرقام أدناه لما يوفره كل متجر.', each: 'الحبة' },
     en: { empty: 'Your list is empty. Add products from any offer with the + button.', remove: 'Remove', less: 'One less', more: 'One more',
           perChain: 'What this list costs at each store', cheapest: 'Cheapest', missing: '{n} missing', complete: 'has everything',
-          clear: 'Empty the list', count: '{n} items', noComplete: 'No single store has everything on this list - the totals below cover what each one carries.', each: 'each' },
+          clear: 'Empty the list', share: 'Share on WhatsApp', shareText: 'My list from this week\u2019s offers ({n} items):', count: '{n} items', noComplete: 'No single store has everything on this list - the totals below cover what each one carries.', each: 'each' },
     tr: { empty: 'Listeniz boş. Herhangi bir fırsattan + düğmesiyle ürün ekleyin.', remove: 'Kaldır', less: 'Bir eksilt', more: 'Bir ekle',
           perChain: 'Bu listenin her marketteki tutarı', cheapest: 'En ucuz', missing: '{n} eksik', complete: 'hepsi var',
-          clear: 'Listeyi boşalt', count: '{n} ürün', noComplete: 'Bu listedeki her şeyi taşıyan tek bir market yok - aşağıdaki tutarlar her marketin taşıdığını kapsıyor.', each: 'adet' },
+          clear: 'Listeyi boşalt', share: "WhatsApp'ta paylaş", shareText: 'Bu haftanın fırsatlarından listem ({n} ürün):', count: '{n} ürün', noComplete: 'Bu listedeki her şeyi taşıyan tek bir market yok - aşağıdaki tutarlar her marketin taşıdığını kapsıyor.', each: 'adet' },
   }[LANG];
 
   var NAMES = { bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', happy: 'Happy Center', a101: 'A101', migros: 'Migros', carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar' };
@@ -137,7 +137,8 @@
     var note = best ? '' : '<p class="lnote">' + S.noComplete + '</p>';
     root.innerHTML = '<ul class="llist">' + rows + '</ul>' +
       '<h2 class="lh2">' + S.perChain + '</h2>' + note + '<ul class="lchains">' + trows + '</ul>' +
-      '<button class="chip" type="button" id="lclear">' + S.clear + '</button>';
+      '<button class="chip" type="button" id="lclear">' + S.clear + '</button>' +
+      '<a class="chip lshare" id="lshare" href="#" target="_blank" rel="noopener nofollow">' + S.share + '</a>';
   }
 
   document.addEventListener('click', function (e) {
@@ -159,7 +160,17 @@
     if (dec) { e.preventDefault(); var i2 = dec.getAttribute('data-dec'); var c2 = read().filter(function (x) { return x.id === i2; })[0]; if (c2 && c2.qty > 1) window.avList.setQty(i2, c2.qty - 1); else window.avList.remove(i2); return; }
     var rm = el.closest('[data-rm]');
     if (rm) { e.preventDefault(); window.avList.remove(rm.getAttribute('data-rm')); return; }
-    if (el.id === 'lclear') { write([]); render(); syncBar(); }
+    if (el.id === 'lclear') { write([]); render(); syncBar(); return; }
+    if (el.id === 'lshare') {
+      e.preventDefault();
+      var items2 = read();
+      if (!items2.length) return;
+      var href = location.origin + location.pathname + (location.search || '');
+      var text = S.shareText.replace('{n}', items2.length) + ' ' + href;
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+      el.setAttribute('href', 'https://wa.me/?text=' + encodeURIComponent(text));
+      return;
+    }
   });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { render(); syncBar(); });

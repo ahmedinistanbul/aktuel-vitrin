@@ -104,6 +104,7 @@ const T = {
     myList: 'قائمتي',
     searchWord: 'بحث',
     addToList: 'أضف إلى القائمة',
+    shareWhats: 'شارك على واتساب',
     listTitle: 'قائمة مشترياتك',
     listLead: 'أضف ما تحتاجه من أي عرض، ونحسب لك تكلفة القائمة نفسها في كل متجر - ومن ينقصه صنف نقوله لك بدل أن نخمّن سعره.',
     storeWord: 'المتجر',
@@ -156,6 +157,7 @@ const T = {
     myList: 'My list',
     searchWord: 'Search',
     addToList: 'Add to list',
+    shareWhats: 'Share on WhatsApp',
     listTitle: 'Your shopping list',
     listLead: 'Add what you need from any offer and we price the same list at every store - and say which store is missing an item instead of guessing its price.',
     storeWord: 'Store',
@@ -208,6 +210,7 @@ const T = {
     myList: 'Listem',
     searchWord: 'Arama',
     addToList: 'Listeye ekle',
+    shareWhats: "WhatsApp'ta paylaş",
     listTitle: 'Alışveriş listeniz',
     listLead: 'İhtiyacınızı herhangi bir fırsattan ekleyin; aynı listenin her marketteki tutarını hesaplıyoruz - bir ürünü olmayan marketi tahmin etmek yerine söylüyoruz.',
     storeWord: 'Market',
@@ -1270,6 +1273,7 @@ ${alts}
       ${isLive && liveIso ? `<div class="offer-end"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(t.priceReadOn.replace('{d}', fmtDate(liveIso, lang)))}</div>` : ''}
       ${endIso ? `<div class="offer-end"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(t.endsOn.replace('{d}', fmtDate(endIso, lang)))}</div>` : ''}
       <button class="btn-add" type="button" data-add="${esc(o.id)}"><span aria-hidden="true">+</span> ${esc(t.addToList)}</button>
+      <a class="btn-share" href="${esc('https://wa.me/?text=' + encodeURIComponent(`${o.title} · ${money(o.price, lang)} · ${storeName} · ${SITE}${offerPath2(lang, o.id)}`))}" target="_blank" rel="noopener nofollow">${esc(t.shareWhats)}</a>
       <p class="offer-sentence">${esc(o.desc && o.desc[lang] ? o.desc[lang] : sentence)}</p>
       <dl class="facts">
         ${o.brand ? `<div><dt>${esc(l.brand)}</dt><dd>${esc(o.brand)}</dd></div>` : ''}
