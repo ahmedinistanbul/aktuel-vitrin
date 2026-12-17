@@ -39,14 +39,6 @@ jobs:
       - name: Parser tests
         run: node scripts/tests/parse.test.mjs
 
-      # pipeline/history.mjs reads BİM's older catalogues and writes one file per
-      # catalogue under data/history/. Nothing in scripts/pipeline.mjs calls it, so
-      # without this step the week's price history is never produced at all.
-      # A failure here must not block the deploy, but it must be visible.
-      - name: Price history
-        continue-on-error: true
-        run: node pipeline/history.mjs || echo "::warning::price history was not written this run"
-
       - name: Pipeline
         env:
           # Named, never filled in here. Set these in the repository settings:
