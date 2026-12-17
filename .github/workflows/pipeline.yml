@@ -6,9 +6,13 @@ name: pipeline
 # not a schedule table: 07:30 Istanbul is 04:30 UTC in winter.
 
 on:
-  schedule:
-    - cron: '30 4 * * *'
-    - cron: '30 15 * * *'
+  # TEMPORARY: the schedule is switched off until the BİM state/published
+  # disagreement is fixed. A forced bim run set state to 314 offers while
+  # data/published.json and the live site still carry 223, so a scheduled run
+  # could skip a real update or publish a set that disagrees with the panel.
+  # Re-enable by restoring the two cron entries below once that is settled:
+  #   - cron: '30 4 * * *'   # 07:30 Europe/Istanbul (winter)
+  #   - cron: '30 15 * * *'
   workflow_dispatch:
     inputs:
       chain:
@@ -61,7 +65,14 @@ jobs:
           git config user.email "bot@users.noreply.github.com"
           git add data/ingest-log.jsonl data/pipeline-runs.jsonl data/state data/published.json data/offers.json || true
           git diff --cached --quiet || git commit -m "pipeline run $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          git push || true
+          # Rebase onto anything a human pushed while the pipeline was running,
+          # so a run never fights a person's commit. One retry, never a force push.
+          if git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push; then
+            echo "run log pushed"
+          else
+            echo "run log push failed after a rebase and one retry; leaving it for the next run, not forcing"
+            git rebase --abort 2>/dev/null || true
+          fi
 
       - name: Upload the run log
         if: always()
