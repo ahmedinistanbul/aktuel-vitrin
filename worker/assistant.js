@@ -80,9 +80,9 @@ const tl = (v) => {
 // Never deny a match and then list it: these say what the offers are, not that the
 // question went unanswered.
 const NO_EXACT = {
-  ar: (list) => `أقرب اللي موجود في عروض هذا الأسبوع: ${list}.`,
-  en: (list) => `The closest offers this week: ${list}.`,
-  tr: (list) => `Bu hafta en yakın fırsatlar: ${list}.`,
+  ar: (list) => `ما فيش مطابقة بالظبط لسؤالك في عروض الأسبوع. أقرب اللي موجود: ${list}.`,
+  en: (list) => `I don't have an exact match for that this week. The closest offers are: ${list}.`,
+  tr: (list) => `Sorunuza tam uyan bir ürün bu hafta yok. En yakın fırsatlar: ${list}.`,
 };
 
 // --- What the question is actually about ------------------------------------
@@ -203,8 +203,19 @@ function wordMatch(t, p) {
 // satisfy it. A compound type needs all of its words; a synonym list needs one.
 // Arabic glues its conjunctions on: "وحليب" is "و" + "حليب". Match the bare word
 // as well, or "أرخص زيت وحليب وبيض وخبز" only sees the first product.
+// Generic tail words that describe the assortment, not the product: a title ending
+// in one of these still names the product in the word before it.
+const GENERIC_TAIL = new Set(['cesitleri', 'cesit', 'set', 'seti', 'paket', 'paketi', 'karisik', 'assorti', 'secme', 'secilmis', 'cesitler']);
+
 const stripArPrefix = (t) => {
-  if (t.length <= 3 || !/^[وفبكل]/.test(t)) return t;
+  if (t.length <= 3) return t;
+  // "للحليب" is "ل"+"ال"+"حليب": the article and its preposition arrive together,
+  // so a single-character strip leaves a word the dictionary does not know.
+  if (/^(لل|بال|كال|فال|وال|ال)/.test(t)) {
+    const rest = t.slice(2);
+    if (inVocab(rest) || QTY_UNIT.has(rest) || FILLER.has(rest)) return rest;
+  }
+  if (!/^[وفبكل]/.test(t)) return t;
   const bare = t.slice(1);
   // "وحليب" is "و"+"حليب", but "كيلو" is not "ك"+"يلو": strip only when what is
   // left is a word the dictionary knows.
@@ -482,7 +493,12 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
   // "Ülker Ayçiçek Yağı 1 L" ends in "yağı", not in "1 L".
   const headOf = (o) => {
     const t = titleOf(o).filter((w) => !UNITS.has(w) && !/^\d+([.,]\d+)?$/.test(w) && !/^%/.test(w));
-    return t.slice(-2);
+    // A generic tail word is not the product type: "Yeşil Zeytin Çeşitleri" is
+    // olives in varieties, not a different product, and treating "çeşitleri" as
+    // the head word dropped the cheapest olives in the catalogue.
+    let end = t.length;
+    while (end > 0 && GENERIC_TAIL.has(t[end - 1])) end--;
+    return t.slice(Math.max(0, end - 2), end);
   };
   const aboutOf = (o) => {
     let t = aboutCache.get(o.id);

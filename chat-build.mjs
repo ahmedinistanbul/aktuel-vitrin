@@ -90,8 +90,7 @@ for (const lang of LANGS) {
 <link rel="canonical" href="${SITE}${pathFor(lang, 'chat')}">
 ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${pathFor(l, 'chat')}">`).join('\n')}
 <meta name="theme-color" content="#FAF6F0">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/manrope-latin.woff2" crossorigin>
 <link rel="stylesheet" href="${asset('app.css')}">
 <link rel="stylesheet" href="${asset('chat.css')}">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Rubi","inLanguage":"${t.htmlLang}","isPartOf":{"@type":"WebSite","name":"Aktüel Vitrin","url":"https://aktuel-vitrin.pages.dev"}}</script>

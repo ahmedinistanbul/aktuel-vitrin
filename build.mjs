@@ -30,7 +30,8 @@ const ASSET_V = (() => {
   // site/sw.js is hashed as its template, before __BUILD__ is substituted, so a
   // change to the worker alone moves the version too: a worker fix that kept the
   // old cache name was indistinguishable from no change at all.
-  return createHash('sha1').update(['site/app.css', 'site/app.js', 'site/lexicon.js', 'site/sheets.js', 'site/list.js', 'site/chat.css', 'site/sw.js']
+  return createHash('sha1').update(['site/app.css', 'site/app.js', 'site/lexicon.js', 'site/sheets.js', 'site/list.js', 'site/chat.css', 'site/sw.js',
+   'site/fonts/manrope-latin.woff2', 'site/fonts/manrope-latin-ext.woff2', 'site/fonts/noto-arabic.woff2']
     .map((f) => { try { return readFileSync(f, 'utf8'); } catch { return ''; } }).join('\n')).digest('hex').slice(0, 8);
 })();
 const asset = (f) => `/assets/${f}?v=${ASSET_V}`;
@@ -1005,9 +1006,7 @@ ${alts}
 <meta name="twitter:image" content="${SITE}/assets/og.png">
 <meta name="google-site-verification" content="_WcVKm9TcupGXr69gLryQ_J33GqNgDW8YGEiKjmvXpo" />
 <meta name="theme-color" content="#FAF6F0">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/manrope-latin.woff2" crossorigin>
 <link rel="stylesheet" href="${asset('app.css')}">
 ${isHome ? '<link rel="stylesheet" href="' + asset('chat.css') + '">' : ''}
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23E11D48'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3E%E2%82%BA%3C/text%3E%3C/svg%3E">
@@ -1306,6 +1305,10 @@ copyFileSync('site/app.js', 'dist/assets/app.js');
 copyFileSync('site/lexicon.js', 'dist/assets/lexicon.js');
 copyFileSync('site/list.js', 'dist/assets/list.js');
 copyFileSync('site/og.png', 'dist/assets/og.png');
+// The fonts the site renders with, served from our own origin and covered by the
+// same content hash as every other asset.
+mkdirSync('dist/assets/fonts', { recursive: true });
+for (const f of readdirSync('site/fonts')) if (f.endsWith('.woff2')) copyFileSync('site/fonts/' + f, 'dist/assets/fonts/' + f);
 
 let pages = 0;
 for (const lang of LANGS) {
@@ -1668,8 +1671,7 @@ ${alts}
 <meta property="og:type" content="product"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${esc(img)}"><meta property="og:url" content="${esc(SITE + offerPath2(lang, o.id))}">
 <meta name="theme-color" content="#FAF6F0">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/manrope-latin.woff2" crossorigin>
 <link rel="stylesheet" href="${asset('app.css')}">
 
 <script type="application/ld+json">${jsonld.replace(/</g, '\\u003c')}</script>
