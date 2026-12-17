@@ -13,6 +13,35 @@ const BIM_URL = 'https://www.bim.com.tr/Categories/100/aktuel-urunler.aspx';
 const SOK_URL = 'https://www.sokmarket.com.tr/indirimli-urunler-cms-pl1';
 const STATE = 'state:v1';
 const SNAPSHOT = 'offers:v1';
+
+// Product descriptions live in their own key. The snapshot has exactly one
+// writer (the gated publisher); the description backfill used to rewrite the
+// snapshot itself, which let a second writer exist. It now writes here, and the
+// API merges these into the offers it serves.
+const DESCRIPTIONS = 'descriptions:v1';
+async function descMap(env) { return (await env.DEALS.get(DESCRIPTIONS, 'json')) || {}; }
+function withDescs(snap, descs) {
+  if (!snap || !snap.offers) return snap;
+  for (const o of snap.offers) { const d = descs[o.id]; if (d) o.desc = d; }
+  return snap;
+}
+async function loadSnap(env) {
+  const [snap, descs] = await Promise.all([env.DEALS.get(SNAPSHOT, 'json'), descMap(env)]);
+  return snap ? withDescs(snap, descs) : snap;
+}
+async function saveDescs(env, offers) {
+  const m = await descMap(env);
+  let n = 0;
+  for (const o of offers) {
+    if (!o.desc || !o.desc.ar || !o.desc.en || !o.desc.tr) continue;
+    const cur = m[o.id];
+    if (cur && cur.ar === o.desc.ar && cur.en === o.desc.en && cur.tr === o.desc.tr) continue;
+    m[o.id] = { ar: o.desc.ar, en: o.desc.en, tr: o.desc.tr };
+    n++;
+  }
+  if (n) await env.DEALS.put(DESCRIPTIONS, JSON.stringify(m));
+  return n;
+}
 const SOK_LIST_PAGES = 12;
 
 const iso = (d) => d.toISOString().slice(0, 10);
@@ -98,91 +127,10 @@ async function tick(env, maxSteps = 1) {
   return { disabled: 'offers:v1 is written only by the gated publisher (scripts/publish.sh)' };
 }
 
-async function tickLegacy(env, maxSteps = 1) {
-  const snap = await env.DEALS.get(SNAPSHOT, 'json');
-  const fresh = snap && Date.now() - new Date(snap.generated_at).getTime() < 6 * 864e5;
-  if (fresh) return { skipped: 'snapshot is fresh', generated_at: snap.generated_at };
-
-  let st = await env.DEALS.get(STATE, 'json');
-  if (!st) {
-    // re-check right before starting a run: another tick may have published
-    const again = await env.DEALS.get(SNAPSHOT, 'json');
-    if (again && Date.now() - new Date(again.generated_at).getTime() < 6 * 864e5) return { skipped: 'snapshot is fresh' };
-    st = await buildQueue();
-  }
-
-  for (let step = 0; step < maxSteps && st.idx < st.queue.length; step++) {
-    const item = st.queue[st.idx];
-    try {
-      const html = await getText(item.url);
-      if (item.kind === 'bim') {
-        for (const o of parseBimCatalog(html, item.url, item.label, item.url, item.group)) {
-          o.category = classifyBim(o.title, o.brand);
-          o.valid = item.valid;
-          st.offers.push(o);
-          st.sources.bim++;
-        }
-      } else if (item.kind === 'bizim') {
-        for (const o of parseBizimToptan(html, item.url)) {
-          o.category = classifyBim(o.title, o.brand);
-          o.valid = null;
-          st.offers.push(o);
-          st.sources.bizim = (st.sources.bizim || 0) + 1;
-        }
-      } else if (item.kind === 'sokcat') {
-        for (const l of sokProductLinks(html)) if (!st.catmap[l]) st.catmap[l] = item.slug;
-      } else if (item.kind === 'soklist') {
-        const links = sokProductLinks(html);
-        if (!links.length) st.queue = st.queue.filter((q) => !(q.kind === 'soklist' && q.page > item.page));
-        for (const o of parseSokList(html)) {
-          const path = o.url.replace('https://www.sokmarket.com.tr', '');
-          const mapped = st.catmap[path];
-          o.category = mapped && mapped !== 'other' ? mapped : classifyBim(o.title, '');
-          o.valid = null;
-          st.offers.push(o);
-          st.sources.sok++;
-        }
-      }
-    } catch (e) {
-      st.errors.push({ url: item.url, error: String((e && e.message) || e) });
-    }
-    st.idx++;
-  }
-
-  if (st.idx >= st.queue.length) {
-    const seen = new Set();
-    const offers = [];
-    for (const o of st.offers) {
-      if (seen.has(o.id)) continue;
-      seen.add(o.id);
-      offers.push(o);
-    }
-    const now = new Date();
-    const data = {
-      generated_at: now.toISOString(),
-      week_label: weekLabel(now),
-      sources: [
-        { store: 'bim', name: 'BİM', url: BIM_URL, status: offers.some((o) => o.store === 'bim') ? 'ok' : 'empty', offers: offers.filter((o) => o.store === 'bim').length },
-        { store: 'sok', name: 'Şok', url: SOK_URL, status: offers.some((o) => o.store === 'sok') ? 'ok' : 'empty', catalog: 'Haftanın Fırsatları', offers: offers.filter((o) => o.store === 'sok').length },
-        { store: 'bizimtoptan', name: 'Bizim Toptan', url: 'https://www.bizimtoptan.com.tr/gorulmemis-firsatlar', status: offers.some((o) => o.store === 'bizimtoptan') ? 'ok' : 'empty', offers: offers.filter((o) => o.store === 'bizimtoptan').length },
-      ],
-      counts: { total: offers.length, bim: offers.filter((o) => o.store === 'bim').length, sok: offers.filter((o) => o.store === 'sok').length },
-      errors: st.errors.slice(0, 20),
-      offers: offers.map(fixBrandUnit),
-    };
-    await env.DEALS.put(SNAPSHOT, JSON.stringify(data));
-    await env.DEALS.delete(STATE);
-    return { published: data.counts, generated_at: data.generated_at };
-  }
-
-  await env.DEALS.put(STATE, JSON.stringify(st));
-  return { progress: st.idx + '/' + st.queue.length, offers: st.offers.length, errors: st.errors.length };
-}
-
 // Description backfill: six model calls of eight products per cron tick, snapshot
 // written after every round so a wall-clock cut-off never loses finished lines.
 async function describeTick(env, rounds = 6, size = 8) {
-  const snap = await env.DEALS.get(SNAPSHOT, 'json');
+  const snap = await loadSnap(env);
   if (!snap || !snap.offers || !snap.offers.length) return { done: 0, remaining: 0 };
   const missingOf = () => snap.offers.filter((o) => !o.desc || !o.desc.ar || !o.desc.en || !o.desc.tr).length;
   if (!missingOf()) return { done: 0, remaining: 0 };
@@ -191,7 +139,7 @@ async function describeTick(env, rounds = 6, size = 8) {
     let r;
     try { r = await describeBatch(env, snap.offers, size); } catch (e) { break; }
     done += r.done;
-    if (r.done) await env.DEALS.put(SNAPSHOT, JSON.stringify(snap));
+    if (r.done) await saveDescs(env, snap.offers);
     if (!r.done || !r.remaining) break;
   }
   return { done, remaining: missingOf() };
@@ -303,7 +251,8 @@ export default {
     const u = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
     if (u.pathname === '/api/offers.json' || u.pathname === '/data/offers.json') {
-      const body = (await env.DEALS.get(SNAPSHOT)) || '{"offers":[]}';
+      const snap = await loadSnap(env);
+      const body = JSON.stringify(snap || { offers: [] });
       return new Response(body, { headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300' } });
     }
     if (u.pathname === '/api/meta.json') {
@@ -329,7 +278,7 @@ export default {
       if (!rateOk(ip)) return json({ ok: false, error: 'too many requests' }, 429);
       let body;
       try { body = await req.json(); } catch { return json({ ok: false, error: 'bad json' }, 400); }
-      const snap = await env.DEALS.get(SNAPSHOT, 'json');
+      const snap = await loadSnap(env);
       if (!snap || !snap.offers || !snap.offers.length) return json({ ok: false, error: 'no snapshot yet' }, 503);
       snap.offers = liveOffers(snap);
       const lang = ['ar', 'en', 'tr'].includes(body.lang) ? body.lang : 'en';
@@ -395,7 +344,7 @@ export default {
     }
     if (u.pathname === '/api/describe') {
       if (!env.RUN_KEY || u.searchParams.get('key') !== env.RUN_KEY) return new Response('forbidden', { status: 403 });
-      const snap = await env.DEALS.get(SNAPSHOT, 'json');
+      const snap = await loadSnap(env);
       if (!snap || !snap.offers) return json({ ok: false, error: 'no snapshot' }, 503);
       const rounds = Math.min(parseInt(u.searchParams.get('rounds') || '1', 10), 6);
       const size = Math.min(parseInt(u.searchParams.get('size') || '6', 10), 10);
@@ -406,7 +355,7 @@ export default {
         if (!r.remaining || !r.done) break;
       }
       if (u.searchParams.get("debug") === "1") return json({ ok: true, done, raw: globalThis.__DEBUG_DESC || null });
-      await env.DEALS.put(SNAPSHOT, JSON.stringify(snap));
+      await saveDescs(env, snap.offers);
       const remaining = snap.offers.filter((o) => !o.desc || !o.desc.ar || !o.desc.en || !o.desc.tr).length;
       return json({ ok: true, done, remaining, total: snap.offers.length });
     }
@@ -452,7 +401,7 @@ export default {
       if (!(await kvRate(env, ip, 12, 60, 'rla'))) return json({ ok: false, error: 'too many requests, try again in a minute' }, 429);
       let body;
       try { body = await req.json(); } catch { return json({ ok: false, error: 'bad json' }, 400); }
-      const snap = await env.DEALS.get(SNAPSHOT, 'json');
+      const snap = await loadSnap(env);
       if (!snap || !snap.offers || !snap.offers.length) return json({ ok: false, error: 'no snapshot yet' }, 503);
       snap.offers = liveOffers(snap);
       const lang = ['ar', 'en', 'tr'].includes(body.lang) ? body.lang : 'en';

@@ -180,66 +180,14 @@ async function appendRun(env, entry) {
 }
 
 export async function runChain(env, chainId) {
-  const chain = CHAINS[chainId];
-  if (!chain) return { ok: false, error: 'unknown chain ' + chainId };
-  const started = Date.now();
-  const entry = { at: new Date().toISOString(), chain: chain.id, source: chain.source, result: 'failed', parsed: 0, published: 0, catalogue_id: null, problems: [] };
-  const fpKey = 'ingest:fp:' + chain.id;
-  try {
-    const cat = await chain.fetchCatalogue();
-    entry.catalogue_id = cat.catalogueId;
-    entry.parsed = cat.offers.length;
-    const prevCount = parseInt((await env.DEALS.get('ingest:count:' + chain.id)) || '0', 10);
-    const check = validateOffers(cat.offers, prevCount);
-    if (!check.ok) {
-      entry.problems = check.problems;
-    } else {
-      const fp = fingerprint(cat.offers);
-      const prevFp = await env.DEALS.get(fpKey);
-      if (prevFp === fp) {
-        entry.result = 'skipped';
-        entry.note = 'same catalogue as the last successful run';
-      } else {
-        const snap = (await env.DEALS.get(SNAPSHOT, 'json')) || { offers: [], sources: [] };
-        const others = (snap.offers || []).filter((o) => o.store !== chain.id);
-        const offers = others.concat(cat.offers);
-        const data = {
-          ...snap,
-          generated_at: new Date().toISOString(),
-          week_label: snap.week_label || weekLabel(new Date()),
-          offers,
-          counts: {
-            total: offers.length,
-            bim: offers.filter((o) => o.store === 'bim').length,
-            sok: offers.filter((o) => o.store === 'sok').length,
-          },
-          sources: (snap.sources || []).filter((s) => s.store !== chain.id).concat([{ store: chain.id, name: chain.name, url: chain.source, status: 'ok', offers: cat.offers.length, catalog: cat.catalogueId }]),
-        };
-        await env.DEALS.put(SNAPSHOT, JSON.stringify(data));
-        await env.DEALS.put(fpKey, fp);
-        await env.DEALS.put('ingest:count:' + chain.id, String(cat.offers.length));
-        entry.result = 'ok';
-        entry.published = cat.offers.length;
-        entry.counts = data.counts;
-      }
-    }
-  } catch (e) {
-    entry.problems = [String((e && e.message) || e).slice(0, 300)];
-  }
-  entry.duration_ms = Date.now() - started;
-  await appendRun(env, entry);
-  const log = await readLog(env);
-  const st = (log.chains || []).filter((c) => c.chain !== chain.id).concat([{
-    chain: chain.id, name: chain.name, source: chain.source, days: chain.days,
-    last_ok_at: entry.result === 'ok' ? entry.at : ((log.chains || []).find((c) => c.chain === chain.id) || {}).last_ok_at || null,
-    catalogue_id: entry.catalogue_id, count: entry.published || ((log.chains || []).find((c) => c.chain === chain.id) || {}).count || 0,
-  }]);
-  log.chains = st;
-  await env.DEALS.put(LOG_KEY, JSON.stringify(log));
-  return { ok: entry.result !== 'failed', ...entry };
+  // Refused on purpose, and the scrape-and-publish body that used to live here is
+  // gone with it. It wrote offers:v1 itself, so a Worker request could replace a
+  // validated, completeness-checked publication with an unvalidated one. offers:v1
+  // has exactly one writer, the snapshot step in scripts/pipeline.mjs. The chain
+  // parsers and validateOffers below are still what the admin dry run uses.
+  throw new Error('offers:v1 is written only by the gated publisher (scripts/pipeline.mjs)');
 }
 
-// Which chains are due today and have not had a good run yet.
 export async function dueChains(env, now = new Date()) {
   const log = await readLog(env);
   const today = iso(now);
