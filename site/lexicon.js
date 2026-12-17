@@ -201,5 +201,43 @@
     return out;
   }
 
-  return { norm: norm, tokens: tokens, sameToken: sameToken, hasToken: hasToken, isStop: isStop, lexiconKeywords: lexiconKeywords, expandQuery: lexiconKeywords, LEX: LEX };
+  // ---- search ranking ----------------------------------------------------
+  // A shopper searching "süt" means milk, not a bra, and "حليب" means milk, not a
+  // hair serum. The score is: whole-word match in the title first, dictionary word
+  // next, food above clothing and cosmetics, known traps demoted, and the discount
+  // as the last tiebreak rather than the first sort key.
+  var FOOD = { 'fruits-vegetables': 1, 'meat-deli': 1, 'dairy-breakfast': 1, bakery: 1, frozen: 1, pantry: 1, snacks: 1, drinks: 1, 'ready-food': 1 };
+  var TRAP = ['therapy', 'mask', 'serum', 'şampuan', 'sampuan', 'krem', 'losyon', 'saç', 'sac', 'fön', 'fon',
+    'roll on', 'deodorant', 'parfüm', 'parfum', 'çamaşır', 'camasir', 'deterjan', 'yumuşatıcı', 'yumusatici',
+    'temizleyici', 'sütyen', 'sutyen', 'çorap', 'corap', 'tayt', 'gömlek', 'gomlek', 'pantolon', 'elbise',
+    'oyuncak', 'süpriz', 'supriz', 'kafalar', 'çikolata', 'cikolata', 'gofret', 'kraker', 'bisküvi', 'biskuvi',
+    'şekerleme', 'sekerleme', 'candy', 'toy'];
+
+  function scoreOffer(query, offer, catName) {
+    var words = tokens(query).filter(function (w) { return w.length > 2 && !isStop(w); })
+      .concat(lexiconKeywords(query).map(norm));
+    if (!words.length) return 0;
+    var title = String(offer.title || '');
+    var titleTok = tokens(title);
+    var hay = tokens(title + ' ' + (offer.brand || '') + ' ' + (catName || offer.category || ''));
+    var qn = norm(query);
+    var score = 0, hits = 0;
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i];
+      var isExact = false;
+      for (var j = 0; j < titleTok.length; j++) if (titleTok[j] === w) { isExact = true; break; }
+      if (isExact) { score += 6; hits++; }
+      else if (hasToken(hay, w)) { score += 2; hits++; }
+    }
+    if (!hits) return 0;
+    score += FOOD[offer.category] ? 3 : -4;
+    var hayText = ' ' + norm(title + ' ' + (offer.brand || '')) + ' ';
+    for (var t = 0; t < TRAP.length; t++) {
+      var tr = norm(TRAP[t]);
+      if (tr && hayText.indexOf(' ' + tr) !== -1 && qn.indexOf(tr) === -1) { score -= 8; break; }
+    }
+    return score + (offer.discount_pct || 0) / 100;
+  }
+
+  return { norm: norm, tokens: tokens, sameToken: sameToken, hasToken: hasToken, isStop: isStop, lexiconKeywords: lexiconKeywords, expandQuery: lexiconKeywords, scoreOffer: scoreOffer, LEX: LEX };
 });

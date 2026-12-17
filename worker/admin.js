@@ -136,6 +136,28 @@ async function adminData(env) {
       due_today: (st.days || []).includes(istDay(now)),
     });
   }
+  // Every publish leaves snapshot:<deploy id> behind (the pipeline writes it), so
+  // the panel can say what changed and offer a way back.
+  let versions = [];
+  try {
+    const list = await env.DEALS.list({ prefix: 'snapshot:', limit: 12 });
+    for (const k of list.keys) {
+      const vs = await env.DEALS.get(k.name, 'json');
+      if (!vs || !Array.isArray(vs.offers)) continue;
+      const by = {};
+      for (const o of vs.offers) by[o.store] = (by[o.store] || 0) + 1;
+      versions.push({ key: k.name, id: k.name.slice('snapshot:'.length), at: vs.generated_at || null, total: vs.offers.length, by_chain: by });
+    }
+  } catch (e) { versions = []; }
+  versions.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  const prev = versions.find((v) => v.at && snap.generated_at && String(v.at) < String(snap.generated_at)) || null;
+  const dayAgo = versions.find((v) => v.at && Date.now() - new Date(v.at).getTime() >= 20 * 3600e3) || null;
+  const deltaOf = (from) => {
+    if (!from) return null;
+    const by = {};
+    for (const id of new Set([...Object.keys(byChain), ...Object.keys(from.by_chain)])) by[id] = (byChain[id] || 0) - (from.by_chain[id] || 0);
+    return { since: from.at, since_id: from.id, total: offers.length - from.total, by_chain: by };
+  };
   const cache = ((await env.DEALS.get('cache:check', 'json')) || {}).checked || [];
   const out = {
     ok: true,
@@ -148,6 +170,9 @@ async function adminData(env) {
     } },
     actions: actions.slice(-30).reverse(),
     cache,
+    versions: versions.slice(0, 8),
+    delta: deltaOf(prev),
+    delta_day: deltaOf(dayAgo),
   };
   out.alerts = alertsOf(out);
   return out;
@@ -264,6 +289,24 @@ export async function handleAdmin(req, env, url, RUN_KEY) {
     } else if (action === 'resume' && chain) {
       await env.DEALS.delete('chain:paused:' + chain);
       result = { ok: true, message: chain + ' resumed' };
+    } else if (action === 'revert' && body.key) {
+      const key = String(body.key);
+      if (!/^snapshot:[a-z0-9-]+$/i.test(key)) {
+        result = { ok: false, error: 'unknown version key' };
+      } else {
+        const vs = await env.DEALS.get(key, 'json');
+        if (!vs || !Array.isArray(vs.offers) || !vs.offers.length) {
+          result = { ok: false, error: 'version not found' };
+        } else {
+          const cur = (await env.DEALS.get('offers:v1', 'json')) || {};
+          await env.DEALS.put('offers:v1', JSON.stringify(vs));
+          result = {
+            ok: true, restored: key, generated_at: vs.generated_at, total: vs.offers.length,
+            was: cur.generated_at || null,
+            note: 'API and chat now serve this version. The static pages still show the last deploy until the pipeline rebuilds.',
+          };
+        }
+      }
     } else if (action === 'check-cache') {
       const paths = Array.isArray(body.paths) ? body.paths : [];
       const checked = [];
@@ -286,6 +329,7 @@ export async function handleAdmin(req, env, url, RUN_KEY) {
 <main>
   <section><h2>Overview</h2><div class="kpis" id="kpis"></div><p class="muted" id="deployline"></p></section>
   <section><h2>Alerts</h2><div id="alerts" class="muted">loading…</div></section>
+  <section><h2>Versions</h2><p class="muted">Every publish is kept as snapshot:&lt;deploy id&gt;. Restoring one puts the API and Rubi back on that catalogue; the static pages follow on the next pipeline build.</p><div style="overflow:auto"><table id="versions"></table></div></section>
   <section><h2>Chains</h2><div style="overflow:auto"><table id="chains"></table></div></section>
   <section><h2>Run log (last 50)</h2><div style="overflow:auto"><table id="runs"></table></div></section>
   <section><h2>Cache</h2><p class="muted">Paths withdrawn from the site that must not still be served. The check fetches each path from the live host and looks for withdrawn content.</p>
@@ -312,12 +356,18 @@ async function load(){
     ['Snapshot',fmt(s.generated_at)],
   ].map(([k,v])=>'<div class="kpi"><b>'+esc(v)+'</b><span>'+esc(k)+'</span></div>').join('');
   document.getElementById('deployline').textContent=DATA.deploy?('last deploy '+DATA.deploy.id+' at '+fmt(DATA.deploy.at)+' (Istanbul)'):'no deploy recorded yet';
+  const dlt=DATA.delta;
+  document.getElementById('deployline').textContent=(DATA.deploy?('last deploy '+DATA.deploy.id+' at '+fmt(DATA.deploy.at)+' (Istanbul)'):'no deploy recorded yet')
+    +(dlt?(' · since the previous publish ('+fmt(dlt.since)+'): '+(dlt.total>=0?'+':'')+dlt.total+' offers'+Object.keys(dlt.by_chain).map(k=>' · '+k+' '+(dlt.by_chain[k]>=0?'+':'')+dlt.by_chain[k]).join('')):'');
   const alerts=(DATA.alerts||[]);
   document.getElementById('alerts').innerHTML=alerts.length?alerts.map(a=>'<div class="row" style="margin:4px 0"><span class="pill '+a.level+'">'+a.level+'</span><span>'+esc(a.text)+'</span></div>').join(''):'<span class="pill ok">all clear</span>';
   document.getElementById('chains').innerHTML='<tr><th>Chain</th><th>Live products</th><th>Last run</th><th>Publication day</th><th>Catalogue</th><th>State</th><th>Actions</th></tr>'+
     DATA.chains.map(c=>{const l=c.last_run||{};const okNewer=c.last_ok_at&&(!l.at||String(c.last_ok_at)>String(l.at));const lastLine=okNewer?('<span class="pill ok">ok</span> <span class="muted">'+esc(fmt(c.last_ok_at))+' · '+esc(c.last_ok_products||c.products_live)+' published</span>'):(pill(l.result)+' <span class="muted">'+esc(fmt(l.at))+' · '+esc(l.duration_ms||0)+'ms · '+esc(l.parsed||0)+' parsed · '+esc(l.published||0)+' published</span>');return '<tr><td><b>'+esc(c.name)+'</b></td><td>'+c.products_live+'</td><td>'+lastLine+'</td><td>'+c.days.map(d=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d]).join(' ')+'</td><td>'+esc(c.catalogue_id||'—')+'</td><td>'+(c.paused?'<span class="pill warn">paused</span>':'<span class="pill ok">active</span>')+'</td><td><div class="row"><button onclick="act(\\'run\\',\\''+c.chain+'\\')">Dry run</button><button onclick="act(\\''+(c.paused?'resume':'pause')+'\\',\\''+c.chain+'\\')">'+(c.paused?'Resume':'Pause')+'</button></div></td></tr>'}).join('');
   document.getElementById('runs').innerHTML='<tr><th>When</th><th>Chain</th><th>Result</th><th>Parsed</th><th>Published</th><th>Reason</th></tr>'+
     DATA.runs.map(r=>'<tr><td class="muted">'+esc(fmt(r.at))+'</td><td>'+esc(r.chain)+'</td><td>'+pill(r.result)+'</td><td>'+esc(r.parsed)+'</td><td>'+esc(r.published)+'</td><td class="muted">'+esc((r.problems||[]).join('; ')||r.note||'')+'</td></tr>').join('');
+  const vers=DATA.versions||[];
+  document.getElementById('versions').innerHTML='<tr><th>Published</th><th>Version</th><th>Total</th><th>By chain</th><th>Now</th><th></th></tr>'+
+    vers.map((v,i)=>'<tr><td class="muted">'+esc(fmt(v.at))+'</td><td><code>'+esc(v.id)+'</code></td><td>'+esc(v.total)+'</td><td class="muted">'+Object.keys(v.by_chain).map(k=>esc(k)+' '+v.by_chain[k]).join(' · ')+'</td><td>'+(i===0?'<span class="pill ok">current</span>':'')+'</td><td>'+(i===0?'':'<button class="danger" onclick="revert(\''+esc(v.key)+'\',\''+esc(v.id)+'\')">Restore</button>')+'</td></tr>').join('');
   const rb=DATA.rubi||{};
   document.getElementById('rubi').innerHTML=[['Questions',rb.total||0],['Answered with products',rb.answered_with_products||0],['Prose only',(rb.total||0)-(rb.answered_with_products||0)],['Model answered',rb.modelled||0],['Model errors',rb.model_errors||0]].map(([k,v])=>'<div class="kpi"><b>'+esc(v)+'</b><span>'+esc(k)+'</span></div>').join('');
   document.getElementById('rubilist').innerHTML='<tr><th>When</th><th>Language</th><th>Question</th><th>Products</th></tr>'+(rb.last||[]).slice(-20).reverse().map(q=>'<tr><td class="muted">'+esc(fmt(q.at))+'</td><td>'+esc(q.lang)+'</td><td>'+esc(q.q)+'</td><td>'+esc(q.items||0)+'</td></tr>').join('');
@@ -331,6 +381,12 @@ async function act(action,chain){
   if((action==='pause'||action==='run')&&!confirm(action==='pause'?('Pause '+chain+'? Its schedule stops until resumed.'):('Dry-run '+chain+' now? It fetches and parses the chain and writes nothing - publishing stays with the pipeline.')))return;
   const r=await fetch('/admin/action',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action,chain})});
   const j=await r.json(); alert(action+' '+chain+': '+(j.ok?'ok':'failed')+(j.problems?' - '+j.problems.join('; '):''));
+  load();
+}
+async function revert(key,id){
+  if(!confirm('Restore '+id+'? The API and Rubi go back to that catalogue now; the pages follow on the next pipeline build.'))return;
+  const r=await fetch('/admin/action',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'revert',key})});
+  const j=await r.json(); alert(j.ok?('restored '+id+' ('+j.total+' offers)'):('failed: '+(j.error||'')));
   load();
 }
 async function checkCache(){

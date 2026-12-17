@@ -487,11 +487,39 @@ const offersFor = (route) => {
 // The API and the pages must agree, so the exact set the pages show is written
 // out here and pushed to KV by scripts/publish.sh.
 const published = dropExpired(data.offers);
+// One total, computed from the offers themselves, and per-chain status derived from
+// what each chain actually contributed to this snapshot - never from a flag that
+// survived an error, and never a chain that returned nothing.
+const countsByStore = {};
+for (const o of published) countsByStore[o.store] = (countsByStore[o.store] || 0) + 1;
+const sources = (data.sources || []).map((s) => {
+  const n = countsByStore[s.store] || 0;
+  const failed = n === 0;
+  return {
+    ...s,
+    offers: n,
+    status: failed ? (s.status === 'failed' ? 'failed' : 'empty') : 'ok',
+    note: failed ? 'no offers in this snapshot; the last good catalogue is the one shown' : s.note,
+  };
+});
+// A chain that is in the catalogue but not in sources (or the other way round) is a
+// contradiction the file must not carry.
+for (const store of Object.keys(countsByStore)) {
+  if (!sources.some((s) => s.store === store)) sources.push({ store, status: 'ok', offers: countsByStore[store] });
+}
 writeFileSync('data/published.json', JSON.stringify({
   generated_at: data.generated_at,
   week_label: data.week_label,
-  sources: data.sources || [],
-  counts: { total: published.length, bim: published.filter((o) => o.store === 'bim').length, sok: published.filter((o) => o.store === 'sok').length },
+  sources,
+  counts: { total: published.length, ...countsByStore },
+  // Only errors that explain a missing chain are carried: a 503 on one URL of a
+  // chain that still produced 97 offers is noise, not a contradiction.
+  errors: (data.errors || []).filter((e) => {
+    if (!e || !e.url) return false;
+    const host = String(e.url).replace(/^https?:\/\//, '').split('/')[0];
+    const store = Object.keys(countsByStore).sort((a, b) => b.length - a.length).find((st) => host.includes(st));
+    return !store || !countsByStore[store];
+  }).slice(0, 20),
   offers: published,
 }));
 if (CLEAN) rmSync('dist', { recursive: true, force: true });

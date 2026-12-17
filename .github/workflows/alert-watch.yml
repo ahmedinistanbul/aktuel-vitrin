@@ -1,0 +1,49 @@
+name: alert-watch
+
+# 09:05 Europe/Istanbul (06:05 UTC in winter): a catalogue day that has no
+# successful run by then gets one email. The pipeline itself alerts on its own
+# failures; this is the watchdog for the day nothing ran at all.
+
+on:
+  schedule:
+    - cron: '5 6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: alert-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Alert watch
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_TO: ${{ secrets.ALERT_TO }}
+          ALERT_FROM: ${{ secrets.ALERT_FROM }}
+        run: node scripts/alert.mjs --watch
+
+      - name: Commit the alert log
+        if: always()
+        run: |
+          git config user.name "aktuel-vitrin-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/alert-log.jsonl || true
+          git diff --cached --quiet || git commit -m "alert log $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          if git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push; then
+            echo "alert log pushed"
+          else
+            git rebase --abort 2>/dev/null || true
+            echo "::error::alert log push failed after a rebase and one retry"
+            exit 1
+          fi

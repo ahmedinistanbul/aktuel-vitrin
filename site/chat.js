@@ -11,6 +11,7 @@
   var BADGE = { bim: 'B\u0130M', sok: '\u015eok', bizimtoptan: 'Bizim Toptan', happy: 'Happy Center' };
   var history = [];
   var lastIds = [];
+  var lastAskIds = [];
   var period = 'week';
   var busy = false;
   var STORE_KEY = 'av:basket:' + LANG;
@@ -147,8 +148,8 @@
     var q = (askIn.value || '').trim();
     if (!q) { askIn.focus(); return; }
     // A basket request typed into the question box ("سلة أسبوع بـ 500 ليرة")
-    // belongs to the basket builder, which knows budgets and periods; the
-    // question endpoint answered it with products of 500 ml.
+    // belongs to the basket builder, which knows budgets and periods. Sending it
+    // to the question endpoint answered it with products of 500 ml.
     if (/[0-9\u0660-\u0669\u06f0-\u06f9]{2,6}/.test(q) && /(سلة|سلّة|sepet|basket|lira|ليرة|ليره|tl|₺)/i.test(q)) {
       msg.value = q; askIn.value = '';
       form.requestSubmit();
@@ -161,13 +162,14 @@
     fetch(API + '/api/ask', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ message: q, lang: LANG, history: history.slice(-6) }),
+      body: JSON.stringify({ message: q, lang: LANG, history: history.slice(-6), prev_ids: lastAskIds }),
     })
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (!res || !res.ok) throw new Error((res && res.error) || 'bad');
         wait.className = 'msg bot';
         wait.innerHTML = '<p class="sum">' + esc(res.answer || '') + '</p>' + renderItems(res.items);
+        lastAskIds = (res.items || []).map(function (o) { return o.id; });
         history.push({ role: 'user', content: q });
         history.push({ role: 'assistant', content: res.answer || '' });
       })
@@ -189,4 +191,3 @@
     }
   } catch (e) {}
 })();
-

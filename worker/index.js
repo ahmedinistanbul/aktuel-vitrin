@@ -57,6 +57,38 @@ function weekLabel(d) {
   return `${range} ${sun.getUTCFullYear()}`;
 }
 
+async function buildQueue() {
+  const today = iso(new Date());
+  const home = await getText(BIM_URL);
+  const tabs = bimTabGroups(home).map((t) => ({ ...t, win: parseTrDateLabel(t.label, today) })).filter((t) => t.win);
+  const aktuel = tabs
+    .filter((t) => t.group === 'aktuel' && t.win.start <= addDays(today, 2))
+    .sort((a, b) => (a.win.start < b.win.start ? 1 : -1));
+  const current = aktuel.filter((t) => t.win.start <= today)[0];
+  const upcoming = aktuel.filter((t) => t.win.start > today).slice(0, 1);
+  const ranges = tabs.filter((t) => t.group === 'indirim' && t.win.start <= today && t.win.end >= today);
+  const eve = tabs.filter((t) => t.group === 'eveteslim' && t.win.start <= today && t.win.end >= today);
+  const queue = [];
+  queue.push({ kind: 'bizim', url: 'https://www.bizimtoptan.com.tr/gorulmemis-firsatlar' });
+  queue.push({ kind: 'bizim', url: 'https://www.bizimtoptan.com.tr/gida-disi/firsat-urunleri' });
+  for (const t of [current, ...upcoming, ...ranges, ...eve].filter(Boolean)) {
+    queue.push({ kind: 'bim', url: `${BIM_URL}?top=1&Bim_AktuelTarihKey=${t.key}`, label: t.label, group: t.group, valid: t.win });
+  }
+  for (const [id, slug] of Object.entries(SOK_CATEGORY_IDS)) queue.push({ kind: 'sokcat', url: `${SOK_URL}?kategori=${id}&page=1`, slug });
+  for (let p = 1; p <= SOK_LIST_PAGES; p++) queue.push({ kind: 'soklist', url: `${SOK_URL}?page=${p}`, page: p });
+  queue.push({ kind: 'bizim', url: 'https://www.bizimtoptan.com.tr/gorulmemis-firsatlar' });
+  queue.push({ kind: 'bizim', url: 'https://www.bizimtoptan.com.tr/gida-disi/firsat-urunleri' });
+  return {
+    id: 'run-' + Date.now(),
+    started: new Date().toISOString(),
+    queue,
+    idx: 0,
+    offers: [],
+    catmap: {},
+    sources: { bim: 0, sok: 0 },
+    errors: [],
+  };
+}
 
 async function tick(env, maxSteps = 1) {
   // Disabled on purpose: offers:v1 has exactly one writer, scripts/publish.sh, and
@@ -66,6 +98,86 @@ async function tick(env, maxSteps = 1) {
   return { disabled: 'offers:v1 is written only by the gated publisher (scripts/publish.sh)' };
 }
 
+async function tickLegacy(env, maxSteps = 1) {
+  const snap = await env.DEALS.get(SNAPSHOT, 'json');
+  const fresh = snap && Date.now() - new Date(snap.generated_at).getTime() < 6 * 864e5;
+  if (fresh) return { skipped: 'snapshot is fresh', generated_at: snap.generated_at };
+
+  let st = await env.DEALS.get(STATE, 'json');
+  if (!st) {
+    // re-check right before starting a run: another tick may have published
+    const again = await env.DEALS.get(SNAPSHOT, 'json');
+    if (again && Date.now() - new Date(again.generated_at).getTime() < 6 * 864e5) return { skipped: 'snapshot is fresh' };
+    st = await buildQueue();
+  }
+
+  for (let step = 0; step < maxSteps && st.idx < st.queue.length; step++) {
+    const item = st.queue[st.idx];
+    try {
+      const html = await getText(item.url);
+      if (item.kind === 'bim') {
+        for (const o of parseBimCatalog(html, item.url, item.label, item.url, item.group)) {
+          o.category = classifyBim(o.title, o.brand);
+          o.valid = item.valid;
+          st.offers.push(o);
+          st.sources.bim++;
+        }
+      } else if (item.kind === 'bizim') {
+        for (const o of parseBizimToptan(html, item.url)) {
+          o.category = classifyBim(o.title, o.brand);
+          o.valid = null;
+          st.offers.push(o);
+          st.sources.bizim = (st.sources.bizim || 0) + 1;
+        }
+      } else if (item.kind === 'sokcat') {
+        for (const l of sokProductLinks(html)) if (!st.catmap[l]) st.catmap[l] = item.slug;
+      } else if (item.kind === 'soklist') {
+        const links = sokProductLinks(html);
+        if (!links.length) st.queue = st.queue.filter((q) => !(q.kind === 'soklist' && q.page > item.page));
+        for (const o of parseSokList(html)) {
+          const path = o.url.replace('https://www.sokmarket.com.tr', '');
+          const mapped = st.catmap[path];
+          o.category = mapped && mapped !== 'other' ? mapped : classifyBim(o.title, '');
+          o.valid = null;
+          st.offers.push(o);
+          st.sources.sok++;
+        }
+      }
+    } catch (e) {
+      st.errors.push({ url: item.url, error: String((e && e.message) || e) });
+    }
+    st.idx++;
+  }
+
+  if (st.idx >= st.queue.length) {
+    const seen = new Set();
+    const offers = [];
+    for (const o of st.offers) {
+      if (seen.has(o.id)) continue;
+      seen.add(o.id);
+      offers.push(o);
+    }
+    const now = new Date();
+    const data = {
+      generated_at: now.toISOString(),
+      week_label: weekLabel(now),
+      sources: [
+        { store: 'bim', name: 'BİM', url: BIM_URL, status: offers.some((o) => o.store === 'bim') ? 'ok' : 'empty', offers: offers.filter((o) => o.store === 'bim').length },
+        { store: 'sok', name: 'Şok', url: SOK_URL, status: offers.some((o) => o.store === 'sok') ? 'ok' : 'empty', catalog: 'Haftanın Fırsatları', offers: offers.filter((o) => o.store === 'sok').length },
+        { store: 'bizimtoptan', name: 'Bizim Toptan', url: 'https://www.bizimtoptan.com.tr/gorulmemis-firsatlar', status: offers.some((o) => o.store === 'bizimtoptan') ? 'ok' : 'empty', offers: offers.filter((o) => o.store === 'bizimtoptan').length },
+      ],
+      counts: { total: offers.length, bim: offers.filter((o) => o.store === 'bim').length, sok: offers.filter((o) => o.store === 'sok').length },
+      errors: st.errors.slice(0, 20),
+      offers: offers.map(fixBrandUnit),
+    };
+    await env.DEALS.put(SNAPSHOT, JSON.stringify(data));
+    await env.DEALS.delete(STATE);
+    return { published: data.counts, generated_at: data.generated_at };
+  }
+
+  await env.DEALS.put(STATE, JSON.stringify(st));
+  return { progress: st.idx + '/' + st.queue.length, offers: st.offers.length, errors: st.errors.length };
+}
 
 // Description backfill: six model calls of eight products per cron tick, snapshot
 // written after every round so a wall-clock cut-off never loses finished lines.
@@ -79,27 +191,7 @@ async function describeTick(env, rounds = 6, size = 8) {
     let r;
     try { r = await describeBatch(env, snap.offers, size); } catch (e) { break; }
     done += r.done;
-    if (r.done) {
-      // offers:v1 belongs to the publisher. A tick that read the snapshot, spent a
-      // minute on the model and then wrote its copy back would replace a catalogue
-      // that was published in the meantime with an older one - the same shape as
-      // the collision that took the site backwards. So: re-read, and if the
-      // snapshot changed, carry the new descriptions onto the newer copy instead of
-      // overwriting it.
-      const fresh = await env.DEALS.get(SNAPSHOT, 'json');
-      if (fresh && fresh.generated_at !== snap.generated_at && Array.isArray(fresh.offers)) {
-        const byId = new Map(snap.offers.map((o) => [o.id, o.desc]));
-        let moved = 0;
-        for (const o of fresh.offers) {
-          const d = byId.get(o.id);
-          if (d && (!o.desc || !o.desc.ar || !o.desc.en || !o.desc.tr)) { o.desc = d; moved++; }
-        }
-        if (moved) await env.DEALS.put(SNAPSHOT, JSON.stringify(fresh));
-        snap.offers = fresh.offers;
-      } else {
-        await env.DEALS.put(SNAPSHOT, JSON.stringify(snap));
-      }
-    }
+    if (r.done) await env.DEALS.put(SNAPSHOT, JSON.stringify(snap));
     if (!r.done || !r.remaining) break;
   }
   return { done, remaining: missingOf() };
@@ -367,7 +459,7 @@ export default {
       const question = String(body.message || '').slice(0, 300);
       if (!question) return json({ ok: false, error: 'empty question' }, 400);
       try {
-        const res = await ask(env, snap, question, lang, body.history);
+        const res = await ask(env, snap, question, lang, body.history, Array.isArray(body.prev_ids) ? body.prev_ids.slice(0, 12) : []);
         await logRubi(env, { at: new Date().toISOString(), lang, q: question.slice(0, 120), items: res.items.length, model: Boolean(res.model), error: res.modelError || null });
         return json({ ok: true, mode: 'answer', answer: res.answer, items: res.items, model: Boolean(res.model), generated_at: snap.generated_at });
       } catch (e) {

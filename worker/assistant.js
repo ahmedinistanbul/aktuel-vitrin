@@ -195,11 +195,17 @@ function wordMatch(t, p) {
 // satisfy it. A compound type needs all of its words; a synonym list needs one.
 // Arabic glues its conjunctions on: "وحليب" is "و" + "حليب". Match the bare word
 // as well, or "أرخص زيت وحليب وبيض وخبز" only sees the first product.
-const stripArPrefix = (t) => (t.length > 3 && /^[وفبكل]/.test(t) && !/^[وفبكل]$/.test(t) ? t.slice(1) : t);
+const stripArPrefix = (t) => {
+  if (t.length <= 3 || !/^[وفبكل]/.test(t)) return t;
+  const bare = t.slice(1);
+  // "وحليب" is "و"+"حليب", but "كيلو" is not "ك"+"يلو": strip only when what is
+  // left is a word the dictionary knows.
+  return (inVocab(bare) || QTY_UNIT.has(bare) || FILLER.has(bare)) ? bare : t;
+};
 
 function matchEntries(text) {
   const qt = tokens(text);
-  const variants = [qt, qt.map(stripArPrefix)];
+  const variants = [qt, qt.map(stripArPrefix), qt.map((w) => correctWord(w) || w)];
   const found = [];
   if (!qt.length) return found;
   for (const entry of LEX) {
@@ -257,6 +263,49 @@ function matchEntries(text) {
     || !k.phrases.every((ph) => ph.every((t) => compoundTokens.has(t))));
 }
 
+// A word one or two letters off a dictionary word is a typo, not a product the
+// catalogue lacks: "sunflour" is "sunflower", "زيتت" is "زيت".
+const VOCAB = (() => {
+  const out = new Set();
+  for (const e of LEX) {
+    for (const q of e.q) for (const t of tokens(q)) out.add(t);
+    for (const t of e.tr) for (const x of tokens(t)) out.add(x);
+  }
+  return new Set(out);
+})();
+
+function editDistance(a, b, cap) {
+  if (Math.abs(a.length - b.length) > cap) return cap + 1;
+  let prev = new Array(b.length + 1);
+  for (let j = 0; j <= b.length; j++) prev[j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let best = cur[0];
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (cur[j] < best) best = cur[j];
+    }
+    if (best > cap) return cap + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+const inVocab = (w) => VOCAB.has(w);
+
+function correctWord(w) {
+  if (!w || w.length < 4) return null;
+  const cap = w.length <= 6 ? 1 : 2;
+  let best = null;
+  let bd = cap + 1;
+  for (const v of VOCAB) {
+    if (Math.abs(v.length - w.length) > cap) continue;
+    const d = editDistance(w, v, cap);
+    if (d < bd) { bd = d; best = v; }
+  }
+  return bd <= cap ? best : null;
+}
+
 // Question scaffolding, not product words: "which store has the cheapest oil"
 // must not report "store" as a product the catalogue lacks.
 const FILLER = new Set([
@@ -264,7 +313,64 @@ const FILLER = new Set([
   'sell', 'sells', 'selling', 'carry', 'carries', 'find', 'looking', 'look', 'list', 'all', 'any', 'whole',
   'متجر', 'متاجر', 'محل', 'سلسلة', 'فين', 'اين', 'أي', 'اي', 'افضل', 'عرضكم', 'عنده', 'عندها', 'عندهم', 'فيه', 'فيها',
   'hangi', 'market', 'magaza', 'zincir', 'nerede', 'satiliyor', 'bulunur', 'hepsi',
+  // what people actually type, in dialect and in shorthand
+  'بكام', 'كام', 'ايه', 'إيه', 'عاوز', 'عايزه', 'عاوزة', 'عاوزين', 'عايزين', 'منهم', 'منها', 'دول', 'دي', 'ده',
+  'هؤلاء', 'هذولا', 'تاني', 'كمان', 'برضه', 'بس', 'يعني', 'طيب', 'لو', 'سمحت', 'بعد',
+  'those', 'these', 'them', 'ones', 'that', 'same', 'again', 'also', 'too', 'please',
+  'bunlar', 'şunlar', 'onlar', 'aynı', 'tekrar', 'tane', 'adetli',
 ]);
+
+// A number and a unit are a quantity, not a product name.
+const NUM_Q = /^[0-9\u0660-\u0669\u06f0-\u06f9]+([.,][0-9\u0660-\u0669\u06f0-\u06f9]+)?$/;
+const QTY_UNIT = new Set([
+  'kilo', 'kilos', 'kilogram', 'kiloğram', 'kilogramı', 'kg', 'gram', 'grams', 'gr', 'g',
+  'litre', 'liter', 'lt', 'l', 'ml', 'cl', 'pack', 'packs', 'packet', 'packets', 'box', 'boxes', 'bottle', 'bottles',
+  'كيلو', 'كيلوجرام', 'كيلوغرام', 'جرام', 'غرام', 'جم', 'لتر', 'مل', 'علبة', 'علبه', 'كيس', 'باكيت', 'كرتونة', 'حبة',
+  'kutu', 'paket', 'şişe', 'sise', 'koli', 'adet',
+]);
+const isQuantityWord = (w) => NUM_Q.test(w) || QTY_UNIT.has(w);
+
+// "2 كيلو أرز" is a quantity, and a shopper wants the money for it, not the
+// shelf price. Only arithmetic over the pack size the catalogue states.
+const AR2LAT = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9', '۰': '0', '۱': '1', '۲': '2', '۳': '3', '۴': '4', '۵': '5', '۶': '6', '۷': '7', '۸': '8', '۹': '9' };
+const lat = (x) => String(x == null ? '' : x).replace(/[٠-٩۰-۹]/g, (c) => AR2LAT[c] || c);
+const QTY_RE = /(\d+(?:[.,]\d+)?)\s*(kg|kilos?|kilogram|kiloğram|gram|grams|gr|g|lt|litres?|liters?|l|ml|cl|كيلو|كيلوجرام|كيلوغرام|جرام|غرام|جم|لتر|مل)/i;
+
+function toBase(n, u) {
+  const x = Number(String(n).replace(',', '.'));
+  if (!Number.isFinite(x)) return null;
+  if (/^(kg|kilo|kilos|kilogram|kiloğram|كيلو|كيلوجرام|كيلوغرام)$/i.test(u)) return { dim: 'mass', base: x * 1000 };
+  if (/^(g|gr|gram|grams|جرام|غرام|جم)$/i.test(u)) return { dim: 'mass', base: x };
+  if (/^(lt|litre|litres|liter|liters|l|لتر)$/i.test(u)) return { dim: 'vol', base: x * 1000 };
+  if (/^(ml|مل)$/i.test(u)) return { dim: 'vol', base: x };
+  if (/^(cl)$/i.test(u)) return { dim: 'vol', base: x * 10 };
+  return null;
+}
+
+function parseQty(text) {
+  const m = lat(text).match(QTY_RE);
+  if (!m) return null;
+  const b = toBase(m[1], m[2]);
+  return b ? { ...b, label: m[0] } : null;
+}
+
+function parseSize(unit) {
+  const m = lat(unit || '').match(/(\d+(?:[.,]\d+)?)\s*(kg|g|gr|lt|l|ml|cl)/i);
+  if (!m) return null;
+  return toBase(m[1], m[2]);
+}
+
+function qtyLine(o, qty, lang) {
+  if (!qty) return '';
+  const size = parseSize(o.unit);
+  if (!size || size.dim !== qty.dim || !size.base) return '';
+  const packs = Math.max(1, Math.ceil(qty.base / size.base));
+  const total = Math.round(packs * o.price * 100) / 100;
+  const unit = o.unit ? ` (${o.unit})` : '';
+  if (lang === 'ar') return ` لـ ${qty.label}: ${packs} × ${o.title}${unit} = ${total} TL.`;
+  if (lang === 'tr') return ` ${qty.label} için: ${packs} × ${o.title}${unit} = ${total} TL.`;
+  return ` For ${qty.label}: ${packs} × ${o.title}${unit} = ${total} TL.`;
+}
 
 const arMatches = (n) => {
   if (n === 1) return 'عرض مطابق';
@@ -273,7 +379,7 @@ const arMatches = (n) => {
   return `${n} عرض مطابق`;
 };
 
-export async function ask(env, snapshot, question, lang, history) {
+export async function ask(env, snapshot, question, lang, history, prevIds) {
   const offers = dedupe(snapshot.offers || []);
   const turns = (history || [])
     .filter((m) => m && typeof m.content === 'string' && m.content.trim())
@@ -312,7 +418,14 @@ export async function ask(env, snapshot, question, lang, history) {
   const cheapAsked = /(cheapest|cheaper|cheap|أرخص|ارخص|الارخص|الأرخص|رخيص|ucuz|en ucuz)/.test(String(question).toLowerCase());
   const asksNonFood = entries.some((e) => e.nonFood);
   const storeAsked = (STORE_WORDS.find(([, re]) => re.test(String(question))) || [null])[0];
-  const pool = storeAsked ? offers.filter((o) => o.store === storeAsked) : offers;
+  const storesAsked = STORE_WORDS.filter(([, re]) => re.test(String(question))).map(([id]) => id);
+  // "and the cheapest of those?" has no product of its own: it points at the
+  // previous answer. The page sends those ids back with the question.
+  const pointsBack = /(those|these|them|ones|منهم|منها|دول|هؤلاء|بينهم|bunlar|onlar|şunlar)/i.test(String(question));
+  const carried = Array.isArray(prevIds) ? offers.filter((o) => prevIds.includes(o.id)) : [];
+  const pool = carried.length && (pointsBack || !entries.length)
+    ? carried
+    : storeAsked ? offers.filter((o) => o.store === storeAsked) : offers;
 
   const UNITS = new Set(['l', 'lt', 'ml', 'cl', 'kg', 'g', 'gr', 'adet', 'li', 'x', 'pk', 'paket', 'kutu', 'sise', 'teneke', 'koli', 'demet', 'top', 'rulo', 'm', 'cm', 'mm', 'gr', 'lt']);
   // Tokenising a title is the hot path: one question touches hundreds of offers,
@@ -398,6 +511,62 @@ export async function ask(env, snapshot, question, lang, history) {
     .filter((x) => x.score >= 2)
     .sort((a, b) => b.score - a.score || b.exact - a.exact || (b.o.discount_pct || 0) - (a.o.discount_pct || 0));
 
+  // Two chains named in one question: answer the comparison, with the difference
+  // stated. "أرخص حليب شوك ولا بيم" is the question a shopper actually asks.
+  const compareAll = /(which (chain|store|market|supermarket)|hangi market|أي متجر|أي محل|انهي متجر|فين الارخص|مين الارخص)/i.test(String(question));
+  const cmpStores = storesAsked.length >= 2 ? storesAsked : (compareAll ? Object.keys(STORE_NAME) : []);
+  if (cmpStores.length >= 2 && entries.length >= 1 && !pointsBack) {
+    const e = entries[0];
+    const per = cmpStores.map((id) => {
+      let best = null;
+      for (const o of offers) {
+        if (o.store !== id || !(o.price > 0) || !allowed(o)) continue;
+        const t = titleOf(o);
+        const hit = e.phrases.some((ph) => ph.every((p) => t.some((w) => wordMatch(w, p))));
+        if (hit && (!best || o.price < best.price)) best = o;
+      }
+      return { id, o: best };
+    });
+    const found = per.filter((x) => x.o).sort((a, b) => a.o.price - b.o.price);
+    const name = (id) => STORE_NAME[id] || id;
+    if (found.length >= 2) {
+      const win = found[0];
+      const second = found[1];
+      const diff = Math.round((second.o.price - win.o.price) * 100) / 100;
+      const money = (n) => (Math.round(n * 100) / 100).toFixed(2);
+      const answer = lang === 'ar'
+        ? `${name(win.id)} ${money(win.o.price)} ₺ مقابل ${name(second.id)} ${money(second.o.price)} ₺ — ${name(win.id)} أرخص بـ${money(diff)} ₺.`
+        : lang === 'tr'
+          ? `${name(win.id)} ${money(win.o.price)} ₺, ${name(second.id)} ${money(second.o.price)} ₺ — ${name(win.id)} ${money(diff)} ₺ daha ucuz.`
+          : `${name(win.id)} ${money(win.o.price)} ₺ vs ${name(second.id)} ${money(second.o.price)} ₺ - ${name(win.id)} is ${money(diff)} ₺ cheaper.`;
+      return {
+        answer, model, modelError,
+        items: found.map((x) => ({
+          id: x.o.id, title: x.o.title, store: x.o.store, store_name: name(x.o.store),
+          price: Math.round(x.o.price * 100) / 100, old_price: x.o.old_price || null,
+          image: x.o.image, unit: x.o.unit || '', desc: x.o.desc || null, category: x.o.category,
+        })),
+      };
+    }
+    if (found.length === 1) {
+      const has = found[0];
+      const missing = per.filter((x) => !x.o).map((x) => name(x.id));
+      const answer = lang === 'ar'
+        ? `${missing.join(' و')} مش عندهم حاجة مطابقة الأسبوع ده؛ ${name(has.id)} عنده بـ${(Math.round(has.o.price * 100) / 100).toFixed(2)} ₺.`
+        : lang === 'tr'
+          ? `${missing.join(' ve ')} bu hafta eşleşen ürün getirmemiş; ${name(has.id)} ${(Math.round(has.o.price * 100) / 100).toFixed(2)} ₺.`
+          : `${missing.join(' and ')} have no matching product this week; ${name(has.id)} has it at ${(Math.round(has.o.price * 100) / 100).toFixed(2)} ₺.`;
+      return {
+        answer, model, modelError,
+        items: [{
+          id: has.o.id, title: has.o.title, store: has.o.store, store_name: name(has.o.store),
+          price: Math.round(has.o.price * 100) / 100, old_price: has.o.old_price || null,
+          image: has.o.image, unit: has.o.unit || '', desc: has.o.desc || null, category: has.o.category,
+        }],
+      };
+    }
+  }
+
   // Several products in one question ("cheapest oil, milk, eggs and bread").
   // The model used to compose this; with the model gone it is one cheapest row
   // per product, computed in a single pass over the catalogue.
@@ -480,6 +649,22 @@ export async function ask(env, snapshot, question, lang, history) {
   }
   // Nothing in the snapshot matches the question: say so, and show nothing. An
   // unrelated product under "we don't have that" is worse than an empty answer.
+  if (!shortlist.length && carried.length) {
+    const byPrice = carried.slice().sort((a, b) => a.price - b.price);
+    const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${Math.round(o.price * 100) / 100} TL`;
+    const top = cheapAsked ? byPrice[0] : byPrice[0];
+    const answer = cheapAsked
+      ? (lang === 'ar' ? `الأرخص من اللي فوق: ${line(top)}.` : lang === 'tr' ? `Yukarıdakilerin en ucuzu: ${line(top)}.` : `Cheapest of those: ${line(top)}.`)
+      : (lang === 'ar' ? `اللي فوق: ${byPrice.slice(0, 3).map(line).join('، ')}.` : lang === 'tr' ? `Yukarıdakiler: ${byPrice.slice(0, 3).map(line).join(', ')}.` : `Those offers: ${byPrice.slice(0, 3).map(line).join(', ')}.`);
+    return {
+      answer, model, modelError,
+      items: (cheapAsked ? [top] : byPrice.slice(0, 3)).map((o) => ({
+        id: o.id, title: o.title, store: o.store, store_name: STORE_NAME[o.store] || o.store,
+        price: Math.round(o.price * 100) / 100, old_price: o.old_price || null,
+        image: o.image, unit: o.unit || '', desc: o.desc || null, category: o.category,
+      })),
+    };
+  }
   if (!shortlist.length) return answered(NOT_COVERED[lang] || NOT_COVERED.en);
 
   // The thing actually asked for (the longest product phrase) has to be in the
@@ -527,7 +712,8 @@ export async function ask(env, snapshot, question, lang, history) {
   for (const e of entries) { for (const t of e.pt) covered.add(t); for (const ph of e.phrases) for (const t of ph) covered.add(t); }
   for (const [, re] of STORE_WORDS) if (re.test(String(question))) covered.add('store');
   const inSet = (set, w) => [...set].some((x) => sameToken(x, w));
-  const unmatched = qWords.filter((w) => !inSet(covered, w) && !inSet(FILLER, w)
+  const unmatched = qWords.filter((w) => !isQuantityWord(w) && !correctWord(w)
+    && !inSet(covered, w) && !inSet(FILLER, w)
     && !STORE_WORDS.some(([id, re]) => id && re.test(w))
     && !shortlist.some((o) => titleOf(o).some((x) => wordMatch(x, w))));
   if (unmatched.length) {
@@ -561,7 +747,9 @@ export async function ask(env, snapshot, question, lang, history) {
       : lang === 'ar' ? `الأرخص من ${arMatches(n)}: ${line(top)}.`
       : lang === 'tr' ? `Eşleşen ${n} fırsatın en ucuzu: ${line(top)}.`
       : `Cheapest of ${n} matching offers: ${line(top)}.`;
-    return { answer, model, modelError, items: byPrice.slice(0, 3).map((o) => ({
+    const q = parseQty(question);
+    const withQty = q ? answer + qtyLine(top, q, lang) : answer;
+    return { answer: withQty, model, modelError, items: byPrice.slice(0, 3).map((o) => ({
       id: o.id, title: o.title, store: o.store, store_name: STORE_NAME[o.store] || o.store,
       price: Math.round(o.price * 100) / 100, old_price: o.old_price || null,
       image: o.image, unit: o.unit || '', desc: o.desc || null, category: o.category,
@@ -611,6 +799,8 @@ export async function ask(env, snapshot, question, lang, history) {
     const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${Math.round(o.price * 100) / 100} TL`;
     const top = shortlist.slice(0, 3).map(line).join(lang === 'ar' ? '، ' : ', ');
     answer = lang === 'ar' ? `عروض مطابقة هذا الأسبوع: ${top}.` : lang === 'tr' ? `Bu haftanın eşleşen fırsatları: ${top}.` : `Matching offers this week: ${top}.`;
+    const q = parseQty(question);
+    if (q) answer += qtyLine(shortlist[0], q, lang);
   }
 
   const pick = [];

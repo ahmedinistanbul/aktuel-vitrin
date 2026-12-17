@@ -1,0 +1,163 @@
+#!/usr/bin/env node
+// Pipeline alerts: one email per event, sent by the pipeline itself.
+//
+//   node scripts/alert.mjs            after a pipeline run (reads its own results)
+//   node scripts/alert.mjs --watch    at 09:05 Istanbul, for a catalogue day with no run
+//   node scripts/alert.mjs --dry-run  decide and print, send nothing
+//
+// Rules:
+//   - the trigger is the run's own recorded result, never a flag the panel reads
+//   - one email per event, not a digest
+//   - a send that fails is written to data/alert-log.jsonl and the run carries on;
+//     an alert must never be the reason a publish fails
+//   - no address, no numbers and no "healthy" claim that the data does not support
+
+import { readFileSync, appendFileSync } from 'node:fs';
+
+const flag = (f) => process.argv.includes(f);
+const WATCH = flag('--watch');
+const DRY = flag('--dry-run') || !process.env.RESEND_API_KEY;
+
+const TO = process.env.ALERT_TO || 'ahmedinistanbul@gmail.com';
+const FROM = process.env.ALERT_FROM || 'Aktüel Vitrin <alerts@lekaa.app>';
+const RUN_URL = process.env.GITHUB_REPOSITORY && process.env.GITHUB_RUN_ID
+  ? `${process.env.GITHUB_SERVER_URL || 'https://github.com'}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
+  : '';
+
+const read = (p, fallback) => {
+  try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return fallback; }
+};
+const ist = (d) => new Date(new Date(d).toLocaleString('en-US', { timeZone: 'Europe/Istanbul' }));
+const istDate = (d = new Date()) => ist(d).toISOString().slice(0, 10);
+const istDow = (d = new Date()) => ist(d).getUTCDay();
+const DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const counts = (offers) => {
+  const m = {};
+  for (const o of offers || []) m[o.store] = (m[o.store] || 0) + 1;
+  return m;
+};
+const NAMES = { bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', happy: 'Happy Center', hakmar: 'Hakmar' };
+const name = (id) => NAMES[id] || id;
+const money = (n) => String(n);
+
+function eventsFromRun() {
+  const out = [];
+  const last = read('data/pipeline-last.json', null);
+  const before = counts(read('data/offers.prev.json', { offers: [] }).offers);
+  const published = counts(read('data/published.json', { offers: [] }).offers);
+  const steps = (last && last.steps) || [];
+  const failedIdx = steps.findIndex((s) => s.result === 'failed');
+  const deployIdx = steps.findIndex((s) => s.step === 'deploy');
+  // Before the deploy step the live site is untouched, so what a visitor sees is
+  // the previous catalogue; after it, the new one is what is serving.
+  const reachedDeploy = failedIdx < 0 || (deployIdx >= 0 && deployIdx < failedIdx);
+  const after = reachedDeploy ? published : before;
+
+  // 1) the run failed: name the step and its reason, and say what is live now.
+  if (last && last.ok === false) {
+    const failed = (last.steps || []).filter((s) => s.result === 'failed');
+    const chains = Object.keys(after).length ? Object.keys(after) : Object.keys(before);
+    const state = chains
+      .map((c) => `${name(c)} ${before[c] || 0} -> ${after[c] || 0}`)
+      .join(', ');
+    for (const f of failed.slice(0, 3)) {
+      const chain = Object.keys(NAMES).find((id) => String(f.detail || '').toLowerCase().includes(id));
+      out.push({
+        key: 'fail:' + f.step,
+        subject: `Aktüel Vitrin: ${chain ? name(chain) + ' ' : ''}run failed at ${f.step}`,
+        text: [
+          `${chain ? name(chain) + ' failed' : 'The run failed'} at the ${f.step} step.`,
+          `Reason: ${String(f.detail || 'no detail recorded').slice(0, 300)}`,
+          reachedDeploy
+            ? `Offers live now: ${state || 'no catalogue data'}.`
+            : `Live site untouched: ${state || 'no catalogue data'} (previous catalogue still serving).`,
+          `Run: ${RUN_URL || 'local run, no link'}`,
+        ].join('\n'),
+      });
+    }
+  }
+
+  // 2) a chain published far fewer offers than last time. The gate can pass a
+  //    smaller catalogue, so this is the only thing that catches a silent shrink.
+  //    Skipped when the run failed: the failure email already carries the numbers.
+  if (last && last.ok === false) return out;
+  for (const id of Object.keys(before)) {
+    const was = before[id] || 0;
+    const now = after[id] || 0;
+    if (was < 20) continue;
+    if (now >= was * 0.6) continue;
+    const pct = Math.round(((was - now) / was) * 100);
+    out.push({
+      key: 'drop:' + id,
+      subject: `Aktüel Vitrin: ${name(id)} dropped ${pct}% (${was} -> ${now})`,
+      text: [
+        `${name(id)} published ${money(now)} offers, down from ${money(was)} (-${pct}%).`,
+        'It passed validation and is live now.',
+        `Run: ${RUN_URL || 'local run, no link'}`,
+      ].join('\n'),
+    });
+  }
+  return out;
+}
+
+function eventsFromWatch() {
+  const out = [];
+  const chains = read('data/chains.json', {});
+  const today = istDate();
+  const dow = istDow();
+  for (const [id, cfg] of Object.entries(chains)) {
+    if (cfg.enabled === false || cfg.paused === true) continue;
+    const days = cfg.days || [];
+    if (!days.includes(dow)) continue;
+    const st = read(`data/state/${id}.json`, {});
+    const okToday = st.last_ok_at && istDate(new Date(st.last_ok_at)) === today;
+    if (okToday) continue;
+    out.push({
+      key: 'missing:' + id + ':' + today,
+      subject: `Aktüel Vitrin: ${name(id)} has no successful run today`,
+      text: [
+        `${name(id)} publishes on ${DAY[dow]} and has no successful run yet today (checked ${new Date().toISOString().slice(11, 16)} UTC).`,
+        st.last_ok_at
+          ? `Last good run: ${ist(st.last_ok_at).toISOString().slice(0, 16).replace('T', ' ')} Istanbul, ${st.count || 0} offers.`
+          : 'It has never had a successful run.',
+        `Run: ${RUN_URL || 'scheduled watch, no link'}`,
+      ].join('\n'),
+    });
+  }
+  return out;
+}
+
+async function send(ev) {
+  if (DRY) {
+    console.log(`[dry] ${ev.subject}\n${ev.text}\n`);
+    return { ok: true, dry: true };
+  }
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ from: FROM, to: [TO], subject: ev.subject, text: ev.text }),
+  });
+  const body = await res.text();
+  if (!res.ok) throw new Error(`resend ${res.status}: ${body.slice(0, 200)}`);
+  return { ok: true };
+}
+
+const events = (WATCH ? eventsFromWatch() : eventsFromRun()).slice(0, 5);
+const log = (entry) => {
+  try { appendFileSync('data/alert-log.jsonl', JSON.stringify(entry) + '\n'); } catch { /* nothing to do */ }
+};
+
+let sent = 0;
+for (const ev of events) {
+  try {
+    await send(ev);
+    sent++;
+    log({ at: new Date().toISOString(), key: ev.key, subject: ev.subject, to: TO, result: DRY ? 'dry' : 'sent' });
+  } catch (e) {
+    // An alert that cannot be sent is recorded and dropped: it must never stop
+    // the pipeline, and the next run raises it again if it is still true.
+    console.error(`alert not sent (${ev.key}): ${(e && e.message) || e}`);
+    log({ at: new Date().toISOString(), key: ev.key, subject: ev.subject, to: TO, result: 'failed', error: String((e && e.message) || e).slice(0, 300) });
+  }
+}
+console.log(`alerts: ${events.length} event(s), ${sent} sent${DRY ? ' (dry run)' : ''}`);

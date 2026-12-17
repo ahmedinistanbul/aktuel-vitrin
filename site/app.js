@@ -124,24 +124,23 @@
       if (state.disc && !((o.discount_pct || 0) >= Number(state.disc))) return false;
       if (band && !band(o.price)) return false;
       if (q) {
+        var L = window.AVLEX;
         var hay = (o.title + ' ' + (o.brand || '') + ' ' + catName(o.category)).toLowerCase();
-        if (hay.indexOf(q) === -1) {
-          // Arabic and English words go through the shared dictionary, so "زيت"
-          // finds "Ayçiçek Yağı", and a Turkish suffix never hides a match.
-          var L = window.AVLEX;
-          if (!L) return false;
-          var hayTok = L.tokens(hay);
-          var words = L.expandQuery(state.q).map(L.norm).concat(L.tokens(state.q).filter(function (w) { return w.length > 2 && !L.isStop(w); }));
-          var hit = false;
-          for (var wi = 0; wi < words.length && !hit; wi++) hit = L.hasToken(hayTok, words[wi]);
-          if (!hit) return false;
-        }
+        var score = 0;
+        if (L) {
+          score = L.scoreOffer(state.q, o, catName(o.category));
+          if (!score) return false;
+        } else if (hay.indexOf(q) === -1) return false;
+        o._rank = score;
       }
       return true;
     });
-    if (state.sort === 'disc') out.sort(function (a, b) { return (b.discount_pct || 0) - (a.discount_pct || 0) || a.price - b.price; });
+    // A search ranks by relevance first; the chosen sort only breaks ties. Otherwise
+    // a 50%-off bra beats a litre of milk for the query "süt".
+    if (q) out.sort(function (a, b) { return (b._rank || 0) - (a._rank || 0); });
+    else if (state.sort === 'disc') out.sort(function (a, b) { return (b.discount_pct || 0) - (a.discount_pct || 0) || a.price - b.price; });
     else if (state.sort === 'asc') out.sort(function (a, b) { return a.price - b.price; });
-    else out.sort(function (a, b) { return b.price - a.price; });
+    else if (state.sort === 'desc') out.sort(function (a, b) { return b.price - a.price; });
     return out;
   }
 

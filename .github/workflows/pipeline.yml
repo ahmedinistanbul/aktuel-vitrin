@@ -52,6 +52,17 @@ jobs:
           if [ "${{ inputs.dry }}" = "true" ]; then ARGS="$ARGS --dry --no-deploy"; fi
           node scripts/pipeline.mjs $ARGS
 
+      # One email per real event, decided from the run's own recorded result.
+      # if: always() matters: the pipeline exits 1 on failure, and that is exactly
+      # the run whose alert must not be skipped.
+      - name: Alerts
+        if: always()
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_TO: ${{ secrets.ALERT_TO }}
+          ALERT_FROM: ${{ secrets.ALERT_FROM }}
+        run: node scripts/alert.mjs
+
       # The run log is the record that it ran at all: commit it so the next run,
       # and anyone reading the repo, can see what happened without the dashboard.
       - name: Commit the run log
