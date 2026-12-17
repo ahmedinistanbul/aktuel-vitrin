@@ -431,3 +431,11 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 
 /* The no-JavaScript "more" link: hidden when scripts run, shown when they do not. */
 .morelink { display: none; }
+
+/* The no-JavaScript search page: a real form and the queries that have a page. */
+.searchidx { margin: 1rem 0 2rem; }
+.searchidx form { display: flex; gap: .5rem; }
+.searchidx input[type=search] { flex: 1; padding: .7rem .9rem; border: 1px solid var(--line, #e5e7eb); border-radius: 999px; font: inherit; }
+.searchidx button { padding: .7rem 1.1rem; border: 0; border-radius: 999px; background: var(--brand, #0b6b4f); color: #fff; font: inherit; font-weight: 700; }
+.staples { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem; }
+.staple { padding: .4rem .8rem; border: 1px solid var(--line, #e5e7eb); border-radius: 999px; text-decoration: none; color: inherit; font-size: .85rem; }

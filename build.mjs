@@ -2,6 +2,13 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
 import { parseSize, unitPrice } from './pipeline/size.mjs';
 import { CATEGORIES, CAT_BY_SLUG } from './pipeline/taxonomy.mjs';
+import STAPLES from './pipeline/staples.mjs';
+import { createRequire } from 'node:module';
+// The browser dictionary is a plain script; load it here so the pages generated for
+// people without JavaScript use the same ranking the search does.
+globalThis.self = globalThis;
+createRequire(import.meta.url)('./site/lexicon.js');
+const LEX = globalThis.AVLEX;
 
 const SITE = process.env.SITE || 'https://aktuel-vitrin.pages.dev';
 const VERIFY_META = '<meta name="google-site-verification" content="_WcVKm9TcupGXr69gLryQ_J33GqNgDW8YGEiKjmvXpo" />';
@@ -84,6 +91,7 @@ const T = {
     archiveLink: 'أرشيف كتالوجات هذا المتجر',
     calendar: 'مواعيد الكتالوجات',
     myList: 'قائمتي',
+    searchWord: 'بحث',
     addToList: 'أضف إلى القائمة',
     listTitle: 'قائمة مشترياتك',
     listLead: 'أضف ما تحتاجه من أي عرض، ونحسب لك تكلفة القائمة نفسها في كل متجر - ومن ينقصه صنف نقوله لك بدل أن نخمّن سعره.',
@@ -124,6 +132,7 @@ const T = {
     archiveLink: "This store's catalogue archive",
     calendar: 'Catalogue calendar',
     myList: 'My list',
+    searchWord: 'Search',
     addToList: 'Add to list',
     listTitle: 'Your shopping list',
     listLead: 'Add what you need from any offer and we price the same list at every store - and say which store is missing an item instead of guessing its price.',
@@ -164,6 +173,7 @@ const T = {
     archiveLink: 'Bu marketin katalog arşivi',
     calendar: 'Katalog takvimi',
     myList: 'Listem',
+    searchWord: 'Arama',
     addToList: 'Listeye ekle',
     listTitle: 'Alışveriş listeniz',
     listLead: 'İhtiyacınızı herhangi bir fırsattan ekleyin; aynı listenin her marketteki tutarını hesaplıyoruz - bir ürünü olmayan marketi tahmin etmek yerine söylüyoruz.',
@@ -360,6 +370,8 @@ const pathFor = (route, lang) => {
   if (route.kind === 'catalog') return `${base}catalog/${route.store}/${route.week}/`;
   if (route.kind === 'calendar') return `${base}calendar/`;
   if (route.kind === 'list') return `${base}list/`;
+  if (route.kind === 'searchIndex') return `${base}search/`;
+  if (route.kind === 'search') return `${base}search/${route.slug}/`;
   if (route.kind === 'page') {
     return route.base === 'store' ? `${base}store/${route.store}/page/${route.n}/` : `${base}page/${route.n}/`;
   }
@@ -507,6 +519,19 @@ const WD = {
   en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
   tr: ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'],
 };
+// The no-JavaScript entry to search: a real GET form plus the pages that exist.
+function searchIndexBlock(lang) {
+  const t = T[lang];
+  const links = STAPLES.map((st) => `<a class="staple" href="${esc(pathFor({ kind: 'search', slug: slugOf(st.tr), q: st }, lang))}">${esc(st[lang] || st.tr)}</a>`).join('');
+  return `<section class="searchidx">
+  <form action="${esc(pathFor({ kind: 'home' }, lang))}" method="get" role="search">
+    <input type="search" name="q" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}">
+    <button type="submit">${esc(lang === 'ar' ? 'ابحث' : lang === 'tr' ? 'Ara' : 'Search')}</button>
+  </form>
+  <div class="staples">${links}</div>
+</section>`;
+}
+
 function calendarTable(lang) {
   const t = T[lang];
   const chains = JSON.parse(readFileSync('data/chains.json', 'utf8'));
@@ -629,12 +654,12 @@ ${isHome ? '<link rel="stylesheet" href="/assets/chat.css">' : ''}
 <body data-api="${CHAT_API}" data-lang="${lang}">
 <header class="site-head"><div class="wrap head-in">
   <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
-  <nav class="head-nav">${ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('')}<a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a></nav>
+  <nav class="head-nav">${ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('')}<a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a></nav>
   <div class="lang">${langLinks}</div>
 </div></header>
 <main class="wrap">
   <section class="topbar">
-    ${(scope === 'calendar' || scope === 'list') ? '' : `<span class="weekline"><span class="live"></span><span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · <b>${offers.length}</b> ${esc(t.offers)}</span>`}
+    ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex') ? '' : `<span class="weekline"><span class="live"></span><span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · <b>${offers.length}</b> ${esc(t.offers)}</span>`}
     <h1 class="h1-compact">${esc(h1)}</h1>
     ${(() => {
       // A page nobody links to is a page nobody finds: the store page points at its
@@ -649,16 +674,16 @@ ${isHome ? '<link rel="stylesheet" href="/assets/chat.css">' : ''}
       return '';
     })()}
   </section>
-  ${scope === 'calendar' ? calendarTable(lang) : scope === 'list' ? `<section id="list-root" class="listpage"></section>` : `<section class="controls">
+  ${scope === 'searchIndex' ? searchIndexBlock(lang) : scope === 'calendar' ? calendarTable(lang) : scope === 'list' ? `<section id="list-root" class="listpage"></section>` : `<section class="controls">
     <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}"></label>
     <button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>${esc(t.filter)}</span><span class="fcount" id="fcount" hidden>0</span></button>
   </section>`}
-  ${(scope === 'store' || scope === 'catalog' || scope === 'calendar' || scope === 'list') ? '' : `<div class="chips storerow">${storeChips}</div>`}
+  ${(scope === 'store' || scope === 'catalog' || scope === 'calendar' || scope === 'list' || scope === 'searchIndex') ? '' : `<div class="chips storerow">${storeChips}</div>`}
   ${isHome ? `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi" aria-controls="rubi-sheet"><span class="rubi-badge" aria-hidden="true">\u2726</span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>` : ''}
-  ${(scope === 'calendar' || scope === 'list') ? '' : `<div class="sectrow"><h2>${esc(t.allOffers)}</h2><span class="sortnote">${esc(t.sortSmart)}</span></div>`}
-  ${(scope === 'calendar' || scope === 'list') ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => cardHTML(o, lang)).join('\n')}</div>`}
+  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex') ? '' : `<div class="sectrow"><h2>${esc(t.allOffers)}</h2><span class="sortnote">${esc(t.sortSmart)}</span></div>`}
+  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex') ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => cardHTML(o, lang)).join('\n')}</div>`}
   <div id="empty" class="empty" style="display:none"><p id="empty-msg">${esc(t.noResults)}</p><button class="chip" type="button" data-clear="all">${esc(t.clearAll)}</button></div>
-  ${(scope === 'calendar' || scope === 'list') ? '' : `<div class="count" id="count">${esc(t.shown.replace('{n}', String(Math.min(40, offers.length))).replace('{m}', String(offers.length)))}</div>
+  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex') ? '' : `<div class="count" id="count">${esc(t.shown.replace('{n}', String(Math.min(40, offers.length))).replace('{m}', String(offers.length)))}</div>
   <div class="more"><button id="more-btn" type="button">${esc(t.loadMore)}</button>${moreRoute ? `<noscript><style>.morelink{display:inline-block}</style></noscript><a class="morelink" href="${esc(pathFor(moreRoute, lang))}" rel="next">${esc(t.loadMore)}</a>` : ''}</div>`}
   ${isHome ? chainsHTML(lang) : ''}
 </main>
@@ -688,7 +713,13 @@ ${isHome ? `<script id="ui" type="application/json">${chatUi(lang)}</script><scr
 }
 
 // ---- routes ----
-const routes = [{ kind: 'home' }, { kind: 'calendar' }, { kind: 'list' }];
+const routes = [{ kind: 'home' }, { kind: 'calendar' }, { kind: 'list' }, { kind: 'searchIndex' }];
+// One page per staple query, in each language: the queries people actually type,
+// answered without JavaScript. Anything else still needs the script.
+const slugOf = (s) => String(s).toLowerCase()
+  .replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c')
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+for (const st of STAPLES) routes.push({ kind: 'search', slug: slugOf(st.tr), q: st });
 for (const s of STORES) if (data.offers.some((o) => o.store === s.id)) routes.push({ kind: 'store', store: s.id });
 // Real pages behind the "more" control, so the list is walkable with JavaScript off
 // and every offer is reachable by a link from the page before it.
@@ -733,12 +764,23 @@ for (const h of HISTORY) {
 }
 for (const c of CATALOG) routes.push(c);
 
-const offersFor = (route) => {
+const offersFor = (route, lang) => {
   if (route.kind === 'catalog') return route.rows;
   if (route.kind === 'calendar') return [];
   // The list page needs every offer on the page: the visitor's items can come from
   // any chain, and the per-chain totals compare all of them.
   if (route.kind === 'list') return data.offers;
+  if (route.kind === 'searchIndex') return [];
+  if (route.kind === 'search') {
+    const q = route.q[lang] || route.q.tr;
+    const scored = data.offers
+      .map((o) => ({ o, s: LEX.scoreOffer(q, o, o.category) }))
+      .filter((x) => x.s > 0)
+      .sort((a, b) => b.s - a.s)
+      .slice(0, 60)
+      .map((x) => x.o);
+    return scored;
+  }
   if (route.kind === 'page') {
     const all = sortOffers(route.base === 'store' ? data.offers.filter((o) => o.store === route.store) : data.offers);
     return all.slice((route.n - 1) * PER_PAGE, route.n * PER_PAGE);
@@ -816,9 +858,30 @@ let pages = 0;
 for (const lang of LANGS) {
   const t = T[lang];
   for (const route of routes) {
-    const offers = sortOffers(offersFor(route));
+    const offers = route.kind === 'search' ? offersFor(route, lang) : sortOffers(offersFor(route));
     let h1 = t.h1, lead = t.lead, title, desc, scope = 'all';
-    if (route.kind === 'page') {
+    if (route.kind === 'searchIndex') {
+      scope = 'searchIndex';
+      h1 = lang === 'ar' ? 'ابحث في العروض' : lang === 'tr' ? 'Fırsatlarda ara' : 'Search the offers';
+      lead = lang === 'ar'
+        ? 'ابحث باسم المنتج. الصفحات أدناه هي أكثر ما يُطلب، وكل واحدة منها صفحة كاملة تعمل بلا جافاسكربت.'
+        : lang === 'tr'
+          ? 'Ürün adıyla arayın. Aşağıdaki sayfalar en çok arananlar; her biri JavaScript olmadan da çalışan tam bir sayfa.'
+          : 'Search by product name. The pages below are the most requested ones, and each is a full page that works without JavaScript.';
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+    } else if (route.kind === 'search') {
+      scope = 'search';
+      const w = route.q[lang] || route.q.tr;
+      h1 = lang === 'ar' ? `عروض «${w}»` : lang === 'tr' ? `«${w}» fırsatları` : `“${w}” offers`;
+      lead = lang === 'ar'
+        ? `كل عرض هذا الأسبوع يطابق «${w}»، مرتباً بالأقرب. صفحة ثابتة تعمل بلا جافاسكربت.`
+        : lang === 'tr'
+          ? `Bu hafta «${w}» ile eşleşen tüm fırsatlar, en yakın eşleşme önce. JavaScript gerekmeyen sabit sayfa.`
+          : `Every offer this week matching “${w}”, closest match first. A static page that works without JavaScript.`;
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+    } else if (route.kind === 'page') {
       scope = route.base === 'store' ? 'store' : 'all';
       const st2 = route.base === 'store' ? (STORE_BY_ID[route.store] || { name: route.store }) : null;
       const total2 = route.base === 'store' ? data.offers.filter((o) => o.store === route.store).length : data.offers.length;

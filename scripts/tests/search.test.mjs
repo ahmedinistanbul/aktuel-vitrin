@@ -8,18 +8,7 @@ const L = globalThis.AVLEX;
 const data = JSON.parse(readFileSync(new URL('../../data/offers.json', import.meta.url)));
 const offers = data.offers || [];
 
-const STAPLES = [
-  { tr: 'süt', en: 'milk', ar: 'حليب' },
-  { tr: 'yumurta', en: 'eggs', ar: 'بيض' },
-  { tr: 'yağ', en: 'oil', ar: 'زيت' },
-  { tr: 'pirinç', en: 'rice', ar: 'أرز' },
-  { tr: 'şeker', en: 'sugar', ar: 'سكر' },
-  { tr: 'peynir', en: 'cheese', ar: 'جبن' },
-  { tr: 'çay', en: 'tea', ar: 'شاي' },
-  { tr: 'tavuk', en: 'chicken', ar: 'دجاج' },
-  { tr: 'tereyağı', en: 'butter', ar: 'زبدة' },
-  { tr: 'makarna', en: 'pasta', ar: 'معكرونة' },
-];
+import STAPLES from '../../pipeline/staples.mjs';
 
 const rank = (q) => offers
   .map((o) => ({ o, s: L.scoreOffer(q, o, o.category) }))
