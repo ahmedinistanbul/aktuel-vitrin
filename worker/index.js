@@ -247,7 +247,7 @@ export default {
       try { await env.DEALS.put('heartbeat', JSON.stringify({ at: new Date().toISOString() })); } catch (e) { /* KV hiccup */ }
     })());
   },
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const u = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
     if (u.pathname === '/api/offers.json' || u.pathname === '/data/offers.json') {
@@ -377,7 +377,7 @@ export default {
       const question = String(body.message || '').slice(0, 300);
       if (!question) return json({ ok: false, error: 'empty question' }, 400);
       try {
-        const res = await ask(env, snap, question, lang, body.history, Array.isArray(body.prev_ids) ? body.prev_ids.slice(0, 12) : []);
+        const res = await ask(env, snap, question, lang, body.history, Array.isArray(body.prev_ids) ? body.prev_ids.slice(0, 12) : [], ctx);
         await logRubi(env, { at: new Date().toISOString(), lang, q: question.slice(0, 120), items: res.items.length, model: Boolean(res.model), error: res.modelError || null });
         return json({ ok: true, mode: 'answer', answer: res.answer, items: res.items, model: Boolean(res.model), generated_at: snap.generated_at });
       } catch (e) {
@@ -392,4 +392,5 @@ export default {
     return new Response('Aktüel Vitrin refresh API. See /api/meta.json', { headers: CORS });
   },
 };
+
 

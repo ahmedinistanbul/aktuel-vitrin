@@ -1,12 +1,13 @@
-# HTML must never sit in an edge cache for a week: a page that is removed has to
-# stop being served, not linger until a TTL runs out.
+# Cloudflare Pages concatenates EVERY rule that matches a path, so two overlapping
+# rules put the same Cache-Control on a response twice: "public, max-age=0,
+# must-revalidate, public, max-age=0, must-revalidate" was what every /assets/ URL
+# and /data/page.json returned, because /* and /assets/* both matched them. Before
+# that it was worse: an immutable year for assets sat next to a must-revalidate.
+#
+# One rule, for everything, is the honest one. Assets are content-versioned by the
+# build (/assets/app.css?v=<hash of the asset files>), so a deploy changes the URL
+# and the old copy in a browser cache is never asked for again; the ETag turns the
+# revalidation into a 304. HTML must never sit in an edge cache for a week: a page
+# that is removed has to stop being served, not linger until a TTL runs out.
 /*
   Cache-Control: public, max-age=0, must-revalidate
-# Assets are content-versioned by the build (/assets/app.css?v=<hash of the asset
-# files>), so a deploy changes the URL. They still revalidate rather than cache for
-# a year: an immutable copy of an unversioned URL is what kept every stylesheet fix
-# from ever reaching a browser that had visited once. The ETag makes it a 304.
-/assets/*
-  Cache-Control: public, max-age=0, must-revalidate
-/data/page.json
-  Cache-Control: public, max-age=300, stale-while-revalidate=86400

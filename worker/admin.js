@@ -389,7 +389,7 @@ async function load(){
     DATA.runs.map(r=>'<tr><td class="muted">'+esc(fmt(r.at))+'</td><td>'+esc(r.chain)+'</td><td>'+pill(r.result)+'</td><td>'+esc(r.parsed)+'</td><td>'+esc(r.published)+'</td><td class="muted">'+esc((r.problems||[]).join('; ')||r.note||'')+'</td></tr>').join('');
   const vers=DATA.versions||[];
   document.getElementById('versions').innerHTML='<tr><th>Published</th><th>Version</th><th>Total</th><th>By chain</th><th>Now</th><th></th></tr>'+
-    (vers.length?vers.map((v,i)=>'<tr><td class="muted">'+esc(fmt(v.at))+'</td><td><code>'+esc(v.id)+'</code></td><td>'+esc(v.total)+'</td><td class="muted">'+Object.keys(v.by_chain).map(k=>esc(k)+' '+v.by_chain[k]).join(' · ')+'</td><td>'+(i===0?'<span class="pill ok">current</span>':'')+'</td><td>'+(i===0?'':'<button class="danger" onclick="revert(\\''+esc(v.key)+'\\',\\''+esc(v.id)+'\\')">Restore</button>')+'</td></tr>').join(''):'<tr><td colspan="6" class="muted">No versioned snapshots in KV yet. The pipeline writes snapshot:&lt;deploy id&gt; on every publish; until it does, there is nothing to restore.</td></tr>');
+    (vers.length?vers.map((v,i)=>'<tr><td class="muted">'+esc(fmt(v.at))+'</td><td><code>'+esc(v.id)+'</code></td><td>'+esc(v.total)+'</td><td class="muted">'+Object.keys(v.by_chain).map(k=>esc(k)+' '+v.by_chain[k]).join(' · ')+'</td><td>'+((DATA.snapshot&&v.at===DATA.snapshot.generated_at&&v.total===DATA.snapshot.total)?'<span class="pill ok">current</span>':(i===0?'<span class="pill warn">not live</span>':''))+'</td><td>'+((DATA.snapshot&&v.at===DATA.snapshot.generated_at&&v.total===DATA.snapshot.total)?'':'<button class="danger" onclick="revert(\\''+esc(v.key)+'\\',\\''+esc(v.id)+'\\')">Restore</button>')+'</td></tr>').join(''):'<tr><td colspan="6" class="muted">No versioned snapshots in KV yet. The pipeline writes snapshot:&lt;deploy id&gt; on every publish; until it does, there is nothing to restore.</td></tr>');
   const rb=DATA.rubi||{};
   document.getElementById('rubi').innerHTML=[['Questions',rb.total||0],['Answered with products',rb.answered_with_products||0],['Prose only',(rb.total||0)-(rb.answered_with_products||0)],['Model answered',rb.modelled||0],['Model errors',rb.model_errors||0]].map(([k,v])=>'<div class="kpi"><b>'+esc(v)+'</b><span>'+esc(k)+'</span></div>').join('');
   document.getElementById('rubilist').innerHTML='<tr><th>When</th><th>Language</th><th>Question</th><th>Products</th></tr>'+(rb.last||[]).slice(-20).reverse().map(q=>'<tr><td class="muted">'+esc(fmt(q.at))+'</td><td>'+esc(q.lang)+'</td><td>'+esc(q.q)+'</td><td>'+esc(q.items||0)+'</td></tr>').join('');
@@ -429,4 +429,5 @@ load();
 
   return json({ ok: false, error: 'not found' }, 404);
 }
+
 

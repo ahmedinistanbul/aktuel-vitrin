@@ -387,7 +387,9 @@ const arMatches = (n) => {
   return `${n} عرض مطابق`;
 };
 
-export async function ask(env, snapshot, question, lang, history, prevIds) {
+let IDX_MEMO = null;
+
+export async function ask(env, snapshot, question, lang, history, prevIds, ctx) {
   const offers = dedupe(snapshot.offers || []);
   const turns = (history || [])
     .filter((m) => m && typeof m.content === 'string' && m.content.trim())
@@ -474,10 +476,28 @@ export async function ask(env, snapshot, question, lang, history, prevIds) {
   // all 862 offers, which is what pushed a four-product question over the Worker
   // CPU limit. Matching itself is unchanged - the same wordMatch decides.
   const bucketOf = (w) => stripArPrefix(w).slice(0, 3);
-  const tokIndex = new Map();
-  const exactIndex = new Map();
-  const byCat = new Map();
   const poolSet = new Set(pool);
+  // The index depends only on the catalogue, never on the question. Build it once
+  // per isolate (memo keyed by generated_at) and leave a compact copy in KV so a
+  // cold isolate reads instead of tokenising 862 offers inside one request. Both
+  // halves matter: the memo keeps a warm isolate free, the KV copy covers the cold
+  // start that was still blowing the CPU limit.
+  const idxKey = String(snapshot.generated_at || '') + '|' + offers.length;
+  let tokIndex, exactIndex, byCat;
+  if (IDX_MEMO && IDX_MEMO.key === idxKey) {
+    ({ tokIndex, exactIndex, byCat } = IDX_MEMO);
+  } else {
+    const byId = new Map(offers.map((o) => [o.id, o]));
+    let loaded = null;
+    try { if (env && env.DEALS) loaded = await env.DEALS.get('idx:' + idxKey, 'json'); } catch (e) { loaded = null; }
+    if (loaded && Array.isArray(loaded.t) && Array.isArray(loaded.b) && Array.isArray(loaded.c)) {
+      const pick = (ids) => new Set(ids.map((i) => byId.get(i)).filter(Boolean));
+      tokIndex = new Map(); exactIndex = new Map(); byCat = new Map();
+      for (const [w, ids] of loaded.t) exactIndex.set(w, pick(ids));
+      for (const [b, ids] of loaded.b) tokIndex.set(b, pick(ids));
+      for (const [c, ids] of loaded.c) byCat.set(c, ids.map((i) => byId.get(i)).filter(Boolean));
+    } else {
+      tokIndex = new Map(); exactIndex = new Map(); byCat = new Map();
   for (const o of offers) {
     const seen = new Set();
     for (const w of titleOf(o)) seen.add(w);
@@ -494,6 +514,19 @@ export async function ask(env, snapshot, question, lang, history, prevIds) {
     let cat = byCat.get(o.category);
     if (!cat) byCat.set(o.category, cat = []);
     cat.push(o);
+  }
+      try {
+        if (env && env.DEALS) {
+          const pack = (m) => [...m].map(([k, v]) => [k, [...v].map((o) => o.id)]);
+          const write = env.DEALS.put('idx:' + idxKey, JSON.stringify({ t: pack(exactIndex), b: pack(tokIndex), c: [...byCat].map(([k, arr]) => [k, arr.map((o) => o.id)]) }), { expirationTtl: 604800 });
+          // waitUntil, not fire-and-forget: an unawaited promise can be cancelled when the
+          // request ends, which would leave every cold isolate rebuilding the index while
+          // the code looked correct. Without a ctx the write is awaited instead.
+          if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(write); else await write;
+        }
+      } catch (e) {}
+    }
+    IDX_MEMO = { key: idxKey, tokIndex, exactIndex, byCat };
   }
   const candidatesFor = (words) => {
     const out = new Set();
@@ -596,12 +629,12 @@ export async function ask(env, snapshot, question, lang, history, prevIds) {
       const win = found[0];
       const second = found[1];
       const diff = Math.round((second.o.price - win.o.price) * 100) / 100;
-      const money = (n) => (Math.round(n * 100) / 100).toFixed(2);
+      const money = tl;
       const answer = lang === 'ar'
-        ? `${name(win.id)} ${money(win.o.price)} ₺ مقابل ${name(second.id)} ${money(second.o.price)} ₺ — ${name(win.id)} أرخص بـ${money(diff)} ₺.`
+        ? `${name(win.id)} ${tl(win.o.price)} مقابل ${name(second.id)} ${tl(second.o.price)} — ${name(win.id)} أرخص بـ${tl(diff)}.`
         : lang === 'tr'
-          ? `${name(win.id)} ${money(win.o.price)} ₺, ${name(second.id)} ${money(second.o.price)} ₺ — ${name(win.id)} ${money(diff)} ₺ daha ucuz.`
-          : `${name(win.id)} ${money(win.o.price)} ₺ vs ${name(second.id)} ${money(second.o.price)} ₺ - ${name(win.id)} is ${money(diff)} ₺ cheaper.`;
+          ? `${name(win.id)} ${tl(win.o.price)}, ${name(second.id)} ${tl(second.o.price)} — ${name(win.id)} ${tl(diff)} daha ucuz.`
+          : `${name(win.id)} ${tl(win.o.price)} vs ${name(second.id)} ${tl(second.o.price)} - ${name(win.id)} is ${tl(diff)} cheaper.`;
       return {
         answer, model, modelError,
         items: found.map((x) => ({
@@ -615,10 +648,10 @@ export async function ask(env, snapshot, question, lang, history, prevIds) {
       const has = found[0];
       const missing = per.filter((x) => !x.o).map((x) => name(x.id));
       const answer = lang === 'ar'
-        ? `${missing.join(' و')} مش عندهم حاجة مطابقة الأسبوع ده؛ ${name(has.id)} عنده بـ${(Math.round(has.o.price * 100) / 100).toFixed(2)} ₺.`
+        ? `${missing.join(' و')} مش عندهم حاجة مطابقة الأسبوع ده؛ ${name(has.id)} عنده بـ${tl(has.o.price)}.`
         : lang === 'tr'
-          ? `${missing.join(' ve ')} bu hafta eşleşen ürün getirmemiş; ${name(has.id)} ${(Math.round(has.o.price * 100) / 100).toFixed(2)} ₺.`
-          : `${missing.join(' and ')} have no matching product this week; ${name(has.id)} has it at ${(Math.round(has.o.price * 100) / 100).toFixed(2)} ₺.`;
+          ? `${missing.join(' ve ')} bu hafta eşleşen ürün getirmemiş; ${name(has.id)} ${tl(has.o.price)}.`
+          : `${missing.join(' and ')} have no matching product this week; ${name(has.id)} has it at ${tl(has.o.price)}.`;
       return {
         answer, model, modelError,
         items: [{
@@ -891,3 +924,4 @@ export async function ask(env, snapshot, question, lang, history, prevIds) {
     })),
   };
 }
+
