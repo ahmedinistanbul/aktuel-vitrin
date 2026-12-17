@@ -112,6 +112,20 @@ try {
   if (!titleOf(nf)) problems.push({ url: '/404.html', problem: '404.html has no title' });
   else if (titleOf(nf) === titleOf(home)) problems.push({ url: '/404.html', problem: '404.html carries the home page title' });
   console.log(`404.html: noindex ${/<meta name="robots" content="noindex">/.test(nf) ? 'yes' : 'no'}, canonical ${/rel="canonical"/.test(nf) ? 'yes' : 'no'}`);
+  // Each language tree answers its own 404s, in its own language and direction:
+  // Pages serves /en/404.html for an English missing path before it looks at the
+  // root page, and one Arabic page for the whole site is what we just replaced.
+  for (const [lang, dir] of [['en', 'en'], ['tr', 'tr']]) {
+    try {
+      const sub = readFileSync(`dist/${dir}/404.html`, 'utf8');
+      const langAttr = (sub.match(/<html lang="([^"]+)"/) || [])[1] || '';
+      const dirAttr = (sub.match(/<html[^>]*dir="([^"]+)"/) || [])[1] || '';
+      const want = 'ltr';
+      if (langAttr !== lang) problems.push({ url: `/${dir}/404.html`, problem: `/${dir}/404.html is in ${langAttr || 'no language'} instead of ${lang}` });
+      if (dirAttr !== want) problems.push({ url: `/${dir}/404.html`, problem: `/${dir}/404.html has dir ${dirAttr || 'unset'}` });
+      if (/rel="canonical"/.test(sub)) problems.push({ url: `/${dir}/404.html`, problem: `/${dir}/404.html claims a canonical` });
+    } catch { problems.push({ url: `/${dir}/404.html`, problem: `/${dir}/404.html missing from the build: an English or Turkish missing path would be answered by the root page` }); }
+  }
 } catch { problems.push({ url: '/404.html', problem: '404.html missing from the build: Pages would answer every missing path with the home page' }); }
 
 const dupTitles = [...seenTitles.entries()].filter(([, n]) => n > 3).slice(0, 10);
@@ -125,7 +139,7 @@ for (const p of problems) {
 // These are the ones that must never ship. Image dimensions and short descriptions
 // are reported but do not block, because a fix for them is cosmetic next to a
 // page with no canonical at all.
-const FATAL = [/^no <title>/, /^no meta description/, /^no canonical/, /^hreflang missing/, /^no JSON-LD/, /^JSON-LD does not parse/, /^offer missing/, /^sitemap missing from the build/, /^robots\.txt missing from the build/, /^robots\.txt has no Sitemap line/, /^robots\.txt disallows/, /^404\.html missing from the build/, /^404\.html claims a canonical/, /^404\.html does not carry noindex/, /^404\.html carries the home page title/, /^404\.html has no title/];
+const FATAL = [/^no <title>/, /^no meta description/, /^no canonical/, /^hreflang missing/, /^no JSON-LD/, /^JSON-LD does not parse/, /^offer missing/, /^sitemap missing from the build/, /^robots\.txt missing from the build/, /^robots\.txt has no Sitemap line/, /^robots\.txt disallows/, /^404\.html missing from the build/, /^404\.html claims a canonical/, /^404\.html does not carry noindex/, /^404\.html carries the home page title/, /^404\.html has no title/, /\/404\.html is in /, /\/404\.html has dir /, /\/404\.html claims a canonical/, /\/404\.html missing from the build/];
 const fatal = problems.filter((p) => FATAL.some((re) => re.test(p.problem)));
 console.log(`checked ${checked} pages, ${problems.length} problems, ${fatal.length} fatal`);
 for (const [k, n] of Object.entries(byProblem).sort((a, b) => b[1] - a[1])) {

@@ -14,6 +14,13 @@ const LEX = globalThis.AVLEX;
 
 const SITE = process.env.SITE || 'https://aktuel-vitrin.pages.dev';
 const VERIFY_META = '<meta name="google-site-verification" content="_WcVKm9TcupGXr69gLryQ_J33GqNgDW8YGEiKjmvXpo" />';
+// The icon set. The inline SVG is the mark itself and costs no request; the two
+// files answer what a browser and a phone ask for by name. /favicon.ico and
+// /apple-touch-icon.png were 404s on every visit before they existed, because the
+// page declared only the data-URI icon.
+const ICON_LINKS = `<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23E11D48'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3E%E2%82%BA%3C/text%3E%3C/svg%3E`;
 const data = JSON.parse(readFileSync('data/offers.json', 'utf8'));
 // Some chain feeds carry HTML entities inside the product name ("T&#252;rk"), and
 // they reach the page as literal text. Decode once, here, so every title the site
@@ -158,6 +165,7 @@ const T = {
     updated: 'آخر تحديث',
     offers: 'عرض',
     allStores: 'كل المتاجر', allCats: 'كل الأقسام',
+    notFoundTitle: 'الصفحة غير موجودة', notFoundLead: 'الرابط الذي فتحته لم يعد موجوداً، أو لم يكن موجوداً أصلاً. ابحث عن المنتج، أو ابدأ من أحد المتاجر.',
     search: 'ابحث عن منتج…', sortSmart: 'الأنسب أولاً', sortDisc: 'أعلى خصم', sortAsc: 'الأرخص أولاً', sortDesc: 'الأغلى أولاً',
     loadMore: 'عرض المزيد', shown: 'عرض {n} من {m}', noResults: 'لا توجد عروض مطابقة.',
     disc: 'خصم', price: 'السعر', any: 'الكل', activeFilters: 'فلاتر مفعّلة', clearAll: 'مسح الكل',
@@ -227,6 +235,7 @@ const T = {
     updated: 'Updated',
     offers: 'offers',
     allStores: 'All stores', allCats: 'All categories',
+    notFoundTitle: 'Page not found', notFoundLead: 'The link you opened is gone, or it never existed. Search for the product, or start from one of the stores.',
     search: 'Search a product…', sortSmart: 'Best matches first', sortDisc: 'Biggest discount', sortAsc: 'Price: low to high', sortDesc: 'Price: high to low',
     loadMore: 'Show more', shown: 'Showing {n} of {m}', noResults: 'No offers match.',
     disc: 'Discount', price: 'Price', any: 'Any', activeFilters: 'Active filters', clearAll: 'Clear all',
@@ -296,6 +305,7 @@ const T = {
     updated: 'Güncellendi',
     offers: 'ürün',
     allStores: 'Tüm marketler', allCats: 'Tüm kategoriler',
+    notFoundTitle: 'Sayfa bulunamadı', notFoundLead: 'Açtığınız bağlantı artık yok ya da hiç var olmadı. Ürünü arayın veya marketlerden birinden başlayın.',
     search: 'Ürün ara…', sortSmart: 'Öne çıkanlar', sortDisc: 'En yüksek indirim', sortAsc: 'Fiyat: artan', sortDesc: 'Fiyat: azalan',
     loadMore: 'Daha fazla', shown: '{n} / {m} gösteriliyor', noResults: 'Eşleşen fırsat yok.',
     disc: 'İndirim', price: 'Fiyat', any: 'Tümü', activeFilters: 'Aktif filtreler', clearAll: 'Tümünü temizle',
@@ -1009,7 +1019,7 @@ ${alts}
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/manrope-latin.woff2" crossorigin>
 <link rel="stylesheet" href="${asset('app.css')}">
 ${isHome ? '<link rel="stylesheet" href="' + asset('chat.css') + '">' : ''}
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23E11D48'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3E%E2%82%BA%3C/text%3E%3C/svg%3E">
+${ICON_LINKS}
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"${esc(BRAND[lang])}","url":"${esc(SITE)}","inLanguage":["ar","en","tr"]}</script>
 </head>
 <body data-api="${CHAT_API}" data-lang="${lang}">
@@ -1248,29 +1258,41 @@ writeFileSync('data/published.json', JSON.stringify({
 if (CLEAN) rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist/assets', { recursive: true });
 mkdirSync('dist/data', { recursive: true });
-if (ONLY.includes('ar')) {
-  const notFound = () => `<!doctype html>
-<html lang="ar" dir="rtl">
+// Cloudflare Pages serves the closest 404.html it can find for a path it cannot
+// match: /en/whatever/ looks for /en/404.html before it looks at /404.html. One
+// Arabic page at the root answered every language's missing URL in Arabic, in the
+// wrong direction, with the wrong links, so each language gets its own. The page is
+// noindex and carries no canonical: a 404 that claims to be another page is a soft
+// 404, and one Arabic page used to answer every language's missing URL.
+function notFoundPage(lang) {
+  const t = T[lang];
+  const home = pathFor({ kind: 'home' }, lang);
+  return `<!doctype html>
+<html lang="${t.htmlLang}" dir="${t.dir}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>الصفحة غير موجودة — ${esc(BRAND.ar)}</title>
+<title>${esc(t.notFoundTitle)} — ${esc(BRAND[lang])}</title>
 <meta name="robots" content="noindex">
-<link rel="icon" href="/assets/og.png">
+${ICON_LINKS}
 <link rel="stylesheet" href="${asset('app.css')}">
 </head>
-<body data-lang="ar">
-<header class="site-head"><div class="wrap head-in"><a class="brand" href="/">${esc(BRAND.ar)}</a>
-<nav class="head-nav"><a href="/best/">${esc(T.ar.bestDeals)}</a><a href="/prices/">${esc(T.ar.priceIndex)}</a><a href="/list/">${esc(T.ar.myList)}</a></nav></div></header>
+<body data-lang="${lang}">
+<header class="site-head"><div class="wrap head-in"><a class="brand" href="${esc(home)}"><span class="dot">₺</span>${esc(BRAND[lang])}</a>
+<nav class="head-nav"><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a><a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a></nav></div></header>
 <main class="wrap" id="main">
-<h1>الصفحة غير موجودة</h1>
-<p class="lead">الرابط الذي فتحته لم يعد موجوداً، أو لم يكن موجوداً أصلاً. ابحث عن المنتج، أو ابدأ من أحد المتاجر.</p>
-<form class="search404" action="/" method="get" role="search"><input type="search" name="q" placeholder="${esc(T.ar.search)}" aria-label="${esc(T.ar.search)}"><button type="submit">${esc(T.ar.searchWord)}</button></form>
-<h2 class="lh2">${esc(T.ar.store)}</h2>
-<ul class="chains404">${ACTIVE_STORES().map((s) => `<li><a href="${esc(pathFor({ kind: 'store', store: s.id }, 'ar'))}">${esc(s.name)}</a></li>`).join('')}</ul>
-<p><a class="btn-primary" style="display:inline-block;padding:12px 18px;border-radius:12px;background:#103D2C;color:#fff;text-decoration:none;font-weight:700" href="/">كل العروض</a></p>
+<h1>${esc(t.notFoundTitle)}</h1>
+<p class="lead">${esc(t.notFoundLead)}</p>
+<form class="search404" action="${esc(home)}" method="get" role="search"><input type="search" name="q" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}"><button type="submit">${esc(t.searchWord)}</button></form>
+<h2 class="lh2">${esc(t.allStores)}</h2>
+<ul class="chains404">${ACTIVE_STORES().map((s) => `<li><a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a></li>`).join('')}</ul>
+<p><a class="btn-primary" style="display:inline-block;padding:12px 18px;border-radius:12px;background:#103D2C;color:#fff;text-decoration:none;font-weight:700" href="${esc(home)}">${esc(t.allOffers)}</a></p>
 </main></body></html>`;
-  writeFileSync('dist/404.html', notFound());
+}
+for (const lang of LANGS.filter((l) => ONLY.includes(l))) {
+  const file = 'dist/' + (lang === 'ar' ? '' : lang + '/') + '404.html';
+  if (lang !== 'ar') mkdirSync('dist/' + lang, { recursive: true });
+  writeFileSync(file, notFoundPage(lang));
 }
 
 
@@ -1283,6 +1305,8 @@ copyFileSync('site/_headers', 'dist/_headers');
   writeFileSync('dist/sw.js', readFileSync('site/sw.js', 'utf8').replace(/__BUILD__/g, ASSET_V));
 }
 copyFileSync('site/icon-192.png', 'dist/icon-192.png');
+copyFileSync('site/favicon.ico', 'dist/favicon.ico');
+copyFileSync('site/apple-touch-icon.png', 'dist/apple-touch-icon.png');
 copyFileSync('site/icon-512.png', 'dist/icon-512.png');
 writeFileSync('dist/manifest.webmanifest', JSON.stringify({
   name: BRAND.ar + ' — ' + BRAND.en,

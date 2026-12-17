@@ -9,7 +9,7 @@
 // broken parse can never reach the site, and the last good deploy stays live.
 
 import { readFileSync, writeFileSync, existsSync, appendFileSync, readdirSync, statSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validate, minProductsFor, stillOnSale, lastRuns, runForStatus, isDue, completeness, dropCheck } from './ingest/lib.mjs';
 import { freshnessFromDisk } from './ingest/freshness.mjs';
 
@@ -621,9 +621,14 @@ async function pushStatus() {
   // produced it is one run behind for ever.
   const inFlight = runForStatus({ ...run, duration_ms: Date.now() - started });
   const log = [...lastRuns(49).map(runForStatus), inFlight];
+  // No `pipeline` block: it was written here on every run and served by nothing -
+  // /api/ingest-status.json builds its own shape from chains, freshness and runs -
+  // and its ok flag was computed with steps.every(ok) while the status step itself
+  // was still running, so a green run would have been recorded as not ok. The run
+  // this belongs to is already in `runs` below, with its steps, and that is what the
+  // admin table reads.
   const status = {
     updated_at: new Date().toISOString(),
-    pipeline: { at: run.at, ok: !DRY && steps.every((x) => x.result === 'ok'), dry: DRY, duration_ms: Date.now() - started, steps },
     chains: Object.values(CHAINS).map((c) => {
       const st = readState(c.id);
       const d = isDue(c, now);
@@ -670,17 +675,33 @@ async function runTail() {
     // by alert.mjs itself; an alert must never be the reason a publish fails. A dry
     // run asks for a dry alert, so a "publish nothing" run cannot email either.
     await step('alert', () => {
-      try {
-        const out = execFileSync('bash', ['-lc', 'node scripts/alert.mjs' + (DRY ? ' --dry-run' : '')], { env: process.env, stdio: 'pipe' }).toString().trim();
-        return out.split('\n').pop() || 'no alert needed';
-      } catch (e) {
-        return 'alert step could not run: ' + String((e && e.message) || e).slice(0, 120);
-      }
+      // spawnSync, not execFileSync: alert.mjs reports a send that failed on stderr
+      // and still exits 0, so a discarded stderr is a failure with no cause. The
+      // detail carries the summary line and whatever the send path said, which is
+      // the difference between "0 sent" and "0 sent because resend answered 401".
+      const r = spawnSync('node', ['scripts/alert.mjs'].concat(DRY ? ['--dry-run'] : []), { encoding: 'utf8' });
+      const lines = String(r.stdout || '').trim().split('\n').filter(Boolean);
+      const summary = lines.pop() || (r.status === 0 ? 'no alert needed' : `alert step exited ${r.status}`);
+      const err = String(r.stderr || '').trim();
+      return clip(summary, 160) + (err ? ' | ' + clip(err, 240) : '');
     }, { tail: true });
+    // The workflow commits the run log but not data/alert-log.jsonl, so the reason a
+    // send failed has to ride in the record that is committed: this run's own alert
+    // log lines go into the run.
+    try {
+      const mine = readFileSync('data/alert-log.jsonl', 'utf8').trim().split('\n').filter(Boolean).slice(-5)
+        .map((l) => { try { return JSON.parse(l); } catch { return null; } })
+        .filter((e) => e && e.at && new Date(e.at) >= new Date(run.at));
+      if (mine.length) run.alert_log = mine;
+    } catch { /* no alert log yet */ }
     finish();
   }
 }
 
 await runTail();
-console.log(`pipeline finished in ${Math.round((Date.now() - started) / 1000)}s`);
+// The tail catches its own failures so that the alert always runs, which means a run
+// can reach this line with a failed status or alert step. A green Actions run whose
+// steps failed is worse than no signal at all: the exit code comes from the run.
+console.log(`pipeline finished in ${Math.round((Date.now() - started) / 1000)}s${run.ok ? '' : ' with failures'}`);
+process.exit(run.ok ? 0 : 1);
 

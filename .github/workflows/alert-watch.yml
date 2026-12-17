@@ -1,11 +1,22 @@
 name: alert-watch
 
-# 09:05 Europe/Istanbul (06:05 UTC in winter): a catalogue day that has no
-# successful run by then gets one email. The pipeline itself alerts on its own
-# failures; this is the watchdog for the day nothing ran at all.
+# The watchdog for silence. A pipeline that alerts on its own failures still cannot
+# tell anyone that it never ran at all: a cron that does not fire, a workflow that is
+# disabled, a run that dies before its first step. This is the only thing in the repo
+# that calls `alert.mjs --watch`, and it reports one thing only: a chain that
+# publishes today and has no successful run today. Nothing cleverer, no health claim
+# the data does not support.
+#
+# It needs no Cloudflare credentials: it reads the chain schedule and the per-chain
+# state that the pipeline commits. The one secret it needs is RESEND_API_KEY, the
+# same one the pipeline's own alert uses; without it alert.mjs prints instead of
+# sending and exits 0, which is why a green run here is not proof that anything was
+# emailed. The run log below is the record either way.
 
 on:
   schedule:
+    # 09:05 Istanbul (UTC+3, no daylight saving), after the 07:30 run has had time to
+    # finish and before the day is old enough for a late run to look like a dead one.
     - cron: '5 6 * * *'
   workflow_dispatch:
 
@@ -16,24 +27,29 @@ concurrency:
 jobs:
   watch:
     runs-on: ubuntu-latest
+    # The alert log commit below needs write access; the archive's copy of this file
+    # ships without it, which would make that push fail silently.
     permissions:
       contents: write
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v4
         with:
           node-version: '22'
 
-      - name: Alert watch
+      - name: Alert on a catalogue day with no run
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           ALERT_TO: ${{ secrets.ALERT_TO }}
           ALERT_FROM: ${{ secrets.ALERT_FROM }}
         run: node scripts/alert.mjs --watch
 
-      - name: Commit the alert log
+      # The alert log is the only place a failed send names its cause, and it lives in
+      # the working tree, so it dies with the runner unless it is committed. The
+      # pipeline's own commit step does not include it; this one does.
+      - name: Keep the alert log
         if: always()
         run: |
           git config user.name "aktuel-vitrin-bot"

@@ -483,6 +483,11 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
   const entries = matchEntries(`${question} ${recentUser}`).sort((a, b) => b.pt.length - a.pt.length);
   const keywords = [...new Set([...((hint && hint.keywords) || []).map((w) => String(w))].filter(Boolean))];
   const qWords = [...new Set(tokens(question).flatMap((w) => [w, stripArPrefix(w)]))].filter((w) => w.length > 2 && !isStop(w));
+  // A fallback that only runs when the dictionary is silent is invisible to any
+  // test that uses dictionary words: "kedi" answered, "Kedi Maması Tavuklu" did
+  // not, because the flavour word made the dictionary non-silent. Two bugs tonight
+  // (this one and the parfüm one) lived in the seam between the path and the
+  // fallback, and neither was findable from inside either half.
   // Nothing in the dictionary matched the question. Fall back to the words the
   // catalogue itself uses: a question about something the dictionary has never
   // heard of ("pijama takımı") can still reach a title whose product word it
