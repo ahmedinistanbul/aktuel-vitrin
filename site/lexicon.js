@@ -1,0 +1,193 @@
+/* One dictionary for the whole product: site search, category names and Rubi all
+   load this file, so "زيت" cannot mean one thing in search and another in the chat.
+   It is a plain script (window.AVLEX) and a CommonJS module, so the Worker and the
+   browser run the same source.
+
+   Turkish normalisation, token matching and a small Arabic/English -> Turkish
+   product vocabulary. The catalogues are Turkish, so a question in Arabic or
+   English has to become Turkish tokens before it can be matched at all. */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.AVLEX = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+  var TRMAP = { 'ı': 'i', 'ş': 's', 'ğ': 'g', 'ü': 'u', 'ö': 'o', 'ç': 'c', 'â': 'a', 'î': 'i', 'û': 'u' };
+
+  function norm(s) {
+    return String(s == null ? '' : s)
+      .toLocaleLowerCase('tr')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ة/g, 'ه')
+      .replace(/[ؤئ]/g, 'ء')
+      .split('')
+      .map(function (c) { return TRMAP[c] || c; })
+      .join('')
+      .replace(/[\u060c\u061b\u061f\u0640\u066b\u066c]+/g, ' ')
+      .replace(/[^0-9a-z\u0600-\u06ff]+/g, ' ')
+      .trim();
+  }
+
+  function tokens(s) { return norm(s).split(' ').filter(Boolean); }
+
+  var SUFFIX = ['ları', 'leri', 'lar', 'ler', 'nın', 'nin', 'nun', 'nün', 'sı', 'si', 'su', 'sü', 'ı', 'i', 'u', 'ü'];
+  function stem(t) {
+    if (t.length <= 3) return t;
+    for (var i = 0; i < SUFFIX.length; i++) {
+      var suf = SUFFIX[i];
+      if (t.slice(-suf.length) === suf && t.length - suf.length >= 3) return t.slice(0, t.length - suf.length);
+    }
+    return t;
+  }
+
+  function commonPrefix(a, b) {
+    var i = 0;
+    while (i < a.length && i < b.length && a[i] === b[i]) i++;
+    return i;
+  }
+
+  var isLatin = function (t) { return /^[a-z0-9]+$/.test(t); };
+  // Arabic attaches its article to the front: الأرز / ارز are the same word.
+  var arStrip = function (t) { return t.length > 3 && t.slice(0, 2) === '\u0627\u0644' ? t.slice(2) : t; };
+
+  // Same word when equal, equal after a suffix strip, a Turkish suffix away
+  // (süt / sütlü), or identical but for the last letter of a longer word
+  // (ayçiçek / ayçiçeği). Prefix and fuzzy rules are Latin-only: in Arabic "زيت"
+  // (oil) sits inside "زيتون" (olive), so Arabic compares whole words plus article.
+  function sameToken(a, b) {
+    if (!a || !b) return false;
+    a = norm(a);
+    b = norm(b);
+    if (a === b) return true;
+    var aa = arStrip(a);
+    var bb = arStrip(b);
+    if (aa === bb) return true;
+    var sa = stem(aa);
+    var sb = stem(bb);
+    if (sa === sb) return true;
+    if (!isLatin(sa) || !isLatin(sb)) return false;
+    var EXT = ['li', 'lı', 'lu', 'lü', 'siz', 'sız', 'suz', 'süz', 'lik', 'lık', 'ci', 'cı'];
+    var longer = sa.length >= sb.length ? sa : sb;
+    var shorter = sa.length >= sb.length ? sb : sa;
+    for (var e = 0; e < EXT.length; e++) if (shorter.length >= 3 && longer === shorter + EXT[e]) return true;
+    var min = Math.min(sa.length, sb.length);
+    if (min < 5) return false;
+    var cp = commonPrefix(sa, sb);
+    return cp >= min - 1 && cp >= 5;
+  }
+
+  function hasToken(hayTokens, word) {
+    for (var i = 0; i < hayTokens.length; i++) if (sameToken(hayTokens[i], word)) return true;
+    return false;
+  }
+
+  // Words that carry no product meaning. "Do you have fresh lamb chops?" used to
+  // return three deodorants because "fresh" is in "Blade Cool Fresh Deodorant".
+  var STOP_LIST = [
+    'the', 'and', 'for', 'with', 'you', 'your', 'have', 'has', 'does', 'did', 'are', 'was', 'were', 'what', 'which',
+    'how', 'much', 'many', 'price', 'prices', 'cost', 'cheap', 'cheapest', 'cheaper', 'best', 'good', 'great', 'fresh',
+    'new', 'big', 'small', 'large', 'pack', 'packs', 'this', 'that', 'week', 'weeks', 'offer', 'offers', 'deal', 'deals',
+    'from', 'any', 'there', 'please', 'show', 'tell', 'about', 'buy', 'get', 'want', 'need', 'compare', 'between',
+    'one', 'two', 'three', 'litre', 'liter', 'kilo', 'gram', 'lira', 'than', 'more', 'less', 'most', 'also', 'still',
+    'في', 'من', 'على', 'هل', 'عند', 'عندكم', 'يوجد', 'كم', 'سعر', 'أسعار', 'اسعار', 'بكم', 'هذا', 'هذه', 'الاسبوع',
+    'الأسبوع', 'عرض', 'عروض', 'رخيص', 'أرخص', 'ارخص', 'طازج', 'أفضل', 'افضل', 'أحسن', 'احسن', 'ما', 'ماذا', 'الذي',
+    'مع', 'أو', 'او', 'الى', 'إلى', 'عايز', 'أريد', 'اريد', 'متوفر', 'متوفرة', 'نوع', 'منتج', 'منتجات', 'عندك',
+    've', 'ile', 'var', 'yok', 'mi', 'mı', 'mu', 'mü', 'bu', 'şu', 'ne', 'kaç', 'kadar', 'fiyat', 'fiyatı', 'ucuz',
+    'ucuzu', 'en', 'taze', 'iyi', 'güzel', 'bir', 'iki', 'hafta', 'haftanın', 'indirim', 'indirimli', 'fırsat',
+    'fırsatları', 'almak', 'istiyorum', 'lütfen', 'göster', 'hangi', 'daha', 'olan', 'için', 'adet',
+  ];
+  var STOP = {};
+  STOP_LIST.forEach(function (w) { STOP[norm(w)] = 1; });
+  function isStop(t) { return !!STOP[t]; }
+
+  // Arabic and English product words -> the Turkish tokens that actually appear in
+  // the titles. Small on purpose: these are the words a shopper asks with.
+  var LEX = [
+    { q: ['sunflower oil', 'sunflower', 'oil', 'زيت عباد الشمس', 'زيت دوار الشمس', 'زيت'], tr: ['ayçiçek', 'yağ'] },
+    { q: ['olive oil', 'زيت زيتون'], tr: ['zeytinyağı', 'zeytin'] },
+    { q: ['rice', 'أرز', 'رز'], tr: ['pirinç'] },
+    { q: ['tea', 'شاي'], tr: ['çay'] },
+    { q: ['coffee', 'قهوة', 'بن'], tr: ['kahve'] },
+    { q: ['milk', 'حليب', 'لبن'], tr: ['süt'] },
+    { q: ['cheese', 'جبن', 'جبنة'], tr: ['peynir'] },
+    { q: ['yogurt', 'yoghurt', 'زبادي', 'روب'], tr: ['yoğurt'] },
+    { q: ['butter', 'زبدة'], tr: ['tereyağı', 'tereyağ'] },
+    { q: ['chicken', 'دجاج', 'فراخ'], tr: ['tavuk', 'piliç'] },
+    { q: ['meat', 'beef', 'لحم', 'لحمة'], tr: ['et', 'dana', 'kıyma'] },
+    { q: ['lamb', 'لحم خروف', 'ضاني', 'خروف'], tr: ['kuzu'] },
+    { q: ['egg', 'eggs', 'بيض'], tr: ['yumurta'] },
+    { q: ['bread', 'خبز'], tr: ['ekmek'] },
+    { q: ['sugar', 'سكر'], tr: ['şeker'] },
+    { q: ['salt', 'ملح'], tr: ['tuz'] },
+    { q: ['flour', 'طحين', 'دقيق'], tr: ['un'] },
+    { q: ['pasta', 'spaghetti', 'معكرونة', 'مكرونة'], tr: ['makarna', 'spagetti'] },
+    { q: ['tomato', 'tomatoes', 'طماطم', 'بندورة'], tr: ['domates'] },
+    { q: ['cucumber', 'خيار'], tr: ['salatalık', 'hıyar'] },
+    { q: ['potato', 'potatoes', 'بطاطس', 'بطاطا'], tr: ['patates'] },
+    { q: ['onion', 'بصل'], tr: ['soğan'] },
+    { q: ['banana', 'موز'], tr: ['muz'] },
+    { q: ['apple', 'تفاح'], tr: ['elma'] },
+    { q: ['orange', 'برتقال'], tr: ['portakal'] },
+    { q: ['lemon', 'ليمون'], tr: ['limon'] },
+    { q: ['juice', 'عصير'], tr: ['meyve suyu', 'nektar'] },
+    { q: ['cola', 'كولا'], tr: ['cola', 'kola'] },
+    { q: ['chocolate', 'شوكولاتة', 'شكولاتة'], tr: ['çikolata'] },
+    { q: ['biscuit', 'cookies', 'بسكويت'], tr: ['bisküvi', 'kraker', 'biskrem'] },
+    { q: ['honey', 'عسل'], tr: ['bal'] },
+    { q: ['olives', 'olive', 'زيتون'], tr: ['zeytin'] },
+    { q: ['detergent', 'منظف', 'مسحوق غسيل'], tr: ['deterjan', 'çamaşır'] },
+    { q: ['shampoo', 'شامبو'], tr: ['şampuan'] },
+    { q: ['diapers', 'diaper', 'nappy', 'حفاضات', 'حفاض'], tr: ['bebek bezi', 'külot bez'] },
+    { q: ['toilet paper', 'tissues', 'مناديل', 'مناديل ورقية'], tr: ['tuvalet kağıdı', 'kağıt havlu', 'peçete'] },
+    { q: ['ice cream', 'آيس كريم', 'بوظة'], tr: ['dondurma'] },
+    { q: ['frozen', 'مجمد', 'مجمدات'], tr: ['donuk', 'dondurulmuş'] },
+    { q: ['sausage', 'sausages', 'سجق', 'نقانق'], tr: ['sosis', 'sucuk'] },
+    { q: ['cereal', 'كورن فليكس'], tr: ['gevrek', 'müsli', 'granola'] },
+    { q: ['bleach', 'كلور', 'مبيض'], tr: ['çamaşır suyu'] },
+    { q: ['deodorant', 'مزيل عرق'], tr: ['deodorant', 'roll on'] },
+    { q: ['water', 'ماء', 'مياه'], tr: ['su', 'içme suyu'] },
+    { q: ['semolina', 'سميد'], tr: ['irmik'] },
+    { q: ['lentils', 'عدس'], tr: ['mercimek'] },
+    { q: ['chickpeas', 'حمص'], tr: ['nohut'] },
+    { q: ['beans', 'فاصوليا', 'فول'], tr: ['fasulye', 'bakla'] },
+    { q: ['nuts', 'almond', 'hazelnut', 'مكسرات', 'لوز', 'بندق'], tr: ['fındık', 'badem', 'antep'] },
+    { q: ['jam', 'مربى'], tr: ['reçel'] },
+    { q: ['mayonnaise', 'مايونيز'], tr: ['mayonez'] },
+    { q: ['ketchup', 'كاتشب'], tr: ['ketçap'] },
+    { q: ['tuna', 'تونة'], tr: ['ton'] },
+    { q: ['baby', 'طفل', 'بيبي'], tr: ['bebek'] },
+    { q: ['razor', 'شفرات', 'ماكينة حلاقة'], tr: ['jilet', 'tıraş'] },
+    { q: ['toothpaste', 'معجون اسنان', 'معجون أسنان'], tr: ['diş macunu'] },
+    { q: ['soap', 'صابون'], tr: ['sabun'] },
+    { q: ['towel', 'منشفة', 'فوطة'], tr: ['havlu'] },
+  ];
+
+  function phraseIn(hayTokens, phraseTokens) {
+    for (var i = 0; i + phraseTokens.length <= hayTokens.length; i++) {
+      var all = true;
+      for (var k = 0; k < phraseTokens.length; k++) if (!sameToken(phraseTokens[k], hayTokens[i + k])) { all = false; break; }
+      if (all) return true;
+    }
+    return false;
+  }
+
+  // Turkish words to search for, from the question's own words.
+  function lexiconKeywords(text) {
+    var qt = tokens(text);
+    var out = [];
+    if (!qt.length) return out;
+    for (var i = 0; i < LEX.length; i++) {
+      for (var j = 0; j < LEX[i].q.length; j++) {
+        var pt = tokens(LEX[i].q[j]);
+        if (pt.length && phraseIn(qt, pt)) {
+          for (var k = 0; k < LEX[i].tr.length; k++) if (out.indexOf(LEX[i].tr[k]) === -1) out.push(LEX[i].tr[k]);
+          break;
+        }
+      }
+    }
+    return out;
+  }
+
+  return { norm: norm, tokens: tokens, sameToken: sameToken, hasToken: hasToken, isStop: isStop, lexiconKeywords: lexiconKeywords, expandQuery: lexiconKeywords, LEX: LEX };
+});

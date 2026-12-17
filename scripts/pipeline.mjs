@@ -143,7 +143,7 @@ const buildStep = () => {
   sh('node', ['build.mjs'], { env: { ...process.env, PAGES: 'en', CLEAN: '0' } });
   sh('node', ['build.mjs'], { env: { ...process.env, PAGES: 'tr', CLEAN: '0' } });
   sh('node', ['build.mjs'], { env: { ...process.env, PAGES: 'none', SITEMAP: '1', CLEAN: '0' } });
-  execFileSync('bash', ['-lc', 'cp site/app.css site/app.js site/sheets.js site/chat.js site/chat.css dist/assets/ && cp site/_headers dist/_headers']);
+  execFileSync('bash', ['-lc', 'cp site/app.css site/app.js site/lexicon.js site/sheets.js site/chat.js site/chat.css dist/assets/ && cp site/_headers dist/_headers']);
   sh('node', ['chat-build.mjs']);
   const pages = execFileSync('bash', ['-lc', 'find dist -name index.html | wc -l']).toString().trim();
   const published = readJson('data/published.json', { offers: [] });
@@ -153,6 +153,33 @@ if (NO_BUILD) console.log('skip build (no-build)'); else await step('backup-site
   if (DRY || NO_BUILD) return 'skipped';
   execFileSync('bash', ['-lc', 'cp data/offers.json data/offers.prev.json']);
   return 'previous site data kept in data/offers.prev.json';
+});
+
+await step('merge-descriptions', () => {
+  // The product descriptions are written into KV by the Worker's own backfill (the
+  // only place with a model binding), so a deploy that pushed the site data back
+  // over KV used to wipe every line the backfill had added. Pull them in first.
+  if (DRY || NO_BUILD) return 'skipped';
+  const token = cfToken();
+  if (!token) return 'skipped: no token';
+  let raw = '';
+  try {
+    raw = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'offers:v1', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', '--remote', '--text'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: token }, stdio: 'pipe' }).toString();
+  } catch (e) { return 'skipped: KV read failed'; }
+  let snap = null;
+  try { snap = JSON.parse(raw); } catch { return 'skipped: KV value is not json'; }
+  const byId = new Map((snap.offers || []).map((o) => [o.id, o.desc]));
+  const data = readJson(PATHS.offers, { offers: [] });
+  const full = (o) => o.desc && o.desc.ar && o.desc.en && o.desc.tr;
+  let filled = 0;
+  for (const o of data.offers || []) {
+    if (full(o)) continue;
+    const d = byId.get(o.id);
+    if (d && d.ar && d.en && d.tr) { o.desc = d; filled++; }
+  }
+  if (filled) writeJson(PATHS.offers, data);
+  const have = (data.offers || []).filter(full).length;
+  return `${filled} merged, ${have}/${(data.offers || []).length} have all three languages`;
 });
 await step('build', buildStep);
 

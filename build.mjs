@@ -461,6 +461,7 @@ ${scope === 'cat' ? '' : `<div class="chips">${catChips}</div>`}
 </div><div class="sheet-foot"><button type="button" class="btn-primary" data-close>${esc(t.showAll.replace('{n}', String(offers.length)))}</button></div></div></div>
 <script id="ui-strings" type="application/json">${ui}</script>
 <script id="page-data" type="application/json">${payload}</script>
+<script src="/assets/lexicon.js" defer></script>
 <script src="/assets/app.js" defer></script>
 <script src="/assets/sheets.js" defer></script>
 ${isHome ? `<script id="ui" type="application/json">${chatUi(lang)}</script><script src="/assets/chat.js" defer></script>` : ''}
@@ -513,6 +514,7 @@ ${VERIFY_META}<title>${lang === 'ar' ? 'الصفحة غير موجودة' : lang
 copyFileSync('site/_headers', 'dist/_headers');
 copyFileSync('site/app.css', 'dist/assets/app.css');
 copyFileSync('site/app.js', 'dist/assets/app.js');
+copyFileSync('site/lexicon.js', 'dist/assets/lexicon.js');
 
 let pages = 0;
 for (const lang of LANGS) {
@@ -711,6 +713,7 @@ ${alts}
   <div><h2>${esc(t.sources)}</h2><ul>${ACTIVE_STORES().map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener nofollow">${esc(s.name)} — ${esc(s.catalogNote[lang])}</a></li>`).join('')}</ul><p class="small">${esc(t.sourcesNote)}</p></div>
   <div><h2>${esc(t.updated)}</h2><p>${esc(updatedLabel(lang))} · ${esc(t.lastChecked)}</p><p class="small">${esc(t.disclaimer)}</p></div>
 </div></footer>
+<script src="/assets/lexicon.js" defer></script>
 <script src="/assets/app.js" defer></script>
 <script src="/assets/sheets.js" defer></script>
 </body></html>`;

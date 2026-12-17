@@ -125,7 +125,17 @@
       if (band && !band(o.price)) return false;
       if (q) {
         var hay = (o.title + ' ' + (o.brand || '') + ' ' + catName(o.category)).toLowerCase();
-        if (hay.indexOf(q) === -1) return false;
+        if (hay.indexOf(q) === -1) {
+          // Arabic and English words go through the shared dictionary, so "زيت"
+          // finds "Ayçiçek Yağı", and a Turkish suffix never hides a match.
+          var L = window.AVLEX;
+          if (!L) return false;
+          var hayTok = L.tokens(hay);
+          var words = L.expandQuery(state.q).map(L.norm).concat(L.tokens(state.q).filter(function (w) { return w.length > 2 && !L.isStop(w); }));
+          var hit = false;
+          for (var wi = 0; wi < words.length && !hit; wi++) hit = L.hasToken(hayTok, words[wi]);
+          if (!hit) return false;
+        }
       }
       return true;
     });

@@ -138,7 +138,7 @@
     return '<div class="askitems">' + items.map(function (o) {
       return '<a class="askitem" href="' + offerPath(o.id) + '">' +
         '<img src="' + esc(o.image || '') + '" alt="" loading="lazy">' +
-        '<span class="ameta"><b>' + esc(o.title) + '</b><span class="astore">' + esc(o.store === 'bim' ? 'BİM' : o.store === 'sok' ? 'Şok' : o.store) + '</span></span>' +
+        '<span class="ameta"><b>' + esc(o.title) + '</b><span class="astore">' + esc(o.store_name || o.store) + '</span></span>' +
         '<span class="aprice">' + money(o.price) + '</span></a>';
     }).join('') + '</div>';
   }
