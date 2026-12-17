@@ -1,0 +1,107 @@
+// Build-time SEO gate. Runs over dist/ after a build and fails the publish if a
+// page ships without the things search needs: a title, a description, a
+// canonical, a complete hreflang set, parseable structured data, and sized images.
+// Run: node scripts/seo-check.mjs [--limit 50]
+
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+
+const args = process.argv.slice(2);
+const limit = parseInt((args[args.indexOf('--limit') + 1] || '0'), 10) || 0;
+
+const walk = (dir, out = []) => {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    const st = statSync(p);
+    if (st.isDirectory()) walk(p, out);
+    else if (name.endsWith('.html')) out.push(p);
+  }
+  return out;
+};
+
+const files = walk('dist');
+const problems = [];
+const seenTitles = new Map();
+const LANGS = ['ar', 'en', 'tr'];
+
+const attr = (html, re) => (html.match(re) || [])[1] || '';
+
+let checked = 0;
+for (const f of files) {
+  if (limit && checked >= limit) break;
+  checked++;
+  if (f.endsWith('/404.html')) continue;
+  const html = readFileSync(f, 'utf8');
+  const url = '/' + f.replace(/^dist\//, '').replace(/index\.html$/, '');
+
+  const title = attr(html, /<title>([^<]*)<\/title>/i).trim();
+  if (!title) problems.push({ url, problem: 'no <title>' });
+  const desc = attr(html, /<meta name="description" content="([^"]*)"/i).trim();
+  if (!desc) problems.push({ url, problem: 'no meta description' });
+  else if (desc.length < 50) problems.push({ url, problem: `meta description too short (${desc.length})` });
+
+  const canonical = attr(html, /<link rel="canonical" href="([^"]*)"/i);
+  if (!canonical) problems.push({ url, problem: 'no canonical' });
+
+  const alts = [...html.matchAll(/<link rel="alternate" hreflang="([a-z-]+)" href="([^"]*)"/g)].map((m) => m[1]);
+  const missing = LANGS.filter((l) => !alts.includes(l));
+  if (missing.length) problems.push({ url, problem: `hreflang missing ${missing.join(',')}` });
+
+  const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  if (!blocks.length) problems.push({ url, problem: 'no JSON-LD' });
+  for (const b of blocks) {
+    try {
+      const j = JSON.parse(b);
+      if (j['@type'] === 'Product' && j.offers) {
+        if (!j.offers.price || !j.offers.priceCurrency) problems.push({ url, problem: 'Product offer missing price or currency' });
+        // We never invent a validity date: an offer with no catalogue end date (or a
+        // live shelf price) simply has none. Reported, not fatal.
+        if (!j.offers.validThrough && url.includes('/offer/')) problems.push({ url, problem: 'no validThrough (no catalogue end date for this offer)' });
+      }
+    } catch { problems.push({ url, problem: 'JSON-LD does not parse' }); }
+  }
+
+  const imgs = [...html.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
+  for (const tag of imgs.slice(0, 40)) {
+    if (!/\bwidth=/.test(tag) || !/\bheight=/.test(tag)) { problems.push({ url, problem: 'img without width/height' }); break; }
+  }
+
+  const key = title.toLowerCase();
+  if (title) seenTitles.set(key, (seenTitles.get(key) || 0) + 1);
+}
+
+// A page that returns 404 must not be in the sitemap, and every sitemap URL must
+// exist as a file in this build.
+try {
+  const sm = readFileSync('dist/sitemap.xml', 'utf8');
+  const urls = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  const missing = [];
+  for (const u of urls) {
+    const path = u.replace('https://aktuel-vitrin.pages.dev', '').replace(/\?.*$/, '');
+    const file = 'dist' + (path.endsWith('/') ? path + 'index.html' : path);
+    try { statSync(file); } catch { missing.push(path); }
+  }
+  if (missing.length) problems.push({ url: '/sitemap.xml', problem: `${missing.length} sitemap URLs have no page (e.g. ${missing.slice(0, 3).join(', ')})` });
+  console.log(`sitemap: ${urls.length} URLs, ${missing.length} without a page`);
+} catch { problems.push({ url: '/sitemap.xml', problem: 'sitemap missing from the build' }); }
+
+const dupTitles = [...seenTitles.entries()].filter(([, n]) => n > 3).slice(0, 10);
+for (const [t, n] of dupTitles) problems.push({ url: `${n} pages`, problem: `duplicate title: ${t.slice(0, 60)}` });
+
+const byProblem = {};
+for (const p of problems) {
+  const k = p.problem.replace(/\(\d+\)/, '').trim();
+  byProblem[k] = (byProblem[k] || 0) + 1;
+}
+// These are the ones that must never ship. Image dimensions and short descriptions
+// are reported but do not block, because a fix for them is cosmetic next to a
+// page with no canonical at all.
+const FATAL = [/^no <title>/, /^no meta description/, /^no canonical/, /^hreflang missing/, /^no JSON-LD/, /^JSON-LD does not parse/, /offer missing/];
+const fatal = problems.filter((p) => FATAL.some((re) => re.test(p.problem)));
+console.log(`checked ${checked} pages, ${problems.length} problems, ${fatal.length} fatal`);
+for (const [k, n] of Object.entries(byProblem).sort((a, b) => b[1] - a[1])) {
+  const isFatal = FATAL.some((re) => re.test(k));
+  console.log(`  ${n}  ${k}${isFatal ? '  [fatal]' : ''}`);
+}
+for (const p of problems.slice(0, 12)) console.log(`  - ${p.url}  ${p.problem}`);
+process.exit(fatal.length ? 1 : 0);

@@ -1,0 +1,10 @@
+{
+ "name": "aktuel-vitrin",
+ "private": true,
+ "type": "module",
+ "scripts": {
+  "pipeline": "node scripts/pipeline.mjs",
+  "test": "node scripts/tests/parse.test.mjs",
+  "seo": "node scripts/seo-check.mjs"
+ }
+}

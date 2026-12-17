@@ -1,0 +1,260 @@
+/* Aktüel Vitrin — filters, sort, load-more over the page's own offers.
+   Filter state lives in the URL (?store=&cat=&disc=&price=&sort=&q=) so it
+   survives a language switch, and is mirrored in localStorage. */
+(function () {
+  var grid = document.getElementById('grid');
+  var dataEl = document.getElementById('page-data');
+  if (!grid || !dataEl) return;
+  var ALL;
+  try { ALL = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  var LANG = document.documentElement.getAttribute('data-lang') || 'tr';
+  var T = JSON.parse(document.getElementById('ui-strings').textContent);
+  var PAGE = 40;
+  var BADGE = { bim: 'B\u0130M', sok: '\u015eok', bizimtoptan: 'Bizim Toptan' };
+  var OFFER_BASE = document.documentElement.getAttribute('data-offer-base') || '/offer/';
+  var API = 'https://aktuel-vitrin-api.ahmedinistanbul.workers.dev';
+  var GEN = document.documentElement.getAttribute('data-generated') || '';
+  var scopeStore = grid.getAttribute('data-scope-store') || '';
+  var scopeCat = grid.getAttribute('data-scope-cat') || '';
+
+  var PRICE_BANDS = {
+    'u50': function (p) { return p < 50; },
+    '50-100': function (p) { return p >= 50 && p < 100; },
+    '100-200': function (p) { return p >= 100 && p < 200; },
+    '200p': function (p) { return p >= 200; },
+  };
+
+  var state = { store: scopeStore || '', cat: scopeCat || '', disc: '', price: '', q: '', sort: 'disc', shown: PAGE };
+
+  function readUrl() {
+    var u = new URLSearchParams(location.search);
+    if (!scopeStore && u.get('store')) state.store = u.get('store');
+    if (!scopeCat && u.get('cat')) state.cat = u.get('cat');
+    if (u.get('disc')) state.disc = u.get('disc');
+    if (u.get('price')) state.price = u.get('price');
+    if (u.get('sort')) state.sort = u.get('sort');
+    if (u.get('q')) state.q = u.get('q');
+  }
+  function writeUrl() {
+    var u = new URLSearchParams();
+    if (state.store && !scopeStore) u.set('store', state.store);
+    if (state.cat && !scopeCat) u.set('cat', state.cat);
+    if (state.disc) u.set('disc', state.disc);
+    if (state.price) u.set('price', state.price);
+    if (state.sort && state.sort !== 'disc') u.set('sort', state.sort);
+    if (state.q) u.set('q', state.q);
+    var qs = u.toString();
+    try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '')); } catch (e) {}
+    try { localStorage.setItem('av:filters', qs); } catch (e) {}
+    document.querySelectorAll('[data-lang-link]').forEach(function (a) {
+      var base = a.getAttribute('data-href') || a.getAttribute('href');
+      if (!a.getAttribute('data-href')) a.setAttribute('data-href', base);
+      a.setAttribute('href', base + (qs ? '?' + qs : ''));
+    });
+  }
+
+  function money(v) {
+    var loc = 'tr-TR';
+    try {
+      return new Intl.NumberFormat(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2, numberingSystem: 'latn' }).format(v) + ' \u20BA';
+    } catch (e) { return v.toFixed(2) + ' \u20BA'; }
+  }
+  function catName(slug) { return T.cats[slug] || ''; }
+  function catLabel(o) {
+    if (o.store === 'bim') {
+      var v = o.valid;
+      if (!v) return T.catalogue;
+      var d = new Date(v.start + 'T12:00:00Z'), d2 = new Date(v.end + 'T12:00:00Z');
+      var f = function (x) { return x.getUTCDate() + ' ' + T.months[x.getUTCMonth()]; };
+      var s = v.start === v.end ? f(d) : (d.getUTCMonth() === d2.getUTCMonth() ? d.getUTCDate() + '\u2013' + f(d2) : f(d) + ' \u2013 ' + f(d2));
+      return T.catalogue + ' ' + s;
+    }
+    return T.weekDeals;
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function img(o) { return o.store === 'sok' ? o.image.replace('width=216,height=216', 'width=400,height=400') : o.image; }
+  function moneyNum(v) {
+    var loc = 'tr-TR';
+    try {
+      return new Intl.NumberFormat(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2, numberingSystem: 'latn' }).format(v);
+    } catch (e) { return v.toFixed(2); }
+  }
+  function stampIso(s) {
+    var m = String(s || '').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+    return m ? m[3] + '-' + m[2] + '-' + m[1] : '';
+  }
+  function endLabel(o) {
+    // A live shelf price carries the date we read it, not a catalogue end date.
+    if (o.source === 'marketfiyati') {
+      var stamp = stampIso(o.price_stamped);
+      if (!stamp) return '';
+      var sd = new Date(stamp + 'T12:00:00Z');
+      return (T.priceReadOn || T.endsOn).replace('{d}', sd.getUTCDate() + ' ' + T.months[sd.getUTCMonth()]);
+    }
+    var iso = (o.valid && o.valid.end) || '';
+    if (!iso) return '';
+    var d = new Date(iso + 'T12:00:00Z');
+    var label = d.getUTCDate() + ' ' + T.months[d.getUTCMonth()];
+    return T.endsOn.replace('{d}', label);
+  }
+  function card(o) {
+    var end = endLabel(o);
+    return '<a class="card" href="' + esc(OFFER_BASE + o.id + '/') + '">' +
+      '<div class="thumb">' + (o.discount_pct ? '<span class="disc">\u2212' + o.discount_pct + '%</span>' : '') +
+      '<span class="store ' + o.store + '">' + (BADGE[o.store] || o.store) + '</span>' +
+      '<img src="' + esc(img(o)) + '" alt="' + esc((o.brand ? o.brand + ' ' : '') + o.title) + '" width="400" height="320" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'"></div>' +
+      '<div class="body"><h3 class="title">' + esc(o.title) + '</h3>' +
+      (o.unit ? '<div class="unit">' + esc(o.unit) + '</div>' : '') +
+      '<div class="prices"><span class="price"><span class="num">' + esc(moneyNum(o.price)) + '</span><span class="cur">\u20BA</span></span>' +
+      (o.old_price ? '<span class="old">' + money(o.old_price) + '</span>' : '') + '</div>' +
+      (end ? '<div class="meta endline"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>' + esc(end) + '</div>' : '') +
+      '</div></a>';
+  }
+
+  function filtered() {
+    var q = state.q.trim().toLowerCase();
+    var band = PRICE_BANDS[state.price];
+    var out = ALL.filter(function (o) {
+      if (state.store && o.store !== state.store) return false;
+      if (state.cat && o.category !== state.cat) return false;
+      if (state.disc && !((o.discount_pct || 0) >= Number(state.disc))) return false;
+      if (band && !band(o.price)) return false;
+      if (q) {
+        var hay = (o.title + ' ' + (o.brand || '') + ' ' + catName(o.category)).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+    if (state.sort === 'disc') out.sort(function (a, b) { return (b.discount_pct || 0) - (a.discount_pct || 0) || a.price - b.price; });
+    else if (state.sort === 'asc') out.sort(function (a, b) { return a.price - b.price; });
+    else out.sort(function (a, b) { return b.price - a.price; });
+    return out;
+  }
+
+  function renderActive() {
+    var box = document.getElementById('active-filters');
+    if (!box) return;
+    var pills = [];
+    function pill(kind, value, label) {
+      pills.push('<button class="pill" data-clear="' + kind + '" data-value="' + esc(value) + '">' + esc(label) + ' <span aria-hidden="true">\u00d7</span></button>');
+    }
+    if (state.store) pill('store', state.store, (BADGE[state.store] || state.store));
+    if (state.cat) pill('cat', state.cat, catName(state.cat));
+    if (state.disc) pill('disc', state.disc, T.disc + ' ' + state.disc + '%+');
+    if (state.price) pill('price', state.price, T.price + ' ' + T.priceBands[state.price]);
+    if (state.q) pill('q', state.q, '\u201c' + state.q + '\u201d');
+    box.innerHTML = pills.length
+      ? '<span class="active-label">' + esc(T.activeFilters) + '</span>' + pills.join('') + '<button class="pill clear" data-clear="all">' + esc(T.clearAll) + '</button>'
+      : '';
+    document.querySelectorAll('[data-clear]').forEach(function (b) {
+      if (b._bound) return;
+      b._bound = true;
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-clear');
+        if (k === 'all') { state.store = scopeStore || ''; state.cat = scopeCat || ''; state.disc = ''; state.price = ''; state.q = ''; if (q) q.value = ''; syncChips(); }
+        else { state[k] = (k === 'store' ? (scopeStore || '') : k === 'cat' ? (scopeCat || '') : ''); if (k === 'q' && q) q.value = ''; syncChips(); }
+        render(true);
+      });
+    });
+  }
+
+  function syncChips() {
+    document.querySelectorAll('[data-f-store]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-f-store') === state.store)); });
+    document.querySelectorAll('[data-f-cat]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-f-cat') === state.cat)); });
+    document.querySelectorAll('[data-f-disc]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-f-disc') === state.disc)); });
+    document.querySelectorAll('[data-f-price]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-f-price') === state.price)); });
+    var sel = document.getElementById('sort');
+    if (sel) sel.value = state.sort;
+  }
+
+  function render(reset) {
+    var list = filtered();
+    if (reset) state.shown = PAGE;
+    grid.innerHTML = list.slice(0, state.shown).map(card).join('');
+    var cnt = document.getElementById('count');
+    if (cnt) cnt.textContent = T.shown.replace('{n}', Math.min(state.shown, list.length)).replace('{m}', list.length);
+    var more = document.getElementById('more-btn');
+    if (more) more.style.display = list.length > state.shown ? '' : 'none';
+    var empty = document.getElementById('empty');
+    if (empty) {
+      empty.style.display = list.length ? 'none' : '';
+      var msg = document.getElementById('empty-msg');
+      if (msg) {
+        var bits = [];
+        if (state.store) bits.push(BADGE[state.store] || state.store);
+        if (state.cat) bits.push(catName(state.cat));
+        if (state.disc) bits.push(T.disc + ' ' + state.disc + '%+');
+        if (state.price) bits.push(T.price + ' ' + T.priceBands[state.price]);
+        if (state.q) bits.push('\u201c' + state.q + '\u201d');
+        msg.textContent = bits.length ? T.emptyWhy.replace('{f}', bits.join(' + ')) : T.noResults;
+      }
+    }
+    renderActive();
+    writeUrl();
+  }
+
+  var q = document.getElementById('q');
+  document.querySelectorAll('[data-f-store]').forEach(function (b) {
+    b.addEventListener('click', function () { state.store = b.getAttribute('data-f-store'); syncChips(); render(true); });
+  });
+  document.querySelectorAll('[data-f-cat]').forEach(function (b) {
+    b.addEventListener('click', function () { state.cat = b.getAttribute('data-f-cat'); syncChips(); render(true); });
+  });
+  document.querySelectorAll('[data-f-disc]').forEach(function (b) {
+    b.addEventListener('click', function () { state.disc = b.getAttribute('data-f-disc'); syncChips(); render(true); });
+  });
+  document.querySelectorAll('[data-f-price]').forEach(function (b) {
+    b.addEventListener('click', function () { state.price = b.getAttribute('data-f-price'); syncChips(); render(true); });
+  });
+  if (q) {
+    var t;
+    q.addEventListener('input', function () {
+      clearTimeout(t);
+      t = setTimeout(function () { state.q = q.value; render(true); }, 140);
+    });
+  }
+  var sort = document.getElementById('sort');
+  if (sort) sort.addEventListener('change', function () { state.sort = sort.value; render(true); });
+  var more = document.getElementById('more-btn');
+  if (more) more.addEventListener('click', function () { state.shown += PAGE; render(false); });
+
+  readUrl();
+  if (q && state.q) q.value = state.q;
+  syncChips();
+  render(true);
+
+  function refreshFromApi() {
+    if (!API || !window.fetch) return;
+    fetch(API + '/api/meta.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (m) {
+        if (!m || !m.generated_at) return null;
+        if (GEN && new Date(m.generated_at) <= new Date(GEN)) return null;
+        return fetch(API + '/api/offers.json', { cache: 'no-store' })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (!d || !d.offers || !d.offers.length) return;
+            ALL = d.offers;
+            var tot = document.getElementById('stat-total');
+            if (tot) tot.textContent = String(d.offers.length);
+            var st = document.getElementById('stat-stores');
+            if (st && d.counts) st.innerHTML = 'B\u0130M <b>' + d.counts.bim + '</b> \u00b7 \u015eok <b>' + d.counts.sok + '</b>';
+            var up = document.getElementById('stat-updated');
+            if (up) {
+              try {
+                up.textContent = new Intl.DateTimeFormat(LANG === 'tr' ? 'tr-TR' : LANG === 'ar' ? 'ar' : 'en-GB', {
+                  timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', numberingSystem: 'latn'
+                }).format(new Date(d.generated_at));
+              } catch (e) {}
+            }
+            render(true);
+          });
+      })
+      .catch(function () {});
+  }
+  // grid pages show exactly the snapshot they were built from; no live swap
+})();

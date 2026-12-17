@@ -1,0 +1,752 @@
+// Build the static site: node build.mjs
+import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync } from 'node:fs';
+import { CATEGORIES, CAT_BY_SLUG } from './pipeline/taxonomy.mjs';
+
+const SITE = process.env.SITE || 'https://aktuel-vitrin.pages.dev';
+const VERIFY_META = '<meta name="google-site-verification" content="_WcVKm9TcupGXr69gLryQ_J33GqNgDW8YGEiKjmvXpo" />';
+const data = JSON.parse(readFileSync('data/offers.json', 'utf8'));
+
+// Live shelf prices from Market Fiyatı (marketfiyati.org.tr). These are not
+// weekly catalogue offers: each one carries the timestamp the source reports
+// for its price, and nothing here is ever inferred.
+const MF_CAT = {
+  'Süt': 'dairy-breakfast', 'Yoğurt': 'dairy-breakfast', 'Peynir': 'dairy-breakfast', 'Ayran ve Kefir': 'dairy-breakfast',
+  'Kahvaltılık': 'dairy-breakfast', 'Yumurta': 'dairy-breakfast', 'Tereyağı': 'dairy-breakfast', 'Krema': 'dairy-breakfast',
+  'Ekmek ve Unlu Mamüller': 'bakery', 'Kek': 'snacks', 'Bisküvi ve Kraker': 'snacks', 'Çikolata': 'snacks',
+  'Gofret': 'snacks', 'Cips': 'snacks', 'Kuruyemiş ve Kuru Meyve': 'snacks', 'Helva Tahin ve Pekmez': 'snacks',
+  'Bakliyat': 'pantry', 'Mantı Makarna ve Erişte': 'pantry', 'Salça': 'pantry', 'Ketçap Mayonez Sos ve Sirkeler': 'pantry',
+  'Şeker ve Tatlandırıcılar': 'pantry', 'Tuz Baharat ve Harçlar': 'pantry', 'Sıvı Yağlar': 'pantry', 'Un': 'pantry',
+  'Konserve': 'pantry', 'Zeytin': 'pantry', 'Bal': 'pantry', 'Reçel': 'pantry',
+  'Gazlı İçecekler': 'drinks', 'Meyve Suyu': 'drinks', 'Su': 'drinks', 'Çay ve Bitki Çayları': 'drinks',
+  'Kahve': 'drinks', 'Enerji İçecekleri': 'drinks',
+  'Şarküteri': 'meat-deli', 'Beyaz Et': 'meat-deli', 'Kırmızı Et': 'meat-deli', 'Deniz Ürünleri': 'meat-deli',
+  'Sebze': 'fruits-vegetables', 'Meyve': 'fruits-vegetables',
+  'Hazır Yemekler': 'ready-food', 'Dondurulmuş': 'frozen', 'Dondurma': 'frozen',
+  'Saç Bakım': 'personal-care', 'Makyaj': 'personal-care', 'Ağız Bakım': 'personal-care',
+  'Parfüm ve Deodorant': 'personal-care', 'Tıraş Ürünleri': 'personal-care', 'Duş Banyo ve Sabun': 'personal-care',
+  'Cilt Bakım': 'personal-care',
+  'Çamaşır Temizlik Ürünleri': 'cleaning', 'Genel Temizlik Ürünleri': 'cleaning', 'Bulaşık Temizlik Ürünleri': 'cleaning',
+  'Kağıt Ürünler': 'paper', 'Bebek': 'baby-kids', 'Anne Bebek': 'baby-kids', 'Pet Shop': 'pets',
+  'Takviye Edici Gıda': 'supplements', 'Vitamin': 'supplements',
+  'Ev ve Yaşam': 'home-living', 'Züccaciye': 'home-living', 'Küçük Ev Aletleri': 'home-living', 'Giyim': 'clothing',
+};
+const MF_MARKET = readFileSyncSafe('data/market.json');
+function readFileSyncSafe(f) {
+  try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return null; }
+}
+if (MF_MARKET && Array.isArray(MF_MARKET.offers) && MF_MARKET.offers.length) {
+  const seen = new Set(data.offers.map((o) => o.id));
+  for (const o of MF_MARKET.offers) {
+    if (seen.has(o.id)) continue;
+    data.offers.push({
+      ...o,
+      category: MF_CAT[o.category] || MF_CAT[o.sub_category] || 'other',
+      valid: null,
+      catalog: null,
+    });
+  }
+  data.market_generated_at = MF_MARKET.generated_at;
+}
+const gen = new Date(data.generated_at);
+// an offer whose own window has closed is not published at all
+const TODAY = new Date().toISOString().slice(0, 10);
+const dropExpired = (list) => list.filter((o) => !(o.valid && o.valid.end && o.valid.end < TODAY));
+data.offers = dropExpired(data.offers);
+
+const LANGS = ['ar', 'en', 'tr'];
+const ONLY = (process.env.PAGES || 'ar,en,tr').split(',');
+const CLEAN = process.env.CLEAN !== '0';
+const MONTHS = {
+  ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  tr: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'],
+};
+
+const T = {
+  ar: {
+    htmlLang: 'ar', dir: 'rtl', switchName: 'العربية',
+    tagline: 'عروض السوبرماركت في تركيا في مكان واحد',
+    h1: 'عروض السوبرماركت هذا الأسبوع في تركيا',
+    h1store: (n) => `عروض ${n} هذا الأسبوع`,
+    h1cat: (n) => `عروض ${n} هذا الأسبوع`,
+    lead: 'نجمع كتالوجات BİM وŞok الأسبوعية من مواقعهم الرسمية ونعرضها هنا بالعربية والإنجليزية والتركية. كل عرض يفتح على صفحة المنتج عند المتجر.',
+    weekOf: (s) => `أسبوع ${s}`,
+    updated: 'آخر تحديث',
+    offers: 'عرض',
+    allStores: 'كل المتاجر', allCats: 'كل الأقسام',
+    search: 'ابحث عن منتج…', sortDisc: 'أعلى خصم', sortAsc: 'الأرخص أولاً', sortDesc: 'الأغلى أولاً',
+    loadMore: 'عرض المزيد', shown: 'عرض {n} من {m}', noResults: 'لا توجد عروض مطابقة.',
+    disc: 'خصم', price: 'السعر', any: 'الكل', activeFilters: 'فلاتر مفعّلة', clearAll: 'مسح الكل',
+    emptyWhy: 'لا توجد عروض تطابق {f}. جرّب تخفيف الفلاتر أو مسحها.',
+    priceBands: { u50: 'أقل من 50 ₺', '50-100': '50–100 ₺', '100-200': '100–200 ₺', '200p': '200 ₺ وأكثر' },
+    catalogue: 'كتالوج', weekDeals: 'عروض الأسبوع',
+    endsOn: 'ينتهي {d}', priceReadOn: 'السعر في {d}', filter: 'فلترة', allOffers: 'كل العروض', sortBy: 'الترتيب', showAll: 'اعرض {n} عرضاً', close: 'إغلاق',
+    rubiStrip: 'ابنِ سلتك حسب ميزانيتك', rubiKicker: 'مساعد الميزانية',
+    disclaimer: 'الأسعار والصور كما نشرتها المتاجر في كتالوجاتها الرسمية. قد تتغير الأسعار أو تنتهي الكميات داخل المتجر، فتحقّق من السعر عند الشراء. هذا الموقع غير تابع لأي من المتاجر ولا يمثلها.',
+    sources: 'المصادر', sourcesNote: 'نقرأ صفحات الكتالوج الرسمية لكل متجر مرة واحدة كل أسبوع، باحترام قواعد الزحف، ونحتفظ برابط المنتج وتاريخ الكتالوج مع كل عرض.',
+    home: 'الرئيسية', stores: 'المتاجر', categories: 'الأقسام', footNote: 'أسعار بالليرة التركية (₺)',
+    lastChecked: 'قُرئت من مواقع المتاجر',
+  },
+  en: {
+    htmlLang: 'en', dir: 'ltr', switchName: 'English',
+    tagline: 'Every Turkish supermarket deal in one place',
+    h1: "This week's supermarket deals in Turkey",
+    h1store: (n) => `${n} deals this week`,
+    h1cat: (n) => `${n} deals this week`,
+    lead: 'We read the weekly BİM and Şok catalogues from their own sites and show them here in Arabic, English and Turkish. Every offer opens the store’s own product page.',
+    weekOf: (s) => `Week of ${s}`,
+    updated: 'Updated',
+    offers: 'offers',
+    allStores: 'All stores', allCats: 'All categories',
+    search: 'Search a product…', sortDisc: 'Biggest discount', sortAsc: 'Price: low to high', sortDesc: 'Price: high to low',
+    loadMore: 'Show more', shown: 'Showing {n} of {m}', noResults: 'No offers match.',
+    disc: 'Discount', price: 'Price', any: 'Any', activeFilters: 'Active filters', clearAll: 'Clear all',
+    emptyWhy: 'No offers match {f}. Try loosening or clearing the filters.',
+    priceBands: { u50: 'under 50 ₺', '50-100': '50–100 ₺', '100-200': '100–200 ₺', '200p': '200 ₺ and up' },
+    catalogue: 'Catalogue', weekDeals: "Week's deals",
+    endsOn: 'Ends {d}', priceReadOn: 'Price as of {d}', filter: 'Filter', allOffers: 'All offers', sortBy: 'Sort', showAll: 'Show {n} offers', close: 'Close',
+    rubiStrip: 'build a basket to your budget', rubiKicker: 'Budget assistant',
+    disclaimer: 'Prices and images are as published by the stores in their own catalogues. Prices can change or sell out in store, so check the price at the till. This site is not affiliated with, or endorsed by, any store.',
+    sources: 'Sources', sourcesNote: 'We read each store’s official catalogue pages once a week, respecting their crawl rules, and keep the product link and catalogue date with every offer.',
+    home: 'Home', stores: 'Stores', categories: 'Categories', footNote: 'Prices in Turkish lira (₺)',
+    lastChecked: 'Read from the stores’ own sites',
+  },
+  tr: {
+    htmlLang: 'tr', dir: 'ltr', switchName: 'Türkçe',
+    tagline: 'Türkiye’deki market fırsatları tek yerde',
+    h1: 'Bu haftanın market fırsatları',
+    h1store: (n) => `${n} bu haftanın fırsatları`,
+    h1cat: (n) => `${n} fırsatları`,
+    lead: 'BİM ve Şok’un haftalık kataloglarını kendi sitelerinden okuyup burada Arapça, İngilizce ve Türkçe gösteriyoruz. Her fırsat mağazanın kendi ürün sayfasına gider.',
+    weekOf: (s) => `${s} haftası`,
+    updated: 'Güncellendi',
+    offers: 'ürün',
+    allStores: 'Tüm marketler', allCats: 'Tüm kategoriler',
+    search: 'Ürün ara…', sortDisc: 'En yüksek indirim', sortAsc: 'Fiyat: artan', sortDesc: 'Fiyat: azalan',
+    loadMore: 'Daha fazla', shown: '{n} / {m} gösteriliyor', noResults: 'Eşleşen fırsat yok.',
+    disc: 'İndirim', price: 'Fiyat', any: 'Tümü', activeFilters: 'Aktif filtreler', clearAll: 'Tümünü temizle',
+    emptyWhy: '{f} için fırsat yok. Filtreleri gevşetmeyi veya temizlemeyi deneyin.',
+    priceBands: { u50: '50 ₺ altı', '50-100': '50–100 ₺', '100-200': '100–200 ₺', '200p': '200 ₺ ve üzeri' },
+    catalogue: 'Katalog', weekDeals: 'Haftanın Fırsatları',
+    endsOn: "{d}'e kadar", priceReadOn: "{d} fiyatı", filter: 'Filtrele', allOffers: 'Tüm fırsatlar', sortBy: 'Sırala', showAll: '{n} fırsatı göster', close: 'Kapat',
+    rubiStrip: 'bütçene göre sepet kur', rubiKicker: 'Bütçe asistanı',
+    disclaimer: 'Fiyatlar ve görseller marketlerin kendi kataloglarında yayınladığı gibidir. Fiyatlar değişebilir veya stok bitebilir; kasada kontrol edin. Bu site hiçbir markete bağlı değildir.',
+    sources: 'Kaynaklar', sourcesNote: 'Her marketin resmî katalog sayfasını haftada bir kez, tarama kurallarına uyarak okuyoruz; her fırsatla birlikte ürün bağlantısını ve katalog tarihini saklıyoruz.',
+    home: 'Ana sayfa', stores: 'Marketler', categories: 'Kategoriler', footNote: 'Fiyatlar Türk lirası (₺)',
+    lastChecked: 'Marketlerin kendi sitelerinden okundu',
+  },
+};
+
+const STORES = [
+  { id: 'bim', name: 'BİM', url: 'https://www.bim.com.tr/Categories/100/aktuel-urunler.aspx', catalogNote: { ar: 'كتالوج أكتويل', en: 'Aktüel catalogue', tr: 'Aktüel katalog' } },
+  { id: 'sok', name: 'Şok', url: 'https://www.sokmarket.com.tr/indirimli-urunler-cms-pl1', catalogNote: { ar: 'عروض الأسبوع', en: "Week's deals", tr: 'Haftanın Fırsatları' } },
+  { id: 'bizimtoptan', name: 'Bizim Toptan', url: 'https://www.bizimtoptan.com.tr/gorulmemis-firsatlar', catalogNote: { ar: 'منتجات الفرص', en: 'Deal products', tr: 'Fırsat Ürünleri' } },
+  { id: 'a101', name: 'A101', url: 'https://www.a101.com.tr/aktuel-katalog/', catalogNote: { ar: 'كتالوج أكتويل', en: 'Aktüel catalogue', tr: 'Aktüel katalog' } },
+  { id: 'migros', name: 'Migros', url: 'https://www.migros.com.tr/tum-indirimli-urunler-dt-0', catalogNote: { ar: 'كتالوج ميجروس', en: 'Migros catalogue', tr: 'Migros katalog' } },
+  { id: 'carrefoursa', name: 'CarrefourSA', url: 'https://www.carrefoursa.com/kataloglar', catalogNote: { ar: 'كتالوج كارفور', en: 'CarrefourSA catalogue', tr: 'CarrefourSA katalog' } },
+  { id: 'tarimkredi', name: 'Tarım Kredi', url: 'https://www.tarimkredi.org.tr/', catalogNote: { ar: 'أسعار تعاونية الزراعة', en: 'Tarım Kredi prices', tr: 'Tarım Kredi fiyatları' } },
+  { id: 'hakmar', name: 'Hakmar', url: 'https://hakmar.com.tr/indirim/', catalogNote: { ar: 'نشرة الخصومات', en: 'Discount bulletin', tr: 'İndirim bülteni' } },
+];
+
+const STORE_BADGE = { bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', a101: 'A101', migros: 'Migros', carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar' };
+const ACTIVE_STORES = () => STORES.filter((st) => data.offers.some((o) => o.store === st.id));
+
+// Chains we present but do not read at product level. Each URL is the chain's
+// own catalogue page where one exists and its official site otherwise; every
+// link was opened and confirmed to be the chain's own page.
+const CHAINS = [
+  { id: 'a101', name: 'A101', acc: '#0E7BC4', url: 'https://www.a101.com.tr/aktuel-katalog/' },
+  { id: 'migros', name: 'Migros', acc: '#EE4023', url: 'https://www.migros.com.tr/tum-indirimli-urunler-dt-0' },
+  { id: 'carrefoursa', name: 'CarrefourSA', acc: '#004E9F', url: 'https://www.carrefoursa.com/kataloglar' },
+  { id: 'hakmar', name: 'Hakmar', acc: '#E30613', url: 'https://hakmar.com.tr/indirim/' },
+  { id: 'metro', name: 'Metro', acc: '#003D7D', url: 'https://www.metro-tr.com/brans-kataloglari' },
+  { id: 'bizimtoptan', name: 'Bizim Toptan', acc: '#E4002B', url: 'https://www.bizimtoptan.com.tr/' },
+  { id: 'gratis', name: 'Gratis', acc: '#E6007E', url: 'https://www.gratis.com/kampanyalar' },
+  { id: 'watsons', name: 'Watsons', acc: '#00A0A0', url: 'https://www.watsons.com.tr/' },
+  { id: 'rossmann', name: 'Rossmann', acc: '#E2001A', url: 'https://www.rossmann.com.tr/kataloglar' },
+  { id: 'teknosa', name: 'Teknosa', acc: '#F07C00', url: 'https://www.teknosa.com/tekno-firsat' },
+  { id: 'vatan', name: 'Vatan Bilgisayar', acc: '#D6001C', url: 'https://www.vatanbilgisayar.com/kampanya' },
+  { id: 'onur', name: 'Onur Market', acc: '#00843D', url: 'https://www.onurmarket.com/aktuel' },
+  { id: 'kim', name: 'Kim Market', acc: '#D81E05', url: 'https://www.kimmarket.com/' },
+  { id: 'file', name: 'File Market', acc: '#F5A200', url: 'https://www.file.com.tr/' },
+  { id: 'mopas', name: 'Mopaş', acc: '#C4122F', url: 'https://www.mopas.com.tr/kataloglar' },
+  { id: 'sec', name: 'Seç Market', acc: '#004A99', url: 'https://www.secmarket.com.tr/' },
+  { id: 'happy', name: 'Happy Center', acc: '#E4002B', url: 'https://www.happycenter.com.tr/aktuel' },
+];
+
+const CHAIN_T = {
+  ar: { h: 'كل المتاجر', note: 'كل متاجر تركيا في مكان واحد. البطاقات المعلّمة بـ«نقرأه كل أسبوع» تفتح صفحات عروضنا، والباقي يفتح كتالوج المتجر على موقعه الرسمي.', open: 'كتالوج المتجر', ours: 'نقرأه كل أسبوع', offer: 'عرضًا', all: 'كل المتاجر' },
+  en: { h: 'Every store', note: 'Every Turkish chain in one place. Cards marked “we read it weekly” open our own offer pages; the rest open that store’s own catalogue.', open: 'Store catalogue', ours: 'We read it weekly', offer: 'offers', all: 'All stores' },
+  tr: { h: 'Tüm marketler', note: 'Tüm Türkiye marketleri tek yerde. “Her hafta okuyoruz” yazan kartlar kendi fırsat sayfalarımızı, diğerleri marketin kendi kataloğunu açar.', open: 'Market kataloğu', ours: 'Her hafta okuyoruz', offer: 'fırsat', all: 'Tüm marketler' },
+};
+
+function chainsHTML(lang) {
+  const ct = CHAIN_T[lang];
+  const mine = ACTIVE_STORES().map((st) => {
+    const n = data.offers.filter((o) => o.store === st.id).length;
+    return `<a class="chain chain-ours" href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}"><span class="chain-mark">${esc(st.name)}</span><span class="chain-meta"><b>${n}</b> ${esc(ct.offer)}</span><span class="chain-note">${esc(ct.ours)}<svg class="ic-int" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span></a>`;
+  }).join('');
+  const rest = CHAINS.map((c) => `<a class="chain" style="--acc:${c.acc}" href="${esc(c.url)}" target="_blank" rel="noopener nofollow"><span class="chain-mark">${esc(c.name)}</span><span class="chain-note">${esc(ct.open)}<svg class="ic-ext" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M8 16 16 8M9.5 8H16v6.5"/></svg></span></a>`).join('');
+  return `<section class="chains" id="chains"><div class="chains-head"><h2>${esc(ct.h)}</h2><p class="small">${esc(ct.note)}</p></div><div class="chain-grid">${mine}${rest}</div></section>`;
+}
+
+const CHAT_API = 'https://aktuel-vitrin-api.ahmedinistanbul.workers.dev';
+const CHAT_T = {
+  ar: {
+    h: 'قل ميزانيتك، ونبني لك سلة من عروض هذا الأسبوع',
+    lead: 'اكتب ميزانيتك والمدة، وسنجمع لك سلة من العروض الحقيقية في الموقع. تابع بـ«أرخص» أو «بدون مشروبات» أو «من شوك فقط» وستتعدل السلة نفسها.',
+    budget: 'الميزانية (₺)', period: 'المدة', day: 'يوم', week: 'أسبوع', month: 'شهر',
+    placeholder: 'مثال: 500 ليرة لأسبوع، بدون لحوم', send: 'ابنِ السلة', thinking: 'أبني السلة…',
+    total: 'الإجمالي', budgetWord: 'الميزانية', left: 'باقي', items: 'منتج', leftOut: 'لم يتسع له',
+    empty: 'لا توجد منتجات بهذه الميزانية.', needBudget: 'اكتب الميزانية أولاً.',
+    suggestions: ['سلة أسبوع بـ 500 ليرة', 'أرخص سلة بـ 200 ليرة ليوم', 'شهر بـ 2000 ليرة بدون ألبان'],
+    err: 'حدث خطأ، جرّب مرة أخرى.', cheaperAt: 'أرخص في', alsoAt: 'أيضاً في',
+    alternatives: 'بدائل أرخص', fits: 'يدخل في الميزانية', stillOver: 'ما زال فوق الميزانية',
+    restored: 'هذه سلتك السابقة، تابع منها.',
+    askPh: 'اسأل روبي أي سؤال…', askSend: 'اسأل', askThink: 'أفكر…', askErr: 'مش قادر أرد دلوقتي، جرّب تاني.', askHint: 'مثال: إيه أرخص بديل للبن؟', answer: 'إجابة روبي',
+  },
+  en: {
+    h: 'Tell me your budget, and I build a basket from this week’s offers',
+    lead: 'Set a budget and a period and you get a basket of real offers from this site. Then say "cheaper", "no drinks" or "only Şok" and the same basket changes with you.',
+    budget: 'Budget (₺)', period: 'Period', day: 'Day', week: 'Week', month: 'Month',
+    placeholder: 'e.g. 500 lira for a week, no meat', send: 'Build the basket', thinking: 'Building…',
+    total: 'Total', budgetWord: 'Budget', left: 'Left', items: 'items', leftOut: 'Did not fit',
+    empty: 'Nothing fits that budget.', needBudget: 'Enter a budget first.',
+    suggestions: ['A week for 500 lira', 'Cheapest day basket for 200 lira', 'A month for 2000 lira, no dairy'],
+    err: 'Something went wrong, try again.', cheaperAt: 'Cheaper at', alsoAt: 'Also at',
+    alternatives: 'Cheaper alternatives', fits: 'fits the budget', stillOver: 'still over budget',
+    restored: 'This is your last basket, carry on from it.',
+    askPh: 'Ask Rubi anything…', askSend: 'Ask', askThink: 'Thinking…', askErr: 'I could not answer just now, try again.', askHint: 'e.g. what is the cheapest coffee alternative?', answer: 'Rubi',
+  },
+  tr: {
+    h: 'Bütçeni söyle, bu haftanın fırsatlarından sepet kuralım',
+    lead: 'Bütçeni ve süreyi yaz; sitedeki gerçek fırsatlardan sepet kuruyoruz. Sonra "daha ucuz", "içecek yok" ya da "sadece Şok" de, aynı sepet ona göre değişsin.',
+    budget: 'Bütçe (₺)', period: 'Süre', day: 'Gün', week: 'Hafta', month: 'Ay',
+    placeholder: 'örn. bir hafta için 500 lira, etsiz', send: 'Sepeti kur', thinking: 'Kuruyorum…',
+    total: 'Toplam', budgetWord: 'Bütçe', left: 'Kalan', items: 'ürün', leftOut: 'Sığmayanlar',
+    empty: 'Bu bütçeye ürün yok.', needBudget: 'Önce bütçeyi yaz.',
+    suggestions: ['500 liralık haftalık sepet', '200 liraya en ucuz günlük sepet', '2000 liralık aylık, sütsüz'],
+    err: 'Bir hata oldu, tekrar dene.', cheaperAt: 'Daha ucuz:', alsoAt: 'Ayrıca',
+    alternatives: 'Daha ucuz alternatifler', fits: 'bütçeye giriyor', stillOver: 'hâlâ bütçe üstü',
+    restored: 'Bu son sepetin, buradan devam et.',
+    askPh: 'Rubi’ye her şeyi sor…', askSend: 'Sor', askThink: 'Düşünüyorum…', askErr: 'Şu an cevap veremedim, tekrar dene.', askHint: 'örn. en ucuz kahve alternatifi ne?', answer: 'Rubi',
+  },
+};
+function chatUi(lang) {
+  return JSON.stringify({ t: CHAT_T[lang] }).replace(/</g, '\\u003c');
+}
+function builderHTML(lang) {
+  const c = CHAT_T[lang];
+  return `<section class="chat-hero" id="chat">
+  <h2>${esc(c.h)}</h2>
+  <p class="lead">${esc(c.lead)}</p>
+  <form class="builder" id="builder">
+    <div class="builder-row">
+      <label class="field"><span>${esc(c.budget)}</span><input id="budget" type="number" min="50" step="10" inputmode="numeric" placeholder="500"></label>
+      <div class="field"><span>${esc(c.period)}</span><div class="chips period" id="period">
+        <button type="button" class="chip" data-period="day">${esc(c.day)}</button>
+        <button type="button" class="chip" data-period="week" aria-pressed="true">${esc(c.week)}</button>
+        <button type="button" class="chip" data-period="month">${esc(c.month)}</button>
+      </div></div>
+    </div>
+    <div class="sayrow">
+      <input id="msg" type="text" placeholder="${esc(c.placeholder)}" autocomplete="off">
+      <button class="sendbtn" type="submit" id="send">${esc(c.send)}</button>
+    </div>
+    <div class="chips suggest" id="suggest">${c.suggestions.map((x) => `<button type="button" class="chip">${esc(x)}</button>`).join('')}</div>
+  </form>
+  <section id="log" class="log" aria-live="polite"></section>
+  <form class="askrow" id="askform" autocomplete="off">
+    <input id="ask-in" type="text" placeholder="${esc(c.askPh)}" aria-label="${esc(c.askPh)}">
+    <button class="askbtn" type="submit" id="ask-send">${esc(c.askSend)}</button>
+  </form>
+</section>`;
+}
+
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = (v, lang) => {
+  const loc = 'tr-TR';
+  try { return new Intl.NumberFormat(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2, numberingSystem: 'latn' }).format(v) + ' ₺'; }
+  catch { return v.toFixed(2) + ' ₺'; }
+};
+const fmtDate = (iso, lang, withYear) => {
+  const d = new Date(iso + 'T12:00:00Z');
+  return `${d.getUTCDate()} ${MONTHS[lang][d.getUTCMonth()]}${withYear ? ' ' + d.getUTCFullYear() : ''}`;
+};
+const rangeLabel = (v, lang) => {
+  if (!v) return '';
+  return '\u2066' + rangeLabelInner(v, lang) + '\u2069';
+};
+const rangeLabelInner = (v, lang) => {
+  if (!v) return '';
+  const a = new Date(v.start + 'T12:00:00Z'), b = new Date(v.end + 'T12:00:00Z');
+  if (v.start === v.end) return fmtDate(v.start, lang, false);
+  if (a.getUTCMonth() === b.getUTCMonth()) return `${a.getUTCDate()}–${fmtDate(v.end, lang, false)}`;
+  return `${fmtDate(v.start, lang, false)} – ${fmtDate(v.end, lang, false)}`;
+};
+const weekRange = (lang) => {
+  const dt = new Date(Date.UTC(gen.getUTCFullYear(), gen.getUTCMonth(), gen.getUTCDate()));
+  const day = (dt.getUTCDay() + 6) % 7;
+  const mon = new Date(dt.getTime() - day * 864e5), sun = new Date(mon.getTime() + 6 * 864e5);
+  const s = (d) => `${d.getUTCDate()} ${MONTHS[lang][d.getUTCMonth()]}`;
+  const core = mon.getUTCMonth() === sun.getUTCMonth() ? `${mon.getUTCDate()}–${s(sun)}` : `${s(mon)} – ${s(sun)}`;
+  return `${lang === 'ar' ? '\u2067' : '\u2066'}${core} ${sun.getUTCFullYear()}\u2069`;
+};
+const updatedLabel = (lang) => {
+  const d = new Intl.DateTimeFormat(lang === 'ar' ? 'ar' : lang === 'tr' ? 'tr-TR' : 'en-GB', {
+    timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', numberingSystem: 'latn',
+  }).format(gen);
+  return d;
+};
+
+const pathFor = (route, lang) => {
+  const base = lang === 'ar' ? '/' : `/${lang}/`;
+  if (route.kind === 'home') return base;
+  if (route.kind === 'store') return `${base}store/${route.store}/`;
+  if (route.kind === 'cat') return `${base}category/${route.slug}/`;
+  if (route.kind === 'chat') return `${base}chat/`;
+  return base;
+};
+const url = (route, lang) => SITE + pathFor(route, lang);
+// The date we last read the price source, written in the reader's language.
+const liveStamp = (lang) => {
+  const iso = MF_MARKET && MF_MARKET.generated_at ? String(MF_MARKET.generated_at).slice(0, 10) : null;
+  if (!iso) return '';
+  return new Date(iso + 'T12:00:00Z').toLocaleDateString(lang === 'ar' ? 'ar' : lang === 'tr' ? 'tr-TR' : 'en-GB', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', numberingSystem: 'latn' });
+};
+const TR_MONTHS = { Ocak: 1, 'Şubat': 2, Mart: 3, Nisan: 4, 'Mayıs': 5, Haziran: 6, Temmuz: 7, 'Ağustos': 8, 'Eylül': 9, Ekim: 10, 'Kasım': 11, 'Aralık': 12 };
+const SIZE_RE = /^\s*\d+([.,]\d+)?\s*(g|gr|kg|ml|l|lt|cl|adet|ad|li|lu|x|\u00d7)\b/i;
+// Some catalogue rows put the weight in the brand slot (and occasionally swap the
+// two). A brand is never a size, so move it to the unit and keep the real brand.
+function fixBrandUnit(o) {
+  const b = String(o.brand || '').trim();
+  const u = String(o.unit || '').trim();
+  if (!b || !SIZE_RE.test(b)) return o;
+  if (u && !SIZE_RE.test(u)) { o.brand = u; o.unit = b; }
+  else { o.brand = ''; o.unit = u || b; }
+  return o;
+}
+const WEEK_END = (() => {
+  const m = String(data.week_label || '').match(/(\d{1,2})\s+(\S+)\s+(\d{4})/);
+  if (!m) return null;
+  const mo = TR_MONTHS[m[2]];
+  if (!mo) return null;
+  return `${m[3]}-${String(mo).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+})();
+(data.offers || []).forEach(fixBrandUnit);
+const moneyParts = (v, lang) => { const full = money(v, lang); return { num: full.replace(/\s*\u20BA$/, ''), cur: '\u20BA' }; };
+const offerPath = (lang, id) => (lang === 'ar' ? '/offer/' : `/${lang}/offer/`) + id + '/';
+
+const imgOf = (o) => (o.store === 'sok' ? o.image.replace('width=216,height=216', 'width=400,height=400') : o.image);
+const catLabelOf = (o, lang) => {
+  if (o.source === 'marketfiyati') return 'Market Fiyatı';
+  if (o.store === 'bim') return `${T[lang].catalogue} ${rangeLabel(o.valid, lang)}`.trim();
+  if (o.store === 'sok') return T[lang].weekDeals;
+  return 'Fırsat Ürünleri';
+};
+
+function cardHTML(o, lang) {
+  const t = T[lang];
+  const pr = moneyParts(o.price, lang);
+  const isLive = o.source === 'marketfiyati';
+  const stampIso = isLive && o.price_stamped ? trStampToIso(o.price_stamped) : null;
+  // No catalogue end date means no end date is shown: a fallback week end would
+  // be a date we invented.
+  const endIso = (o.valid && o.valid.end) || null;
+  const endTxt = isLive
+    ? (stampIso ? t.priceReadOn.replace('{d}', fmtDate(stampIso, lang)) : '')
+    : (endIso ? t.endsOn.replace('{d}', fmtDate(endIso, lang)) : '');
+  return `<a class="card" href="${esc(offerPath(lang, o.id))}">
+<div class="thumb">${o.discount_pct ? `<span class="disc">\u2212${o.discount_pct}%</span>` : ''}<span class="store ${o.store}">${STORE_BADGE[o.store]}</span><img src="${esc(imgOf(o))}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="400" height="320" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"></div>
+<div class="body"><h3 class="title">${esc(o.title)}</h3>${o.unit ? `<div class="unit">${esc(o.unit)}</div>` : ''}
+<div class="prices"><span class="price"><span class="num">${esc(pr.num)}</span><span class="cur">${pr.cur}</span></span>${o.old_price ? `<span class="old">${money(o.old_price, lang)}</span>` : ''}</div>
+${endTxt ? `<div class="meta endline"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(endTxt)}</div>` : ''}</div></a>`;
+}
+
+const trStampToIso = (s) => {
+  const m = String(s || '').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : null;
+};
+
+const sortOffers = (list) => [...list].sort((a, b) => (b.discount_pct || 0) - (a.discount_pct || 0) || a.price - b.price);
+
+function pageShell({ lang, route, title, desc, body, offers, h1, lead, scope }) {
+  const t = T[lang];
+  const isHome = route.kind === 'home';
+  const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(url(route, l))}">`).join('\n');
+  const langLinks = LANGS.map((l) => `<a href="${esc(pathFor(route, l))}" data-lang-link="1" hreflang="${l}" lang="${l}" ${l === lang ? 'aria-current="true"' : ''}>${T[l].switchName}</a>`).join('');
+  const payload = JSON.stringify(offers).replace(/</g, '\\u003c');
+  const ui = JSON.stringify({
+    cats: Object.fromEntries(CATEGORIES.map((c) => [c.slug, c[lang]])),
+    months: MONTHS[lang], catalogue: t.catalogue, weekDeals: t.weekDeals, shown: t.shown, loadMore: t.loadMore,
+    noResults: t.noResults, disc: t.disc, price: t.price, any: t.any, priceBands: t.priceBands,
+    activeFilters: t.activeFilters, clearAll: t.clearAll, emptyWhy: t.emptyWhy,
+    endsOn: t.endsOn, priceReadOn: t.priceReadOn, weekEnd: WEEK_END, filterWord: t.filter,
+  }).replace(/</g, '\\u003c');
+  const storeChips = `<button class="chip" data-f-store="" aria-pressed="true">${esc(t.allStores)}</button>` +
+    ACTIVE_STORES().map((s) => `<button class="chip" data-f-store="${s.id}" aria-pressed="false">${esc(s.name)}<span class="n">${offers.filter((o) => o.store === s.id).length}</span></button>`).join('') +
+    (isHome ? `<a class="chip chip-link" href="#chains">${esc(CHAIN_T[lang].all)}<span class="n">${CHAINS.length + ACTIVE_STORES().length}</span></a>` : '');
+  const catCounts = {};
+  offers.forEach((o) => { catCounts[o.category] = (catCounts[o.category] || 0) + 1; });
+  const topCats = CATEGORIES.filter((c) => catCounts[c.slug]).sort((a, b) => catCounts[b.slug] - catCounts[a.slug]).slice(0, 14);
+  const catChips = `<button class="chip" data-f-cat="" aria-pressed="true">${esc(t.allCats)}</button>` +
+    topCats.map((c) => `<button class="chip" data-f-cat="${c.slug}" aria-pressed="false">${esc(c[lang])}<span class="n">${catCounts[c.slug]}</span></button>`).join('');
+  const discChips = `<button class="chip" data-f-disc="" aria-pressed="true">${esc(t.disc)}: ${esc(t.any)}</button>` +
+    [20, 30, 50].map((d) => `<button class="chip" data-f-disc="${d}" aria-pressed="false">${d}%+</button>`).join('');
+  const priceChips = `<button class="chip" data-f-price="" aria-pressed="true">${esc(t.price)}: ${esc(t.any)}</button>` +
+    ['u50', '50-100', '100-200', '200p'].map((k) => `<button class="chip" data-f-price="${k}" aria-pressed="false">${esc(t.priceBands[k])}</button>`).join('');
+  const first = sortOffers(offers).slice(0, 40);
+  return `<!doctype html>
+<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-generated="${data.generated_at}" data-offer-base="${lang === 'ar' ? '/offer/' : '/' + lang + '/offer/'}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${esc(url(route, lang))}">
+${alts}
+<link rel="alternate" hreflang="x-default" href="${esc(url(route, 'ar'))}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${esc(url(route, lang))}">
+<meta property="og:locale" content="${lang === 'ar' ? 'ar_TR' : lang === 'tr' ? 'tr_TR' : 'en_GB'}">
+<meta name="google-site-verification" content="_WcVKm9TcupGXr69gLryQ_J33GqNgDW8YGEiKjmvXpo" />
+<meta name="theme-color" content="#FAF6F0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css">
+${isHome ? '<link rel="stylesheet" href="/assets/chat.css">' : ''}
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23E11D48'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3E%E2%82%BA%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Aktüel Vitrin","url":"${esc(SITE)}","inLanguage":["ar","en","tr"]}</script>
+</head>
+<body data-api="${CHAT_API}" data-lang="${lang}">
+<header class="site-head"><div class="wrap head-in">
+  <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>Aktüel Vitrin</a>
+  <nav class="head-nav">${ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('')}</nav>
+  <div class="lang">${langLinks}</div>
+</div></header>
+<main class="wrap">
+  <section class="topbar">
+    <span class="weekline"><span class="live"></span><span class="wk"><bdi dir="${t.dir}">${esc(t.weekOf(weekRange(lang)))}</bdi></span> · <b>${offers.length}</b> ${esc(t.offers)}</span>
+    <h1 class="h1-compact">${esc(h1)}</h1>
+  </section>
+  <section class="controls">
+    <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}"></label>
+    <button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>${esc(t.filter)}</span><span class="fcount" id="fcount" hidden>0</span></button>
+  </section>
+  ${scope === 'store' ? '' : `<div class="chips storerow">${storeChips}</div>`}
+  ${isHome ? `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi" aria-controls="rubi-sheet"><span class="rubi-badge" aria-hidden="true">\u2726</span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>` : ''}
+  <div class="sectrow"><h2>${esc(t.allOffers)}</h2><span class="sortnote">${esc(t.sortDisc)}</span></div>
+  <div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => cardHTML(o, lang)).join('\n')}</div>
+  <div id="empty" class="empty" style="display:none"><p id="empty-msg">${esc(t.noResults)}</p><button class="chip" type="button" data-clear="all">${esc(t.clearAll)}</button></div>
+  <div class="count" id="count">${esc(t.shown.replace('{n}', String(Math.min(40, offers.length))).replace('{m}', String(offers.length)))}</div>
+  <div class="more"><button id="more-btn" type="button">${esc(t.loadMore)}</button></div>
+  ${isHome ? chainsHTML(lang) : ''}
+</main>
+<footer class="site-foot"><div class="wrap foot-in">
+  <div><h2>${esc(t.sources)}</h2><ul>${ACTIVE_STORES().map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener nofollow">${esc(s.name)} — ${esc(s.catalogNote[lang])}</a></li>`).join('')}</ul><p class="small">${esc(t.sourcesNote)}</p></div>
+  <div><h2>${esc(t.updated)}</h2><p>${esc(updatedLabel(lang))} · ${esc(t.lastChecked)}</p><p class="small">${esc(t.disclaimer)}</p><p class="small">${esc(t.footNote)}</p></div>
+</div></footer>
+${isHome ? `<div class="sheet" id="rubi-sheet" hidden><div class="sheet-panel rubi-panel"><div class="sheet-head"><h2>Rubi</h2><button type="button" class="sheet-x" data-close>${esc(t.close)}</button></div><div class="sheet-body">${builderHTML(lang)}</div></div></div>` : ''}
+<div class="sheet" id="filter-sheet" hidden><div class="sheet-panel"><div class="sheet-head"><h2>${esc(t.filter)}</h2><button type="button" class="sheet-x" data-close>${esc(t.close)}</button></div><div class="sheet-body">
+${scope === 'store' ? '' : `<div class="chips">${storeChips}</div>`}
+${scope === 'cat' ? '' : `<div class="chips">${catChips}</div>`}
+<div class="chips">${discChips}</div>
+<div class="chips">${priceChips}</div>
+<label class="sortfield"><span>${esc(t.sortBy)}</span><select id="sort" class="sortsel"><option value="disc">${esc(t.sortDisc)}</option><option value="asc">${esc(t.sortAsc)}</option><option value="desc">${esc(t.sortDesc)}</option></select></label>
+<div class="active" id="active-filters"></div>
+</div><div class="sheet-foot"><button type="button" class="btn-primary" data-close>${esc(t.showAll.replace('{n}', String(offers.length)))}</button></div></div></div>
+<script id="ui-strings" type="application/json">${ui}</script>
+<script id="page-data" type="application/json">${payload}</script>
+<script src="/assets/app.js" defer></script>
+<script src="/assets/sheets.js" defer></script>
+${isHome ? `<script id="ui" type="application/json">${chatUi(lang)}</script><script src="/assets/chat.js" defer></script>` : ''}
+</body>
+</html>`;
+}
+
+// ---- routes ----
+const routes = [{ kind: 'home' }];
+for (const s of STORES) if (data.offers.some((o) => o.store === s.id)) routes.push({ kind: 'store', store: s.id });
+const catCountsAll = {};
+data.offers.forEach((o) => { catCountsAll[o.category] = (catCountsAll[o.category] || 0) + 1; });
+for (const c of CATEGORIES) if ((catCountsAll[c.slug] || 0) >= 3) routes.push({ kind: 'cat', slug: c.slug });
+
+const offersFor = (route) => {
+  if (route.kind === 'home') return data.offers;
+  if (route.kind === 'store') return data.offers.filter((o) => o.store === route.store);
+  return data.offers.filter((o) => o.category === route.slug);
+};
+
+// Cloudflare Pages serves /404.html with a real 404 status for unknown paths.
+// Without it every junk URL answered 200 with the homepage, which is a soft 404.
+// The API and the pages must agree, so the exact set the pages show is written
+// out here and pushed to KV by scripts/publish.sh.
+const published = dropExpired(data.offers);
+writeFileSync('data/published.json', JSON.stringify({
+  generated_at: data.generated_at,
+  week_label: data.week_label,
+  sources: data.sources || [],
+  counts: { total: published.length, bim: published.filter((o) => o.store === 'bim').length, sok: published.filter((o) => o.store === 'sok').length },
+  offers: published,
+}));
+if (CLEAN) rmSync('dist', { recursive: true, force: true });
+mkdirSync('dist/assets', { recursive: true });
+mkdirSync('dist/data', { recursive: true });
+if (ONLY.includes('ar')) {
+  const notFound = (lang) => `<!doctype html><html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+${VERIFY_META}<title>${lang === 'ar' ? 'الصفحة غير موجودة' : lang === 'tr' ? 'Sayfa bulunamadı' : 'Page not found'} — Aktüel Vitrin</title>
+<link rel="stylesheet" href="/assets/app.css"></head><body>
+<header class="site-head"><div class="wrap head-in"><a class="brand" href="/"><span class="dot">₺</span>Aktüel Vitrin</a>
+<nav class="head-nav"><a href="/">العربية</a><a href="/en/">English</a><a href="/tr/">Türkçe</a></nav></div></header>
+<main class="wrap" style="padding:48px 0"><h1>${lang === 'ar' ? 'الصفحة غير موجودة' : lang === 'tr' ? 'Sayfa bulunamadı' : 'Page not found'}</h1>
+<p>${lang === 'ar' ? 'الرابط الذي فتحته لم يعد موجوداً. العروض الحالية في الصفحة الرئيسية.' : lang === 'tr' ? 'Açtığın bağlantı artık yok. Güncel fırsatlar ana sayfada.' : 'That link is gone. This week\'s offers are on the home page.'}</p>
+<p><a class="btn-primary" style="display:inline-block;padding:12px 18px;border-radius:12px;background:#103D2C;color:#fff;text-decoration:none;font-weight:700" href="/">${lang === 'ar' ? 'كل العروض' : lang === 'tr' ? 'Tüm fırsatlar' : 'All offers'}</a></p></main></body></html>`;
+  writeFileSync('dist/404.html', notFound('en'));
+}
+
+
+copyFileSync('site/_headers', 'dist/_headers');
+copyFileSync('site/app.css', 'dist/assets/app.css');
+copyFileSync('site/app.js', 'dist/assets/app.js');
+
+let pages = 0;
+for (const lang of LANGS) {
+  const t = T[lang];
+  for (const route of routes) {
+    const offers = sortOffers(offersFor(route));
+    let h1 = t.h1, lead = t.lead, title, desc, scope = 'all';
+    if (route.kind === 'store') {
+      const s = STORES.find((x) => x.id === route.store);
+      scope = 'store';
+      const isPriceStore = data.offers.some((o) => o.store === s.id && o.source === 'marketfiyati');
+      if (isPriceStore) {
+        const d = liveStamp(lang);
+        h1 = lang === 'ar' ? `أسعار ${s.name} اليوم` : lang === 'tr' ? `${s.name} güncel fiyatları` : `${s.name} prices today`;
+        lead = lang === 'ar'
+          ? `أسعار الرف كما تنشرها ${s.name} على منصة وزارة التجارة «Market Fiyatı»، مقروءة في ${d}. ليست عروض كتالوج ولا خصومات معلنة.`
+          : lang === 'tr'
+            ? `${s.name} raf fiyatları, Ticaret Bakanlığı'nın Market Fiyatı platformunda yayınlandığı gibi, ${d} tarihinde okundu. Katalog fırsatı veya ilan edilmiş indirim değildir.`
+            : `Shelf prices as ${s.name} publishes them on the Trade Ministry's Market Fiyatı platform, read on ${d}. These are not catalogue offers or advertised discounts.`;
+      } else {
+        h1 = t.h1store(s.name);
+        lead = lang === 'ar' ? `كل عروض ${s.name} من الكتالوج الرسمي، مع السعر قبل الخصم ونسبة التخفيض.` : lang === 'tr' ? `${s.name} kataloğundaki tüm fırsatlar; indirimli fiyat, eski fiyat ve indirim oranıyla.` : `Every ${s.name} offer from its own catalogue, with the old price and the discount shown.`;
+      }
+      title = `${h1} — Aktüel Vitrin`;
+      desc = lead;
+    } else if (route.kind === 'cat') {
+      const c = CAT_BY_SLUG[route.slug];
+      scope = 'cat';
+      h1 = t.h1cat(c[lang]);
+      lead = lang === 'ar'
+        ? `كل عروض ${c.ar} في كتالوجات BİM وŞok لهذا الأسبوع، بالسعر قبل الخصم ونسبته وتاريخ انتهاء الكتالوج، مع رابط صفحة المنتج عند المتجر.`
+        : lang === 'tr'
+          ? `Bu hafta BİM ve Şok kataloglarındaki tüm ${c.tr} fırsatları; indirimli fiyat, eski fiyat, indirim oranı ve katalog bitiş tarihiyle, her ürünün market sayfası bağlantısıyla birlikte.`
+          : `Every ${c.en.toLowerCase()} offer in this week's BİM and Şok catalogues, with the price, the old price, the discount and the catalogue end date, each linking to the store's own product page.`;
+      title = `${h1} — Aktüel Vitrin`;
+      desc = lead;
+    } else {
+      title = `${t.h1} — Aktüel Vitrin`;
+      desc = t.lead;
+    }
+    const html = pageShell({ lang, route, title, desc, h1, lead, offers, scope });
+    const dir = 'dist' + pathFor(route, lang);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(dir + 'index.html', html);
+    pages++;
+  }
+}
+
+// data + robots + sitemap
+writeFileSync('dist/data/offers.json', JSON.stringify(data));
+writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+const urls = [];
+for (const route of routes) {
+  const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${url(route, l)}"/>`).join('\n');
+  for (const l of LANGS) urls.push(`  <url>\n    <loc>${url(route, l)}</loc>\n    <lastmod>${data.generated_at.slice(0, 10)}</lastmod>\n${alts}\n  </url>`);
+}
+writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`);
+
+console.log(`built ${pages} pages, ${data.offers.length} offers, week ${data.week_label}`);
+// Appended to build.mjs: one page per offer in each language.
+// Run after the listing pages are written (same process, end of build.mjs).
+
+const CAT_LINE = {
+  'fruits-vegetables': { ar: 'من قسم الخضار والفواكه', en: 'From the fruit and veg range', tr: 'Meyve sebze reyonundan' },
+  'meat-deli': { ar: 'من قسم اللحوم ومصنّعاتها', en: 'From the meat and deli counter', tr: 'Et ve şarküteri reyonundan' },
+  'dairy-breakfast': { ar: 'من قسم الألبان والإفطار', en: 'From the dairy and breakfast range', tr: 'Süt ve kahvaltılık reyonundan' },
+  bakery: { ar: 'من المخبوزات', en: 'From the bakery', tr: 'Fırın reyonundan' },
+  frozen: { ar: 'من المجمّدات', en: 'From the frozen range', tr: 'Dondurulmuş ürünlerden' },
+  pantry: { ar: 'من المواد الأساسية للطبخ', en: 'From the pantry and cooking staples', tr: 'Temel gıda ürünlerinden' },
+  snacks: { ar: 'من السناكس والحلويات', en: 'From the snacks and sweets range', tr: 'Atıştırmalık ve tatlılardan' },
+  drinks: { ar: 'من المشروبات', en: 'From the drinks range', tr: 'İçecek reyonundan' },
+  'personal-care': { ar: 'من العناية الشخصية', en: 'From the personal care range', tr: 'Kişisel bakım ürünlerinden' },
+  'baby-kids': { ar: 'من قسم الأطفال', en: 'From the baby and kids range', tr: 'Anne bebek ürünlerinden' },
+  cleaning: { ar: 'من مواد التنظيف', en: 'From the cleaning range', tr: 'Temizlik ürünlerinden' },
+  paper: { ar: 'من الورقيات', en: 'From the paper and tissue range', tr: 'Kağıt ürünlerinden' },
+  pets: { ar: 'من مستلزمات الحيوانات الأليفة', en: 'From the pet range', tr: 'Evcil hayvan ürünlerinden' },
+  clothing: { ar: 'من الملابس', en: 'From the clothing range', tr: 'Giyim ürünlerinden' },
+  'home-living': { ar: 'من أدوات المنزل', en: 'From the home range', tr: 'Ev ve yaşam ürünlerinden' },
+  supplements: { ar: 'من المكمّلات الغذائية', en: 'From the supplements range', tr: 'Takviye ürünlerinden' },
+  'ready-food': { ar: 'من الوجبات الجاهزة', en: 'From the ready food range', tr: 'Hazır yemeklerden' },
+  other: { ar: 'من عروض المتجر', en: 'From the store catalogue', tr: 'Market kataloğundan' },
+};
+
+const CTA = { ar: 'اذهب إلى صفحة المنتج عند المتجر', en: "Open the product page at the store", tr: 'Ürün sayfasını mağazada aç' };
+const CTA_NOTE = {
+  ar: 'يفتح موقع المتجر الرسمي في نافذة جديدة. السعر النهائي عند الكاشير.',
+  en: "Opens the store's own site in a new tab. The price at the till is final.",
+  tr: 'Mağazanın kendi sitesini yeni sekmede açar. Kasada geçerli fiyat esastır.',
+};
+const LBL = {
+  ar: { price: 'السعر', was: 'قبل الخصم', save: 'الخصم', brand: 'الماركة', size: 'العبوة', store: 'المتجر', cat: 'القسم', cat2: 'الكتالوج', valid: 'ساري', read: 'قُرئ في', related: 'عروض مشابهة', back: 'كل العروض', source: 'صفحة المصدر' },
+  en: { price: 'Price', was: 'Was', save: 'Discount', brand: 'Brand', size: 'Pack size', store: 'Store', cat: 'Category', cat2: 'Catalogue', valid: 'Valid', read: 'Read on', related: 'Similar offers', back: 'All offers', source: 'Source page' },
+  tr: { price: 'Fiyat', was: 'Eski fiyat', save: 'İndirim', brand: 'Marka', size: 'Gramaj', store: 'Market', cat: 'Kategori', cat2: 'Katalog', valid: 'Geçerlilik', read: 'Okunma', related: 'Benzer fırsatlar', back: 'Tüm fırsatlar', source: 'Kaynak sayfa' },
+};
+
+const offerPath2 = (lang, id) => (lang === 'ar' ? '/offer/' : `/${lang}/offer/`) + id + '/';
+
+function offerSentence(o, lang) {
+  const t = T[lang], l = LBL[lang];
+  const cat = CAT_LINE[o.category] ? CAT_LINE[o.category][lang] : '';
+  const brand = o.brand ? (lang === 'tr' ? `${o.brand} ` : lang === 'ar' ? `من ${o.brand} ` : `by ${o.brand} `) : '';
+  const unit = o.unit ? ` (${o.unit})` : '';
+  const price = money(o.price, lang);
+  const was = o.old_price ? (lang === 'ar' ? ` بدل ${money(o.old_price, lang)}` : lang === 'tr' ? `, eski fiyat ${money(o.old_price, lang)}` : `, down from ${money(o.old_price, lang)}`) : '';
+  const store = STORES.find((s) => s.id === o.store);
+  const storeName = store ? store.name : o.store;
+  const when = o.store === 'bim' && o.valid ? (lang === 'ar' ? ` في كتالوج ${rangeLabel(o.valid, lang)}` : lang === 'tr' ? `, ${rangeLabel(o.valid, lang)} kataloğunda` : `, in the ${rangeLabel(o.valid, lang)} catalogue`) : '';
+  if (lang === 'ar') return `${cat}: ${o.title}${unit} ${brand}معروض في ${storeName} بسعر ${price}${was}${when}.`;
+  if (lang === 'tr') return `${cat}: ${brand}${o.title}${unit}, ${storeName} marketlerinde ${price}${was}${when}.`;
+  return `${cat}: ${brand}${o.title}${unit} at ${storeName} for ${price}${was}${when}.`;
+}
+
+function pageOffer(lang, o, related) {
+  const t = T[lang], l = LBL[lang];
+  const isLive = o.source === 'marketfiyati';
+  const liveIso = isLive && o.price_stamped ? trStampToIso(o.price_stamped) : null;
+  const endIso = isLive ? null : ((o.valid && o.valid.end) || null);
+  const store = STORES.find((s) => s.id === o.store);
+  const storeName = store ? store.name : o.store;
+  const catName = CAT_BY_SLUG[o.category] ? CAT_BY_SLUG[o.category][lang] : '';
+  const sentence = offerSentence(o, lang);
+  const title = `${o.title}${o.brand ? ' · ' + o.brand : ''} — ${storeName} ${money(o.price, lang)} | Aktüel Vitrin`;
+  const desc = sentence.slice(0, 300);
+  const img = imgOf(o);
+  const alts = LANGS.map((x) => `<link rel="alternate" hreflang="${x}" href="${esc(SITE + offerPath2(x, o.id))}">`).join('\n');
+  const langLinks = LANGS.map((x) => `<a href="${esc(offerPath2(x, o.id))}" hreflang="${x}" lang="${x}" ${x === lang ? 'aria-current="true"' : ''}>${T[x].switchName}</a>`).join('');
+  const valid = o.valid ? rangeLabel(o.valid, lang) : '';
+  const readOn = new Date(data.generated_at).toLocaleDateString(lang === 'ar' ? 'ar' : lang === 'tr' ? 'tr-TR' : 'en-GB', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', numberingSystem: 'latn' });
+  const jsonld = JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'Product',
+    name: o.title, brand: o.brand ? { '@type': 'Brand', name: o.brand } : undefined,
+    image: img || undefined, category: catName,
+    offers: {
+      '@type': 'Offer', price: o.price.toFixed(2), priceCurrency: 'TRY',
+      availability: 'https://schema.org/InStock',
+      validThrough: (o.valid && o.valid.end) ? `${o.valid.end}T23:59:59+03:00` : (liveIso ? `${liveIso}T23:59:59+03:00` : undefined),
+      seller: { '@type': 'Organization', name: storeName }, url: SITE + offerPath2(lang, o.id),
+    },
+  });
+  return `<!doctype html>
+<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-generated="${data.generated_at}" data-offer-base="${lang === 'ar' ? '/offer/' : '/' + lang + '/offer/'}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${esc(SITE + offerPath2(lang, o.id))}">
+${alts}
+<link rel="alternate" hreflang="x-default" href="${esc(SITE + offerPath2('ar', o.id))}">
+<meta property="og:type" content="product"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
+<meta property="og:image" content="${esc(img)}"><meta property="og:url" content="${esc(SITE + offerPath2(lang, o.id))}">
+<meta name="theme-color" content="#FAF6F0">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css">
+
+<script type="application/ld+json">${jsonld.replace(/</g, '\\u003c')}</script>
+</head>
+<body data-api="${CHAT_API}" data-lang="${lang}">
+<header class="site-head"><div class="wrap head-in">
+  <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>Aktüel Vitrin</a>
+  <nav class="head-nav">${ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('')}</nav>
+  <div class="lang">${langLinks}</div>
+</div></header>
+<main class="wrap">
+  <nav class="crumb"><a href="${esc(pathFor({ kind: 'home' }, lang))}">${esc(t.home)}</a> / <a href="${esc(pathFor({ kind: 'store', store: o.store }, lang))}">${esc(storeName)}</a> / <a href="${esc(pathFor({ kind: 'cat', slug: o.category }, lang))}">${esc(catName)}</a></nav>
+  <article class="offer">
+    <div class="offer-media">
+      <div class="offer-img"><span class="store ${o.store}">${esc(storeName)}</span><img src="${esc(img)}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="600" height="600"></div>
+    </div>
+    <div class="offer-body">
+      <div class="row1"><span class="store ${o.store}">${esc(storeName)}</span><span class="cat">${esc(catName)}</span></div>
+      <h1>${esc(o.title)}</h1>
+      ${o.brand ? `<div class="brandline">${esc(o.brand)}</div>` : ''}
+      <div class="offer-price"><span class="price-big"><span class="num">${esc(moneyParts(o.price, lang).num)}</span><span class="cur">₺</span></span>${o.old_price ? `<span class="old">${money(o.old_price, lang)}</span>` : ''}${o.discount_pct ? `<span class="save">−${o.discount_pct}%</span>` : ''}</div>
+      ${isLive && liveIso ? `<div class="offer-end"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(t.priceReadOn.replace('{d}', fmtDate(liveIso, lang)))}</div>` : ''}
+      ${endIso ? `<div class="offer-end"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(t.endsOn.replace('{d}', fmtDate(endIso, lang)))}</div>` : ''}
+      <p class="offer-sentence">${esc(o.desc && o.desc[lang] ? o.desc[lang] : sentence)}</p>
+      <dl class="facts">
+        ${o.brand ? `<div><dt>${esc(l.brand)}</dt><dd>${esc(o.brand)}</dd></div>` : ''}
+        ${o.unit ? `<div><dt>${esc(l.size)}</dt><dd>${esc(o.unit)}</dd></div>` : ''}
+        <div><dt>${esc(l.store)}</dt><dd>${esc(storeName)}</dd></div>
+        <div><dt>${esc(l.cat)}</dt><dd><a href="${esc(pathFor({ kind: 'cat', slug: o.category }, lang))}">${esc(catName)}</a></dd></div>
+        <div><dt>${esc(l.cat2)}</dt><dd>${esc(catLabelOf(o, lang))}</dd></div>
+        ${valid ? `<div><dt>${esc(l.valid)}</dt><dd>${esc(valid)}</dd></div>` : ''}
+        <div><dt>${esc(l.read)}</dt><dd>${esc(isLive && liveIso ? fmtDate(liveIso, lang) : readOn)}</dd></div>
+        ${isLive ? `<div><dt>${esc(l.source)}</dt><dd>Market Fiyatı</dd></div>` : ''}
+      </dl>
+      <a class="cta" href="${esc(o.url)}" target="_blank" rel="noopener nofollow">${esc(CTA[lang])} ↗</a>
+      <p class="cta-note">${esc(CTA_NOTE[lang])}</p>
+    </div>
+  </article>
+  ${related.length ? `<section class="related"><h2>${esc(l.related)}</h2><div class="grid">${related.map((r) => cardHTML(r, lang)).join('\n')}</div></section>` : ''}
+  <p class="backlink"><a href="${esc(pathFor({ kind: 'home' }, lang))}">← ${esc(l.back)}</a></p>
+</main>
+<footer class="site-foot"><div class="wrap foot-in">
+  <div><h2>${esc(t.sources)}</h2><ul>${ACTIVE_STORES().map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener nofollow">${esc(s.name)} — ${esc(s.catalogNote[lang])}</a></li>`).join('')}</ul><p class="small">${esc(t.sourcesNote)}</p></div>
+  <div><h2>${esc(t.updated)}</h2><p>${esc(updatedLabel(lang))} · ${esc(t.lastChecked)}</p><p class="small">${esc(t.disclaimer)}</p></div>
+</div></footer>
+<script src="/assets/app.js" defer></script>
+<script src="/assets/sheets.js" defer></script>
+</body></html>`;
+}
+
+const fsp = await import('node:fs/promises');
+const byCat = {};
+for (const o of data.offers) (byCat[o.category] = byCat[o.category] || []).push(o);
+let offerPages = 0;
+const jobs = [];
+for (const lang of LANGS.filter((l) => ONLY.includes(l))) {
+  for (const o of data.offers) {
+    const related = (byCat[o.category] || []).filter((x) => x.id !== o.id).slice(0, 6);
+    const dir = 'dist' + offerPath2(lang, o.id);
+    const html = pageOffer(lang, o, related);
+    jobs.push({ dir, html });
+  }
+}
+for (let i = 0; i < jobs.length; i += 40) {
+  await Promise.all(jobs.slice(i, i + 40).map(async (j) => {
+    await fsp.mkdir(j.dir, { recursive: true });
+    await fsp.writeFile(j.dir + 'index.html', j.html);
+  }));
+  offerPages += Math.min(40, jobs.length - i);
+}
+
+// sitemap, now with every offer page
+const allUrls = [];
+for (const route of routes) {
+  const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${url(route, l)}"/>`).join('\n');
+  for (const l of LANGS) allUrls.push(`  <url>\n    <loc>${url(route, l)}</loc>\n    <lastmod>${data.generated_at.slice(0, 10)}</lastmod>\n${alts}\n  </url>`);
+}
+for (const o of data.offers) {
+  const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${SITE + offerPath2(l, o.id)}"/>`).join('\n');
+  for (const l of LANGS) allUrls.push(`  <url>\n    <loc>${SITE + offerPath2(l, o.id)}</loc>\n    <lastmod>${data.generated_at.slice(0, 10)}</lastmod>\n${alts}\n  </url>`);
+}
+if (process.env.SITEMAP === '1') {
+  writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${allUrls.join('\n')}\n</urlset>\n`);
+}
+console.log(`built ${offerPages} offer pages (${ONLY.join(',')}), sitemap urls ${allUrls.length}`);

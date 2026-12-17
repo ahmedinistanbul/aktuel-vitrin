@@ -1,0 +1,42 @@
+{
+ "bim": {
+  "name": "BİM",
+  "days": [
+   0,
+   2,
+   5
+  ],
+  "enabled": true,
+  "source": "https://www.bim.com.tr/Categories/100/aktuel-urunler.aspx",
+  "scope": "weekly catalogue: current wave + live discount + home delivery"
+ },
+ "sok": {
+  "name": "Şok",
+  "days": [
+   3
+  ],
+  "enabled": true,
+  "source": "https://www.sokmarket.com.tr/indirimli-urunler-cms-pl1",
+  "scope": "week's deals listing"
+ },
+ "hakmar": {
+  "name": "Hakmar",
+  "days": [
+   3
+  ],
+  "enabled": false,
+  "source": "https://hakmar.com.tr/indirim/",
+  "scope": "weekly bulletin, published as page images",
+  "blocker": "bulletin is images only; needs Turkish OCR data before it can produce prices"
+ },
+ "bizimtoptan": {
+  "name": "Bizim Toptan",
+  "days": [
+   1,
+   4
+  ],
+  "enabled": true,
+  "source": "https://www.bizimtoptan.com.tr/",
+  "scope": "deal products from its own pages, plain HTML"
+ }
+}

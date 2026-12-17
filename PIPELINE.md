@@ -1,0 +1,46 @@
+# Pipeline definition of done
+
+One command: `npm run pipeline`. One schedule drives it. A failing step stops the
+run before the next step, so a broken parse never reaches the live site and the
+last good deploy stays up.
+
+Each line: what the step does, what it checks before the run moves on, what
+happens when the check fails. The status column is the honest state of the code
+today, not the intention.
+
+| # | Step | What it does | Check before moving on | On failure | Status |
+|---|------|--------------|------------------------|------------|--------|
+| 1 | Due-day detection | Reads `data/chains.json` for each chain's publication days and its last successful catalogue | Chain is due today, or its last published catalogue is older than its cadence (catch-up) | Chain is skipped, not failed; a missed day stays overdue in the panel | Partial: day math uses UTC, not Europe/Istanbul |
+| 2 | Fetch | Calls the chain module's `fetchCatalogue()` | Two attempts, then give up | Chain marked failed, no data written, other chains continue | Partial: retries yes, per-fetch timeout no |
+| 3 | Parse | Per-chain module turns HTML/PDF into offers | At least one product with a title and a price | Chain failed, previous snapshot untouched | Done |
+| 4 | Completeness | Should confirm every expected tab and listing page was reached (BİM waves, Şok pages) | Expected count reached, no page silently empty | Should fail the chain | Missing |
+| 5 | Field and price sanity | `validate()` in `scripts/ingest/lib.mjs` | ≥20 products, no duplicate/missing ids, names ≥3 chars, price in range, old price never below new | Chain failed | Done |
+| 6 | Count comparison | Compares the new count with the last good count | Drop over 40% blocks the run | Chain failed | Partial: count only, no per-product diff |
+| 7 | Fingerprint | Hashes id+price of the catalogue | Same fingerprint as last publish means skip | Run ends as "unchanged", no deploy, freshness not refreshed | Done |
+| 8 | Write site data | Replaces only that chain's offers in `data/offers.json` | Every other chain's offers are preserved | — | Partial: no backup-and-restore around the build step |
+| 9 | Build | Three languages, sitemap, chat pages, `_headers` | Build exits 0 for all three | Run stops; live site untouched because nothing is deployed | Done |
+| 10 | Titles and descriptions | Generated per language from product, store, price, category, end date | Present and non-empty on every page | SEO gate fails the run | Partial: generation exists, "human edit wins" needs the editing layer |
+| 11 | Sitemap | One sitemap with every published page | Every URL resolves to a file in the build | SEO gate fails the run | Done |
+| 12 | robots.txt | Allow all, point at the sitemap | File present in the build | Gate would fail | Done |
+| 13 | SEO gate | `scripts/seo-check.mjs` over every page | Title, description, canonical, complete hreflang, parseable JSON-LD | Run stops before deploy | Done (validThrough is a warning by design) |
+| 14 | Deploy | `wrangler pages deploy` | Deploy returns a deployment id | Run stops; previous deploy still live | Done |
+| 15 | Served-asset check | Fetches the served CSS from the live host | Real stylesheet, not a corrupted upload | Run marked failed after deploy; alert | Done |
+| 16 | Snapshot push | Puts `data/published.json` into KV `offers:v1` | Write returns ok | Run marked failed | Done |
+| 17 | API/build agreement | Compares `/api/offers.json` count with the built count | Equal | Run marked failed | Done |
+| 18 | 404 check | Fetches an unknown path | HTTP 404 | Run marked failed | Done |
+| 19 | Withdrawn-path cache purge | Purges paths removed since the last deploy | Each withdrawn path no longer serves content | Report as stale | Missing: no purge route for a pages.dev host from this account |
+| 20 | Run log | Appends one line per step to `data/pipeline-runs.jsonl` | — | — | Done |
+| 21 | Status endpoint | Pushes the log and per-chain state to KV, served at `/api/ingest-status.json` | Push returns ok | Should alert | Done (push), Partial (alert on push failure) |
+| 22 | Heartbeat | Worker cron writes a timestamp every tick | Fresh within the expected interval | Should alert | Partial: written by the Worker, not by the pipeline, and nothing alerts yet |
+| 23 | Alerting | Tells the owner about a failed run, a count drop, a late catalogue, a stale snapshot | — | — | Missing: the panel shows it, nothing pushes it |
+| 24 | Rollback | Restores the previous site data and leaves the last good deploy live | Every step that can half-update restores what it changed | — | Partial: deploy/gate failures leave the live site alone, but `data/offers.json` is written before the build and is not restored if the build fails |
+| 25 | Schedule | One schedule runs the pipeline | Fires on the cadence | — | Missing: no schedule is wired yet; the command is manual |
+| 26 | Chain onboarding | A new chain is a module in `scripts/ingest/chains/` plus a `data/chains.json` entry | Module id matches config key | Chain not picked up | Done (module discovery), Partial (no admin form yet) |
+
+## What this means in one line
+
+The pipeline can fetch, validate, build, gate, deploy and verify in one command
+today; what it cannot yet do is run itself on a schedule, purge a withdrawn page
+from the edge cache, push an alert, or guarantee a rollback of the site data if
+the build fails. Those four are the difference between "one command" and
+"runs alone".

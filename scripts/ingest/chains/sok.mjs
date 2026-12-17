@@ -1,0 +1,21 @@
+// Şok: the chain's own "indirimli ürünler" listing, one week's deals.
+// Publication day: Wednesday.
+import { collect } from '../../../pipeline/fetch.mjs';
+
+export default {
+  id: 'sok',
+  name: 'Şok',
+  source: 'https://www.sokmarket.com.tr/indirimli-urunler-cms-pl1',
+  days: [3], // Wednesday
+  async fetchCatalogue() {
+    const res = await collect({ stores: ['sok'], delay: 400, maxSokPages: 16 });
+    const src = (res.sources || []).find((s) => s.store === 'sok') || {};
+    const offers = (res.offers || []).filter((o) => o.store === 'sok');
+    return {
+      catalogueId: `sok-${src.pages || 0}p`,
+      catalogueDate: null,
+      offers,
+      note: src.status,
+    };
+  },
+};

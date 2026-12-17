@@ -1,0 +1,6 @@
+# HTML must never sit in an edge cache for a week: a page that is removed has to
+# stop being served, not linger until a TTL runs out.
+/*
+  Cache-Control: public, max-age=0, must-revalidate
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

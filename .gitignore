@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.tessdata/
+.cf_token
+.run_key
+*.log
+data/market.json.hold
+data/offers.prev.json
+data/snapshots/
+data/history/
+
+# local wrangler cache (account ids, temp builds)
+.wrangler/
+worker/.wrangler/

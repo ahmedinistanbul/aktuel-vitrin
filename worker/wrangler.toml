@@ -1,0 +1,15 @@
+name = "aktuel-vitrin-api"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[ai]
+binding = "AI"
+
+# RUN_KEY lives in a Worker secret now (wrangler secret put RUN_KEY), never in this file.
+
+[[kv_namespaces]]
+binding = "DEALS"
+id = "c44dfca8042448949bd298df5cdb2ac9"

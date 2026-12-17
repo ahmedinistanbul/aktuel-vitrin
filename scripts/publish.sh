@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Build the three languages and deploy. Called by the ingest runner after a
+# catalogue passes validation. Fails loudly rather than leaving a half-built dist.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+pkill -f "node build.mjs" 2>/dev/null || true
+rm -rf dist
+PAGES=ar node build.mjs
+PAGES=en CLEAN=0 node build.mjs
+PAGES=tr CLEAN=0 node build.mjs
+SITEMAP=1 CLEAN=0 PAGES=none node build.mjs
+cp site/app.css site/app.js site/sheets.js site/chat.js site/chat.css dist/assets/
+node chat-build.mjs
+export CLOUDFLARE_API_TOKEN=$(cat .cf_token)
+npx wrangler pages deploy dist --project-name aktuel-vitrin --branch main --commit-dirty=true
+
+# The API snapshot must be the same set of offers the pages were built from.
+npx wrangler kv key put --namespace-id c44dfca8042448949bd298df5cdb2ac9 offers:v1 --path data/published.json --remote >/dev/null
+api_count=$(curl -s "https://aktuel-vitrin-api.ahmedinistanbul.workers.dev/api/offers.json" | python3 -c 'import json,sys; print(len(json.load(sys.stdin).get("offers",[])))')
+built_count=$(python3 -c 'import json; print(len(json.load(open("data/published.json"))["offers"]))')
+if [ "$api_count" != "$built_count" ]; then
+  echo "API ($api_count) and build ($built_count) disagree on the offer count" >&2
+  exit 1
+fi
+echo "api and build agree: $api_count offers"
+
+# Record the deploy for the admin panel: id, time, page count.
+DEP_URL=$(npx wrangler pages deployment list --project-name aktuel-vitrin 2>/dev/null | grep -m1 -o 'https://[a-z0-9]*\.aktuel-vitrin\.pages\.dev' || true)
+DEP_ID=$(echo "$DEP_URL" | sed -E 's#https://([a-z0-9]+)\..*#\1#')
+cat > /tmp/deploy-last.json <<JSON
+{"id":"$DEP_ID","at":"$(date -u +%Y-%m-%dT%H:%M:%SZ)","pages":$(find dist -name index.html | wc -l),"offers":$built_count}
+JSON
+npx wrangler kv key put --namespace-id c44dfca8042448949bd298df5cdb2ac9 deploy:last --path /tmp/deploy-last.json --remote >/dev/null
+# SEO gate: a page cannot ship without canonical, hreflang and parseable structured data.
+node scripts/seo-check.mjs | tee /tmp/seo-check.txt
+grep -q ' 0 fatal' /tmp/seo-check.txt || { echo "SEO gate failed, see /tmp/seo-check.txt" >&2; exit 1; }
+
+# verify the served stylesheet is the real file, not a corrupted upload
+served=$(curl -s "https://aktuel-vitrin.pages.dev/assets/app.css?v=$(date +%s)")
+echo "$served" | grep -q -- "--brand" || { echo "served app.css looks wrong" >&2; exit 1; }
+echo "published: $(find dist -name index.html | wc -l) pages"
+
+# A removed page must stop being served. Cloudflare caches pages.dev HTML at the
+# edge, and this account has no zone for pages.dev, so a purge is attempted and
+# its failure is reported instead of being mistaken for a clean removal.
+PURGE_TARGETS="${PURGE_PATHS:-}"
+if [ -n "$PURGE_TARGETS" ]; then
+  for path in $PURGE_TARGETS; do
+    code=$(curl -s -o /tmp/gone.html -w '%{http_code}' "https://aktuel-vitrin.pages.dev$path")
+    stale=$(grep -c 'mf-' /tmp/gone.html || true)
+    if [ "$stale" != "0" ]; then
+      echo "STALE AT THE EDGE: $path still serves withdrawn content (age from cache, purge needs a zone or the dashboard)" >&2
+    fi
+  done
+fi

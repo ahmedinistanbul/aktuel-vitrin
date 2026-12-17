@@ -1,0 +1,74 @@
+name: pipeline
+
+# Runs the deals pipeline on the chains' publication days, and on demand.
+# BİM publishes Sun/Tue/Fri, Şok Wed, Bizim Toptan Mon/Thu (Europe/Istanbul).
+# The pipeline itself decides which chains are due, so the cron is a wake-up,
+# not a schedule table: 07:30 Istanbul is 04:30 UTC in winter.
+
+on:
+  schedule:
+    - cron: '30 4 * * *'
+    - cron: '30 15 * * *'
+  workflow_dispatch:
+    inputs:
+      chain:
+        description: 'Run one chain only (bim, sok, bizimtoptan). Empty = every due chain.'
+        required: false
+      dry:
+        description: 'Dry run: parse and validate, publish nothing'
+        type: boolean
+        default: false
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Parser tests
+        run: node scripts/tests/parse.test.mjs
+
+      - name: Pipeline
+        env:
+          # Named, never filled in here. Set these in the repository settings:
+          #   CLOUDFLARE_API_TOKEN  - Pages deploy + KV write
+          #   CLOUDFLARE_ACCOUNT_ID - the account that owns the Pages project
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          ARGS=""
+          if [ -n "${{ inputs.chain }}" ]; then ARGS="$ARGS --chain ${{ inputs.chain }}"; fi
+          if [ "${{ inputs.dry }}" = "true" ]; then ARGS="$ARGS --dry --no-deploy"; fi
+          node scripts/pipeline.mjs $ARGS
+
+      # The run log is the record that it ran at all: commit it so the next run,
+      # and anyone reading the repo, can see what happened without the dashboard.
+      - name: Commit the run log
+        if: always()
+        run: |
+          git config user.name "aktuel-vitrin-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/ingest-log.jsonl data/pipeline-runs.jsonl data/state data/published.json data/offers.json || true
+          git diff --cached --quiet || git commit -m "pipeline run $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push || true
+
+      - name: Upload the run log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-run
+          path: |
+            data/pipeline-runs.jsonl
+            data/ingest-log.jsonl
+          if-no-files-found: ignore

@@ -1,0 +1,86 @@
+// Shared taxonomy: one category set, named in Arabic / English / Turkish.
+// Şok offers use Şok's own category pages; BİM offers are matched by keyword
+// (documented on the site as our grouping, not BİM's).
+
+export const CATEGORIES = [
+  { slug: 'fruits-vegetables', ar: 'خضار وفواكه', en: 'Fruit & Veg', tr: 'Meyve ve Sebze' },
+  { slug: 'meat-deli', ar: 'لحوم ومصنّعات', en: 'Meat & Deli', tr: 'Et ve Şarküteri' },
+  { slug: 'dairy-breakfast', ar: 'ألبان وإفطار', en: 'Dairy & Breakfast', tr: 'Süt ve Kahvaltılık' },
+  { slug: 'bakery', ar: 'مخبوزات', en: 'Bakery', tr: 'Fırın' },
+  { slug: 'frozen', ar: 'مجمّدات', en: 'Frozen', tr: 'Dondurulmuş' },
+  { slug: 'pantry', ar: 'مواد أساسية', en: 'Pantry & Cooking', tr: 'Yemeklik' },
+  { slug: 'snacks', ar: 'سناكس وحلويات', en: 'Snacks & Sweets', tr: 'Atıştırmalık' },
+  { slug: 'drinks', ar: 'مشروبات', en: 'Drinks', tr: 'İçecek' },
+  { slug: 'supplements', ar: 'مكمّلات غذائية', en: 'Supplements', tr: 'Takviye' },
+  { slug: 'personal-care', ar: 'عناية شخصية', en: 'Personal Care', tr: 'Kişisel Bakım' },
+  { slug: 'baby-kids', ar: 'أطفال', en: 'Baby & Kids', tr: 'Anne & Bebek' },
+  { slug: 'cleaning', ar: 'تنظيف', en: 'Cleaning', tr: 'Temizlik' },
+  { slug: 'paper', ar: 'ورقيات', en: 'Paper & Tissue', tr: 'Kağıt Ürünler' },
+  { slug: 'pets', ar: 'حيوانات أليفة', en: 'Pets', tr: 'Evcil Dostlar' },
+  { slug: 'clothing', ar: 'ملابس', en: 'Clothing', tr: 'Giyim' },
+  { slug: 'home-living', ar: 'منزل ومعيشة', en: 'Home & Living', tr: 'Ev ve Yaşam' },
+  { slug: 'ready-food', ar: 'وجبات جاهزة', en: 'Ready Food', tr: 'Hazır Yemek' },
+  { slug: 'other', ar: 'عروض أخرى', en: 'Other Offers', tr: 'Diğer' },
+];
+
+export const CAT_BY_SLUG = Object.fromEntries(CATEGORIES.map((c) => [c.slug, c]));
+
+// Şok's own category ids (from sokmarket.com.tr category filter) -> our slug
+export const SOK_CATEGORY_IDS = {
+  20: 'fruits-vegetables',
+  160: 'meat-deli',
+  460: 'dairy-breakfast',
+  890: 'dairy-breakfast',
+  1550: 'frozen',
+  1770: 'pantry',
+  20376: 'snacks',
+  20505: 'drinks',
+  20395: 'personal-care',
+  20634: 'baby-kids',
+  20647: 'cleaning',
+  20875: 'paper',
+  20880: 'pets',
+  20886: 'clothing',
+  20898: 'home-living',
+  109602: 'ready-food',
+};
+
+// Ordered keyword rules for BİM product names (Turkish, upper-case compare).
+const RULES = [
+  ['pets', ['KEDI MAMASI', 'KÖPEK MAMASI', 'KEDİ', 'KÖPEK', 'KUŞ YEMİ', 'AKVARYUM', 'EVEL DOST']],
+  ['baby-kids', ['BEBEK', 'ÇOCUK', 'MAMA', 'BEBEK BEZİ', 'EMZİK', 'BİBERON', 'ISLAK HAVLU']],
+  ['personal-care', ['ŞAMPUAN', 'DUŞ JELİ', 'DİŞ MACUNU', 'DİŞ FIRÇA', 'PARFÜM', 'DEODORANT', 'TRAŞ', 'JİLET', 'PED ', 'HİJYENİK PED', 'KREM', 'RUJ', 'MASKARA', 'SAÇ BOYASI', 'EL KREMİ', 'YÜZ TEMİZLE', 'GÜNEŞ KREMİ', 'TIRAŞ']],
+  ['cleaning', ['DETERJAN', 'ÇAMAŞIR SUYU', 'BULAŞIK', 'YUMUŞATICI', 'TEMİZLİK', 'OVMA', 'CAM SİL', 'KİREÇ ÇÖZ', 'YAĞ ÇÖZ', 'ÇAMAŞIR SABUNU', 'BULAŞIK MAKİNESİ TABLET']],
+  ['paper', ['PEÇETE', 'TUVALET KAĞIDI', 'KAĞIT HAVLU', 'HAVLU KAĞIT', 'RULO KAĞIT', 'KAĞIT HAVLU']],
+  ['home-living', ['TENCERE', 'TAVA', 'SAHAN', 'RONDO', 'KASE', 'BARDAK', 'TABAK', 'ÇATAL', 'KAŞIK', 'BIÇAK', 'MUTFAK', 'HALI', 'YASTIK', 'YATAK', 'BATTANİYE', 'AMPUL', 'PİL ', 'MUM', 'SÜPÜRGE', 'ÜTÜ', 'SAKLAMA KABI', 'NEVRESİM']],
+  ['clothing', ['TİŞÖRT', 'PANTOLON', 'ÇORAP', 'AYAKKABI', 'MONT', 'KAZAK', 'ELBİSE', 'PİJAMA', 'İÇ ÇAMAŞIR', 'EŞOFMAN', 'GÖMLEK', 'TERLİK', 'BERE', 'ATKI', 'ŞORT']],
+  ['supplements', ['VİTAMİN', 'FLAVA', 'OMEGA', 'MAGNEZYUM', 'KREATİN', 'BCAA', 'GLUTAMİN', 'PROTEİN', 'ELEKTROLİT', 'BROMELAIN', 'THERMO', 'MULTİVİTAMİN', 'CİTRULLİNE', 'ARGİNİN', 'KOLLAJEN', 'PROBİYOTİK', 'AMİNO', 'ÇİNKO', 'B12', 'D3 ']],
+  ['frozen', ['DONDURMA', 'DONMUŞ', 'MİLFÖY', 'Hazır PİZZA']],
+  ['meat-deli', ['DANA', 'KUZU', 'TAVUK', 'HİNDİ', 'KAVURMA', 'SUCUK', 'SALAM', 'SOSİS', 'PASTIRMA', 'FÜME', 'KIYMA', 'BONFİLE', 'PİLİÇ', 'BALIK', 'JAMBON', 'ANTRIKOT', 'KANAT', 'BAGET', 'BUT ']],
+  ['dairy-breakfast', ['SÜT', 'YOĞURT', 'PEYNİR', 'TEREYAĞ', 'MARGARİN', 'KAYMAK', 'AYRAN', 'LABNE', 'KAŞAR', 'YUMURTA', 'ZEYTİN', 'BAL ', 'BALI', 'REÇEL', 'TAHİN', 'SÜRME PEYNİR', 'LOR ', 'KEFİR', 'KREMA PEYNİR']],
+  ['bakery', ['EKMEK', 'PİDE', 'LAVAŞ', 'BÖREK', 'BÖREĞİ', 'SİMİT', 'POĞAÇA', 'GRİSİNİ', 'GRİSSİNİ', 'BAGET EKMEK']],
+  ['pantry', ['AYÇİÇEK YAĞI', 'ZEYTİNYAĞI', 'SIVI YAĞ', 'UN ', 'ŞEKER', 'PİRİNÇ', 'MAKARNA', 'NOODLE', 'MANTI', 'BULGUR', 'SALÇA', 'BAHARAT', 'TUZ ', 'SİRKE', 'KONSERVE', 'NOHUT', 'MERCİMEK', 'KURU FASULYE', 'ÇAY ', 'KAHVE', 'KAKAO', 'KARBONAT', 'NUTELLA', 'FISTIK EZMESİ', 'PEKMEZ', 'SOS ', 'MAYONEZ', 'KETÇAP', 'HARDAL', 'TURŞU', 'GALETA UNU', 'HİNDİSTAN CEVİZİ YAĞI']],
+  ['snacks', ['CİPS', 'ÇİKOLATA', 'GOFRET', 'BİSKÜVİ', 'KRAKER', 'KURUYEMİŞ', 'FINDIK', 'FISTIĞI', 'CEVİZ', 'LOKUM', 'BAR ', 'SAKIZ', 'ŞEKERLEME', 'KEK', 'KURABİYE', 'PATLAMIŞ MISIR', 'MISIR', 'ÇEREZ', 'TATLI', 'TRİLEÇE', 'HELVA', 'TOFİTA', 'DRAJE']],
+  ['drinks', ['SU ', 'MEYVE SUYU', 'KOLA', 'GAZOZ', 'SODA', 'MİNERALLİ', 'ENERJİ İÇECE', 'İÇECEK', 'LİMONATA', 'ŞALGAM', 'SOĞUK ÇAY', 'MADEN SUYU', 'LATTE', 'NESCAFE']],
+  ['fruits-vegetables', ['MEYVE', 'SEBZE', 'DOMATES', 'SALATALIK', 'MUZ', 'ELMA', 'PORTAKAL', 'PATATES', 'SOĞAN', 'LİMON', 'BİBER', 'KABAK', 'PATLICAN', 'HAVUÇ', 'ÇİLEK', 'ÜZÜM', 'AVOKADO', 'MANDALİNA', 'NAR ', 'KİVİ', 'ANANAS', 'SARIMSAK', 'MAYDANOZ']],
+  ['ready-food', ['HAZIR YEMEK', 'PİZZA', 'DÖNER', 'LAHMACUN', 'SANDVİÇ', 'TOST', 'KÖFTE']],
+];
+
+// Unambiguous food words win over cosmetic words like KREM in "kremalı".
+const STRONG_FOOD = [
+  ['snacks', ['GOFRET', 'ÇİKOLATA', 'CIKOLATA', 'BİSKÜVİ', 'BISKUVI', 'CİPS', 'CIPS', 'KRAKER', 'KURABİYE', 'LOKUM', 'ŞEKERLEME', 'SAKIZ', 'DRAJE', 'KEK', 'TATLI']],
+  ['dairy-breakfast', ['SÜT', 'SUT', 'YOĞURT', 'YOGURT', 'PEYNİR', 'PEYNIR', 'AYRAN', 'KEFİR', 'KAYMAK', 'LABNE', 'KAŞAR', 'KASAR', 'ÇOKOKREM', 'COKOKREM', 'KREM ÇİKOLATA', 'FINDIK KREM', 'TAHİN', 'BAL ', 'REÇEL', 'RECEL']],
+  ['drinks', ['MEYVE SUYU', 'GAZOZ', 'KOLA', 'SODA', 'MADEN SUYU', 'LİMONATA', 'ENERJİ İÇECE', 'SOĞUK ÇAY', 'ÇAYKUR', 'ÇAY ', 'CAY ', 'KAHVE', 'NESCAFE', 'SU 5 L', 'SU 1,5']],
+  ['pantry', ['AYÇİÇEK YAĞI', 'ZEYTİNYAĞI', 'MAKARNA', 'PİRİNÇ', 'BULGUR', 'UN ', 'ŞEKER', 'SALÇA', 'TUZ ']],
+];
+
+export function classifyBim(title, brand) {
+  const t = ' ' + String(title || '').toLocaleUpperCase('tr-TR') + ' ' + String(brand || '').toLocaleUpperCase('tr-TR') + ' ';
+  for (const [slug, words] of STRONG_FOOD) {
+    for (const w of words) if (t.includes(w)) return slug;
+  }
+  for (const [slug, words] of RULES) {
+    for (const w of words) if (t.includes(w.toLocaleUpperCase('tr-TR'))) return slug;
+  }
+  return 'other';
+}

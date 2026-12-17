@@ -1,0 +1,307 @@
+// Admin dashboard: /admin. Everything it shows comes from the same KV snapshot
+// the site and the API read, so the panel cannot drift from what visitors see.
+//
+// Auth: the password is set once through /admin/setup (guarded by RUN_KEY) and
+// only its PBKDF2 hash is stored. The session cookie is an HMAC over the expiry,
+// keyed by that hash. No password is ever written to a log or returned.
+
+const enc = new TextEncoder();
+const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const ub64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+
+async function pbkdf2(password, salt, iterations = 100000) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, key, 256);
+  return new Uint8Array(bits);
+}
+
+async function hashPassword(password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const hash = await pbkdf2(password, salt);
+  return `pbkdf2$100000$${b64(salt)}$${b64(hash)}`;
+}
+
+async function verifyPassword(password, stored) {
+  try {
+    const [scheme, iter, saltB64, hashB64] = String(stored).split('$');
+    if (scheme !== 'pbkdf2') return false;
+    const salt = ub64(saltB64);
+    const hash = await pbkdf2(password, salt, parseInt(iter, 10));
+    const want = ub64(hashB64);
+    if (hash.length !== want.length) return false;
+    let diff = 0;
+    for (let i = 0; i < hash.length; i++) diff |= hash[i] ^ want[i];
+    return diff === 0;
+  } catch { return false; }
+}
+
+async function sign(env, exp) {
+  const stored = (await env.DEALS.get('admin:hash')) || 'no-key';
+  const key = await crypto.subtle.importKey('raw', enc.encode(stored), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = await crypto.subtle.sign('HMAC', key, enc.encode(String(exp)));
+  return b64(mac).replace(/[^a-zA-Z0-9]/g, '').slice(0, 32);
+}
+
+const cookieOf = (req, name) => {
+  const raw = req.headers.get('cookie') || '';
+  const m = raw.match(new RegExp('(?:^|; )' + name + '=([^;]+)'));
+  return m ? decodeURIComponent(m[1]) : null;
+};
+
+async function authed(req, env) {
+  const c = cookieOf(req, 'av_admin');
+  if (!c) return false;
+  const [exp, mac] = c.split('.');
+  if (!exp || !mac || Number(exp) < Date.now()) return false;
+  return (await sign(env, exp)) === mac;
+}
+
+const json = (obj, status = 200, headers = {}) =>
+  new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers } });
+
+const html = (body, status = 200, headers = {}) =>
+  new Response(body, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'DENY', ...headers } });
+
+const page = (title, body, extra = '') => `<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>${title}</title>
+<style>
+:root{--bg:#F1F5F2;--ink:#14251C;--muted:#607067;--brand:#103D2C;--lime:#D5F65B;--line:#D9E3DC;--bad:#C52235;--ok:#1F7A4D}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--brand);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header b{font-size:16px}header a{color:var(--lime);text-decoration:none;font-weight:700;font-size:13px}
+main{padding:20px;max-width:1100px;margin:0 auto;display:grid;gap:16px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+h2{margin:0 0 12px;font-size:15px;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.kpi{background:#F7FBF8;border:1px solid #CFE3D6;border-radius:12px;padding:12px}
+.kpi b{display:block;font-size:24px;line-height:1.1}
+.kpi span{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800}
+.ok{background:#E7F6EE;color:var(--ok)}.bad{background:#FCE9EC;color:var(--bad)}.warn{background:#FFF4D6;color:#8A6100}.skip{background:#EEF2F0;color:var(--muted)}
+button{font:inherit;font-weight:700;font-size:13px;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer}
+button.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+button.danger{background:#FCE9EC;color:var(--bad);border-color:#F3C6CE}
+input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted);font-size:12px}
+pre{background:#0F1B15;color:#D5F65B;padding:12px;border-radius:10px;overflow:auto;font-size:12px}
+.login{max-width:380px;margin:12vh auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:12px}
+</style></head><body>${body}${extra}</body></html>`;
+
+async function adminData(env) {
+  const snap = (await env.DEALS.get('offers:v1', 'json')) || { offers: [] };
+  const log = (await env.DEALS.get('ingest:status', 'json')) || { chains: [], runs: [] };
+  const deploy = (await env.DEALS.get('deploy:last', 'json')) || null;
+  const rubi = (await env.DEALS.get('rubi:log', 'json')) || { total: 0, answered_with_products: 0, last: [] };
+  const actions = (await env.DEALS.get('admin:actions', 'json')) || [];
+  const offers = snap.offers || [];
+  const byChain = {};
+  for (const o of offers) byChain[o.store] = (byChain[o.store] || 0) + 1;
+  const described = offers.filter((o) => o.desc && o.desc.ar && o.desc.en && o.desc.tr).length;
+  const now = new Date();
+  const chains = Object.values((await import('./ingest.js')).CHAINS).map((c) => {
+    const st = (log.chains || []).find((x) => x.chain === c.id) || {};
+    const runs = (log.runs || []).filter((r) => r.chain === c.id);
+    const last = runs[runs.length - 1] || null;
+    return {
+      chain: c.id, name: c.name, source: c.source, days: c.days,
+      paused: false, // filled in by the caller, which has the paused flags
+      products_live: byChain[c.id] || 0,
+      last_run: last, catalogue_id: st.catalogue_id || null,
+      last_ok_at: st.last_ok_at || null,
+      due_today: c.days.includes(now.getDay()),
+    };
+  });
+  for (const c of chains) c.paused = (await env.DEALS.get('chain:paused:' + c.chain)) === '1';
+  const cache = ((await env.DEALS.get('cache:check', 'json')) || {}).checked || [];
+  const out = {
+    ok: true,
+    snapshot: { generated_at: snap.generated_at, week_label: snap.week_label, total: offers.length, by_chain: byChain },
+    deploy, chains, runs: (log.runs || []).slice(-50).reverse(),
+    rubi, descriptions: { done: described, total: offers.length, by_lang: {
+      ar: offers.filter((o) => o.desc && o.desc.ar).length,
+      en: offers.filter((o) => o.desc && o.desc.en).length,
+      tr: offers.filter((o) => o.desc && o.desc.tr).length,
+    } },
+    actions: actions.slice(-30).reverse(),
+    cache,
+  };
+  out.alerts = alertsOf(out);
+  return out;
+}
+
+function alertsOf(d) {
+  const out = [];
+  const now = Date.now();
+  for (const c of d.chains) {
+    const last = c.last_run;
+    if (last && last.result === 'failed') out.push({ level: 'bad', text: `${c.name}: last run failed - ${(last.problems || []).join('; ')}` });
+    if (last && last.parsed && last.prev_count && last.parsed < last.prev_count * 0.6) out.push({ level: 'bad', text: `${c.name}: product count dropped over 40% (${last.prev_count} -> ${last.parsed})` });
+    if (c.due_today && !c.paused) {
+      const ok = c.last_ok_at && String(c.last_ok_at).slice(0, 10) === new Date().toISOString().slice(0, 10);
+      if (!ok) out.push({ level: 'warn', text: `${c.name}: catalogue day and no successful run yet today` });
+    }
+    if (c.paused) out.push({ level: 'skip', text: `${c.name}: paused` });
+  }
+  const cache = d.cache || [];
+  for (const c of cache) if (c.stale) out.push({ level: 'bad', text: `${c.path} still serves withdrawn content from the edge cache` });
+  if (!d.deploy) out.push({ level: 'warn', text: 'no deploy recorded yet' });
+  return out;
+}
+
+export async function handleAdmin(req, env, url, RUN_KEY) {
+  const path = url.pathname;
+
+  if (path === '/admin/setup') {
+    if (!RUN_KEY || url.searchParams.get('key') !== RUN_KEY) return json({ ok: false, error: 'forbidden' }, 403);
+    if (req.method === 'GET') {
+      return html(page('Set the admin password', `<main><form class="login" method="post">
+        <b>Set the admin password</b>
+        <p class="muted">One field. The password is typed by the vault, never by hand, and only its hash is stored.</p>
+        <input type="password" name="password" id="password" autocomplete="new-password" required minlength="12">
+        <button class="primary" type="submit">Save</button></form></main>`));
+    }
+    const ct = req.headers.get('content-type') || '';
+    const body = ct.includes('application/json')
+      ? await req.json().catch(() => ({}))
+      : Object.fromEntries(new URLSearchParams(await req.text()));
+    const pw = String(body.password || '');
+    if (pw.length < 12) return json({ ok: false, error: 'password too short' }, 400);
+    await env.DEALS.put('admin:hash', await hashPassword(pw));
+    await env.DEALS.put('admin:setup_at', new Date().toISOString());
+    return json({ ok: true, message: 'password set' });
+  }
+
+  if (path === '/admin/login') {
+    if (req.method === 'GET') {
+      return html(page('Admin sign-in', `<main><form class="login" method="post" id="loginform">
+        <b>Aktüel Vitrin admin</b>
+        <input type="password" name="password" id="password" autocomplete="current-password" required>
+        <button class="primary" type="submit">Sign in</button>
+        <p class="muted" id="err"></p></form></main>
+        <script>document.getElementById('loginform').addEventListener('submit',async(e)=>{e.preventDefault();
+        const r=await fetch('/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:document.getElementById('password').value})});
+        if(r.ok){location.href='/admin'}else{document.getElementById('err').textContent='Wrong password'}})</script>`));
+    }
+    const body = await req.json().catch(() => ({}));
+    const stored = await env.DEALS.get('admin:hash');
+    if (!stored) return json({ ok: false, error: 'no password set yet' }, 409);
+    if (!(await verifyPassword(String(body.password || ''), stored))) {
+      await env.DEALS.put('admin:login_failed', JSON.stringify({ at: new Date().toISOString() }));
+      return json({ ok: false, error: 'wrong password' }, 401);
+    }
+    const exp = Date.now() + 8 * 3600e3;
+    const mac = await sign(env, exp);
+    return json({ ok: true }, 200, { 'set-cookie': `av_admin=${exp}.${mac}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=28800` });
+  }
+
+  if (!(await authed(req, env))) {
+    if (path === '/admin/data' || path === '/admin/action') return json({ ok: false, error: 'sign in first' }, 401);
+    return Response.redirect(url.origin + '/admin/login', 302);
+  }
+
+  if (path === '/admin/data') return json(await adminData(env));
+
+  if (path === '/admin/action' && req.method === 'POST') {
+    const body = await req.json().catch(() => ({}));
+    const action = String(body.action || '');
+    const chain = body.chain ? String(body.chain) : null;
+    const started = Date.now();
+    let result = { ok: false, error: 'unknown action' };
+    if (action === 'run' && chain) {
+      const { runChain } = await import('./ingest.js');
+      result = await runChain(env, chain);
+    } else if (action === 'pause' && chain) {
+      await env.DEALS.put('chain:paused:' + chain, '1');
+      result = { ok: true, message: chain + ' paused' };
+    } else if (action === 'resume' && chain) {
+      await env.DEALS.delete('chain:paused:' + chain);
+      result = { ok: true, message: chain + ' resumed' };
+    } else if (action === 'check-cache') {
+      const paths = Array.isArray(body.paths) ? body.paths : [];
+      const checked = [];
+      for (const p of paths.slice(0, 20)) {
+        const res = await fetch('https://aktuel-vitrin.pages.dev' + p, { headers: { 'user-agent': 'AktuelVitrinAdmin/1.0' } });
+        const text = await res.text();
+        checked.push({ path: p, status: res.status, stale: /mf-|أسعار A101/.test(text), cache: res.headers.get('cf-cache-status') || null, age: res.headers.get('age') });
+      }
+      await env.DEALS.put('cache:check', JSON.stringify({ at: new Date().toISOString(), checked }));
+      result = { ok: true, checked };
+    }
+    const log = (await env.DEALS.get('admin:actions', 'json')) || [];
+    log.push({ at: new Date().toISOString(), action, chain, ok: Boolean(result.ok), result: JSON.stringify(result).slice(0, 300), duration_ms: Date.now() - started });
+    await env.DEALS.put('admin:actions', JSON.stringify(log.slice(-200)));
+    return json(result);
+  }
+
+  if (path === '/admin') {
+    return html(page('Aktüel Vitrin admin', `<header><b>Aktüel Vitrin · admin</b><a href="/admin/logout">Sign out</a></header>
+<main>
+  <section><h2>Overview</h2><div class="kpis" id="kpis"></div><p class="muted" id="deployline"></p></section>
+  <section><h2>Alerts</h2><div id="alerts" class="muted">loading…</div></section>
+  <section><h2>Chains</h2><div style="overflow:auto"><table id="chains"></table></div></section>
+  <section><h2>Run log (last 50)</h2><div style="overflow:auto"><table id="runs"></table></div></section>
+  <section><h2>Cache</h2><p class="muted">Paths withdrawn from the site that must not still be served. Check runs from the Worker against the live host.</p>
+    <div class="row"><input id="paths" value="/store/a101/ /offer/mf-a101-1YXB/" style="max-width:420px"><button class="primary" onclick="checkCache()">Check now</button></div>
+    <div id="cache" class="muted" style="margin-top:10px">not checked in this session</div></section>
+  <section><h2>Rubi</h2><div class="kpis" id="rubi"></div><div style="overflow:auto"><table id="rubilist"></table></div></section>
+  <section><h2>Descriptions</h2><div class="kpis" id="desc"></div></section>
+  <section><h2>Actions taken</h2><div style="overflow:auto"><table id="actions"></table></div></section>
+  <section><h2>Not available here</h2><p class="muted">Rebuild and deploy need a Node build, which the Worker cannot run. Publishing still happens through <code>scripts/publish.sh</code>; this panel shows the last deploy id and time instead of pretending to trigger one.</p></section>
+</main>
+<script>
+const esc=(s)=>String(s==null?'':s).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pill=(r)=>r==='ok'?'<span class="pill ok">ok</span>':r==='skipped'?'<span class="pill skip">skipped</span>':r==='failed'?'<span class="pill bad">failed</span>':'<span class="pill skip">'+esc(r||'—')+'</span>';
+let DATA=null;
+async function load(){
+  const r=await fetch('/admin/data'); if(!r.ok){location.href='/admin/login';return}
+  DATA=await r.json();
+  const s=DATA.snapshot||{};
+  document.getElementById('kpis').innerHTML=[
+    ['Total offers',s.total],['BİM',s.by_chain?.bim||0],['Şok',s.by_chain?.sok||0],
+    ['Pages',DATA.deploy?.pages||'—'],['Deploy',DATA.deploy?.id||'—'],
+    ['Snapshot',(s.generated_at||'').slice(0,16).replace('T',' ')],
+  ].map(([k,v])=>'<div class="kpi"><b>'+esc(v)+'</b><span>'+esc(k)+'</span></div>').join('');
+  document.getElementById('deployline').textContent=DATA.deploy?('last deploy '+DATA.deploy.id+' at '+DATA.deploy.at):'no deploy recorded yet';
+  const alerts=(DATA.alerts||[]);
+  document.getElementById('alerts').innerHTML=alerts.length?alerts.map(a=>'<div class="row" style="margin:4px 0"><span class="pill '+a.level+'">'+a.level+'</span><span>'+esc(a.text)+'</span></div>').join(''):'<span class="pill ok">all clear</span>';
+  document.getElementById('chains').innerHTML='<tr><th>Chain</th><th>Live products</th><th>Last run</th><th>Publication day</th><th>Catalogue</th><th>State</th><th>Actions</th></tr>'+
+    DATA.chains.map(c=>{const l=c.last_run||{};return '<tr><td><b>'+esc(c.name)+'</b></td><td>'+c.products_live+'</td><td>'+pill(l.result)+' <span class="muted">'+esc((l.at||'').slice(0,16).replace('T',' '))+' · '+esc(l.duration_ms||0)+'ms · '+esc(l.parsed||0)+' parsed · '+esc(l.published||0)+' published</span></td><td>'+c.days.map(d=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d]).join(' ')+'</td><td>'+esc(c.catalogue_id||'—')+'</td><td>'+(c.paused?'<span class="pill warn">paused</span>':'<span class="pill ok">active</span>')+'</td><td><div class="row"><button onclick="act(\\'run\\',\\''+c.chain+'\\')">Run now</button><button onclick="act(\\''+(c.paused?'resume':'pause')+'\\',\\''+c.chain+'\\')">'+(c.paused?'Resume':'Pause')+'</button></div></td></tr>'}).join('');
+  document.getElementById('runs').innerHTML='<tr><th>When</th><th>Chain</th><th>Result</th><th>Parsed</th><th>Published</th><th>Reason</th></tr>'+
+    DATA.runs.map(r=>'<tr><td class="muted">'+esc((r.at||'').slice(0,16).replace('T',' '))+'</td><td>'+esc(r.chain)+'</td><td>'+pill(r.result)+'</td><td>'+esc(r.parsed)+'</td><td>'+esc(r.published)+'</td><td class="muted">'+esc((r.problems||[]).join('; ')||r.note||'')+'</td></tr>').join('');
+  const rb=DATA.rubi||{};
+  document.getElementById('rubi').innerHTML=[['Questions',rb.total||0],['Answered with products',rb.answered_with_products||0],['Prose only',(rb.total||0)-(rb.answered_with_products||0)]].map(([k,v])=>'<div class="kpi"><b>'+esc(v)+'</b><span>'+esc(k)+'</span></div>').join('');
+  document.getElementById('rubilist').innerHTML='<tr><th>When</th><th>Language</th><th>Question</th><th>Products</th></tr>'+(rb.last||[]).slice(-20).reverse().map(q=>'<tr><td class="muted">'+esc((q.at||'').slice(0,16).replace('T',' '))+'</td><td>'+esc(q.lang)+'</td><td>'+esc(q.q)+'</td><td>'+esc(q.items||0)+'</td></tr>').join('');
+  const d=DATA.descriptions||{};
+  document.getElementById('desc').innerHTML=[['Described',(d.done||0)+' / '+(d.total||0)],['Arabic',d.by_lang?.ar||0],['English',d.by_lang?.en||0],['Turkish',d.by_lang?.tr||0]].map(([k,v])=>'<div class="kpi"><b>'+esc(v)+'</b><span>'+esc(k)+'</span></div>').join('');
+  document.getElementById('actions').innerHTML='<tr><th>When</th><th>Action</th><th>Chain</th><th>Result</th></tr>'+(DATA.actions||[]).map(a=>'<tr><td class="muted">'+esc((a.at||'').slice(0,16).replace('T',' '))+'</td><td>'+esc(a.action)+'</td><td>'+esc(a.chain||'')+'</td><td>'+(a.ok?'<span class="pill ok">ok</span>':'<span class="pill bad">failed</span>')+' <span class="muted">'+esc((a.result||'').slice(0,120))+'</span></td></tr>').join('');
+}
+async function act(action,chain){
+  if((action==='pause'||action==='run')&&!confirm(action==='pause'?('Pause '+chain+'? Its schedule stops until resumed.'):('Run '+chain+' now? It fetches the chain and, if valid, publishes the snapshot.')))return;
+  const r=await fetch('/admin/action',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action,chain})});
+  const j=await r.json(); alert(action+' '+chain+': '+(j.ok?'ok':'failed')+(j.problems?' - '+j.problems.join('; '):''));
+  load();
+}
+async function checkCache(){
+  const paths=document.getElementById('paths').value.split(/\\s+/).filter(Boolean);
+  if(!confirm('Check '+paths.length+' path(s) against the live host?'))return;
+  const r=await fetch('/admin/action',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'check-cache',paths})});
+  const j=await r.json();
+  document.getElementById('cache').innerHTML=(j.checked||[]).map(c=>'<div class="row" style="margin:4px 0"><span class="pill '+(c.stale?'bad':'ok')+'">'+(c.stale?'stale':'clear')+'</span><span>'+esc(c.path)+'</span><span class="muted">status '+esc(c.status)+' · cache '+esc(c.cache||'—')+' · age '+esc(c.age||'—')+'s</span></div>').join('')||'nothing checked';
+  load();
+}
+load();
+</script>`));
+  }
+
+  if (path === '/admin/logout') {
+    return Response.redirect(url.origin + '/admin/login', 302, { 'set-cookie': 'av_admin=; Path=/; Max-Age=0' });
+  }
+
+  return json({ ok: false, error: 'not found' }, 404);
+}
