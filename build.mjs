@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
 import { parseSize, unitPrice } from './pipeline/size.mjs';
+import { freshnessFromDisk } from './scripts/ingest/freshness.mjs';
 import { CATEGORIES, CAT_BY_SLUG } from './pipeline/taxonomy.mjs';
 import STAPLES from './pipeline/staples.mjs';
 import { createRequire } from 'node:module';
@@ -30,6 +31,37 @@ const ASSET_V = (() => {
     .map((f) => { try { return readFileSync(f, 'utf8'); } catch { return ''; } }).join('\n')).digest('hex').slice(0, 8);
 })();
 const asset = (f) => `/assets/${f}?v=${ASSET_V}`;
+
+// Each chain's read age against its own cadence. A chain that has missed more than
+// one of its publication days is stale: its prices still ship, because a frozen
+// site helps nobody, but they are marked wherever they are shown and the state is
+// carried into the published snapshot, the status endpoint and the alert path.
+const FRESH = freshnessFromDisk('.');
+const STALE = new Map(FRESH.filter((f) => f.stale).map((f) => [f.chain, f]));
+const STALE_T = {
+  ar: {
+    bar: 'آخر قراءة لهذا المتجر كانت في {d}. الكتالوج التالي لم يُقرأ بعد، فتحقّق من السعر في المتجر.',
+    never: 'لم نقرأ كتالوج هذا المتجر بعد. الأسعار المعروضة من قراءة سابقة، فتحقّق منها في المتجر.',
+    mark: 'قراءة متأخرة',
+  },
+  en: {
+    bar: 'This store was last read on {d}. The next catalogue has not been read yet, so check the price in the store.',
+    never: 'This store has never been read successfully. Check the price in the store.',
+    mark: 'stale read',
+  },
+  tr: {
+    bar: 'Bu marketin son okuması {d} tarihinde yapıldı. Yeni katalog henüz okunmadı; fiyatı mağazada doğrulayın.',
+    never: 'Bu marketin kataloğu hiç okunmadı. Fiyatı mağazada doğrulayın.',
+    mark: 'gecikmiş okuma',
+  },
+};
+// The read date that is already on the page, never a new timestamp to trust.
+const staleBar = (chainId, lang) => {
+  const f = STALE.get(chainId);
+  if (!f) return '';
+  const txt = f.never_read ? STALE_T[lang].never : STALE_T[lang].bar.replace('{d}', fmtDate(f.last_read_date, lang));
+  return `<p class="stalebar" role="status">${esc(txt)}</p>`;
+};
 
 let decodedTitles = 0;
 for (const o of data.offers) {
@@ -882,7 +914,7 @@ function calendarTable(lang) {
   // scrolls sideways or drops columns, and both hide the numbers people came for.
   const body = rows.map((r) => `<li class="calrow">
     <a class="calname" href="${esc(pathFor({ kind: 'store', store: r.id }, lang))}">${esc(r.name)}</a>
-    <span class="calcount"><b>${r.count}</b> ${esc(t.offers)}</span>
+    <span class="calcount"><b>${r.count}</b> ${esc(t.offers)}${STALE.has(r.id) ? ` <span class="calstale">${esc(STALE_T[lang].mark)}</span>` : ''}</span>
     <dl class="calmeta">
       <div><dt>${esc(t.publishesOn)}</dt><dd>${esc(r.dayNames)}</dd></div>
       <div><dt>${esc(t.nextExpected)}</dt><dd>${esc(r.nextLabel)}</dd></div>
@@ -989,6 +1021,7 @@ ${isHome ? '<link rel="stylesheet" href="' + asset('chat.css') + '">' : ''}
   <section class="topbar">
     ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'baskets') ? '' : `<span class="weekline"><span class="live"></span><span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · <b id="topcount">${(allOffers || offers).length}</b> ${esc(t.offers)}</span>`}
     <h1 class="h1-compact">${esc(h1)}</h1>
+    ${scope === 'store' ? staleBar(route.store, lang) : ''}
     ${(() => {
       // A page nobody links to is a page nobody finds: the store page points at its
       // week archive, and each archive page points back at the store.
@@ -1196,6 +1229,10 @@ writeFileSync('data/published.json', JSON.stringify({
   week_label: data.week_label,
   sources,
   counts: { total: published.length, ...countsByStore },
+  // Per-chain read age against its own cadence: the status endpoint and the alert
+  // path read this instead of guessing from a date on a page.
+  freshness: FRESH,
+  degraded: FRESH.some((f) => f.stale),
   // Only errors that explain a missing chain are carried: a 503 on one URL of a
   // chain that still produced 97 offers is noise, not a contradiction.
   errors: (data.errors || []).filter((e) => {
@@ -1642,6 +1679,7 @@ ${alts}
 </div></header>
 <main class="wrap" id="main">
   <nav class="crumb"><a href="${esc(pathFor({ kind: 'home' }, lang))}">${esc(t.home)}</a> / <a href="${esc(pathFor({ kind: 'store', store: o.store }, lang))}">${esc(storeName)}</a> / <a href="${esc(pathFor({ kind: 'cat', slug: o.category }, lang))}">${esc(catName)}</a></nav>
+  ${staleBar(o.store, lang)}
   <article class="offer">
     <div class="offer-media">
       <div class="offer-img"><span class="store ${o.store}">${esc(storeName)}</span><img src="${esc(img)}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="600" height="600"></div>

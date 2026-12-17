@@ -100,6 +100,30 @@ function eventsFromRun() {
   return out;
 }
 
+// A chain whose prices are older than its own cadence. This is the one failure a
+// visitor cannot see: the page still shows a date, and the date is still true.
+function eventsFromStale() {
+  const out = [];
+  const fresh = read('data/published.json', {}).freshness || [];
+  for (const f of fresh) {
+    if (!f || !f.stale) continue;
+    const last = f.last_read_date
+      ? `${ist(f.last_read_date + 'T12:00:00Z').toISOString().slice(0, 10)} (${f.missed_cycles} missed ${f.missed_cycles === 1 ? 'cycle' : 'cycles'})`
+      : 'never read';
+    out.push({
+      key: 'stale:' + f.chain + ':' + (f.last_read_date || 'never'),
+      subject: `Aktüel Vitrin: ${name(f.chain)} prices are stale (${last})`,
+      text: [
+        `${name(f.chain)} has not been read on its own publication days: ${last}.`,
+        `It publishes on ${(f.days || []).map((d) => DAY[d]).join(', ')}; the last expected read was ${f.expected_read_date}.`,
+        `Offers still live for it: ${money(f.count || 0)}. The site is marked degraded and the store page says the read is late.`,
+        `Run: ${RUN_URL || 'local run, no link'}`,
+      ].join('\n'),
+    });
+  }
+  return out;
+}
+
 function eventsFromWatch() {
   const out = [];
   const chains = read('data/chains.json', {});
@@ -142,7 +166,7 @@ async function send(ev) {
   return { ok: true };
 }
 
-const events = (WATCH ? eventsFromWatch() : eventsFromRun()).slice(0, 5);
+const events = (WATCH ? eventsFromWatch() : [...eventsFromRun(), ...eventsFromStale()]).slice(0, 5);
 const log = (entry) => {
   try { appendFileSync('data/alert-log.jsonl', JSON.stringify(entry) + '\n'); } catch { /* nothing to do */ }
 };

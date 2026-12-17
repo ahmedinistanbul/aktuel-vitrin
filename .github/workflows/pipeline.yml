@@ -64,8 +64,11 @@ jobs:
       # One email per real event, decided from the run's own recorded result.
       # if: always() matters: the pipeline exits 1 on failure, and that is exactly
       # the run whose alert must not be skipped.
+      # Only on a failed run: scripts/pipeline.mjs now runs scripts/alert.mjs itself
+      # as its own 'alert' step on the success path, and alert.mjs has no cross-run
+      # dedupe, so if: always() here would email every alert twice.
       - name: Alerts
-        if: always()
+        if: failure()
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           ALERT_TO: ${{ secrets.ALERT_TO }}

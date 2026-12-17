@@ -45,11 +45,20 @@ if [ "$api_count" != "$built_count" ]; then
 fi
 echo "api and build agree: $api_count offers"
 
+# A stale read must not pass as an ordinary success. The deploy still goes out -
+# freezing the site is worse - but it is recorded as degraded and the alert path
+# is told, so a silent success on old prices cannot happen.
+DEGRADED=$(python3 -c 'import json; d=json.load(open("data/published.json")); print(" ".join(f["chain"] for f in d.get("freshness", []) if f.get("stale")) or "")')
+if [ -n "$DEGRADED" ]; then
+  echo "DEGRADED: stale read shipped for: $DEGRADED" >&2
+  node scripts/alert.mjs || true
+fi
+
 # Record the deploy for the admin panel: id, time, page count.
 DEP_URL=$(npx wrangler pages deployment list --project-name aktuel-vitrin 2>/dev/null | grep -m1 -o 'https://[a-z0-9]*\.aktuel-vitrin\.pages\.dev' || true)
 DEP_ID=$(echo "$DEP_URL" | sed -E 's#https://([a-z0-9]+)\..*#\1#')
 cat > /tmp/deploy-last.json <<JSON
-{"id":"$DEP_ID","at":"$(date -u +%Y-%m-%dT%H:%M:%SZ)","pages":$(find dist -name index.html | wc -l),"offers":$built_count}
+{"id":"$DEP_ID","at":"$(date -u +%Y-%m-%dT%H:%M:%SZ)","pages":$(find dist -name index.html | wc -l),"offers":$built_count,"degraded":"${DEGRADED:-}"}
 JSON
 npx wrangler kv key put --namespace-id c44dfca8042448949bd298df5cdb2ac9 deploy:last --path /tmp/deploy-last.json --remote >/dev/null
 # SEO gate: a page cannot ship without canonical, hreflang and parseable structured data.

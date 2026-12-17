@@ -11,6 +11,7 @@
 import { readFileSync, writeFileSync, existsSync, appendFileSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validate, minProductsFor, stillOnSale, lastRuns, runForStatus, isDue, completeness, dropCheck } from './ingest/lib.mjs';
+import { freshnessFromDisk } from './ingest/freshness.mjs';
 
 const args = process.argv.slice(2);
 const flag = (n) => args.includes('--' + n);
@@ -460,6 +461,12 @@ async function pushStatus() {
     }),
     runs: log,
   };
+  // Read age per chain against its own cadence: the status carries it so the
+  // endpoint can name an overdue chain instead of only a same-day miss.
+  status.freshness = freshnessFromDisk('.');
+  status.overdue = status.freshness.filter((f) => f.stale || f.never_read || (f.missed_cycles || 0) >= 1).map((f) => f.chain);
+  status.stale = status.freshness.filter((f) => f.stale).map((f) => f.chain);
+  status.degraded = status.stale.length > 0;
   // Reverts done from the admin page write offers:v1 outside this pipeline, so the
   // history has to show them: read them back and carry them in the status.
   try {
@@ -473,6 +480,18 @@ async function pushStatus() {
   execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', 'ingest:status', '--path', '/tmp/ingest-status.json', '--remote'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: token }, stdio: 'pipe' });
   return 'run log and status pushed';
 }
+
+// The alert path runs on every publish run: a failed run, a chain that dropped, or
+// a chain whose prices are older than its own cadence. A send that fails is logged
+// and dropped by alert.mjs itself; an alert must never be the reason a publish fails.
+await step('alert', () => {
+  try {
+    const out = execFileSync('bash', ['-lc', 'node scripts/alert.mjs'], { env: process.env, stdio: 'pipe' }).toString().trim();
+    return out.split('\n').pop() || 'no alert needed';
+  } catch (e) {
+    return 'alert step could not run: ' + String((e && e.message) || e).slice(0, 120);
+  }
+});
 
 await step('status', pushStatus);
 

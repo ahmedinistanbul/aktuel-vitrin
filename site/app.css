@@ -540,6 +540,11 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 .site-foot { padding-bottom: 5.5rem; }
 .listpage, .monidx, .baskets, .calendar { padding-bottom: 4.5rem; }
 .listbar a { box-shadow: 0 6px 18px rgba(16, 61, 44, .28); }
+/* A chain whose prices are older than its own cadence says so, where its prices
+   are: a quiet note would be the same as no note. */
+.stalebar { margin: .75rem 0 0; padding: 10px 12px; border-radius: 10px; background: #FFF4E5; border: 1px solid #F0C36D; color: #6b4a00; font-size: 13.5px; font-weight: 600; }
+.calstale { display: inline-block; margin-inline-start: .4rem; padding: 2px 8px; border-radius: 999px; background: #FFF4E5; border: 1px solid #F0C36D; color: #6b4a00; font-size: 11.5px; font-weight: 700; }
+
 /* The list's three actions are one block: stacked full width on a phone, side by
    side when there is room, so none of them is an orphan on a second row. */
 .lbtns { display: grid; grid-template-columns: 1fr; gap: .5rem; margin: 1rem 0 .5rem; }

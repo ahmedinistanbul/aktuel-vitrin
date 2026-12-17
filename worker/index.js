@@ -332,17 +332,34 @@ export default {
       const now = new Date();
       const dow = ist(now).getUTCDay();
       const today = ist(now).toISOString().slice(0, 10);
+      // The pipeline writes each chain's read age against its own cadence. A chain
+      // that missed two cycles, or was never read at all, is overdue whether or not
+      // today happens to be one of its days; the same-day check stays as a second
+      // signal for a chain that is due right now and has not run yet.
+      const fresh = new Map(((st.freshness || [])).map((f) => [f.chain, f]));
       const chains = (st.chains || []).map((c) => {
         const dueToday = (c.days || []).includes(dow);
         const ranToday = c.last_ok_at && ist(new Date(c.last_ok_at)).toISOString().slice(0, 10) === today;
-        return { ...c, overdue: Boolean(dueToday && !ranToday), stale_hours: c.last_ok_at ? Math.round((now - new Date(c.last_ok_at)) / 36e5) : null };
+        const f = fresh.get(c.chain) || {};
+        const stale = f.stale === true;
+        const missed = typeof f.missed_cycles === 'number' ? f.missed_cycles : null;
+        return {
+          ...c,
+          stale, missed_cycles: missed, never_read: f.never_read === true,
+          expected_read_date: f.expected_read_date || null,
+          overdue: stale || (missed !== null && missed >= 1) || Boolean(dueToday && !ranToday),
+          stale_hours: c.last_ok_at ? Math.round((now - new Date(c.last_ok_at)) / 36e5) : null,
+        };
       });
       const hb = await env.DEALS.get('heartbeat', 'json');
       const deploy = await env.DEALS.get('deploy:last', 'json');
       return json({
         ok: true, updated_at: st.updated_at, published_at: deploy ? deploy.at : null, deploy: deploy || null,
         heartbeat: hb ? hb.at : null,
-        chains, overdue: chains.filter((c) => c.overdue).map((c) => c.chain), runs: (st.runs || []).slice(-20),
+        chains, freshness: st.freshness || [],
+        overdue: chains.filter((c) => c.overdue).map((c) => c.chain),
+        stale: chains.filter((c) => c.stale).map((c) => c.chain),
+        runs: (st.runs || []).slice(-20),
       });
     }
     if (u.pathname === '/api/ask' && req.method === 'POST') {
