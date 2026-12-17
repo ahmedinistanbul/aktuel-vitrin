@@ -366,3 +366,7 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 .chain-note { display: inline-flex; align-items: center; gap: 4px; }
 .chain-note svg { flex: none; opacity: .75; }
 [dir="rtl"] .chain-note .ic-int { transform: scaleX(-1); }
+
+/* The price per kilo or litre, under the shelf price. */
+.unitp { font-size: .78rem; color: var(--muted, #6b7280); margin-top: .15rem; font-variant-numeric: tabular-nums; }
+.unitp.muted { font-style: italic; }

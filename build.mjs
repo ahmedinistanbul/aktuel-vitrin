@@ -1,5 +1,6 @@
 // Build the static site: node build.mjs
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync } from 'node:fs';
+import { parseSize, unitPrice } from './pipeline/size.mjs';
 import { CATEGORIES, CAT_BY_SLUG } from './pipeline/taxonomy.mjs';
 
 const SITE = process.env.SITE || 'https://aktuel-vitrin.pages.dev';
@@ -79,6 +80,7 @@ const T = {
     loadMore: 'عرض المزيد', shown: 'عرض {n} من {m}', noResults: 'لا توجد عروض مطابقة.',
     disc: 'خصم', price: 'السعر', any: 'الكل', activeFilters: 'فلاتر مفعّلة', clearAll: 'مسح الكل',
     emptyWhy: 'لا توجد عروض تطابق {f}. جرّب تخفيف الفلاتر أو مسحها.',
+    noSize: 'الحجم غير مذكور',
     priceBands: { u50: 'أقل من 50 ₺', '50-100': '50–100 ₺', '100-200': '100–200 ₺', '200p': '200 ₺ وأكثر' },
     catalogue: 'كتالوج', weekDeals: 'عروض الأسبوع',
     endsOn: 'ينتهي {d}', priceReadOn: 'السعر في {d}', filter: 'فلترة', allOffers: 'كل العروض', sortBy: 'الترتيب', showAll: 'اعرض {n} عرضاً', close: 'إغلاق',
@@ -104,6 +106,7 @@ const T = {
     loadMore: 'Show more', shown: 'Showing {n} of {m}', noResults: 'No offers match.',
     disc: 'Discount', price: 'Price', any: 'Any', activeFilters: 'Active filters', clearAll: 'Clear all',
     emptyWhy: 'No offers match {f}. Try loosening or clearing the filters.',
+    noSize: 'Size not stated',
     priceBands: { u50: 'under 50 ₺', '50-100': '50–100 ₺', '100-200': '100–200 ₺', '200p': '200 ₺ and up' },
     catalogue: 'Catalogue', weekDeals: "Week's deals",
     endsOn: 'Ends {d}', priceReadOn: 'Price as of {d}', filter: 'Filter', allOffers: 'All offers', sortBy: 'Sort', showAll: 'Show {n} offers', close: 'Close',
@@ -129,6 +132,7 @@ const T = {
     loadMore: 'Daha fazla', shown: '{n} / {m} gösteriliyor', noResults: 'Eşleşen fırsat yok.',
     disc: 'İndirim', price: 'Fiyat', any: 'Tümü', activeFilters: 'Aktif filtreler', clearAll: 'Tümünü temizle',
     emptyWhy: '{f} için fırsat yok. Filtreleri gevşetmeyi veya temizlemeyi deneyin.',
+    noSize: 'Boyut belirtilmemiş',
     priceBands: { u50: '50 ₺ altı', '50-100': '50–100 ₺', '100-200': '100–200 ₺', '200p': '200 ₺ ve üzeri' },
     catalogue: 'Katalog', weekDeals: 'Haftanın Fırsatları',
     endsOn: "{d}'e kadar", priceReadOn: "{d} fiyatı", filter: 'Filtrele', allOffers: 'Tüm fırsatlar', sortBy: 'Sırala', showAll: '{n} fırsatı göster', close: 'Kapat',
@@ -339,7 +343,16 @@ const WEEK_END = (() => {
   if (!mo) return null;
   return `${m[3]}-${String(mo).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
 })();
-(data.offers || []).forEach(fixBrandUnit);
+// The size the chain published, and the price per kilo or litre when it is known.
+// Nothing is guessed: no size means no per-unit price, and the page says so.
+const withUnitPrice = (o) => {
+  const size = parseSize(o.title, o.unit);
+  if (size.grams || size.litres || size.pieces) o.size = size;
+  const up = unitPrice(o.price, size);
+  if (up) o.unit_price = { value: Math.round(up.value * 100) / 100, unit: up.unit };
+  return o;
+};
+(data.offers || []).forEach((o) => { fixBrandUnit(o); withUnitPrice(o); });
 const moneyParts = (v, lang) => { const full = money(v, lang); return { num: full.replace(/\s*\u20BA$/, ''), cur: '\u20BA' }; };
 const offerPath = (lang, id) => (lang === 'ar' ? '/offer/' : `/${lang}/offer/`) + id + '/';
 
@@ -369,6 +382,7 @@ function cardHTML(o, lang) {
 <div class="thumb">${o.discount_pct ? `<span class="disc">\u2212${o.discount_pct}%</span>` : ''}<span class="store ${o.store}">${STORE_BADGE[o.store]}</span><img src="${esc(imgOf(o))}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="400" height="320" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"></div>
 <div class="body"><h3 class="title">${esc(o.title)}</h3>${o.unit ? `<div class="unit">${esc(o.unit)}</div>` : ''}
 <div class="prices"><span class="price"><span class="num">${esc(pr.num)}</span><span class="cur">${pr.cur}</span></span>${o.old_price ? `<span class="old">${money(o.old_price, lang)}</span>` : ''}</div>
+${o.unit_price ? `<div class="unitp">${esc(unitLine(o.unit_price))}</div>` : `<div class="unitp muted">${esc(t.noSize)}</div>`}
 ${endTxt ? `<div class="meta endline"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(endTxt)}</div>` : ''}</div></a>`;
 }
 
@@ -376,6 +390,11 @@ const trStampToIso = (s) => {
   const m = String(s || '').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
   return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : null;
 };
+
+// The price per kilo or litre, written the way the shelf does: ₺/kg, ₺/L.
+// "500.00 ₺/kg" is one left-to-right run. Inside an Arabic line the bidi
+// algorithm would otherwise reorder it to "kg / 500.00", so it is isolated.
+const unitLine = (up) => `\u2066${up.value.toFixed(2)} \u20BA/${up.unit}\u2069`;
 
 const sortOffers = (list) => [...list].sort((a, b) => (b.discount_pct || 0) - (a.discount_pct || 0) || a.price - b.price);
 
@@ -387,7 +406,7 @@ function pageShell({ lang, route, title, desc, body, offers, h1, lead, scope }) 
   const readDate = fmtDate(String(data.generated_at || '').slice(0, 10), lang);
   // Only the fields the page's own scripts read: the full offer objects carry three
   // descriptions each and a source URL, and none of that is used in the browser.
-  const CLIENT_FIELDS = ['id', 'title', 'brand', 'unit', 'price', 'old_price', 'discount_pct', 'store', 'category', 'image', 'valid', 'source', 'price_stamped'];
+  const CLIENT_FIELDS = ['id', 'title', 'brand', 'unit', 'price', 'old_price', 'discount_pct', 'store', 'category', 'image', 'valid', 'source', 'price_stamped', 'unit_price'];
   const slim = (o) => {
     const out = {};
     for (const k of CLIENT_FIELDS) if (o[k] !== undefined && o[k] !== null) out[k] = o[k];
@@ -659,7 +678,7 @@ const CTA_NOTE = {
   tr: 'Mağazanın kendi sitesini yeni sekmede açar. Kasada geçerli fiyat esastır.',
 };
 const LBL = {
-  ar: { price: 'السعر', was: 'قبل الخصم', save: 'الخصم', brand: 'الماركة', size: 'العبوة', store: 'المتجر', cat: 'القسم', cat2: 'الكتالوج', valid: 'ساري', read: 'قُرئ في', related: 'عروض مشابهة', back: 'كل العروض', source: 'صفحة المصدر' },
+  ar: { price: 'السعر', was: 'قبل الخصم', save: 'الخصم', brand: 'الماركة', size: 'العبوة', store: 'المتجر', cat: 'القسم', cat2: 'الكتالوج', valid: 'ساري', read: 'قُرئ في', unitPrice: 'سعر الوحدة', related: 'عروض مشابهة', back: 'كل العروض', source: 'صفحة المصدر' },
   en: { price: 'Price', was: 'Was', save: 'Discount', brand: 'Brand', size: 'Pack size', store: 'Store', cat: 'Category', cat2: 'Catalogue', valid: 'Valid', read: 'Read on', related: 'Similar offers', back: 'All offers', source: 'Source page' },
   tr: { price: 'Fiyat', was: 'Eski fiyat', save: 'İndirim', brand: 'Marka', size: 'Gramaj', store: 'Market', cat: 'Kategori', cat2: 'Katalog', valid: 'Geçerlilik', read: 'Okunma', related: 'Benzer fırsatlar', back: 'Tüm fırsatlar', source: 'Kaynak sayfa' },
 };
@@ -748,7 +767,8 @@ ${alts}
       <p class="offer-sentence">${esc(o.desc && o.desc[lang] ? o.desc[lang] : sentence)}</p>
       <dl class="facts">
         ${o.brand ? `<div><dt>${esc(l.brand)}</dt><dd>${esc(o.brand)}</dd></div>` : ''}
-        ${o.unit ? `<div><dt>${esc(l.size)}</dt><dd>${esc(o.unit)}</dd></div>` : ''}
+        ${o.unit ? `<div><dt>${esc(l.size)}</dt><dd>\u2066${esc(o.unit)}\u2069</dd></div>` : ''}
+        <div><dt>${esc(l.unitPrice)}</dt><dd>${o.unit_price ? esc(unitLine(o.unit_price)) : `<span class="muted">${esc(t.noSize)}</span>`}</dd></div>
         <div><dt>${esc(l.store)}</dt><dd>${esc(storeName)}</dd></div>
         <div><dt>${esc(l.cat)}</dt><dd><a href="${esc(pathFor({ kind: 'cat', slug: o.category }, lang))}">${esc(catName)}</a></dd></div>
         <div><dt>${esc(l.cat2)}</dt><dd>${esc(catLabelOf(o, lang))}</dd></div>

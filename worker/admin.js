@@ -150,6 +150,10 @@ async function adminData(env) {
     }
   } catch (e) { versions = []; }
   versions.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  // The pipeline pushes the same catalogue under each deploy id, so three rows
+  // with one timestamp are one version, not three.
+  const seenAt = new Set();
+  versions = versions.filter((v) => (seenAt.has(v.at) ? false : (seenAt.add(v.at), true)));
   const prev = versions.find((v) => v.at && snap.generated_at && String(v.at) < String(snap.generated_at)) || null;
   const dayAgo = versions.find((v) => v.at && Date.now() - new Date(v.at).getTime() >= 20 * 3600e3) || null;
   const deltaOf = (from) => {
@@ -358,7 +362,8 @@ async function load(){
   document.getElementById('deployline').textContent=DATA.deploy?('last deploy '+DATA.deploy.id+' at '+fmt(DATA.deploy.at)+' (Istanbul)'):'no deploy recorded yet';
   const dlt=DATA.delta;
   document.getElementById('deployline').textContent=(DATA.deploy?('last deploy '+DATA.deploy.id+' at '+fmt(DATA.deploy.at)+' (Istanbul)'):'no deploy recorded yet')
-    +(dlt?(' · since the previous publish ('+fmt(dlt.since)+'): '+(dlt.total>=0?'+':'')+dlt.total+' offers'+Object.keys(dlt.by_chain).map(k=>' · '+k+' '+(dlt.by_chain[k]>=0?'+':'')+dlt.by_chain[k]).join('')):'');
+    +(dlt?(' · since the previous publish ('+fmt(dlt.since)+'): '+(dlt.total>=0?'+':'')+dlt.total+' offers'+Object.keys(dlt.by_chain).map(k=>' · '+k+' '+(dlt.by_chain[k]>=0?'+':'')+dlt.by_chain[k]).join(''))
+      :((DATA.versions||[]).length?(' · no earlier snapshot to compare with yet (every version so far carries the same catalogue)'):' · no versioned snapshots in KV yet'));
   const alerts=(DATA.alerts||[]);
   document.getElementById('alerts').innerHTML=alerts.length?alerts.map(a=>'<div class="row" style="margin:4px 0"><span class="pill '+a.level+'">'+a.level+'</span><span>'+esc(a.text)+'</span></div>').join(''):'<span class="pill ok">all clear</span>';
   document.getElementById('chains').innerHTML='<tr><th>Chain</th><th>Live products</th><th>Last run</th><th>Publication day</th><th>Catalogue</th><th>State</th><th>Actions</th></tr>'+
@@ -367,7 +372,7 @@ async function load(){
     DATA.runs.map(r=>'<tr><td class="muted">'+esc(fmt(r.at))+'</td><td>'+esc(r.chain)+'</td><td>'+pill(r.result)+'</td><td>'+esc(r.parsed)+'</td><td>'+esc(r.published)+'</td><td class="muted">'+esc((r.problems||[]).join('; ')||r.note||'')+'</td></tr>').join('');
   const vers=DATA.versions||[];
   document.getElementById('versions').innerHTML='<tr><th>Published</th><th>Version</th><th>Total</th><th>By chain</th><th>Now</th><th></th></tr>'+
-    vers.map((v,i)=>'<tr><td class="muted">'+esc(fmt(v.at))+'</td><td><code>'+esc(v.id)+'</code></td><td>'+esc(v.total)+'</td><td class="muted">'+Object.keys(v.by_chain).map(k=>esc(k)+' '+v.by_chain[k]).join(' · ')+'</td><td>'+(i===0?'<span class="pill ok">current</span>':'')+'</td><td>'+(i===0?'':'<button class="danger" onclick="revert(\''+esc(v.key)+'\',\''+esc(v.id)+'\')">Restore</button>')+'</td></tr>').join('');
+    (vers.length?vers.map((v,i)=>'<tr><td class="muted">'+esc(fmt(v.at))+'</td><td><code>'+esc(v.id)+'</code></td><td>'+esc(v.total)+'</td><td class="muted">'+Object.keys(v.by_chain).map(k=>esc(k)+' '+v.by_chain[k]).join(' · ')+'</td><td>'+(i===0?'<span class="pill ok">current</span>':'')+'</td><td>'+(i===0?'':'<button class="danger" onclick="revert(\\''+esc(v.key)+'\\',\\''+esc(v.id)+'\\')">Restore</button>')+'</td></tr>').join(''):'<tr><td colspan="6" class="muted">No versioned snapshots in KV yet. The pipeline writes snapshot:&lt;deploy id&gt; on every publish; until it does, there is nothing to restore.</td></tr>');
   const rb=DATA.rubi||{};
   document.getElementById('rubi').innerHTML=[['Questions',rb.total||0],['Answered with products',rb.answered_with_products||0],['Prose only',(rb.total||0)-(rb.answered_with_products||0)],['Model answered',rb.modelled||0],['Model errors',rb.model_errors||0]].map(([k,v])=>'<div class="kpi"><b>'+esc(v)+'</b><span>'+esc(k)+'</span></div>').join('');
   document.getElementById('rubilist').innerHTML='<tr><th>When</th><th>Language</th><th>Question</th><th>Products</th></tr>'+(rb.last||[]).slice(-20).reverse().map(q=>'<tr><td class="muted">'+esc(fmt(q.at))+'</td><td>'+esc(q.lang)+'</td><td>'+esc(q.q)+'</td><td>'+esc(q.items||0)+'</td></tr>').join('');

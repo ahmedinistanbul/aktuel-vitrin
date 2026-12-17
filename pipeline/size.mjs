@@ -1,0 +1,71 @@
+// Sizes and per-unit prices. The catalogues write the size in the title, in the
+// unit field, or both, and the shopper's real question is the price per kilo or
+// per litre. Everything here is arithmetic on strings the chain published - no
+// size is ever guessed: when nothing parses, the answer is "size not stated".
+const NUM = (s) => {
+  const m = String(s || '').match(/(\d+(?:[.,]\d+)?)/);
+  if (!m) return null;
+  const v = parseFloat(m[1].replace(',', '.'));
+  return Number.isFinite(v) && v > 0 ? v : null;
+};
+
+// "500 g", "1,5 kg", "2 lt", "330 ml", "1 L", "6 x 200 ml", "12'li", "36'lı"
+export function parseSize(title, unit) {
+  const text = `${title || ''} ${unit || ''}`.toLowerCase().replace(/\u00a0/g, ' ');
+  let grams = null;
+  let litres = null;
+  let pieces = null;
+
+  // A multi-pack, written either way round: "6 x 200 ml" and "330 ml x 24".
+  // Turkish suffixes follow the number with an apostrophe ("36'lı"), and \b does
+  // not work after ş/ı/ğ, so the boundaries are explicit lookaheads.
+  const END = '(?![a-zçğıöşü0-9])';
+  const unitOf = (u) => ({ kg: ['g', 1000], gr: ['g', 1], g: ['g', 1], lt: ['l', 1000], l: ['l', 1000], ml: ['l', 1], cl: ['l', 10] }[u]);
+  const packA = text.match(new RegExp('(\\d{1,3})\\s*[x×]\\s*(\\d+(?:[.,]\\d+)?)\\s*(kg|gr|g|lt|l|ml|cl)' + END));
+  const packB = text.match(new RegExp('(\\d+(?:[.,]\\d+)?)\\s*(kg|gr|g|lt|l|ml|cl)\\s*[x×]\\s*(\\d{1,3})' + END));
+  const pack = packA ? { n: NUM(packA[1]), each: NUM(packA[2]), u: packA[3] } : packB ? { n: NUM(packB[3]), each: NUM(packB[1]), u: packB[2] } : null;
+  if (pack && pack.n && pack.each) {
+    const [kind, scale] = unitOf(pack.u) || ['g', 1];
+    const total = pack.n * pack.each * scale;
+    if (kind === 'g') grams = total; else litres = total / 1000;
+    pieces = pack.n;
+  }
+
+  if (grams == null && litres == null) {
+    const w = text.match(/(\d+(?:[.,]\d+)?)\s*(kg|kilo|gr|g)\b/);
+    if (w) grams = NUM(w[1]) * (w[2] === 'kg' || w[2] === 'kilo' ? 1000 : 1);
+    const v = text.match(/(\d+(?:[.,]\d+)?)\s*(lt|l|litre|cl|ml)\b/);
+    if (v) {
+      const n = NUM(v[1]);
+      const u = v[2];
+      litres = u === 'ml' ? n / 1000 : u === 'cl' ? n / 100 : n;
+    }
+  }
+
+  // A count of pieces: "12'li", "6 lı", "10 adet".
+  const p = text.match(/(\d{1,3})\s*(?:'|’)?\s*(?:li|lı|lu|lü|adetli|adet)(?![a-zçğıöşü0-9])/);
+  if (p) pieces = pieces || NUM(p[1]);
+
+  // "36 g 36'lı" is 36 pieces of 36 g, not one 36 g bar: when a piece count follows
+  // the weight, the pack total is the product of the two.
+  if (pieces && pieces > 1 && grams && grams * pieces <= 50000) {
+    const order = text.search(/\d+\s*(?:kg|gr|g)(?![a-zçğıöşü0-9])/);
+    const porder = text.search(/\d+\s*(?:'|’)?\s*(?:li|lı|lu|lü|adet)(?![a-zçğıöşü0-9])/);
+    if (order >= 0 && porder > order) grams = grams * pieces;
+  }
+  if (pieces && pieces > 1 && litres && litres * pieces <= 50) {
+    const order = text.search(/\d+(?:[.,]\d+)?\s*(?:lt|l|ml|cl)(?![a-zçğıöşü0-9])/);
+    const porder = text.search(/\d+\s*(?:'|’)?\s*(?:li|lı|lu|lü|adet)(?![a-zçğıöşü0-9])/);
+    if (order >= 0 && porder > order) litres = litres * pieces;
+  }
+
+  return { grams, litres, pieces };
+}
+
+// Price per kilo or per litre, only when the size is known.
+export function unitPrice(price, size) {
+  if (!Number.isFinite(price) || !size) return null;
+  if (size.grams && size.grams > 0) return { value: (price / size.grams) * 1000, unit: 'kg' };
+  if (size.litres && size.litres > 0) return { value: price / size.litres, unit: 'L' };
+  return null;
+}

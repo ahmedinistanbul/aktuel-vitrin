@@ -227,17 +227,27 @@ await step('weekly-snapshot', () => {
   const day = now.toISOString().slice(0, 10);
   const file = `data/history/${week}.json`;
   const prev = readJson(file, null);
-  const map = new Map(((prev && prev.rows) || []).map((r) => [r[0], r]));
+  // A row keeps enough of the product to rebuild the week later: a week whose
+  // prices survive but whose titles do not is not an archive. Older files hold
+  // compact [id, store, price, day] tuples and are read as they are.
+  const keyOf = (r) => (Array.isArray(r) ? r[0] : r.id);
+  const priceOf = (r) => (Array.isArray(r) ? r[2] : r.price);
+  const map = new Map(((prev && prev.rows) || []).map((r) => [keyOf(r), r]));
   let added = 0;
   for (const o of pub.offers) {
-    const row = [o.id, o.store, Math.round(o.price * 100) / 100, day];
+    const row = {
+      id: o.id, store: o.store, price: Math.round(o.price * 100) / 100, day,
+      title: o.title, unit: o.unit || '', old_price: o.old_price ?? null,
+      discount_pct: o.discount_pct ?? null, image: o.image || '',
+      category: o.category || '', valid: o.valid || null,
+    };
     const had = map.get(o.id);
-    if (!had) { map.set(o.id, row); added++; } else if (row[2] < had[2]) map.set(o.id, row);
+    if (!had) { map.set(o.id, row); added++; } else if (row.price < priceOf(had)) map.set(o.id, row);
   }
   writeJson(file, {
     week, day, updated_at: now.toISOString(),
     count: map.size, added_today: added,
-    rows: [...map.values()].sort((a, b) => (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : a[2] - b[2])),
+    rows: [...map.values()].sort((a, b) => (keyOf(a) < keyOf(b) ? -1 : keyOf(a) > keyOf(b) ? 1 : 0)),
   });
   return `${week}: ${map.size} products stored (+${added} new today)`;
 });

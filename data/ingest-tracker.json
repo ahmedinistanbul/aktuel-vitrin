@@ -1,0 +1,29 @@
+{
+ "updated_at": "2026-12-17T01:36:00+03:00",
+ "batches": [
+  {
+   "source": "marketfiyati.org.tr (TÜBİTAK BİLGEM)",
+   "chain_counts": {
+    "carrefoursa": 220,
+    "hakmar": 220,
+    "a101": 220,
+    "migros": 220,
+    "tarimkredi": 220
+   },
+   "total_offers": 1100,
+   "branch_scope": "median of each chain's branch prices nationwide, not one branch",
+   "last_checked": {
+    "16.12.2026": 1100
+   },
+   "expiry": "n/a - live shelf prices",
+   "status": "HELD - not published",
+   "reason": "Terms page forbids sharing/copying content with third parties; no open-data licence published. Footer all rights reserved.",
+   "evidence": "https://marketfiyati.org.tr/kullanim-kosullari (Sorumluluk Reddi paragraph)"
+  }
+ ],
+ "published_now": {
+  "bim": 333,
+  "sok": 238,
+  "note": "own catalogue pages, weekly, already live"
+ }
+}

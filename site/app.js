@@ -111,6 +111,7 @@
       (o.unit ? '<div class="unit">' + esc(o.unit) + '</div>' : '') +
       '<div class="prices"><span class="price"><span class="num">' + esc(moneyNum(o.price)) + '</span><span class="cur">\u20BA</span></span>' +
       (o.old_price ? '<span class="old">' + money(o.old_price) + '</span>' : '') + '</div>' +
+      (o.unit_price ? '<div class="unitp">' + '\u2066' + esc(o.unit_price.value.toFixed(2)) + ' \u20BA/' + esc(o.unit_price.unit) + '\u2069' + '</div>' : '') +
       (end ? '<div class="meta endline"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>' + esc(end) + '</div>' : '') +
       '</div></a>';
   }
