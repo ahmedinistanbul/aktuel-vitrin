@@ -1,11 +1,17 @@
 name: worker-deploy
 
-# The Worker is deployed by hand on purpose: it is not part of the page build, and
-# a Worker deploy replaces the code that serves /api/* while the pages stay put.
-# Runs only when someone dispatches it, with the same Cloudflare token the
-# pipeline uses (repo secret), so the token never has to leave the vault.
+# The Worker serves /api/*, separately from the page build. A change under worker/
+# ships when it lands on main, because a Worker left behind the pages it answers for
+# is the same silent staleness we closed on the data side: the site looks current
+# and the API is old. Anything else stays a deliberate act, and the manual entry
+# point remains, with the same Cloudflare token the pipeline uses (repo secret), so
+# the token never has to leave the vault.
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'worker/**'
   workflow_dispatch:
 
 concurrency:
