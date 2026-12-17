@@ -14,7 +14,15 @@
   var loading = null;
   // The service worker keeps the shell and the last offers payload for a weak
   // connection. It never caches /api: a stale price is worse than no price.
-  try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(function () {}); } catch (e) {}
+  try {
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      navigator.serviceWorker.register('/sw.js').catch(function () {});
+      // Chrome checks for a new worker at most about once a day on its own, so a
+      // fixed worker could sit unused for a day while the old one kept serving the
+      // home page at a store URL whenever a navigation failed. Ask on every load.
+      navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update().catch(function () {}); }).catch(function () {});
+    }
+  } catch (e) {}
 
   var SRC = document.documentElement.getAttribute('data-offers-src') || '/data/page.json';
   function loadAll() {

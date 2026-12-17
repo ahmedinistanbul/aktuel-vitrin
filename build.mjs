@@ -27,7 +27,10 @@ const decodeEnt = (v) => String(v == null ? '' : v)
 // themselves: a deploy that changes them changes the URL, and the old copy in a
 // browser cache is simply never asked for again.
 const ASSET_V = (() => {
-  return createHash('sha1').update(['site/app.css', 'site/app.js', 'site/lexicon.js', 'site/sheets.js', 'site/list.js', 'site/chat.css']
+  // site/sw.js is hashed as its template, before __BUILD__ is substituted, so a
+  // change to the worker alone moves the version too: a worker fix that kept the
+  // old cache name was indistinguishable from no change at all.
+  return createHash('sha1').update(['site/app.css', 'site/app.js', 'site/lexicon.js', 'site/sheets.js', 'site/list.js', 'site/chat.css', 'site/sw.js']
     .map((f) => { try { return readFileSync(f, 'utf8'); } catch { return ''; } }).join('\n')).digest('hex').slice(0, 8);
 })();
 const asset = (f) => `/assets/${f}?v=${ASSET_V}`;
