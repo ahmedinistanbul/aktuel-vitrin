@@ -372,6 +372,7 @@ const pathFor = (route, lang) => {
   if (route.kind === 'list') return `${base}list/`;
   if (route.kind === 'searchIndex') return `${base}search/`;
   if (route.kind === 'search') return `${base}search/${route.slug}/`;
+  if (route.kind === 'deals') return `${base}deals/${route.band}/`;
   if (route.kind === 'page') {
     return route.base === 'store' ? `${base}store/${route.store}/page/${route.n}/` : `${base}page/${route.n}/`;
   }
@@ -679,6 +680,7 @@ ${isHome ? '<link rel="stylesheet" href="/assets/chat.css">' : ''}
     <button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>${esc(t.filter)}</span><span class="fcount" id="fcount" hidden>0</span></button>
   </section>`}
   ${(scope === 'store' || scope === 'catalog' || scope === 'calendar' || scope === 'list' || scope === 'searchIndex') ? '' : `<div class="chips storerow">${storeChips}</div>`}
+  ${isHome ? `<div class="chips dealrow">${[30, 40, 50].map((b) => `<a class="chip" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `خصم ${b}% وأكثر` : lang === 'tr' ? `%${b} ve üzeri` : `${b}% off and more`)}</a>`).join('')}</div>` : ''}
   ${isHome ? `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi" aria-controls="rubi-sheet"><span class="rubi-badge" aria-hidden="true">\u2726</span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>` : ''}
   ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex') ? '' : `<div class="sectrow"><h2>${esc(t.allOffers)}</h2><span class="sortnote">${esc(t.sortSmart)}</span></div>`}
   ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex') ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => cardHTML(o, lang)).join('\n')}</div>`}
@@ -720,6 +722,10 @@ const slugOf = (s) => String(s).toLowerCase()
   .replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c')
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 for (const st of STAPLES) routes.push({ kind: 'search', slug: slugOf(st.tr), q: st });
+// Discount bands as pages, so the chips have a link behind them: 30%+, 40%+, 50%+.
+for (const band of [30, 40, 50]) {
+  if (data.offers.filter((o) => (o.discount_pct || 0) >= band).length >= 10) routes.push({ kind: 'deals', band });
+}
 for (const s of STORES) if (data.offers.some((o) => o.store === s.id)) routes.push({ kind: 'store', store: s.id });
 // Real pages behind the "more" control, so the list is walkable with JavaScript off
 // and every offer is reachable by a link from the page before it.
@@ -771,6 +777,7 @@ const offersFor = (route, lang) => {
   // any chain, and the per-chain totals compare all of them.
   if (route.kind === 'list') return data.offers;
   if (route.kind === 'searchIndex') return [];
+  if (route.kind === 'deals') return data.offers.filter((o) => (o.discount_pct || 0) >= route.band);
   if (route.kind === 'search') {
     const q = route.q[lang] || route.q.tr;
     const scored = data.offers
@@ -860,7 +867,17 @@ for (const lang of LANGS) {
   for (const route of routes) {
     const offers = route.kind === 'search' ? offersFor(route, lang) : sortOffers(offersFor(route));
     let h1 = t.h1, lead = t.lead, title, desc, scope = 'all';
-    if (route.kind === 'searchIndex') {
+    if (route.kind === 'deals') {
+      scope = 'deals';
+      h1 = lang === 'ar' ? `خصومات ${route.band}% وأكثر` : lang === 'tr' ? `%${route.band} ve üzeri indirimler` : `${route.band}% off and more`;
+      lead = lang === 'ar'
+        ? `كل عرض هذا الأسبوع بخصم ${route.band}% أو أكثر، مرتباً بالأنسب. صفحة ثابتة تعمل بلا جافاسكربت.`
+        : lang === 'tr'
+          ? `Bu hafta %${route.band} ve üzeri indirimli tüm fırsatlar, öne çıkanlar önce. JavaScript gerekmeyen sabit sayfa.`
+          : `Every offer this week at ${route.band}% off or more, best matches first. A static page that works without JavaScript.`;
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+    } else if (route.kind === 'searchIndex') {
       scope = 'searchIndex';
       h1 = lang === 'ar' ? 'ابحث في العروض' : lang === 'tr' ? 'Fırsatlarda ara' : 'Search the offers';
       lead = lang === 'ar'

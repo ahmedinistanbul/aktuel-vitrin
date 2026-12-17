@@ -439,3 +439,5 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 .searchidx button { padding: .7rem 1.1rem; border: 0; border-radius: 999px; background: var(--brand, #0b6b4f); color: #fff; font: inherit; font-weight: 700; }
 .staples { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem; }
 .staple { padding: .4rem .8rem; border: 1px solid var(--line, #e5e7eb); border-radius: 999px; text-decoration: none; color: inherit; font-size: .85rem; }
+
+.dealrow .chip { text-decoration: none; }
