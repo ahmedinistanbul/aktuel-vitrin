@@ -421,3 +421,10 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 .lrow { grid-template-columns: 1fr auto auto auto auto; }
 
 .calnote { font-size: .78rem; color: var(--muted, #6b7280); margin: .6rem 0 0; }
+
+/* Add-to-list button on the offer page. */
+.btn-add { display: inline-flex; align-items: center; gap: .4rem; margin: .7rem 0 .3rem; padding: .6rem 1rem;
+  border: 1px solid var(--brand, #0b6b4f); background: #fff; color: var(--brand, #0b6b4f); border-radius: 999px;
+  font: inherit; font-weight: 700; font-size: .9rem; cursor: pointer; }
+.btn-add span { font-size: 1.1rem; line-height: 1; }
+.btn-add.done { background: var(--brand, #0b6b4f); color: #fff; }

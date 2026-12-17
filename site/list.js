@@ -135,7 +135,15 @@
     var el = e.target.closest ? e.target : null;
     if (!el) return;
     var add = el.closest('[data-add]');
-    if (add) { e.preventDefault(); e.stopPropagation(); window.avList.add(add.getAttribute('data-add')); return; }
+    if (add) {
+      e.preventDefault(); e.stopPropagation();
+      window.avList.add(add.getAttribute('data-add'));
+      if (add.classList && add.classList.contains('btn-add')) {
+        add.classList.add('done');
+        setTimeout(function () { add.classList.remove('done'); }, 1200);
+      }
+      return;
+    }
     var inc = el.closest('[data-inc]');
     if (inc) { e.preventDefault(); var i1 = inc.getAttribute('data-inc'); var cur = read().filter(function (x) { return x.id === i1; })[0]; window.avList.setQty(i1, (cur ? cur.qty : 1) + 1); return; }
     var dec = el.closest('[data-dec]');
