@@ -1277,12 +1277,32 @@ const altTokens = (s2) => normTitle(s2).split(' ').filter((w) => w.length >= 3 &
 // coffee glass). Two shared words, or one shared word when the shorter title has
 // almost nothing else in it, is the line between a real alternative and a word
 // that happens to appear twice.
+// A brand is learned from the catalogue itself, never from a hand-written list: a
+// word that leads five or more different products is a brand word, not a product
+// type. The set is rebuilt on every build, so it follows the catalogue.
+const BRAND_TOKENS = (() => {
+  const lead = new Map();
+  for (const o of data.offers) {
+    const first = altTokens(o.title)[0];
+    if (first) lead.set(first, (lead.get(first) || 0) + 1);
+  }
+  const set = new Set();
+  for (const [w, n] of lead) if (n >= 5) set.add(w);
+  return set;
+})();
 const sharesTypeWord = (a, b) => {
   const A = altTokens(a); const B = altTokens(b);
   const setB = new Set(B);
   const shared = A.filter((w) => setB.has(w));
-  if (shared.length >= 2) return true;
-  if (shared.length === 1) return Math.min(A.length, B.length) <= 2;
+  const sharedType = shared.filter((w) => !BRAND_TOKENS.has(w));
+  if (sharedType.length >= 2) return true;
+  if (sharedType.length === 1) {
+    // One shared word is enough only when it is the head of the shorter title
+    // ("Tıraş Köpüğü" against a shaving foam), not a word that merely appears in
+    // a long name ("Muz" in a baby purée is not a banana).
+    const shorter = A.length <= B.length ? A : B;
+    return shorter.length <= 2 && shorter[shorter.length - 1] === sharedType[0];
+  }
   return false;
 };
 const comparable = (o, x) => {
