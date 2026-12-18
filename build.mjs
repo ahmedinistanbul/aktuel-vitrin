@@ -20,7 +20,7 @@ const VERIFY_META = '<meta name="google-site-verification" content="_WcVKm9TcupG
 // page declared only the data-URI icon.
 const ICON_LINKS = `<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23E11D48'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3E%E2%82%BA%3C/text%3E%3C/svg%3E`;
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23E11D48'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3E%E2%82%BA%3C/text%3E%3C/svg%3E">`;
 const data = JSON.parse(readFileSync('data/offers.json', 'utf8'));
 // Some chain feeds carry HTML entities inside the product name ("T&#252;rk"), and
 // they reach the page as literal text. Decode once, here, so every title the site
@@ -223,7 +223,7 @@ const T = {
     calNote: 'هذه أيام الزحف عندنا لا مواعيد معلنة من المتجر: قد يقدّم المتجر كتالوجه أو يؤخره، ونتحقق كل يوم في الموعد.',
     storeNow: 'عروض المتجر اليوم',
     priceBands: { u50: 'أقل من 50 ₺', '50-100': '50–100 ₺', '100-200': '100–200 ₺', '200p': '200 ₺ وأكثر' },
-    catalogue: 'كتالوج', weekDeals: 'عروض الأسبوع',
+    catalogue: 'كتالوج', weekDeals: 'عروض الأسبوع', storeDeals: 'عروض المتجر',
     endsOn: 'ينتهي {d}', priceReadOn: 'السعر في {d}', filter: 'فلترة', allOffers: 'كل العروض', sortBy: 'الترتيب', showAll: 'اعرض {n} عرضاً', close: 'إغلاق',
     rubiStrip: 'ابنِ سلتك حسب ميزانيتك', rubiKicker: 'مساعد الميزانية',
     disclaimer: 'الأسعار والصور كما نشرتها المتاجر في كتالوجاتها الرسمية. قد تتغير الأسعار أو تنتهي الكميات داخل المتجر، فتحقّق من السعر عند الشراء. هذا الموقع غير تابع لأي من المتاجر ولا يمثلها.',
@@ -293,7 +293,7 @@ const T = {
     calNote: 'These are our check days, not dates the store announced: a store can move its catalogue earlier or later, and we look again on the scheduled day.',
     storeNow: "This store's offers today",
     priceBands: { u50: 'under 50 ₺', '50-100': '50–100 ₺', '100-200': '100–200 ₺', '200p': '200 ₺ and up' },
-    catalogue: 'Catalogue', weekDeals: "Week's deals",
+    catalogue: 'Catalogue', weekDeals: "Week's deals", storeDeals: 'Store deals',
     endsOn: 'Ends {d}', priceReadOn: 'Price as of {d}', filter: 'Filter', allOffers: 'All offers', sortBy: 'Sort', showAll: 'Show {n} offers', close: 'Close',
     rubiStrip: 'build a basket to your budget', rubiKicker: 'Budget assistant',
     disclaimer: 'Prices and images are as published by the stores in their own catalogues. Prices can change or sell out in store, so check the price at the till. This site is not affiliated with, or endorsed by, any store.',
@@ -363,8 +363,8 @@ const T = {
     calNote: 'Bunlar marketin ilan ettiği tarihler değil, bizim kontrol günlerimiz: market kataloğunu öne veya geriye alabilir; planlanan günde yeniden bakıyoruz.',
     storeNow: 'Bu marketin güncel fırsatları',
     priceBands: { u50: '50 ₺ altı', '50-100': '50–100 ₺', '100-200': '100–200 ₺', '200p': '200 ₺ ve üzeri' },
-    catalogue: 'Katalog', weekDeals: 'Haftanın Fırsatları',
-    endsOn: "{d}'e kadar", priceReadOn: "{d} fiyatı", filter: 'Filtrele', allOffers: 'Tüm fırsatlar', sortBy: 'Sırala', showAll: '{n} fırsatı göster', close: 'Kapat',
+    catalogue: 'Katalog', weekDeals: 'Haftanın Fırsatları', storeDeals: 'Fırsat Ürünleri',
+    endsOn: "{d} tarihine kadar", priceReadOn: "{d} fiyatı", filter: 'Filtrele', allOffers: 'Tüm fırsatlar', sortBy: 'Sırala', showAll: '{n} fırsatı göster', close: 'Kapat',
     rubiStrip: 'bütçene göre sepet kur', rubiKicker: 'Bütçe asistanı',
     disclaimer: 'Fiyatlar ve görseller marketlerin kendi kataloglarında yayınladığı gibidir. Fiyatlar değişebilir veya stok bitebilir; kasada kontrol edin. Bu site hiçbir markete bağlı değildir.',
     sources: 'Kaynaklar', sourcesNote: 'Her marketin resmî katalog sayfasını haftada bir kez, tarama kurallarına uyarak okuyoruz; her fırsatla birlikte ürün bağlantısını ve katalog tarihini saklıyoruz.',
@@ -640,7 +640,7 @@ const catLabelOf = (o, lang) => {
   if (o.source === 'marketfiyati') return 'Market Fiyatı';
   if (o.store === 'bim') return `${T[lang].catalogue} ${rangeLabel(o.valid, lang)}`.trim();
   if (o.store === 'sok') return T[lang].weekDeals;
-  return 'Fırsat Ürünleri';
+  return T[lang].storeDeals;
 };
 
 // The cards a visitor sees before scrolling load with the page; a card that is

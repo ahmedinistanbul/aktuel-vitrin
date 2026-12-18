@@ -47,6 +47,17 @@ for (const f of files) {
   const missing = LANGS.filter((l) => !alts.includes(l));
   if (missing.length) problems.push({ url, problem: `hreflang missing ${missing.join(',')}` });
 
+  // A tag that is never closed swallows whatever follows it. An unterminated
+  // <link rel="icon" href="data:..."> ate the JSON-LD script on every shell page:
+  // the regex above still found a parseable block in the raw string, while the
+  // browser rendered that JSON as visible text and the page shipped with no
+  // structured data at all. So the head's tags must be closed, and nothing may be
+  // escaped into text where a script was meant.
+  if (/&lt;script/i.test(html)) problems.push({ url, problem: 'a script tag is escaped into visible text' });
+  for (const line of html.split('\n')) {
+    if (line.startsWith('<link') && !line.trimEnd().endsWith('>')) problems.push({ url, problem: 'unclosed <link> tag' });
+  }
+
   const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   if (!blocks.length) problems.push({ url, problem: 'no JSON-LD' });
   for (const b of blocks) {
@@ -139,7 +150,7 @@ for (const p of problems) {
 // These are the ones that must never ship. Image dimensions and short descriptions
 // are reported but do not block, because a fix for them is cosmetic next to a
 // page with no canonical at all.
-const FATAL = [/^no <title>/, /^no meta description/, /^no canonical/, /^hreflang missing/, /^no JSON-LD/, /^JSON-LD does not parse/, /^offer missing/, /^sitemap missing from the build/, /^robots\.txt missing from the build/, /^robots\.txt has no Sitemap line/, /^robots\.txt disallows/, /^404\.html missing from the build/, /^404\.html claims a canonical/, /^404\.html does not carry noindex/, /^404\.html carries the home page title/, /^404\.html has no title/, /\/404\.html is in /, /\/404\.html has dir /, /\/404\.html claims a canonical/, /\/404\.html missing from the build/];
+const FATAL = [/^no <title>/, /^no meta description/, /^no canonical/, /^hreflang missing/, /^no JSON-LD/, /^JSON-LD does not parse/, /^unclosed <link>/, /^a script tag is escaped/, /^offer missing/, /^sitemap missing from the build/, /^robots\.txt missing from the build/, /^robots\.txt has no Sitemap line/, /^robots\.txt disallows/, /^404\.html missing from the build/, /^404\.html claims a canonical/, /^404\.html does not carry noindex/, /^404\.html carries the home page title/, /^404\.html has no title/, /\/404\.html is in /, /\/404\.html has dir /, /\/404\.html claims a canonical/, /\/404\.html missing from the build/];
 const fatal = problems.filter((p) => FATAL.some((re) => re.test(p.problem)));
 console.log(`checked ${checked} pages, ${problems.length} problems, ${fatal.length} fatal`);
 for (const [k, n] of Object.entries(byProblem).sort((a, b) => b[1] - a[1])) {
