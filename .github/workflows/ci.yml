@@ -1,0 +1,52 @@
+name: ci
+
+# The check that was missing. Until now the only test moment was inside the pipeline,
+# after a merge and after a deploy: a pull request that broke `node build.mjs` was
+# merged and shipped a failing run. This runs on every pull request, needs no
+# secrets, and fails in seconds.
+#
+# The build step is the important one: the pipeline's own tests cover the parsers,
+# the row rules, the run log and the assistant, and none of them executes the site
+# build. A one-line log statement that read a variable outside its scope passed all
+# four and broke the build.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Parser tests
+        run: node scripts/tests/parse.test.mjs
+
+      - name: Row rules tests
+        run: node scripts/tests/rowrules.test.mjs
+
+      - name: Run history tests
+        run: node scripts/tests/runs.test.mjs
+
+      - name: Chat answer tests
+        run: node scripts/tests/assistant.test.mjs
+
+      # One language, from the committed data, with no network and no secrets.
+      - name: Build one language
+        run: PAGES=ar node build.mjs
+
+      - name: The build produced a page and a sitemap
+        run: |
+          test -f dist/index.html
+          test -f dist/sitemap.xml
+          grep -q '<url>' dist/sitemap.xml
