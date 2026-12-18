@@ -377,16 +377,29 @@ export default {
         const missed = typeof f.missed_cycles === 'number' ? f.missed_cycles : null;
         return {
           ...c,
+          // The row used to mix the two without saying so: due_today and ran_today
+          // came from the stored row (written by the last run) while overdue was
+          // recomputed here, so a row could read "due_today: false" next to
+          // "overdue: true" and look like it contradicted itself. These two are now
+          // computed in Istanbul days like overdue, and the stored pair is kept
+          // under `stored` with the snapshot's own timestamp. The rest of the row
+          // (count, catalogue id, last_ok_at) still comes from the snapshot.
+          due_today: dueToday,
+          ran_today: Boolean(ranToday),
           stale, missed_cycles: missed, never_read: f.never_read === true,
           expected_read_date: f.expected_read_date || null,
           overdue: stale || (missed !== null && missed >= 1) || Boolean(dueToday && !ranToday),
           stale_hours: c.last_ok_at ? Math.round((now - new Date(c.last_ok_at)) / 36e5) : null,
+          stored: { due_today: c.due_today, ran_today: c.ran_today, as_of: st.updated_at || null },
         };
       });
       const hb = await env.DEALS.get('heartbeat', 'json');
       const deploy = await env.DEALS.get('deploy:last', 'json');
       return json({
         ok: true, updated_at: st.updated_at, published_at: deploy ? deploy.at : null, deploy: deploy || null,
+        // What each part of the payload is, so nothing has to be guessed: the chain
+        // rows are live, the snapshot they were built from is not.
+        provenance: { chains: 'mixed', freshness: 'stored', runs: 'stored', heartbeat: 'live', deploy: 'stored', as_of: st.updated_at || null },
         heartbeat: hb ? hb.at : null,
         chains, freshness: st.freshness || [],
         overdue: chains.filter((c) => c.overdue).map((c) => c.chain),
