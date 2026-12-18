@@ -36,6 +36,31 @@ export const ageHours = (readAt, now = new Date()) => {
   return (now.getTime() - t) / 3600000;
 };
 
+// A stable, unique-per-row part of an offer id. See the note where it is used.
+const codeInUrl = (u) => {
+  const s = String(u || '');
+  const m = s.match(/-p-(\d+)(?:[/?#]|$)/) || s.match(/-(\d+)\.html(?:[?#]|$)/) || s.match(/(?:^|\/)(\d{4,})(?:[/?#]|$)/);
+  return m ? m[1] : null;
+};
+const slug = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const shortHash = (v) => {
+  let h = 5381;
+  const s = String(v || '');
+  for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+  return h.toString(36).slice(0, 6);
+};
+const offerIdPart = (it, title) => {
+  const fromUrl = codeInUrl(it.url);
+  if (fromUrl) return fromUrl;
+  const own = String(it.id || '').trim();
+  if (/^\d{3,}$/.test(own)) return own;
+  const base = own || String(it.url || '') || title;
+  const full = slug(base) || 'row';
+  // Long enough to stay readable, short enough for a URL, and the hash keeps two
+  // rows that share a prefix apart.
+  return full.length > 48 ? `${full.slice(0, 48)}-${shortHash(base)}` : full;
+};
+
 export function loadFileSource({ id, now = new Date(), maxAgeHours = MAX_AGE_HOURS, file = null }) {
   const path = file || `data/${id}.json`;
   if (!existsSync(path)) {
@@ -67,7 +92,15 @@ export function loadFileSource({ id, now = new Date(), maxAgeHours = MAX_AGE_HOU
     if (price === null || price <= 0 || price > 100000) { problems.push(`"${title.slice(0, 30)}" without a usable price`); continue; }
     const old = num(it.old_price != null ? it.old_price : it.was);
     const row = fixBrandUnit({ brand: String(it.brand || '').trim(), unit: String(it.unit || '').trim() });
-    const idPart = String(it.id || it.url || title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+    // The offer id has to be stable and unique, and a slug alone is neither: Vatan
+    // names two products "...-sm-x130nzaetur-gri" and "...-sm-x130nzsetur-gumus",
+    // which are the same 60 characters, so truncating the slug silently merged two
+    // different tablets into one id and the validator refused the whole chain. The
+    // product code is the part that is actually unique: Vatan ends its URLs in
+    // "-153427.html", CarrefourSA in "-p-30078021". Take that when it exists; keep
+    // a slug short with a hash of the whole string when it does not; and never let
+    // two rows leave with the same id.
+    const idPart = offerIdPart(it, title);
     offers.push({
       id: `${id}-${idPart}`,
       store: id,
@@ -90,5 +123,18 @@ export function loadFileSource({ id, now = new Date(), maxAgeHours = MAX_AGE_HOU
   if (!offers.length) {
     return { offers: [], items, read_at: readAt, blocker: `the file holds ${items.length} rows and none of them is a priced product (${problems.slice(0, 3).join('; ')})`, withhold: true };
   }
+  // Last line of defence: a duplicate id fails the chain's validation, and one bad
+  // row must not cost a whole chain. Suffix the later ones and say so.
+  const used = new Set();
+  let suffixed = 0;
+  for (const o of offers) {
+    if (!used.has(o.id)) { used.add(o.id); continue; }
+    let n = 2;
+    while (used.has(`${o.id}-${n}`)) n++;
+    o.id = `${o.id}-${n}`;
+    used.add(o.id);
+    suffixed++;
+  }
+  if (suffixed) problems.push(`${suffixed} row(s) shared an id with an earlier row and were numbered to keep ids unique`);
   return { offers, items, read_at: readAt, problems, blocker: null };
 }
