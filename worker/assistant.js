@@ -47,7 +47,7 @@ export async function describeBatch(env, offers, size = 8) {
   return { done, remaining: offers.filter((o) => !o.desc || !o.desc.ar || !o.desc.en || !o.desc.tr).length, text: text.slice(0, 600) };
 }
 
-const STORE_NAME = { bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', happy: 'Happy Center' };
+const STORE_NAME = { bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', happy: 'Happy Center', migros: 'Migros', gratis: 'Gratis' };
 // One shape for every item the chat hands back. The pages show the brand, the pack
 // size, the discount, the end date and the per-unit price; the chat used to build its
 // own object at eight places and dropped all five, so a brand that existed in the data
@@ -196,6 +196,8 @@ const STORE_WORDS = [
   ['sok', /(\bşok\b|\bsok\b|شوك)/i],
   ['bizimtoptan', /(bizim\s?toptan|بيزيم)/i],
   ['happy', /(happy\s?center|\bhappy\b|هابي)/i],
+  ['migros', /(migros|ميجروس|ميغروس)/i],
+  ['gratis', /(gratis|جراتيس|غراتيس)/i],
 ];
 
 function phraseIn(hayTokens, phraseTokens) {
@@ -1039,6 +1041,7 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
     })),
   };
 }
+
 
 
 

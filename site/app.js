@@ -40,7 +40,7 @@
   var LANG = document.documentElement.getAttribute('data-lang') || 'tr';
   var T = JSON.parse(document.getElementById('ui-strings').textContent);
   var PAGE = 40;
-  var BADGE = { bim: 'B\u0130M', sok: '\u015eok', bizimtoptan: 'Bizim Toptan' };
+  var BADGE = { bim: 'B\u0130M', sok: '\u015eok', bizimtoptan: 'Bizim Toptan', migros: 'Migros', gratis: 'Gratis' };
   var OFFER_BASE = document.documentElement.getAttribute('data-offer-base') || '/offer/';
   var API = 'https://aktuel-vitrin-api.ahmedinistanbul.workers.dev';
   var GEN = document.documentElement.getAttribute('data-generated') || '';
@@ -357,3 +357,4 @@
   }
   // grid pages show exactly the snapshot they were built from; no live swap
 })();
+

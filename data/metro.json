@@ -1,0 +1,12 @@
+{
+ "chain": "metro",
+ "source_url": "https://www.metro-tr.com/Guncel-Fiyatlar",
+ "read_at": "2026-12-18T20:20:34.000Z",
+ "read_by": "browser (our own session, one page, human pace)",
+ "catalog": "Güncel Fiyatlar",
+ "cards": 16,
+ "unpriced": 16,
+ "count": 0,
+ "items": [],
+ "note": "16 product tiles read on /Guncel-Fiyatlar; none carries a price on the public page (prices need a Metro customer login). The price host guncelfiyatlar.metro-tr.com serves robots.txt \"User-agent: * / Disallow: /\", so it is not read."
+}

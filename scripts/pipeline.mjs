@@ -159,7 +159,27 @@ await step('fetch-parse-validate', async () => {
     // One chain's bad day must not stop the others from publishing: record it and
     // carry on, and let the run end as failed with the reason named.
     if (!cat) { failures.push(`${chain.id}: ${(lastErr && lastErr.message) || 'no catalogue'}`); results.push(`${chain.id}: FAILED - ${(lastErr && lastErr.message) || 'no catalogue'}`); continue; }
-    if (cat.blocker) { results.push(`${chain.id}: blocked (${cat.blocker.slice(0, 80)})`); continue; }
+    if (cat.blocker) {
+      results.push(`${chain.id}: blocked (${cat.blocker.slice(0, 120)})`);
+      // A file-fed source whose browser read is too old, or missing, publishes
+      // nothing: its offers leave the site instead of sitting there as prices
+      // nobody has looked at for two days. Only a chain that says so with
+      // withhold:true does this, so a live chain's bad day still keeps the last
+      // good catalogue up, which is the rule everywhere else.
+      if (cat.withhold && !DRY) {
+        const data = readJson(PATHS.offers, { offers: [], sources: [] });
+        const kept = (data.offers || []).filter((o) => o.store !== chain.id);
+        const removed = (data.offers || []).length - kept.length;
+        if (removed) {
+          const counts = { total: kept.length };
+          for (const o of kept) counts[o.store] = (counts[o.store] || 0) + 1;
+          const sources = (data.sources || []).filter((s) => s.store !== chain.id);
+          writeJson(PATHS.offers, { ...data, generated_at: new Date().toISOString(), offers: kept, counts, sources });
+          results.push(`${chain.id}: withheld, ${removed} offers removed from the site`);
+        }
+      }
+      continue;
+    }
     const check = validate(chain.id, cat.offers, prev, minProductsFor(chain.id));
     // A chain that failed its own completeness check has already said why. Keep that
     // sentence instead of the generic "no products parsed" it would otherwise log.

@@ -1,0 +1,119 @@
+// Gratis: the store's own search API (a retter.io call), the same one its category
+// pages use. No login: the query travels base64-encoded in the URL and the prices
+// come back in kuruş.
+//
+// The catalogue is the first page of each top-level category, the unit the store
+// itself pages in. Gratis prints a second, lower price on every product ("Gratis
+// Kart ile", Gold/Platinum), but that price needs the loyalty card, so the offer
+// carries the shelf price the store charges everyone.
+import { classifyBim } from '../../../pipeline/taxonomy.mjs';
+
+const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: ahmedinistanbul@gmail.com)';
+const BASE = 'https://api.gratis.retter.io/1oakekr4e/CALL/Search/search/default';
+const SITE = 'https://www.gratis.com';
+const CATEGORIES = ['501', '502', '503', '504', '505', '506', '507', '508', '509', '510', '511', '514', '515', '516'];
+const PAGE_SIZE = 24;
+const DELAY = 400;
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export function searchUrl(query) {
+  const data = Buffer.from(JSON.stringify({ query }), 'utf8').toString('base64');
+  return `${BASE}?__culture=tr_TR&__platform=WEB&data=${data}&__isbase64=true`;
+}
+
+export async function searchCategory(categoryId, from = 0, size = PAGE_SIZE) {
+  const url = searchUrl({ filters: [{ filterId: 'categories', filterValues: [categoryId] }], from, searchTerm: '', size, sortBy: [] });
+  const res = await fetch(url, {
+    headers: { 'User-Agent': UA, Accept: 'application/json', 'Accept-Language': 'tr' },
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status} on category ${categoryId}`);
+  const body = await res.json();
+  if (!body || !Array.isArray(body.data)) throw new Error(`unexpected payload on category ${categoryId}`);
+  return body;
+}
+
+// Gratis names its own top-level shelf for every product; the shared keyword rules
+// only decide the supermarket items, whose own shelf is food.
+const GRATIS_CATS = {
+  'Makyaj': 'personal-care',
+  'Cilt Bakım': 'personal-care',
+  'Saç Bakım': 'personal-care',
+  'Parfüm & Deodorant': 'personal-care',
+  'Erkek Bakım': 'personal-care',
+  'Kişisel Bakım': 'personal-care',
+  'Duş & Banyo': 'personal-care',
+  'Hijyen & Bakım': 'personal-care',
+  'Güneş Ürünleri': 'personal-care',
+  'Anne & Bebek': 'baby-kids',
+  'Ev & Yaşam': 'home-living',
+  'Elektrikli Ürünler': 'home-living',
+  'Moda & Aksesuar': 'clothing',
+};
+
+const categoryOf = (a, brand) => {
+  const shelf = (a.categories || [])[0];
+  const slug = GRATIS_CATS[shelf];
+  return slug || classifyBim(a.displayName, brand);
+};
+
+const lira = (kurus) => Math.round(Number(kurus)) / 100;
+const sizeTail = (name) => (String(name).match(/(\d+(?:[.,]\d+)?\s*(?:kg|gr|g|l|lt|ml|cl|adet|li|lu)\b.*)$/i) || [])[1] || '';
+const imageOf = (p) => ((p.imageUrls || [])[0] || {}).fileUrl || '';
+
+function toOffer(p) {
+  const a = p.attributes || {};
+  const prices = p.prices || {};
+  const price = lira(prices.normalPrice || prices.discountedPrice);
+  const brand = a.brand || '';
+  const cats = a.categories || [];
+  return {
+    id: 'gratis-' + p.id,
+    store: 'gratis',
+    title: a.displayName,
+    brand,
+    unit: sizeTail(a.displayName),
+    price,
+    old_price: null,
+    discount_pct: null,
+    image: imageOf(p),
+    url: p.shareLink || SITE,
+    source_url: BASE,
+    category: categoryOf(a, brand),
+    valid: null,
+    catalog: cats[cats.length - 1] || 'Gratis',
+  };
+}
+
+export default {
+  id: 'gratis',
+  name: 'Gratis',
+  source: BASE,
+  days: [3], // Wednesday
+  async fetchCatalogue() {
+    const seen = new Set();
+    const offers = [];
+    let rows = 0;
+    for (const [i, categoryId] of CATEGORIES.entries()) {
+      if (i) await sleep(DELAY);
+      const body = await searchCategory(categoryId);
+      for (const p of body.data) {
+        rows++;
+        if (!p.id || p.isActive === false) continue;
+        if (p.stockStatus === 'OUT_OF_STOCK') continue;
+        const o = toOffer(p);
+        if (!o.title || !o.image || !(o.price > 0) || seen.has(o.id)) continue;
+        seen.add(o.id);
+        offers.push(o);
+      }
+    }
+    if (!offers.length) throw new Error('no products parsed from ' + BASE);
+    return {
+      catalogueId: 'gratis-top-categories',
+      offers,
+      cards: rows,
+      note: `${offers.length} products from the first page of ${CATEGORIES.length} top-level categories`,
+    };
+  },
+};
