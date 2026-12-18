@@ -10,6 +10,7 @@
 
 import { readFileSync, writeFileSync, existsSync, appendFileSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validate, minProductsFor, stillOnSale, lastRuns, runForStatus, isDue, completeness, dropCheck } from './ingest/lib.mjs';
 import { freshnessFromDisk } from './ingest/freshness.mjs';
 
@@ -467,8 +468,14 @@ await step('push-catalogue', () => {
     const raw = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'offers:v1', '--namespace-id', ns, '--remote', '--text'], { env, stdio: 'pipe' }).toString();
     live = JSON.parse(raw);
   } catch { live = null; }
-  const same = Boolean(live && live.generated_at && live.generated_at === published.generated_at
-    && Array.isArray(live.offers) && live.offers.length === (published.offers || []).length);
+  // Compare what KV actually holds, not the date it was generated: a build that adds
+  // a brand, a unit or a corrected field to the same catalogue leaves generated_at and
+  // the offer count alone, and the old check skipped the write, so the pages carried
+  // the change and the API did not. A hash of the offers sees any change at all.
+  const contentHash = (obj) => createHash('sha1').update(JSON.stringify((obj && obj.offers) || [])).digest('hex');
+  const same = Boolean(live && Array.isArray(live.offers)
+    && live.offers.length === (published.offers || []).length
+    && contentHash(live) === contentHash(published));
   if (same) {
     CATALOGUE_UNCHANGED = true;
     return `catalogue unchanged (${published.generated_at}, ${(published.offers || []).length} offers): no write`;
@@ -707,4 +714,5 @@ await runTail();
 // steps failed is worse than no signal at all: the exit code comes from the run.
 console.log(`pipeline finished in ${Math.round((Date.now() - started) / 1000)}s${run.ok ? '' : ' with failures'}`);
 process.exit(run.ok ? 0 : 1);
+
 
