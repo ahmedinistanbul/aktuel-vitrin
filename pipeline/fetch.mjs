@@ -95,7 +95,7 @@ export async function collect(opts = {}) {
         await sleep(delay);
       }
     }
-    let sokCount = 0;
+    let sokCount = 0;  // reassigned to 0 when the chain fails the completeness check
     let pages = 0;
     let advertised = null;
     let totalPages = null;
@@ -120,7 +120,11 @@ export async function collect(opts = {}) {
       linkTotal += links.length;
       const fresh = links.filter((l) => !allLinks.has(l));
       if (!fresh.length) break;
-      if (totalPages && p >= totalPages) { pages = p; await sleep(delay); break; }
+      // The last page is parsed before the walk stops. The stop used to sit above
+      // this loop, so the final page's links were counted but its products were
+      // never read: on 17 Dec that was the whole last page, 21 of the 558 the chain
+      // advertised, and the gap was recorded as "duplicate links" because those
+      // links were in linkTotal and never in allLinks.
       for (const o of parseSokList(html)) {
         if (seen.has(o.id)) continue;
         seen.add(o.id);
@@ -134,8 +138,27 @@ export async function collect(opts = {}) {
       fresh.forEach((l) => allLinks.add(l));
       pages = p;
       await sleep(delay);
+      if (totalPages && p >= totalPages) break;
     }
-    sources.push({ store: 'sok', name: 'Şok', url: SOK_URL, status: sokCount ? 'ok' : 'empty', catalog: 'Haftanın Fırsatları', pages, total_pages: totalPages, advertised, duplicate_links: linkTotal - allLinks.size, offers: sokCount });
+    // The chain publishes its own total in the listing payload, so a walk that ends
+    // below it has missed products. That is a failure of this chain, not a number to
+    // record and move past: the run keeps the previous snapshot and the alert names
+    // the gap. A chain that advertises more than it serves fails loudly too, because
+    // the advertised number is what a buyer was promised.
+    // One or two short is a live listing moving under the walk: publish, and say so
+    // loudly in the run log and the source row. Three or more is products genuinely
+    // missing, and that fails the chain rather than shipping a short catalogue.
+    const shortfall = advertised ? advertised - sokCount : 0;
+    if (shortfall > 0) console.warn(`sok: ${shortfall} short of the ${advertised} the chain advertises (read ${allLinks.size})`);
+    if (shortfall > 2) {
+      for (let i = offers.length - 1; i >= 0; i--) {
+        if (offers[i].store === 'sok') { seen.delete(offers[i].id); offers.splice(i, 1); }
+      }
+      sokCount = 0;
+      sources.push({ store: 'sok', name: 'Şok', url: SOK_URL, status: 'failed', catalog: 'Haftanın Fırsatları', pages, total_pages: totalPages, advertised, read: allLinks.size, offers: 0, error: `advertised ${advertised} products, the walk read ${allLinks.size}; ${shortfall} missing` });
+    } else {
+      sources.push({ store: 'sok', name: 'Şok', url: SOK_URL, status: sokCount ? 'ok' : 'empty', catalog: 'Haftanın Fırsatları', pages, total_pages: totalPages, advertised, read: allLinks.size, shortfall, warning: shortfall > 0 ? `read ${allLinks.size} of ${advertised} advertised` : undefined, duplicate_links: linkTotal - allLinks.size, offers: sokCount });
+    }
   } catch (e) {
     sources.push({ store: 'sok', name: 'Şok', url: SOK_URL, status: 'failed', error: String(e.message || e), offers: 0 });
   }
@@ -165,15 +188,30 @@ export async function collect(opts = {}) {
   }
 
   const now = new Date();
+  // One number per chain, the one the site will show: a source row written from the
+  // fetch said 223 for BİM while the counts beside it said 216, because the fetch
+  // counts offers before the expired ones are dropped. Both now come from the same
+  // post-expiry set, so the row and the counts cannot disagree.
+  const todayIso = now.toISOString().slice(0, 10);
+  const live = offers.filter((o) => !(o.valid && o.valid.end && o.valid.end < todayIso));
+  const liveByStore = {};
+  for (const o of live) liveByStore[o.store] = (liveByStore[o.store] || 0) + 1;
+  for (const row of sources) {
+    if (row && row.store) {
+      row.offers_read = row.offers;
+      row.offers = liveByStore[row.store] || 0;
+    }
+  }
   return {
     generated_at: now.toISOString(),
     week_label: weekLabel(now),
     sources,
     counts: {
-      total: offers.length,
-      bim: offers.filter((o) => o.store === 'bim').length,
-      sok: offers.filter((o) => o.store === 'sok').length,
-      bizimtoptan: offers.filter((o) => o.store === 'bizimtoptan').length,
+      total: live.length,
+      bim: liveByStore.bim || 0,
+      sok: liveByStore.sok || 0,
+      bizimtoptan: liveByStore.bizimtoptan || 0,
+      happy: liveByStore.happy || 0,
     },
     offers,
   };

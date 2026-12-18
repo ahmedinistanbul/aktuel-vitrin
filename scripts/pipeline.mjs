@@ -160,6 +160,9 @@ await step('fetch-parse-validate', async () => {
     if (!cat) { failures.push(`${chain.id}: ${(lastErr && lastErr.message) || 'no catalogue'}`); results.push(`${chain.id}: FAILED - ${(lastErr && lastErr.message) || 'no catalogue'}`); continue; }
     if (cat.blocker) { results.push(`${chain.id}: blocked (${cat.blocker.slice(0, 80)})`); continue; }
     const check = validate(chain.id, cat.offers, prev, minProductsFor(chain.id));
+    // A chain that failed its own completeness check has already said why. Keep that
+    // sentence instead of the generic "no products parsed" it would otherwise log.
+    if (cat.error) check.problems = check.problems.map((p) => (p === 'no products parsed' ? cat.error : p));
     if (!check.ok) { failures.push(`${chain.id}: validation failed - ${check.problems.join('; ')}`); results.push(`${chain.id}: FAILED validation - ${check.problems.join('; ')}`); continue; }
     const live = stillOnSale(cat.offers);
     const advertised = cat.advertised || prev.advertised || null;

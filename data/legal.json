@@ -487,9 +487,9 @@
     "tr": "Kullanım koşulları"
    },
    "description": {
-    "ar": "بنقرأ الكتالوجات اللي المتاجر بتنشرها — BİM وŞok وBizim Toptan وHappy Center — مرة كل أسبوع، وبنعرض أسعارها وخصوماتها وسعر الوحدة. ما بنبيعش حاجة، ولا بنوصّل حاجة، ولا بنحجزلك حاجة.",
-    "en": "We read the catalogues the chains publish (BİM, Şok, Bizim Toptan, Happy Center) once a week and show their prices, discounts and unit prices. We do not sell anything, deliver anything, or hold anything for you.",
-    "tr": "Zincirlerin yayımladığı katalogları (BİM, Şok, Bizim Toptan, Happy Center) haftada bir okuyor; fiyatlarını, indirimlerini ve birim fiyatlarını gösteriyoruz. Hiçbir şey satmıyoruz, teslim etmiyoruz, sizin için ayırmıyoruz."
+    "ar": "بنقرأ الكتالوجات اللي المتاجر بتنشرها — BİM وŞok وBizim Toptan وHappy Center — في الأيام اللي بتنزل فيها، وبنعرض أسعارها وخصوماتها وسعر الوحدة. ما بنبيعش حاجة، ولا بنوصّل حاجة، ولا بنحجزلك حاجة.",
+    "en": "We read the catalogues the chains publish (BİM, Şok, Bizim Toptan, Happy Center) on the days each chain publishes them, and show their prices, discounts and unit prices. We do not sell anything, deliver anything, or hold anything for you.",
+    "tr": "Zincirlerin yayımladığı katalogları (BİM, Şok, Bizim Toptan, Happy Center) yayımlandığı günlerde okuyor; fiyatlarını, indirimlerini ve birim fiyatlarını gösteriyoruz. Hiçbir şey satmıyoruz, teslim etmiyoruz, sizin için ayırmıyoruz."
    },
    "updated_line": {
     "ar": "آخر تحديث: ١٧ ديسمبر ٢٠٢٦",
@@ -503,7 +503,7 @@
       "body": [
        {
         "type": "p",
-        "text": "بنقرأ الكتالوجات اللي المتاجر بتنشرها — BİM وŞok وBizim Toptan وHappy Center — مرة كل أسبوع، وبنعرض أسعارها وخصوماتها وسعر الوحدة. ما بنبيعش حاجة، ولا بنوصّل حاجة، ولا بنحجزلك حاجة."
+        "text": "بنقرأ الكتالوجات اللي المتاجر بتنشرها — BİM وŞok وBizim Toptan وHappy Center — في الأيام اللي بتنزل فيها، وبنعرض أسعارها وخصوماتها وسعر الوحدة. ما بنبيعش حاجة، ولا بنوصّل حاجة، ولا بنحجزلك حاجة."
        }
       ]
      },
@@ -594,7 +594,7 @@
       "body": [
        {
         "type": "p",
-        "text": "We read the catalogues the chains publish (BİM, Şok, Bizim Toptan, Happy Center) once a week and show their prices, discounts and unit prices. We do not sell anything, deliver anything, or hold anything for you."
+        "text": "We read the catalogues the chains publish (BİM, Şok, Bizim Toptan, Happy Center) on the days each chain publishes them, and show their prices, discounts and unit prices. We do not sell anything, deliver anything, or hold anything for you."
        }
       ]
      },
@@ -685,7 +685,7 @@
       "body": [
        {
         "type": "p",
-        "text": "Zincirlerin yayımladığı katalogları (BİM, Şok, Bizim Toptan, Happy Center) haftada bir okuyor; fiyatlarını, indirimlerini ve birim fiyatlarını gösteriyoruz. Hiçbir şey satmıyoruz, teslim etmiyoruz, sizin için ayırmıyoruz."
+        "text": "Zincirlerin yayımladığı katalogları (BİM, Şok, Bizim Toptan, Happy Center) yayımlandığı günlerde okuyor; fiyatlarını, indirimlerini ve birim fiyatlarını gösteriyoruz. Hiçbir şey satmıyoruz, teslim etmiyoruz, sizin için ayırmıyoruz."
        }
       ]
      },

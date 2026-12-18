@@ -19,6 +19,11 @@ export default {
       catalogueDate: null,
       offers,
       note: src.status,
+      // When the completeness gate fails the chain the offers are empty, and the
+      // only useful sentence is the gate's own: "advertised 30, the walk read 27".
+      // Without it the run log says "no products parsed", which names the symptom
+      // and hides the cause.
+      error: src.error || null,
     };
   },
 };

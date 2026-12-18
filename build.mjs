@@ -227,7 +227,7 @@ const T = {
     endsOn: 'ينتهي {d}', priceReadOn: 'السعر في {d}', filter: 'فلترة', allOffers: 'كل العروض', sortBy: 'الترتيب', showAll: 'اعرض {n} عرضاً', close: 'إغلاق',
     rubiStrip: 'ابنِ سلتك حسب ميزانيتك', rubiKicker: 'مساعد الميزانية',
     disclaimer: 'الأسعار والصور كما نشرتها المتاجر في كتالوجاتها الرسمية. قد تتغير الأسعار أو تنتهي الكميات داخل المتجر، فتحقّق من السعر عند الشراء. هذا الموقع غير تابع لأي من المتاجر ولا يمثلها.',
-    sources: 'المصادر', sourcesNote: 'نقرأ صفحات الكتالوج الرسمية لكل متجر مرة واحدة كل أسبوع، باحترام قواعد الزحف، ونحتفظ برابط المنتج وتاريخ الكتالوج مع كل عرض.',
+    sources: 'المصادر', sourcesNote: 'نقرأ صفحات الكتالوج الرسمية لكل متجر في الأيام التي ينشر فيها كتالوجه، باحترام قواعد الزحف، ونحتفظ برابط المنتج وتاريخ الكتالوج مع كل عرض.',
     home: 'الرئيسية', stores: 'المتاجر', categories: 'الأقسام', footNote: 'أسعار بالليرة التركية (₺)',
     lastChecked: 'قُرئت من مواقع المتاجر',
   },
@@ -297,7 +297,7 @@ const T = {
     endsOn: 'Ends {d}', priceReadOn: 'Price as of {d}', filter: 'Filter', allOffers: 'All offers', sortBy: 'Sort', showAll: 'Show {n} offers', close: 'Close',
     rubiStrip: 'build a basket to your budget', rubiKicker: 'Budget assistant',
     disclaimer: 'Prices and images are as published by the stores in their own catalogues. Prices can change or sell out in store, so check the price at the till. This site is not affiliated with, or endorsed by, any store.',
-    sources: 'Sources', sourcesNote: 'We read each store’s official catalogue pages once a week, respecting their crawl rules, and keep the product link and catalogue date with every offer.',
+    sources: 'Sources', sourcesNote: 'We read each store’s official catalogue pages on the days it publishes them, respecting their crawl rules, and keep the product link and catalogue date with every offer.',
     home: 'Home', stores: 'Stores', categories: 'Categories', footNote: 'Prices in Turkish lira (₺)',
     lastChecked: 'Read from the stores’ own sites',
   },
@@ -367,7 +367,7 @@ const T = {
     endsOn: "{d} tarihine kadar", priceReadOn: "{d} fiyatı", filter: 'Filtrele', allOffers: 'Tüm fırsatlar', sortBy: 'Sırala', showAll: '{n} fırsatı göster', close: 'Kapat',
     rubiStrip: 'bütçene göre sepet kur', rubiKicker: 'Bütçe asistanı',
     disclaimer: 'Fiyatlar ve görseller marketlerin kendi kataloglarında yayınladığı gibidir. Fiyatlar değişebilir veya stok bitebilir; kasada kontrol edin. Bu site hiçbir markete bağlı değildir.',
-    sources: 'Kaynaklar', sourcesNote: 'Her marketin resmî katalog sayfasını haftada bir kez, tarama kurallarına uyarak okuyoruz; her fırsatla birlikte ürün bağlantısını ve katalog tarihini saklıyoruz.',
+    sources: 'Kaynaklar', sourcesNote: 'Her marketin resmî katalog sayfalarını kataloğunu yayımladığı günlerde, tarama kurallarına uyarak okuyoruz; her fırsatla birlikte ürün bağlantısını ve katalog tarihini saklıyoruz.',
     home: 'Ana sayfa', stores: 'Marketler', categories: 'Kategoriler', footNote: 'Fiyatlar Türk lirası (₺)',
     lastChecked: 'Marketlerin kendi sitelerinden okundu',
   },
@@ -415,9 +415,9 @@ const CHAINS = [
 const BRAND = (() => { try { return JSON.parse(readFileSync('data/brand.json', 'utf8')); } catch { return { ar: 'Aktüel Vitrin', en: 'Aktüel Vitrin', tr: 'Aktüel Vitrin' }; } })();
 
 const CHAIN_T = {
-  ar: { h: 'كل المتاجر', note: 'كل متاجر تركيا في مكان واحد. البطاقات المعلّمة بـ«نقرأه كل أسبوع» تفتح صفحات عروضنا، والباقي يفتح كتالوج المتجر على موقعه الرسمي.', open: 'كتالوج المتجر', ours: 'نقرأه كل أسبوع', offer: 'عرضًا', all: 'كل المتاجر' },
-  en: { h: 'Every store', note: 'Every Turkish chain in one place. Cards marked “we read it weekly” open our own offer pages; the rest open that store’s own catalogue.', open: 'Store catalogue', ours: 'We read it weekly', offer: 'offers', all: 'All stores' },
-  tr: { h: 'Tüm marketler', note: 'Tüm Türkiye marketleri tek yerde. “Her hafta okuyoruz” yazan kartlar kendi fırsat sayfalarımızı, diğerleri marketin kendi kataloğunu açar.', open: 'Market kataloğu', ours: 'Her hafta okuyoruz', offer: 'fırsat', all: 'Tüm marketler' },
+  ar: { h: 'كل المتاجر', note: 'كل متاجر تركيا في مكان واحد. البطاقات المعلّمة بـ«صفحاتنا» تفتح صفحات العروض عندنا، والباقي يفتح كتالوج المتجر على موقعه الرسمي.', open: 'كتالوج المتجر', ours: 'صفحاتنا', offer: 'عرضًا', all: 'كل المتاجر' },
+  en: { h: 'Every store', note: 'Every Turkish chain in one place. Cards marked “Our offer pages” open the offer pages we publish here; the rest open that store’s own catalogue.', open: 'Store catalogue', ours: 'Our offer pages', offer: 'offers', all: 'All stores' },
+  tr: { h: 'Tüm marketler', note: 'Tüm Türkiye marketleri tek yerde. “Fırsat sayfalarımız” yazan kartlar bizim yayımladığımız fırsat sayfalarını, diğerleri marketin kendi kataloğunu açar.', open: 'Market kataloğu', ours: 'Fırsat sayfalarımız', offer: 'fırsat', all: 'Tüm marketler' },
 };
 
 function chainsHTML(lang) {
@@ -694,10 +694,15 @@ const smartSort = (list) => {
     || a.price - b.price);
   const seen = new Map();
   const kept = [];
+  // A third copy of the same product is held back, not thrown away. Skipping it
+  // entirely left 22 offers in no page of the site at all while the header still
+  // counted 862. The held-back copies go after the first screen, in the order they
+  // were sorted, so the visible order only gains the items that were missing.
+  const deferred = [];
   for (const o of ordered) {
     const k = `${o.brand || ''}|${String(o.title || '').slice(0, 18).toLowerCase()}`;
     const n = seen.get(k) || 0;
-    if (n >= 2 && kept.length < 40) continue;
+    if (n >= 2 && kept.length < 40) { deferred.push(o); continue; }
     seen.set(k, n + 1);
     kept.push(o);
   }
@@ -718,7 +723,7 @@ const smartSort = (list) => {
       if (next) { out.push(next); pushed = true; }
     }
   }
-  return out;
+  return out.concat(deferred);
 };
 const sortOffers = (list) => smartSort(list);
 
