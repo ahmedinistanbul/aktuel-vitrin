@@ -6,6 +6,7 @@
 // itself pages in. Gratis prints a second, lower price on every product ("Gratis
 // Kart ile", Gold/Platinum), but that price needs the loyalty card, so the offer
 // carries the shelf price the store charges everyone.
+import { lira } from '../../../pipeline/parse.mjs';
 import { classifyBim } from '../../../pipeline/taxonomy.mjs';
 
 const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: ahmedinistanbul@gmail.com)';
@@ -58,7 +59,6 @@ const categoryOf = (a, brand) => {
   return slug || classifyBim(a.displayName, brand);
 };
 
-const lira = (kurus) => Math.round(Number(kurus)) / 100;
 const sizeTail = (name) => (String(name).match(/(\d+(?:[.,]\d+)?\s*(?:kg|gr|g|l|lt|ml|cl|adet|li|lu)\b.*)$/i) || [])[1] || '';
 const imageOf = (p) => ((p.imageUrls || [])[0] || {}).fileUrl || '';
 
