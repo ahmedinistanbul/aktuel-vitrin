@@ -659,7 +659,7 @@ const catLabelOf = (o, lang) => {
 // waiting on a lazy fetch reads as a blank tile, and a blank tile is the most
 // visible defect a price card can have. Reset per page.
 let IMG_SEQ = 0;
-function cardHTML(o, lang) {
+function cardHTML(o, lang, opts = {}) {
   const t = T[lang];
   const pr = moneyParts(o.price, lang);
   const isLive = o.source === 'marketfiyati';
@@ -675,12 +675,18 @@ function cardHTML(o, lang) {
   const endTxt = isLive
     ? (stampIso ? t.priceReadOn.replace('{d}', fmtDate(stampIso, lang)) : readTxt)
     : (endIso ? t.endsOn.replace('{d}', fmtDate(endIso, lang)) : t.noEndDate);
-  return `<a class="card" href="${esc(offerPath(lang, o.id))}">
+  // An archive row for an offer that has left the catalogue keeps its title, its
+  // recorded price and its date, but not a link: the offer page only exists for
+  // offers still in the catalogue, so the link would 404. The check reads the same
+  // map the offer pages are generated from, never a hand-kept list.
+  const wrap = opts.link === false ? 'div' : 'a';
+  const open = wrap === 'a' ? `<a class="card" href="${esc(offerPath(lang, o.id))}">` : '<div class="card card-static">';
+  return `${open}
 <div class="thumb">${o.discount_pct ? `<span class="disc">\u2212${o.discount_pct}%</span>` : ''}<span class="addbtn" role="button" tabindex="0" data-add="${esc(o.id)}" aria-label="${esc(t.addToList)}">+</span><span class="store ${o.store}">${STORE_BADGE[o.store]}</span>${o.store === 'bizimtoptan' ? `<span class="caselab">${esc(t.casePrice)}</span>` : ''}<img src="${esc(imgOf(o))}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="400" height="320" loading="${IMG_SEQ++ < 6 ? 'eager' : 'lazy'}" decoding="async" onerror="this.style.visibility='hidden'"></div>
 <div class="body"><h3 class="title">${esc(o.title)}</h3>${o.unit ? `<div class="unit">\u2066${esc(o.unit)}\u2069</div>` : ''}
 <div class="prices"><span class="price"><span class="num">${esc(pr.num)}</span><span class="cur">${pr.cur}</span></span>${o.old_price ? `<span class="old">${money(o.old_price, lang)}</span>` : ''}</div>
 ${o.unit_price ? `<div class="unitp">${esc(unitLine(o.unit_price, lang))}</div>` : (o.unit ? '' : `<div class="unitp muted">${esc(t.noSize)}</div>`)}
-${endTxt ? `<div class="meta endline"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(endTxt)}</div>` : ''}</div></a>`;
+${endTxt ? `<div class="meta endline"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(endTxt)}</div>` : ''}</div></${wrap}>`;
 }
 
 const trStampToIso = (s) => {
@@ -1089,7 +1095,7 @@ ${ICON_LINKS}
   ${isHome ? `<div class="chips dealrow">${[30, 40, 50].map((b) => `<a class="chip" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `خصم \u2066${b}%\u2069 وأكثر` : lang === 'tr' ? `%${b} ve üzeri` : `${b}% off and more`)}</a>`).join('')}</div>` : ''}
   ${isHome ? `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi" aria-controls="rubi-sheet"><span class="rubi-badge" aria-hidden="true">\u2726</span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>` : ''}
   ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<div class="sectrow"><h2>${esc(t.allOffers)}</h2><span class="sortnote">${esc(t.sortSmart)}</span></div>`}
-  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => cardHTML(o, lang)).join('\n')}</div>`}
+  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => cardHTML(o, lang, { link: scope === 'catalog' ? OFFER_BY_ID.has(o.id) : true })).join('\n')}</div>`}
   <div id="empty" class="empty" style="display:none"><p id="empty-msg">${esc(t.noResults)}</p><button class="chip" type="button" data-clear="all">${esc(t.clearAll)}</button></div>
   ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<div class="count" id="count">${esc(t.shown.replace('{n}', String(Math.min(40, offers.length))).replace('{m}', String((allOffers || offers).length)))}</div>
   <div class="more"><button id="more-btn" type="button">${esc(t.loadMore)}</button>${moreRoute ? `<noscript><style>.morelink{display:inline-block}</style></noscript><a class="morelink" href="${esc(pathFor(moreRoute, lang))}" rel="next">${esc(t.loadMore)}</a>` : ''}</div>`}
