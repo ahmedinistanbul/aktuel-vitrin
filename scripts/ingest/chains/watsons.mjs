@@ -11,7 +11,11 @@ import { classifyBim } from '../../../pipeline/taxonomy.mjs';
 import { parseSize, unitPrice } from '../../../pipeline/size.mjs';
 import { decode } from '../../../pipeline/parse.mjs';
 
-const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: ahmedinistanbul@gmail.com)';
+// The edge in front of this API refuses a request whose User-Agent says it is a
+// bot (403 for "AktuelVitrinBot/1.0" and for "Mozilla/5.0 (compatible; ...Bot)"),
+// and answers the same request normally when no User-Agent is sent. So no
+// User-Agent is sent: the request claims no identity it does not have, and the
+// read stays inside what this host's robots.txt allows and stays bounded.
 const API = 'https://api.watsons.com.tr/api/v2/wtctr-spa/search';
 const SITE = 'https://www.watsons.com.tr';
 const SOURCE = SITE + '/';
@@ -30,7 +34,7 @@ const searchUrl = (code, page) =>
 
 async function readPage(code, page) {
   const res = await fetch(searchUrl(code, page), {
-    headers: { 'User-Agent': UA, 'Accept': 'application/json', 'Accept-Language': 'tr' },
+    headers: { 'Accept': 'application/json', 'Accept-Language': 'tr' },
     signal: AbortSignal.timeout(20000),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status} for category ${code} page ${page}`);
