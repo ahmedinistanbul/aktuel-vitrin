@@ -666,7 +666,9 @@ let BRAND_FILLED = 0;
   fixDiscount(o);
   withUnitPrice(o);
 });
-if (lang === LANGS[0]) console.log(`brands: ${BRAND_FILLED} cards took their brand from the title, ${BRAND_LIST.length} names in data/brands.json`);
+// build.mjs runs once per language, so this line prints three times per run; it is
+// a count, not a page fact, and the run log is where it belongs.
+console.log(`brands: ${BRAND_FILLED} cards took their brand from the title, ${BRAND_LIST.length} names in data/brands.json`);
 const moneyParts = (v, lang) => { const full = money(v, lang); return { num: full.replace(/\s*\u20BA$/, ''), cur: '\u20BA' }; };
 const offerPath = (lang, id) => (lang === 'ar' ? '/offer/' : `/${lang}/offer/`) + id + '/';
 
