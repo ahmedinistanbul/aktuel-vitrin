@@ -1721,6 +1721,15 @@ for (const st of STAPLES) {
     if (from !== to) redir.push(`${encodeURI(from)} ${encodeURI(to)} 301`);
   }
 }
+// The first offer-page shape wrote one page per offer per language, at
+// /en/offer/<id>/ and /tr/offer/<id>/. Those URLs are in old links and in what
+// search engines indexed, so they must not 404 now that a single page carries all
+// three languages. Splat rules keep this to two lines: Cloudflare Pages allows
+// 2,000 static rules but only 100 dynamic ones, and 6,840 offers x 2 static rules
+// would have blown the static limit. The destination query string is read by the
+// page's own boot script, which shows that language's section.
+redir.push('/en/offer/* /offer/:splat?lang=en 301');
+redir.push('/tr/offer/* /offer/:splat?lang=tr 301');
 writeFileSync('dist/_redirects', redir.join('\n') + '\n');
 console.log(`redirects: ${redir.length}`);
 
