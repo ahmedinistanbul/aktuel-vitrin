@@ -5,6 +5,7 @@
 // Only rows the store itself marks down are kept. The same screen also lists
 // products whose saving hangs on a basket threshold or a coupon tag ("50 TL
 // sepette 299 TL"), and those are not a price on the card.
+import { lira } from '../../../pipeline/parse.mjs';
 import { classifyBim } from '../../../pipeline/taxonomy.mjs';
 
 const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: ahmedinistanbul@gmail.com)';
@@ -60,7 +61,6 @@ const categoryOf = (p, brand) => {
   return classifyBim(p.name, brand);
 };
 
-const lira = (kurus) => Math.round(Number(kurus)) / 100;
 const sizeTail = (name) => (String(name).match(/(\d+(?:[.,]\d+)?\s*(?:kg|gr|g|l|lt|ml|cl|adet)\b.*)$/i) || [])[1] || '';
 const imageOf = (p) => {
   const first = (p.images || [])[0];
