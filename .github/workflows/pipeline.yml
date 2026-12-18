@@ -250,7 +250,13 @@ jobs:
           git diff --cached --quiet || git commit -m "pipeline run $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           # Rebase onto anything a human pushed while the pipeline was running,
           # so a run never fights a person's commit. One retry, never a force push.
-          if git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push; then
+          # -X theirs: in a rebase, "theirs" is the commit being replayed - this run's
+          # own fresh build. A concurrent push that touched data/offers.json or
+          # data/state used to stop the rebase dead (run 81, 2026-12-19 00:46), and the
+          # run's whole record was lost. The files added above are this run's outputs,
+          # built minutes ago from the freshest ingest, so they win the conflicting
+          # hunks; nothing outside that list is touched.
+          if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && git push; then
             echo "run log pushed"
           else
             git rebase --abort 2>/dev/null || true
