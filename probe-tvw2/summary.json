@@ -1,0 +1,66 @@
+[
+  {
+    "name": "robots-teknosa",
+    "url": "https://www.teknosa.com/robots.txt",
+    "status": 403,
+    "ct": "text/html; charset=UTF-8",
+    "bytes": 4546,
+    "head": "<!DOCTYPE html> <!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]--> <!--[if IE 7]> <html class=\"no-js ie7 oldie\" l"
+  },
+  {
+    "name": "robots-vatan",
+    "url": "https://www.vatanbilgisayar.com/robots.txt",
+    "status": 200,
+    "ct": "text/plain",
+    "bytes": 1763,
+    "head": "User-agent: * Disallow: /ScriptResource.axd Disallow: /combinescriptshandler.axd Disallow: /WebResource.axd Disallow: */yeni-urunler/* "
+  },
+  {
+    "name": "teknosa-home",
+    "url": "https://www.teknosa.com/",
+    "status": 403,
+    "ct": "text/html; charset=UTF-8",
+    "bytes": 5660,
+    "head": "<!DOCTYPE html> <!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]--> <!--[if IE 7]> <html class=\"no-js ie7 oldie\" l"
+  },
+  {
+    "name": "teknosa-firsat",
+    "url": "https://www.teknosa.com/tekno-firsat",
+    "status": 403,
+    "ct": "text/html; charset=UTF-8",
+    "bytes": 5660,
+    "head": "<!DOCTYPE html> <!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]--> <!--[if IE 7]> <html class=\"no-js ie7 oldie\" l"
+  },
+  {
+    "name": "vatan-home",
+    "url": "https://www.vatanbilgisayar.com/",
+    "status": 403,
+    "ct": "text/html; charset=UTF-8",
+    "bytes": 5360,
+    "head": "<!DOCTYPE html><html lang=\"en-US\"><head><title>Just a moment...</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\"><m"
+  },
+  {
+    "name": "watsons-menu-100",
+    "url": "https://api.watsons.com.tr/api/v2/wtctr-spa/catalogs/categories/100?mode=menu&lang=tr_TR&curr=TRY",
+    "status": 200,
+    "ct": "application/json;charset=UTF-8",
+    "bytes": 12964,
+    "head": "{\"type\":\"categoryHierarchyWsDTO\",\"id\":\"100\",\"name\":\"Makyaj\",\"url\":\"/makyaj/c/100\",\"displaySubcategoryNavigation\":false,\"image\":\"/medias/sys_"
+  },
+  {
+    "name": "watsons-api-page2",
+    "url": "https://api.watsons.com.tr/api/v2/wtctr-spa/search?fields=FULL&searchType=PRODUCT&categoryCode=100&page=1&lang=tr_TR&curr=TRY",
+    "status": 200,
+    "ct": "application/json;charset=UTF-8",
+    "bytes": 88606,
+    "head": "{\"type\":\"productCategorySearchPageWsDTO\",\"breadcrumbs\":[],\"catalogName\":\"watsons_turkey_tr\",\"currentQuery\":{\"query\":{\"value\":\":most-relevant"
+  },
+  {
+    "name": "watsons-api-cat-cilt",
+    "url": "https://api.watsons.com.tr/api/v2/wtctr-spa/search?fields=FULL&searchType=PRODUCT&categoryCode=200&lang=tr_TR&curr=TRY",
+    "status": 400,
+    "ct": "application/json;charset=UTF-8",
+    "bytes": 262,
+    "head": "{\"errors\":[{\"message\":\"Category with code '200' in CatalogVersion 'wtctrProductCatalog.Online' not found! (Active session catalogversions: A"
+  }
+]
