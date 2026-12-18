@@ -10,6 +10,14 @@
 
 import { readFileSync, writeFileSync, existsSync, appendFileSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
+
+// The served offers API is ~4.5 MB of JSON and execFileSync's default maxBuffer is
+// 1 MB. Reading it here threw ENOBUFS and turned a good deploy red: run 83 deployed
+// 9810 pages, then failed in verify with "spawnSync bash ENOBUFS" before it could
+// check anything. Anything that reads a built or served artifact gets room for the
+// whole thing. Declared here, at the top, because the seo-gate step uses it before
+// the deploy section runs.
+const BIG = { maxBuffer: 64 * 1024 * 1024 };
 import { createHash } from 'node:crypto';
 import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validate, minProductsFor, stillOnSale, lastRuns, runForStatus, isDue, completeness, dropCheck } from './ingest/lib.mjs';
 import { freshnessFromDisk } from './ingest/freshness.mjs';
@@ -333,7 +341,7 @@ await step('weekly-snapshot', () => {
 // A dry run builds nothing, so there is no dist to check: running the gate there
 // could only fail, and a dry mode that fails every time is not a dry mode.
 if (!NO_BUILD && !DRY) await step('seo-gate', () => {
-  const out = execFileSync('node', ['scripts/seo-check.mjs']).toString();
+  const out = execFileSync('node', ['scripts/seo-check.mjs'], BIG).toString();
   const fatal = (out.match(/(\d+) fatal/) || [])[1] || '0';
   const sitemap = (out.match(/sitemap: (\d+) URLs, (\d+) without a page/) || []);
   if (fatal !== '0') throw new Error(out.split('\n').slice(0, 6).join(' '));
@@ -455,7 +463,7 @@ await step('publish-guard', () => {
   const built = perChain(readJson('data/published.json', { offers: [] }).offers);
   let live = null;
   try {
-    live = JSON.parse(execFileSync('bash', ['-lc', 'curl -s --max-time 15 https://aktuel-vitrin-api.ahmedinistanbul.workers.dev/api/offers.json']).toString());
+    live = JSON.parse(execFileSync('bash', ['-lc', 'curl -s --max-time 15 https://aktuel-vitrin-api.ahmedinistanbul.workers.dev/api/offers.json'], BIG).toString());
   } catch (e) { live = null; }
   if (!live || !Array.isArray(live.offers) || !live.offers.length) return 'skipped: live counts unavailable';
   const liveCounts = perChain(live.offers);
@@ -605,7 +613,7 @@ await step('verify', async () => {
   const built = readJson('data/published.json', { offers: [] }).offers.length;
   let apiCount = -1;
   for (let i = 0; i < 18; i++) {
-    apiCount = JSON.parse(execFileSync('bash', ['-lc', 'curl -s https://aktuel-vitrin-api.ahmedinistanbul.workers.dev/api/offers.json']).toString()).offers.length;
+    apiCount = JSON.parse(execFileSync('bash', ['-lc', 'curl -s https://aktuel-vitrin-api.ahmedinistanbul.workers.dev/api/offers.json'], BIG).toString()).offers.length;
     if (apiCount === built) break;
     execFileSync('bash', ['-lc', 'sleep 5']);
   }
@@ -734,5 +742,6 @@ await runTail();
 // steps failed is worse than no signal at all: the exit code comes from the run.
 console.log(`pipeline finished in ${Math.round((Date.now() - started) / 1000)}s${run.ok ? '' : ' with failures'}`);
 process.exit(run.ok ? 0 : 1);
+
 
 
