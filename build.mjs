@@ -392,6 +392,8 @@ const STORES = [
   { id: 'tarimkredi', name: 'Tarım Kredi', url: 'https://www.tarimkredi.org.tr/', catalogNote: { ar: 'أسعار تعاونية الزراعة', en: 'Tarım Kredi prices', tr: 'Tarım Kredi fiyatları' } },
   { id: 'hakmar', name: 'Hakmar', url: 'https://hakmar.com.tr/indirim/', catalogNote: { ar: 'نشرة الخصومات', en: 'Discount bulletin', tr: 'İndirim bülteni' } },
   { id: 'happy', name: 'Happy Center', url: 'https://www.happycenter.com.tr/aktuel', catalogNote: { ar: 'عروض الأسبوع', en: "Week's offers", tr: 'Haftanın fırsatları' } },
+  { id: 'rossmann', name: 'Rossmann', url: 'https://www.rossmann.com.tr/indirimli-urunler', catalogNote: { ar: 'أسعار روسمان', en: 'Rossmann prices', tr: 'Rossmann fiyatları' } },
+  { id: 'hakmarexpress', name: 'Hakmar Express', url: 'https://www.hakmarexpress.com.tr/', catalogNote: { ar: 'أسعار أونلاين من Hakmar Express', en: 'Hakmar Express online prices', tr: 'Hakmar Express online fiyatları' } },
   { id: 'gratis', name: 'Gratis', url: 'https://www.gratis.com/kampanyalar', catalogNote: { ar: 'أسعار Gratis', en: 'Gratis prices', tr: 'Gratis fiyatları' } },
   { id: 'watsons', name: 'Watsons', url: 'https://www.watsons.com.tr/', catalogNote: { ar: 'أسعار المتجر', en: 'Store prices', tr: 'Mağaza fiyatları' } },
   { id: 'teknosa', name: 'Teknosa', url: 'https://www.teknosa.com/tekno-firsat', catalogNote: { ar: 'عروض تكنوسا', en: 'Tekno Fırsat offers', tr: 'Tekno Fırsat' } },
@@ -399,7 +401,7 @@ const STORES = [
 ];
 
 const STORE_BY_ID = Object.fromEntries(STORES.map((x) => [x.id, x]));
-const STORE_BADGE = { mopas: 'Mopaş', bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', a101: 'A101', migros: 'Migros', carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar', happy: 'Happy Center', gratis: 'Gratis', watsons: 'Watsons', teknosa: 'Teknosa', vatan: 'Vatan Bilgisayar' };
+const STORE_BADGE = { mopas: 'Mopaş', bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', a101: 'A101', migros: 'Migros', carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar', happy: 'Happy Center', gratis: 'Gratis', watsons: 'Watsons', teknosa: 'Teknosa', vatan: 'Vatan Bilgisayar', rossmann: 'Rossmann', hakmarexpress: 'Hakmar Express'};
 const ACTIVE_STORES = () => STORES.filter((st) => data.offers.some((o) => o.store === st.id));
 
 // Chains we present but do not read at product level. Each URL is the chain's
