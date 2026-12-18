@@ -23,6 +23,18 @@ const ICON_LINKS = `<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23E11D48'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3E%E2%82%BA%3C/text%3E%3C/svg%3E">`;
 const data = JSON.parse(readFileSync('data/offers.json', 'utf8'));
+// A file-fed chain (A101 today, CarrefourSA and the others read by a browser job) is
+// not read inside the pipeline, so its rows carry the time we looked. The store page
+// says that time out loud: a price from a catalogue is not today's price.
+const readAtOf = (store) => {
+  let best = null;
+  for (const o of data.offers) {
+    if (o.store !== store || !o.read_at) continue;
+    const t = new Date(o.read_at).getTime();
+    if (!Number.isNaN(t) && (best === null || t > best)) best = t;
+  }
+  return best === null ? null : new Date(best).toISOString();
+};
 // Some chain feeds carry HTML entities inside the product name ("T&#252;rk"), and
 // they reach the page as literal text. Decode once, here, so every title the site
 // shows and every title the matcher reads is the real word.
@@ -1629,6 +1641,14 @@ for (const lang of LANGS) {
           : lang === 'tr'
             ? `${s.name} raf fiyatları, Ticaret Bakanlığı'nın Market Fiyatı platformunda yayınlandığı gibi, ${d} tarihinde okundu. Katalog fırsatı veya ilan edilmiş indirim değildir.`
             : `Shelf prices as ${s.name} publishes them on the Trade Ministry's Market Fiyatı platform, read on ${d}. These are not catalogue offers or advertised discounts.`;
+      } else if (readAtOf(s.id)) {
+        const d = fmtDate(String(readAtOf(s.id)).slice(0, 10), lang);
+        h1 = t.h1store(s.name);
+        lead = lang === 'ar'
+          ? `كل عروض ${s.name} كما قرأناها من كتالوج المتجر في ${d}. السعر هو ما كان معروضاً في تلك اللحظة، وليس سعر اليوم.`
+          : lang === 'tr'
+            ? `${s.name} fırsatlarının tamamı, kataloğundan ${d} tarihinde okunduğu gibi. Fiyat o an rafta görünen fiyattır, bugünün fiyatı değildir.`
+            : `Every ${s.name} offer as we read it from the store catalogue on ${d}. The price is what the shelf showed then, not today's price.`;
       } else {
         h1 = t.h1store(s.name);
         lead = lang === 'ar' ? `كل عروض ${s.name} من الكتالوج الرسمي، مع السعر قبل الخصم ونسبة التخفيض.` : lang === 'tr' ? `${s.name} kataloğundaki tüm fırsatlar; indirimli fiyat, eski fiyat ve indirim oranıyla.` : `Every ${s.name} offer from its own catalogue, with the old price and the discount shown.`;
