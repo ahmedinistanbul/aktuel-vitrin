@@ -2044,8 +2044,13 @@ const byCat = {};
 for (const o of data.offers) (byCat[o.category] = byCat[o.category] || []).push(o);
 let offerPages = 0;
 const jobs = [];
-const OFFER_LANGS = LANGS.filter((l) => ONLY.includes(l));
-{
+// The pipeline builds the site once per language (PAGES=ar, then tr, then en), and
+// an offer page carries all three languages inside it. So the offer pages are built
+// once, in the first pass, in every language: building them per pass would have each
+// pass overwrite the same file with a single-language copy, and the last pass would
+// win. Every other page stays per language, which is what PAGES means.
+const OFFER_LANGS = LANGS;
+if (ONLY.includes('ar')) {
   for (const o of data.offers) {
     const pool = data.offers.filter((x) => x.id !== o.id && x.store !== o.store);
     const mineTokens = new Set(String(o.title || '').toLowerCase().split(/[^a-zçğıöşü0-9]+/).filter((w) => w.length >= 4));
