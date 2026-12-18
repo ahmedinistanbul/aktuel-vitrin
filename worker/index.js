@@ -171,9 +171,17 @@ function fixBrandUnit(o) {
   return o;
 }
 
+// The site's days are Istanbul days: a UTC slice would keep yesterday's expired
+// offers live until 03:00 Istanbul.
+const istDayStr = (d = new Date()) => {
+  const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d);
+  const g = (k) => (p.find((x) => x.type === k) || {}).value;
+  return `${g('year')}-${g('month')}-${g('day')}`;
+};
+
 // Offers whose own validity window has passed never reach a visitor.
 function liveOffers(snap) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = istDayStr();
   return (snap.offers || []).filter((o) => !(o.valid && o.valid.end && o.valid.end < today));
 }
 

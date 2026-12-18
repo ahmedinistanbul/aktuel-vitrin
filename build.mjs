@@ -139,7 +139,17 @@ if (MF_MARKET && Array.isArray(MF_MARKET.offers) && MF_MARKET.offers.length) {
 }
 const gen = new Date(data.generated_at);
 // an offer whose own window has closed is not published at all
-const TODAY = new Date().toISOString().slice(0, 10);
+// The site's days are Istanbul days. A UTC slice calls a 02:30 Istanbul build
+// yesterday's, which is the window where expired offers and the calendar disagreed
+// with the reader's clock.
+const istDay = (d = new Date()) => {
+  const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d);
+  const g = (k) => (p.find((x) => x.type === k) || {}).value;
+  return `${g('year')}-${g('month')}-${g('day')}`;
+};
+// A timestamp that will not parse gives null, not an exception.
+const istDayOf = (v) => { const d = new Date(v); return Number.isNaN(d.getTime()) ? null : istDay(d); };
+const TODAY = istDay();
 const dropExpired = (list) => list.filter((o) => !(o.valid && o.valid.end && o.valid.end < TODAY));
 data.offers = dropExpired(data.offers);
 
@@ -597,7 +607,7 @@ const isoWeekRange = (week) => {
 };
 // The date we last read the price source, written in the reader's language.
 const liveStamp = (lang) => {
-  const iso = MF_MARKET && MF_MARKET.generated_at ? String(MF_MARKET.generated_at).slice(0, 10) : null;
+  const iso = MF_MARKET && MF_MARKET.generated_at ? (istDayOf(MF_MARKET.generated_at) || String(MF_MARKET.generated_at).slice(0, 10)) : null;
   if (!iso) return '';
   return new Date(iso + 'T12:00:00Z').toLocaleDateString(lang === 'ar' ? 'ar' : lang === 'tr' ? 'tr-TR' : 'en-GB', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', numberingSystem: 'latn' });
 };
@@ -659,7 +669,7 @@ function cardHTML(o, lang) {
   const endIso = (o.valid && o.valid.end) || null;
   // The chain's own end date when it published one, and the date we read the
   // catalogue when it did not - never a week the chain never claimed.
-  const readTxt = t.readLine.replace('{d}', fmtDate(String(data.generated_at || '').slice(0, 10), lang));
+  const readTxt = t.readLine.replace('{d}', fmtDate(istDayOf(data.generated_at) || '', lang));
   // An offer with no end date says that plainly instead of borrowing the read date,
   // which is not the same thing.
   const endTxt = isLive
@@ -915,7 +925,7 @@ function searchIndexBlock(lang) {
 function calendarTable(lang) {
   const t = T[lang];
   const chains = JSON.parse(readFileSync('data/chains.json', 'utf8'));
-  const todayIso = String(data.generated_at || new Date().toISOString()).slice(0, 10);
+  const todayIso = istDayOf(data.generated_at) || istDay();
   const todayDow = new Date(todayIso + 'T12:00:00Z').getUTCDay();
   const rows = [];
   for (const [id, c] of Object.entries(chains)) {
@@ -970,7 +980,7 @@ function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead
   const linkIn = (l) => (route.kind === 'search' ? staplePath(route.q, l) : pathFor(route, l));
   const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(SITE + linkIn(l))}">`).join('\n');
   const langLinks = LANGS.map((l) => `<a href="${esc(linkIn(l))}" data-lang-link="1" hreflang="${l}" lang="${l}" ${l === lang ? 'aria-current="true"' : ''}>${T[l].switchName}</a>`).join('');
-  const readDate = fmtDate(String(data.generated_at || '').slice(0, 10), lang);
+  const readDate = fmtDate(istDayOf(data.generated_at) || '', lang);
   // Only the fields the page's own scripts read: the full offer objects carry three
   // descriptions each and a source URL, and none of that is used in the browser.
   const CLIENT_FIELDS = ['id', 'title', 'brand', 'unit', 'price', 'old_price', 'discount_pct', 'store', 'category', 'image', 'valid', 'source', 'price_stamped', 'unit_price'];
