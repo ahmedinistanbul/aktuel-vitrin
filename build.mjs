@@ -693,7 +693,10 @@ let BRAND_FILLED = 0;
 // a count, not a page fact, and the run log is where it belongs.
 console.log(`brands: ${BRAND_FILLED} cards took their brand from the title, ${BRAND_LIST.length} names in data/brands.json`);
 const moneyParts = (v, lang) => { const full = money(v, lang); return { num: full.replace(/\s*\u20BA$/, ''), cur: '\u20BA' }; };
-const offerPath = (lang, id) => (lang === 'ar' ? '/offer/' : `/${lang}/offer/`) + id + '/';
+// One page per offer, in every language inside it. Cloudflare Pages caps a free
+// deployment at 20,000 files, and three pages per offer put the build over it: the
+// page is now one file, and the language is chosen inside it.
+const offerPath = (lang, id) => '/offer/' + id + '/';
 
 const imgOf = (o) => (o.store === 'sok' ? o.image.replace('width=216,height=216', 'width=400,height=400') : o.image);
 const catLabelOf = (o, lang) => {
@@ -1758,7 +1761,7 @@ const LBL = {
   tr: { price: 'Fiyat', was: 'Eski fiyat', save: 'İndirim', brand: 'Marka', size: 'Gramaj', store: 'Market', cat: 'Kategori', cat2: 'Katalog', valid: 'Geçerlilik', read: 'Okunma', related: 'Benzer fırsatlar', back: 'Tüm fırsatlar', source: 'Kaynak sayfa' },
 };
 
-const offerPath2 = (lang, id) => (lang === 'ar' ? '/offer/' : `/${lang}/offer/`) + id + '/';
+const offerPath2 = (lang, id) => '/offer/' + id + '/';
 
 function offerSentence(o, lang) {
   const t = T[lang], l = LBL[lang];
@@ -1845,6 +1848,56 @@ function cheaperAlt(o) {
   // a different product and the page says nothing cheaper instead.
   const cat = pick(pool.filter((x) => x.category === o.category && cheaper(x) && comparable(o, x)));
   return cat ? { x: cat, same: false } : null;
+}
+
+// The same offer, three languages, one file. Each language's page is built by
+// pageOffer exactly as before, then the bodies are stacked and only the chosen one
+// is shown; its scripts run when it becomes visible, so the buttons in the language
+// on screen are the ones bound. The URL does not change with the language: the
+// canonical is the page, and the alternates are ?lang= variants of it.
+function pageOfferAll(o, related, langs) {
+  const built = {};
+  for (const l of langs) built[l] = pageOffer(l, o, related);
+  const first = langs[0];
+  const headEnd = built[first].indexOf('</head>');
+  let head = built[first].slice(0, headEnd);
+  const url = SITE + '/offer/' + o.id + '/';
+  head = head
+    .replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${url}">`)
+    .replace(/<link rel="alternate"[^>]*>\n?/g, '')
+    .replace(/<meta property="og:url"[^>]*>/, `<meta property="og:url" content="${url}">`);
+  const alts = langs.map((x) => `<link rel="alternate" hreflang="${x}" href="${url}${x === first ? '' : '?lang=' + x}">`).join('\n');
+  const secs = [];
+  const scripts = {};
+  for (const l of langs) {
+    const s2 = built[l];
+    const b0 = s2.indexOf('<body');
+    const b1 = s2.indexOf('>', b0) + 1;
+    const b2 = s2.lastIndexOf('</body>');
+    let inner = s2.slice(b1, b2);
+    const found = [];
+    inner = inner.replace(/<script[\s\S]*?<\/script>/g, (m) => { found.push(m); return ''; });
+    scripts[l] = found.join('\n');
+    secs.push(`<div class="langsec" data-sec="${l}" lang="${l}">${inner}</div>`);
+  }
+  const boot = `<script>(function(){var q=new URLSearchParams(location.search);var s=q.get('lang');if(${JSON.stringify(langs)}.indexOf(s)<0)s=${JSON.stringify(first)};var d=document.documentElement;var M={ar:['ar','rtl'],tr:['tr','ltr'],en:['en','ltr']};function show(l){d.setAttribute('lang',M[l][0]);d.setAttribute('dir',M[l][1]);d.setAttribute('data-lang',l);var all=document.querySelectorAll('.langsec');for(var i=0;i<all.length;i++){all[i].classList.toggle('on',all[i].getAttribute('data-sec')===l);}var host=document.getElementById('langsec-scripts');if(host){host.innerHTML='';var sc=window.__OFFER_SCRIPTS[l];if(sc){var t=document.createElement('template');t.innerHTML=sc;var ns=t.content.querySelectorAll('script');for(var j=0;j<ns.length;j++){var e=document.createElement('script');if(ns[j].src)e.src=ns[j].src;else e.textContent=ns[j].textContent;document.body.appendChild(e);}}}var ls=document.querySelectorAll('[data-langswitch]');for(var k=0;k<ls.length;k++){var L=ls[k].getAttribute('data-langswitch');ls[k].setAttribute('href','?lang='+L);if(L===l)ls[k].setAttribute('aria-current','true');}}window.__OFFER_SCRIPTS=${JSON.stringify(scripts).replace(/</g, '\\u003c')};show(s);})();</script>`;
+  // The first language's own <body> attributes carry what the page scripts read
+  // (the API base, the build stamp); only the language attribute is left to the
+  // switcher.
+  const bodyOpen = (() => {
+    const s2 = built[first];
+    const b0 = s2.indexOf('<body');
+    return s2.slice(b0, s2.indexOf('>', b0) + 1).replace(/ data-lang="[a-z]{2}"/, '');
+  })();
+  return `${head}${alts}
+<style>.langsec{display:none}.langsec.on{display:block}</style>
+</head>
+${bodyOpen.replace('<body', `<body data-offer="${esc(o.id)}"`)}
+${secs.join('\n')}
+<div id="langsec-scripts"></div>
+${boot}
+</body>
+</html>`;
 }
 
 function pageOffer(lang, o, related) {
@@ -1991,7 +2044,8 @@ const byCat = {};
 for (const o of data.offers) (byCat[o.category] = byCat[o.category] || []).push(o);
 let offerPages = 0;
 const jobs = [];
-for (const lang of LANGS.filter((l) => ONLY.includes(l))) {
+const OFFER_LANGS = LANGS.filter((l) => ONLY.includes(l));
+{
   for (const o of data.offers) {
     const pool = data.offers.filter((x) => x.id !== o.id && x.store !== o.store);
     const mineTokens = new Set(String(o.title || '').toLowerCase().split(/[^a-zçğıöşü0-9]+/).filter((w) => w.length >= 4));
@@ -2004,8 +2058,8 @@ for (const lang of LANGS.filter((l) => ONLY.includes(l))) {
     const related = [...sameThing, ...sameKind, ...sameCat, ...sameChain]
       .filter((x, i, arr) => arr.findIndex((y) => y.id === x.id) === i)
       .slice(0, 6);
-    const dir = 'dist' + offerPath2(lang, o.id);
-    const html = pageOffer(lang, o, related);
+    const dir = 'dist/offer/' + o.id + '/';
+    const html = pageOfferAll(o, related, OFFER_LANGS);
     jobs.push({ dir, html });
   }
 }
@@ -2028,8 +2082,9 @@ for (const route of routes) {
   }
 }
 for (const o of data.offers) {
-  const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${SITE + offerPath2(l, o.id)}"/>`).join('\n');
-  for (const l of LANGS) allUrls.push(`  <url>\n    <loc>${SITE + offerPath2(l, o.id)}</loc>\n    <lastmod>${data.generated_at.slice(0, 10)}</lastmod>\n${alts}\n  </url>`);
+  const u = SITE + '/offer/' + o.id + '/';
+  const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${u}${l === 'ar' ? '' : '?lang=' + l}"/>`).join('\n');
+  allUrls.push(`  <url>\n    <loc>${u}</loc>\n    <lastmod>${data.generated_at.slice(0, 10)}</lastmod>\n${alts}\n  </url>`);
 }
 if (process.env.SITEMAP === '1') {
   writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${allUrls.join('\n')}\n</urlset>\n`);
