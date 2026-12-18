@@ -1,6 +1,7 @@
 // Parsers for Turkish supermarket weekly catalogues.
 // Shared by the build-time fetch script and the Cloudflare Worker cron.
 // No dependencies. Pure functions over HTML strings.
+import { fixBrandUnit } from '../scripts/ingest/rowrules.mjs';
 
 // Named entities the chains actually emit. A bare "&" is not one of them:
 // "Head&Shoulders" is a brand, not a broken entity, so nothing here touches it.
@@ -160,7 +161,7 @@ export function parseBimCatalog(html, key, label, url, group) {
       : oldPrice && oldPrice > price
         ? Math.round((1 - price / oldPrice) * 100)
         : null;
-    offers.push({
+    offers.push(fixBrandUnit({
       id: 'bim-' + id,
       store: 'bim',
       title: decode(title),
@@ -174,7 +175,7 @@ export function parseBimCatalog(html, key, label, url, group) {
       catalog: label,
       catalog_group: group || 'aktuel',
       source_url: url,
-    });
+    }));
   }
   return offers;
 }

@@ -52,6 +52,13 @@ jobs:
       - name: Parser tests
         run: node scripts/tests/parse.test.mjs
 
+      # The row rules are shared by the parser, the fetch CLI and the build. A rule
+      # fixed in one of them and not the others is exactly the drift that let the
+      # build and the pipeline disagree about what a row says; the swap cases below
+      # are the three BİM rows that came through with brand and unit exchanged.
+      - name: Row rules tests
+        run: node scripts/tests/rowrules.test.mjs
+
       # The run-history shape: a green run must not be labelled failed, and a failed
       # run must name the step that failed. scripts/tests/runs.test.mjs came with the
       # 2026-12-17ar archive, whose own pipeline.yml also added this step.

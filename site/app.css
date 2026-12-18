@@ -321,7 +321,7 @@ html.sheet-open { overflow: hidden; }
 .weekline .wk { unicode-bidi: plaintext; display: inline-block; }
 .card .prices { direction: ltr; }
 html[dir="rtl"] .card .prices { justify-content: flex-end; }
-html[dir="rtl"] .card .title, html[dir="rtl"] .card .unit, html[dir="rtl"] .card .meta { text-align: right; }
+html[dir="rtl"] .card .brandline, html[dir="rtl"] .card .title, html[dir="rtl"] .card .unit, html[dir="rtl"] .card .meta { text-align: right; }
 .card .disc { z-index: 2; }
 html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; direction: ltr; }
 /* offer page */

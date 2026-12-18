@@ -4,7 +4,7 @@
  "type": "module",
  "scripts": {
   "pipeline": "node scripts/pipeline.mjs",
-  "test": "node scripts/tests/parse.test.mjs && node scripts/tests/search.test.mjs",
+  "test": "node scripts/tests/parse.test.mjs && node scripts/tests/search.test.mjs && node scripts/tests/rowrules.test.mjs",
   "seo": "node scripts/seo-check.mjs"
  }
 }

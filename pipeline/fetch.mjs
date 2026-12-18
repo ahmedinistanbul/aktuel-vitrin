@@ -5,6 +5,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { bimTabGroups, parseBimCatalog, parseSokList, sokProductLinks, parseTrDateLabel, parseBizimToptan } from './parse.mjs';
 import { SOK_CATEGORY_IDS, classifyBim } from './taxonomy.mjs';
+import { fixBrandUnit } from '../scripts/ingest/rowrules.mjs';
 
 export const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: ahmedinistanbul@gmail.com)';
 export const BIM_URL = 'https://www.bim.com.tr/Categories/100/aktuel-urunler.aspx';
@@ -253,22 +254,13 @@ if (isMain) {
   const out = arg('out', 'data/offers.json');
   const maxSokPages = parseInt(arg('max-sok-pages', '16'), 10);
   const data = await collect({ maxSokPages });
-  // A chain that lists the same product twice at the same price has one offer, not
-  // two: three identical cards in a row on the home page came from exactly that.
-  // The first row is kept and the drop is printed, never silent.
-  {
-    const seen = new Set(); const keep = [];
-    for (const o of data.offers) {
-      const k = `${o.store}|${String(o.title || '').trim().toLowerCase()}|${Number(o.price)}`;
-      if (seen.has(k)) continue;
-      seen.add(k); keep.push(o);
-    }
-    const dropped = data.offers.length - keep.length;
-    if (dropped) console.log('dedupe: dropped', dropped, 'repeated rows (same shop, title and price)');
-    data.offers = keep;
-    if (data.counts) for (const k of Object.keys(data.counts)) if (k !== 'total') data.counts[k] = keep.filter((o) => o.store === k).length;
-    if (data.counts) data.counts.total = keep.length;
-  }
+  // The row rules live in scripts/ingest/rowrules.mjs, shared with the parser and the
+  // build, so this file cannot drift from them again. Nothing here drops a row: two
+  // brands on the same shelf at the same title and price are two offers, and the card
+  // shows the brand so a shopper can tell them apart. The old inline rule here keyed
+  // on store, title and price and deleted the second one - Altınkılıç beside Yelken,
+  // Kelloggs beside Nesquik, Kızılay beside Sırma and Sarıkız.
+  data.offers = data.offers.map(fixBrandUnit);
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, JSON.stringify(data, null, 1));
   console.log('sources:', JSON.stringify(data.sources.map((s) => ({ store: s.store, status: s.status, offers: s.offers, pages: s.pages, catalogs: s.catalogs && s.catalogs.map((c) => `${c.label}:${c.offers}`) }))));

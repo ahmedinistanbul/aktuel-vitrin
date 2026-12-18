@@ -1,6 +1,7 @@
 // Build the static site: node build.mjs
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
+import { fixBrandUnit } from './scripts/ingest/rowrules.mjs';
 import { parseSize, unitPrice } from './pipeline/size.mjs';
 import { freshnessFromDisk } from './scripts/ingest/freshness.mjs';
 import { CATEGORIES, CAT_BY_SLUG } from './pipeline/taxonomy.mjs';
@@ -81,20 +82,6 @@ for (const o of data.offers) {
   o.title = t2; if (o.brand) o.brand = b2;
 }
 if (decodedTitles) console.log('decoded entities in', decodedTitles, 'titles');
-// The same product listed twice in one catalogue at the same price is one offer,
-// not two. Two identical cards in a row read as a bug, and they were: three
-// "Limon Aromalı C Vitaminli Maden Suyu" cards at 72,50 ₺. The first row is kept.
-(() => {
-  const seen = new Set(); const keep = [];
-  for (const o of data.offers) {
-    const k = `${o.store}|${String(o.title || '').trim().toLowerCase()}|${Number(o.price)}`;
-    if (seen.has(k)) continue;
-    seen.add(k); keep.push(o);
-  }
-  const dropped = data.offers.length - keep.length;
-  if (dropped) console.log(`dedupe: dropped ${dropped} repeated rows (same shop, title and price)`);
-  data.offers = keep;
-})();
 
 // Live shelf prices from Market Fiyatı (marketfiyati.org.tr). These are not
 // weekly catalogue offers: each one carries the timestamp the source reports
@@ -615,17 +602,6 @@ const liveStamp = (lang) => {
   return new Date(iso + 'T12:00:00Z').toLocaleDateString(lang === 'ar' ? 'ar' : lang === 'tr' ? 'tr-TR' : 'en-GB', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', numberingSystem: 'latn' });
 };
 const TR_MONTHS = { Ocak: 1, 'Şubat': 2, Mart: 3, Nisan: 4, 'Mayıs': 5, Haziran: 6, Temmuz: 7, 'Ağustos': 8, 'Eylül': 9, Ekim: 10, 'Kasım': 11, 'Aralık': 12 };
-const SIZE_RE = /^\s*\d+([.,]\d+)?\s*(g|gr|kg|ml|l|lt|cl|adet|ad|li|lu|x|\u00d7)\b/i;
-// Some catalogue rows put the weight in the brand slot (and occasionally swap the
-// two). A brand is never a size, so move it to the unit and keep the real brand.
-function fixBrandUnit(o) {
-  const b = String(o.brand || '').trim();
-  const u = String(o.unit || '').trim();
-  if (!b || !SIZE_RE.test(b)) return o;
-  if (u && !SIZE_RE.test(u)) { o.brand = u; o.unit = b; }
-  else { o.brand = ''; o.unit = u || b; }
-  return o;
-}
 const WEEK_END = (() => {
   const m = String(data.week_label || '').match(/(\d{1,2})\s+(\S+)\s+(\d{4})/);
   if (!m) return null;
@@ -686,7 +662,7 @@ function cardHTML(o, lang, opts = {}) {
   const open = wrap === 'a' ? `<a class="card" href="${esc(offerPath(lang, o.id))}">` : '<div class="card card-static">';
   return `${open}
 <div class="thumb">${o.discount_pct ? `<span class="disc">\u2212${o.discount_pct}%</span>` : ''}<span class="addbtn" role="button" tabindex="0" data-add="${esc(o.id)}" aria-label="${esc(t.addToList)}">+</span><span class="store ${o.store}">${STORE_BADGE[o.store]}</span>${o.store === 'bizimtoptan' ? `<span class="caselab">${esc(t.casePrice)}</span>` : ''}<img src="${esc(imgOf(o))}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="400" height="320" loading="${IMG_SEQ++ < 6 ? 'eager' : 'lazy'}" decoding="async" onerror="this.style.visibility='hidden'"></div>
-<div class="body"><h3 class="title">${esc(o.title)}</h3>${o.unit ? `<div class="unit">\u2066${esc(o.unit)}\u2069</div>` : ''}
+<div class="body">${o.brand ? `<div class="brandline">${esc(o.brand)}</div>` : ''}<h3 class="title">${esc(o.title)}</h3>${o.unit ? `<div class="unit">\u2066${esc(o.unit)}\u2069</div>` : ''}
 <div class="prices"><span class="price"><span class="num">${esc(pr.num)}</span><span class="cur">${pr.cur}</span></span>${o.old_price ? `<span class="old">${money(o.old_price, lang)}</span>` : ''}</div>
 ${o.unit_price ? `<div class="unitp">${esc(unitLine(o.unit_price, lang))}</div>` : (o.unit ? '' : `<div class="unitp muted">${esc(t.noSize)}</div>`)}
 ${endTxt ? `<div class="meta endline"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(endTxt)}</div>` : ''}</div></${wrap}>`;
@@ -747,7 +723,6 @@ const smartSort = (list) => {
   return out.concat(deferred);
 };
 const sortOffers = (list) => smartSort(list);
-
 
 // ---- catalogue calendar ----
 // Each chain's publishing days come from data/chains.json, the same schedule the
@@ -1423,7 +1398,6 @@ for (const lang of LANGS.filter((l) => ONLY.includes(l))) {
     writeFileSync(target, pageLegal(lang, lp));
   }
 }
-
 
 copyFileSync('site/_headers', 'dist/_headers');
 // PWA: a manifest, two icons and a service worker. The worker file lives at the
