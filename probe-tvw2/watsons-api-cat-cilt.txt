@@ -1,1 +1,0 @@
-{"errors":[{"message":"Category with code '200' in CatalogVersion 'wtctrProductCatalog.Online' not found! (Active session catalogversions: ASWGroupCoreClassification.1.0, wtctrProductCatalog.Online, wtctrContentCatalog.Online)","type":"UnknownIdentifierError"}]}
