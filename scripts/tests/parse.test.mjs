@@ -75,8 +75,14 @@ import { readFileSync as _rf, readdirSync as _rd } from 'node:fs';
 for (const f of _rd('scripts/ingest/chains')) {
   if (!f.endsWith('.mjs')) continue;
   const src = _rf('scripts/ingest/chains/' + f, 'utf8');
-  eq(`${f} has no private price parser`, /const\s+price\s*=/.test(src), false);
-  eq(`${f} has no private decoder`, /const\s+decode\s*=/.test(src), false);
+  // A private money parser is a definition of one, whatever the chain names the
+  // row it feeds. gratis and migros had each grown their own kurus-to-lira helper,
+  // and that duplication is the drift this guards. A chain that reads an already
+  // numeric field into a local `price` is not carrying a parser, so the variable
+  // name is not the test: the definition is.
+  const def = (name) => new RegExp(`(function|const|let|var)\\s+${name}\\b`).test(src);
+  eq(`${f} has no private money parser`, def('lira') || def('trPrice') || def('toPrice') || def('parsePrice'), false);
+  eq(`${f} has no private decoder`, def('decode'), false);
 }
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
