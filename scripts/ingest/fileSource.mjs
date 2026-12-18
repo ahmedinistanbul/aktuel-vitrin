@@ -2,10 +2,10 @@
 //
 // Two chains publish their offers on pages that refuse a server fetch outright:
 // CarrefourSA answers 403 to a plain fetch, a browser user-agent and a real
-// Chromium on a GitHub runner (measured 2026-12-18, see data/sources-notes.md),
-// and Metro does the same. The pages themselves are public and their robots.txt
-// allows the catalogue paths, so they are read by a browser at a human pace and
-// the result is written to data/<chain>.json by scripts/read/capture.mjs.
+// Chromium on a GitHub runner (measured 2026-12-18, probe recorded in the task's
+// report). The page itself is public and its robots.txt allows the catalogue path,
+// so it is read by a browser at a human pace and the result is written to
+// data/<chain>.json by scripts/read/capture.mjs.
 //
 // What this module guarantees about that file, because a file is easy to fake and
 // easy to forget:

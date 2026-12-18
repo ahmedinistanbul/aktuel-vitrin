@@ -1,4 +1,4 @@
-// The two browser-read chains and the file source behind them.
+// The browser-read chain and the file source behind it.
 //
 // The parser tests run against real markup captured from each chain's own page (see
 // scripts/tests/fixtures), because a parser tested against markup I wrote myself
@@ -7,7 +7,6 @@ import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseCarrefoursa } from '../read/parse-carrefoursa.mjs';
-import { parseMetro } from '../read/parse-metro.mjs';
 import { loadFileSource, ageHours } from '../ingest/fileSource.mjs';
 
 let pass = 0;
@@ -29,13 +28,6 @@ eq('carrefoursa: a card price keeps the shelf price as the old price', [yudum.pr
 ok('carrefoursa: every offer has a link and an image', cf.items.every((o) => o.url.startsWith('https://www.carrefoursa.com/') && o.image.startsWith('https://images.csfour.com/')));
 ok('carrefoursa: no offer without a positive price', cf.items.every((o) => o.price > 0));
 ok('carrefoursa: a single-price card does not inherit the previous card old price', cf.items.filter((o) => o.id === '30078021' || o.id === '30000332').every((o) => o.was === null));
-
-// ---- Metro: two real product tiles from /Guncel-Fiyatlar (25 Sep 2026 capture)
-const mt = parseMetro(readFileSync(new URL('./fixtures/metro-guncel-fiyatlar.html', import.meta.url), 'utf8'));
-eq('metro: two tiles, two rows', [mt.cards, mt.items.length], [2, 2]);
-eq('metro: the tile id and the shop link are kept', [mt.items[0].id, mt.items[0].url.startsWith('https://guncelfiyatlar.metro-tr.com/shop/pv/')], ['BTY-X6096730032', true]);
-eq('metro: a tile with no price is counted as unpriced, not priced', [mt.unpriced, mt.items.every((o) => o.price === null)], [2, true]);
-eq('metro: the pack size is the unit', mt.items[0].unit, '1 KİLOGRAM');
 
 // ---- The file source: what is publishable, and what is withheld
 const dir = mkdtempSync(join(tmpdir(), 'av-file-source-'));
