@@ -412,9 +412,9 @@ const CHAINS = [
 const BRAND = (() => { try { return JSON.parse(readFileSync('data/brand.json', 'utf8')); } catch { return { ar: 'Aktüel Vitrin', en: 'Aktüel Vitrin', tr: 'Aktüel Vitrin' }; } })();
 
 const CHAIN_T = {
-  ar: { h: 'كل المتاجر', note: 'كل متاجر تركيا في مكان واحد. البطاقات المعلّمة بـ«صفحاتنا» تفتح صفحات العروض عندنا، والباقي يفتح كتالوج المتجر على موقعه الرسمي.', open: 'كتالوج المتجر', ours: 'صفحاتنا', offer: 'عرضًا', all: 'كل المتاجر' },
-  en: { h: 'Every store', note: 'Every Turkish chain in one place. Cards marked “Our offer pages” open the offer pages we publish here; the rest open that store’s own catalogue.', open: 'Store catalogue', ours: 'Our offer pages', offer: 'offers', all: 'All stores' },
-  tr: { h: 'Tüm marketler', note: 'Tüm Türkiye marketleri tek yerde. “Fırsat sayfalarımız” yazan kartlar bizim yayımladığımız fırsat sayfalarını, diğerleri marketin kendi kataloğunu açar.', open: 'Market kataloğu', ours: 'Fırsat sayfalarımız', offer: 'fırsat', all: 'Tüm marketler' },
+  ar: { h: 'كل المتاجر', note: 'كل متاجر تركيا في مكان واحد. البطاقات المعلّمة بـ«صفحاتنا» تفتح صفحات العروض عندنا. بقية المتاجر قادمة قريبًا.', coming: 'قادمة قريبًا', open: 'كتالوج المتجر', ours: 'صفحاتنا', offer: 'عرضًا', all: 'كل المتاجر' },
+  en: { h: 'Every store', note: 'Every Turkish chain in one place. Cards marked “Our offer pages” open the offer pages we publish here. The rest are coming soon.', coming: 'Coming soon', open: 'Store catalogue', ours: 'Our offer pages', offer: 'offers', all: 'All stores' },
+  tr: { h: 'Tüm marketler', note: 'Tüm Türkiye marketleri tek yerde. “Fırsat sayfalarımız” yazan kartlar bizim yayımladığımız fırsat sayfalarını açar. Diğer marketler yakında.', coming: 'Yakında', open: 'Market kataloğu', ours: 'Fırsat sayfalarımız', offer: 'fırsat', all: 'Tüm marketler' },
 };
 
 function chainsHTML(lang) {
@@ -423,11 +423,16 @@ function chainsHTML(lang) {
     const n = data.offers.filter((o) => o.store === st.id).length;
     return `<a class="chain chain-ours" href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}"><span class="chain-mark">${esc(st.name)}</span><span class="chain-meta"><b>${n}</b> ${esc(ct.offer)}</span><span class="chain-note">${esc(ct.ours)}<svg class="ic-int" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span></a>`;
   }).join('');
-  // A chain we cover must not also appear as an external card: the same store twice,
-  // once as "our offer pages" and once as "store catalogue", is two meanings for one name.
+  // A chain with no offers of ours is not a card. A card that leaves our site for the
+  // chain's own catalogue sits under our branding and sends a visitor to another shop;
+  // a card that opens nothing is the same promise broken. So the chains we do not read
+  // are named in plain text under a "coming" line, and nothing more.
   const covered = new Set(ACTIVE_STORES().map((st) => st.id));
-  const rest = CHAINS.filter((c) => !covered.has(c.id)).map((c) => `<a class="chain" style="--acc:${c.acc}" href="${esc(c.url)}" target="_blank" rel="noopener nofollow"><span class="chain-mark">${esc(c.name)}</span><span class="chain-note">${esc(ct.open)}<svg class="ic-ext" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M8 16 16 8M9.5 8H16v6.5"/></svg></span></a>`).join('');
-  return `<section class="chains" id="chains"><div class="chains-head"><h2>${esc(ct.h)}</h2><p class="small">${esc(ct.note)}</p></div><div class="chain-grid">${mine}${rest}</div></section>`;
+  const rest = CHAINS.filter((c) => !covered.has(c.id));
+  const coming = rest.length
+    ? `<div class="chains-coming"><span class="chains-coming-label">${esc(ct.coming)}</span>${rest.map((c) => `<span class="chain-name">${esc(c.name)}</span>`).join('')}</div>`
+    : '';
+  return `<section class="chains" id="chains"><div class="chains-head"><h2>${esc(ct.h)}</h2><p class="small">${esc(ct.note)}</p></div><div class="chain-grid">${mine}</div>${coming}</section>`;
 }
 
 const CHAT_API = 'https://aktuel-vitrin-api.ahmedinistanbul.workers.dev';
