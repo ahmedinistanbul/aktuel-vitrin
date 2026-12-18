@@ -38,7 +38,12 @@ img { max-width: 100%; display: block; }
   width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center;
   background: linear-gradient(135deg, #E11D48, #F97316); color: #fff; font-size: 14px; font-weight: 800;
 }
-.head-nav { display: none; gap: 4px; margin-inline-start: 14px; }
+/* The header navigation is hidden by default and shown from 900px up. It was hidden
+   at every width, so the header had no route to a store page, the baskets, the price
+   index or the search on any page at any size. Phones keep the layout they have: the
+   chips under the search box already do that job there. */
+.head-nav { display: none; gap: 4px; margin-inline-start: 14px; flex-wrap: wrap; }
+@media (min-width: 900px) { .head-nav { display: flex; } }
 .head-nav a { padding: 7px 11px; border-radius: 10px; font-size: 14px; color: #374151; font-weight: 600; }
 .head-nav a:hover { background: #fff; }
 .lang { margin-inline-start: auto; display: flex; gap: 2px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
@@ -601,3 +606,4 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 .legal .backlink { margin-top: 2rem; }
 .legal-links h2 { font-size: .85rem; letter-spacing: .02em; text-transform: uppercase; opacity: .75; }
 .legal-links ul { display: flex; flex-wrap: wrap; gap: .35rem 1rem; list-style: none; padding: 0; margin: .35rem 0 0; }
+
