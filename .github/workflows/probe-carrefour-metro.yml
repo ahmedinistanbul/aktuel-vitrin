@@ -2,26 +2,33 @@ name: probe-carrefour-metro
 
 # Throwaway probe: can a GitHub runner read CarrefourSA's two robots-allowed
 # catalogue pages and Metro's catalogue pages without a login? Plain fetch first;
-# a real Chromium only where the plain fetch is refused. Bodies are uploaded so the
-# parsers can be written against the markup a runner actually receives.
+# a real Chromium only where the plain fetch is refused. Bodies are committed back
+# to this branch so the parsers can be written against the markup a runner gets.
+# Triggered by push because this token cannot dispatch workflows.
 
 on:
-  workflow_dispatch:
+  push:
+    branches: [probe/carrefour-metro]
+    paths-ignore: ['probe-out/**']
+
+permissions:
+  contents: write
 
 jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v5
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: plain fetch
         run: |
-          mkdir -p out
+          mkdir -p probe-out
           cat > probe.mjs <<'JS'
           import { writeFileSync } from 'node:fs';
           const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: ahmedinistanbul@gmail.com)';
-          const BROWSER_UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+          const BUA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
           const targets = [
             ['cf-firsatlar', 'https://www.carrefoursa.com/firsatlar/c/9002'],
             ['cf-katalog', 'https://www.carrefoursa.com/katalog-urunleri-firsatlar/c/9000'],
@@ -33,26 +40,28 @@ jobs:
           ];
           const report = [];
           for (const [name, url] of targets) {
-            for (const [label, ua] of [['bot', UA], ['browser', BROWSER_UA]]) {
+            for (const [label, ua] of [['bot', UA], ['browser', BUA]]) {
               try {
-                const res = await fetch(url, { headers: { 'user-agent': ua, 'accept': 'text/html,application/xhtml+xml', 'accept-language': 'tr-TR,tr;q=0.9' }, signal: AbortSignal.timeout(30000), redirect: 'follow' });
+                const res = await fetch(url, { headers: { 'user-agent': ua, accept: 'text/html,application/xhtml+xml', 'accept-language': 'tr-TR,tr;q=0.9' }, signal: AbortSignal.timeout(30000), redirect: 'follow' });
                 const body = await res.text();
-                writeFileSync(`out/${name}-${label}.html`, body);
+                writeFileSync(`probe-out/${name}-${label}.txt`, body);
                 const prices = (body.match(/[0-9]{1,3}(\.[0-9]{3})*,[0-9]{2}/g) || []).length;
                 report.push({ name, label, status: res.status, len: body.length, prices, blocked: /you have been blocked|ARE YOU LOST|Just a moment/i.test(body), server: res.headers.get('server') });
               } catch (e) {
-                report.push({ name, label, error: String(e && e.message || e).slice(0, 120) });
+                report.push({ name, label, error: String((e && e.message) || e).slice(0, 140) });
               }
             }
           }
           console.log(JSON.stringify(report, null, 1));
-          writeFileSync('out/report.json', JSON.stringify(report, null, 1));
+          writeFileSync('probe-out/report.json', JSON.stringify(report, null, 1));
+          const need = [...new Set(report.filter((x) => x.error || x.status !== 200 || x.prices === 0).map((x) => x.name))];
+          writeFileSync('probe-out/need.json', JSON.stringify(need));
           JS
           node probe.mjs
       - name: chromium for refused targets
         run: |
-          node -e "const r=require('./out/report.json'); const bad=[...new Set(r.filter(x=>x.error||x.status!==200||x.prices===0).map(x=>x.name))]; console.log('need browser:', JSON.stringify(bad)); require('fs').writeFileSync('out/need.json', JSON.stringify(bad))" 
-          NEED=$(cat out/need.json)
+          NEED=$(cat probe-out/need.json)
+          echo "need: $NEED"
           if [ "$NEED" = "[]" ]; then echo "nothing needs a browser"; exit 0; fi
           npm init -y > /dev/null 2>&1
           npm i playwright@1.49.1 2>&1 | tail -2
@@ -60,7 +69,7 @@ jobs:
           cat > chrome.mjs <<'JS'
           import { chromium } from 'playwright';
           import { writeFileSync, readFileSync } from 'node:fs';
-          const need = JSON.parse(readFileSync('out/need.json', 'utf8'));
+          const need = JSON.parse(readFileSync('probe-out/need.json', 'utf8'));
           const urls = {
             'cf-firsatlar': 'https://www.carrefoursa.com/firsatlar/c/9002',
             'cf-katalog': 'https://www.carrefoursa.com/katalog-urunleri-firsatlar/c/9000',
@@ -72,26 +81,31 @@ jobs:
           };
           const browser = await chromium.launch();
           const page = await browser.newPage({ locale: 'tr-TR', userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' });
+          const lines = [];
           for (const name of need) {
             if (!urls[name]) continue;
             try {
               const resp = await page.goto(urls[name], { waitUntil: 'domcontentloaded', timeout: 60000 });
               await page.waitForTimeout(4000);
               const html = await page.content();
-              writeFileSync(`out/${name}-chromium.html`, html);
+              writeFileSync(`probe-out/${name}-chromium.txt`, html);
               const body = await page.evaluate(() => document.body.innerText);
               const prices = (body.match(/[0-9]{1,3}(\.[0-9]{3})*,[0-9]{2}/g) || []).length;
-              console.log(name, 'chromium status', resp && resp.status(), 'htmlLen', html.length, 'prices', prices, 'title', await page.title());
+              lines.push({ name, status: resp && resp.status(), htmlLen: html.length, prices, title: await page.title() });
             } catch (e) {
-              console.log(name, 'chromium error', String(e && e.message || e).slice(0, 150));
+              lines.push({ name, error: String((e && e.message) || e).slice(0, 150) });
             }
           }
+          console.log(JSON.stringify(lines, null, 1));
+          writeFileSync('probe-out/chromium-report.json', JSON.stringify(lines, null, 1));
           await browser.close();
           JS
           node chrome.mjs
-      - uses: actions/upload-artifact@v4
+      - name: commit the bodies back
         if: always()
-        with:
-          name: probe-bodies
-          path: out/
-          if-no-files-found: ignore
+        run: |
+          git config user.name "aktuel-vitrin-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add probe-out
+          git diff --cached --quiet || git commit -m "probe: bodies a runner received"
+          git push origin HEAD:probe/carrefour-metro || echo "push failed"
