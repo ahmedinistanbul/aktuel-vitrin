@@ -644,14 +644,29 @@ const BRAND_CANON = (() => {
 // The brands this snapshot already knows, for the rows that carry theirs only in
 // the title. Built before the loop, so a row cannot borrow a brand from itself.
 const BRAND_KEYS = new Map([...BRAND_CANON].map(([k, v]) => [k, v]));
+// data/brands.json holds the names a person reviewed, so a card can take a brand its
+// title carries but this snapshot has never seen. The rule stays strict: the title
+// has to BEGIN with the name, and the run log prints how many cards it filled, so a
+// drop in coverage is visible in the run rather than found later on the site.
+const BRAND_LIST = (() => {
+  try {
+    const j = JSON.parse(readFileSync('data/brands.json', 'utf8'));
+    return (j.brands || []).map((b) => (typeof b === 'string' ? b : (b && b.name) || '')).filter(Boolean);
+  } catch { return []; }
+})();
+for (const name of BRAND_LIST) { const k = brandKey(name); if (k && !BRAND_KEYS.has(k)) BRAND_KEYS.set(k, name); }
+let BRAND_FILLED = 0;
 (data.offers || []).forEach((o) => {
   fixBrandUnit(o);
   const canon = BRAND_CANON.get(brandKey(o.brand));
   if (canon) o.brand = canon;
+  const hadBrand = String(o.brand || '').trim();
   brandFromTitle(o, BRAND_KEYS);
+  if (!hadBrand && String(o.brand || '').trim()) BRAND_FILLED++;
   fixDiscount(o);
   withUnitPrice(o);
 });
+if (lang === LANGS[0]) console.log(`brands: ${BRAND_FILLED} cards took their brand from the title, ${BRAND_LIST.length} names in data/brands.json`);
 const moneyParts = (v, lang) => { const full = money(v, lang); return { num: full.replace(/\s*\u20BA$/, ''), cur: '\u20BA' }; };
 const offerPath = (lang, id) => (lang === 'ar' ? '/offer/' : `/${lang}/offer/`) + id + '/';
 
