@@ -8,7 +8,7 @@
   var LANG = document.body.getAttribute('data-lang') || document.documentElement.getAttribute('data-lang') || 'en';
   var API = document.body.getAttribute('data-api') || '';
   var OFFER_BASE = LANG === 'ar' ? '/offer/' : '/' + LANG + '/offer/';
-  var BADGE = { bim: 'B\u0130M', sok: '\u015eok', bizimtoptan: 'Bizim Toptan', happy: 'Happy Center' };
+  var BADGE = { bim: 'B\u0130M', sok: '\u015eok', bizimtoptan: 'Bizim Toptan', happy: 'Happy Center', mopas: 'Mopa\u015f' };
   var history = [];
   var lastIds = [];
   var lastAskIds = [];

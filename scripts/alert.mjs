@@ -36,7 +36,7 @@ const counts = (offers) => {
   for (const o of offers || []) m[o.store] = (m[o.store] || 0) + 1;
   return m;
 };
-const NAMES = { bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', happy: 'Happy Center', hakmar: 'Hakmar' };
+const NAMES = { bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', happy: 'Happy Center', hakmar: 'Hakmar', mopas: 'Mopaş' };
 const name = (id) => NAMES[id] || id;
 const money = (n) => String(n);
 

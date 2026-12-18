@@ -18,8 +18,8 @@
           clear: 'Listeyi boşalt', share: "WhatsApp'ta paylaş", copy: 'Liste bağlantısını kopyala', copied: 'Bağlantı kopyalandı', soon: 'Yakında bitiyor', shareText: 'Bu haftanın fırsatlarından listem:', count: { one: '1 ürün', many: '{n} ürün' }, qty: { one: '1 adet', many: '{n} adet' }, nudge: { one: 'Listenizdeki 1 ürünün fırsatı iki gün veya daha kısa sürede bitiyor.', many: 'Listenizdeki {n} ürünün fırsatı iki gün veya daha kısa sürede bitiyor.' }, noComplete: 'Bu listedeki her şeyi taşıyan tek bir market yok - aşağıdaki tutarlar her marketin taşıdığını kapsıyor.', each: 'adet' },
   }[LANG];
 
-  var NAMES = { bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', happy: 'Happy Center', a101: 'A101', migros: 'Migros', carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar' };
-  var ORDER = ['bim', 'sok', 'bizimtoptan', 'happy', 'a101', 'migros', 'carrefoursa', 'tarimkredi', 'hakmar'];
+  var NAMES = { bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', happy: 'Happy Center', a101: 'A101', migros: 'Migros', carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar', mopas: 'Mopaş' };
+  var ORDER = ['bim', 'sok', 'bizimtoptan', 'happy', 'mopas', 'a101', 'migros', 'carrefoursa', 'tarimkredi', 'hakmar'];
 
   function read() {
     try {

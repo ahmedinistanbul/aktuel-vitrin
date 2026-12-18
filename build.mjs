@@ -380,10 +380,11 @@ const STORES = [
   { id: 'tarimkredi', name: 'Tarım Kredi', url: 'https://www.tarimkredi.org.tr/', catalogNote: { ar: 'أسعار تعاونية الزراعة', en: 'Tarım Kredi prices', tr: 'Tarım Kredi fiyatları' } },
   { id: 'hakmar', name: 'Hakmar', url: 'https://hakmar.com.tr/indirim/', catalogNote: { ar: 'نشرة الخصومات', en: 'Discount bulletin', tr: 'İndirim bülteni' } },
   { id: 'happy', name: 'Happy Center', url: 'https://www.happycenter.com.tr/aktuel', catalogNote: { ar: 'عروض الأسبوع', en: "Week's offers", tr: 'Haftanın fırsatları' } },
+  { id: 'mopas', name: 'Mopaş', url: 'https://mopas.com.tr/search?q=%3Arelevance%3AdiscountFlag%3Atrue', catalogNote: { ar: 'المنتجات المخفّضة', en: 'Discounted products', tr: 'İndirimli ürünler' } },
 ];
 
 const STORE_BY_ID = Object.fromEntries(STORES.map((x) => [x.id, x]));
-const STORE_BADGE = { bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', a101: 'A101', migros: 'Migros', carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar', happy: 'Happy Center' };
+const STORE_BADGE = { bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', a101: 'A101', migros: 'Migros', carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar', happy: 'Happy Center', mopas: 'Mopaş' };
 const ACTIVE_STORES = () => STORES.filter((st) => data.offers.some((o) => o.store === st.id));
 
 // Chains we present but do not read at product level. Each URL is the chain's
