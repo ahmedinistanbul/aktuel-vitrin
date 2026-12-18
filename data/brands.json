@@ -1,0 +1,12 @@
+{
+  "generated_at": "2026-12-18",
+  "reviewed_by": "main agent, 18 Dec 2026",
+  "note": "Names a person checked. A card takes a brand only when its title begins with one of these. Matching ignores case, punctuation and Turkish diacritics, so 'Free Cat' also matches 'Freecat'.",
+  "brands": [
+    "Amigo", "Elidor", "Colgate", "Doğadan", "Milka", "Pia", "Cire Aseptine",
+    "Mon Amour", "Pantene", "Axe", "By Loris", "Tat", "Sensodyne", "Pepsi",
+    "Tadelle", "Hero", "Flormar", "Morfose", "Uludağ", "Elseve", "Blade",
+    "McVitie's", "Esem", "Kuromi", "Nivea", "Durex", "Duru", "Chupa Chups",
+    "Koza", "Adelfa", "Ülker", "Clear", "Perwoll", "Pixy", "Free Cat"
+  ]
+}
