@@ -187,7 +187,7 @@ const T = {
     weekOne: 'أسبوع واحد مسجّل',
     weeksMany: 'أسابيع مسجّلة',
     weekCol: 'الأسبوع',
-    basketOf: 'سلة {n} منتج',
+    basketOf: '{n} منتج في السلة', priceCountNote: 'كل بطاقة تعرض سلة ذلك المتجر: المنتجات التي وردت في كل أسبوع مسجّل، بسعر آخر أسبوع مسجّل.',
     needTwo: 'المقارنة تحتاج أسبوعاً ثانياً',
     changeCol: 'التغير',
     priceHistory: 'سعر هذا المنتج في الأسابيع السابقة',
@@ -257,7 +257,7 @@ const T = {
     weekOne: 'recorded week',
     weeksMany: 'recorded weeks',
     weekCol: 'Week',
-    basketOf: 'basket of {n}',
+    basketOf: '{n} products in the basket', priceCountNote: 'Each card is that chain\u2019s own basket: the products it carried in every recorded week, at the last recorded week\u2019s price.',
     needTwo: 'a comparison needs a second week',
     changeCol: 'Change',
     priceHistory: 'This product in earlier weeks',
@@ -327,7 +327,7 @@ const T = {
     weekOne: 'kayıtlı hafta',
     weeksMany: 'kayıtlı hafta',
     weekCol: 'Hafta',
-    basketOf: '{n} ürünlük sepet',
+    basketOf: '{n} ürün sepette', priceCountNote: 'Her kart o marketin kendi sepetini gösterir: kaydedilen her haftada taşıdığı ürünler, son kaydedilen haftanın fiyatıyla.',
     needTwo: 'karşılaştırma ikinci bir hafta ister',
     changeCol: 'Değişim',
     priceHistory: 'Bu ürünün önceki haftalardaki fiyatı',
@@ -896,6 +896,7 @@ function monthlyBlock(lang) {
   return `<section class="monidx">
   <p class="mlead"><b>${esc(based)}</b> ${esc(weeks.length === 1 ? t.weekOne : t.weeksMany)} · ${esc(from)}${weeks.length > 1 ? ` — ${esc(to)}` : ''}${weeks.length === 1 ? ` · ${esc(t.needTwo)}` : ''}</p>
   <ul class="mcards">${cards}</ul>
+  <p class="mnote">${esc(t.priceCountNote)}</p>
 </section>`;
 }
 
