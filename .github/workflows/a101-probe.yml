@@ -1,7 +1,8 @@
 name: a101-probe
 
 # Throwaway: does a GitHub runner get the A101 HTML or the Cloudflare challenge?
-# Delete this file once the answer is recorded.
+# The sitemap itself answered 403 from a runner, so this run goes straight at a
+# product URL with both a plain fetch and a real Chromium.
 
 on:
   workflow_dispatch:
@@ -22,26 +23,21 @@ jobs:
         run: |
           cat > probe.mjs <<'JS'
           import { chromium } from 'playwright';
-          const SM = 'https://www.a101.com.tr/sitemaps/products-kapida-1.xml';
+          const TARGET = 'https://www.a101.com.tr/kapida/et-tavuk-sarkuteri/banvit-pilic-baget-dondurulmus-15-kg_p-11000047';
           const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
-          const sm = await fetch(SM, { headers: { 'user-agent': UA } });
-          const smText = await sm.text();
-          const urls = [...smText.matchAll(/https:\/\/www\.a101\.com\.tr\/[^\s<]+/g)].map((m) => m[0]);
-          const target = urls.find((u) => u.includes('_p-')) || urls[0];
-          console.log('sitemap status', sm.status, 'urls', urls.length);
-          console.log('target', target);
-          const r1 = await fetch(target, { headers: { 'user-agent': UA, accept: 'text/html' } });
+          const r1 = await fetch(TARGET, { headers: { 'user-agent': UA, accept: 'text/html,application/xhtml+xml' } });
           const h1 = await r1.text();
-          console.log('plain fetch status', r1.status, 'len', h1.length, 'challenge', /Just a moment/.test(h1), 'flight', h1.includes('__next_f'), 'priceField', /"price":\{/.test(h1));
+          console.log('PLAIN status', r1.status, 'len', h1.length, 'challenge', /Just a moment|cf-challenge/i.test(h1), 'flight', h1.includes('__next_f'), 'priceField', /"price":\{/.test(h1));
           const browser = await chromium.launch();
-          const page = await browser.newPage({ locale: 'tr-TR' });
-          const resp = await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 60000 });
+          const page = await browser.newPage({ locale: 'tr-TR', userAgent: UA });
+          const resp = await page.goto(TARGET, { waitUntil: 'domcontentloaded', timeout: 60000 });
+          await page.waitForTimeout(5000);
           const html = await page.content();
           const body = await page.evaluate(() => document.body.innerText);
           const prices = body.match(/[0-9]{1,3}(\.[0-9]{3})*,[0-9]{2}/g) || [];
-          console.log('playwright status', resp && resp.status(), 'htmlLen', html.length, 'flight', html.includes('__next_f'), 'priceField', /"price":\{/.test(html));
-          console.log('rendered price tokens', prices.slice(0, 6));
-          console.log('title', await page.title());
+          console.log('CHROMIUM status', resp && resp.status(), 'htmlLen', html.length, 'challenge', /Just a moment/i.test(body), 'flight', html.includes('__next_f'), 'priceField', /"price":\{/.test(html));
+          console.log('CHROMIUM price tokens', prices.slice(0, 6));
+          console.log('CHROMIUM title', await page.title());
           await browser.close();
           JS
       - name: run probe
