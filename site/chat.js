@@ -65,7 +65,7 @@
         return '<a class="bitem" href="' + esc(OFFER_BASE + i.id + '/') + '">' +
           '<img src="' + esc(img(i)) + '" alt="" loading="lazy">' +
           '<span class="bmeta"><span class="bstore ' + i.store + '">' + (BADGE[i.store] || i.store) + '</span>' +
-          '<span class="btitle">' + esc(i.title) + '</span>' +
+          (i.brand ? '<span class="bunit">' + esc(i.brand) + '</span>' : '') + '<span class="btitle">' + esc(i.title) + '</span>' +
           (i.unit ? '<span class="bunit">' + esc(i.unit) + '</span>' : '') +
           (i.desc && (i.desc[LANG] || i.desc.en) ? '<span class="bunit">' + esc(i.desc[LANG] || i.desc.en) + '</span>' : '') + cmp + '</span>' +
           '<span class="bprice">' + money(i.price) + '</span></a>';
