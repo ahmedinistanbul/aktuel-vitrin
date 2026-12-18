@@ -360,7 +360,9 @@ export default {
       // Overdue: a chain whose publication day has passed with no successful run that day.
       // A catalogue day is a Turkish calendar day: judging it in UTC marks a run
       // that happened at 02:42 Istanbul as yesterday's and calls the chain overdue.
-      const ist = (d) => new Date(d.toLocaleString('en-US', { timeZone: 'Europe/Istanbul' }));
+      // A last_ok_at that will not parse used to throw here and take the whole
+      // endpoint down with it. One unreadable timestamp degrades one row instead.
+      const ist = (d) => { try { const x = new Date(d); return Number.isNaN(x.getTime()) ? null : new Date(x.toLocaleString('en-US', { timeZone: 'Europe/Istanbul' })); } catch { return null; } };
       const now = new Date();
       const dow = ist(now).getUTCDay();
       const today = ist(now).toISOString().slice(0, 10);
@@ -371,7 +373,8 @@ export default {
       const fresh = new Map(((st.freshness || [])).map((f) => [f.chain, f]));
       const chains = (st.chains || []).map((c) => {
         const dueToday = (c.days || []).includes(dow);
-        const ranToday = c.last_ok_at && ist(new Date(c.last_ok_at)).toISOString().slice(0, 10) === today;
+        const lastIso = c.last_ok_at ? ist(c.last_ok_at) : null;
+        const ranToday = Boolean(lastIso && lastIso.toISOString().slice(0, 10) === today);
         const f = fresh.get(c.chain) || {};
         const stale = f.stale === true;
         const missed = typeof f.missed_cycles === 'number' ? f.missed_cycles : null;
@@ -389,7 +392,7 @@ export default {
           stale, missed_cycles: missed, never_read: f.never_read === true,
           expected_read_date: f.expected_read_date || null,
           overdue: stale || (missed !== null && missed >= 1) || Boolean(dueToday && !ranToday),
-          stale_hours: c.last_ok_at ? Math.round((now - new Date(c.last_ok_at)) / 36e5) : null,
+          stale_hours: lastIso ? Math.round((now - new Date(c.last_ok_at)) / 36e5) : null,
           stored: { due_today: c.due_today, ran_today: c.ran_today, as_of: st.updated_at || null },
         };
       });

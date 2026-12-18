@@ -14,6 +14,20 @@ export const BT_URL2 = 'https://www.bizimtoptan.com.tr/gida-disi/firsat-urunleri
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const iso = (d) => d.toISOString().slice(0, 10);
+// A catalogue day is a Turkish day. In UTC, everything between midnight and 03:00
+// Istanbul belongs to the previous date, so an offer that expired yesterday still
+// counts as live for those three hours and a read at 02:40 is filed as the day
+// before. Built from formatToParts rather than a locale's own order: on a small-ICU
+// Node, en-CA returns 12/18/2026, which would parse as nothing and silently make
+// freshness under-report.
+export const istDay = (d = new Date()) => {
+  const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d);
+  const get = (k) => (p.find((x) => x.type === k) || {}).value;
+  return `${get('year')}-${get('month')}-${get('day')}`;
+};
+// A timestamp that will not parse gives null, not an exception: one bad last_ok_at
+// must degrade one row, never stop a build.
+export const istDayOf = (v) => { const d = new Date(v); return Number.isNaN(d.getTime()) ? null : istDay(d); };
 const addDays = (isoDate, n) => iso(new Date(new Date(isoDate + 'T00:00:00Z').getTime() + n * 864e5));
 
 async function getText(url, tries = 2) {
@@ -38,7 +52,7 @@ export async function collect(opts = {}) {
   const want = (id) => !only || only.has(id);
   const maxSokPages = opts.maxSokPages ?? 80;
   const delay = opts.delay ?? 500;
-  const today = iso(opts.today ?? new Date());
+  const today = opts.today ?? istDay();
   const sources = [];
   const offers = [];
   const seen = new Set();
@@ -192,7 +206,7 @@ export async function collect(opts = {}) {
   // fetch said 223 for BİM while the counts beside it said 216, because the fetch
   // counts offers before the expired ones are dropped. Both now come from the same
   // post-expiry set, so the row and the counts cannot disagree.
-  const todayIso = now.toISOString().slice(0, 10);
+  const todayIso = istDay(now);
   const live = offers.filter((o) => !(o.valid && o.valid.end && o.valid.end < todayIso));
   const liveByStore = {};
   for (const o of live) liveByStore[o.store] = (liveByStore[o.store] || 0) + 1;

@@ -11,6 +11,20 @@ import { readFileSync } from 'node:fs';
 
 const DAY_MS = 86400000;
 export const iso = (v) => String(v || '').slice(0, 10);
+// A catalogue day is a Turkish day. In UTC, everything between midnight and 03:00
+// Istanbul belongs to the previous date, so an offer that expired yesterday still
+// counts as live for those three hours and a read at 02:40 is filed as the day
+// before. Built from formatToParts rather than a locale's own order: on a small-ICU
+// Node, en-CA returns 12/18/2026, which would parse as nothing and silently make
+// freshness under-report.
+export const istDay = (d = new Date()) => {
+  const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d);
+  const get = (k) => (p.find((x) => x.type === k) || {}).value;
+  return `${get('year')}-${get('month')}-${get('day')}`;
+};
+// A timestamp that will not parse gives null, not an exception: one bad last_ok_at
+// must degrade one row, never stop a build.
+export const istDayOf = (v) => { const d = new Date(v); return Number.isNaN(d.getTime()) ? null : istDay(d); };
 const day = (v) => new Date(iso(v) + 'T12:00:00Z');
 
 // Scheduled days in (fromIso, toIso], counted on whole calendar days.
@@ -58,7 +72,7 @@ export function chainFreshness({ chains, stateOf, todayIso, override }) {
     const st = stateOf(id) || {};
     const forced = override && override.get(id);
     const lastReadAt = forced === 'never' ? null : forced ? forced + 'T00:00:00.000Z' : (st.last_ok_at || null);
-    const lastReadDate = lastReadAt ? iso(lastReadAt) : null;
+    const lastReadDate = lastReadAt ? istDayOf(lastReadAt) : null;
     const expected = expectedReadDate(days, todayIso);
     const neverRead = !lastReadDate;
     const missedCycles = neverRead ? null : cyclesBetween(days, lastReadDate, todayIso);
@@ -85,6 +99,6 @@ export function freshnessFromDisk(root = '.') {
   const read = (p, f) => { try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return f; } };
   const chains = read(root + '/data/chains.json', {});
   const stateOf = (id) => read(root + '/data/state/' + id + '.json', {});
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = istDay();
   return chainFreshness({ chains, stateOf, todayIso, override: overrideMap() });
 }
