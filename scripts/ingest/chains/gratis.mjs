@@ -6,8 +6,8 @@
 // itself pages in. Gratis prints a second, lower price on every product ("Gratis
 // Kart ile", Gold/Platinum), but that price needs the loyalty card, so the offer
 // carries the shelf price the store charges everyone.
-import { lira } from '../../../pipeline/parse.mjs';
 import { classifyBim } from '../../../pipeline/taxonomy.mjs';
+import { lira } from '../../../pipeline/parse.mjs';
 
 const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: ahmedinistanbul@gmail.com)';
 const BASE = 'https://api.gratis.retter.io/1oakekr4e/CALL/Search/search/default';

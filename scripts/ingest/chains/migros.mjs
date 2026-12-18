@@ -5,8 +5,8 @@
 // Only rows the store itself marks down are kept. The same screen also lists
 // products whose saving hangs on a basket threshold or a coupon tag ("50 TL
 // sepette 299 TL"), and those are not a price on the card.
-import { lira } from '../../../pipeline/parse.mjs';
 import { classifyBim } from '../../../pipeline/taxonomy.mjs';
+import { lira } from '../../../pipeline/parse.mjs';
 
 const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: ahmedinistanbul@gmail.com)';
 const BASE = 'https://www.migros.com.tr';
