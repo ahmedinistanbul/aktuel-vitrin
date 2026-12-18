@@ -380,11 +380,11 @@ const STORES = [
   { id: 'tarimkredi', name: 'Tarım Kredi', url: 'https://www.tarimkredi.org.tr/', catalogNote: { ar: 'أسعار تعاونية الزراعة', en: 'Tarım Kredi prices', tr: 'Tarım Kredi fiyatları' } },
   { id: 'hakmar', name: 'Hakmar', url: 'https://hakmar.com.tr/indirim/', catalogNote: { ar: 'نشرة الخصومات', en: 'Discount bulletin', tr: 'İndirim bülteni' } },
   { id: 'happy', name: 'Happy Center', url: 'https://www.happycenter.com.tr/aktuel', catalogNote: { ar: 'عروض الأسبوع', en: "Week's offers", tr: 'Haftanın fırsatları' } },
-  { id: 'watsons', name: 'Watsons', url: 'https://www.watsons.com.tr/', catalogNote: { ar: 'أسعار المتجر', en: 'Store prices', tr: 'Mağaza fiyatları' } },
+  { id: 'gratis', name: 'Gratis', url: 'https://www.gratis.com/kampanyalar', catalogNote: { ar: 'أسعار Gratis', en: 'Gratis prices', tr: 'Gratis fiyatları' } },
 ];
 
 const STORE_BY_ID = Object.fromEntries(STORES.map((x) => [x.id, x]));
-const STORE_BADGE = { bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', a101: 'A101', migros: 'Migros', carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar', happy: 'Happy Center', watsons: 'Watsons' };
+const STORE_BADGE = { bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', a101: 'A101', migros: 'Migros', carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar', happy: 'Happy Center', gratis: 'Gratis' };
 const ACTIVE_STORES = () => STORES.filter((st) => data.offers.some((o) => o.store === st.id));
 
 // Chains we present but do not read at product level. Each URL is the chain's
@@ -2010,4 +2010,5 @@ if (process.env.SITEMAP === '1') {
   writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${allUrls.join('\n')}\n</urlset>\n`);
 }
 console.log(`built ${offerPages} offer pages (${ONLY.join(',')}), sitemap urls ${allUrls.length}`);
+
 
