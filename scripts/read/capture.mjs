@@ -24,6 +24,15 @@ if (!chain || (!htmlPath && !rowsPath)) {
 const PARSERS = { carrefoursa: parseCarrefoursa };
 const SOURCES = {
   carrefoursa: 'https://www.carrefoursa.com/firsatlar/c/9002',
+  teknosa: 'https://www.teknosa.com/tekno-firsat',
+  vatan: 'https://www.vatanbilgisayar.com/kampanya',
+};
+// The label the site groups a chain's rows under. A chain that is not named here
+// gets an empty label, which is the honest answer for a read nobody has made yet.
+const CATALOGS = {
+  carrefoursa: 'Fırsatlar',
+  teknosa: 'Tekno Fırsat',
+  vatan: 'Kampanyalar',
 };
 let items = [];
 let cards = null;
@@ -45,7 +54,7 @@ const doc = {
   source_url: SOURCES[chain] || arg('source-url', ''),
   read_at: readAt,
   read_by: 'browser (our own session, one page, human pace)',
-  catalog: chain === 'carrefoursa' ? 'Fırsatlar' : '',
+  catalog: CATALOGS[chain] || '',
   cards,
   unpriced,
   count: priced.length,
