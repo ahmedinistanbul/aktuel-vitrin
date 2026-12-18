@@ -561,7 +561,9 @@ const pathFor = (route, lang) => {
   if (route.kind === 'search') return `${route.lang ? (route.lang === 'ar' ? '/' : `/${route.lang}/`) : base}search/${route.slug}/`;
   if (route.kind === 'deals') return `${base}deals/${route.band}/`;
   if (route.kind === 'page') {
-    return route.base === 'store' ? `${base}store/${route.store}/page/${route.n}/` : `${base}page/${route.n}/`;
+    if (route.base === 'store') return `${base}store/${route.store}/page/${route.n}/`;
+    if (route.base === 'cat') return `${base}category/${route.slug}/page/${route.n}/`;
+    return `${base}page/${route.n}/`;
   }
   if (route.kind === 'legal') return `${base}${route.slug}/`;
   if (route.kind === 'chat') return `${base}chat/`;
@@ -974,10 +976,11 @@ function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead
   // Where "more" goes with JavaScript off: page 2 of this same list.
   const moreBase = route.kind === 'page' ? route.base : route.kind;
   const moreTotal = moreBase === 'home' ? data.offers.length
-    : moreBase === 'store' ? data.offers.filter((o) => o.store === route.store).length : 0;
+    : moreBase === 'store' ? data.offers.filter((o) => o.store === route.store).length
+    : moreBase === 'cat' ? data.offers.filter((o) => o.category === route.slug).length : 0;
   const moreNext = route.kind === 'page' ? route.n + 1 : 2;
   const moreRoute = moreTotal > (moreNext - 1) * PER_PAGE
-    ? { kind: 'page', base: moreBase, store: route.store, n: moreNext } : null;
+    ? { kind: 'page', base: moreBase, store: route.store, slug: route.slug, n: moreNext } : null;
   const slim = (o) => {
     const out = {};
     for (const k of CLIENT_FIELDS) if (o[k] !== undefined && o[k] !== null) out[k] = o[k];
@@ -1155,6 +1158,12 @@ for (const base of routes.slice()) {
 const catCountsAll = {};
 data.offers.forEach((o) => { catCountsAll[o.category] = (catCountsAll[o.category] || 0) + 1; });
 for (const c of CATEGORIES) if ((catCountsAll[c.slug] || 0) >= 3) routes.push({ kind: 'cat', slug: c.slug });
+// A category that holds more than one page of offers gets its own page 2, 3 and so
+// on: the aisle is browsable to its end, not only through the client-side list.
+for (const c of CATEGORIES) {
+  const n = catCountsAll[c.slug] || 0;
+  for (let p = 2; p <= Math.ceil(n / PER_PAGE); p++) routes.push({ kind: 'page', base: 'cat', slug: c.slug, n: p });
+}
 
 // One page per chain per week, built from the weekly snapshots in data/history.
 // The snapshot is the only record of that week's prices, so a week that was never
@@ -1202,6 +1211,13 @@ for (const h of HISTORY) {
 }
 for (const c of CATALOG) routes.push(c);
 
+// The whole list a paginated page belongs to. A store page and a category page are
+// the same idea: page 2 of the fruit aisle shows the fruit aisle, not page 2 of
+// everything. Without this a large category stopped at its first forty offers and
+// the rest were reachable only through the client-side list.
+const pagePool = (route) => (route.base === 'store' ? data.offers.filter((o) => o.store === route.store)
+  : route.base === 'cat' ? data.offers.filter((o) => o.category === route.slug)
+  : data.offers);
 const offersFor = (route, lang) => {
   if (route.kind === 'catalog') return route.rows;
   if (route.kind === 'calendar') return [];
@@ -1222,7 +1238,7 @@ const offersFor = (route, lang) => {
     return scored;
   }
   if (route.kind === 'page') {
-    const all = sortOffers(route.base === 'store' ? data.offers.filter((o) => o.store === route.store) : data.offers);
+    const all = sortOffers(pagePool(route));
     return all.slice((route.n - 1) * PER_PAGE, route.n * PER_PAGE);
   }
   // A brand page lists the offers that carry that brand, so its header count and
@@ -1492,13 +1508,25 @@ for (const lang of LANGS) {
       title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
     } else if (route.kind === 'page') {
-      scope = route.base === 'store' ? 'store' : 'all';
+      // A paginated page keeps the scope of the list it belongs to. Without the cat
+      // case, page 2 of a category shipped with scope 'all': the grid carried no
+      // data-scope-cat, so the client's own Load more and every chip on that page
+      // rendered the first offers of the whole catalogue under a title and canonical
+      // that said "Snacks page 2".
+      scope = route.base === 'store' ? 'store' : route.base === 'cat' ? 'cat' : 'all';
       const st2 = route.base === 'store' ? (STORE_BY_ID[route.store] || { name: route.store }) : null;
-      const total2 = route.base === 'store' ? data.offers.filter((o) => o.store === route.store).length : data.offers.length;
+      // Page 2 of a category names the category, not "all offers": it is the aisle's
+      // own second page, and its title is what a searcher sees.
+      const cat2 = route.base === 'cat' ? (CAT_BY_SLUG[route.slug] ? CAT_BY_SLUG[route.slug][lang] : route.slug) : null;
+      const total2 = route.base === 'store' ? data.offers.filter((o) => o.store === route.store).length
+        : route.base === 'cat' ? data.offers.filter((o) => o.category === route.slug).length
+        : data.offers.length;
       const pages = pageCountOf(total2);
       h1 = st2
         ? (lang === 'ar' ? `عروض ${st2.name} - صفحة ${route.n}` : lang === 'tr' ? `${st2.name} fırsatları - sayfa ${route.n}` : `${st2.name} offers - page ${route.n}`)
-        : (lang === 'ar' ? `كل العروض - صفحة ${route.n}` : lang === 'tr' ? `Tüm fırsatlar - sayfa ${route.n}` : `All offers - page ${route.n}`);
+        : cat2
+          ? (lang === 'ar' ? `عروض ${cat2} - صفحة ${route.n}` : lang === 'tr' ? `${cat2} fırsatları - sayfa ${route.n}` : `${cat2} offers - page ${route.n}`)
+          : (lang === 'ar' ? `كل العروض - صفحة ${route.n}` : lang === 'tr' ? `Tüm fırsatlar - sayfa ${route.n}` : `All offers - page ${route.n}`);
       lead = lang === 'ar'
         ? `الصفحة ${route.n} من ${pages}، بنفس ترتيب الصفحة الأولى. تعمل بلا جافاسكربت.`
         : lang === 'tr'
@@ -1570,9 +1598,7 @@ for (const lang of LANGS) {
     }
     // A paginated page still knows how many offers the whole list holds, so its
     // chips and header count the list, not the forty cards in front of the reader.
-    const allOffers = route.kind === 'page'
-      ? (route.base === 'store' ? data.offers.filter((o) => o.store === route.store) : data.offers)
-      : undefined;
+    const allOffers = route.kind === 'page' ? pagePool(route) : undefined;
     const html = pageShell({ lang, route, title, desc, h1, lead, offers, allOffers, scope });
     const dir = 'dist' + pathFor(route, lang);
     mkdirSync(dir, { recursive: true });
