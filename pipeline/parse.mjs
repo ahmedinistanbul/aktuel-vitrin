@@ -65,6 +65,11 @@ const MONTHS = {
 
 // "15 Aralık Salı" -> {start,end:'2026-12-15'}
 // "12-18 Aralık"   -> {start:'2026-12-12', end:'2026-12-18'}
+// A kuruş amount is an integer of hundredths: 84950 is 849,50 lira. Two chain
+// modules had grown their own copy of this division, which is exactly how a money
+// rule drifts, so it lives here once and every chain imports it.
+export const lira = (kurus) => Math.round(Number(kurus)) / 100;
+
 export function parseTrDateLabel(label, refISO) {
   const ref = new Date(refISO + 'T12:00:00Z');
   const refYear = ref.getUTCFullYear();
