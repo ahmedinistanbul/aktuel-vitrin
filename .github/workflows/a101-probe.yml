@@ -1,0 +1,19 @@
+name: a101-probe
+
+# Throwaway: does a GitHub runner get the A101 HTML or the Cloudflare challenge?
+# Delete this file once the answer is recorded.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm init -y >/dev/null 2>&1 && npm i playwright@1.49.1 >/dev/null 2>&1
+      - run: npx playwright install --with-deps chromium >/dev/null 2>&1
+      - run: node probe-a101.mjs
