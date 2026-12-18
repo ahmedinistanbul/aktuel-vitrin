@@ -423,7 +423,10 @@ export default {
       // a cheap per-isolate counter first, then a shared KV counter.
       const ip = req.headers.get('cf-connecting-ip') || 'unknown';
       if (!rateOk(ip)) return json({ ok: false, error: 'too many requests' }, 429);
-      if (!(await cacheRate(req, 12, 60, 'rla'))) return json({ ok: false, error: 'too many requests, try again in a minute' }, 429);
+      // 12 a minute was low enough that one shopper asking about the basket, the milk
+      // and the tea hit it; 20 still bounds a runaway client, and the body now carries
+      // the wait so the page can say it instead of a bare error.
+      if (!(await cacheRate(req, 20, 60, 'rla'))) return json({ ok: false, error: 'too many requests', retry_after: 60 }, 429);
       let body;
       try { body = await req.json(); } catch { return json({ ok: false, error: 'bad json' }, 400); }
       const snap = await loadSnap(env);
@@ -448,6 +451,7 @@ export default {
     return new Response('Aktüel Vitrin refresh API. See /api/meta.json', { headers: CORS });
   },
 };
+
 
 
 

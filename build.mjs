@@ -1,7 +1,7 @@
 // Build the static site: node build.mjs
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
-import { fixBrandUnit } from './scripts/ingest/rowrules.mjs';
+import { fixBrandUnit, fixDiscount, brandFromTitle, brandKey } from './scripts/ingest/rowrules.mjs';
 import { parseSize, unitPrice } from './pipeline/size.mjs';
 import { freshnessFromDisk } from './scripts/ingest/freshness.mjs';
 import { CATEGORIES, CAT_BY_SLUG } from './pipeline/taxonomy.mjs';
@@ -622,7 +622,36 @@ const withUnitPrice = (o) => {
   if (up) o.unit_price = { value: Math.round(up.value * 100) / 100, unit: up.unit };
   return o;
 };
-(data.offers || []).forEach((o) => { fixBrandUnit(o); withUnitPrice(o); });
+// One spelling per brand, chosen from this snapshot: the most common spelling of
+// each brand wins, so a card can never show "Dr.Oetker" beside "Dr. Oetker".
+const BRAND_CANON = (() => {
+  const seen = new Map();
+  for (const o of data.offers || []) {
+    const k = brandKey(o.brand);
+    if (!k) continue;
+    if (!seen.has(k)) seen.set(k, new Map());
+    const m = seen.get(k);
+    m.set(o.brand, (m.get(o.brand) || 0) + 1);
+  }
+  const out = new Map();
+  for (const [k, m] of seen) {
+    let best = null; let n = -1;
+    for (const [name, c] of m) if (c > n) { best = name; n = c; }
+    out.set(k, best);
+  }
+  return out;
+})();
+// The brands this snapshot already knows, for the rows that carry theirs only in
+// the title. Built before the loop, so a row cannot borrow a brand from itself.
+const BRAND_KEYS = new Map([...BRAND_CANON].map(([k, v]) => [k, v]));
+(data.offers || []).forEach((o) => {
+  fixBrandUnit(o);
+  const canon = BRAND_CANON.get(brandKey(o.brand));
+  if (canon) o.brand = canon;
+  brandFromTitle(o, BRAND_KEYS);
+  fixDiscount(o);
+  withUnitPrice(o);
+});
 const moneyParts = (v, lang) => { const full = money(v, lang); return { num: full.replace(/\s*\u20BA$/, ''), cur: '\u20BA' }; };
 const offerPath = (lang, id) => (lang === 'ar' ? '/offer/' : `/${lang}/offer/`) + id + '/';
 
@@ -993,6 +1022,10 @@ function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead
   // "Şok 0" on page 2 of a list that holds 537 Şok offers is a false zero, and a
   // zero chip can only lead to an empty page.
   const chipOffers = allOffers || offers;
+// A page with no offer grid has nothing to filter: the price index and the other
+// summary pages were shipping the filter button and "No offers match" under their
+// own content, which reads as a page that failed to load its offers.
+const NO_GRID = ['calendar', 'list', 'searchIndex', 'monthly', 'best', 'brand', 'baskets'].includes(scope);
   const storeChips = `<button class="chip" data-f-store="" aria-pressed="true">${esc(t.allStores)}</button>` +
     ACTIVE_STORES().map((s) => ({ s, n: chipOffers.filter((o) => o.store === s.id).length }))
       .filter((x) => x.n > 0)
@@ -1067,14 +1100,14 @@ ${ICON_LINKS}
   </section>
   ${scope === 'searchIndex' ? searchIndexBlock(lang) : scope === 'baskets' ? basketsBlock(lang) : scope === 'brand' ? brandBlock(lang, route) : scope === 'best' ? bestBlock(lang) : scope === 'monthly' ? monthlyBlock(lang) : scope === 'calendar' ? calendarTable(lang) : scope === 'list' ? `<section id="list-root" class="listpage"></section>` : scope === 'catalog' ? '' : `<section class="controls">
     <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}"></label>
-    <button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>${esc(t.filter)}</span><span class="fcount" id="fcount" hidden>0</span></button>
+    ${NO_GRID ? '' : `<button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>${esc(t.filter)}</span><span class="fcount" id="fcount" hidden>0</span></button>`}
   </section>`}
   ${(scope === 'store' || scope === 'catalog' || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<div class="chips storerow">${storeChips}</div>`}
   ${isHome ? `<div class="chips dealrow">${[30, 40, 50].map((b) => `<a class="chip" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `خصم \u2066${b}%\u2069 وأكثر` : lang === 'tr' ? `%${b} ve üzeri` : `${b}% off and more`)}</a>`).join('')}</div>` : ''}
   ${isHome ? `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi" aria-controls="rubi-sheet"><span class="rubi-badge" aria-hidden="true">\u2726</span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>` : ''}
   ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') || scope === 'catalog' ? '' : `<div class="sectrow"><h2>${esc(t.allOffers)}</h2><span class="sortnote">${esc(t.sortSmart)}</span></div>`}
-  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => cardHTML(o, lang, { link: scope === 'catalog' ? OFFER_BY_ID.has(o.id) : true })).join('\n')}</div>`}
-  <div id="empty" class="empty" style="display:none"><p id="empty-msg">${esc(t.noResults)}</p><button class="chip" type="button" data-clear="all">${esc(t.clearAll)}</button></div>
+  ${NO_GRID ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => cardHTML(o, lang, { link: scope === 'catalog' ? OFFER_BY_ID.has(o.id) : true })).join('\n')}</div>`}
+  ${NO_GRID ? '' : `<div id="empty" class="empty" style="display:none"><p id="empty-msg">${esc(t.noResults)}</p><button class="chip" type="button" data-clear="all">${esc(t.clearAll)}</button></div>`}
   ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') || scope === 'catalog' ? '' : `<div class="count" id="count">${esc(t.shown.replace('{n}', String(Math.min(40, offers.length))).replace('{m}', String((allOffers || offers).length)))}</div>
   <div class="more"><button id="more-btn" type="button">${esc(t.loadMore)}</button>${moreRoute ? `<noscript><style>.morelink{display:inline-block}</style></noscript><a class="morelink" href="${esc(pathFor(moreRoute, lang))}" rel="next">${esc(t.loadMore)}</a>` : ''}</div>`}
   ${isHome ? chainsHTML(lang) : ''}
@@ -1954,3 +1987,4 @@ if (process.env.SITEMAP === '1') {
   writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${allUrls.join('\n')}\n</urlset>\n`);
 }
 console.log(`built ${offerPages} offer pages (${ONLY.join(',')}), sitemap urls ${allUrls.length}`);
+

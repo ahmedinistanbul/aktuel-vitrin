@@ -118,6 +118,9 @@
   var LEX = [
     { q: ['sunflower oil', 'sunflower', 'oil', 'زيت عباد الشمس', 'زيت دوار الشمس', 'زيت'], tr: ['ayçiçek', 'yağ'] },
     { q: ['olive oil', 'زيت زيتون'], tr: ['zeytinyağı', 'zeytin'] },
+    // A television is a big-ticket item in every catalogue and the Arabic word for it
+    // was missing, so "هل عندكم تلفزيون" answered "no match" while five TVs were on sale.
+    { q: ['tv', 'television', 'televizyon', 'تلفزيون', 'تلفاز', 'شاشة'], tr: ['tv', 'televizyon'] },
     { q: ['rice', 'أرز', 'رز'], tr: ['pirinç'] },
     { q: ['tea', 'شاي'], tr: ['çay'] },
     { q: ['coffee', 'قهوة', 'بن'], tr: ['kahve'] },
@@ -274,3 +277,4 @@
 
   return { norm: norm, tokens: tokens, sameToken: sameToken, hasToken: hasToken, isStop: isStop, lexiconKeywords: lexiconKeywords, expandQuery: lexiconKeywords, scoreOffer: scoreOffer, LEX: LEX };
 });
+

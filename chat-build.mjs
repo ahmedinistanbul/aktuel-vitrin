@@ -5,6 +5,11 @@ import { CATEGORIES } from './pipeline/taxonomy.mjs';
 
 const SITE = process.env.SITE || 'https://aktuel-vitrin.pages.dev';
 const data = JSON.parse(readFileSync('data/offers.json', 'utf8'));
+// The count on the chat page is the number of offers the site actually published,
+// not the number of rows the pipeline read: those two disagreed by seven on 18 Dec
+// and the page said 924 while every listing said 917.
+const PUBLISHED = (() => { try { return JSON.parse(readFileSync('data/published.json', 'utf8')); } catch { return null; } })();
+const OFFER_COUNT = PUBLISHED && Array.isArray(PUBLISHED.offers) ? PUBLISHED.offers.length : data.offers.length;
 const API = 'https://aktuel-vitrin-api.ahmedinistanbul.workers.dev';
 // The same brand string the rest of the site reads, in the reader's script: the
 // Arabic page was showing the Latin "Aktüel Vitrin" in its own header.
@@ -20,6 +25,15 @@ const CHAT_V = (() => {
   try { return createHash('sha256').update(readFileSync('site/chat.js')).digest('hex').slice(0, 8); } catch { return ''; }
 })();
 const CHAT_SRC = '/assets/chat.js' + (CHAT_V ? '?v=' + CHAT_V : '');
+// The chat page carried only Home and Chat, so a visitor who landed on it could not
+// reach a store, a category or the deals at all. It now carries the same store and
+// summary links as every other page.
+const STORES = [['bim', 'BİM'], ['sok', 'Şok'], ['bizimtoptan', 'Bizim Toptan'], ['happy', 'Happy Center']];
+const NAV_WORDS = {
+  ar: { best: 'أقوى الخصومات', monthly: 'مؤشر الأسعار' },
+  en: { best: 'Biggest discounts', monthly: 'Price index' },
+  tr: { best: 'En iyi indirimler', monthly: 'Fiyat endeksi' },
+};
 const BRAND = (() => { try { return JSON.parse(readFileSync('data/brand.json', 'utf8')); } catch { return { ar: 'أكتويل فيترين', en: 'Aktüel Vitrin', tr: 'Aktüel Vitrin' }; } })();
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -106,7 +120,7 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${pathFor
 <body data-api="${API}" data-lang="${lang}">
 <header class="site-head"><div class="wrap head-in">
   <a class="brand" href="${pathFor(lang, 'home')}"><span class="dot">₺</span>${esc(BRAND[lang] || BRAND.tr)}</a>
-  <nav class="head-nav"><a href="${pathFor(lang, 'home')}">${t.home}</a><a href="${pathFor(lang, 'chat')}">${t.chat}</a></nav>
+  <nav class="head-nav">${STORES.map(([id, name]) => `<a href="${lang === 'ar' ? '' : '/' + lang}/store/${id}/">${name}</a>`).join('')}<a href="${lang === 'ar' ? '' : '/' + lang}/best/">${NAV_WORDS[lang].best}</a><a href="${lang === 'ar' ? '' : '/' + lang}/prices/">${NAV_WORDS[lang].monthly}</a><a href="${pathFor(lang, 'home')}">${t.home}</a><a href="${pathFor(lang, 'chat')}">${t.chat}</a></nav>
   <div class="lang">${langLinks}</div>
 </div></header>
 <main class="wrap chat-main">
@@ -132,7 +146,7 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${pathFor
     <input id="ask-in" type="text" placeholder="${esc(t.askPh)}" aria-label="${esc(t.askPh)}">
     <button class="askbtn" type="submit" id="ask-send">${esc(t.askSend)}</button>
   </form>
-  <p class="small chat-note">${updated} · ${data.offers.length} ${t.items}</p>
+  <p class="small chat-note">${updated} · ${OFFER_COUNT} ${t.items}</p>
 </main>
 <footer class="site-foot"><div class="wrap foot-in"><div><h2>Aktüel Vitrin</h2><p class="small">BİM · Şok · Bizim Toptan · Happy Center</p></div>${legalRow(lang)}</div></footer>
 <script id="ui" type="application/json">${JSON.stringify({ t, cats: Object.fromEntries(CATEGORIES.map((c) => [c.slug, c[lang]])), months: MONTHS[lang] })}</script>
@@ -143,4 +157,5 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${pathFor
   writeFileSync(dir + 'index.html', html);
 }
 console.log('chat pages built:', LANGS.map((l) => pathFor(l, 'chat')).join(' '));
+
 
