@@ -1,0 +1,31 @@
+name: probe-tvw
+
+# Throwaway probe: can a GitHub runner read Teknosa's category pages, Vatan's
+# campaign page and Watsons' category pages / catalogue API without a login?
+# Bodies are committed back to this branch so the parsers can be written against
+# the markup a runner actually gets.
+on:
+  push:
+    branches: ['probe/teknosa-vatan-watsons']
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Probe
+        run: node .github/probe-tvw.mjs
+      - name: Commit results
+        run: |
+          git config user.name 'bot'
+          git config user.email 'bot@users.noreply.github.com'
+          git add probe-tvw
+          git commit -m 'probe: teknosa/vatan/watsons bodies' || echo 'nothing to commit'
+          git push
