@@ -48,6 +48,29 @@ export async function describeBatch(env, offers, size = 8) {
 }
 
 const STORE_NAME = { bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', happy: 'Happy Center' };
+// One shape for every item the chat hands back. The pages show the brand, the pack
+// size, the discount, the end date and the per-unit price; the chat used to build its
+// own object at eight places and dropped all five, so a brand that existed in the data
+// arrived at the shopper as nothing. Any field the snapshot does not carry stays empty
+// and renders as nothing, which is the harmless case.
+const itemOf = (o) => ({
+  id: o.id,
+  title: o.title,
+  store: o.store,
+  store_name: STORE_NAME[o.store] || o.store,
+  brand: o.brand || '',
+  unit: o.unit || '',
+  price: Math.round(o.price * 100) / 100,
+  old_price: o.old_price || null,
+  discount_pct: o.discount_pct == null ? null : o.discount_pct,
+  unit_price: o.unit_price || null,
+  valid: o.valid || null,
+  image: o.image,
+  url: o.url || '',
+  desc: o.desc || null,
+  category: o.category,
+});
+
 const LANGS = { ar: 'Arabic', en: 'English', tr: 'Turkish' };
 
 // The same product reaches us more than once (BİM lists one product on several
@@ -703,11 +726,7 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
           : `${name(win.id)} ${tl(win.o.price)} vs ${name(second.id)} ${tl(second.o.price)} - ${name(win.id)} is ${tl(diff)} cheaper.`;
       return {
         answer, model, modelError,
-        items: found.map((x) => ({
-          id: x.o.id, title: x.o.title, store: x.o.store, store_name: name(x.o.store),
-          price: Math.round(x.o.price * 100) / 100, old_price: x.o.old_price || null,
-          image: x.o.image, unit: x.o.unit || '', desc: x.o.desc || null, category: x.o.category,
-        })),
+        items: found.map((x) => itemOf(x.o)),
       };
     }
     if (found.length === 1) {
@@ -772,11 +791,7 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
         answer: head + found.map(line).join(lang === 'ar' ? '، ' : '; ') + '.' + miss,
         model,
         modelError,
-        items: found.map((o) => ({
-          id: o.id, title: o.title, store: o.store, store_name: STORE_NAME[o.store] || o.store,
-          price: Math.round(o.price * 100) / 100, old_price: o.old_price || null,
-          image: o.image, unit: o.unit || '', desc: o.desc || null, category: o.category,
-        })),
+        items: found.map(itemOf),
       };
     }
   }
@@ -826,9 +841,7 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
     return {
       answer, model, modelError,
       items: (cheapAsked ? [top] : byPrice.slice(0, 3)).map((o) => ({
-        id: o.id, title: o.title, store: o.store, store_name: STORE_NAME[o.store] || o.store,
-        price: Math.round(o.price * 100) / 100, old_price: o.old_price || null,
-        image: o.image, unit: o.unit || '', desc: o.desc || null, category: o.category,
+        ...itemOf(o),
       })),
     };
   }
@@ -893,9 +906,7 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
       model,
       modelError,
       items: near.map((o) => ({
-        id: o.id, title: o.title, store: o.store, store_name: STORE_NAME[o.store] || o.store,
-        price: Math.round(o.price * 100) / 100, old_price: o.old_price || null,
-        image: o.image, unit: o.unit || '', desc: o.desc || null, category: o.category,
+        ...itemOf(o),
       })),
     };
   }
@@ -933,9 +944,7 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
       model,
       modelError,
       items: nearest.map((o) => ({
-        id: o.id, title: o.title, store: o.store, store_name: STORE_NAME[o.store] || o.store,
-        price: Math.round(o.price * 100) / 100, old_price: o.old_price || null,
-        image: o.image, unit: o.unit || '', desc: o.desc || null, category: o.category,
+        ...itemOf(o),
       })),
     };
   }
@@ -956,9 +965,7 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
     const q = parseQty(question);
     const withQty = q ? answer + qtyLine(top, q, lang) : answer;
     return { answer: withQty, model, modelError, items: byPrice.slice(0, 3).map((o) => ({
-      id: o.id, title: o.title, store: o.store, store_name: STORE_NAME[o.store] || o.store,
-      price: Math.round(o.price * 100) / 100, old_price: o.old_price || null,
-      image: o.image, unit: o.unit || '', desc: o.desc || null, category: o.category,
+      ...itemOf(o),
     })) };
   }
 
@@ -1028,11 +1035,10 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
     model,
     modelError,
     items: pick.slice(0, 8).map((o) => ({
-      id: o.id, title: o.title, store: o.store, store_name: STORE_NAME[o.store] || o.store,
-      price: Math.round(o.price * 100) / 100, old_price: o.old_price || null,
-      image: o.image, unit: o.unit || '', desc: o.desc || null, category: o.category,
+      ...itemOf(o),
     })),
   };
 }
+
 
 
