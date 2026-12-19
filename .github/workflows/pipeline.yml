@@ -247,6 +247,13 @@ jobs:
           git config user.name "aktuel-vitrin-bot"
           git config user.email "bot@users.noreply.github.com"
           git add releases.jsonl data/ingest-log.jsonl data/pipeline-runs.jsonl data/state data/published.json data/offers.json data/history || true
+          # A rebase refuses to start when an untracked file under data/ would be
+          # overwritten by the incoming commit. That is how run 86 (2026-12-19 07:47)
+          # lost its whole record: data/alert-log.jsonl is written by the Alerts step
+          # and was untracked, so the rebase stopped before anything was pushed.
+          # Stage everything this run wrote, untracked files included, so the commit
+          # carries it and the rebase has nothing to collide with.
+          git add -A data releases.jsonl || true
           git diff --cached --quiet || git commit -m "pipeline run $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           # Rebase onto anything a human pushed while the pipeline was running,
           # so a run never fights a person's commit. One retry, never a force push.
@@ -274,3 +281,4 @@ jobs:
             data/ingest-log.jsonl
             data/history
           if-no-files-found: ignore
+
