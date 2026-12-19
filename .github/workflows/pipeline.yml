@@ -36,6 +36,10 @@ jobs:
 # "exceeded the maximum execution time". Sixty is the ceiling for the current shape;
 # the matrix split is what brings the run itself down.
     timeout-minutes: 60
+    env:
+      # The KV namespace id is not in the tree. It comes from the repository
+      # secret, so a public repo carries no account identifier.
+      KV_NAMESPACE_ID: ${{ secrets.KV_NAMESPACE_ID }}
     steps:
       - uses: actions/checkout@v5
 
