@@ -179,7 +179,43 @@
     var label = d.getUTCDate() + ' ' + T.months[d.getUTCMonth()];
     return T.endsOn.replace('{d}', label);
   }
+  // The card from the design system, built here exactly as build.mjs builds it in
+  // the HTML: filtering and sorting replace the grid, and a filter that turned the
+  // new cards back into the old ones would be a visible regression. Same fields,
+  // same link, same data-add hook for the list.
+  var V2 = (document.body.getAttribute('data-design') === 'v2');
+  var SAVE_L = { ar: '\u062a\u0648\u0641\u064a\u0631', tr: 'Tasarruf', en: 'Save', ru: '\u042d\u043a\u043e\u043d\u043e\u043c\u0438\u044f' };
+  var DOT = { bim: '#E4002B', sok: '#F5A623', a101: '#0E7BC4', migros: '#EE4023', carrefoursa: '#004E9F',
+    hakmar: '#E30613', hakmarexpress: '#E30613', bizimtoptan: '#E4002B', tarimkredi: '#00843D',
+    happy: '#D6001C', gratis: '#B01C7A', watsons: '#00A3A1', teknosa: '#0057A0', vatan: '#E30613',
+    rossmann: '#0B5EA8', kimmarket: '#E30613', yunus: '#E30613', mopas: '#E4002B',
+    macrocenter: '#00539B', ikea: '#0058A3', gurmar: '#00843D' };
+  function cardV2(o) {
+    var lang = document.documentElement.lang || 'ar';
+    var save = (o.old_price && Number(o.old_price) > Number(o.price)) ? Number(o.old_price) - Number(o.price) : 0;
+    var href = OFFER_BASE + o.id + '/';
+    var src = img(o);
+    var up = o.unit_price ? '\u2066' + esc(moneyNum(o.unit_price.value)) + ' \u20BA/' + esc(o.unit_price.unit) + '\u2069' : '';
+    return '<article class="card">' +
+      '<a class="card__plate" href="' + esc(href) + '" tabindex="-1">' +
+      (o.discount_pct ? '<span class="badge-off num">\u2212' + esc(String(o.discount_pct)) + '%</span>' : '') +
+      (src ? '<img src="' + esc(src) + '" alt="' + esc((o.brand ? o.brand + ' ' : '') + o.title) + '" width="400" height="300" loading="lazy" decoding="async" onerror="this.classList.add(&quot;broken&quot;)">' : '') +
+      '</a>' +
+      '<div class="card__body">' +
+      '<div class="store"><span class="store__dot" style="background:' + (DOT[o.store] || '#103D2C') + '"></span><b>' + esc(BADGE[o.store] || o.store) + '</b></div>' +
+      (o.brand ? '<div class="brandline">' + esc(o.brand) + '</div>' : '<div class="brandline"></div>') +
+      '<h3 class="card__title"><a href="' + esc(href) + '">' + esc(o.title) + '</a></h3>' +
+      '<div class="card__sub num">' + (o.unit ? '\u2066' + esc(o.unit) + '\u2069' : '') + '</div>' +
+      '<div class="price"><div class="price__l">' +
+      (save > 0 ? '<div class="saving num">' + esc((SAVE_L[lang] || SAVE_L.en) + ' ' + money(save)) + '</div>' : '') +
+      '<div class="price__row"><span class="price__now num">' + esc(moneyNum(o.price)) + '</span><span class="price__cur">\u20BA</span>' +
+      (o.old_price ? '<span class="price__was num">' + esc(moneyNum(o.old_price)) + ' \u20BA</span>' : '') + '</div>' +
+      (up ? '<div class="price__unit num">' + up + '</div>' : '') +
+      '</div><button class="add" type="button" data-add="' + esc(o.id) + '" aria-label="' + esc(T.addToList || '') + '">+</button></div>' +
+      '</div></article>';
+  }
   function card(o) {
+    if (V2) return cardV2(o);
     var end = endLabel(o);
     return '<a class="card" href="' + esc(OFFER_BASE + o.id + '/') + '">' +
       '<div class="thumb">' + (o.discount_pct ? '<span class="disc">\u2212' + o.discount_pct + '%</span>' : '') + '<span class="addbtn" role="button" tabindex="0" data-add="' + esc(o.id) + '" aria-label="' + esc(T.addToList || '') + '">+</span>' +
@@ -259,6 +295,10 @@
     document.querySelectorAll('[data-f-price]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-f-price') === state.price)); });
     var sel = document.getElementById('sort');
     if (sel) sel.value = state.sort;
+    document.querySelectorAll('.sorts [data-sort]').forEach(function (b) {
+      if (b.getAttribute('data-sort') === state.sort) b.setAttribute('aria-current', 'true');
+      else b.removeAttribute('aria-current');
+    });
   }
 
   function render(reset) {
@@ -323,6 +363,15 @@
   }
   var sort = document.getElementById('sort');
   if (sort) sort.addEventListener('change', function () { state.sort = sort.value; render(true); });
+  // The design's sort control is a row of buttons, not a select. Same state, same
+  // render: the select stays for the phone filter sheet and the two stay in step.
+  var sortRow = document.querySelector('.sorts');
+  if (sortRow) sortRow.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-sort]');
+    if (!b) return;
+    state.sort = b.getAttribute('data-sort');
+    render(true);
+  });
   var more = document.getElementById('more-btn');
   if (more) more.addEventListener('click', function () { state.shown += PAGE; render(false); });
 
