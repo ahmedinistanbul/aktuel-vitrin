@@ -38,6 +38,13 @@ jobs:
       - name: Run history tests
         run: node scripts/tests/runs.test.mjs
 
+      # A store page prints when that chain's prices were last read. A file-fed chain
+      # read at 06:46 printed the 07:35 build time, which says the data is fresher
+      # than it is; the choice between read_at, the chain's state and the build time
+      # is decided in scripts/storepage.mjs and tested here.
+      - name: Store page tests
+        run: node scripts/tests/storepage.test.mjs
+
       - name: Chat answer tests
         run: node scripts/tests/assistant.test.mjs
 
@@ -50,3 +57,4 @@ jobs:
           test -f dist/index.html
           test -f dist/sitemap.xml
           grep -q '<url>' dist/sitemap.xml
+

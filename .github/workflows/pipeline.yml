@@ -59,6 +59,9 @@ jobs:
       - name: Row rules tests
         run: node scripts/tests/rowrules.test.mjs
 
+      - name: Store page tests
+        run: node scripts/tests/storepage.test.mjs
+
       # The run-history shape: a green run must not be labelled failed, and a failed
       # run must name the step that failed. scripts/tests/runs.test.mjs came with the
       # 2026-12-17ar archive, whose own pipeline.yml also added this step.
