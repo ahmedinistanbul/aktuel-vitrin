@@ -7,7 +7,7 @@ import { bimTabGroups, parseBimCatalog, parseSokList, sokProductLinks, parseTrDa
 import { SOK_CATEGORY_IDS, classifyBim } from './taxonomy.mjs';
 import { fixBrandUnit } from '../scripts/ingest/rowrules.mjs';
 
-export const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: ahmedinistanbul@gmail.com)';
+export const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: contact@aktuel-vitrin.pages.dev)';
 export const BIM_URL = 'https://www.bim.com.tr/Categories/100/aktuel-urunler.aspx';
 export const SOK_URL = 'https://www.sokmarket.com.tr/indirimli-urunler-cms-pl1';
 export const BT_URL = 'https://www.bizimtoptan.com.tr/gorulmemis-firsatlar';
@@ -266,3 +266,4 @@ if (isMain) {
   console.log('sources:', JSON.stringify(data.sources.map((s) => ({ store: s.store, status: s.status, offers: s.offers, pages: s.pages, catalogs: s.catalogs && s.catalogs.map((c) => `${c.label}:${c.offers}`) }))));
   console.log('counts:', JSON.stringify(data.counts), 'week:', data.week_label);
 }
+
