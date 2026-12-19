@@ -480,3 +480,32 @@ html.cookie-open body{padding-bottom:calc(var(--cookiebar-h, 64px) + 10px)}
    image's own size unless the image is told to fill the box. Cards then had plates
    of different heights in the same row. */
 .card__plate img{width:100%;height:100%;object-fit:contain}
+/* ---------- 15. The working parts of a list page --------------------------- */
+/* Filter sheet, the load-more row, the empty state, the stale-price bar and the
+   archive link. These exist on every list page and the design system has no
+   opinion about them, so they keep the site's own shapes in the new palette. */
+.sheet{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;background:rgba(16,61,44,.45)}
+.sheet[hidden]{display:none}
+.sheet-panel{width:100%;max-height:86vh;background:var(--n-0);border-radius:var(--r-lg) var(--r-lg) 0 0;display:flex;flex-direction:column;box-shadow:var(--sh-2)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:var(--s-4);border-bottom:1px solid var(--n-3)}
+.sheet-head h2{font-size:var(--t-lg);font-weight:var(--w-b);color:var(--ink)}
+.sheet-x{border:1px solid var(--n-3);border-radius:var(--r-sm);padding:5px 10px;font-size:var(--t-xs);color:var(--n-4);background:var(--n-0)}
+.sheet-body{padding:var(--s-4);overflow:auto;display:grid;gap:var(--s-4)}
+.sheet-body .chips{gap:var(--s-2)}
+.sheet-foot{padding:var(--s-3) var(--s-4) calc(var(--s-4) + env(safe-area-inset-bottom));border-top:1px solid var(--n-3)}
+.btn-primary{display:block;width:100%;height:42px;border-radius:var(--r-md);background:var(--ink);color:#fff;font-weight:var(--w-m);font-size:var(--t-md)}
+.count{font-size:var(--t-xs);color:var(--n-4);margin-top:var(--s-4);text-align:center}
+.more{margin-top:var(--s-4);display:flex;justify-content:center;gap:var(--s-3)}
+.more button,.more .morelink{display:inline-flex;align-items:center;height:40px;padding-inline:var(--s-5);border:1px solid var(--n-3);border-radius:var(--r-pill);background:var(--n-0);font-size:var(--t-sm);font-weight:var(--w-m);color:var(--ink)}
+.more .morelink{display:none}
+.empty{padding:var(--s-8) var(--s-4);text-align:center;color:var(--n-4)}
+.empty button{margin-top:var(--s-3);height:34px;padding-inline:var(--s-4);border:1px solid var(--n-3);border-radius:var(--r-pill);background:var(--n-0)}
+.stale{margin:var(--s-3) 0;padding:10px var(--s-3);border-inline-start:3px solid var(--alert);background:#FDF3F2;border-radius:0 var(--r-sm) var(--r-sm) 0;font-size:var(--t-xs);color:#7A201A}
+.archlink{display:inline-block;margin-top:var(--s-2);font-size:var(--t-xs);color:var(--n-4);text-decoration:underline;text-underline-offset:3px}
+.filterbtn{display:none}
+@media (max-width:900px){.filterbtn{display:inline-flex;align-items:center;gap:6px;height:38px;padding-inline:var(--s-3);border:1px solid var(--n-3);border-radius:var(--r-md);background:var(--n-0);font-size:var(--t-sm)}}
+.sorts{white-space:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.sorts::-webkit-scrollbar{display:none}
+.sorts button{white-space:nowrap}
+.shead{flex-wrap:wrap;gap:var(--s-2)}
+@media (max-width:760px){.shead{gap:var(--s-2)}.sorts{flex:1 1 auto}}
