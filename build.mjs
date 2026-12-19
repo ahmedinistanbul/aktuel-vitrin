@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, existsSyn
 import { fixBrandUnit, fixDiscount, brandFromTitle, brandKey } from './scripts/ingest/rowrules.mjs';
 import { parseSize, unitPrice } from './pipeline/size.mjs';
 import { freshnessFromDisk } from './scripts/ingest/freshness.mjs';
+import { lastReadAt } from './scripts/storepage.mjs';
 import { CATEGORIES, CAT_BY_SLUG } from './pipeline/taxonomy.mjs';
 import STAPLES from './pipeline/staples.mjs';
 import { createRequire } from 'node:module';
@@ -568,12 +569,11 @@ const updatedLabel = (lang) => {
 // the date looked stale and said nothing about the chain. FRESH carries last_read_at
 // per chain (data/state/<chain>.json last_ok_at, written on every successful read,
 // whether or not the prices changed), and that is what a store page shows.
-const FRESH_BY = new Map(FRESH.map((f) => [f.chain, f]));
-const lastReadAtOf = (store) => {
-  const f = FRESH_BY.get(store);
-  if (f && f.last_read_at) return f.last_read_at;
-  return readAtOf(store) || data.generated_at;
-};
+// Which time a store page prints: the offers' own read_at first (a file-fed chain
+// was read at that moment, whatever the pipeline's own state says), then the chain's
+// recorded read, then the build time. The rule lives in scripts/storepage.mjs so the
+// choice is tested without building the site.
+const lastReadAtOf = (store) => lastReadAt({ store, offers: data.offers, fresh: FRESH, generatedAt: data.generated_at });
 const checkedLabel = (store, lang) => {
   const d = new Date(lastReadAtOf(store));
   if (Number.isNaN(d.getTime())) return updatedLabel(lang);
