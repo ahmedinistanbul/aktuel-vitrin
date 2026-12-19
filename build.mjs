@@ -6,6 +6,7 @@ import { parseSize, unitPrice } from './pipeline/size.mjs';
 import { freshnessFromDisk } from './scripts/ingest/freshness.mjs';
 import { lastReadAt } from './scripts/storepage.mjs';
 import { buildPriceHistory, deltaFor } from './scripts/pricehistory.mjs';
+import { perUnitOf, sameProductElsewhere as sameProductIn } from './scripts/unitprice.mjs';
 import { CATEGORIES, CAT_BY_SLUG } from './pipeline/taxonomy.mjs';
 import STAPLES from './pipeline/staples.mjs';
 import { createRequire } from 'node:module';
@@ -86,6 +87,12 @@ const PD_T = {
   tr: { up: 'zamlandı', down: 'ucuzladı', same: 'Fiyatı değişmedi', low: 'en düşük', since: '{d} tarihinden beri', history: 'Fiyat geçmişi', none: 'Bu ürünün fiyatını ilk kez kaydediyoruz.' },
 };
 const priceDeltaOf = (o) => deltaFor({ ...o, __day: PRICE_TODAY() }, PH);
+// The same product at another chain, read off this build's catalogue.
+const sameProductElsewhere = (o) => sameProductIn(data.offers, o);
+function cheapestSameProduct(o) {
+  const best = sameProductElsewhere(o)[0];
+  return best && Number(best.price) < Number(o.price) ? best : null;
+}
 const STALE = new Map(FRESH.filter((f) => f.stale).map((f) => [f.chain, f]));
 const STALE_T = {
   ar: {
@@ -246,6 +253,10 @@ const T = {
     altCat: 'أرخص في نفس القسم عند {store}: {price}',
     altUnitNote: 'لنفس الوحدة',
     altNone: 'لا يوجد أرخص منه في هذا الأسبوع',
+    xTitle: 'نفس المنتج في سلاسل تانية',
+    xNote: 'نفس المنتج بنفس الحجم، ومقارنته بسعر الوحدة: الكيلو أو اللتر.',
+    xEqual: 'نفس السعر',
+    xChip: 'نفس المنتج أرخص عند {store}: {price}',
     listTitle: 'قائمة مشترياتك',
     listLead: 'أضف ما تحتاجه من أي عرض، ونحسب لك تكلفة القائمة نفسها في كل متجر - ومن ينقصه صنف نقوله لك بدل أن نخمّن سعره.',
     storeWord: 'المتجر',
@@ -316,6 +327,10 @@ const T = {
     altCat: 'Cheaper in the same aisle at {store}: {price}',
     altUnitNote: 'for the same unit',
     altNone: 'Nothing cheaper this week',
+    xTitle: 'Same product at other chains',
+    xNote: 'The same product in the same pack, compared by unit price: per kilo or per litre.',
+    xEqual: 'same price',
+    xChip: 'Same product cheaper at {store}: {price}',
     listTitle: 'Your shopping list',
     listLead: 'Add what you need from any offer and we price the same list at every store - and say which store is missing an item instead of guessing its price.',
     storeWord: 'Store',
@@ -386,6 +401,10 @@ const T = {
     altCat: 'Aynı reyonda daha ucuz, {store}: {price}',
     altUnitNote: 'aynı birim için',
     altNone: 'Bu hafta daha ucuzu yok',
+    xTitle: 'Aynı ürün diğer marketlerde',
+    xNote: 'Aynı ürün, aynı boyut; birim fiyatla karşılaştırıldı: kilo veya litre başına.',
+    xEqual: 'aynı fiyat',
+    xChip: 'Aynı ürün {store} marketinde daha ucuz: {price}',
     listTitle: 'Alışveriş listeniz',
     listLead: 'İhtiyacınızı herhangi bir fırsattan ekleyin; aynı listenin her marketteki tutarını hesaplıyoruz - bir ürünü olmayan marketi tahmin etmek yerine söylüyoruz.',
     storeWord: 'Market',
@@ -420,6 +439,7 @@ const STORES = [
   { id: 'rossmann', name: 'Rossmann', url: 'https://www.rossmann.com.tr/indirimli-urunler', catalogNote: { ar: 'أسعار روسمان', en: 'Rossmann prices', tr: 'Rossmann fiyatları' } },
   { id: 'hakmarexpress', name: 'Hakmar Express', url: 'https://www.hakmarexpress.com.tr/', catalogNote: { ar: 'أسعار أونلاين من Hakmar Express', en: 'Hakmar Express online prices', tr: 'Hakmar Express online fiyatları' } },
   { id: 'gratis', name: 'Gratis', url: 'https://www.gratis.com/kampanyalar', catalogNote: { ar: 'أسعار Gratis', en: 'Gratis prices', tr: 'Gratis fiyatları' } },
+  { id: 'mopas', name: 'Mopaş', url: 'https://www.mopas.com.tr/kataloglar', catalogNote: { ar: 'كتالوج موباش', en: 'Mopaş catalogue', tr: 'Mopaş katalog' } },
   { id: 'watsons', name: 'Watsons', url: 'https://www.watsons.com.tr/', catalogNote: { ar: 'أسعار المتجر', en: 'Store prices', tr: 'Mağaza fiyatları' } },
   { id: 'teknosa', name: 'Teknosa', url: 'https://www.teknosa.com/tekno-firsat', catalogNote: { ar: 'عروض تكنوسا', en: 'Tekno Fırsat offers', tr: 'Tekno Fırsat' } },
   { id: 'vatan', name: 'Vatan Bilgisayar', url: 'https://www.vatanbilgisayar.com/kampanya', catalogNote: { ar: 'عروض فاتان', en: 'Vatan campaigns', tr: 'Vatan kampanyaları' } },
@@ -795,7 +815,13 @@ ${(() => {
   const pct = ph.pct === null ? '' : ` (%${esc(String(Math.abs(ph.pct)).replace('.', ','))})`;
   return `<div class="pd ${cls}"><bdi>${sign} ${esc(amt)}${pct} ${esc(ph.delta > 0 ? t2.up : t2.down)}</bdi>${ph.lowest ? ` <span class="pdlow">${esc(t2.low)}</span>` : ''}</div>`;
 })()}
-${o.unit_price ? `<div class="unitp">${esc(unitLine(o.unit_price, lang))}</div>` : (o.unit ? '' : `<div class="unitp muted">${esc(t.noSize)}</div>`)}
+${perUnitOf(o) ? `<div class="unitp">${esc(unitLine(perUnitOf(o), lang))}</div>` : ''}
+${(() => {
+  const xc = cheapestSameProduct(o);
+  if (!xc) return '';
+  const st6 = STORE_BY_ID[xc.store];
+  return `<div class="xchip">${esc(t.xChip.replace('{store}', st6 ? st6.name : (STORE_BADGE[xc.store] || xc.store)).replace('{price}', money(xc.price, lang)))}</div>`;
+})()}
 ${endTxt ? `<div class="meta endline"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(endTxt)}</div>` : ''}</div></${wrap}>`;
 }
 
@@ -1851,7 +1877,11 @@ function offerSentence(o, lang) {
 // product at another chain first, then the same aisle. Nothing is recommended on
 // a guess, and when there is nothing cheaper the page says that instead.
 const normTitle = (s2) => String(s2 || '').toLowerCase().replace(/[^a-z0-9\u00c0-\u024f\u0600-\u06ff]+/g, ' ').trim();
-const unitCost = (x) => (x.unit_price && Number(x.unit_price.value) > 0 ? Number(x.unit_price.value) : null);
+// Both sides of an aisle comparison have to be the same measurement. The catalogue's
+// own unit price mixes per-100 g and per-kilo rows, so 5,54 ₺/100g beside 55,40 ₺/kg
+// read as ten times cheaper when they are the same shelf. Compare per kilo or litre,
+// and compare nothing when the pack is unknown.
+const unitCost = (x) => { const u = perUnitOf(x); return u ? u.value : null; };
 // Words that say nothing about what a product is, plus unit noise and the
 // category names themselves, which every product in the aisle would share.
 const ALT_STOP = new Set(['ve', 'ile', 'veya', 'icin', 'için', 'the', 'and', 'with', 'for', 'of', 'to', 'in', 'on', 'bir', 'adet', 'ml', 'kg', 'gr', 'lt', 'pk', 'cm', 'mm', 'li', 'lu', 'siz', 'suz', 'من', 'في', 'على', 'مع', 'أو', 'و', 'ال', 'هذا', 'هذه', 'عدد', 'كيلو', 'جرام']);
@@ -2043,7 +2073,7 @@ ${alts}
       <dl class="facts">
         ${o.brand ? `<div><dt>${esc(l.brand)}</dt><dd>${esc(o.brand)}</dd></div>` : ''}
         ${o.unit ? `<div><dt>${esc(l.size)}</dt><dd>\u2066${esc(o.unit)}\u2069</dd></div>` : ''}
-        <div><dt>${esc(l.unitPrice)}</dt><dd>${o.unit_price ? esc(unitLine(o.unit_price, lang)) : `<span class="muted">${esc(t.noSize)}</span>`}</dd></div>
+        <div><dt>${esc(l.unitPrice)}</dt><dd>${perUnitOf(o) ? esc(unitLine(perUnitOf(o), lang)) : `<span class="muted">${esc(t.noSize)}</span>`}</dd></div>
         <div><dt>${esc(l.store)}</dt><dd>${esc(storeName)}</dd></div>
         ${outUrl ? `<div><dt>${esc(l.source)}</dt><dd><a href="${esc(outUrl)}" target="_blank" rel="noopener nofollow">${esc(storeName)} \u2197</a></dd></div>` : ''}
         <div><dt>${esc(l.cat)}</dt><dd><a href="${esc(pathFor({ kind: 'cat', slug: o.category }, lang))}">${esc(catName)}</a></dd></div>
@@ -2078,11 +2108,25 @@ ${alts}
         return `<section class="phist"><h2>${esc(t2.history)}</h2><ul>${rows}</ul><p class="phist-note ${dir2}">${esc(note)}${ph.lowest ? ` \u00b7 ${esc(t2.low)}` : ''}</p></section>`;
       })()}
       ${(() => {
+        const others = sameProductElsewhere(o);
+        if (!others.length) return '';
+        const rows = others.map((x) => {
+          const st5 = STORE_BY_ID[x.store];
+          const xu = perUnitOf(x);
+          const diff = Number(x.price) - Number(o.price);
+          const pct = Number(o.price) > 0 ? (diff / Number(o.price)) * 100 : null;
+          const cls = diff < 0 ? 'down' : diff > 0 ? 'up' : 'flat';
+          const delta = diff === 0 ? t.xEqual : `${diff < 0 ? '\u2193' : '\u2191'} ${money(Math.abs(diff), lang)}${pct === null ? '' : ` (%${String(Math.abs(pct).toFixed(1)).replace('.', ',')})`}`;
+          return `<li><a href="${esc(offerPath2(lang, x.id))}"><span class="store ${x.store}">${esc(st5 ? st5.name : (STORE_BADGE[x.store] || x.store))}</span></a><b><span class="num">${esc(moneyParts(x.price, lang).num)}</span> <span class="cur">\u20BA</span></b>${xu ? `<span class="xunit">${esc(unitLine(xu, lang))}</span>` : ''}<span class="xdiff ${cls}">${esc(delta)}</span></li>`;
+        }).join('');
+        return `<section class="xchain"><h2>${esc(t.xTitle)}</h2><ul>${rows}</ul><p class="xchain-note">${esc(t.xNote)}</p></section>`;
+      })()}
+      ${(() => {
         const alt = cheaperAlt(o);
         if (!alt) return `<p class="altline none">${esc(t.altNone)}</p>`;
         const st3 = STORES.find((s3) => s3.id === alt.x.store);
         const label = (alt.same ? t.altSame : t.altCat).replace('{store}', st3 ? st3.name : alt.x.store).replace('{price}', money(alt.x.price, lang));
-        return `<p class="altline"><a href="${esc(offerPath2(lang, alt.x.id))}">${esc(label)}</a>${alt.x.unit_price ? ` <span class="muted">· ${esc(t.altUnitNote)} \u2066${esc(moneyParts(alt.x.unit_price.value, lang).num)} \u20BA/${esc(alt.x.unit_price.unit)}\u2069</span>` : ''}</p>`;
+        return `<p class="altline"><a href="${esc(offerPath2(lang, alt.x.id))}">${esc(label)}</a>${perUnitOf(alt.x) ? ` <span class="muted">· ${esc(t.altUnitNote)} ${esc(unitLine(perUnitOf(alt.x), lang))}</span>` : ''}</p>`;
       })()}
       <p class="cta-note">${esc(CTA_NOTE[lang])}</p>
     </div>
@@ -2172,6 +2216,7 @@ if (process.env.SITEMAP === '1') {
   writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${allUrls.join('\n')}\n</urlset>\n`);
 }
 console.log(`built ${offerPages} offer pages (${ONLY.join(',')}), sitemap urls ${allUrls.length}`);
+
 
 
 
