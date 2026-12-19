@@ -445,6 +445,7 @@ const STORES = [
   { id: 'bizimtoptan', name: 'Bizim Toptan', url: 'https://www.bizimtoptan.com.tr/gorulmemis-firsatlar', catalogNote: { ar: 'منتجات الفرص', en: 'Deal products', tr: 'Fırsat Ürünleri' } },
   { id: 'a101', name: 'A101', url: 'https://www.a101.com.tr/aktuel-katalog/', catalogNote: { ar: 'كتالوج أكتويل', en: 'Aktüel catalogue', tr: 'Aktüel katalog' } },
   { id: 'migros', name: 'Migros', url: 'https://www.migros.com.tr/tum-indirimli-urunler-dt-0', catalogNote: { ar: 'كتالوج ميجروس', en: 'Migros catalogue', tr: 'Migros katalog' } },
+  { id: 'macrocenter', name: 'Macrocenter', url: 'https://www.macrocenter.com.tr/tum-indirimli-urunler', catalogNote: { ar: 'عروض ماكروسنتر', en: 'Macrocenter deals', tr: 'Macrocenter indirimleri' } },
   { id: 'carrefoursa', name: 'CarrefourSA', url: 'https://www.carrefoursa.com/firsatlar/c/9002', catalogNote: { ar: 'كتالوج كارفور', en: 'CarrefourSA catalogue', tr: 'CarrefourSA katalog' } },
   { id: 'tarimkredi', name: 'Tarım Kredi', url: 'https://www.tkkoop.com.tr/haftalik-kampanyalar', catalogNote: { ar: 'عروض كوب ماركت الأسبوعية', en: 'Weekly Koop Market campaigns', tr: 'Haftalık Koop Market kampanyaları' } },
   { id: 'yunus', name: 'Yunus Market', url: 'https://www.yunusonline.com/', catalogNote: { ar: 'أسعار Yunus أونلاين', en: 'Yunus Online prices', tr: 'Yunus Online fiyatları' } },
