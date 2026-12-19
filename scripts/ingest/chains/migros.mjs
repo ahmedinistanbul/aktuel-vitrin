@@ -8,7 +8,7 @@
 import { classifyBim } from '../../../pipeline/taxonomy.mjs';
 import { lira } from '../../../pipeline/parse.mjs';
 
-const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: ahmedinistanbul@gmail.com)';
+const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: contact@aktuel-vitrin.pages.dev)';
 const BASE = 'https://www.migros.com.tr';
 const SCREEN = '/rest/search/screens/tum-indirimli-urunler-dt-0';
 const SOURCE = BASE + SCREEN;
@@ -124,3 +124,4 @@ export default {
     };
   },
 };
+
