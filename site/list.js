@@ -68,7 +68,7 @@
         var o = byId[id];
         a.push({ id: String(id), qty: 1, at: o && Number(o.price) > 0 ? { price: Number(o.price), day: today() } : null });
       }
-      write(a); render(); syncBar(); loadCompare();
+      write(a); render(); syncBar(); loadCompare(); remember(id);
     },
     setQty: function (id, qty) {
       var a = read().map(function (x) { return x.id === id ? { id: x.id, qty: Math.max(1, Math.min(99, qty)), at: x.at } : x; });
@@ -181,6 +181,28 @@
       .then(function (d) { ALL = d ? (d.offers || d) : null; computeCompare(); render(); })
       .catch(function () {});
   }
+  // Adding from an offer page is the normal path, and that page does not carry the
+  // whole catalogue: the saved price is filled in from the feed a moment later. A
+  // price is only written when the feed has one, so an item never gets an invented
+  // starting price.
+  function remember(id) {
+    var pending = function () {
+      var a = read();
+      var hit = a.filter(function (x) { return x.id === id; })[0];
+      if (!hit || hit.at) return;
+      var o = (ALL || []).filter(function (y) { return y.id === id; })[0] || byId[id];
+      if (!o || !(Number(o.price) > 0)) return;
+      var b = a.map(function (x) { return x.id === id && !x.at ? { id: x.id, qty: x.qty, at: { price: Number(o.price), day: today() } } : x; });
+      write(b); render();
+    };
+    if (ALL) { pending(); return; }
+    var api = document.body.getAttribute('data-api') || '';
+    fetch(api + '/api/offers.json', { credentials: 'omit' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d) { ALL = d.offers || d; } pending(); })
+      .catch(function () {});
+  }
+
   function computeCompare() {
     COMPARE = {};
     if (!ALL || !window.avUnit) return;
