@@ -45,6 +45,11 @@ jobs:
       - name: Store page tests
         run: node scripts/tests/storepage.test.mjs
 
+      # A card's "up 2,50 / down 3,00" must be about the same product, from prices we
+      # actually recorded, and silence when there is only one observation.
+      - name: Price history tests
+        run: node scripts/tests/pricehistory.test.mjs
+
       - name: Chat answer tests
         run: node scripts/tests/assistant.test.mjs
 

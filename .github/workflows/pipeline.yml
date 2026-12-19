@@ -62,6 +62,9 @@ jobs:
       - name: Store page tests
         run: node scripts/tests/storepage.test.mjs
 
+      - name: Price history tests
+        run: node scripts/tests/pricehistory.test.mjs
+
       # The run-history shape: a green run must not be labelled failed, and a failed
       # run must name the step that failed. scripts/tests/runs.test.mjs came with the
       # 2026-12-17ar archive, whose own pipeline.yml also added this step.
