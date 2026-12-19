@@ -653,11 +653,11 @@ const RU_STORE_NOTES = {
 for (const st of STORES) if (st.catalogNote && RU_STORE_NOTES[st.id]) st.catalogNote.ru = RU_STORE_NOTES[st.id];
 const STORE_BY_ID = Object.fromEntries(STORES.map((x) => [x.id, x]));
 // Every chain the site knows, or the badge prints the word "undefined": a card from
-// Gürnar (gurmar) shipped on the live home page on 19 Dec with exactly that label.
+// Gürmar (gurmar) shipped on the live home page on 19 Dec with exactly that label.
 const STORE_BADGE = { mopas: 'Mopaş', bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', a101: 'A101', migros: 'Migros',
   carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar', happy: 'Happy Center', gratis: 'Gratis',
   watsons: 'Watsons', teknosa: 'Teknosa', vatan: 'Vatan Bilgisayar', rossmann: 'Rossmann', hakmarexpress: 'Hakmar Express',
-  kimmarket: 'Kim Market', yunus: 'Yunus Market', gurmar: 'Gürnar', macrocenter: 'Macrocenter', ikea: 'IKEA', metro: 'Metro',
+  kimmarket: 'Kim Market', yunus: 'Yunus Market', gurmar: 'Gürmar', macrocenter: 'Macrocenter', ikea: 'IKEA', metro: 'Metro',
   onur: 'Onur', file: 'File', sec: 'Seç' };
 // A badge is never blank: an unknown id falls back to the store's own name from the
 // data rather than to the string "undefined".
