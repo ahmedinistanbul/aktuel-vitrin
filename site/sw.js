@@ -1,7 +1,11 @@
 /* Service worker: the shell and the last offers payload, so a shopper on a weak
-   connection still gets the site. Navigations go to the network first and fall
-   back to the cached page; assets come from the cache; nothing under /api is ever
-   cached, because a stale price is worse than no price. */
+   connection still gets the site.
+   - Navigations: network first, with the HTTP cache bypassed so a deploy is seen
+     on the next load instead of whenever the browser feels like revalidating.
+   - Assets (/assets/...): cache first. Every asset URL carries ?v=<build hash>, so
+     a cache hit is always the right bytes and a new build asks for a new URL.
+   - /data/page.json: network first, cache as fallback.
+   - Nothing under /api is ever cached: a stale price is worse than no price. */
 const CACHE = 'av-__BUILD__';
 
 // The one page the service worker may show for a URL it has never seen: a plain
@@ -16,7 +20,10 @@ const OFFLINE = `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">
 <p><a href="#" onclick="location.reload();return false" style="display:inline-block;padding:.7rem 1.1rem;border-radius:999px;background:#103d2c;color:#fff;text-decoration:none;font-weight:700">إعادة المحاولة / Retry / Tekrar dene</a></p>
 </body></html>`;
 
-const SHELL = ['/', '/assets/app.css', '/assets/app.js', '/assets/lexicon.js', '/assets/sheets.js', '/assets/list.js', '/manifest.webmanifest', '/data/page.json'];
+// Precache the shell and the stylesheet/scripts a page needs to render. The offers
+// payload is deliberately NOT here: it is a few megabytes, and installing the worker
+// must not pull it down for a visitor who never scrolls.
+const SHELL = ['/', '/assets/app.css', '/assets/app.js', '/assets/lexicon.js', '/assets/sheets.js', '/assets/list.js', '/manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting()));
@@ -33,7 +40,9 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; }).catch(async () => {
+    // cache: 'no-store' - without it the browser answers this fetch from its own
+    // HTTP cache, and a visitor kept a build from before the last deploy.
+    e.respondWith(fetch(req, { cache: 'no-store' }).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; }).catch(async () => {
       // A failed navigation used to fall back to caches.match('/') - the home page
       // served at whatever URL was asked for. That is how a returning visitor saw
       // the home page under /store/sok/ once, right after a deploy, while the edge
@@ -45,14 +54,13 @@ self.addEventListener('fetch', (e) => {
     }));
     return;
   }
-  // Assets come from the cache and are refreshed in the background: cache-first
-  // meant a returning visitor kept the stylesheet from their first visit, and a
-  // fixed page kept looking broken to them long after the fix shipped.
+  // Assets are cache-first: the URL carries the build hash, so a hit cannot be
+  // stale, and a new build asks for a URL this cache has never seen.
   if (url.pathname.startsWith('/assets/')) {
-    e.respondWith(caches.match(req).then((hit) => {
-      const net = fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; }).catch(() => hit);
-      return hit || net;
-    }));
+    e.respondWith(caches.match(req, { ignoreSearch: false }).then((hit) => hit || fetch(req).then((res) => {
+      if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+      return res;
+    })));
     return;
   }
   // The offers payload is data, so the network wins and the cache is the fallback.
@@ -60,3 +68,4 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; }).catch(() => caches.match(req)));
   }
 });
+
