@@ -9,7 +9,13 @@ const enc = new TextEncoder();
 const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const ub64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
-async function pbkdf2(password, salt, iterations = 100000) {
+// 600k iterations: the 2026 floor for PBKDF2-SHA256. The stored string carries
+// the count it was made with, so an older hash still verifies and is upgraded
+// in place on the next successful sign-in.
+const PBKDF2_ITERATIONS = 600000;
+const PBKDF2_MIN = 600000;
+
+async function pbkdf2(password, salt, iterations = PBKDF2_ITERATIONS) {
   const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
   const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, key, 256);
   return new Uint8Array(bits);
@@ -18,7 +24,7 @@ async function pbkdf2(password, salt, iterations = 100000) {
 async function hashPassword(password) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const hash = await pbkdf2(password, salt);
-  return `pbkdf2$100000$${b64(salt)}$${b64(hash)}`;
+  return `pbkdf2$${PBKDF2_ITERATIONS}$${b64(salt)}$${b64(hash)}`;
 }
 
 async function verifyPassword(password, stored) {
@@ -35,11 +41,33 @@ async function verifyPassword(password, stored) {
   } catch { return false; }
 }
 
+// The session MAC key is its own secret, not the password hash: a password change
+// used to invalidate every session, and anything that touched the hash touched the
+// sessions too. Rotating it (admin:rotate-session) signs everyone out at once.
+async function sessionKey(env) {
+  let k = await env.DEALS.get('admin:sess_key');
+  if (!k) {
+    k = b64(crypto.getRandomValues(new Uint8Array(32)));
+    await env.DEALS.put('admin:sess_key', k);
+  }
+  return k;
+}
+
 async function sign(env, exp) {
-  const stored = (await env.DEALS.get('admin:hash')) || 'no-key';
-  const key = await crypto.subtle.importKey('raw', enc.encode(stored), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const key = await crypto.subtle.importKey('raw', enc.encode(await sessionKey(env)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const mac = await crypto.subtle.sign('HMAC', key, enc.encode(String(exp)));
   return b64(mac).replace(/[^a-zA-Z0-9]/g, '').slice(0, 32);
+}
+
+// SameSite=Lax already stops a cross-site form post from carrying the cookie, but
+// it is a browser default, not a server check. A state-changing POST must also say
+// where it came from, and that must be this host.
+function sameOrigin(req, url) {
+  const origin = req.headers.get('origin');
+  const referer = req.headers.get('referer');
+  const src = origin || referer;
+  if (!src) return false;
+  try { return new URL(src).host === url.host; } catch { return false; }
 }
 
 const cookieOf = (req, name) => {
@@ -233,6 +261,7 @@ export async function handleAdmin(req, env, url, RUN_KEY) {
       : Object.fromEntries(new URLSearchParams(await req.text()));
     const pw = String(body.password || '');
     if (pw.length < 12) return json({ ok: false, error: 'password too short' }, 400);
+    if (!sameOrigin(req, url)) return json({ ok: false, error: 'cross-origin request refused' }, 403);
     await env.DEALS.put('admin:hash', await hashPassword(pw));
     await env.DEALS.put('admin:setup_at', new Date().toISOString());
     return json({ ok: true, message: 'password set' });
@@ -250,6 +279,7 @@ export async function handleAdmin(req, env, url, RUN_KEY) {
         const r=await fetch('/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:document.getElementById('password').value})});
         if(r.ok){location.href='/admin'}else{document.getElementById('err').textContent='Wrong password'}})</script>`));
     }
+    if (!sameOrigin(req, url)) return json({ ok: false, error: 'cross-origin request refused' }, 403);
     const rlKey = 'admin:rl:' + ip;
     const rl = (await env.DEALS.get('admin:rl:' + ip, 'json')) || { n: 0, t: Date.now() };
     if (Date.now() - rl.t > 900e3) { rl.n = 0; rl.t = Date.now(); }
@@ -257,7 +287,13 @@ export async function handleAdmin(req, env, url, RUN_KEY) {
     const body = await req.json().catch(() => ({}));
     const stored = await env.DEALS.get('admin:hash');
     if (!stored) return json({ ok: false, error: 'no password set yet' }, 409);
-    if (!(await verifyPassword(String(body.password || ''), stored))) {
+    const pwOk = await verifyPassword(String(body.password || ''), stored);
+    if (pwOk) {
+      // Upgrade an older hash in place: same password, stronger count.
+      const iter = parseInt(String(stored).split('$')[1], 10) || 0;
+      if (iter < PBKDF2_MIN) await env.DEALS.put('admin:hash', await hashPassword(String(body.password || '')));
+    }
+    if (!pwOk) {
       rl.n += 1; rl.t = rl.t || Date.now();
       await env.DEALS.put(rlKey, JSON.stringify(rl), { expirationTtl: 3600 });
       await env.DEALS.put('admin:login_failed', JSON.stringify({ at: new Date().toISOString() }));
@@ -276,6 +312,7 @@ export async function handleAdmin(req, env, url, RUN_KEY) {
   if (path === '/admin/data') return json(await adminData(env));
 
   if (path === '/admin/action' && req.method === 'POST') {
+    if (!sameOrigin(req, url)) return json({ ok: false, error: 'cross-origin request refused' }, 403);
     const body = await req.json().catch(() => ({}));
     const action = String(body.action || '');
     const chain = body.chain ? String(body.chain) : null;
@@ -334,6 +371,11 @@ export async function handleAdmin(req, env, url, RUN_KEY) {
           };
         }
       }
+    } else if (action === 'rotate-session') {
+      // Signs every session out, including the one that asked. The next sign-in
+      // mints a new cookie under the new key.
+      await env.DEALS.put('admin:sess_key', b64(crypto.getRandomValues(new Uint8Array(32))));
+      result = { ok: true, rotated: true, note: 'all admin sessions are now invalid' };
     } else if (action === 'check-cache') {
       const paths = Array.isArray(body.paths) ? body.paths : [];
       const checked = [];
@@ -439,6 +481,7 @@ load();
 
   return json({ ok: false, error: 'not found' }, 404);
 }
+
 
 
 
