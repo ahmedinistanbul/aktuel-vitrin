@@ -447,6 +447,7 @@ const STORES = [
   { id: 'migros', name: 'Migros', url: 'https://www.migros.com.tr/tum-indirimli-urunler-dt-0', catalogNote: { ar: 'كتالوج ميجروس', en: 'Migros catalogue', tr: 'Migros katalog' } },
   { id: 'macrocenter', name: 'Macrocenter', url: 'https://www.macrocenter.com.tr/tum-indirimli-urunler', catalogNote: { ar: 'عروض ماكروسنتر', en: 'Macrocenter deals', tr: 'Macrocenter indirimleri' } },
   { id: 'gurmar', name: 'Gürmar', url: 'https://www.gurmar.com.tr/katalog-indirimleri-l', catalogNote: { ar: 'عروض غورمار', en: 'Gürmar catalogue deals', tr: 'Gürmar katalog indirimleri' } },
+  { id: 'ikea', name: 'IKEA', url: 'https://www.ikea.com.tr/sayfalar/kis-indirimi', catalogNote: { ar: 'تخفيضات IKEA', en: 'IKEA sale', tr: 'IKEA indirimi' } },
   { id: 'carrefoursa', name: 'CarrefourSA', url: 'https://www.carrefoursa.com/firsatlar/c/9002', catalogNote: { ar: 'كتالوج كارفور', en: 'CarrefourSA catalogue', tr: 'CarrefourSA katalog' } },
   { id: 'tarimkredi', name: 'Tarım Kredi', url: 'https://www.tkkoop.com.tr/haftalik-kampanyalar', catalogNote: { ar: 'عروض كوب ماركت الأسبوعية', en: 'Weekly Koop Market campaigns', tr: 'Haftalık Koop Market kampanyaları' } },
   { id: 'yunus', name: 'Yunus Market', url: 'https://www.yunusonline.com/', catalogNote: { ar: 'أسعار Yunus أونلاين', en: 'Yunus Online prices', tr: 'Yunus Online fiyatları' } },
@@ -463,7 +464,7 @@ const STORES = [
 ];
 
 const STORE_BY_ID = Object.fromEntries(STORES.map((x) => [x.id, x]));
-const STORE_BADGE = { mopas: 'Mopaş', bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', a101: 'A101', migros: 'Migros', carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar', happy: 'Happy Center', gratis: 'Gratis', watsons: 'Watsons', teknosa: 'Teknosa', vatan: 'Vatan Bilgisayar', rossmann: 'Rossmann', hakmarexpress: 'Hakmar Express', kimmarket: 'Kim Market', yunus: 'Yunus Market', macrocenter: 'Macrocenter', gurmar: 'Gürmar'};
+const STORE_BADGE = { mopas: 'Mopaş', bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', a101: 'A101', migros: 'Migros', carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar', happy: 'Happy Center', gratis: 'Gratis', watsons: 'Watsons', teknosa: 'Teknosa', vatan: 'Vatan Bilgisayar', rossmann: 'Rossmann', hakmarexpress: 'Hakmar Express', kimmarket: 'Kim Market', yunus: 'Yunus Market', macrocenter: 'Macrocenter', gurmar: 'Gürmar', ikea: 'IKEA'};
 const ACTIVE_STORES = () => STORES.filter((st) => data.offers.some((o) => o.store === st.id));
 
 // Chains we present but do not read at product level. Each URL is the chain's
