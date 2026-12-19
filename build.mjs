@@ -100,6 +100,21 @@ const PD_T = {
   tr: { up: 'zamlandı', down: 'ucuzladı', same: 'Fiyatı değişmedi', low: 'en düşük', since: '{d} tarihinden beri', history: 'Fiyat geçmişi', none: 'Bu ürünün fiyatını ilk kez kaydediyoruz.' },
 };
 const priceDeltaOf = (o) => deltaFor({ ...o, __day: PRICE_TODAY() }, PH);
+// Every product whose price fell since the last reading, biggest fall first. A page
+// that promises "price drops" and shows nothing is worse than no page: below twenty
+// real drops the route is not built, the nav link is not drawn and the sitemap does
+// not list it. Computed on first use, because the day it compares against is set up
+// further down this file.
+let __drops = null;
+const dropsRows = () => {
+  if (__drops) return __drops;
+  __drops = data.offers
+    .map((o) => ({ o, ph: priceDeltaOf(o) }))
+    .filter((x) => x.ph && x.ph.delta !== null && x.ph.delta < 0)
+    .sort((a, b) => (a.ph.pct === null ? 0 : a.ph.pct) - (b.ph.pct === null ? 0 : b.ph.pct));
+  return __drops;
+};
+const dropsReady = () => dropsRows().length >= 20;
 // The same product at another chain, read off this build's catalogue.
 const sameProductElsewhere = (o) => sameProductIn(data.offers, o);
 function cheapestSameProduct(o) {
@@ -1064,11 +1079,7 @@ const DROPS_T = {
 };
 function dropsBlock(lang) {
   const t2 = DROPS_T[lang] || DROPS_T.en;
-  const rows = data.offers
-    .map((o) => ({ o, ph: priceDeltaOf(o) }))
-    .filter((x) => x.ph && x.ph.delta !== null && x.ph.delta < 0)
-    .sort((a, b) => (a.ph.pct === null ? 0 : a.ph.pct) - (b.ph.pct === null ? 0 : b.ph.pct))
-    .slice(0, 120);
+  const rows = dropsRows().slice(0, 120);
   if (!rows.length) return `<section class="drops"><p class="listempty">${esc(t2.empty)}</p></section>`;
   return `<section class="drops"><p class="small">${esc(t2.note.replace('{n}', String(rows.length)))}</p>`
     + `<div class="grid">${rows.map((x) => cardHTML(x.o, lang)).join('\n')}</div></section>`;
@@ -1295,7 +1306,7 @@ ${ICON_LINKS}
 <a class="skip" href="#main">${esc(lang === 'ar' ? 'تخطَّ إلى المحتوى' : lang === 'tr' ? 'İçeriğe geç' : 'Skip to content')}</a>
 <header class="site-head"><div class="wrap head-in">
   <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
-  <nav class="head-nav">${ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('')}<a href="${esc(pathFor({ kind: 'baskets' }, lang))}">${esc(t.baskets)}</a><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a><a href="${esc(pathFor({ kind: 'drops' }, lang))}">${esc((DROPS_T[lang] || DROPS_T.en).name)}</a><a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a></nav>
+  <nav class="head-nav">${ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('')}<a href="${esc(pathFor({ kind: 'baskets' }, lang))}">${esc(t.baskets)}</a><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a>${dropsReady() ? `<a href="${esc(pathFor({ kind: 'drops' }, lang))}">${esc((DROPS_T[lang] || DROPS_T.en).name)}</a>` : ''}<a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a></nav>
   <div class="lang">${langLinks}</div>
 </div></header>
 <main class="wrap" id="main">
@@ -1366,7 +1377,7 @@ ${cookieBar(lang)}
 // arbitrary query, so these are the queries that get a real, server-rendered, linkable
 // page: the ones the chains' own titles say people are buying.
 const SEARCH_TERMS = topTerms(data.offers, { limit: 40 });
-const routes = [{ kind: 'home' }, { kind: 'calendar' }, { kind: 'list' }, { kind: 'searchIndex' }, { kind: 'monthly' }, { kind: 'best' }, { kind: 'drops' }, { kind: 'baskets' }];
+const routes = [{ kind: 'home' }, { kind: 'calendar' }, { kind: 'list' }, { kind: 'searchIndex' }, { kind: 'monthly' }, { kind: 'best' }, ...(dropsReady() ? [{ kind: 'drops' }] : []), { kind: 'baskets' }];
 for (const lp of LEGAL_PAGES) routes.push({ kind: 'legal', slug: lp.slug });
 // One page per staple query, in each language: the queries people actually type,
 // answered without JavaScript. Anything else still needs the script.
@@ -1582,7 +1593,7 @@ ${ICON_LINKS}
 </head>
 <body data-lang="${lang}">
 <header class="site-head"><div class="wrap head-in"><a class="brand" href="${esc(home)}"><span class="dot">₺</span>${esc(BRAND[lang])}</a>
-<nav class="head-nav"><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a><a href="${esc(pathFor({ kind: 'drops' }, lang))}">${esc((DROPS_T[lang] || DROPS_T.en).name)}</a><a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a></nav></div></header>
+<nav class="head-nav"><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a>${dropsReady() ? `<a href="${esc(pathFor({ kind: 'drops' }, lang))}">${esc((DROPS_T[lang] || DROPS_T.en).name)}</a>` : ''}<a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a></nav></div></header>
 <main class="wrap" id="main">
 <h1>${esc(t.notFoundTitle)}</h1>
 <p class="lead">${esc(t.notFoundLead)}</p>
@@ -1642,7 +1653,7 @@ ${ICON_LINKS}
 </head>
 <body data-lang="${lang}">
 <header class="site-head"><div class="wrap head-in"><a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang])}</a>
-<nav class="head-nav"><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a><a href="${esc(pathFor({ kind: 'drops' }, lang))}">${esc((DROPS_T[lang] || DROPS_T.en).name)}</a><a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a></nav></div></header>
+<nav class="head-nav"><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a>${dropsReady() ? `<a href="${esc(pathFor({ kind: 'drops' }, lang))}">${esc((DROPS_T[lang] || DROPS_T.en).name)}</a>` : ''}<a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a></nav></div></header>
 <main class="wrap legal" id="main">
 <h1>${esc(title)}</h1>
 ${updated}
