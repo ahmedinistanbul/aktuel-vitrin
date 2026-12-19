@@ -264,6 +264,22 @@ if (NO_BUILD) console.log('skip build (no-build)'); else await step('backup-site
   return 'previous site data kept in data/offers.prev.json';
 });
 
+await step('cf-token-check', () => {
+  // The pipeline reads and writes KV with the Cloudflare token, and a token that
+  // cannot reach KV fails four different steps later in confusing ways. One read,
+  // before anything is built, so a bad token is named at the top of the run.
+  if (DRY || NO_BUILD) return 'skipped';
+  const token = cfToken();
+  if (!token) return 'skipped: no token in the environment';
+  try {
+    const out = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'heartbeat', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', '--remote', '--text'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: token }, stdio: 'pipe' }).toString();
+    return 'token can read KV (' + out.trim().slice(0, 40) + ')';
+  } catch (e) {
+    const msg = String((e && (e.stderr ? e.stderr.toString() : e.message)) || e).replace(/\s+/g, ' ').slice(0, 400);
+    throw new Error('the Cloudflare token cannot read KV: ' + msg);
+  }
+});
+
 await step('merge-descriptions', () => {
   // The product descriptions are written into KV by the Worker's own backfill (the
   // only place with a model binding), so a deploy that pushed the site data back
@@ -274,7 +290,16 @@ await step('merge-descriptions', () => {
   let raw = '';
   try {
     raw = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'offers:v1', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', '--remote', '--text'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: token }, stdio: 'pipe' }).toString();
-  } catch (e) { return 'skipped: KV read failed'; }
+  } catch (e) {
+    // A step that fails silently is worse than one that fails loudly: this used to
+    // say "KV read failed" and nothing else, so a run that could not reach KV at all
+    // looked like a run with nothing to merge. The real message goes to the log and
+    // to a GitHub warning annotation, and the run carries on: descriptions are a
+    // nice-to-have and a missing merge must not stop the site from publishing.
+    const msg = String((e && (e.stderr ? e.stderr.toString() : e.message)) || e).replace(/\s+/g, ' ').slice(0, 300);
+    console.log('::warning title=merge-descriptions::KV read failed: ' + msg);
+    return 'SKIPPED (kv read failed): ' + msg;
+  }
   let snap = null;
   try { snap = JSON.parse(raw); } catch { return 'skipped: KV value is not json'; }
   const byId = new Map((snap.offers || []).map((o) => [o.id, o.desc]));
