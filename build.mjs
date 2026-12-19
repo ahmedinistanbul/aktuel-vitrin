@@ -1974,6 +1974,16 @@ for (const lang of LANGS.filter((l) => ONLY.includes(l))) {
 }
 
 copyFileSync('site/_headers', 'dist/_headers');
+// Deep links: a link shared from the site should open the app when it is installed.
+// Android reads /.well-known/assetlinks.json and iOS reads
+// /.well-known/apple-app-site-association; both were 404, which is why neither
+// platform could verify the domain. The files ship now with honest empty content
+// (no app, no certificate fingerprint, no Apple team id yet) so the paths answer 200
+// and the real entries drop in when the app is built.
+mkdirSync('dist/.well-known', { recursive: true });
+for (const f of ['assetlinks.json', 'apple-app-site-association']) {
+  copyFileSync('site/.well-known/' + f, 'dist/.well-known/' + f);
+}
 // PWA: a manifest, two icons and a service worker. The worker file lives at the
 // site root so its scope covers every page.
 // The cache name carries the build, so a deploy always retires the previous
