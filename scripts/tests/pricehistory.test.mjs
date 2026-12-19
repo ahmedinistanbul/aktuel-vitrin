@@ -37,6 +37,10 @@ ok('an unchanged price is a zero delta, not null', seker && seker.delta === 0, s
 const once = deltaFor({ store: 'bim', title: 'Yeni Ürün 500 g', unit: '500 g', price: 20, __day: '2026-12-15' }, tl);
 ok('one earlier observation still gives a delta against it', once && once.delta === 0 && once.prev.day === '2026-12-08', once);
 
+// One recorded price is not a history: nothing can be "the lowest we have seen".
+const single = deltaFor({ store: 'bim', title: 'Yeni Ürün 500 g', unit: '500 g', price: 15, __day: '2026-12-15' }, tl);
+ok('a single earlier observation never claims a lowest price', single && single.lowest === false, single && single.lowest);
+
 const onlyToday = deltaFor({ store: 'bim', title: 'Yeni Ürün 500 g', unit: '500 g', price: 20, __day: '2026-12-08' }, tl);
 ok('a product whose only observation is today has no delta', onlyToday && onlyToday.delta === null, onlyToday && onlyToday.delta);
 
