@@ -476,3 +476,7 @@ html.cookie-open body{padding-bottom:calc(var(--cookiebar-h, 64px) + 10px)}
 .card__plate .thumb-ph{flex-direction:column;gap:8px;color:#A9B5AC;padding:var(--s-4)}
 .card__plate .thumb-ph svg{opacity:.55}
 .card__plate .thumb-ph b{font-size:var(--t-xs);font-weight:var(--w-r);color:#9AA69C;text-align:center;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:92%}
+/* A portrait picture was setting the plate's height: aspect-ratio loses to the
+   image's own size unless the image is told to fill the box. Cards then had plates
+   of different heights in the same row. */
+.card__plate img{width:100%;height:100%;object-fit:contain}
