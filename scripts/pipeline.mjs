@@ -25,6 +25,12 @@ import { createHash } from 'node:crypto';
 import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validate, minProductsFor, stillOnSale, lastRuns, runForStatus, isDue, completeness, dropCheck } from './ingest/lib.mjs';
 import { freshnessFromDisk } from './ingest/freshness.mjs';
 
+// The KV namespace id is written once, in worker/wrangler.toml, where Cloudflare
+// needs it to deploy the API. Nothing in code repeats it.
+const KV_NS = (readFileSync(new URL('../worker/wrangler.toml', import.meta.url), 'utf8').match(/id\s*=\s*"([0-9a-f]{32})"/) || [])[1];
+if (!KV_NS) throw new Error('KV namespace id missing from worker/wrangler.toml');
+
+
 const args = process.argv.slice(2);
 const flag = (n) => args.includes('--' + n);
 const value = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
@@ -284,7 +290,7 @@ await step('cf-token-check', () => {
   const token = cfToken();
   if (!token) return 'skipped: no token in the environment';
   try {
-    const out = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'heartbeat', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', '--remote', '--text'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: token }, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 }).toString();
+    const out = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'heartbeat', '--namespace-id', KV_NS, '--remote', '--text'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: token }, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 }).toString();
     return 'token can read KV (' + out.trim().slice(0, 40) + ')';
   } catch (e) {
     const msg = String((e && (e.stderr ? e.stderr.toString() : e.message)) || e).replace(/\s+/g, ' ').slice(0, 400);
@@ -320,7 +326,7 @@ await step('merge-descriptions', () => {
   if (!token) return 'skipped: no token';
   let raw = '';
   try {
-    raw = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'offers:v1', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', '--remote', '--text'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: token }, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 }).toString();
+    raw = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'offers:v1', '--namespace-id', KV_NS, '--remote', '--text'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: token }, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 }).toString();
   } catch (e) {
     // A step that fails silently is worse than one that fails loudly: this used to
     // say "KV read failed" and nothing else, so a run that could not reach KV at all
@@ -349,7 +355,7 @@ await step('merge-descriptions', () => {
   // read-modify-write: two rounds running at once used to lose lines). This step is
   // the only writer of the aggregate the API reads, so it folds the deltas in here
   // and deletes each one only after the aggregate write went through.
-  const ns = 'c44dfca8042448949bd298df5cdb2ac9';
+  const ns = KV_NS;
   const kenv = { ...process.env, CLOUDFLARE_API_TOKEN: token };
   let names = [];
   try {
@@ -650,7 +656,7 @@ await step('push-catalogue', () => {
   const token = cfToken();
   if (!token) throw new Error('no Cloudflare token in the environment');
   const env = { ...process.env, CLOUDFLARE_API_TOKEN: token };
-  const ns = 'c44dfca8042448949bd298df5cdb2ac9';
+  const ns = KV_NS;
   const published = readJson('data/published.json', { offers: [] });
   let live = null;
   try {
@@ -687,7 +693,7 @@ await step('push-index', async () => {
   const token = cfToken();
   if (!token) throw new Error('no Cloudflare token in the environment');
   const env = { ...process.env, CLOUDFLARE_API_TOKEN: token };
-  const ns = 'c44dfca8042448949bd298df5cdb2ac9';
+  const ns = KV_NS;
   const published = readJson('data/published.json', { offers: [] });
   globalThis.self = globalThis;   // the worker modules register themselves on `self`
   const { dedupe, packedIndex, indexKey } = await import('../worker/assistant.js');
@@ -758,9 +764,9 @@ await step('push-snapshot', () => {
   // back: offers:v1 alone is overwritten and there is nothing to return to.
   const deployId = (readJson('/tmp/deploy-last.json', {}) || {}).id;
   if (deployId) {
-    execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', 'snapshot:' + deployId, '--path', 'data/published.json', '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+    execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', KV_NS, 'snapshot:' + deployId, '--path', 'data/published.json', '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
   }
-  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', 'deploy:last', '--path', '/tmp/deploy-last.json', '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', KV_NS, 'deploy:last', '--path', '/tmp/deploy-last.json', '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
   return 'snapshot and deploy record pushed' + (deployId ? ` (versioned as snapshot:${deployId})` : '');
 });
 
@@ -844,14 +850,14 @@ async function pushStatus() {
   // Reverts done from the admin page write offers:v1 outside this pipeline, so the
   // history has to show them: read them back and carry them in the status.
   try {
-    const rl = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'revert:log', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', '--remote', '--text'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: cfToken() }, stdio: 'pipe' }).toString();
+    const rl = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'revert:log', '--namespace-id', KV_NS, '--remote', '--text'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: cfToken() }, stdio: 'pipe' }).toString();
     const reverts = JSON.parse(rl || '[]');
     if (Array.isArray(reverts) && reverts.length) status.reverts = reverts.slice(-20);
   } catch (e) { /* no revert log yet */ }
   writeFileSync('/tmp/ingest-status.json', JSON.stringify(status));
   const token = cfToken();
   if (!token) return 'status not pushed: no token in the environment';
-  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', 'ingest:status', '--path', '/tmp/ingest-status.json', '--remote'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: token }, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', KV_NS, 'ingest:status', '--path', '/tmp/ingest-status.json', '--remote'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: token }, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
   return 'run log and status pushed';
 }
 
