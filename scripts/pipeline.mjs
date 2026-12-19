@@ -10,6 +10,9 @@
 
 import { readFileSync, writeFileSync, existsSync, appendFileSync, readdirSync, statSync, unlinkSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
+import { normalizeCategory, CATEGORIES } from '../pipeline/taxonomy.mjs';
+
+const CAT_SLUGS = new Set(CATEGORIES.map((c) => c.slug));
 
 // The served offers API is ~4.5 MB of JSON and execFileSync's default maxBuffer is
 // 1 MB. Reading it here threw ENOBUFS and turned a good deploy red: run 83 deployed
@@ -287,6 +290,25 @@ await step('cf-token-check', () => {
     const msg = String((e && (e.stderr ? e.stderr.toString() : e.message)) || e).replace(/\s+/g, ' ').slice(0, 400);
     throw new Error('the Cloudflare token cannot read KV: ' + msg);
   }
+});
+
+await step('normalize-categories', () => {
+  // The API snapshot and the pages must agree, and the snapshot is written from
+  // data/offers.json, so the same normaliser runs here and the file is rewritten.
+  // A raw aisle value with no page is a 404 the visitor finds, not a data quirk.
+  const data = readJson(PATHS.offers, { offers: [] });
+  const before = {};
+  let changed = 0;
+  for (const o of data.offers || []) {
+    before[o.category] = (before[o.category] || 0) + 1;
+    const c = normalizeCategory(o.category, o.title, o.store);
+    if (c !== o.category) { o.raw_category = o.category; o.category = c; changed++; }
+  }
+  if (changed) writeJson(PATHS.offers, data);
+  const after = {};
+  for (const o of data.offers || []) after[o.category] = (after[o.category] || 0) + 1;
+  const rawLeft = Object.keys(after).filter((k) => !CAT_SLUGS.has(k)).length;
+  return changed + ' offers refiled, ' + rawLeft + ' unknown category values left, other ' + (after.other || 0) + ' (' + (((after.other || 0) / (data.offers || []).length) * 100).toFixed(1) + '%)';
 });
 
 await step('merge-descriptions', () => {
