@@ -8,7 +8,7 @@ import { buildBasket, readIntent, writeSummary, fallbackSummary, parseIntentLoca
 import { describeBatch, ask } from './assistant.js';
 import { MODEL as MODEL_FOR_DEBUG, textOf } from './basket.js';
 
-const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: ahmedinistanbul@gmail.com)';
+const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: contact@aktuel-vitrin.pages.dev)';
 const BIM_URL = 'https://www.bim.com.tr/Categories/100/aktuel-urunler.aspx';
 const SOK_URL = 'https://www.sokmarket.com.tr/indirimli-urunler-cms-pl1';
 const STATE = 'state:v1';
@@ -183,9 +183,11 @@ async function describeTick(env, rounds = 6, size = 8) {
     let r;
     try { r = await describeBatch(env, snap.offers, size); } catch (e) { break; }
     done += r.done;
-    if (r.done) await saveDescs(env, snap.offers);
     if (!r.done || !r.remaining) break;
   }
+  // One delta per tick, not one per round: the publisher reads every delta key with
+  // a separate CLI call, so six keys a tick would cost it minutes across a backfill.
+  if (done) await saveDescs(env, snap.offers);
   return { done, remaining: missingOf() };
 }
 
