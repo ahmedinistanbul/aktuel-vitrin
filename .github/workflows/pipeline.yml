@@ -71,6 +71,11 @@ jobs:
       - name: Unit price tests
         run: node scripts/tests/unitprice.test.mjs
 
+      # A search page is only worth indexing when the query has a real page behind it;
+      # which words get one is decided in scripts/searchterms.mjs and tested here.
+      - name: Search term tests
+        run: node scripts/tests/searchterms.test.mjs
+
       # The run-history shape: a green run must not be labelled failed, and a failed
       # run must name the step that failed. scripts/tests/runs.test.mjs came with the
       # 2026-12-17ar archive, whose own pipeline.yml also added this step.
@@ -293,5 +298,6 @@ jobs:
             data/ingest-log.jsonl
             data/history
           if-no-files-found: ignore
+
 
 
