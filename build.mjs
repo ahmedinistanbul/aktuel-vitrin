@@ -8,7 +8,7 @@ import { lastReadAt } from './scripts/storepage.mjs';
 import { buildPriceHistory, deltaFor } from './scripts/pricehistory.mjs';
 import { perUnitOf, sameProductElsewhere as sameProductIn } from './scripts/unitprice.mjs';
 import { topTerms, termSlug } from './scripts/searchterms.mjs';
-import { CATEGORIES, CAT_BY_SLUG } from './pipeline/taxonomy.mjs';
+import { CATEGORIES, CAT_BY_SLUG, normalizeCategory } from './pipeline/taxonomy.mjs';
 import STAPLES from './pipeline/staples.mjs';
 import { createRequire } from 'node:module';
 // The browser dictionary is a plain script; load it here so the pages generated for
@@ -27,6 +27,15 @@ const ICON_LINKS = `<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23E11D48'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3E%E2%82%BA%3C/text%3E%3C/svg%3E">`;
 const data = JSON.parse(readFileSync('data/offers.json', 'utf8'));
+// A chain's own aisle label is not one of our categories. 525 offers carried the
+// chain's raw Turkish value, and a category page that does not exist answers 404:
+// /category/tablet/ and /category/İçecekler/ were live broken links. Every offer is
+// filed through one normaliser here, so the pages, the counts and the API agree, and
+// the original label is kept beside it rather than thrown away.
+for (const o of data.offers || []) {
+  const c = normalizeCategory(o.category, o.title, o.store);
+  if (c !== o.category) { o.raw_category = o.category; o.category = c; }
+}
 // A file-fed chain (A101 today, CarrefourSA and the others read by a browser job) is
 // not read inside the pipeline, so its rows carry the time we looked. The store page
 // says that time out loud: a price from a catalogue is not today's price.
