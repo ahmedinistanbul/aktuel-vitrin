@@ -12,4 +12,7 @@ binding = "AI"
 
 [[kv_namespaces]]
 binding = "DEALS"
-id = "c44dfca8042448949bd298df5cdb2ac9"
+# The id is not in the repo: worker-deploy.yml writes it here from the
+# KV_NAMESPACE_ID secret before deploying, so a public tree carries no account id.
+id = "__KV_NAMESPACE_ID__"
+
