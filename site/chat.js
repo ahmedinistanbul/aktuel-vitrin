@@ -8,7 +8,13 @@
   var LANG = document.body.getAttribute('data-lang') || document.documentElement.getAttribute('data-lang') || 'en';
   var API = document.body.getAttribute('data-api') || '';
   var OFFER_BASE = LANG === 'ar' ? '/offer/' : '/' + LANG + '/offer/';
-  var BADGE = { bim: 'B\u0130M', sok: '\u015eok', bizimtoptan: 'Bizim Toptan', happy: 'Happy Center', mopas: 'Mopa\u015f' };
+  // Every chain on the site, not five: the basket printed the raw id for the other
+  // fifteen, so a basket showed "migros" and "tarimkredi" in lower case beside
+  // "Şok" and "BİM". Names match STORE_BADGE in build.mjs.
+  var BADGE = { bim: 'B\u0130M', sok: '\u015eok', bizimtoptan: 'Bizim Toptan', happy: 'Happy Center', mopas: 'Mopa\u015f',
+    a101: 'A101', migros: 'Migros', macrocenter: 'Macrocenter', gurmar: 'G\u00fcrmar', carrefoursa: 'CarrefourSA',
+    tarimkredi: 'Tar\u0131m Kredi', yunus: 'Yunus Market', rossmann: 'Rossmann', hakmarexpress: 'Hakmar Express',
+    gratis: 'Gratis', watsons: 'Watsons', kimmarket: 'Kim Market', teknosa: 'Teknosa', vatan: 'Vatan Bilgisayar', ikea: 'IKEA' };
   var history = [];
   var lastIds = [];
   var lastAskIds = [];
@@ -191,3 +197,4 @@
     }
   } catch (e) {}
 })();
+
