@@ -9,5 +9,14 @@
 # and the old copy in a browser cache is never asked for again; the ETag turns the
 # revalidation into a 304. HTML must never sit in an edge cache for a week: a page
 # that is removed has to stop being served, not linger until a TTL runs out.
+# The security headers ride in the same single rule, for the same reason: a second
+# block would repeat whatever it sets. Pages already sends nosniff and a referrer
+# policy; these add the rest. The site has a login form on the Worker's /admin, so
+# it must not be framable, and the Pages copy carries no HSTS at all.
 /*
   Cache-Control: public, max-age=0, must-revalidate
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+  Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
