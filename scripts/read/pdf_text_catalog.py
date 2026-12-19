@@ -93,6 +93,49 @@ def price_height(tokens):
     return max(repeated) if repeated else max(hs)
 
 
+def tail_of(tokens, t):
+    """The kuruş part that follows a lira amount, however it was set.
+
+    Catalogues set a price in one of two ways: ',90' as a single token, or the
+    comma and the two digits as separate tokens ('954' + ',' + '90', which is
+    how Metro exports its PDF). Both are the same amount, so both are read the
+    same way - by walking the tokens to the right of the lira digits in x order.
+    """
+    near = [u for u in tokens
+            if u is not t and -2 < u['x0'] - t['x1'] < 0.9 * t['h']
+            and -0.4 * t['h'] < u['y0'] - t['y0'] < 0.7 * t['h']
+            and re.fullmatch(r'[.,]?\d{0,2}', u['text'].replace(' ', ''))]
+    near.sort(key=lambda u: u['x0'])
+    acc = ''
+    box = [t['x0'], t['y0'], t['x1'], t['y1']]
+    for u in near:
+        s = u['text'].replace(' ', '')
+        if not s:
+            continue
+        if acc == '' and s in (',', '.'):
+            acc = ','
+        elif acc == ',' and re.fullmatch(r'\d{2}', s):
+            acc += s
+            box[2] = max(box[2], u['x1'])
+            box[3] = max(box[3], u['y1'])
+            break
+        elif acc == '' and re.fullmatch(r'[.,]\d{2}', s):
+            acc = s
+            box[2] = max(box[2], u['x1'])
+            box[3] = max(box[3], u['y1'])
+            break
+        elif acc == '' and re.fullmatch(r'\d{2}', s):
+            acc = ',' + s
+            box[2] = max(box[2], u['x1'])
+            box[3] = max(box[3], u['y1'])
+            break
+        else:
+            break
+    if not acc or len(acc.replace(',', '')) != 2:
+        return None
+    return acc, tuple(box)
+
+
 def price_groups(tokens):
     """Every price on the page, as (amount, box, h).
 
@@ -108,16 +151,11 @@ def price_groups(tokens):
     for t in nums:
         if not (0.85 * ph <= t['h'] <= 1.2 * ph):
             continue
-        tail = [u for u in tokens if PRICE_TAIL.match(u['text'].replace(' ', ''))
-                and -6 < u['y0'] - t['y0'] < 0.6 * t['h']
-                and -2 < u['x0'] - t['x1'] < 0.5 * (t['x1'] - t['x0']) + 30]
+        tail = tail_of(tokens, t)
         if not tail:
             continue
-        tail.sort(key=lambda u: abs(u['x0'] - t['x1']))
-        dec = tail[0]
-        amount = float(f"{t['text'].replace(' ', '')}.{dec['text'].replace(',', '').strip()}")
-        box = (min(t['x0'], dec['x0']), min(t['y0'], dec['y0']),
-               max(t['x1'], dec['x1']), max(t['y1'], dec['y1']))
+        acc, box = tail
+        amount = float(f"{t['text'].replace(' ', '')}.{acc.replace(',', '').strip()}")
         out.append(dict(amount=amount, box=box, h=t['h']))
     return out
 
