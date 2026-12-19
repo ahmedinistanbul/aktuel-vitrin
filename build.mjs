@@ -453,13 +453,14 @@ const STORES = [
   { id: 'hakmarexpress', name: 'Hakmar Express', url: 'https://www.hakmarexpress.com.tr/', catalogNote: { ar: 'أسعار أونلاين من Hakmar Express', en: 'Hakmar Express online prices', tr: 'Hakmar Express online fiyatları' } },
   { id: 'gratis', name: 'Gratis', url: 'https://www.gratis.com/kampanyalar', catalogNote: { ar: 'أسعار Gratis', en: 'Gratis prices', tr: 'Gratis fiyatları' } },
   { id: 'mopas', name: 'Mopaş', url: 'https://www.mopas.com.tr/kataloglar', catalogNote: { ar: 'كتالوج موباش', en: 'Mopaş catalogue', tr: 'Mopaş katalog' } },
+  { id: 'kimmarket', name: 'Kim Market', url: 'https://www.kimmarket.com/kurumsal/kim-insert.html', catalogNote: { ar: 'كتالوج كيم', en: 'Kim Market insert', tr: 'Kim insert' } },
   { id: 'watsons', name: 'Watsons', url: 'https://www.watsons.com.tr/', catalogNote: { ar: 'أسعار المتجر', en: 'Store prices', tr: 'Mağaza fiyatları' } },
   { id: 'teknosa', name: 'Teknosa', url: 'https://www.teknosa.com/tekno-firsat', catalogNote: { ar: 'عروض تكنوسا', en: 'Tekno Fırsat offers', tr: 'Tekno Fırsat' } },
   { id: 'vatan', name: 'Vatan Bilgisayar', url: 'https://www.vatanbilgisayar.com/kampanya', catalogNote: { ar: 'عروض فاتان', en: 'Vatan campaigns', tr: 'Vatan kampanyaları' } },
 ];
 
 const STORE_BY_ID = Object.fromEntries(STORES.map((x) => [x.id, x]));
-const STORE_BADGE = { mopas: 'Mopaş', bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', a101: 'A101', migros: 'Migros', carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar', happy: 'Happy Center', gratis: 'Gratis', watsons: 'Watsons', teknosa: 'Teknosa', vatan: 'Vatan Bilgisayar', rossmann: 'Rossmann', hakmarexpress: 'Hakmar Express'};
+const STORE_BADGE = { mopas: 'Mopaş', bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', a101: 'A101', migros: 'Migros', carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar', happy: 'Happy Center', gratis: 'Gratis', watsons: 'Watsons', teknosa: 'Teknosa', vatan: 'Vatan Bilgisayar', rossmann: 'Rossmann', hakmarexpress: 'Hakmar Express', kimmarket: 'Kim Market'};
 const ACTIVE_STORES = () => STORES.filter((st) => data.offers.some((o) => o.store === st.id));
 
 // Chains we present but do not read at product level. Each URL is the chain's
@@ -478,7 +479,7 @@ const CHAINS = [
   { id: 'teknosa', name: 'Teknosa', acc: '#F07C00', url: 'https://www.teknosa.com/tekno-firsat' },
   { id: 'vatan', name: 'Vatan Bilgisayar', acc: '#D6001C', url: 'https://www.vatanbilgisayar.com/kampanya' },
   { id: 'onur', name: 'Onur Market', acc: '#00843D', url: 'https://www.onurmarket.com/aktuel' },
-  { id: 'kim', name: 'Kim Market', acc: '#D81E05', url: 'https://www.kimmarket.com/' },
+  { id: 'kimmarket', name: 'Kim Market', acc: '#D81E05', url: 'https://www.kimmarket.com/' },
   { id: 'file', name: 'File Market', acc: '#F5A200', url: 'https://www.file.com.tr/' },
   { id: 'mopas', name: 'Mopaş', acc: '#C4122F', url: 'https://www.mopas.com.tr/kataloglar' },
   { id: 'sec', name: 'Seç Market', acc: '#004A99', url: 'https://www.secmarket.com.tr/' },
