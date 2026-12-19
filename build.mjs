@@ -7,6 +7,7 @@ import { freshnessFromDisk } from './scripts/ingest/freshness.mjs';
 import { lastReadAt } from './scripts/storepage.mjs';
 import { buildPriceHistory, deltaFor } from './scripts/pricehistory.mjs';
 import { perUnitOf, sameProductElsewhere as sameProductIn } from './scripts/unitprice.mjs';
+import { topTerms, termSlug } from './scripts/searchterms.mjs';
 import { CATEGORIES, CAT_BY_SLUG } from './pipeline/taxonomy.mjs';
 import STAPLES from './pipeline/staples.mjs';
 import { createRequire } from 'node:module';
@@ -235,6 +236,10 @@ const T = {
     priceSince: 'التغير منذ أول أسبوع سجّلناه: {p}',
     myList: 'قائمتي',
     searchWord: 'بحث',
+    popularSearches: 'أكثر ما يُبحث عنه',
+    qTitle: 'نتائج البحث عن «{q}»',
+    qCount: '{n} نتيجة',
+    qNone: 'مفيش نتيجة لـ«{q}». جرّب كلمة أقصر، أو ابدأ من قسم.',
     addToList: 'أضف إلى القائمة',
     casePrice: 'سعر الكرتونة',
     noEndDate: 'تاريخ الانتهاء غير معلن',
@@ -309,6 +314,10 @@ const T = {
     priceSince: 'Change since the first week we recorded: {p}',
     myList: 'My list',
     searchWord: 'Search',
+    popularSearches: 'What people search for',
+    qTitle: 'Results for “{q}”',
+    qCount: '{n} results',
+    qNone: 'Nothing for “{q}”. Try a shorter word, or start from a category.',
     addToList: 'Add to list',
     casePrice: 'Case price',
     noEndDate: 'End date not announced',
@@ -383,6 +392,10 @@ const T = {
     priceSince: 'Kaydettiğimiz ilk haftadan bu yana değişim: {p}',
     myList: 'Listem',
     searchWord: 'Arama',
+    popularSearches: 'En çok arananlar',
+    qTitle: '“{q}” için sonuçlar',
+    qCount: '{n} sonuç',
+    qNone: '“{q}” için sonuç yok. Daha kısa bir kelime deneyin ya da bir kategoriden başlayın.',
     addToList: 'Listeye ekle',
     casePrice: 'Koli fiyatı',
     noEndDate: 'Bitiş tarihi açıklanmadı',
@@ -1053,13 +1066,19 @@ function monthlyBlock(lang) {
 
 function searchIndexBlock(lang) {
   const t = T[lang];
-  const links = STAPLES.map((st) => `<a class="staple" href="${esc(staplePath(st, lang))}">${esc(st[lang] || st.tr)}</a>`).join('');
+  const stapleLinks = STAPLES.map((st) => `<a class="staple" href="${esc(staplePath(st, lang))}">${esc(st[lang] || st.tr)}</a>`);
+  const termLinks = SEARCH_TERMS.map((x) => `<a class="staple" href="${esc(pathFor({ kind: 'search', slug: termSlug(x.term), q: { tr: x.term }, lang: 'tr' }, 'tr'))}">${esc(x.term)}</a>`);
   return `<section class="searchidx">
-  <form action="${esc(pathFor({ kind: 'home' }, lang))}" method="get" role="search">
-    <input type="search" name="q" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}">
+  <form action="${esc(pathFor({ kind: 'searchIndex' }, lang))}" method="get" role="search" id="search-form">
+    <input type="search" name="q" id="search-q" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}" autocomplete="off">
     <button type="submit">${esc(lang === 'ar' ? 'ابحث' : lang === 'tr' ? 'Ara' : 'Search')}</button>
   </form>
-  <div class="staples">${links}</div>
+  <section class="searchres" id="search-root" hidden>
+    <h2 id="search-head"></h2>
+    <div class="grid" id="search-grid"></div>
+  </section>
+  <h2 class="idxhead">${esc(t.popularSearches)}</h2>
+  <div class="staples">${[...stapleLinks, ...termLinks].join('')}</div>
 </section>`;
 }
 
@@ -1145,6 +1164,7 @@ function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead
     noResults: t.noResults, disc: t.disc, price: t.price, any: t.any, priceBands: t.priceBands,
     activeFilters: t.activeFilters, clearAll: t.clearAll, emptyWhy: t.emptyWhy,
     endsOn: t.endsOn, priceReadOn: t.priceReadOn, weekEnd: WEEK_END, filterWord: t.filter, addToList: t.addToList, noSize: t.noSize,
+    qTitle: t.qTitle, qCount: t.qCount, qNone: t.qNone,
   }).replace(/</g, '\\u003c');
   // The counts are the whole set the page belongs to, not the slice on this page:
   // "Şok 0" on page 2 of a list that holds 537 Şok offers is a false zero, and a
@@ -1259,6 +1279,7 @@ ${scope === 'cat' ? '' : `<div class="chips">${catChips}</div>`}
 
 <script src="${asset('lexicon.js')}" defer></script>
 <script src="${asset('app.js')}" defer></script>
+<script src="${asset('search.js')}" defer></script>
 <script src="${asset('sheets.js')}" defer></script>
 <script src="${asset('list.js')}" defer></script>
 <div class="listbar" id="listbar" hidden><a href="${esc(pathFor({ kind: 'list' }, lang))}"><span class="listbar-n">0</span></a></div>
@@ -1268,6 +1289,10 @@ ${isHome ? `<script id="ui" type="application/json">${chatUi(lang)}</script><scr
 }
 
 // ---- routes ----
+// The words the catalogue itself repeats. A static site cannot render a page for an
+// arbitrary query, so these are the queries that get a real, server-rendered, linkable
+// page: the ones the chains' own titles say people are buying.
+const SEARCH_TERMS = topTerms(data.offers, { limit: 40 });
 const routes = [{ kind: 'home' }, { kind: 'calendar' }, { kind: 'list' }, { kind: 'searchIndex' }, { kind: 'monthly' }, { kind: 'best' }, { kind: 'baskets' }];
 for (const lp of LEGAL_PAGES) routes.push({ kind: 'legal', slug: lp.slug });
 // One page per staple query, in each language: the queries people actually type,
@@ -1282,6 +1307,16 @@ const langBase = (l) => (l === 'ar' ? '/' : `/${l}/`);
 const slugFor = (st, l) => slugOf(st[l] || st.tr) || String(st[l] || st.tr);
 const staplePath = (st, l) => `${langBase(l)}search/${slugFor(st, l)}/`;
 for (const st of STAPLES) for (const l of LANGS) routes.push({ kind: 'search', slug: slugFor(st, l), q: st, lang: l });
+// A term page is Turkish, because the term came out of a Turkish title. Only the
+// staples have Arabic and English words, and those are translations a person wrote,
+// not something the catalogue can tell us.
+const TAKEN = new Set(routes.filter((r) => r.kind === 'search').map((r) => r.slug));
+for (const term of SEARCH_TERMS) {
+  const slug = termSlug(term.term);
+  if (!slug || TAKEN.has(slug)) continue;
+  TAKEN.add(slug);
+  routes.push({ kind: 'search', slug, q: { tr: term.term }, lang: 'tr' });
+}
 // One page per brand we actually carry, from the catalogue itself: a brand with
 // fewer than three offers this week is not a page, it is a row on someone else's.
 const BRANDS = (() => {
