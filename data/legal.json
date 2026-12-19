@@ -10,22 +10,26 @@
    "nav": {
     "ar": "سياسة الخصوصية",
     "en": "Privacy policy",
-    "tr": "Gizlilik politikası"
+    "tr": "Gizlilik politikası",
+    "ru": "Политика конфиденциальности"
    },
    "title": {
     "ar": "سياسة الخصوصية",
     "en": "Privacy policy",
-    "tr": "Gizlilik politikası"
+    "tr": "Gizlilik politikası",
+    "ru": "Политика конфиденциальности"
    },
    "description": {
     "ar": "الصفحة دي بتقول إيه اللي نعرفه عنك، وإيه اللي ما نعرفهوش، وبنعمل إيه بالقليل اللي بيعدّي علينا. قراءتها دقيقتين.",
     "en": "This page says what we know about you, what we do not, and what we do with the little that passes through us. It takes two minutes.",
-    "tr": "Bu sayfa sizinle ilgili ne bildiğimizi, ne bilmediğimizi ve elimizden geçen az veriyle ne yaptığımızı anlatır. İki dakikada okunur."
+    "tr": "Bu sayfa sizinle ilgili ne bildiğimizi, ne bilmediğimizi ve elimizden geçen az veriyle ne yaptığımızı anlatır. İki dakikada okunur.",
+    "ru": "Эта страница говорит, что мы о вас знаем, чего не знаем и что делаем с тем немногим, что через нас проходит. Читается за две минуты."
    },
    "updated_line": {
     "ar": "آخر تحديث: ١٧ ديسمبر ٢٠٢٦",
     "en": "Last updated: 17 December 2026",
-    "tr": "Son güncelleme: 17 Aralık 2026"
+    "tr": "Son güncelleme: 17 Aralık 2026",
+    "ru": "Last updated: 17 December 2026"
    },
    "sections_by_lang": {
     "ar": [
@@ -471,6 +475,154 @@
        }
       ]
      }
+    ],
+    "ru": [
+     {
+      "heading": "",
+      "body": [
+       {
+        "type": "p",
+        "text": "Эта страница говорит, что мы о вас знаем, чего не знаем и что делаем с тем немногим, что через нас проходит. Читается за две минуты."
+       }
+      ]
+     },
+     {
+      "heading": "Who we are",
+      "body": [
+       {
+        "type": "p",
+        "text": "Сайтом управляет M919 Group, компания, зарегистрированная в Египте. Адрес: Al-Obour Buildings, Salah Salem, Cairo 11811, Egypt."
+       },
+       {
+        "type": "p",
+        "text": "По вопросам конфиденциальности и любым юридическим вопросам: info@m919ltd.com"
+       }
+      ]
+     },
+     {
+      "heading": "What we do not collect",
+      "body": [
+       {
+        "type": "p",
+        "text": "Мы не знаем вашего имени, телефона или почты, если вы сами не ввели их в чат."
+       },
+       {
+        "type": "ul",
+        "items": [
+         "Аккаунтов нет, входа нет.",
+         "Рассылки нет.",
+         "Платежей нет, карт нет.",
+         "Форм, которые присылают нам ваши данные, нет.",
+         "Аналитики, рекламных сетей и отслеживания нет."
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "The chat (Rubi)",
+      "body": [
+       {
+        "type": "p",
+        "text": "Когда вы что-то спрашиваете, вопрос уходит на наш сервер, чтобы получить ответ. Часть вопросов передаётся модели ИИ, работающей внутри Cloudflare — той же компании, что отдаёт страницы, — и вместе с вопросом может уйти часть недавнего разговора, если вопросу нужен контекст. Цены и названия товаров всегда берутся из данных каталога, никогда из модели. Мы не знаем, как долго Cloudflare хранит вопрос после обработки."
+       },
+       {
+        "type": "p",
+        "text": "В журнале чата мы храним: первые 120 символов вопроса, язык, время, сколько товаров подошло, ответила ли модель и текст ошибки модели, если она была. Текст ответа, ваш IP-адрес и любой ваш идентификатор мы не храним. Из разговора остаётся только этот фрагмент, и ничего больше. Журнал мы читаем в админ-панели под паролем. Зачем: чтобы видеть, где чат ошибается, и исправлять это, и чтобы знать, о чём спрашивают посетители. Мы не продаём эти данные и не используем их для рекламы."
+       },
+       {
+        "type": "p",
+        "text": "В журнале хранятся последние 50 вопросов: новый вопрос приходит — самый старый вытесняется. Записи сменяются по количеству, а не по дате, поэтому старая запись может остаться, если спрашивают редко."
+       },
+       {
+        "type": "p",
+        "text": "Не вводите личные данные, без которых вопрос обходится. Вопрос о цене не требует вашего имени или адреса."
+       }
+      ]
+     },
+     {
+      "heading": "IP address",
+      "body": [
+       {
+        "type": "p",
+        "text": "IP-адрес посетителя мы используем, чтобы считать запросы и не давать сайту захлебнуться; счётчик живёт минуту и истекает. IP-адрес мы не храним вместе с вопросом в журнале чата."
+       },
+       {
+        "type": "p",
+        "text": "Как и любой сайт, Cloudflare видит обычные данные соединения — например, IP-адрес и тип браузера, — чтобы отдавать страницы и защищать их."
+       }
+      ]
+     },
+     {
+      "heading": "Images come from the stores",
+      "body": [
+       {
+        "type": "p",
+        "text": "Шрифты, стили и код сайт загружает со своего сервера. Исключение — изображения товаров: они загружаются с серверов изображений самих магазинов (BİM, Şok, Bizim Toptan, Happy Center), поэтому эти серверы видят IP вашего устройства, пока картинки загружаются. Больше мы им ничего не отправляем."
+       }
+      ]
+     },
+     {
+      "heading": "Hosting",
+      "body": [
+       {
+        "type": "p",
+        "text": "Страницы работают на Cloudflare, чат тоже. Ваш запрос проходит через её серверы, которые могут находиться вне Турции и вне ЕС."
+       }
+      ]
+     },
+     {
+      "heading": "Cookies",
+      "body": [
+       {
+        "type": "p",
+        "text": "Файлов cookie мы не ставим. На устройстве остаётся только один ваш выбор — ответ на панель cookie («принять» или «отказаться»), чтобы не спрашивать снова."
+       }
+      ]
+     },
+     {
+      "heading": "Your rights",
+      "body": [
+       {
+        "type": "p",
+        "text": "Если вы в Турции (KVKK) или в ЕС и Великобритании (GDPR), вы можете спросить, что мы о вас храним, попросить исправить или удалить это и возразить против хранения."
+       },
+       {
+        "type": "p",
+        "text": "Напишите на info@m919ltd.com — мы отвечаем на каждый запрос. Вы также можете пожаловаться в свой орган по защите данных."
+       },
+       {
+        "type": "p",
+        "text": "На практике то, что мы о вас храним, — это обычно вопрос, который вы набрали в чате."
+       }
+      ]
+     },
+     {
+      "heading": "Children",
+      "body": [
+       {
+        "type": "p",
+        "text": "Сайт не адресован детям, и мы сознательно не храним их данные."
+       }
+      ]
+     },
+     {
+      "heading": "Changes",
+      "body": [
+       {
+        "type": "p",
+        "text": "Когда эта страница меняется, мы ставим дату сверху и говорим, что изменилось."
+       }
+      ]
+     },
+     {
+      "heading": "Three languages",
+      "body": [
+       {
+        "type": "p",
+        "text": "Арабский, английский, турецкий и русский говорят одно и то же."
+       }
+      ]
+     }
     ]
    }
   },
@@ -479,22 +631,26 @@
    "nav": {
     "ar": "شروط الاستخدام",
     "en": "Terms of use",
-    "tr": "Kullanım koşulları"
+    "tr": "Kullanım koşulları",
+    "ru": "Условия использования"
    },
    "title": {
     "ar": "شروط الاستخدام",
     "en": "Terms of use",
-    "tr": "Kullanım koşulları"
+    "tr": "Kullanım koşulları",
+    "ru": "Условия использования"
    },
    "description": {
     "ar": "بنقرأ الكتالوجات اللي المتاجر بتنشرها — BİM وŞok وBizim Toptan وHappy Center — في الأيام اللي بتنزل فيها، وبنعرض أسعارها وخصوماتها وسعر الوحدة. ما بنبيعش حاجة، ولا بنوصّل حاجة، ولا بنحجزلك حاجة.",
     "en": "We read the catalogues the chains publish (BİM, Şok, Bizim Toptan, Happy Center) on the days each chain publishes them, and show their prices, discounts and unit prices. We do not sell anything, deliver anything, or hold anything for you.",
-    "tr": "Zincirlerin yayımladığı katalogları (BİM, Şok, Bizim Toptan, Happy Center) yayımlandığı günlerde okuyor; fiyatlarını, indirimlerini ve birim fiyatlarını gösteriyoruz. Hiçbir şey satmıyoruz, teslim etmiyoruz, sizin için ayırmıyoruz."
+    "tr": "Zincirlerin yayımladığı katalogları (BİM, Şok, Bizim Toptan, Happy Center) yayımlandığı günlerde okuyor; fiyatlarını, indirimlerini ve birim fiyatlarını gösteriyoruz. Hiçbir şey satmıyoruz, teslim etmiyoruz, sizin için ayırmıyoruz.",
+    "ru": "Мы читаем каталоги, которые публикуют сети (BİM, Şok, Bizim Toptan, Happy Center), в дни их публикации и показываем их цены, скидки и цены за единицу."
    },
    "updated_line": {
     "ar": "آخر تحديث: ١٧ ديسمبر ٢٠٢٦",
     "en": "Last updated: 17 December 2026",
-    "tr": "Son güncelleme: 17 Aralık 2026"
+    "tr": "Son güncelleme: 17 Aralık 2026",
+    "ru": "Last updated: 17 December 2026"
    },
    "sections_by_lang": {
     "ar": [
@@ -769,6 +925,97 @@
        }
       ]
      }
+    ],
+    "ru": [
+     {
+      "heading": "What this site is",
+      "body": [
+       {
+        "type": "p",
+        "text": "Мы читаем каталоги, которые публикуют сети (BİM, Şok, Bizim Toptan, Happy Center) в дни публикации каждой сети, и показываем их цены, скидки и цены за единицу. Мы ничего не продаём, ничего не доставляем и ничего для вас не держим."
+       }
+      ]
+     },
+     {
+      "heading": "Prices",
+      "body": [
+       {
+        "type": "p",
+        "text": "Цена, которую вы видите, — та, что сеть опубликовала в своём каталоге, вместе с датой каталога и ссылкой на товар. Цена может измениться или товар может закончиться, и решает цена на кассе, поэтому проверяйте перед покупкой."
+       }
+      ]
+     },
+     {
+      "heading": "We are not part of the stores",
+      "body": [
+       {
+        "type": "p",
+        "text": "Ни одна сеть не управляет этим сайтом, не поддерживает его и не связана с ним. Названия и логотипы магазинов принадлежат их владельцам. Изображения и цены принадлежат магазинам; мы показываем их как опубликовано."
+       }
+      ]
+     },
+     {
+      "heading": "The chat is an assistant, not a shop",
+      "body": [
+       {
+        "type": "p",
+        "text": "Руби читает ваш вопрос и отвечает по акциям этой недели. Она может ошибаться, и у неё может не быть того, что вам нужно. Ответ — не обещание цены, брони или наличия. Между нами нет продажи."
+       }
+      ]
+     },
+     {
+      "heading": "Fair use",
+      "body": [
+       {
+        "type": "p",
+        "text": "Не заваливайте чат запросами, не выкачивайте сайт скриптом и не пытайтесь его сломать или получить доступ к тому, что вам не принадлежит."
+       }
+      ]
+     },
+     {
+      "heading": "Availability",
+      "body": [
+       {
+        "type": "p",
+        "text": "Сайт может не работать или отставать. Мы не обещаем, что он всегда доступен и что цены актуальны до минуты."
+       }
+      ]
+     },
+     {
+      "heading": "Liability",
+      "body": [
+       {
+        "type": "p",
+        "text": "Мы пишем эти страницы честно и стараемся, чтобы цены были верными, но гарантировать этого не можем. Наша ответственность ограничена в пределах, которые допускает закон. Ничто на этой странице не отнимает у вас прав потребителя по закону."
+       }
+      ]
+     },
+     {
+      "heading": "Ads and affiliate links",
+      "body": [
+       {
+        "type": "p",
+        "text": "Сегодня на сайте нет рекламы, партнёрских ссылок и платных мест. Никто не покупает себе место в списке акций."
+       },
+       {
+        "type": "p",
+        "text": "Если партнёрская ссылка появится позже, мы явно подпишем её рядом со ссылкой и обновим эту страницу в тот же момент."
+       }
+      ]
+     },
+     {
+      "heading": "Changes",
+      "body": [
+       {
+        "type": "p",
+        "text": "Мы обновляем эту страницу, когда нужно, и ставим дату сверху."
+       },
+       {
+        "type": "p",
+        "text": "Связь: info@m919ltd.com. Оператор: M919 Group, Al-Obour Buildings, Salah Salem, Cairo 11811, Egypt"
+       }
+      ]
+     }
     ]
    }
   },
@@ -777,19 +1024,24 @@
    "nav": {
     "ar": "ما يخزّنه الموقع على جهازك",
     "en": "What this site stores on your device",
-    "tr": "Bu site cihazınızda ne saklar"
+    "tr": "Bu site cihazınızda ne saklar",
+    "ru": "Что этот сайт хранит на вашем устройстве"
    },
    "title": {
     "ar": "ما يخزّنه الموقع على جهازك",
     "en": "What this site stores on your device",
-    "tr": "Bu site cihazınızda ne saklar"
+    "tr": "Bu site cihazınızda ne saklar",
+    "ru": "Что этот сайт хранит на вашем устройстве"
    },
    "description": {
-    "ar": "إحنا ما بنحطش أي كوكي. وما بنطلبش منك توافق على حاجة، لأن مفيش حاجة هنا بتتبعك.",
-    "en": "We set none. And we do not ask you to accept anything, because nothing here follows you.",
-    "tr": "Hiç çerez kullanmıyoruz. Sizden bir şeyi kabul etmenizi de istemiyoruz, çünkü burada sizi izleyen bir şey yok."
+    "ar": "مفيش كوكيز. اللي بيفضل على جهازك حاجات محتاجة الشغل، واختيارك في البانر اللي بنسأله مرة واحدة.",
+    "en": "We set no cookies. A few things the site needs stay on your device, plus the one choice we ask about once.",
+    "tr": "Çerez koymuyoruz. Sitenin ihtiyaç duyduğu birkaç şey ve bir kez sorduğumuz tek tercih cihazınızda kalır.",
+    "ru": "Файлов cookie мы не ставим. На устройстве остаются несколько нужных вещей и один ваш выбор, о котором мы спрашиваем один раз."
    },
-   "updated_line": {},
+   "updated_line": {
+    "ru": ""
+   },
    "sections_by_lang": {
     "ar": [
      {
@@ -797,7 +1049,7 @@
       "body": [
        {
         "type": "p",
-        "text": "إحنا ما بنحطش أي كوكي. وما بنطلبش منك توافق على حاجة، لأن مفيش حاجة هنا بتتبعك."
+        "text": "مفيش كوكيز. الحاجة الوحيدة اللي بنسألها هي موافقتك على البانر (موافق أو رفض)، وبنحفظها على جهازك عشان ما نسألش تاني — ومفيش أي تتبّع ورا كده."
        }
       ]
      },
@@ -834,7 +1086,7 @@
       "body": [
        {
         "type": "p",
-        "text": "We set none. And we do not ask you to accept anything, because nothing here follows you."
+        "text": "No cookies. The one thing we ask is whether you accept or reject the cookie bar; your answer is stored on your device so we do not ask again, and nothing follows you."
        }
       ]
      },
@@ -871,7 +1123,7 @@
       "body": [
        {
         "type": "p",
-        "text": "Hiç çerez kullanmıyoruz. Sizden bir şeyi kabul etmenizi de istemiyoruz, çünkü burada sizi izleyen bir şey yok."
+        "text": "Çerez yok. Tek sorduğumuz şey çerez panelini kabul edip etmediğiniz; cevabınız tekrar sormamak için cihazınızda saklanır ve sizi izleyen hiçbir şey yok."
        }
       ]
      },
@@ -898,6 +1150,43 @@
        {
         "type": "p",
         "text": "Sohbete yazdığınız soru başka: cihazınızdan çıkıp sunucumuza gider. O, gizlilik politikasında."
+       }
+      ]
+     }
+    ],
+    "ru": [
+     {
+      "heading": "No cookies",
+      "body": [
+       {
+        "type": "p",
+        "text": "Файлов cookie мы не ставим. Единственное, о чём мы спрашиваем, — принять или отклонить панель cookie; ваш ответ хранится на устройстве, чтобы не спрашивать снова, и ничего больше за вами не следит."
+       }
+      ]
+     },
+     {
+      "heading": "A few small things stay on your device",
+      "body": [
+       {
+        "type": "ul",
+        "items": [
+         "Офлайн-копия: сайт сохраняет последние открытые страницы и файл акций, чтобы страница открывалась при слабом сигнале. Очистка данных сайта удаляет её.",
+         "Ваш последний фильтр (сортировка, категория, поиск), чтобы он остался в следующий раз.",
+         "Ваша корзина и последнее, что вы собрали: бюджет, срок и акции. Хранится 7 дней.",
+         "Ваш список (страница «список»)."
+        ]
+       },
+       {
+        "type": "p",
+        "text": "Ваши фильтры, ваш список и офлайн-копия остаются на вашем устройстве. Чтобы удалить их, очистите данные сайта в браузере."
+       },
+       {
+        "type": "p",
+        "text": "Ваша последняя корзина хранится в браузере 7 дней. Когда вы просите корзину, ваш запрос, бюджет и срок уходят на наш сервер, чтобы он предложил акции. Сохранённую копию можно удалить в настройках браузера."
+       },
+       {
+        "type": "p",
+        "text": "Ваш вопрос в чате — другое: он покидает устройство и уходит на наш сервер. Об этом в политике конфиденциальности."
        }
       ]
      }
