@@ -53,8 +53,8 @@ Every publish keeps a versioned copy of the snapshot it pushed, under the KV key
     # 1. find the last good deploy id
     npx wrangler pages deployment list --project-name aktuel-vitrin | head
     # 2. restore that snapshot as the live one
-    npx wrangler kv key get snapshot:<deploy id> --namespace-id c44dfca8042448949bd298df5cdb2ac9 --remote --text > data/published.json
-    npx wrangler kv key put offers:v1 --namespace-id c44dfca8042448949bd298df5cdb2ac9 --path data/published.json --remote
+    npx wrangler kv key get snapshot:<deploy id> --namespace-id $KV_NAMESPACE_ID --remote --text > data/published.json
+    npx wrangler kv key put offers:v1 --namespace-id $KV_NAMESPACE_ID --path data/published.json --remote
     # 3. re-run the pipeline from that data (Actions), or deploy the same commit
 
 The offers themselves are also restored automatically: a step that fails after the
@@ -73,3 +73,4 @@ It prints the newest runs, any failures, each chain's state and the API's offer
 counts. The status object's `runs` array is the pipeline's own history
 (`data/pipeline-runs.jsonl`); `ingest_runs` is the retired ingest runner's
 chain-level log, kept for reference only and never a health signal.
+
