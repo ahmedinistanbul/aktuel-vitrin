@@ -32,18 +32,29 @@ img { max-width: 100%; display: block; }
   backdrop-filter: saturate(180%) blur(12px);
   border-bottom: 1px solid var(--line);
 }
-.head-in { display: flex; align-items: center; gap: 10px; height: 58px; }
+.head-in { display: flex; align-items: center; gap: 10px; min-height: 58px; height: auto; padding-block: 4px; }
 .brand { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 800; font-size: 17px; letter-spacing: -0.02em; }
 .brand .dot {
   width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center;
   background: linear-gradient(135deg, #E11D48, #F97316); color: #fff; font-size: 14px; font-weight: 800;
 }
-/* The header navigation is hidden by default and shown from 900px up. It was hidden
-   at every width, so the header had no route to a store page, the baskets, the price
-   index or the search on any page at any size. Phones keep the layout they have: the
-   chips under the search box already do that job there. */
-.head-nav { display: none; gap: 4px; margin-inline-start: 14px; flex-wrap: wrap; }
-@media (min-width: 900px) { .head-nav { display: flex; } }
+/* The header navigation. Below 900px it is a panel opened by the menu button in the
+   header (build.mjs NAV_TOGGLE), because hiding it left a phone with no route to the
+   store pages, the baskets, the price index, the calendar, the list or search.
+   From 900px up it is one scrolling row: 20 store links plus the site pages do not
+   fit in 1180px, and wrapping them used to push the second row outside the 58px
+   header and over the offers count underneath. Now the row stays inside the header
+   and scrolls sideways instead of overflowing the page. */
+.navtoggle { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: 0 0 auto; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 12px; font: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
+.head-nav { display: none; }
+.head-nav.open { display: flex; flex-direction: column; gap: 2px; position: absolute; inset-inline: 0; top: 100%; max-height: 70vh; overflow-y: auto; margin: 0; padding: 8px 14px 14px; background: var(--bg); border-bottom: 1px solid var(--line); box-shadow: 0 14px 26px rgba(16, 24, 40, .14); }
+.head-nav.open a { padding: 11px 12px; font-size: 15px; }
+@media (min-width: 900px) {
+  .navtoggle { display: none; }
+  .head-nav, .head-nav.open { display: flex; flex-direction: row; flex-wrap: nowrap; gap: 4px; flex: 1 1 auto; min-width: 0; margin-inline-start: 14px; max-height: none; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; border-top: 0; padding-block: 0; }
+  .head-nav::-webkit-scrollbar { display: none; }
+  .head-nav a { flex: 0 0 auto; white-space: nowrap; }
+}
 .head-nav a { padding: 7px 11px; border-radius: 10px; font-size: 14px; color: #374151; font-weight: 600; }
 .head-nav a:hover { background: #fff; }
 .lang { margin-inline-start: auto; display: flex; gap: 2px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
@@ -205,7 +216,7 @@ body { background: var(--bg); color: var(--ink); }
 
 /* header */
 .site-head { background: #fff; border-bottom: 1px solid var(--line); }
-.head-in { height: 56px; }
+.head-in { height: auto; min-height: 56px; }
 .brand { color: var(--brand); font-weight: 800; }
 .brand .dot { background: var(--brand); border-radius: 8px; color: var(--lime); }
 .lang { border-color: var(--line); background: #fff; }
@@ -699,3 +710,15 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 .thumb img.broken{display:none}
 .thumb img.broken + .thumb-ph{display:flex}
 .thumb-ph b{font-weight:600}
+
+/* Phone header: brand, the language pills and the menu button on one row.
+   Without this the pills and the button wrap onto a second row and the header grows
+   by 44px on the screen where vertical space is scarcest. */
+@media (max-width: 520px) {
+  .head-in { gap: 6px; }
+  .brand { font-size: 15px; gap: 6px; }
+  .brand .dot { width: 24px; height: 24px; border-radius: 8px; }
+  .lang { padding: 2px; }
+  .lang a { min-width: 36px; min-height: 40px; padding: 0 7px; font-size: 12px; }
+  .navtoggle { width: 40px; height: 40px; }
+}
