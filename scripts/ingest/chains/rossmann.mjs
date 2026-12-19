@@ -18,7 +18,7 @@
 import { classifyBim } from '../../../pipeline/taxonomy.mjs';
 import { decode } from '../../../pipeline/parse.mjs';
 
-const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: ahmedinistanbul@gmail.com)';
+const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: contact@aktuel-vitrin.pages.dev)';
 const LIST = 'https://www.rossmann.com.tr/indirimli-urunler';
 const CDN = 'https://cdn.rossmann.com.tr/media/catalog/product';
 const SITE = 'https://www.rossmann.com.tr/';
@@ -219,3 +219,4 @@ export default {
     };
   },
 };
+
