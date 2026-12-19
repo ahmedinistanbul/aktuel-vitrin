@@ -5,7 +5,7 @@
 // else in the pipeline has to change.
 import { readFileSync } from 'node:fs';
 
-const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: ahmedinistanbul@gmail.com)';
+const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: contact@aktuel-vitrin.pages.dev)';
 const cfg = JSON.parse(readFileSync('data/chains.json', 'utf8'));
 
 export default {
@@ -29,3 +29,4 @@ export default {
     return { catalogueId: 'hakmar-html', offers: [], blocker: 'no products parsed from the page' };
   },
 };
+
