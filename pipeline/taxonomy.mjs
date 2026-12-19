@@ -20,6 +20,8 @@ export const CATEGORIES = [
   { slug: 'clothing', ar: 'ملابس', en: 'Clothing', tr: 'Giyim' },
   { slug: 'home-living', ar: 'منزل ومعيشة', en: 'Home & Living', tr: 'Ev ve Yaşam' },
   { slug: 'ready-food', ar: 'وجبات جاهزة', en: 'Ready Food', tr: 'Hazır Yemek' },
+  { slug: 'electronics', ar: 'إلكترونيات', en: 'Electronics', tr: 'Elektronik' },
+  { slug: 'stationery', ar: 'قرطاسية وألعاب', en: 'Stationery & Toys', tr: 'Kırtasiye ve Oyuncak' },
   { slug: 'other', ar: 'عروض أخرى', en: 'Other Offers', tr: 'Diğer' },
 ];
 
@@ -109,6 +111,105 @@ export function classifyBim(title, brand) {
     for (const w of words) if (t.includes(foldTr(w))) return slug;
   }
   return 'other';
+}
+
+
+// ---------- raw aisle values -> the site's own categories ----------------------
+// 525 offers (5.7%) carried the chain's own untranslated aisle, and a category page
+// that does not exist answers 404: /category/tablet/, /category/İçecekler/. These
+// are the values the live snapshot actually contains, each mapped on purpose. A
+// value that is not here and is not already one of our slugs is filed under 'other'
+// rather than shipped as a broken page.
+export const RAW_CATEGORY_MAP = {
+  'İçecekler': 'drinks',
+  'Meyve Sebze': 'fruits-vegetables',
+  'Süt Ürünleri': 'dairy-breakfast',
+  'Süt Kahvaltılık': 'dairy-breakfast',
+  'Kırmızı Beyaz Et': 'meat-deli',
+  'Temel Gıda': 'pantry',
+  'Glütensiz Ürünler': 'pantry',
+  'Atıştırmalık': 'snacks',
+  'Dondurma': 'frozen',
+  'Kağıt Kozmetik': 'personal-care',
+  'Bebek Ürünleri': 'baby-kids',
+  'Temizlik Ürünleri': 'cleaning',
+  'Pet Shop': 'pets',
+  'Ev, Yaşam': 'home-living',
+  'Gıda Dışı': 'other',
+  'Kitap, Kırtasiye, Oyuncak': 'stationery',
+  // electronics: the whole point is that a fridge is not a kilo of tomatoes
+  'Tablet': 'electronics',
+  'Tablet Kalemi': 'electronics',
+  'Monitör': 'electronics',
+  'Notebook': 'electronics',
+  'Ekran Kartı': 'electronics',
+  'Mouse': 'electronics',
+  'Çevre Birimleri': 'electronics',
+  'Bilgisayar & Tablet': 'electronics',
+  'Cep Telefonu': 'electronics',
+  'iPhone 16e': 'electronics',
+  'Televizyon': 'electronics',
+  'Televizyon, Ses ve Görüntü Sistemleri': 'electronics',
+  'Bluetooth Kulaklık': 'electronics',
+  'Bluetooth Hoparlör': 'electronics',
+  'Elektrikli Süpürge': 'electronics',
+  'Kahve Makinesi': 'electronics',
+  'Buzdolabı': 'electronics',
+  'Derin Dondurucu': 'electronics',
+  'Bulaşık Makinesi': 'electronics',
+  'Çamaşır Makinesi': 'electronics',
+  'Kurutma Makinesi': 'electronics',
+  'Ankastre ve Set': 'electronics',
+  'Ütü, Ütü Masası': 'electronics',
+  'Hava Temizleyici & Nemlendirici ve Filtreleri': 'electronics',
+};
+
+const KNOWN = new Set(CATEGORIES.map((c) => c.slug));
+
+// Words that never belong in a food aisle, whatever aisle the chain printed them in.
+// "Patates Kızartması Kamyonu" is a toy filed under fruit and veg; "Lego" is a toy;
+// a monitor is not a snack.
+// Toys first: "LEGO City Patates Kızartması Kamyonu" is a toy that happens to be
+// named after food, and it must not be read as an electronic either.
+const NEVER_FOOD = [
+  ['stationery', ['LEGO', 'OYUNCAK', 'KIRTASİYE', 'KITAP', 'KİTAP', 'PUZZLE', 'BOYA KALEMİ', 'DEFTER', 'BEBEK OYUNCAĞI']],
+  ['electronics', ['MONITOR', 'MONİTÖR', 'TELEFON', 'BILGISAYAR', 'BİLGİSAYAR', 'TELEVIZYON', 'TELEVİZYON',
+    'KULAKLIK', 'HOPARLÖR', 'SÜPÜRGE', 'BUZDOLABI', 'ÇAMAŞIR MAKINESİ', 'ÇAMAŞIR MAKİNESİ', 'BULAŞIK MAKİNESİ',
+    'KLAVYE', 'MOUSE', 'TABLET', 'NOTEBOOK', 'LAPTOP', 'ŞARJ', 'POWERBANK', 'OYUN KONSOLU']],
+];
+
+// A shelf label is not evidence about the thing on the shelf. These words, in the
+// title, correct an aisle that is plainly wrong: a frozen mix filed under fruit and
+// veg, a cologne filed under fruit and veg, a tea filed under fruit and veg.
+const TITLE_FIX = [
+  ['frozen', ['DONDURULMUŞ', 'DONDURULMUS', 'DONDURMA']],
+  ['personal-care', ['KOLONYA', 'PARFÜM', 'ŞAMPUAN', 'DEODORANT', 'TRAŞ']],
+  ['drinks', ['ÇAY', 'KAHVE', 'MEYVE SUYU', 'GAZOZ', 'KOLA', 'SU ']],
+  ['baby-kids', ['BEBEK', 'BEBE ', 'BABY', 'PİSLİK', 'MAMA']],
+  ['supplements', ['PROTEİN', 'PROTEIN', 'KOLAJEN', 'VİTAMİN', 'VITAMIN', 'TAKVİYE', 'OMEGA', 'MAGNEZYUM',
+    'ÇİNKO', 'PROBİYOTİK', 'KAPSÜL', 'GIDA TAKVİYESİ']],
+];
+
+export function normalizeCategory(raw, title, store) {
+  const r = String(raw == null ? '' : raw).trim();
+  const t = ' ' + foldTr(decodeEnt(title)) + ' ';
+  // An oven in an electronics chain is an oven; the same word in a bakery is bread.
+  if (r === 'Fırın') return /teknosa|vatan/.test(String(store || '')) ? 'electronics' : 'bakery';
+  const mapped = KNOWN.has(r) ? r : (RAW_CATEGORY_MAP[r] || 'other');
+  if (mapped === 'electronics' || mapped === 'stationery') return mapped;
+  for (const [slug, words] of NEVER_FOOD) {
+    for (const w of words) if (t.includes(foldTr(w))) return slug;
+  }
+  // The title only overrides an aisle that would otherwise claim food.
+  // A protein bar filed under personal care is a misfile too, so the title can also
+  // correct that aisle: 123 supplements were sitting outside 'supplements'.
+  const FOODISH = new Set(['fruits-vegetables', 'meat-deli', 'dairy-breakfast', 'bakery', 'pantry', 'snacks', 'drinks', 'other', 'personal-care']);
+  if (FOODISH.has(mapped)) {
+    for (const [slug, words] of TITLE_FIX) {
+      for (const w of words) if (t.includes(foldTr(w))) return slug;
+    }
+  }
+  return mapped;
 }
 
 // Russian names for the same categories, added the same way as the others.
