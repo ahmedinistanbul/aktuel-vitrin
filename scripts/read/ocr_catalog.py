@@ -243,7 +243,8 @@ PROFILES = {
     'hakmar': dict(badge=hakmar_badge, w_frac=(0.04, 0.30), h_frac=(0.012, 0.06),
                    name_above=2.8, name_side='above', mode='badges'),
     'onurmarket': dict(badge=onur_badge, w_frac=(0.05, 0.35), h_frac=(0.012, 0.07),
-                       name_above=3.2, name_side='above', mode='badges'),
+                       name_above=3.2, name_side='above', mode='badges',
+                       badge_style='dark', name_invert=True),
     'filemarket': dict(badge=hakmar_badge, w_frac=(0.04, 0.30), h_frac=(0.012, 0.06),
                        name_above=2.8, name_side='above', mode='badges'),
 }
@@ -270,6 +271,48 @@ def find_badges(img, profile):
             continue
         keep.append((x0, y0, x1, y1))
     return keep
+
+
+def read_badge_dark(img, box):
+    """A badge whose digits are dark on a light block (Onur's yellow flash).
+
+    The lira sign is set small beside the amount, and at this size tesseract
+    reads it as a 1 or a 7 - which would turn 85 into 851. So the amount is not
+    read from the whole badge: the dark glyph groups are measured, the small
+    trailing group (the sign) is dropped, and only the tall groups are read.
+    """
+    x0, y0, x1, y1 = box
+    c = np.array(img.crop((x0, y0, x1, y1))).astype(int)
+    r, g, b = c[:, :, 0], c[:, :, 1], c[:, :, 2]
+    yellow = (r > 200) & (g > 170) & (b < 120)
+    dark = (r < 90) & (g < 90) & (b < 90)
+    ys = np.where(yellow.any(1))[0]
+    if not len(ys):
+        return '', '', None, None
+    ytop, ybot = ys.min(), ys.max()
+    top = int(ytop + 0.40 * (ybot - ytop))
+    region = dark[top:ybot + 1, :]
+    lab, _ = ndimage.label(region)
+    groups = []
+    for sl in ndimage.find_objects(lab):
+        if sl is None:
+            continue
+        h = sl[0].stop - sl[0].start
+        w = sl[1].stop - sl[1].start
+        if h > 0.30 * (ybot - ytop) and w > 4:
+            groups.append((sl[1].start, sl[1].stop, h))
+    groups.sort()
+    if not groups:
+        return '', '', None, None
+    mx = max(g[2] for g in groups)
+    big = [g for g in groups if g[2] > 0.65 * mx]
+    xa, xb = min(g[0] for g in big), max(g[1] for g in big)
+    crop = Image.fromarray(np.where(region[:, xa:xb], 0, 255).astype('uint8'))
+    a = tesseract(crop, 7, whitelist='0123456789', scale=3)
+    b2 = tesseract(crop, 6, whitelist='0123456789', scale=4)
+    va = float(a) if re.fullmatch(r'\d{1,4}', a or '') else None
+    vb = float(b2) if re.fullmatch(r'\d{1,4}', b2 or '') else None
+    return a, b2, va, vb
 
 
 def read_badge(img, box):
@@ -344,9 +387,15 @@ def read_name(img, box, profile):
     h = y1 - y0
     w = x1 - x0
     top = max(0, y0 - int(profile['name_above'] * h))
-    left = max(0, x0 - int(0.35 * w))
-    right = min(img.width, x1 + int(0.35 * w))
+    left = max(0, x0 - int(1.2 * w))
+    right = min(img.width, x1 + int(0.4 * w))
     crop = img.crop((left, top, right, y0))
+    if profile.get('name_invert'):
+        # white type on a dark page: keep the light pixels and read them as ink
+        g = crop.convert('L')
+        a = ocr(Image.fromarray(np.where(np.array(g) > 150, 0, 255).astype('uint8')), 6, scale=2)
+        b = ocr(Image.fromarray(np.where(np.array(g) > 175, 0, 255).astype('uint8')), 4, scale=2)
+        return a, b
     a = ocr(crop.convert('L'), 6, scale=2)
     b = ocr(crop.convert('L').point(lambda v: 255 if v > 90 else 0), 4, scale=2)
     return a, b
@@ -398,7 +447,8 @@ def main():
                 found = [(None, b) for b in find_badges(img, profile)]
             stats['badges'] += len(found)
             for bi, (cell, box) in enumerate(found, 1):
-                pa, pb, va, vb = read_badge(img, box)
+                pa, pb, va, vb = (read_badge_dark(img, box) if profile.get('badge_style') == 'dark'
+                                  else read_badge(img, box))
                 if va is None or vb is None:
                     stats['no_price'] += 1
                     continue
@@ -407,7 +457,7 @@ def main():
                     continue
                 na, nb = read_name_cell(img, cell, profile) if cell else read_name(img, box, profile)
                 na, nb = clean_name(na), clean_name(nb)
-                if len(na) < 4 or len(nb) < 4 or similar(na, nb) < 0.7:
+                if len(na) < 4 or len(nb) < 4 or similar(na, nb) < float(os.environ.get("OCR_MIN_SIM", "0.7")):
                     stats['name_disagree'] += 1
                     continue
                 name = na if len(na) >= len(nb) else nb
