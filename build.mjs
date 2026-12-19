@@ -5,6 +5,7 @@ import { fixBrandUnit, fixDiscount, brandFromTitle, brandKey } from './scripts/i
 import { parseSize, unitPrice } from './pipeline/size.mjs';
 import { freshnessFromDisk } from './scripts/ingest/freshness.mjs';
 import { lastReadAt } from './scripts/storepage.mjs';
+import { buildPriceHistory, deltaFor } from './scripts/pricehistory.mjs';
 import { CATEGORIES, CAT_BY_SLUG } from './pipeline/taxonomy.mjs';
 import STAPLES from './pipeline/staples.mjs';
 import { createRequire } from 'node:module';
@@ -62,6 +63,29 @@ const asset = (f) => `/assets/${f}?v=${ASSET_V}`;
 // site helps nobody, but they are marked wherever they are shown and the state is
 // carried into the published snapshot, the status endpoint and the alert path.
 const FRESH = freshnessFromDisk('.');
+
+// Every price we have recorded for a product, so a card can say what the price did
+// since we last saw it. The files are the weekly snapshots plus the per-chain daily
+// ones; scripts/pricehistory.mjs owns the matching rule (chain + normalised title +
+// pack) and never invents a delta for a product it has seen only once.
+const PRICE_FILES = (() => {
+  const dir = 'data/history';
+  if (!existsSync(dir)) return [];
+  const out = [];
+  for (const f of readdirSync(dir)) {
+    if (!f.endsWith('.json')) continue;
+    try { out.push(JSON.parse(readFileSync(dir + '/' + f, 'utf8'))); } catch { /* a half-written file is not a price */ }
+  }
+  return out;
+})();
+const PH = buildPriceHistory(PRICE_FILES);
+const PRICE_TODAY = () => istDayOf(data.generated_at) || null;
+const PD_T = {
+  ar: { up: 'ارتفع', down: 'انخفض', same: 'السعر ثابت', low: 'أدنى سعر مسجّل', since: 'منذ {d}', history: 'تاريخ السعر', none: 'أول مرة نسجّل سعر هذا المنتج.' },
+  en: { up: 'Up', down: 'Down', same: 'Price unchanged', low: 'lowest we have seen', since: 'since {d}', history: 'Price history', none: 'First time we record this product.' },
+  tr: { up: 'zamlandı', down: 'ucuzladı', same: 'Fiyatı değişmedi', low: 'en düşük', since: '{d} tarihinden beri', history: 'Fiyat geçmişi', none: 'Bu ürünün fiyatını ilk kez kaydediyoruz.' },
+};
+const priceDeltaOf = (o) => deltaFor({ ...o, __day: PRICE_TODAY() }, PH);
 const STALE = new Map(FRESH.filter((f) => f.stale).map((f) => [f.chain, f]));
 const STALE_T = {
   ar: {
@@ -719,7 +743,10 @@ const moneyParts = (v, lang) => { const full = money(v, lang); return { num: ful
 // page is now one file, and the language is chosen inside it.
 const offerPath = (lang, id) => '/offer/' + id + '/';
 
-const imgOf = (o) => (o.store === 'sok' ? o.image.replace('width=216,height=216', 'width=400,height=400') : o.image);
+// A row without an image used to throw here and take the whole build with it: one
+// Şok offer with no image stopped every page from being written. The card already
+// hides a broken image, so a missing one is an empty src, not a failed build.
+const imgOf = (o) => (o.image ? (o.store === 'sok' ? String(o.image).replace('width=216,height=216', 'width=400,height=400') : o.image) : '');
 const catLabelOf = (o, lang) => {
   if (o.source === 'marketfiyati') return 'Market Fiyatı';
   if (o.store === 'bim') return `${T[lang].catalogue} ${rangeLabel(o.valid, lang)}`.trim();
@@ -757,6 +784,17 @@ function cardHTML(o, lang, opts = {}) {
 <div class="thumb">${o.discount_pct ? `<span class="disc">\u2212${o.discount_pct}%</span>` : ''}<span class="addbtn" role="button" tabindex="0" data-add="${esc(o.id)}" aria-label="${esc(t.addToList)}">+</span><span class="store ${o.store}">${STORE_BADGE[o.store]}</span>${o.store === 'bizimtoptan' ? `<span class="caselab">${esc(t.casePrice)}</span>` : ''}<img src="${esc(imgOf(o))}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="400" height="320" loading="${IMG_SEQ++ < 6 ? 'eager' : 'lazy'}" decoding="async" onerror="this.style.visibility='hidden'"></div>
 <div class="body">${o.brand ? `<div class="brandline">${esc(o.brand)}</div>` : ''}<h3 class="title">${esc(o.title)}</h3>${o.unit ? `<div class="unit">\u2066${esc(o.unit)}\u2069</div>` : ''}
 <div class="prices"><span class="price"><span class="num">${esc(pr.num)}</span><span class="cur">${pr.cur}</span></span>${o.old_price ? `<span class="old">${money(o.old_price, lang)}</span>` : ''}</div>
+${(() => {
+  const ph = priceDeltaOf(o);
+  if (!ph || ph.delta === null) return '';
+  const t2 = PD_T[lang];
+  const sign = ph.delta > 0 ? '\u2191' : ph.delta < 0 ? '\u2193' : '';
+  const cls = ph.delta > 0 ? 'up' : ph.delta < 0 ? 'down' : 'same';
+  if (ph.delta === 0) return `<div class="pd same">${esc(t2.same)}</div>`;
+  const amt = money(Math.abs(ph.delta), lang);
+  const pct = ph.pct === null ? '' : ` (%${esc(String(Math.abs(ph.pct)).replace('.', ','))})`;
+  return `<div class="pd ${cls}"><bdi>${sign} ${esc(amt)}${pct} ${esc(ph.delta > 0 ? t2.up : t2.down)}</bdi>${ph.lowest ? ` <span class="pdlow">${esc(t2.low)}</span>` : ''}</div>`;
+})()}
 ${o.unit_price ? `<div class="unitp">${esc(unitLine(o.unit_price, lang))}</div>` : (o.unit ? '' : `<div class="unitp muted">${esc(t.noSize)}</div>`)}
 ${endTxt ? `<div class="meta endline"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(endTxt)}</div>` : ''}</div></${wrap}>`;
 }
@@ -2015,20 +2053,29 @@ ${alts}
         ${isLive ? `<div><dt>${esc(l.source)}</dt><dd>Market Fiyatı</dd></div>` : ''}
       </dl>
       ${(() => {
-        const hist = (PRICE_HISTORY.get(o.id) || []).slice(-8);
-        if (hist.length < 2) return '';
-        const first = hist[0].price; const last = hist[hist.length - 1].price;
-        const pct = first > 0 ? Math.round(((last - first) / first) * 100) : 0;
-        const dir = pct < 0 ? 'down' : pct > 0 ? 'up' : 'flat';
-        const rows = hist.map((h) => {
-          const r = isoWeekRange(h.week);
-          const label = r ? weekLabel(r[0], r[1], lang) : h.week;
-          const p = moneyParts(h.price, lang);
-          return `<li><span>${esc(label)}</span><b><span class="num">${esc(p.num)}</span> <span class="cur">${esc(p.cur)}</span></b></li>`;
+        // The product's own price record, not the offer id's: an id belongs to one
+        // catalogue, and the same product comes back next week under a new one.
+        const ph = priceDeltaOf(o);
+        if (!ph || !ph.points.length) return '';
+        const t2 = PD_T[lang];
+        // The table ends with today's price, the same number the page is about, so
+        // the list reads as a series and not as "everything except the current one".
+        const points = [...ph.points.slice(-7), { day: PRICE_TODAY() || '', price: Number(o.price), today: true }];
+        const rows = points.map((pt) => {
+          const mp = moneyParts(pt.price, lang);
+          return `<li${pt.today ? ' class="today"' : ''}><span>${esc(pt.today ? (lang === 'ar' ? 'اليوم' : lang === 'tr' ? 'Bugün' : 'Today') : fmtDate(pt.day, lang))}</span><b><span class="num">${esc(mp.num)}</span> <span class="cur">${esc(mp.cur)}</span></b></li>`;
         }).join('');
-        const sign = pct > 0 ? '+' : pct < 0 ? '\u2212' : '';
-        const delta = `\u2066${sign}${Math.abs(pct)}%\u2069`;
-        return `<section class="phist"><h2>${esc(t.priceHistory)}</h2><ul>${rows}</ul><p class="phist-note ${dir}">${esc(t.priceSince.replace('{p}', delta))}</p></section>`;
+        const when = ph.prev ? t2.since.replace('{d}', fmtDate(ph.prev.day, lang)) : '';
+        let note;
+        if (ph.delta === null) note = t2.none;
+        else if (ph.delta === 0) note = `${t2.same} ${when}`;
+        else {
+          const amt = money(Math.abs(ph.delta), lang);
+          const pct = ph.pct === null ? '' : ` (%${String(Math.abs(ph.pct)).replace('.', ',')})`;
+          note = `${amt}${pct} ${ph.delta > 0 ? t2.up : t2.down} ${when}`;
+        }
+        const dir2 = ph.delta > 0 ? 'up' : ph.delta < 0 ? 'down' : 'flat';
+        return `<section class="phist"><h2>${esc(t2.history)}</h2><ul>${rows}</ul><p class="phist-note ${dir2}">${esc(note)}${ph.lowest ? ` \u00b7 ${esc(t2.low)}` : ''}</p></section>`;
       })()}
       ${(() => {
         const alt = cheaperAlt(o);
