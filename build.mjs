@@ -54,7 +54,7 @@ const ASSET_V = (() => {
   // site/sw.js is hashed as its template, before __BUILD__ is substituted, so a
   // change to the worker alone moves the version too: a worker fix that kept the
   // old cache name was indistinguishable from no change at all.
-  return createHash('sha1').update(['site/app.css', 'site/app.js', 'site/lexicon.js', 'site/sheets.js', 'site/list.js', 'site/chat.css', 'site/sw.js',
+  return createHash('sha1').update(['site/app.css', 'site/app.js', 'site/lexicon.js', 'site/sheets.js', 'site/list.js', 'site/search.js', 'scripts/unitprice.mjs', 'site/chat.css', 'site/sw.js',
    'site/fonts/manrope-latin.woff2', 'site/fonts/manrope-latin-ext.woff2', 'site/fonts/noto-arabic.woff2']
     .map((f) => { try { return readFileSync(f, 'utf8'); } catch { return ''; } }).join('\n')).digest('hex').slice(0, 8);
 })();
@@ -1278,6 +1278,7 @@ ${scope === 'cat' ? '' : `<div class="chips">${catChips}</div>`}
 <script id="ui-strings" type="application/json">${ui}</script>
 
 <script src="${asset('lexicon.js')}" defer></script>
+<script type="module" src="${asset('unitprice.js')}"></script>
 <script src="${asset('app.js')}" defer></script>
 <script src="${asset('search.js')}" defer></script>
 <script src="${asset('sheets.js')}" defer></script>
@@ -1630,6 +1631,9 @@ copyFileSync('site/list.js', 'dist/assets/list.js');
 // The search page's own script. The page referenced it before the build copied it,
 // so /assets/search.js answered 404 and the results never painted.
 copyFileSync('site/search.js', 'dist/assets/search.js');
+// The same-product rule, served to the browser so the list compares prices with
+// the rule the build used, not with a second copy that can drift from it.
+copyFileSync('scripts/unitprice.mjs', 'dist/assets/unitprice.js');
 copyFileSync('site/og.png', 'dist/assets/og.png');
 // The fonts the site renders with, served from our own origin and covered by the
 // same content hash as every other asset.
