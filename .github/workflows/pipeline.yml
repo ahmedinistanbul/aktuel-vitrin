@@ -57,7 +57,7 @@ jobs:
       # scripts/thumbs.mjs). Without sharp it simply skips them and every card keeps
       # the chain's own URL, so a registry hiccup must not fail the run.
       - name: Image tools for first-row thumbnails
-        run: npm install sharp --no-save --no-audit --no-fund || echo "sharp unavailable: cards keep the chain URLs"
+        run: npm install sharp --no-save --no-audit --no-fund || echo "sharp unavailable, cards keep the chain URLs"
 
       - name: Parser tests
         run: node scripts/tests/parse.test.mjs
