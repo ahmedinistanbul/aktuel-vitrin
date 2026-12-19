@@ -1,5 +1,6 @@
 // Build the static site: node build.mjs
 import { createHash } from 'node:crypto';
+import { buildThumbs } from './scripts/thumbs.mjs';
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
 import { fixBrandUnit, fixDiscount, brandFromTitle, brandKey } from './scripts/ingest/rowrules.mjs';
 import { parseSize, unitPrice } from './pipeline/size.mjs';
@@ -1138,8 +1139,12 @@ function cardHTML(o, lang, opts = {}) {
   // store's CDN), so it is marked high priority and asked for first. Two are eager
   // and the rest lazy: six eager images competed with it for the same connection.
   const prio = seq === 0 ? ' loading="eager" fetchpriority="high"' : seq < 2 ? ' loading="eager"' : ' loading="lazy"';
+  const th = THUMBS.get(o.id);
+  const alt = esc((o.brand ? o.brand + ' ' : '') + o.title);
   const img = imgOf(o)
-    ? `<img src="${esc(imgOf(o))}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="400" height="320"${prio} decoding="async" onerror="this.classList.add('broken')">`
+    ? (th
+      ? `<img src="/assets/thumbs/${th.files[640]}" srcset="/assets/thumbs/${th.files[320]} 320w, /assets/thumbs/${th.files[640]} 640w" sizes="(max-width: 640px) 46vw, 210px" alt="${alt}" width="400" height="320"${prio} decoding="async" onerror="this.classList.add('broken')">`
+      : `<img src="${esc(imgOf(o))}" alt="${alt}" width="400" height="320"${prio} decoding="async" onerror="this.classList.add('broken')">`)
     : '';
   return `${open}
 <div class="thumb${img ? '' : ' noimg'}">${o.discount_pct ? `<span class="disc">\u2212${o.discount_pct}%</span>` : ''}<span class="addbtn" role="button" tabindex="0" data-add="${esc(o.id)}" aria-label="${esc(t.addToList)}">+</span><span class="store ${o.store}"${badgeStyle(o.store)}>${esc(badgeName(o))}</span>${o.store === 'bizimtoptan' ? `<span class="caselab">${esc(t.casePrice)}</span>` : ''}${img}${ph}</div>
@@ -1645,6 +1650,8 @@ ${(() => {
   // stylesheet is parsed, and the file itself is preloaded, so it stops being
   // discovered only after the CSS and the header scripts have run.
   const head = (offers && offers[0]) || (allOffers && allOffers[0]);
+  const th = head ? THUMBS.get(head.id) : null;
+  if (th) return `<link rel="preload" as="image" href="/assets/thumbs/${th.files[640]}" imagesrcset="/assets/thumbs/${th.files[320]} 320w, /assets/thumbs/${th.files[640]} 640w" imagesizes="(max-width: 640px) 46vw, 210px" fetchpriority="high">\n`;
   const first = head ? imgOf(head) : '';
   if (!first || !/^https?:/.test(first)) return '';
   let host = '';
@@ -2088,6 +2095,27 @@ copyFileSync('site/og.png', 'dist/assets/og.png');
 // same content hash as every other asset.
 mkdirSync('dist/assets/fonts', { recursive: true });
 for (const f of readdirSync('site/fonts')) if (f.endsWith('.woff2')) copyFileSync('site/fonts/' + f, 'dist/assets/fonts/' + f);
+
+// The pictures in the first row of the pages people land on: the home page and every
+// store page. These are the cards whose image is the LCP element, so they get our own
+// small WebP copy (see scripts/thumbs.mjs); every other card keeps the chain's URL.
+const THUMBS = await (async () => {
+  const seen = new Set();
+  const items = [];
+  const add = (list) => {
+    for (const o of list.slice(0, 6)) {
+      if (seen.has(o.id)) continue;
+      seen.add(o.id);
+      items.push({ id: o.id, url: imgOf(o) });
+    }
+  };
+  add(sortOffers(data.offers));
+  for (const st of STORES) add(sortOffers(data.offers.filter((o) => o.store === st.id)));
+  const map = await buildThumbs(items, 'dist/assets/thumbs');
+  if (map.size) console.log(`thumbs: ${map.size} of ${items.length} first-row pictures resized`);
+  return map;
+})();
+
 
 let pages = 0;
 for (const lang of LANGS) {
