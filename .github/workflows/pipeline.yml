@@ -31,7 +31,11 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    timeout-minutes: 30
+    # The build writes 14,000+ pages across five language passes, and a job that is
+# killed at 30 minutes never reaches the deploy: three runs in a row died there with
+# "exceeded the maximum execution time". Sixty is the ceiling for the current shape;
+# the matrix split is what brings the run itself down.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
 
@@ -298,6 +302,7 @@ jobs:
             data/ingest-log.jsonl
             data/history
           if-no-files-found: ignore
+
 
 
 
