@@ -54,7 +54,7 @@ const ASSET_V = (() => {
   // site/sw.js is hashed as its template, before __BUILD__ is substituted, so a
   // change to the worker alone moves the version too: a worker fix that kept the
   // old cache name was indistinguishable from no change at all.
-  return createHash('sha1').update(['site/app.css', 'site/app.js', 'site/lexicon.js', 'site/sheets.js', 'site/list.js', 'site/search.js', 'scripts/unitprice.mjs', 'site/chat.css', 'site/sw.js',
+  return createHash('sha1').update(['site/app.css', 'site/app.js', 'site/lexicon.js', 'site/sheets.js', 'site/list.js', 'site/search.js', 'site/consent.js', 'scripts/unitprice.mjs', 'site/chat.css', 'site/sw.js',
    'site/fonts/manrope-latin.woff2', 'site/fonts/manrope-latin-ext.woff2', 'site/fonts/noto-arabic.woff2']
     .map((f) => { try { return readFileSync(f, 'utf8'); } catch { return ''; } }).join('\n')).digest('hex').slice(0, 8);
 })();
@@ -645,8 +645,33 @@ const PRICE_CHECK_T = { ar: 'آخر تحقق من السعر', en: 'Price last c
 
 // One row of links at the bottom of every page, and only for pages that exist. A
 // link to a page that was never built is a 404 in the footer of the whole site.
+// The cookie/storage bar. Two answers, and both leave the site working: what the
+// site keeps on a device today is the list and the language, and the bar says so
+// instead of implying a consent the site does not need yet. The choice is stored
+// so anything non-essential added later has something real to read.
+const CT = {
+  ar: { h: 'ملفات الكوكيز والتخزين',
+        p: 'بنخزّن على جهازك حاجتين بس: قائمة مشترياتك ولغة الموقع. مفيش إعلانات ولا تتبّع، والموقع شغال سواء قبلت أو رفضت.',
+        yes: 'موافق', no: 'رفض', more: 'اللي بنخزنه بالتفصيل', settings: 'إعدادات الكوكيز' },
+  en: { h: 'Cookies and storage',
+        p: 'We store two things on your device: your shopping list and your language. No ads and no tracking, and the site works whether you accept or reject.',
+        yes: 'Accept', no: 'Reject', more: 'What we store, in detail', settings: 'Cookie settings' },
+  tr: { h: 'Çerezler ve depolama',
+        p: 'Cihazınızda yalnızca iki şey saklıyoruz: listeniz ve dil tercihiniz. Reklam ve izleme yok; kabul etseniz de reddetseniz site çalışır.',
+        yes: 'Kabul et', no: 'Reddet', more: 'Neyi sakladığımızın ayrıntısı', settings: 'Çerez ayarları' },
+};
+const cookieBar = (lang) => {
+  const c = CT[lang] || CT.en;
+  const storage = pathFor({ kind: 'legal', slug: 'storage' }, lang);
+  return `<div class="cookiebar" id="cookiebar" hidden role="region" aria-label="${esc(c.h)}"><div class="cookiebar-in">`
+    + `<div class="cookiebar-txt"><b>${esc(c.h)}</b><p>${esc(c.p)}</p></div>`
+    + `<div class="cookiebar-btns"><button type="button" class="chip" id="cookie-yes">${esc(c.yes)}</button>`
+    + `<button type="button" class="chip ghost" id="cookie-no">${esc(c.no)}</button>`
+    + `<a class="cookiebar-link" href="${esc(storage)}">${esc(c.more)}</a></div>`
+    + `</div></div>`;
+};
 const legalLinks = (lang) => (LEGAL_PAGES.length
-  ? `<div class="legal-links"><h2>${esc(LEGAL.heading ? (LEGAL.heading[lang] || LEGAL.heading.en) : '')}</h2><ul>${LEGAL_PAGES.map((p) => `<li><a href="${esc(pathFor({ kind: 'legal', slug: p.slug }, lang))}">${esc((p.nav && (p.nav[lang] || p.nav.en)) || p.slug)}</a></li>`).join('')}</ul></div>`
+  ? `<div class="legal-links"><h2>${esc(LEGAL.heading ? (LEGAL.heading[lang] || LEGAL.heading.en) : '')}</h2><ul>${LEGAL_PAGES.map((p) => `<li><a href="${esc(pathFor({ kind: 'legal', slug: p.slug }, lang))}">${esc((p.nav && (p.nav[lang] || p.nav.en)) || p.slug)}</a></li>`).join('')}<li><button type="button" class="linklike" data-consent-open>${esc((CT[lang] || CT.en).settings)}</button></li></ul></div>`
   : '');
 
 const pathFor = (route, lang) => {
@@ -1288,6 +1313,8 @@ ${scope === 'cat' ? '' : `<div class="chips">${catChips}</div>`}
 <script src="${asset('list.js')}" defer></script>
 <div class="listbar" id="listbar" hidden><a href="${esc(pathFor({ kind: 'list' }, lang))}"><span class="listbar-n">0</span></a></div>
 ${isHome ? `<script id="ui" type="application/json">${chatUi(lang)}</script><script src="/assets/chat.js" defer></script>` : ''}
+<script src="${asset('consent.js')}" defer></script>
+${cookieBar(lang)}
 </body>
 </html>`;
 }
@@ -1631,6 +1658,7 @@ copyFileSync('site/app.css', 'dist/assets/app.css');
 copyFileSync('site/app.js', 'dist/assets/app.js');
 copyFileSync('site/lexicon.js', 'dist/assets/lexicon.js');
 copyFileSync('site/list.js', 'dist/assets/list.js');
+copyFileSync('site/consent.js', 'dist/assets/consent.js');
 // The search page's own script. The page referenced it before the build copied it,
 // so /assets/search.js answered 404 and the results never painted.
 copyFileSync('site/search.js', 'dist/assets/search.js');
@@ -2261,6 +2289,7 @@ if (process.env.SITEMAP === '1') {
   writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${allUrls.join('\n')}\n</urlset>\n`);
 }
 console.log(`built ${offerPages} offer pages (${ONLY.join(',')}), sitemap urls ${allUrls.length}`);
+
 
 
 
