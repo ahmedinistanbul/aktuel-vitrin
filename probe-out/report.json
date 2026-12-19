@@ -3,7 +3,7 @@
   "name": "cf-firsatlar",
   "label": "bot",
   "status": 403,
-  "len": 6025,
+  "len": 6023,
   "prices": 0,
   "blocked": true,
   "server": "cloudflare"
@@ -12,7 +12,7 @@
   "name": "cf-firsatlar",
   "label": "browser",
   "status": 403,
-  "len": 6025,
+  "len": 6023,
   "prices": 0,
   "blocked": true,
   "server": "cloudflare"
@@ -21,7 +21,7 @@
   "name": "cf-katalog",
   "label": "bot",
   "status": 403,
-  "len": 6025,
+  "len": 6023,
   "prices": 0,
   "blocked": true,
   "server": "cloudflare"
@@ -30,7 +30,7 @@
   "name": "cf-katalog",
   "label": "browser",
   "status": 403,
-  "len": 6025,
+  "len": 6023,
   "prices": 0,
   "blocked": true,
   "server": "cloudflare"
@@ -39,7 +39,7 @@
   "name": "cf-robots",
   "label": "bot",
   "status": 403,
-  "len": 4911,
+  "len": 4909,
   "prices": 0,
   "blocked": true,
   "server": "cloudflare"
@@ -48,7 +48,7 @@
   "name": "cf-robots",
   "label": "browser",
   "status": 403,
-  "len": 4911,
+  "len": 4909,
   "prices": 0,
   "blocked": true,
   "server": "cloudflare"
@@ -66,7 +66,7 @@
   "name": "metro-guncel",
   "label": "browser",
   "status": 403,
-  "len": 3809,
+  "len": 3808,
   "prices": 89,
   "blocked": true,
   "server": null
@@ -84,7 +84,7 @@
   "name": "metro-promo",
   "label": "browser",
   "status": 403,
-  "len": 3809,
+  "len": 3808,
   "prices": 89,
   "blocked": true,
   "server": null
@@ -102,7 +102,7 @@
   "name": "metro-home",
   "label": "browser",
   "status": 403,
-  "len": 3809,
+  "len": 3808,
   "prices": 89,
   "blocked": true,
   "server": null
@@ -120,7 +120,7 @@
   "name": "metro-sitemap",
   "label": "browser",
   "status": 403,
-  "len": 3809,
+  "len": 3808,
   "prices": 89,
   "blocked": true,
   "server": null
