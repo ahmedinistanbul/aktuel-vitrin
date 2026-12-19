@@ -110,3 +110,26 @@ export function classifyBim(title, brand) {
   }
   return 'other';
 }
+
+// Russian names for the same categories, added the same way as the others.
+const CATEGORIES_RU = {
+ "fruits-vegetables": "Овощи и фрукты",
+ "meat-deli": "Мясо и деликатесы",
+ "dairy-breakfast": "Молочное и завтраки",
+ "bakery": "Хлеб и выпечка",
+ "drinks": "Напитки",
+ "snacks": "Снеки",
+ "cleaning": "Уборка и бытовая химия",
+ "personal-care": "Личная гигиена",
+ "home-living": "Дом и уют",
+ "baby-kids": "Детям",
+ "clothing": "Одежда",
+ "other": "Разное",
+ "frozen": "Замороженное",
+ "pet": "Товары для животных",
+ "stationery": "Канцелярия",
+ "electronics": "Электроника",
+ "cosmetics": "Косметика",
+ "garden": "Сад и дача"
+};
+for (const c of CATEGORIES) if (CATEGORIES_RU[c.slug]) c.ru = CATEGORIES_RU[c.slug];
