@@ -323,8 +323,20 @@
   var wantsView = !!(state.q || state.store !== (scopeStore || '') || state.cat !== (scopeCat || '') || state.disc || state.price || state.sort !== 'smart');
   if (loaded) render(true);
   else if (wantsView) render(true);          // a filtered URL renders once the file lands
-  if (window.requestIdleCallback) window.requestIdleCallback(loadAll, { timeout: 2500 });
-  else setTimeout(loadAll, 1200);
+  // The offers file is the whole catalogue: about 3 MB of JSON, 527 KB over the wire,
+  // and a second of parsing on a phone. Pulling it while the first screen was still
+  // painting took bandwidth from the product image that is the LCP and showed up in
+  // TBT (measured 1,020 ms on a throttled phone). Nothing above the fold needs it -
+  // the first cards are already in the HTML - so the first real interaction starts
+  // it, and a visitor who only reads gets it once the page has settled. "Show more"
+  // and every filter wait for the same request, so nothing changes for them.
+  function warm() {
+    if (loaded || loading) return;
+    loadAll();
+  }
+  document.addEventListener('pointerdown', warm, { once: true, passive: true });
+  document.addEventListener('keydown', warm, { once: true });
+  window.addEventListener('load', function () { setTimeout(warm, 4000); });
 
   function refreshFromApi() {
     if (!API || !window.fetch) return;
@@ -357,4 +369,5 @@
   }
   // grid pages show exactly the snapshot they were built from; no live swap
 })();
+
 
