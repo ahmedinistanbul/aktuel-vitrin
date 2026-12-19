@@ -8,7 +8,7 @@
 // none it reports that as the blocker instead of reading a third party's scan.
 import { readFileSync } from 'node:fs';
 
-const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: ahmedinistanbul@gmail.com)';
+const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: contact@aktuel-vitrin.pages.dev)';
 const cfg = JSON.parse(readFileSync('data/chains.json', 'utf8'));
 const PAGES = [
   'https://www.file.com.tr/',
@@ -49,3 +49,4 @@ export default {
     };
   },
 };
+
