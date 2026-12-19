@@ -363,6 +363,21 @@ await step('merge-descriptions', () => {
 });
 await step('build', buildStep);
 
+// Cloudflare Pages refuses a deploy past 20,000 files, and a build that crosses the
+// line is discovered only at the deploy, after half an hour of work. The stop line is
+// 18,500: enough headroom to notice, low enough that nothing is ever published at the
+// edge of the limit.
+const FILE_CAP = 18500;
+await step('file-budget', () => {
+  if (NO_BUILD || DRY) return 'skipped';
+  const n = Number(execFileSync('bash', ['-lc', 'find dist -type f | wc -l']).toString().trim());
+  if (!Number.isFinite(n) || n <= 0) throw new Error('could not count the built files');
+  if (n > FILE_CAP) {
+    throw new Error('the build wrote ' + n + ' files, over the ' + FILE_CAP + ' stop line (Cloudflare Pages refuses at 20,000). Nothing was published: cut pages or languages before the next run.');
+  }
+  return n + ' files (stop line ' + FILE_CAP + ')';
+});
+
 // ---------- seo gate ----------
 // One compact record per ISO week, written before anything is deployed. Nothing
 // reconstructs a week that was not stored, so this runs on every real run.
