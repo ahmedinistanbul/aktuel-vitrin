@@ -251,7 +251,7 @@ const MONTHS = {
 
 const T = {
   ar: {
-    htmlLang: 'ar', dir: 'rtl', switchName: 'العربية',
+    htmlLang: 'ar', dir: 'rtl', switchName: 'العربية', menu: 'القائمة',
     tagline: 'عروض السوبرماركت في تركيا في مكان واحد',
     h1: 'عروض السوبرماركت هذا الأسبوع في تركيا',
     h1store: (n) => `عروض ${n} هذا الأسبوع`,
@@ -329,7 +329,7 @@ const T = {
     lastChecked: 'قُرئت من مواقع المتاجر',
   },
   en: {
-    htmlLang: 'en', dir: 'ltr', switchName: 'English',
+    htmlLang: 'en', dir: 'ltr', switchName: 'English', menu: 'Menu',
     tagline: 'Every Turkish supermarket deal in one place',
     h1: "This week's supermarket deals in Turkey",
     h1store: (n) => `${n} deals this week`,
@@ -407,7 +407,7 @@ const T = {
     lastChecked: 'Read from the stores’ own sites',
   },
   tr: {
-    htmlLang: 'tr', dir: 'ltr', switchName: 'Türkçe',
+    htmlLang: 'tr', dir: 'ltr', switchName: 'Türkçe', menu: 'Menü',
     tagline: 'Türkiye’deki market fırsatları tek yerde',
     h1: 'Bu haftanın market fırsatları',
     h1store: (n) => `${n} bu haftanın fırsatları`,
@@ -490,6 +490,7 @@ T.ru = {
  "htmlLang": "ru",
  "dir": "ltr",
  "switchName": "Русский",
+ "menu": "Меню",
  "tagline": "Все акции турецких супермаркетов в одном месте",
  "h1": "Акции супермаркетов в Турции на этой неделе",
  "lead": "Мы читаем недельные каталоги супермаркетов на их собственных сайтах и показываем их здесь на арабском, английском, турецком и русском: каждая акция с ценой и датой каталога. Ссылка ведёт на товар у самого магазина.",
@@ -812,6 +813,30 @@ function builderHTML(lang) {
 </section>`;
 }
 
+// Every store badge was white text on whatever sat behind it: the stylesheet colours
+// only BİM, Şok and Bizim Toptan, so most of the chains rendered a white label on a
+// white card and the chain name was invisible. Each chain's accent colour is already
+// in STORES; the label colour is picked from that colour so the badge stays readable
+// whichever chain it is (the pick is by contrast ratio, not by eye).
+const badgeStyle = (id) => {
+  // The accent colours live in CHAINS, which lists the chains the site presents; a
+  // chain that is read at product level but absent there has no colour of its own.
+  // Those fall back to the site's own deep green rather than to no style at all,
+  // which is what left a white label on a white card.
+  // BİM and Şok are the two the stylesheet colours itself; leaving them alone keeps
+  // their own brand colours, which were already readable.
+  if (id === 'bim' || id === 'sok') return '';
+  const st = CHAINS.find((s) => s.id === id) || STORES.find((s) => s.id === id);
+  const hex = (st && st.acc) || '#103D2C';
+  const n = parseInt(hex.slice(1), 16);
+  const lin = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+  const lum = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+  const inkLum = 0.0089; // #14181F
+  const white = 1.05 / (lum + 0.05);
+  const dark = (lum + 0.05) / (inkLum + 0.05);
+  return ` style="background:${hex};color:${white >= dark ? '#FFFFFF' : '#14181F'}"`;
+};
+
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = (v, lang) => {
   const loc = 'tr-TR';
@@ -1087,7 +1112,7 @@ function cardHTML(o, lang, opts = {}) {
     ? `<img src="${esc(imgOf(o))}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="400" height="320" loading="${IMG_SEQ++ < 6 ? 'eager' : 'lazy'}" decoding="async" onerror="this.classList.add('broken')">`
     : '';
   return `${open}
-<div class="thumb${img ? '' : ' noimg'}">${o.discount_pct ? `<span class="disc">\u2212${o.discount_pct}%</span>` : ''}<span class="addbtn" role="button" tabindex="0" data-add="${esc(o.id)}" aria-label="${esc(t.addToList)}">+</span><span class="store ${o.store}">${STORE_BADGE[o.store]}</span>${o.store === 'bizimtoptan' ? `<span class="caselab">${esc(t.casePrice)}</span>` : ''}${img}${ph}</div>
+<div class="thumb${img ? '' : ' noimg'}">${o.discount_pct ? `<span class="disc">\u2212${o.discount_pct}%</span>` : ''}<span class="addbtn" role="button" tabindex="0" data-add="${esc(o.id)}" aria-label="${esc(t.addToList)}">+</span><span class="store ${o.store}"${badgeStyle(o.store)}>${STORE_BADGE[o.store]}</span>${o.store === 'bizimtoptan' ? `<span class="caselab">${esc(t.casePrice)}</span>` : ''}${img}${ph}</div>
 <div class="body">${o.brand ? `<div class="brandline">${esc(o.brand)}</div>` : ''}<h3 class="title">${esc(o.title)}</h3>${o.unit ? `<div class="unit">\u2066${esc(o.unit)}\u2069</div>` : ''}
 <div class="prices"><span class="price"><span class="num">${esc(pr.num)}</span><span class="cur">${pr.cur}</span></span>${o.old_price ? `<span class="old">${money(o.old_price, lang)}</span>` : ''}</div>
 ${(() => {
@@ -1441,6 +1466,21 @@ function calendarTable(lang) {
 </section>`;
 }
 
+// A menu button for the header navigation. Below 900px the stylesheet hides the nav
+// completely, so a phone had no route to the store pages, the baskets, the price
+// index, the calendar, the list or search: the footer was the only way through.
+// The button and its script travel together so every shell gets the same behaviour
+// from one insertion, and a page without a header nav gains nothing but a hidden button.
+const NAV_TOGGLE = (lang) => `<button class="navtoggle" type="button" aria-expanded="false" aria-controls="head-nav" aria-label="${esc(T[lang].menu)}"><span aria-hidden="true">\u2630</span></button><script>(function(){var b=document.querySelector('.navtoggle'),n=document.getElementById('head-nav');if(!b||!n)return;var set=function(o){b.setAttribute('aria-expanded',o?'true':'false');n.classList.toggle('open',o);};b.addEventListener('click',function(e){e.preventDefault();set(!n.classList.contains('open'));});n.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});document.addEventListener('click',function(e){if(!n.contains(e.target)&&!b.contains(e.target))set(false);});})();</script>`;
+
+// The header's links live in one place. Every shell renders the same menu, so a
+// phone on a 404 page or a product page is not offered a shorter list than a phone
+// on the home page: the stores, the baskets, the best deals, the drops page when it
+// is live, the price index, the catalogue calendar, the list and search.
+const STORE_LINKS = (lang) => ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('');
+const PAGE_LINKS = (lang, t) => `<a href="${esc(pathFor({ kind: 'baskets' }, lang))}">${esc(t.baskets)}</a><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a>${dropsReady() ? `<a href="${esc(pathFor({ kind: 'drops' }, lang))}">${esc((DROPS_T[lang] || DROPS_T.en).name)}</a>` : ''}<a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a>`;
+const HEAD_NAV = (lang, t) => `<nav class="head-nav" id="head-nav">${STORE_LINKS(lang)}${PAGE_LINKS(lang, t)}</nav>`;
+
 function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead, scope }) {
   const t = T[lang];
   const isHome = route.kind === 'home';
@@ -1532,9 +1572,9 @@ ${ICON_LINKS}
 <a class="skip" href="#main">${esc(lang === 'ar' ? 'تخطَّ إلى المحتوى' : lang === 'tr' ? 'İçeriğe geç' : 'Skip to content')}</a>
 <header class="site-head"><div class="wrap head-in">
   <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
-  <nav class="head-nav">${ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('')}<a href="${esc(pathFor({ kind: 'baskets' }, lang))}">${esc(t.baskets)}</a><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a>${dropsReady() ? `<a href="${esc(pathFor({ kind: 'drops' }, lang))}">${esc((DROPS_T[lang] || DROPS_T.en).name)}</a>` : ''}<a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a></nav>
+  ${HEAD_NAV(lang, t)}
   <div class="lang">${langLinks}</div>
-</div></header>
+${NAV_TOGGLE(lang)}</div></header>
 <main class="wrap" id="main">
   <section class="topbar">
     ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'baskets') ? '' : `<span class="weekline"><span class="live"></span>${scope === 'store' ? '' : `<span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · `}<b id="topcount">${(allOffers || offers).length}</b> ${esc(t.offers)}</span>`}
@@ -1819,7 +1859,7 @@ ${ICON_LINKS}
 </head>
 <body data-lang="${lang}">
 <header class="site-head"><div class="wrap head-in"><a class="brand" href="${esc(home)}"><span class="dot">₺</span>${esc(BRAND[lang])}</a>
-<nav class="head-nav"><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a>${dropsReady() ? `<a href="${esc(pathFor({ kind: 'drops' }, lang))}">${esc((DROPS_T[lang] || DROPS_T.en).name)}</a>` : ''}<a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a></nav></div></header>
+${HEAD_NAV(lang, t)}${NAV_TOGGLE(lang)}</div></header>
 <main class="wrap" id="main">
 <h1>${esc(t.notFoundTitle)}</h1>
 <p class="lead">${esc(t.notFoundLead)}</p>
@@ -1879,7 +1919,7 @@ ${ICON_LINKS}
 </head>
 <body data-lang="${lang}">
 <header class="site-head"><div class="wrap head-in"><a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang])}</a>
-<nav class="head-nav"><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a>${dropsReady() ? `<a href="${esc(pathFor({ kind: 'drops' }, lang))}">${esc((DROPS_T[lang] || DROPS_T.en).name)}</a>` : ''}<a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a></nav></div></header>
+${HEAD_NAV(lang, t)}${NAV_TOGGLE(lang)}</div></header>
 <main class="wrap legal" id="main">
 <h1>${esc(title)}</h1>
 ${updated}
@@ -2363,7 +2403,12 @@ function pageOfferAll(o, related, langs) {
     .replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${url}">`)
     .replace(/<link rel="alternate"[^>]*>\n?/g, '')
     .replace(/<meta property="og:url"[^>]*>/, `<meta property="og:url" content="${url}">`);
-  const alts = langs.map((x) => `<link rel="alternate" hreflang="${x}" href="${url}${x === first ? '' : '?lang=' + x}">`).join('\n');
+  // One URL, every language inside it: the file carries all four and picks one in
+  // the browser, so ?lang=en is the same document, not a second version of it.
+  // Declaring ?lang= as hreflang alternates told a search engine there were four
+  // language URLs when there is one Arabic-by-default document. The canonical is
+  // the page and there is nothing else to declare.
+  const alts = '';
   const secs = [];
   const scripts = {};
   for (const l of langs) {
@@ -2448,18 +2493,18 @@ ${alts}
 <body data-api="${CHAT_API}" data-lang="${lang}">
 <header class="site-head"><div class="wrap head-in">
   <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
-  <nav class="head-nav">${ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('')}</nav>
+  ${HEAD_NAV(lang, t)}
   <div class="lang">${langLinks}</div>
-</div></header>
+${NAV_TOGGLE(lang)}</div></header>
 <main class="wrap" id="main">
   <nav class="crumb"><a href="${esc(pathFor({ kind: 'home' }, lang))}">${esc(t.home)}</a> / <a href="${esc(pathFor({ kind: 'store', store: o.store }, lang))}">${esc(storeName)}</a> / <a href="${esc(pathFor({ kind: 'cat', slug: o.category }, lang))}">${esc(catName)}</a></nav>
   ${staleBar(o.store, lang)}
   <article class="offer">
     <div class="offer-media">
-      <div class="offer-img"><span class="store ${o.store}">${esc(storeName)}</span><img src="${esc(img)}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="600" height="600"></div>
+      <div class="offer-img"><span class="store ${o.store}"${badgeStyle(o.store)}>${esc(storeName)}</span><img src="${esc(img)}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="600" height="600"></div>
     </div>
     <div class="offer-body">
-      <div class="row1"><span class="store ${o.store}">${esc(storeName)}</span><span class="cat">${esc(catName)}</span></div>
+      <div class="row1"><span class="store ${o.store}"${badgeStyle(o.store)}>${esc(storeName)}</span><span class="cat">${esc(catName)}</span></div>
       <h1>${esc(o.title)}</h1>
       ${o.brand ? `<div class="brandline">${BRAND_BY_SLUG.has(slugOf(o.brand)) ? `<a href="${esc(pathFor({ kind: 'brand', slug: slugOf(o.brand) }, lang))}">${esc(o.brand)}</a>` : esc(o.brand)}</div>` : ''}
       <div class="offer-price"><span class="price-big"><span class="num">${esc(moneyParts(o.price, lang).num)}</span><span class="cur">₺</span></span>${o.old_price ? `<span class="old">${money(o.old_price, lang)}</span>` : ''}${o.discount_pct ? `<span class="save">−${o.discount_pct}%</span>` : ''}</div>
@@ -2516,13 +2561,18 @@ ${alts}
           const pct = Number(o.price) > 0 ? (diff / Number(o.price)) * 100 : null;
           const cls = diff < 0 ? 'down' : diff > 0 ? 'up' : 'flat';
           const delta = diff === 0 ? t.xEqual : `${diff < 0 ? '\u2193' : '\u2191'} ${money(Math.abs(diff), lang)}${pct === null ? '' : ` (%${String(Math.abs(pct).toFixed(1)).replace('.', ',')})`}`;
-          return `<li><a href="${esc(offerPath2(lang, x.id))}"><span class="store ${x.store}">${esc(st5 ? st5.name : (STORE_BADGE[x.store] || x.store))}</span></a><b><span class="num">${esc(moneyParts(x.price, lang).num)}</span> <span class="cur">\u20BA</span></b>${xu ? `<span class="xunit">${esc(unitLine(xu, lang))}</span>` : ''}<span class="xdiff ${cls}">${esc(delta)}</span></li>`;
+          return `<li><a href="${esc(offerPath2(lang, x.id))}"><span class="store ${x.store}"${badgeStyle(x.store)}>${esc(st5 ? st5.name : (STORE_BADGE[x.store] || x.store))}</span></a><b><span class="num">${esc(moneyParts(x.price, lang).num)}</span> <span class="cur">\u20BA</span></b>${xu ? `<span class="xunit">${esc(unitLine(xu, lang))}</span>` : ''}<span class="xdiff ${cls}">${esc(delta)}</span></li>`;
         }).join('');
         return `<section class="xchain"><h2>${esc(t.xTitle)}</h2><ul>${rows}</ul><p class="xchain-note">${esc(t.xNote)}</p></section>`;
       })()}
       ${(() => {
         const alt = cheaperAlt(o);
-        if (!alt) return `<p class="altline none">${esc(t.altNone)}</p>`;
+        // No line when no comparable offer was found. The old line said "nothing
+        // cheaper this week", an absolute claim the check behind it cannot support:
+        // on the live site 19 Dec, /offer/happy-1/ (potatoes, 62,45) said it while
+        // nine cheaper potato offers existed, the cheapest at 34,50. The check only
+        // compares offers whose titles share the type words, so silence is honest.
+        if (!alt) return '';
         const st3 = STORES.find((s3) => s3.id === alt.x.store);
         const label = (alt.same ? t.altSame : t.altCat).replace('{store}', st3 ? st3.name : alt.x.store).replace('{price}', money(alt.x.price, lang));
         return `<p class="altline"><a href="${esc(offerPath2(lang, alt.x.id))}">${esc(label)}</a>${perUnitOf(alt.x) ? ` <span class="muted">· ${esc(t.altUnitNote)} ${esc(unitLine(perUnitOf(alt.x), lang))}</span>` : ''}</p>`;
