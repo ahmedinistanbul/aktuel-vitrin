@@ -1010,6 +1010,28 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
   // The model is the only thing here that can fail (quota, timeout, a bad JSON
   // reply). When it does, the answer is still true: the matching rows and their
   // prices come from the snapshot, not from the model.
+  //
+  // A price it prints must be a price in the data. It is told to use only the
+  // offers it was given, but a rule it was told is not a check: every amount next
+  // to a lira sign is matched against the shortlist's own prices, and an answer
+  // carrying a number nobody offered is thrown away for the code-built one.
+  if (answer) {
+    const priceSet = new Set(shortlist.map((o) => (Math.round(o.price * 100) / 100).toFixed(2)));
+    const money = [];
+    const re = /(?:\u20ba\s*(\d[\d.,]*))|(?:(\d[\d.,]*)\s*(?:\u20ba|TL|tl|lira))/g;
+    let mm;
+    while ((mm = re.exec(answer))) money.push(mm[1] || mm[2]);
+    const invented = money.filter((s) => {
+      const n = Number(String(s).replace(/\./g, '').replace(',', '.'));
+      return Number.isFinite(n) && n > 0 && !priceSet.has(n.toFixed(2));
+    });
+    if (invented.length) {
+      modelError = 'answer quoted a price that is not in the data: ' + invented.join(', ');
+      answer = '';
+      model = false;
+    }
+  }
+
   if (!answer) {
     const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${tl(o.price)}`;
     const top = shortlist.slice(0, 3).map(line).join(lang === 'ar' ? '، ' : ', ');
@@ -1041,6 +1063,7 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
     })),
   };
 }
+
 
 
 
