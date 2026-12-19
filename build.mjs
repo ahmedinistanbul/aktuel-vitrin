@@ -1638,6 +1638,19 @@ ${alts}
 <meta name="twitter:image" content="${SITE}/assets/og.png">
 <meta name="google-site-verification" content="_WcVKm9TcupGXr69gLryQ_J33GqNgDW8YGEiKjmvXpo" />
 <meta name="theme-color" content="#FAF6F0">
+${(() => {
+  // The first card's picture is the largest thing above the fold, so it is the LCP
+  // element on every list page (Lighthouse mobile: 8.8s, and that image was the
+  // element). Two hints cut the wait: the chain's host is connected to before the
+  // stylesheet is parsed, and the file itself is preloaded, so it stops being
+  // discovered only after the CSS and the header scripts have run.
+  const head = (offers && offers[0]) || (allOffers && allOffers[0]);
+  const first = head ? imgOf(head) : '';
+  if (!first || !/^https?:/.test(first)) return '';
+  let host = '';
+  try { host = new URL(first).origin; } catch (e) { return ''; }
+  return `<link rel="preconnect" href="${esc(host)}" crossorigin>\n<link rel="preload" as="image" href="${esc(first)}" fetchpriority="high">\n`;
+})()}
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/manrope-latin.woff2" crossorigin>
 <link rel="stylesheet" href="${asset('app.css')}">
 ${isHome ? '<link rel="stylesheet" href="' + asset('chat.css') + '">' : ''}
