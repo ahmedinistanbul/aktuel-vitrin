@@ -290,7 +290,7 @@ table{border-collapse:collapse;width:100%}
 .foot{background:var(--n-0);border-top:1px solid var(--n-3);margin-top:var(--s-9)}
 .foot__in{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:var(--s-7);
   padding-block:var(--s-7) var(--s-5);font-size:var(--t-sm)}
-.foot h4{font-size:var(--t-xs);font-weight:var(--w-b);letter-spacing:.09em;
+.foot h2,.foot h4{font-size:var(--t-xs);font-weight:var(--w-b);letter-spacing:.09em;
   text-transform:uppercase;color:var(--n-4);margin-bottom:var(--s-2)}
 .foot li{padding-block:3px}
 .foot a{color:var(--ink-2)}
@@ -363,10 +363,10 @@ table{border-collapse:collapse;width:100%}
   .table-wrap{overflow-x:auto}
   .table{min-width:0}
   .table th,.table td{padding:9px 7px}
-  .table thead th{font-size:10px;letter-spacing:.02em}
+  .table thead th{font-size:12px;letter-spacing:.02em}
   .table .p{font-size:var(--t-md)}
   .table .st{font-size:var(--t-xs);gap:6px}
-  .table .best-tag{font-size:10px;padding:1px 5px}
+  .table .best-tag{font-size:12px;padding:1px 5px}
   .table--cmp th:nth-child(4),.table--cmp td:nth-child(4),
   .table--cmp th:nth-child(5),.table--cmp td:nth-child(5),
   .table--cat th:nth-child(5),.table--cat td:nth-child(5){display:none}
@@ -448,7 +448,7 @@ html.cookie-open body{padding-bottom:calc(var(--cookiebar-h, 64px) + 10px)}
 .listbar{position:fixed;inset-inline-end:16px;bottom:16px;z-index:55}
 .foot{background:var(--n-0);border-top:1px solid var(--n-3);margin-top:var(--s-9);padding-block:var(--s-7) var(--s-5)}
 .foot__in{display:grid;grid-template-columns:1.6fr repeat(3,minmax(0,1fr));gap:var(--s-6)}
-.foot h4{font-size:var(--t-xs);font-weight:var(--w-b);letter-spacing:.09em;text-transform:uppercase;color:var(--n-4);margin-bottom:var(--s-3)}
+.foot h2,.foot h4{font-size:var(--t-xs);font-weight:var(--w-b);letter-spacing:.09em;text-transform:uppercase;color:var(--n-4);margin-bottom:var(--s-3)}
 .foot ul{display:grid;gap:6px;font-size:var(--t-sm);color:var(--ink-2)}
 .foot__bar{display:flex;justify-content:space-between;gap:var(--s-4);flex-wrap:wrap;margin-top:var(--s-6);padding-top:var(--s-4);border-top:1px solid var(--n-3);font-size:var(--t-xs);color:var(--n-4)}
 @media (max-width:900px){.foot__in{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -457,7 +457,7 @@ html.cookie-open body{padding-bottom:calc(var(--cookiebar-h, 64px) + 10px)}
    stays visible at every width, and the burger opens the same links. */
 @media (max-width:760px){
   .site-head__in .langs{display:flex;flex:none}
-  .site-head__in .langs a{padding:5px 7px;font-size:10.5px}
+  .site-head__in .langs a{padding:5px 7px;font-size:12px}
   .site-head__in .brand{font-size:var(--t-sm);white-space:nowrap}
   .site-head__in{gap:var(--s-2)}
   .site-head__in .head-end{gap:6px}
@@ -509,3 +509,15 @@ html.cookie-open body{padding-bottom:calc(var(--cookiebar-h, 64px) + 10px)}
 .sorts button{white-space:nowrap}
 .shead{flex-wrap:wrap;gap:var(--s-2)}
 @media (max-width:760px){.shead{gap:var(--s-2)}.sorts{flex:1 1 auto}}
+/* ---------- 16. Readability and touch ------------------------------------- */
+/* The design's smallest step was 11px and the muted greys sat at about 3.4:1 on
+   white. Lighthouse scored the page 88 on contrast and small text; both are fixed
+   by one step up and one shade down, with no change to the layout. */
+:root{--t-xs:12px;--n-5:#5A6A5F}
+.brandline{color:#5F6E64}
+.price__was{color:#5F6E64}
+.card__sub{color:#5A6A5F}
+.note{color:#5A6A5F}
+/* A store tile on the home page is a tap target before it is a card. */
+.chain{padding:var(--s-3);min-height:56px}
+.chains-coming .chain-name{font-size:var(--t-xs)}
