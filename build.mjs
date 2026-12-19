@@ -98,7 +98,18 @@ const PD_T = {
   ar: { up: 'ارتفع', down: 'انخفض', same: 'السعر ثابت', low: 'أدنى سعر مسجّل', since: 'منذ {d}', history: 'تاريخ السعر', none: 'أول مرة نسجّل سعر هذا المنتج.' },
   en: { up: 'Up', down: 'Down', same: 'Price unchanged', low: 'lowest we have seen', since: 'since {d}', history: 'Price history', none: 'First time we record this product.' },
   tr: { up: 'zamlandı', down: 'ucuzladı', same: 'Fiyatı değişmedi', low: 'en düşük', since: '{d} tarihinden beri', history: 'Fiyat geçmişi', none: 'Bu ürünün fiyatını ilk kez kaydediyoruz.' },
+}
+// Russian: written for this site, reviewed against the English map key by key.
+PD_T.ru = {
+ "up": "Подорожал",
+ "down": "Подешевел",
+ "same": "Цена не изменилась",
+ "low": "самая низкая из наших записей",
+ "since": "с {d}",
+ "history": "История цены",
+ "none": "Первый раз записываем этот товар."
 };
+;
 const priceDeltaOf = (o) => deltaFor({ ...o, __day: PRICE_TODAY() }, PH);
 // Every product whose price fell since the last reading, biggest fall first. A page
 // that promises "price drops" and shows nothing is worse than no page: below twenty
@@ -138,7 +149,13 @@ const STALE_T = {
     never: 'Bu marketin kataloğu hiç okunmadı. Fiyatı mağazada doğrulayın.',
     mark: 'gecikmiş okuma',
   },
+}
+STALE_T.ru = {
+ "bar": "Этот магазин последний раз прочитан {d}. Следующий каталог ещё не прочитан, сверьте цену в магазине.",
+ "never": "Мы ещё не читали каталог этого магазина. Цены показаны по прошлому чтению, сверьте их в магазине.",
+ "mark": "позднее чтение"
 };
+;
 // The read date that is already on the page, never a new timestamp to trust.
 const staleBar = (chainId, lang) => {
   const f = STALE.get(chainId);
@@ -212,7 +229,7 @@ const TODAY = istDay();
 const dropExpired = (list) => list.filter((o) => !(o.valid && o.valid.end && o.valid.end < TODAY));
 data.offers = dropExpired(data.offers);
 
-const LANGS = ['ar', 'en', 'tr'];
+const LANGS = ['ar', 'en', 'tr', 'ru'];
 
 // The legal pages are the approved text and nothing else: the manifest carries the
 // wording for each page in each language, and an empty manifest means no legal page
@@ -227,6 +244,9 @@ const MONTHS = {
   ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
   en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
   tr: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'],
+  // Russian dates read "19 декабря", so these are the genitive forms a date takes,
+  // not the dictionary names.
+  ru: ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'],
 };
 
 const T = {
@@ -464,7 +484,123 @@ const T = {
     home: 'Ana sayfa', stores: 'Marketler', categories: 'Kategoriler', footNote: 'Fiyatlar Türk lirası (₺)',
     lastChecked: 'Marketlerin kendi sitelerinden okundu',
   },
+}
+// Russian: written for this site, reviewed against the English map key by key.
+T.ru = {
+ "htmlLang": "ru",
+ "dir": "ltr",
+ "switchName": "Русский",
+ "tagline": "Все акции турецких супермаркетов в одном месте",
+ "h1": "Акции супермаркетов в Турции на этой неделе",
+ "lead": "Мы читаем недельные каталоги супермаркетов на их собственных сайтах и показываем их здесь на арабском, английском, турецком и русском: каждая акция с ценой и датой каталога. Ссылка ведёт на товар у самого магазина.",
+ "readLine": "Прочитано {d}",
+ "updated": "Обновлено",
+ "offers": "акций",
+ "allStores": "Все магазины",
+ "allCats": "Все категории",
+ "notFoundTitle": "Страница не найдена",
+ "notFoundLead": "Ссылка устарела или её никогда не было. Найдите товар через поиск или начните с одного из магазинов.",
+ "search": "Найти товар…",
+ "sortSmart": "Сначала подходящие",
+ "sortDisc": "Самая большая скидка",
+ "sortAsc": "Цена: по возрастанию",
+ "sortDesc": "Цена: по убыванию",
+ "loadMore": "Показать ещё",
+ "shown": "Показано {n} из {m}",
+ "noResults": "Подходящих акций нет.",
+ "disc": "Скидка",
+ "price": "Цена",
+ "any": "Любая",
+ "activeFilters": "Выбранные фильтры",
+ "clearAll": "Сбросить всё",
+ "emptyWhy": "Нет акций по условию {f}. Попробуйте ослабить или сбросить фильтры.",
+ "noSize": "Объём не указан",
+ "archiveLink": "Архив каталогов этого магазина",
+ "calendar": "Календарь каталогов",
+ "priceIndex": "Индекс цен",
+ "priceIndexLead": "Средняя цена одного товара: товары, которые были в каждом записанном нами недельном каталоге, по каждой сети, по цене последней записанной недели. Без оценок и без догадок.",
+ "basedOnWeeks": "На основе {n}",
+ "weekOne": "записанной недели",
+ "weeksMany": "записанных недель",
+ "weekCol": "Неделя",
+ "basketOf": "в среднем по {n} товарам",
+ "priceCountNote": "На каждой карточке — средняя цена одного товара в этой сети: товары, которые были у неё в каждой записанной неделе, по цене последней недели. Это не сумма корзины.",
+ "needTwo": "для сравнения нужна вторая неделя",
+ "changeCol": "Изменение",
+ "priceHistory": "Этот товар в прошлые недели",
+ "priceSince": "Изменение с первой записанной нами недели: {p}",
+ "myList": "Мой список",
+ "searchWord": "Поиск",
+ "popularSearches": "Что чаще всего ищут",
+ "qTitle": "Результаты по «{q}»",
+ "qCount": "{n} результатов",
+ "qNone": "По «{q}» ничего нет. Попробуйте слово короче или начните с категории.",
+ "addToList": "Добавить в список",
+ "casePrice": "Цена за коробку",
+ "noEndDate": "Дата окончания не объявлена",
+ "shareWhats": "Поделиться в WhatsApp",
+ "baskets": "Готовые корзины",
+ "basketsLead": "Готовые корзины из акций этой недели: для каждого товара мы берём самое дешёвое предложение и показываем итог. Одно нажатие — и корзина в вашем списке.",
+ "basketAdd": "Добавить корзину в мой список",
+ "basketTotal": "Итого",
+ "basketMissing": "не хватает: {n}",
+ "basketMissingNamed": "не хватает {n}: {w} — подходящей акции на этой неделе нет.",
+ "bestDeals": "Самые большие скидки",
+ "bestLead": "Самые большие скидки в процентах в каталогах этой недели, каждая с ценой за единицу: большая скидка на маленькую упаковку не всегда выгоднее.",
+ "bestRule": "Отсортировано по скидке. Акция попадает сюда, если у неё известна цена за единицу или скидка 40% и больше.",
+ "bestUnit": "Цена за единицу",
+ "altSame": "Дешевле в {store}: {price}",
+ "altCat": "Дешевле в той же категории в {store}: {price}",
+ "altUnitNote": "за ту же единицу",
+ "altNone": "На этой неделе дешевле нет",
+ "xTitle": "Тот же товар в других сетях",
+ "xNote": "Тот же товар в той же упаковке, сравнение по цене за единицу: за килограмм или за литр.",
+ "xEqual": "та же цена",
+ "xChip": "Тот же товар дешевле в {store}: {price}",
+ "listTitle": "Ваш список покупок",
+ "listLead": "Добавляйте нужное из любой акции — мы посчитаем тот же список в каждом магазине и скажем, где какого товара нет, вместо того чтобы придумывать цену.",
+ "storeWord": "Магазин",
+ "publishesOn": "Дни, когда мы проверяем новый каталог",
+ "lastRead": "Последнее чтение",
+ "nextExpected": "Ожидаемый следующий каталог",
+ "offersWord": "акций",
+ "today": "сегодня",
+ "calNote": "Это дни наших проверок, а не даты, объявленные магазином: каталог может выйти раньше или позже, и мы смотрим снова в назначенный день.",
+ "storeNow": "Акции этого магазина сегодня",
+ "priceBands": {
+  "u50": "до 50 ₺",
+  "50-100": "50–100 ₺",
+  "100-200": "100–200 ₺",
+  "200p": "от 200 ₺"
+ },
+ "catalogue": "Каталог",
+ "weekDeals": "Акции недели",
+ "storeDeals": "Акции магазина",
+ "endsOn": "До {d}",
+ "priceReadOn": "Цена на {d}",
+ "filter": "Фильтр",
+ "allOffers": "Все акции",
+ "sortBy": "Сортировка",
+ "showAll": "Показать {n} акций",
+ "close": "Закрыть",
+ "rubiStrip": "соберу корзину по вашему бюджету",
+ "rubiKicker": "Помощник по бюджету",
+ "disclaimer": "Цены и изображения — как их опубликовали сами магазины в своих каталогах. Цена может измениться или товар закончиться, поэтому сверяйтесь с ценой на кассе. Сайт не продаёт товары.",
+ "sources": "Источники",
+ "sourcesNote": "Мы читаем официальные страницы каталогов каждого магазина в дни их публикации, соблюдая правила обхода, и сохраняем ссылку на товар и дату каталога вместе с каждой акцией.",
+ "home": "Главная",
+ "stores": "Магазины",
+ "categories": "Категории",
+ "footNote": "Цены в турецких лирах (₺)",
+ "lastChecked": "Прочитано с сайтов самих магазинов"
 };
+// Three entries in this map are functions, so they cannot come from the JSON the rest
+// was written in. Russian keeps the store or category name as it is.
+T.ru.h1store = (n) => `Акции ${n} на этой неделе`;
+T.ru.h1cat = (n) => `Акции «${n}» на этой неделе`;
+T.ru.weekOf = (s) => `Неделя ${s}`;
+
+;
 
 const STORES = [
   { id: 'bim', name: 'BİM', url: 'https://www.bim.com.tr/Categories/100/aktuel-urunler.aspx', catalogNote: { ar: 'كتالوج أكتويل', en: 'Aktüel catalogue', tr: 'Aktüel katalog' } },
@@ -487,6 +623,18 @@ const STORES = [
   { id: 'vatan', name: 'Vatan Bilgisayar', url: 'https://www.vatanbilgisayar.com/kampanya', catalogNote: { ar: 'عروض فاتان', en: 'Vatan campaigns', tr: 'Vatan kampanyaları' } },
 ];
 
+// Russian names for the same catalogue lines. Added here, beside the stores, so a
+// new chain needs its Russian note in the same edit as the others.
+const RU_STORE_NOTES = {
+  bim: 'Актуальный каталог', sok: 'Акции недели', bizimtoptan: 'Товары по акции',
+  a101: 'Актуальный каталог', migros: 'Каталог Migros', carrefoursa: 'Каталог CarrefourSA',
+  tarimkredi: 'Недельные кампании Koop Market', yunus: 'Цены интернет-магазина Yunus',
+  hakmar: 'Бюллетень скидок', happy: 'Акции недели', rossmann: 'Цены Rossmann',
+  hakmarexpress: 'Цены Hakmar Express онлайн', gratis: 'Цены Gratis', mopas: 'Каталог Mopaş',
+  kimmarket: 'Каталог Kim Market', watsons: 'Цены магазина', teknosa: 'Акции Tekno Fırsat',
+  vatan: 'Кампании Vatan',
+};
+for (const st of STORES) if (st.catalogNote && RU_STORE_NOTES[st.id]) st.catalogNote.ru = RU_STORE_NOTES[st.id];
 const STORE_BY_ID = Object.fromEntries(STORES.map((x) => [x.id, x]));
 const STORE_BADGE = { mopas: 'Mopaş', bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', a101: 'A101', migros: 'Migros', carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar', happy: 'Happy Center', gratis: 'Gratis', watsons: 'Watsons', teknosa: 'Teknosa', vatan: 'Vatan Bilgisayar', rossmann: 'Rossmann', hakmarexpress: 'Hakmar Express', kimmarket: 'Kim Market', yunus: 'Yunus Market'};
 const ACTIVE_STORES = () => STORES.filter((st) => data.offers.some((o) => o.store === st.id));
@@ -521,7 +669,18 @@ const CHAIN_T = {
   ar: { h: 'كل المتاجر', note: 'كل متاجر تركيا في مكان واحد. البطاقات المعلّمة بـ«صفحاتنا» تفتح صفحات العروض عندنا. بقية المتاجر قادمة قريبًا.', coming: 'قادمة قريبًا', open: 'كتالوج المتجر', ours: 'صفحاتنا', offer: 'عرضًا', all: 'كل المتاجر' },
   en: { h: 'Every store', note: 'Every Turkish chain in one place. Cards marked “Our offer pages” open the offer pages we publish here. The rest are coming soon.', coming: 'Coming soon', open: 'Store catalogue', ours: 'Our offer pages', offer: 'offers', all: 'All stores' },
   tr: { h: 'Tüm marketler', note: 'Tüm Türkiye marketleri tek yerde. “Fırsat sayfalarımız” yazan kartlar bizim yayımladığımız fırsat sayfalarını açar. Diğer marketler yakında.', coming: 'Yakında', open: 'Market kataloğu', ours: 'Fırsat sayfalarımız', offer: 'fırsat', all: 'Tüm marketler' },
+}
+// Russian for the chain section.
+CHAIN_T.ru = {
+ "h": "Все магазины",
+ "note": "Все турецкие сети в одном месте. Карточки с пометкой «наши страницы» открывают страницы акций, которые публикуем мы. Остальные сети — скоро.",
+ "coming": "Скоро",
+ "open": "Каталог магазина",
+ "ours": "наши страницы",
+ "offer": "акций",
+ "all": "Все магазины"
 };
+;
 
 function chainsHTML(lang) {
   const ct = CHAIN_T[lang];
@@ -582,7 +741,46 @@ const CHAT_T = {
     restored: 'Bu son sepetin, buradan devam et.',
     askPh: 'Rubi’ye sor…', askSend: 'Sor', askThink: 'Düşünüyorum…', askErr: 'Şu an cevap veremedim, tekrar dene.', askHint: 'örn. en ucuz kahve alternatifi ne?', answer: 'Rubi',
   },
+}
+// Russian: written for this site, reviewed against the English map key by key.
+CHAT_T.ru = {
+ "h": "Скажите бюджет — и я соберу корзину из акций этой недели",
+ "lead": "Задайте бюджет и срок, и вы получите корзину из настоящих акций с этого сайта. Потом скажите «дешевле», «без напитков» или «только Şok» — корзина пересоберётся.",
+ "budget": "Бюджет (₺)",
+ "period": "Срок",
+ "day": "День",
+ "week": "Неделя",
+ "month": "Месяц",
+ "placeholder": "например: 500 лир на неделю, без мяса",
+ "send": "Собрать корзину",
+ "thinking": "Собираю…",
+ "total": "Итого",
+ "budgetWord": "Бюджет",
+ "left": "Остаток",
+ "items": "товаров",
+ "leftOut": "Не поместилось",
+ "empty": "В этот бюджет ничего не помещается.",
+ "needBudget": "Сначала укажите бюджет.",
+ "suggestions": [
+  "Неделя за 500 лир",
+  "Самая дешёвая корзина на день за 200 лир",
+  "Месяц за 2000 лир, без молочного"
+ ],
+ "err": "Что-то пошло не так, попробуйте ещё раз.",
+ "cheaperAt": "Дешевле в",
+ "alsoAt": "Также в",
+ "alternatives": "Более дешёвые варианты",
+ "fits": "укладывается в бюджет",
+ "stillOver": "всё ещё выше бюджета",
+ "restored": "Это ваша прошлая корзина, продолжайте с неё.",
+ "askPh": "Спросите Руби…",
+ "askSend": "Спросить",
+ "askThink": "Думаю…",
+ "askErr": "Сейчас не получилось ответить, попробуйте ещё раз.",
+ "askHint": "например: какой кофе самый дешёвый?",
+ "answer": "Руби"
 };
+;
 function chatUi(lang) {
   return JSON.stringify({ t: CHAT_T[lang] }).replace(/</g, '\\u003c');
 }
@@ -668,7 +866,8 @@ const checkedLabel = (store, lang) => {
     timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', numberingSystem: 'latn',
   }).format(d);
 };
-const PRICE_CHECK_T = { ar: 'آخر تحقق من السعر', en: 'Price last checked', tr: 'Fiyat son kontrol' };
+const PRICE_CHECK_T = { ar: 'آخر تحقق من السعر', en: 'Price last checked', tr: 'Fiyat son kontrol', ru: 'Цена проверена',
+};
 
 // One row of links at the bottom of every page, and only for pages that exist. A
 // link to a page that was never built is a 404 in the footer of the whole site.
@@ -686,7 +885,17 @@ const CT = {
   tr: { h: 'Çerezler ve depolama',
         p: 'Cihazınızda yalnızca iki şey saklıyoruz: listeniz ve dil tercihiniz. Reklam ve izleme yok; kabul etseniz de reddetseniz site çalışır.',
         yes: 'Kabul et', no: 'Reddet', more: 'Neyi sakladığımızın ayrıntısı', settings: 'Çerez ayarları' },
+}
+// Russian: written for this site, reviewed against the English map key by key.
+CT.ru = {
+ "h": "Файлы cookie и хранение",
+ "p": "Мы храним на вашем устройстве две вещи: ваш список покупок и язык сайта. Никакой рекламы и отслеживания, и сайт работает и при согласии, и при отказе.",
+ "yes": "Принять",
+ "no": "Отказаться",
+ "more": "Что именно мы храним",
+ "settings": "Настройки cookie"
 };
+;
 const cookieBar = (lang) => {
   const c = CT[lang] || CT.en;
   const storage = pathFor({ kind: 'legal', slug: 'storage' }, lang);
@@ -965,6 +1174,7 @@ const WD = {
   ar: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
   en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
   tr: ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'],
+  ru: ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'],
 };
 // The no-JavaScript entry to search: a real GET form plus the pages that exist.
 // The monthly index: a fixed basket per chain, built only from products that
@@ -1084,7 +1294,15 @@ const DROPS_T = {
         lead: 'Son okumamızdan beri fiyatı düşen ürünler. Rakam kendi okumamızdan, tahmin değil.',
         empty: 'Son okumada fiyatı düşen ürün yok.',
         note: 'Fiyatı düşen {n} ürün, en çok düşen önce.' },
+}
+// Russian: written for this site, reviewed against the English map key by key.
+DROPS_T.ru = {
+ "name": "Цены упали",
+ "lead": "Товары, которые подешевели с нашей прошлой проверки. Цифра из наших собственных замеров, не оценка.",
+ "empty": "С последней проверки ни один товар не подешевел.",
+ "note": "Показано {n} товаров, которые подешевели, сильнее всего — первыми."
 };
+;
 function dropsBlock(lang) {
   const t2 = DROPS_T[lang] || DROPS_T.en;
   const rows = dropsRows().slice(0, 120);
@@ -1982,19 +2200,59 @@ const CAT_LINE = {
   supplements: { ar: 'من المكمّلات الغذائية', en: 'From the supplements range', tr: 'Takviye ürünlerinden' },
   'ready-food': { ar: 'من الوجبات الجاهزة', en: 'From the ready food range', tr: 'Hazır yemeklerden' },
   other: { ar: 'من عروض المتجر', en: 'From the store catalogue', tr: 'Market kataloğundan' },
+}
+CAT_LINE.ru = {
+ "fruits-vegetables": "Из отдела овощей и фруктов",
+ "meat-deli": "Из мясного отдела",
+ "dairy-breakfast": "Из отдела молочного и завтраков",
+ "bakery": "Из отдела хлеба и выпечки",
+ "drinks": "Из отдела напитков",
+ "snacks": "Из отдела снеков",
+ "cleaning": "Из отдела уборки и бытовой химии",
+ "personal-care": "Из отдела личной гигиены",
+ "home-living": "Из отдела товаров для дома",
+ "baby-kids": "Из детского отдела",
+ "clothing": "Из отдела одежды",
+ "other": "Из каталога магазина"
 };
+;
 
-const CTA = { ar: 'اذهب إلى صفحة المنتج عند المتجر', en: "Open the product page at the store", tr: 'Ürün sayfasını mağazada aç' };
+const CTA = { ar: 'اذهب إلى صفحة المنتج عند المتجر', en: "Open the product page at the store", tr: 'Ürün sayfasını mağazada aç' }
+CTA.ru = {
+ "open": "Открыть страницу товара в магазине"
+};
+;
 const CTA_NOTE = {
   ar: 'يفتح موقع المتجر الرسمي في نافذة جديدة. السعر النهائي عند الكاشير.',
   en: "Opens the store's own site in a new tab. The price at the till is final.",
   tr: 'Mağazanın kendi sitesini yeni sekmede açar. Kasada geçerli fiyat esastır.',
+}
+CTA_NOTE.ru = {
+ "note": "Открывает сайт магазина в новой вкладке. Окончательная цена — на кассе."
 };
+;
 const LBL = {
   ar: { price: 'السعر', was: 'قبل الخصم', save: 'الخصم', brand: 'الماركة', size: 'العبوة', store: 'المتجر', cat: 'القسم', cat2: 'الكتالوج', valid: 'ساري', read: 'قُرئ في', unitPrice: 'سعر الوحدة', related: 'عروض مشابهة', back: 'كل العروض', source: 'صفحة المصدر' },
   en: { price: 'Price', was: 'Was', save: 'Discount', brand: 'Brand', size: 'Pack size', store: 'Store', cat: 'Category', cat2: 'Catalogue', valid: 'Valid', read: 'Read on', unitPrice: 'Unit price', related: 'Similar offers', back: 'All offers', source: 'Source page' },
   tr: { price: 'Fiyat', was: 'Eski fiyat', save: 'İndirim', brand: 'Marka', size: 'Gramaj', store: 'Market', cat: 'Kategori', cat2: 'Katalog', valid: 'Geçerlilik', read: 'Okunma', unitPrice: 'Birim fiyat', related: 'Benzer fırsatlar', back: 'Tüm fırsatlar', source: 'Kaynak sayfa' },
+}
+LBL.ru = {
+ "price": "Цена",
+ "was": "Было",
+ "save": "Скидка",
+ "brand": "Бренд",
+ "size": "Упаковка",
+ "store": "Магазин",
+ "cat": "Категория",
+ "cat2": "Каталог",
+ "valid": "Действует",
+ "read": "Прочитано",
+ "unitPrice": "Цена за единицу",
+ "related": "Похожие акции",
+ "back": "Все акции",
+ "source": "Страница источника"
 };
+;
 
 const offerPath2 = (lang, id) => '/offer/' + id + '/';
 
@@ -2357,6 +2615,7 @@ if (process.env.SITEMAP === '1') {
   writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${allUrls.join('\n')}\n</urlset>\n`);
 }
 console.log(`built ${offerPages} offer pages (${ONLY.join(',')}), sitemap urls ${allUrls.length}`);
+
 
 
 
