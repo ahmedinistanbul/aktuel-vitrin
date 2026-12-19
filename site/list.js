@@ -207,7 +207,12 @@
     COMPARE = {};
     if (!ALL || !window.avUnit) return;
     read().forEach(function (x) {
-      var o = byId[x.id];
+      // The catalogue record, not the page record. /data/page.json carries only what a
+      // card paints and leaves out the pack size, and the shared matcher keys on that
+      // size: comparing against the page record matched nothing and the list told
+      // every visitor that no other chain carries the item. The page record stays as
+      // the fallback for a catalogue that has not arrived yet.
+      var o = ALL.filter(function (y) { return y.id === x.id; })[0] || byId[x.id];
       if (!o) return;
       var others = window.avUnit.sameProductElsewhere(ALL, o) || [];
       COMPARE[x.id] = others.map(function (y) {
@@ -340,4 +345,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { render(); syncBar(); loadCompare(); });
   else { render(); syncBar(); loadCompare(); }
 })();
+
 
