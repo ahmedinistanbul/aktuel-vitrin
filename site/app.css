@@ -614,3 +614,22 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 .legal-links h2 { font-size: .85rem; letter-spacing: .02em; text-transform: uppercase; opacity: .75; }
 .legal-links ul { display: flex; flex-wrap: wrap; gap: .35rem 1rem; list-style: none; padding: 0; margin: .35rem 0 0; }
 
+
+
+/* What the price did since we last saw this product. A card carries one compact
+   line: the arrow, the amount, the percent and the word, with "lowest" only when
+   the price is at or below everything we have recorded. */
+.pd { margin-top: 4px; font-size: 12.5px; line-height: 1.35; display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: baseline; }
+.pd bdi { font-variant-numeric: tabular-nums; }
+.pd.up { color: #b42318; }
+.pd.down { color: #067647; }
+.pd.same { color: var(--muted, #6b7280); }
+.pdlow { font-size: 11px; padding: 1px 6px; border-radius: 999px; background: #ecfdf3; color: #067647; border: 1px solid #abefc6; }
+.pd.up .pdlow { background: #fef3f2; color: #b42318; border-color: #fecdca; }
+.phist { margin: 18px 0 6px; }
+.phist ul { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
+.phist li { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; padding: 6px 10px; border: 1px solid var(--line, #e5e7eb); border-radius: 8px; }
+.phist-note { font-size: 13px; margin: 6px 0 0; }
+.phist-note.down { color: #067647; }
+.phist-note.up { color: #b42318; }
+.phist-note.flat { color: var(--muted, #6b7280); }
