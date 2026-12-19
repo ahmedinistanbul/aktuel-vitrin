@@ -16,11 +16,20 @@
   // connection. It never caches /api: a stale price is worse than no price.
   try {
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      var hadWorker = !!navigator.serviceWorker.controller;
       navigator.serviceWorker.register('/sw.js').catch(function () {});
       // Chrome checks for a new worker at most about once a day on its own, so a
       // fixed worker could sit unused for a day while the old one kept serving the
       // home page at a store URL whenever a navigation failed. Ask on every load.
       navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update().catch(function () {}); }).catch(function () {});
+      // A visitor who already had a worker keeps the old one's pages until it is
+      // replaced. Once the new worker takes over, reload once so the deploy is what
+      // they see - guarded so a worker that keeps changing cannot loop the page.
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!hadWorker) return;
+        try { if (sessionStorage.getItem('av:sw-reloaded') === '1') return; sessionStorage.setItem('av:sw-reloaded', '1'); } catch (e) {}
+        location.reload();
+      });
     }
   } catch (e) {}
 
