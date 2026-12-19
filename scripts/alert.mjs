@@ -16,9 +16,9 @@ import { readFileSync, appendFileSync } from 'node:fs';
 
 const flag = (f) => process.argv.includes(f);
 const WATCH = flag('--watch');
-const DRY = flag('--dry-run') || !process.env.RESEND_API_KEY;
+const DRY = flag('--dry-run') || !process.env.RESEND_API_KEY || !process.env.ALERT_TO;
 
-const TO = process.env.ALERT_TO || 'ahmedinistanbul@gmail.com';
+const TO = process.env.ALERT_TO;   // set by the workflow from the ALERT_TO secret
 const FROM = process.env.ALERT_FROM || 'Aktüel Vitrin <alerts@lekaa.app>';
 const RUN_URL = process.env.GITHUB_REPOSITORY && process.env.GITHUB_RUN_ID
   ? `${process.env.GITHUB_SERVER_URL || 'https://github.com'}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
@@ -185,3 +185,4 @@ for (const ev of events) {
   }
 }
 console.log(`alerts: ${events.length} event(s), ${sent} sent${DRY ? ' (dry run)' : ''}`);
+
