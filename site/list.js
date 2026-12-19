@@ -4,29 +4,45 @@
    chain that does not carry an item is shown as missing it, never priced for it. */
 (function () {
   var LANG = document.body.getAttribute('data-lang') || 'ar';
-  var KEY = 'av:list:v2';
+  var KEY = 'av:list:v3';
+  var V2 = 'av:list:v2';
   var OLD = 'av:list:v1';
   var S = {
     ar: { empty: 'قائمتك فارغة. أضف منتجات من أي عرض بزر + .', remove: 'حذف', less: 'أنقص', more: 'أضف واحداً',
           perChain: 'تكلفة القائمة في كل متجر', cheapest: 'الأرخص', missing: 'ينقصه {n}', complete: 'كل الأصناف متوفرة',
-          clear: 'إفراغ القائمة', share: 'شارك على واتساب', copy: 'انسخ رابط القائمة', copied: 'تم نسخ الرابط', soon: 'ينتهي قريباً', shareText: 'قائمتي من عروض هذا الأسبوع:', count: { one: 'صنف واحد', many: '{n} صنف' }, qty: { one: 'قطعة واحدة', many: '{n} قطعة' }, nudge: { one: 'صنف واحد في قائمتك ينتهي عرضه خلال يومين أو أقل.', many: '{n} صنفاً في قائمتك ينتهي عرضه خلال يومين أو أقل.' }, noComplete: 'لا يوجد متجر واحد فيه كل الأصناف - الأرقام أدناه لما يوفره كل متجر.', each: 'الحبة' },
+          clear: 'إفراغ القائمة', share: 'شارك على واتساب', copy: 'انسخ رابط القائمة', copied: 'تم نسخ الرابط', soon: 'ينتهي قريباً', shareText: 'قائمتي من عروض هذا الأسبوع:', count: { one: 'صنف واحد', many: '{n} صنف' }, qty: { one: 'قطعة واحدة', many: '{n} قطعة' }, nudge: { one: 'صنف واحد في قائمتك ينتهي عرضه خلال يومين أو أقل.', many: '{n} صنفاً في قائمتك ينتهي عرضه خلال يومين أو أقل.' }, noComplete: 'لا يوجد متجر واحد فيه كل الأصناف - الأرقام أدناه لما يوفره كل متجر.', each: 'الحبة',
+          addedAt: 'أضفته بـ{price} في {day}', sameSince: 'السعر زي ما هو', upSince: 'زاد {amt} ({pct}%)', downSince: 'قل {amt} ({pct}%)',
+          cmpTitle: 'نفس المنتج في متاجر تانية', cmpNone: 'مفيش سلسلة تانية بتبيع نفس العبوة النهاردة', cmpHere: 'اللي في قائمتك' },
     en: { empty: 'Your list is empty. Add products from any offer with the + button.', remove: 'Remove', less: 'One less', more: 'One more',
           perChain: 'What this list costs at each store', cheapest: 'Cheapest', missing: '{n} missing', complete: 'has everything',
-          clear: 'Empty the list', share: 'Share on WhatsApp', copy: 'Copy the list link', copied: 'Link copied', soon: 'Ends soon', shareText: 'My list from this week\u2019s offers:', count: { one: '1 item', many: '{n} items' }, qty: { one: '1 unit', many: '{n} units' }, nudge: { one: '1 item on your list ends within two days or less.', many: '{n} items on your list end within two days or less.' }, noComplete: 'No single store has everything on this list - the totals below cover what each one carries.', each: 'each' },
+          clear: 'Empty the list', share: 'Share on WhatsApp', copy: 'Copy the list link', copied: 'Link copied', soon: 'Ends soon', shareText: 'My list from this week\u2019s offers:', count: { one: '1 item', many: '{n} items' }, qty: { one: '1 unit', many: '{n} units' }, nudge: { one: '1 item on your list ends within two days or less.', many: '{n} items on your list end within two days or less.' }, noComplete: 'No single store has everything on this list - the totals below cover what each one carries.', each: 'each',
+          addedAt: 'Added at {price} on {day}', sameSince: 'price unchanged', upSince: 'up {amt} ({pct}%)', downSince: 'down {amt} ({pct}%)',
+          cmpTitle: 'Same product at other chains', cmpNone: 'No other chain lists the same pack today', cmpHere: 'the one on your list' },
     tr: { empty: 'Listeniz boş. Herhangi bir fırsattan + düğmesiyle ürün ekleyin.', remove: 'Kaldır', less: 'Bir eksilt', more: 'Bir ekle',
           perChain: 'Bu listenin her marketteki tutarı', cheapest: 'En ucuz', missing: '{n} eksik', complete: 'hepsi var',
-          clear: 'Listeyi boşalt', share: "WhatsApp'ta paylaş", copy: 'Liste bağlantısını kopyala', copied: 'Bağlantı kopyalandı', soon: 'Yakında bitiyor', shareText: 'Bu haftanın fırsatlarından listem:', count: { one: '1 ürün', many: '{n} ürün' }, qty: { one: '1 adet', many: '{n} adet' }, nudge: { one: 'Listenizdeki 1 ürünün fırsatı iki gün veya daha kısa sürede bitiyor.', many: 'Listenizdeki {n} ürünün fırsatı iki gün veya daha kısa sürede bitiyor.' }, noComplete: 'Bu listedeki her şeyi taşıyan tek bir market yok - aşağıdaki tutarlar her marketin taşıdığını kapsıyor.', each: 'adet' },
+          clear: 'Listeyi boşalt', share: "WhatsApp'ta paylaş", copy: 'Liste bağlantısını kopyala', copied: 'Bağlantı kopyalandı', soon: 'Yakında bitiyor', shareText: 'Bu haftanın fırsatlarından listem:', count: { one: '1 ürün', many: '{n} ürün' }, qty: { one: '1 adet', many: '{n} adet' }, nudge: { one: 'Listenizdeki 1 ürünün fırsatı iki gün veya daha kısa sürede bitiyor.', many: 'Listenizdeki {n} ürünün fırsatı iki gün veya daha kısa sürede bitiyor.' }, noComplete: 'Bu listedeki her şeyi taşıyan tek bir market yok - aşağıdaki tutarlar her marketin taşıdığını kapsıyor.', each: 'adet',
+          addedAt: '{day} tarihinde {price} ile eklendi', sameSince: 'fiyat aynı', upSince: '{amt} arttı (%{pct})', downSince: '{amt} düştü (%{pct})',
+          cmpTitle: 'Aynı ürün diğer marketlerde', cmpNone: 'Bugün aynı paketi satan başka market yok', cmpHere: 'listenizdeki' },
   }[LANG];
 
   var NAMES = { bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', happy: 'Happy Center', mopas: 'Mopaş', migros: 'Migros', gratis: 'Gratis', a101: 'A101', carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar' };
   var ORDER = ['bim', 'sok', 'bizimtoptan', 'happy', 'mopas', 'migros', 'gratis', 'a101', 'carrefoursa', 'tarimkredi', 'hakmar'];
 
+  // A saved item carries the price it had when it was saved and the day it was
+  // saved, so the list can say what changed since. A list saved before this existed
+  // has no such record, and the page says nothing rather than inventing one.
   function read() {
+    var norm = function (x) {
+      var at = x && x.at && Number(x.at.price) > 0 ? { price: Number(x.at.price), day: String(x.at.day || '') } : null;
+      return { id: String(x.id), qty: Math.max(1, Math.min(99, Number(x.qty) || 1)), at: at };
+    };
     try {
       var v = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (Array.isArray(v)) return v.filter(function (x) { return x && x.id; }).map(function (x) { return { id: String(x.id), qty: Math.max(1, Math.min(99, Number(x.qty) || 1)) }; });
+      if (Array.isArray(v)) return v.filter(function (x) { return x && x.id; }).map(norm);
+      var v2 = JSON.parse(localStorage.getItem(V2) || 'null');
+      if (Array.isArray(v2)) return v2.filter(function (x) { return x && x.id; }).map(norm);
       var old = JSON.parse(localStorage.getItem(OLD) || '[]');
-      if (Array.isArray(old)) return old.filter(function (id) { return typeof id === 'string'; }).map(function (id) { return { id: id, qty: 1 }; });
+      if (Array.isArray(old)) return old.filter(function (id) { return typeof id === 'string'; }).map(function (id) { return norm({ id: id, qty: 1 }); });
     } catch (e) {}
     return [];
   }
@@ -47,11 +63,15 @@
       var a = read();
       var hit = null;
       a.forEach(function (x) { if (x.id === id) hit = x; });
-      if (hit) hit.qty = Math.min(99, hit.qty + 1); else a.push({ id: String(id), qty: 1 });
-      write(a); render(); syncBar();
+      if (hit) hit.qty = Math.min(99, hit.qty + 1);
+      else {
+        var o = byId[id];
+        a.push({ id: String(id), qty: 1, at: o && Number(o.price) > 0 ? { price: Number(o.price), day: today() } : null });
+      }
+      write(a); render(); syncBar(); loadCompare();
     },
     setQty: function (id, qty) {
-      var a = read().map(function (x) { return x.id === id ? { id: x.id, qty: Math.max(1, Math.min(99, qty)) } : x; });
+      var a = read().map(function (x) { return x.id === id ? { id: x.id, qty: Math.max(1, Math.min(99, qty)), at: x.at } : x; });
       write(a); render(); syncBar();
     },
     remove: function (id) { write(read().filter(function (x) { return x.id !== id; })); render(); syncBar(); },
@@ -118,6 +138,64 @@
     return Math.floor((t - Date.now()) / 86400000);
   }
 
+  function today() { return new Date().toISOString().slice(0, 10); }
+  function fmtDay(iso) {
+    var t = Date.parse(iso + 'T12:00:00');
+    if (isNaN(t)) return iso || '';
+    try { return new Date(t).toLocaleDateString(LANG === 'ar' ? 'ar' : LANG === 'tr' ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'short' }); }
+    catch (e) { return iso; }
+  }
+  // What changed since the product joined the list. The saved price is the one the
+  // card showed that day, not a catalogue price, and nothing is said when the list
+  // predates the record.
+  function followLine(it) {
+    var at = it.at;
+    if (!at || !(at.price > 0)) return '';
+    var now = Number(it.offer.price);
+    if (!(now > 0)) return '';
+    var diff = now - at.price;
+    var pct = at.price > 0 ? (diff / at.price) * 100 : 0;
+    var tail;
+    if (Math.abs(diff) < 0.005) tail = S.sameSince;
+    else {
+      var amt = money(Math.abs(diff)) + ' ₺';
+      var pc = String(Math.abs(pct).toFixed(1)).replace('.', ',');
+      tail = (diff > 0 ? S.upSince : S.downSince).replace('{amt}', amt).replace('{pct}', pc);
+    }
+    var head = S.addedAt.replace('{price}', money(at.price) + ' ₺').replace('{day}', fmtDay(at.day));
+    return '<span class="lsince ' + (Math.abs(diff) < 0.005 ? 'flat' : diff > 0 ? 'up' : 'down') + '">' + esc(head) + ' · ' + esc(tail) + '</span>';
+  }
+
+  // The same product at other chains, from the shared rule the build uses. The
+  // catalogue is fetched once, only when the list has something on it.
+  var ALL = null;
+  var COMPARE = {};
+  var compareAsked = false;
+  function loadCompare() {
+    if (compareAsked) { computeCompare(); return; }
+    if (!read().length || !window.avUnit) return;
+    compareAsked = true;
+    var api = document.body.getAttribute('data-api') || '';
+    fetch(api + '/api/offers.json', { credentials: 'omit' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { ALL = d ? (d.offers || d) : null; computeCompare(); render(); })
+      .catch(function () {});
+  }
+  function computeCompare() {
+    COMPARE = {};
+    if (!ALL || !window.avUnit) return;
+    read().forEach(function (x) {
+      var o = byId[x.id];
+      if (!o) return;
+      var others = window.avUnit.sameProductElsewhere(ALL, o) || [];
+      COMPARE[x.id] = others.map(function (y) {
+        var u = window.avUnit.perUnitOf(y);
+        var diff = Number(y.price) - Number(o.price);
+        return { store: y.store, id: y.id, price: Number(y.price), unit: u, diff: diff, pct: Number(o.price) > 0 ? (diff / Number(o.price)) * 100 : 0 };
+      });
+    });
+  }
+
   function render() {
     var root = document.getElementById('list-root');
     if (!root) return;
@@ -136,6 +214,7 @@
         '<span class="lqty"><button class="lstep" type="button" data-dec="' + esc(o.id) + '" aria-label="' + S.less + '">−</button>' +
         '<b>' + it.qty + '</b><button class="lstep" type="button" data-inc="' + esc(o.id) + '" aria-label="' + S.more + '">+</button></span>' +
         '<span class="lprice">' + money(o.price * it.qty) + ' ₺</span>' +
+        followLine(it) +
         (daysLeft(o) !== null && daysLeft(o) <= 2 ? '<span class="lsoon">' + S.soon + '</span>' : '') +
         (it.qty > 1 ? '<span class="leach">' + money(o.price) + ' ₺ ' + S.each + '</span>' : '') +
         '<button class="lrm" type="button" data-rm="' + esc(o.id) + '" aria-label="' + S.remove + '">×</button></li>';
@@ -167,8 +246,27 @@
     // Nothing is estimated and nothing is nudged without a date the chain published.
     var soon = items.filter(function (x) { return daysLeft(x.offer) !== null && daysLeft(x.offer) <= 2; });
     var nudge = soon.length ? '<p class="lnudge">' + plural(soon.length, 'nudge') + '</p>' : '';
+    var cmp = '';
+    if (window.avUnit && Object.keys(COMPARE).length) {
+      cmp = '<h2 class="lh2">' + S.cmpTitle + '</h2>' + items.map(function (it) {
+        var list = COMPARE[it.offer.id] || [];
+        var head = '<b class="lcmpname">' + esc(it.offer.title) + '</b>';
+        if (!list.length) return '<div class="lcmp">' + head + '<p class="lnote">' + S.cmpNone + '</p></div>';
+        var body = list.map(function (r) {
+          var tail = Math.abs(r.diff) < 0.005 ? S.sameSince
+            : (r.diff > 0 ? S.upSince : S.downSince).replace('{amt}', money(Math.abs(r.diff)) + ' ₺').replace('{pct}', String(Math.abs(r.pct).toFixed(1)).replace('.', ','));
+          var href = (LANG === 'ar' ? '/offer/' : '/' + LANG + '/offer/') + r.id + '/';
+          return '<li><a href="' + href + '">' + esc(NAMES[r.store] || r.store) + '</a>' +
+            '<span class="ltotal">' + money(r.price) + ' ₺</span>' +
+            (r.unit ? '<span class="lunit">' + money(r.unit.value) + ' ₺/' + r.unit.unit + '</span>' : '') +
+            '<span class="lsince ' + (Math.abs(r.diff) < 0.005 ? 'flat' : r.diff > 0 ? 'up' : 'down') + '">' + esc(tail) + '</span></li>';
+        }).join('');
+        return '<div class="lcmp">' + head + '<ul>' + body + '</ul></div>';
+      }).join('');
+    }
+
     root.innerHTML = nudge + '<ul class="llist">' + rows + '</ul>' +
-      '<h2 class="lh2">' + S.perChain + '</h2>' + note + '<ul class="lchains">' + trows + '</ul>' +
+      '<h2 class="lh2">' + S.perChain + '</h2>' + note + '<ul class="lchains">' + trows + '</ul>' + cmp +
       '<div class="lbtns">' +
       '<button class="chip" type="button" id="lclear">' + S.clear + '</button>' +
       '<button class="chip" type="button" id="lcopy">' + S.copy + '</button>' +
@@ -217,7 +315,7 @@
     }
   });
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { render(); syncBar(); });
-  else { render(); syncBar(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { render(); syncBar(); loadCompare(); });
+  else { render(); syncBar(); loadCompare(); }
 })();
 
