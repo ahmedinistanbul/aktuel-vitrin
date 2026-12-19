@@ -25,7 +25,7 @@ export const SMALL_MAX = {
   carrefoursa: 800,
   teknosa: 800,
   bizimtoptan: 800,
-  watsons: 800,
+  watsons: 195,     // only 195x195 exists; an 800 path answers 403
   migros: 330,        // the CDN serves one size; ?width= is ignored
   hakmarexpress: 200, // S3 denies every path but /thumbnail/
   mopas: 110,         // one blob per product, named with its size
@@ -45,8 +45,7 @@ const RULES = [
   ['carrefoursa', (u) => u.replace(/\/mnresize\/\d+\/\d+\//, '/mnresize/800/800/')],
   ['teknosa', (u) => u.replace(/\/mnresize\/\d+\/\d+\//, '/mnresize/800/800/')],
   ['bizimtoptan', (u) => u.replace(/\/mnresize\/\d+\/\d+\//, '/mnresize/800/800/')],
-  // Watsons names the size twice, in the folder and in the file name.
-  ['watsons', (u) => u.replace(/_?\d+x\d+/g, '800x800')],
+
   // Happy Center appends the size to the file name.
   ['happy', (u) => u.replace(/-\d+x\d+(\.\w+)$/, '$1')],
   // BİM says it in the file name: "kucuk" is small, "buyuk" is large.
