@@ -466,9 +466,17 @@ await step('publish-guard', () => {
     live = JSON.parse(execFileSync('bash', ['-lc', 'curl -s --max-time 15 https://aktuel-vitrin-api.ahmedinistanbul.workers.dev/api/offers.json'], BIG).toString());
   } catch (e) { live = null; }
   if (!live || !Array.isArray(live.offers) || !live.offers.length) return 'skipped: live counts unavailable';
-  const liveCounts = perChain(live.offers);
+  // Compare against what is live AND still on sale today. An offer whose campaign
+  // ended overnight is not a scraper failure, and counting it as live made the guard
+  // refuse a catalogue that was right: a chain with a short campaign (Tarim Kredi's
+  // 19-20 December pages) would drop ~20% by expiry alone and turn every run red.
+  // The numbers below are after that filter, and the count left out is named.
+  const onSale = stillOnSale(live.offers);
+  const expired = live.offers.length - onSale.length;
+  const liveCounts = perChain(onSale);
   const check = dropCheck(liveCounts, built);
-  const line = Object.keys({ ...liveCounts, ...built }).map((s2) => `${s2} ${liveCounts[s2] || 0}->${built[s2] || 0}`).join(' | ');
+  const line = Object.keys({ ...liveCounts, ...built }).map((s2) => `${s2} ${liveCounts[s2] || 0}->${built[s2] || 0}`).join(' | ')
+    + (expired ? ` (${expired} live offers ended by today, not counted)` : '');
   if (!check.ok && !flag('allow-drop')) {
     throw new Error('refusing to publish less than is live: ' + check.drops.map((d) => `${d.store} ${d.was} -> ${d.now} (loses ${d.lost})`).join('; ') + '  [' + line + ']');
   }
@@ -742,6 +750,7 @@ await runTail();
 // steps failed is worse than no signal at all: the exit code comes from the run.
 console.log(`pipeline finished in ${Math.round((Date.now() - started) / 1000)}s${run.ok ? '' : ' with failures'}`);
 process.exit(run.ok ? 0 : 1);
+
 
 
 
