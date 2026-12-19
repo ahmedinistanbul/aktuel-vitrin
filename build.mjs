@@ -260,7 +260,7 @@ const MONTHS = {
 
 const T = {
   ar: {
-    htmlLang: 'ar', dir: 'rtl', switchName: 'العربية', menu: 'القائمة',
+    htmlLang: 'ar', dir: 'rtl', switchName: 'العربية', menu: 'القائمة', more: 'المزيد', pages: 'الصفحات',
     tagline: 'عروض السوبرماركت في تركيا في مكان واحد',
     h1: 'عروض السوبرماركت هذا الأسبوع في تركيا',
     h1store: (n) => `عروض ${n} هذا الأسبوع`,
@@ -339,7 +339,7 @@ const T = {
     lastChecked: 'قُرئت من مواقع المتاجر',
   },
   en: {
-    htmlLang: 'en', dir: 'ltr', switchName: 'English', menu: 'Menu',
+    htmlLang: 'en', dir: 'ltr', switchName: 'English', menu: 'Menu', more: 'More', pages: 'Pages',
     tagline: 'Every Turkish supermarket deal in one place',
     h1: "This week's supermarket deals in Turkey",
     h1store: (n) => `${n} deals this week`,
@@ -418,7 +418,7 @@ const T = {
     lastChecked: 'Read from the stores’ own sites',
   },
   tr: {
-    htmlLang: 'tr', dir: 'ltr', switchName: 'Türkçe', menu: 'Menü',
+    htmlLang: 'tr', dir: 'ltr', switchName: 'Türkçe', menu: 'Menü', more: 'Diğer', pages: 'Sayfalar',
     tagline: 'Türkiye’deki market fırsatları tek yerde',
     h1: 'Bu haftanın market fırsatları',
     h1store: (n) => `${n} bu haftanın fırsatları`,
@@ -503,6 +503,8 @@ T.ru = {
  "dir": "ltr",
  "switchName": "Русский",
  "menu": "Меню",
+ "more": "Ещё",
+ "pages": "Страницы",
  "tagline": "Все акции турецких супермаркетов в одном месте",
  "h1": "Акции супермаркетов в Турции на этой неделе",
  "lead": "Мы читаем недельные каталоги супермаркетов на их собственных сайтах и показываем их здесь на арабском, английском, турецком и русском: каждая акция с ценой и датой каталога. Ссылка ведёт на товар у самого магазина.",
@@ -650,7 +652,16 @@ const RU_STORE_NOTES = {
 };
 for (const st of STORES) if (st.catalogNote && RU_STORE_NOTES[st.id]) st.catalogNote.ru = RU_STORE_NOTES[st.id];
 const STORE_BY_ID = Object.fromEntries(STORES.map((x) => [x.id, x]));
-const STORE_BADGE = { mopas: 'Mopaş', bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', a101: 'A101', migros: 'Migros', carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar', happy: 'Happy Center', gratis: 'Gratis', watsons: 'Watsons', teknosa: 'Teknosa', vatan: 'Vatan Bilgisayar', rossmann: 'Rossmann', hakmarexpress: 'Hakmar Express', kimmarket: 'Kim Market', yunus: 'Yunus Market'};
+// Every chain the site knows, or the badge prints the word "undefined": a card from
+// Gürnar (gurmar) shipped on the live home page on 19 Dec with exactly that label.
+const STORE_BADGE = { mopas: 'Mopaş', bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', a101: 'A101', migros: 'Migros',
+  carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar', happy: 'Happy Center', gratis: 'Gratis',
+  watsons: 'Watsons', teknosa: 'Teknosa', vatan: 'Vatan Bilgisayar', rossmann: 'Rossmann', hakmarexpress: 'Hakmar Express',
+  kimmarket: 'Kim Market', yunus: 'Yunus Market', gurmar: 'Gürnar', macrocenter: 'Macrocenter', ikea: 'IKEA', metro: 'Metro',
+  onur: 'Onur', file: 'File', sec: 'Seç' };
+// A badge is never blank: an unknown id falls back to the store's own name from the
+// data rather than to the string "undefined".
+const badgeName = (o) => STORE_BADGE[o.store] || (STORE_BY_ID[o.store] && STORE_BY_ID[o.store].name) || o.store;
 const ACTIVE_STORES = () => STORES.filter((st) => data.offers.some((o) => o.store === st.id));
 
 // Chains we present but do not read at product level. Each URL is the chain's
@@ -1131,7 +1142,7 @@ function cardHTML(o, lang, opts = {}) {
     ? `<img src="${esc(imgOf(o))}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="400" height="320"${prio} decoding="async" onerror="this.classList.add('broken')">`
     : '';
   return `${open}
-<div class="thumb${img ? '' : ' noimg'}">${o.discount_pct ? `<span class="disc">\u2212${o.discount_pct}%</span>` : ''}<span class="addbtn" role="button" tabindex="0" data-add="${esc(o.id)}" aria-label="${esc(t.addToList)}">+</span><span class="store ${o.store}"${badgeStyle(o.store)}>${STORE_BADGE[o.store]}</span>${o.store === 'bizimtoptan' ? `<span class="caselab">${esc(t.casePrice)}</span>` : ''}${img}${ph}</div>
+<div class="thumb${img ? '' : ' noimg'}">${o.discount_pct ? `<span class="disc">\u2212${o.discount_pct}%</span>` : ''}<span class="addbtn" role="button" tabindex="0" data-add="${esc(o.id)}" aria-label="${esc(t.addToList)}">+</span><span class="store ${o.store}"${badgeStyle(o.store)}>${esc(badgeName(o))}</span>${o.store === 'bizimtoptan' ? `<span class="caselab">${esc(t.casePrice)}</span>` : ''}${img}${ph}</div>
 <div class="body">${o.brand ? `<div class="brandline">${esc(o.brand)}</div>` : ''}<h3 class="title">${esc(o.title)}</h3>${o.unit ? `<div class="unit">\u2066${esc(o.unit)}\u2069</div>` : ''}
 <div class="prices"><span class="price"><span class="num">${esc(pr.num)}</span><span class="cur">${pr.cur}</span></span>${o.old_price ? `<span class="old">${money(o.old_price, lang)}</span>` : ''}</div>
 ${(() => {
@@ -1499,7 +1510,7 @@ function calendarTable(lang) {
 // index, the calendar, the list or search: the footer was the only way through.
 // The button and its script travel together so every shell gets the same behaviour
 // from one insertion, and a page without a header nav gains nothing but a hidden button.
-const NAV_TOGGLE = (lang) => `<button class="navtoggle" type="button" aria-expanded="false" aria-controls="head-nav" aria-label="${esc(T[lang].menu)}"><span aria-hidden="true">\u2630</span></button><script>(function(){var b=document.querySelector('.navtoggle'),n=document.getElementById('head-nav');if(!b||!n)return;var set=function(o){b.setAttribute('aria-expanded',o?'true':'false');n.classList.toggle('open',o);};b.addEventListener('click',function(e){e.preventDefault();set(!n.classList.contains('open'));});n.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});document.addEventListener('click',function(e){if(!n.contains(e.target)&&!b.contains(e.target))set(false);});})();</script>`;
+const NAV_TOGGLE = (lang) => `<button class="navtoggle" type="button" aria-expanded="false" aria-controls="head-nav" aria-label="${esc(T[lang].menu)}"><span aria-hidden="true">\u2630</span></button><script>(function(){var b=document.querySelector('.navtoggle'),n=document.getElementById('head-nav');if(!b||!n)return;var set=function(o){b.setAttribute('aria-expanded',o?'true':'false');n.classList.toggle('open',o);};b.addEventListener('click',function(e){e.preventDefault();set(!n.classList.contains('open'));});n.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});var mb=document.querySelector('.navmore-btn'),ml=document.querySelector('.navmore');if(mb&&ml){mb.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var o=ml.classList.toggle('open');mb.setAttribute('aria-expanded',o?'true':'false');});document.addEventListener('click',function(e){if(!ml.contains(e.target)){ml.classList.remove('open');mb.setAttribute('aria-expanded','false');}});document.addEventListener('keydown',function(e){if(e.key==='Escape'){ml.classList.remove('open');mb.setAttribute('aria-expanded','false');}});}document.addEventListener('click',function(e){if(!n.contains(e.target)&&!b.contains(e.target))set(false);});})();</script>`;
 
 // The header's links live in one place. Every shell renders the same menu, so a
 // phone on a 404 page or a product page is not offered a shorter list than a phone
@@ -1507,7 +1518,44 @@ const NAV_TOGGLE = (lang) => `<button class="navtoggle" type="button" aria-expan
 // is live, the price index, the catalogue calendar, the list and search.
 const STORE_LINKS = (lang) => ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('');
 const PAGE_LINKS = (lang, t) => `<a href="${esc(pathFor({ kind: 'baskets' }, lang))}">${esc(t.baskets)}</a><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a>${dropsReady() ? `<a href="${esc(pathFor({ kind: 'drops' }, lang))}">${esc((DROPS_T[lang] || DROPS_T.en).name)}</a>` : ''}<a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a>`;
-const HEAD_NAV = (lang, t) => `<nav class="head-nav" id="head-nav">${STORE_LINKS(lang)}${PAGE_LINKS(lang, t)}</nav>`;
+// The header row has 1132px of usable width at the widest breakpoint, and the
+// store names differ a lot in length (Şok against Happy Center). The row used to
+// take all twenty stores and ran past the edge: on the live home page the last
+// link was clipped mid-word ("ppy Center", 19 Dec). So the row is filled by an
+// estimated width budget and every store that does not fit moves behind "More".
+const navTextWidth = (str) => [...str].reduce((w, ch) => w + (/[\u0600-\u06FF\u0750-\u077F]/.test(ch) ? 6.9 : 7.5), 0);
+const navItemWidth = (label) => navTextWidth(label) + 24;
+// The header row measures 744px at 1280 wide: the brand and the language switch take
+// the rest. Twenty store links plus seven site pages never fitted, so the row ran off
+// the edge and the last link was cut mid-word ("ppy Center" on the live home page,
+// 19 Dec). Stores fill the row up to this width; every other store and every site
+// page sits in the More menu, still plain links in the HTML for a crawler.
+const NAV_STORE_WIDTH = 470;
+const HEAD_NAV = (lang, t) => {
+  const stores = ACTIVE_STORES();
+  const pages = [
+    { href: pathFor({ kind: 'baskets' }, lang), label: t.baskets },
+    { href: pathFor({ kind: 'best' }, lang), label: t.bestDeals },
+    ...(dropsReady() ? [{ href: pathFor({ kind: 'drops' }, lang), label: (DROPS_T[lang] || DROPS_T.en).name }] : []),
+    { href: pathFor({ kind: 'monthly' }, lang), label: t.priceIndex },
+    { href: pathFor({ kind: 'calendar' }, lang), label: t.calendar },
+    { href: pathFor({ kind: 'list' }, lang), label: t.myList },
+    { href: pathFor({ kind: 'searchIndex' }, lang), label: t.searchWord },
+  ];
+  let budget = NAV_STORE_WIDTH;
+  const top = [];
+  const rest = [];
+  for (const st of stores) {
+    const w = navItemWidth(st.name);
+    if (rest.length === 0 && w <= budget) { top.push(st); budget -= w; } else { rest.push(st); }
+  }
+  const link = (st) => `<a href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}">${esc(st.name)}</a>`;
+  const pageLinks = pages.map((pg) => `<a href="${esc(pg.href)}">${esc(pg.label)}</a>`).join('');
+  const more = `<div class="navmore"><button class="navmore-btn" type="button" aria-expanded="false">${esc(t.more)}</button><div class="navmore-list">`
+    + (rest.length ? `<span class="navmore-h">${esc(t.stores)}</span>${rest.map(link).join('')}` : '')
+    + `<span class="navmore-h">${esc(t.pages)}</span>${pageLinks}</div></div>`;
+  return `<nav class="head-nav" id="head-nav">${top.map(link).join('')}${more}</nav>`;
+};
 
 function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead, scope }) {
   const t = T[lang];
