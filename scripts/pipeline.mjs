@@ -288,7 +288,53 @@ await step('merge-descriptions', () => {
   }
   if (filled) writeJson(PATHS.offers, data);
   const have = (data.offers || []).filter(full).length;
-  return `${filled} merged, ${have}/${(data.offers || []).length} have all three languages`;
+
+  // The Worker's backfill writes append-only deltas now (one key per round, never a
+  // read-modify-write: two rounds running at once used to lose lines). This step is
+  // the only writer of the aggregate the API reads, so it folds the deltas in here
+  // and deletes each one only after the aggregate write went through.
+  const ns = 'c44dfca8042448949bd298df5cdb2ac9';
+  const kenv = { ...process.env, CLOUDFLARE_API_TOKEN: token };
+  let names = [];
+  try {
+    const out = execFileSync('npx', ['wrangler', 'kv', 'key', 'list', '--namespace-id', ns, '--remote', '--prefix', 'descdelta:v1:'], { env: kenv, stdio: 'pipe' }).toString();
+    const start = out.indexOf('[');
+    names = start >= 0 ? JSON.parse(out.slice(start)).map((k) => (typeof k === 'string' ? k : k.name)).filter(Boolean) : [];
+  } catch { names = []; }
+  const fromDeltas = {};
+  for (const name of names.slice(0, 400)) {
+    try {
+      const raw = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', name, '--namespace-id', ns, '--remote', '--text'], { env: kenv, stdio: 'pipe' }).toString();
+      Object.assign(fromDeltas, JSON.parse(raw));
+    } catch { /* one unreadable delta must not stop the merge */ }
+  }
+  let agg = {};
+  try {
+    agg = JSON.parse(execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'descriptions:v1', '--namespace-id', ns, '--remote', '--text'], { env: kenv, stdio: 'pipe' }).toString()) || {};
+  } catch { agg = {}; }
+  Object.assign(agg, fromDeltas);
+  const live = new Set((data.offers || []).map((o) => o.id));
+  for (const id of Object.keys(agg)) if (!live.has(id)) delete agg[id];
+  let deltaFilled = 0;
+  for (const o of data.offers || []) {
+    if (full(o)) continue;
+    const d = agg[o.id];
+    if (d && d.ar && d.en && d.tr) { o.desc = d; deltaFilled++; }
+  }
+  if (deltaFilled) writeJson(PATHS.offers, data);
+  if (Object.keys(fromDeltas).length) {
+    writeFileSync('/tmp/descriptions.json', JSON.stringify(agg));
+    try {
+      execFileSync('npx', ['wrangler', 'kv', 'key', 'put', 'descriptions:v1', '--namespace-id', ns, '--path', '/tmp/descriptions.json', '--remote'], { env: kenv, stdio: 'pipe' });
+    } catch (e) {
+      return `${filled} merged from snapshot, ${deltaFilled} from deltas; aggregate write failed, deltas kept`;
+    }
+    if (names.length) {
+      writeFileSync('/tmp/descdelta-keys.json', JSON.stringify(names));
+      try { execFileSync('npx', ['wrangler', 'kv', 'bulk', 'delete', '--namespace-id', ns, '--remote', '/tmp/descdelta-keys.json'], { env: kenv, stdio: 'pipe' }); } catch { /* they expire in 14 days regardless */ }
+    }
+  }
+  return `${filled} merged from snapshot, ${deltaFilled} from ${names.length} deltas, ${Object.keys(agg).length} descriptions held`;
 });
 await step('build', buildStep);
 
