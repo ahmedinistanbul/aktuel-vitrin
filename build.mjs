@@ -29,6 +29,9 @@ const ICON_LINKS = `<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23E11D48'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3E%E2%82%BA%3C/text%3E%3C/svg%3E">`;
 const data = JSON.parse(readFileSync('data/offers.json', 'utf8'));
+// A monitor is not a supermarket offer. Electronics keep their category and store
+// pages, but they are not in the default list a visitor lands on.
+const NOT_GROCERY_CATS = new Set(['electronics']);
 // A chain's own aisle label is not one of our categories. 525 offers carried the
 // chain's raw Turkish value, and a category page that does not exist answers 404:
 // /category/tablet/ and /category/İçecekler/ were live broken links. Every offer is
@@ -1169,7 +1172,7 @@ function cardHTML(o, lang, opts = {}) {
     : '';
   return `${open}
 <div class="thumb${img ? '' : ' noimg'}">${o.discount_pct ? `<span class="disc">\u2212${o.discount_pct}%</span>` : ''}<span class="addbtn" role="button" tabindex="0" data-add="${esc(o.id)}" aria-label="${esc(t.addToList)}">+</span><span class="store ${o.store}"${badgeStyle(o.store)}>${esc(badgeName(o))}</span>${o.store === 'bizimtoptan' ? `<span class="caselab">${esc(t.casePrice)}</span>` : ''}${img}${ph}</div>
-<div class="body">${o.brand ? `<div class="brandline">${esc(o.brand)}</div>` : ''}<h3 class="title">${esc(o.title)}</h3>${o.unit ? `<div class="unit">\u2066${esc(o.unit)}\u2069</div>` : ''}
+<div class="body">${o.brand ? `<div class="brandline">${esc(o.brand)}</div>` : ''}<h2 class="title">${esc(o.title)}</h2>${o.unit ? `<div class="unit">\u2066${esc(o.unit)}\u2069</div>` : ''}
 <div class="prices"><span class="price"><span class="num">${esc(pr.num)}</span><span class="cur">${pr.cur}</span></span>${o.old_price ? `<span class="old">${money(o.old_price, lang)}</span>` : ''}</div>
 ${(() => {
   const ph = priceDeltaOf(o);
@@ -1226,14 +1229,14 @@ function cardModern(o, lang, opts = {}) {
   const cheaperSt = cheaper ? STORE_BY_ID[cheaper.store] : null;
   const link = opts.link === false ? null : href;
   return `<article class="card">
-  <a class="card__plate"${link ? ` href="${esc(href)}"` : ''} tabindex="-1">
+  <a class="card__plate"${link ? ` href="${esc(href)}" aria-label="${esc(o.title)}"` : ''} tabindex="-1">
     ${o.discount_pct ? `<span class="badge-off num">\u2212${esc(String(o.discount_pct))}%</span>` : ''}
     ${src ? `<img src="${esc(src)}"${srcset} alt="${alt}" width="400" height="300" loading="lazy" decoding="async" onerror="${th ? `this.onerror=null;this.src='${esc(imgOf(o))}'` : "this.classList.add('broken')"}">` : `<span class="thumb-ph"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21 3 16.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg><b>${esc(o.title)}</b></span>`}
   </a>
   <div class="card__body">
     <div class="store"><span class="store__dot" style="background:${esc(chainColor(o.store))}"></span><b>${esc(badgeName(o))}</b></div>
     ${o.brand ? `<div class="brandline">${esc(o.brand)}</div>` : '<div class="brandline"></div>'}
-    <h3 class="card__title">${link ? `<a href="${esc(href)}">${esc(o.title)}</a>` : esc(o.title)}</h3>
+    <h2 class="card__title">${link ? `<a href="${esc(href)}">${esc(o.title)}</a>` : esc(o.title)}</h2>
     <div class="card__sub num">${o.unit ? `\u2066${esc(o.unit)}\u2069` : ''}</div>
     ${cheaper ? `<div class="cheaper">${esc((CHEAP_T[lang] || CHEAP_T.en) + ' ' + (cheaperSt ? cheaperSt.name : cheaper.store) + ' · ' + money(cheaper.price, lang))}</div>` : ''}
     <div class="price">
@@ -1765,7 +1768,7 @@ ${NAV_TOGGLE(lang)}</div></header>`}
     <form class="search" role="search" action="${esc(pathFor({ kind: 'searchIndex' }, lang))}" method="get">
       <span class="search__ic" aria-hidden="true">\u2315</span>
       <input id="q" type="search" name="q" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}">
-      <button type="submit">${esc(t.search)}</button>
+      <button type="submit" aria-label="${esc(t.search)}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
     </form>
   </div></div>` : `  <section class="topbar">
     ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'baskets') ? '' : `<span class="weekline"><span class="live"></span>${scope === 'store' ? '' : `<span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · `}<b id="topcount">${(allOffers || offers).length}</b> ${esc(t.offers)}</span>`}
@@ -1824,15 +1827,15 @@ ${MODERN ? `<footer class="foot"><div class="wrap">
       <p class="note mt-3">${esc(t.sourcesNote)}</p>
       <p class="note mt-3">${esc(t.disclaimer)}</p>
     </div>
-    <div><h4>${esc(t.stores)}</h4><ul>${ACTIVE_STORES().slice(0, 7).map((st) => `<li><a href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}">${esc(st.name)}</a></li>`).join('')}</ul></div>
-    <div><h4>${esc(t.pages)}</h4><ul>
+    <div><h2>${esc(t.stores)}</h2><ul>${ACTIVE_STORES().slice(0, 7).map((st) => `<li><a href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}">${esc(st.name)}</a></li>`).join('')}</ul></div>
+    <div><h2>${esc(t.pages)}</h2><ul>
       <li><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a></li>
       <li><a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a></li>
       <li><a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a></li>
       <li><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a></li>
       <li><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a></li>
     </ul></div>
-    <div><h4>${esc(t.sources)}</h4><ul>${LEGAL_PAGES.slice(0, 5).map((lp) => `<li><a href="${esc(pathFor({ kind: 'legal', slug: lp.slug }, lang))}">${esc((lp.nav && (lp.nav[lang] || lp.nav.en)) || lp.slug)}</a></li>`).join('')}<li><button type="button" class="linklike" data-consent-open>${esc((CT[lang] || CT.en).settings)}</button></li></ul></div>
+    <div><h2>${esc(t.sources)}</h2><ul>${LEGAL_PAGES.slice(0, 5).map((lp) => `<li><a href="${esc(pathFor({ kind: 'legal', slug: lp.slug }, lang))}">${esc((lp.nav && (lp.nav[lang] || lp.nav.en)) || lp.slug)}</a></li>`).join('')}<li><button type="button" class="linklike" data-consent-open>${esc((CT[lang] || CT.en).settings)}</button></li></ul></div>
   </div>
   <div class="foot__bar"><span>${esc(updatedLabel(lang))} · ${esc(t.footNote)}</span><span>\u00A9 2026 ${esc(BRAND[lang] || 'Aktüel Vitrin')}</span></div>
 </div></footer>` : `<footer class="site-foot"><div class="wrap foot-in">
@@ -2014,7 +2017,9 @@ const offersFor = (route, lang) => {
   // A brand page lists the offers that carry that brand, so its header count and
   // its grid come from the same set.
   if (route.kind === 'brand') return data.offers.filter((o) => slugOf(o.brand) === route.slug);
-  if (route.kind === 'home') return data.offers;
+  // The home list is the supermarket shelf: electronics stay on their own category
+  // and store pages, where a visitor who wants a monitor is already looking.
+  if (route.kind === 'home') return data.offers.filter((o) => !NOT_GROCERY_CATS.has(o.category));
   if (route.kind === 'store') return data.offers.filter((o) => o.store === route.store);
   return data.offers.filter((o) => o.category === route.slug);
 };
