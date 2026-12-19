@@ -64,7 +64,7 @@ const ASSET_V = (() => {
   // site/sw.js is hashed as its template, before __BUILD__ is substituted, so a
   // change to the worker alone moves the version too: a worker fix that kept the
   // old cache name was indistinguishable from no change at all.
-  return createHash('sha1').update(['site/app.css', 'site/app.js', 'site/lexicon.js', 'site/sheets.js', 'site/list.js', 'site/search.js', 'site/consent.js', 'scripts/unitprice.mjs', 'site/chat.css', 'site/sw.js',
+  return createHash('sha1').update(['site/app.css', 'site/vitrin.css', 'site/app.js', 'site/lexicon.js', 'site/sheets.js', 'site/list.js', 'site/search.js', 'site/consent.js', 'scripts/unitprice.mjs', 'site/chat.css', 'site/sw.js',
    'site/fonts/manrope-latin.woff2', 'site/fonts/manrope-latin-ext.woff2', 'site/fonts/noto-arabic.woff2']
     .map((f) => { try { return readFileSync(f, 'utf8'); } catch { return ''; } }).join('\n')).digest('hex').slice(0, 8);
 })();
@@ -1171,6 +1171,61 @@ ${(() => {
 ${endTxt ? `<div class="meta endline"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(endTxt)}</div>` : ''}</div></${wrap}>`;
 }
 
+// ---- design system v2 (home page) ------------------------------------------
+// The chain's own accent, for the dot beside its name in a card. Same source the
+// badge used, so a chain never changes colour between two pages.
+const chainColor = (id) => {
+  const st = CHAINS.find((x) => x.id === id) || STORES.find((x) => x.id === id);
+  return (st && st.acc) || '#103D2C';
+};
+const SAVE_T = { ar: 'توفير', tr: 'Tasarruf', en: 'Save', ru: 'Экономия' };
+const CHEAP_T = { ar: 'أرخص عند', tr: 'Daha ucuz:', en: 'Cheaper at', ru: 'Дешевле в' };
+const RUBI_T = {
+  ar: 'قل ميزانيتك، ويبني لك سلة من عروض هذا الأسبوع.',
+  tr: 'Bütçeni söyle, bu haftanın fırsatlarından sepet kursun.',
+  en: 'Say your budget and it builds a basket from this week\u2019s offers.',
+  ru: 'Назовите бюджет — соберём корзину из акций этой недели.',
+};
+
+// The card from the design system: the picture is the plate, the price block is one
+// shape everywhere, and the name is clamped to two lines so the price never moves
+// down a row. Same fields, same links, same list button as before.
+function cardModern(o, lang, opts = {}) {
+  const t = T[lang];
+  const pr = moneyParts(o.price, lang);
+  const href = offerPath(lang, o.id);
+  const th = THUMBS.get(o.id);
+  const alt = esc((o.brand ? o.brand + ' ' : '') + o.title);
+  const src = th ? `/assets/thumbs/${th.files[640]}` : imgOf(o);
+  const srcset = th ? ` srcset="/assets/thumbs/${th.files[320]} 320w, /assets/thumbs/${th.files[640]} 640w" sizes="(max-width: 640px) 46vw, 240px"` : '';
+  const save = o.old_price && Number(o.old_price) > Number(o.price) ? Number(o.old_price) - Number(o.price) : 0;
+  const per = perUnitOf(o);
+  const cheaper = cheapestSameProduct(o);
+  const cheaperSt = cheaper ? STORE_BY_ID[cheaper.store] : null;
+  const link = opts.link === false ? null : href;
+  return `<article class="card">
+  <a class="card__plate"${link ? ` href="${esc(href)}"` : ''} tabindex="-1">
+    ${o.discount_pct ? `<span class="badge-off num">\u2212${esc(String(o.discount_pct))}%</span>` : ''}
+    ${src ? `<img src="${esc(src)}"${srcset} alt="${alt}" width="400" height="300" loading="lazy" decoding="async" onerror="this.classList.add('broken')">` : `<span class="thumb-ph"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21 3 16.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg><b>${esc(o.title)}</b></span>`}
+  </a>
+  <div class="card__body">
+    <div class="store"><span class="store__dot" style="background:${esc(chainColor(o.store))}"></span><b>${esc(badgeName(o))}</b></div>
+    ${o.brand ? `<div class="brandline">${esc(o.brand)}</div>` : '<div class="brandline"></div>'}
+    <h3 class="card__title">${link ? `<a href="${esc(href)}">${esc(o.title)}</a>` : esc(o.title)}</h3>
+    <div class="card__sub num">${o.unit ? `\u2066${esc(o.unit)}\u2069` : ''}</div>
+    ${cheaper ? `<div class="cheaper">${esc((CHEAP_T[lang] || CHEAP_T.en) + ' ' + (cheaperSt ? cheaperSt.name : cheaper.store) + ' · ' + money(cheaper.price, lang))}</div>` : ''}
+    <div class="price">
+      <div class="price__l">
+        ${save > 0 ? `<div class="saving num">${esc((SAVE_T[lang] || SAVE_T.en) + ' ' + money(save, lang))}</div>` : ''}
+        <div class="price__row"><span class="price__now num">${esc(pr.num)}</span><span class="price__cur">${esc(pr.cur)}</span>${o.old_price ? `<span class="price__was num">${esc(moneyParts(o.old_price, lang).num)} ${esc(moneyParts(o.old_price, lang).cur)}</span>` : ''}</div>
+        ${per ? `<div class="price__unit num">${esc(unitLine(per, lang))}</div>` : ''}
+      </div>
+      <button class="add" type="button" data-add="${esc(o.id)}" aria-label="${esc(t.addToList)}">+</button>
+    </div>
+  </div>
+</article>`;
+}
+
 const trStampToIso = (s) => {
   const m = String(s || '').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
   return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : null;
@@ -1515,7 +1570,7 @@ function calendarTable(lang) {
 // index, the calendar, the list or search: the footer was the only way through.
 // The button and its script travel together so every shell gets the same behaviour
 // from one insertion, and a page without a header nav gains nothing but a hidden button.
-const NAV_TOGGLE = (lang) => `<button class="navtoggle" type="button" aria-expanded="false" aria-controls="head-nav" aria-label="${esc(T[lang].menu)}"><span aria-hidden="true">\u2630</span></button><script>(function(){var b=document.querySelector('.navtoggle'),n=document.getElementById('head-nav');if(!b||!n)return;var set=function(o){b.setAttribute('aria-expanded',o?'true':'false');n.classList.toggle('open',o);};b.addEventListener('click',function(e){e.preventDefault();set(!n.classList.contains('open'));});n.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});var mb=document.querySelector('.navmore-btn'),ml=document.querySelector('.navmore');if(mb&&ml){mb.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var o=ml.classList.toggle('open');mb.setAttribute('aria-expanded',o?'true':'false');});document.addEventListener('click',function(e){if(!ml.contains(e.target)){ml.classList.remove('open');mb.setAttribute('aria-expanded','false');}});document.addEventListener('keydown',function(e){if(e.key==='Escape'){ml.classList.remove('open');mb.setAttribute('aria-expanded','false');}});}document.addEventListener('click',function(e){if(!n.contains(e.target)&&!b.contains(e.target))set(false);});})();</script>`;
+const NAV_TOGGLE = (lang) => `<button class="navtoggle" type="button" aria-expanded="false" aria-controls="head-nav" aria-label="${esc(T[lang].menu)}"><span aria-hidden="true">\u2630</span></button><script>(function(){var b=document.querySelector('.navtoggle'),n=document.getElementById('head-nav');if(!b||!n)return;var set=function(o){b.setAttribute('aria-expanded',o?'true':'false');n.classList.toggle('open',o);var w=n.closest('.nav');if(w)w.classList.toggle('open',o);};b.addEventListener('click',function(e){e.preventDefault();set(!n.classList.contains('open'));});n.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});var mb=document.querySelector('.navmore-btn'),ml=document.querySelector('.navmore');if(mb&&ml){mb.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var o=ml.classList.toggle('open');mb.setAttribute('aria-expanded',o?'true':'false');});document.addEventListener('click',function(e){if(!ml.contains(e.target)){ml.classList.remove('open');mb.setAttribute('aria-expanded','false');}});document.addEventListener('keydown',function(e){if(e.key==='Escape'){ml.classList.remove('open');mb.setAttribute('aria-expanded','false');}});}document.addEventListener('click',function(e){if(!n.contains(e.target)&&!b.contains(e.target))set(false);});})();</script>`;
 
 // The header's links live in one place. Every shell renders the same menu, so a
 // phone on a 404 page or a product page is not offered a shorter list than a phone
@@ -1565,6 +1620,9 @@ const HEAD_NAV = (lang, t) => {
 function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead, scope }) {
   const t = T[lang];
   const isHome = route.kind === 'home';
+  // Stage 1 of the redesign: the home page carries the new system, every other page
+  // keeps the stylesheet it was built with until its own stage lands.
+  const MODERN = route.kind === 'home';
   const linkIn = (l) => (route.kind === 'search' ? staplePath(route.q, l) : pathFor(route, l));
   const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(SITE + linkIn(l))}">`).join('\n');
   const langLinks = LANGS.map((l) => `<a href="${esc(linkIn(l))}" data-lang-link="1" hreflang="${l}" lang="${l}" ${l === lang ? 'aria-current="true"' : ''}>${T[l].switchName}</a>`).join('');
@@ -1659,20 +1717,35 @@ ${(() => {
   return `<link rel="preconnect" href="${esc(host)}" crossorigin>\n<link rel="preload" as="image" href="${esc(first)}" fetchpriority="high">\n`;
 })()}
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/manrope-latin.woff2" crossorigin>
-<link rel="stylesheet" href="${asset('app.css')}">
+<link rel="stylesheet" href="${asset(MODERN ? 'vitrin.css' : 'app.css')}">
 ${isHome ? '<link rel="stylesheet" href="' + asset('chat.css') + '">' : ''}
 ${ICON_LINKS}
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"${esc(BRAND[lang])}","url":"${esc(SITE)}","inLanguage":["ar","en","tr"]}</script>
 </head>
-<body data-api="${CHAT_API}" data-lang="${lang}">
+<body data-api="${CHAT_API}" data-lang="${lang}" data-design="${MODERN ? 'v2' : 'v1'}">
 <a class="skip" href="#main">${esc(lang === 'ar' ? 'تخطَّ إلى المحتوى' : lang === 'tr' ? 'İçeriğe geç' : 'Skip to content')}</a>
-<header class="site-head"><div class="wrap head-in">
+${MODERN ? `<header class="site-head"><div class="wrap site-head__in">
+  <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="brand__mark">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
+  <div class="nav">${HEAD_NAV(lang, t)}</div>
+  <div class="head-end"><div class="langs">${langLinks}</div>${NAV_TOGGLE(lang)}</div>
+</div></header>` : `<header class="site-head"><div class="wrap head-in">
   <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
   ${HEAD_NAV(lang, t)}
   <div class="lang">${langLinks}</div>
-${NAV_TOGGLE(lang)}</div></header>
-<main class="wrap" id="main">
-  <section class="topbar">
+${NAV_TOGGLE(lang)}</div></header>`}
+<main class="${MODERN ? 'wrap shell' : 'wrap'}" id="main">
+  ${MODERN ? `<div class="page-head-wrap"><div class="page-head">
+    <div>
+      <div class="kicker">${esc(t.readLine.replace('{d}', readDate))}</div>
+      <h1 class="h1">${esc(h1)}</h1>
+      <div class="meta"><span><b class="num">${(allOffers || offers).length}</b> ${esc(t.offers)}</span><span><b class="num">${ACTIVE_STORES().length}</b> ${esc(t.stores)}</span><span class="week-m">${esc(updatedLabel(lang))}</span><i class="dot"></i></div>
+    </div>
+    <form class="search" role="search" action="${esc(pathFor({ kind: 'searchIndex' }, lang))}" method="get">
+      <span class="search__ic" aria-hidden="true">\u2315</span>
+      <input id="q" type="search" name="q" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}">
+      <button type="submit">${esc(t.search)}</button>
+    </form>
+  </div></div>` : `  <section class="topbar">
     ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'baskets') ? '' : `<span class="weekline"><span class="live"></span>${scope === 'store' ? '' : `<span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · `}<b id="topcount">${(allOffers || offers).length}</b> ${esc(t.offers)}</span>`}
     <h1 class="h1-compact">${esc(h1)}</h1>
     ${scope === 'store' ? staleBar(route.store, lang) : ''}
@@ -1689,25 +1762,58 @@ ${NAV_TOGGLE(lang)}</div></header>
       return '';
     })()}
   </section>
-  ${scope === 'searchIndex' ? searchIndexBlock(lang) : scope === 'baskets' ? basketsBlock(lang) : scope === 'brand' ? brandBlock(lang, route) : scope === 'best' ? bestBlock(lang) : scope === 'drops' ? dropsBlock(lang) : scope === 'monthly' ? monthlyBlock(lang) : scope === 'calendar' ? calendarTable(lang) : scope === 'list' ? `<section id="list-root" class="listpage"></section>` : scope === 'catalog' ? '' : `<section class="controls">
+`}
+  ${MODERN ? `<aside class="rail">
+    <div class="rail__h">${esc(t.stores)} <span>${ACTIVE_STORES().length}</span></div>
+    <div class="chk" role="checkbox" aria-checked="true" data-f-store=""><span class="chk__box"></span>${esc(t.allOffers)}<span class="chk__n num">${data.offers.length}</span></div>
+    ${ACTIVE_STORES().map((st) => `<div class="chk" role="checkbox" aria-checked="false" data-f-store="${esc(st.id)}"><span class="chk__box"></span>${esc(st.name)}<span class="chk__n num">${data.offers.filter((o) => o.store === st.id).length}</span></div>`).join('')}
+    <div class="rail__block">
+      <div class="rail__h">${esc(t.discount || '')}</div>
+      ${[30, 40, 50].map((b) => `<a class="rail__link" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `\u2066${b}%\u2069+` : `%${b}+`)}<span class="num">${data.offers.filter((o) => Number(o.discount_pct) >= b).length}</span></a>`).join('')}
+    </div>
+    <div class="rubi">
+      <div class="rubi__t"><span class="rubi__av">\u2726</span>${esc(t.rubiStrip)}</div>
+      <p>${esc(RUBI_T[lang] || RUBI_T.en)}</p>
+      <a class="btn btn--lime btn--sm btn--block" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi" aria-controls="rubi-sheet">${esc(t.myList)}</a>
+    </div>
+  </aside><div class="main-col">` : ''}
+  ${scope === 'searchIndex' ? searchIndexBlock(lang) : scope === 'baskets' ? basketsBlock(lang) : scope === 'brand' ? brandBlock(lang, route) : scope === 'best' ? bestBlock(lang) : scope === 'drops' ? dropsBlock(lang) : scope === 'monthly' ? monthlyBlock(lang) : scope === 'calendar' ? calendarTable(lang) : scope === 'list' ? `<section id="list-root" class="listpage"></section>` : scope === 'catalog' || MODERN ? '' : `<section class="controls">
     <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}"></label>
     ${NO_GRID ? '' : `<button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>${esc(t.filter)}</span><span class="fcount" id="fcount" hidden>0</span></button>`}
   </section>`}
-  ${(scope === 'store' || scope === 'catalog' || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<div class="chips storerow">${storeChips}</div>`}
-  ${isHome ? `<div class="chips dealrow">${[30, 40, 50].map((b) => `<a class="chip" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `خصم \u2066${b}%\u2069 وأكثر` : lang === 'tr' ? `%${b} ve üzeri` : `${b}% off and more`)}</a>`).join('')}</div>` : ''}
-  ${isHome ? `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi" aria-controls="rubi-sheet"><span class="rubi-badge" aria-hidden="true">\u2726</span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>` : ''}
-  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') || scope === 'catalog' ? '' : `<div class="sectrow"><h2>${esc(t.allOffers)}</h2><span class="sortnote">${esc(t.sortSmart)}</span></div>`}
-  ${NO_GRID ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => cardHTML(o, lang, { link: scope === 'catalog' ? OFFER_BY_ID.has(o.id) : true })).join('\n')}</div>`}
+  ${MODERN || (scope === 'store' || scope === 'catalog' || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<div class="chips storerow">${storeChips}</div>`}
+  ${MODERN || !isHome ? '' : `<div class="chips dealrow">${[30, 40, 50].map((b) => `<a class="chip" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `خصم \u2066${b}%\u2069 وأكثر` : lang === 'tr' ? `%${b} ve üzeri` : `${b}% off and more`)}</a>`).join('')}</div>`}
+  ${MODERN || !isHome ? '' : `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi" aria-controls="rubi-sheet"><span class="rubi-badge" aria-hidden="true">\u2726</span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>`}
+  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') || scope === 'catalog' ? '' : `<div class="${MODERN ? 'shead' : 'sectrow'}"><h2 class="${MODERN ? 'h2' : ''}">${esc(t.allOffers)}${MODERN ? ` <span class="shead__count num">${(allOffers || offers).length}</span>` : ''}</h2>${MODERN ? `<div class="sorts" role="group" aria-label="${esc(t.sortBy)}">${[['smart', t.sortSmart], ['disc', t.sortDisc], ['asc', t.sortAsc], ['desc', t.sortDesc]].map(([k, lab], i) => `<button type="button" data-sort="${k}"${i === 0 ? ' aria-current="true"' : ''}>${esc(lab)}</button>`).join('')}</div>` : `<span class="sortnote">${esc(t.sortSmart)}</span>`}</div>`}
+  ${NO_GRID ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => (MODERN ? cardModern : cardHTML)(o, lang, { link: scope === 'catalog' ? OFFER_BY_ID.has(o.id) : true })).join('\n')}</div>`}
   ${NO_GRID ? '' : `<div id="empty" class="empty" style="display:none"><p id="empty-msg">${esc(t.noResults)}</p><button class="chip" type="button" data-clear="all">${esc(t.clearAll)}</button></div>`}
   ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') || scope === 'catalog' ? '' : `<div class="count" id="count">${esc(t.shown.replace('{n}', String(Math.min(40, offers.length))).replace('{m}', String((allOffers || offers).length)))}</div>
   <div class="more"><button id="more-btn" type="button">${esc(t.loadMore)}</button>${moreRoute ? `<noscript><style>.morelink{display:inline-block}</style></noscript><a class="morelink" href="${esc(pathFor(moreRoute, lang))}" rel="next">${esc(t.loadMore)}</a>` : ''}</div>`}
   ${isHome ? chainsHTML(lang) : ''}
-</main>
-<footer class="site-foot"><div class="wrap foot-in">
+${MODERN ? '</div>' : ''}</main>
+${MODERN ? `<footer class="foot"><div class="wrap">
+  <div class="foot__in">
+    <div>
+      <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="brand__mark">\u20BA</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
+      <p class="note mt-3">${esc(t.sourcesNote)}</p>
+      <p class="note mt-3">${esc(t.disclaimer)}</p>
+    </div>
+    <div><h4>${esc(t.stores)}</h4><ul>${ACTIVE_STORES().slice(0, 7).map((st) => `<li><a href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}">${esc(st.name)}</a></li>`).join('')}</ul></div>
+    <div><h4>${esc(t.pages)}</h4><ul>
+      <li><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a></li>
+      <li><a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a></li>
+      <li><a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a></li>
+      <li><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a></li>
+      <li><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a></li>
+    </ul></div>
+    <div><h4>${esc(t.sources)}</h4><ul>${LEGAL_PAGES.slice(0, 5).map((lp) => `<li><a href="${esc(pathFor({ kind: 'legal', slug: lp.slug }, lang))}">${esc((lp.nav && (lp.nav[lang] || lp.nav.en)) || lp.slug)}</a></li>`).join('')}<li><button type="button" class="linklike" data-consent-open>${esc((CT[lang] || CT.en).settings)}</button></li></ul></div>
+  </div>
+  <div class="foot__bar"><span>${esc(updatedLabel(lang))} · ${esc(t.footNote)}</span><span>\u00A9 2026 ${esc(BRAND[lang] || 'Aktüel Vitrin')}</span></div>
+</div></footer>` : `<footer class="site-foot"><div class="wrap foot-in">
   <div><h2>${esc(t.sources)}</h2><ul>${ACTIVE_STORES().map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener nofollow">${esc(s.name)} — ${esc(s.catalogNote[lang])}</a></li>`).join('')}</ul><p class="small">${esc(t.sourcesNote)}</p></div>
   <div><h2>${esc(route.kind === 'store' ? PRICE_CHECK_T[lang] : t.updated)}</h2><p>${esc(route.kind === 'store' ? checkedLabel(route.store, lang) : updatedLabel(lang) + ' · ' + t.lastChecked)}</p><p class="small">${esc(t.disclaimer)}</p><p class="small">${esc(t.footNote)}</p></div>
 ${legalLinks(lang)}
-</div></footer>
+</div></footer>`}
 ${isHome ? `<div class="sheet" id="rubi-sheet" hidden><div class="sheet-panel rubi-panel"><div class="sheet-head"><h2>Rubi</h2><button type="button" class="sheet-x" data-close>${esc(t.close)}</button></div><div class="sheet-body">${builderHTML(lang)}</div></div></div>` : ''}
 ${scope === 'catalog' ? '' : `
 <div class="sheet" id="filter-sheet" hidden><div class="sheet-panel"><div class="sheet-head"><h2>${esc(t.filter)}</h2><button type="button" class="sheet-x" data-close>${esc(t.close)}</button></div><div class="sheet-body">
@@ -2080,6 +2186,7 @@ writeFileSync('dist/manifest.webmanifest', JSON.stringify({
   ],
 }, null, 2) + '\n');
 copyFileSync('site/app.css', 'dist/assets/app.css');
+copyFileSync('site/vitrin.css', 'dist/assets/vitrin.css');
 copyFileSync('site/app.js', 'dist/assets/app.js');
 copyFileSync('site/lexicon.js', 'dist/assets/lexicon.js');
 copyFileSync('site/list.js', 'dist/assets/list.js');
