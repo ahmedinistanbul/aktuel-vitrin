@@ -1,6 +1,7 @@
 // Build the static site: node build.mjs
 import { createHash } from 'node:crypto';
 import { buildThumbs } from './scripts/thumbs.mjs';
+import { largeImage, chainMaxWidth } from './pipeline/images.mjs';
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
 import { fixBrandUnit, fixDiscount, brandFromTitle, brandKey } from './scripts/ingest/rowrules.mjs';
 import { parseSize, unitPrice } from './pipeline/size.mjs';
@@ -238,6 +239,26 @@ const istDayOf = (v) => { const d = new Date(v); return Number.isNaN(d.getTime()
 const TODAY = istDay();
 const dropExpired = (list) => list.filter((o) => !(o.valid && o.valid.end && o.valid.end < TODAY));
 data.offers = dropExpired(data.offers);
+// The chains' list thumbnails are 95-216px wide and were being stretched by the card.
+// Every stored URL is rewritten to the largest file that chain actually serves, which
+// also fixes the offers already in the catalogue: the transform is part of the URL,
+// so no re-scrape is needed for the chains where it applies.
+let imageUpgraded = 0;
+data.offers = data.offers.map((o) => {
+  const big = largeImage(o.store, o.image);
+  if (big && big !== o.image) imageUpgraded += 1;
+  return big === o.image ? o : { ...o, image: big };
+});
+console.log(`images: ${imageUpgraded} offers now point at the chain's largest file`);
+{
+  const small = data.offers.filter((o) => (chainMaxWidth(o.store) || 9999) < 500).length;
+  const byStore = {};
+  for (const o of data.offers) {
+    const m = chainMaxWidth(o.store);
+    if (m && m < 500) byStore[o.store] = (byStore[o.store] || 0) + 1;
+  }
+  console.log(`images: ${small} offers are on chains that publish nothing wider than 500px ${JSON.stringify(byStore)}`);
+}
 
 const LANGS = ['ar', 'en', 'tr', 'ru'];
 
@@ -1180,6 +1201,7 @@ const chainColor = (id) => {
 };
 const SAVE_T = { ar: 'توفير', tr: 'Tasarruf', en: 'Save', ru: 'Экономия' };
 const CHEAP_T = { ar: 'أرخص عند', tr: 'Daha ucuz:', en: 'Cheaper at', ru: 'Дешевле в' };
+const DISC_T = { ar: 'الخصم', tr: 'İndirim', en: 'Discount', ru: 'Скидка' };
 const RUBI_T = {
   ar: 'قل ميزانيتك، ويبني لك سلة من عروض هذا الأسبوع.',
   tr: 'Bütçeni söyle, bu haftanın fırsatlarından sepet kursun.',
@@ -1206,7 +1228,7 @@ function cardModern(o, lang, opts = {}) {
   return `<article class="card">
   <a class="card__plate"${link ? ` href="${esc(href)}"` : ''} tabindex="-1">
     ${o.discount_pct ? `<span class="badge-off num">\u2212${esc(String(o.discount_pct))}%</span>` : ''}
-    ${src ? `<img src="${esc(src)}"${srcset} alt="${alt}" width="400" height="300" loading="lazy" decoding="async" onerror="this.classList.add('broken')">` : `<span class="thumb-ph"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21 3 16.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg><b>${esc(o.title)}</b></span>`}
+    ${src ? `<img src="${esc(src)}"${srcset} alt="${alt}" width="400" height="300" loading="lazy" decoding="async" onerror="${th ? `this.onerror=null;this.src='${esc(imgOf(o))}'` : "this.classList.add('broken')"}">` : `<span class="thumb-ph"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21 3 16.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg><b>${esc(o.title)}</b></span>`}
   </a>
   <div class="card__body">
     <div class="store"><span class="store__dot" style="background:${esc(chainColor(o.store))}"></span><b>${esc(badgeName(o))}</b></div>
@@ -1768,7 +1790,7 @@ ${NAV_TOGGLE(lang)}</div></header>`}
     <div class="chk" role="checkbox" aria-checked="true" data-f-store=""><span class="chk__box"></span>${esc(t.allOffers)}<span class="chk__n num">${data.offers.length}</span></div>
     ${ACTIVE_STORES().map((st) => `<div class="chk" role="checkbox" aria-checked="false" data-f-store="${esc(st.id)}"><span class="chk__box"></span>${esc(st.name)}<span class="chk__n num">${data.offers.filter((o) => o.store === st.id).length}</span></div>`).join('')}
     <div class="rail__block">
-      <div class="rail__h">${esc(t.discount || '')}</div>
+      <div class="rail__h">${esc(DISC_T[lang] || DISC_T.en)}</div>
       ${[30, 40, 50].map((b) => `<a class="rail__link" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `\u2066${b}%\u2069+` : `%${b}+`)}<span class="num">${data.offers.filter((o) => Number(o.discount_pct) >= b).length}</span></a>`).join('')}
     </div>
     <div class="rubi">
