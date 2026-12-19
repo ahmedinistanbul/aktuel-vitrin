@@ -70,7 +70,10 @@ export function deltaFor(offer, timeline) {
   if (!Number.isFinite(price)) return null;
   const today = String(offer.__day || '').slice(0, 10);
   const earlier = today ? points.filter((p) => p.day < today) : points.slice(0, -1);
-  const lowest = price <= Math.min(...points.map((p) => p.price));
+  // "Lowest we have seen" needs more than one sighting to mean anything. With a
+  // single recorded price every product would be at its own all-time low, which is
+  // a claim about a history that does not exist yet.
+  const lowest = points.length >= 2 && price <= Math.min(...points.map((p) => p.price));
   if (!earlier.length) return { points, lowest, delta: null };
   const prev = earlier[earlier.length - 1];
   const delta = Math.round((price - prev.price) * 100) / 100;
