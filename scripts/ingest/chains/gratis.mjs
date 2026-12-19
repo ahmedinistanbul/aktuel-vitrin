@@ -9,7 +9,7 @@
 import { classifyBim } from '../../../pipeline/taxonomy.mjs';
 import { lira } from '../../../pipeline/parse.mjs';
 
-const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: ahmedinistanbul@gmail.com)';
+const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: contact@aktuel-vitrin.pages.dev)';
 const BASE = 'https://api.gratis.retter.io/1oakekr4e/CALL/Search/search/default';
 const SITE = 'https://www.gratis.com';
 const CATEGORIES = ['501', '502', '503', '504', '505', '506', '507', '508', '509', '510', '511', '514', '515', '516'];
@@ -117,3 +117,4 @@ export default {
     };
   },
 };
+
