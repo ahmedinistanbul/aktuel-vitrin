@@ -1627,6 +1627,9 @@ copyFileSync('site/app.css', 'dist/assets/app.css');
 copyFileSync('site/app.js', 'dist/assets/app.js');
 copyFileSync('site/lexicon.js', 'dist/assets/lexicon.js');
 copyFileSync('site/list.js', 'dist/assets/list.js');
+// The search page's own script. The page referenced it before the build copied it,
+// so /assets/search.js answered 404 and the results never painted.
+copyFileSync('site/search.js', 'dist/assets/search.js');
 copyFileSync('site/og.png', 'dist/assets/og.png');
 // The fonts the site renders with, served from our own origin and covered by the
 // same content hash as every other asset.
