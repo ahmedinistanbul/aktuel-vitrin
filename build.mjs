@@ -388,11 +388,6 @@ const STORES = [
   { id: 'bizimtoptan', name: 'Bizim Toptan', url: 'https://www.bizimtoptan.com.tr/gorulmemis-firsatlar', catalogNote: { ar: 'منتجات الفرص', en: 'Deal products', tr: 'Fırsat Ürünleri' } },
   { id: 'a101', name: 'A101', url: 'https://www.a101.com.tr/aktuel-katalog/', catalogNote: { ar: 'كتالوج أكتويل', en: 'Aktüel catalogue', tr: 'Aktüel katalog' } },
   { id: 'migros', name: 'Migros', url: 'https://www.migros.com.tr/tum-indirimli-urunler-dt-0', catalogNote: { ar: 'كتالوج ميجروس', en: 'Migros catalogue', tr: 'Migros katalog' } },
-  // Mopaş was in STORE_BADGE and in data/chains.json but not here, so ACTIVE_STORES
-  // dropped it: 552 offers carried a store link to /store/mopas/, which was never
-  // built and answered 404, and the store was missing from the nav and the sitemap.
-  // Every store with offers needs a line here, not just a badge.
-  { id: 'mopas', name: 'Mopaş', url: 'https://www.mopas.com.tr/kataloglar', catalogNote: { ar: 'كتالوج موباش', en: 'Mopaş catalogue', tr: 'Mopaş katalog' } },
   { id: 'carrefoursa', name: 'CarrefourSA', url: 'https://www.carrefoursa.com/firsatlar/c/9002', catalogNote: { ar: 'كتالوج كارفور', en: 'CarrefourSA catalogue', tr: 'CarrefourSA katalog' } },
   { id: 'tarimkredi', name: 'Tarım Kredi', url: 'https://www.tarimkredi.org.tr/', catalogNote: { ar: 'أسعار تعاونية الزراعة', en: 'Tarım Kredi prices', tr: 'Tarım Kredi fiyatları' } },
   { id: 'hakmar', name: 'Hakmar', url: 'https://hakmar.com.tr/indirim/', catalogNote: { ar: 'نشرة الخصومات', en: 'Discount bulletin', tr: 'İndirim bülteni' } },
@@ -566,6 +561,27 @@ const updatedLabel = (lang) => {
   }).format(gen);
   return d;
 };
+
+// A store page must say when that chain's prices were last actually read, not when
+// the site was built. Watsons was read at 00:53 and, because a chain already read
+// today is not read again, the 07:35 build printed its own build time on the page:
+// the date looked stale and said nothing about the chain. FRESH carries last_read_at
+// per chain (data/state/<chain>.json last_ok_at, written on every successful read,
+// whether or not the prices changed), and that is what a store page shows.
+const FRESH_BY = new Map(FRESH.map((f) => [f.chain, f]));
+const lastReadAtOf = (store) => {
+  const f = FRESH_BY.get(store);
+  if (f && f.last_read_at) return f.last_read_at;
+  return readAtOf(store) || data.generated_at;
+};
+const checkedLabel = (store, lang) => {
+  const d = new Date(lastReadAtOf(store));
+  if (Number.isNaN(d.getTime())) return updatedLabel(lang);
+  return new Intl.DateTimeFormat(lang === 'ar' ? 'ar' : lang === 'tr' ? 'tr-TR' : 'en-GB', {
+    timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', numberingSystem: 'latn',
+  }).format(d);
+};
+const PRICE_CHECK_T = { ar: 'آخر تحقق من السعر', en: 'Price last checked', tr: 'Fiyat son kontrol' };
 
 // One row of links at the bottom of every page, and only for pages that exist. A
 // link to a page that was never built is a 404 in the footer of the whole site.
@@ -1130,7 +1146,7 @@ ${ICON_LINKS}
 </div></header>
 <main class="wrap" id="main">
   <section class="topbar">
-    ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'baskets') ? '' : `<span class="weekline"><span class="live"></span><span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · <b id="topcount">${(allOffers || offers).length}</b> ${esc(t.offers)}</span>`}
+    ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'baskets') ? '' : `<span class="weekline"><span class="live"></span>${scope === 'store' ? '' : `<span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · `}<b id="topcount">${(allOffers || offers).length}</b> ${esc(t.offers)}</span>`}
     <h1 class="h1-compact">${esc(h1)}</h1>
     ${scope === 'store' ? staleBar(route.store, lang) : ''}
     ${(() => {
@@ -1162,7 +1178,7 @@ ${ICON_LINKS}
 </main>
 <footer class="site-foot"><div class="wrap foot-in">
   <div><h2>${esc(t.sources)}</h2><ul>${ACTIVE_STORES().map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener nofollow">${esc(s.name)} — ${esc(s.catalogNote[lang])}</a></li>`).join('')}</ul><p class="small">${esc(t.sourcesNote)}</p></div>
-  <div><h2>${esc(t.updated)}</h2><p>${esc(updatedLabel(lang))} · ${esc(t.lastChecked)}</p><p class="small">${esc(t.disclaimer)}</p><p class="small">${esc(t.footNote)}</p></div>
+  <div><h2>${esc(route.kind === 'store' ? PRICE_CHECK_T[lang] : t.updated)}</h2><p>${esc(route.kind === 'store' ? checkedLabel(route.store, lang) : updatedLabel(lang) + ' · ' + t.lastChecked)}</p><p class="small">${esc(t.disclaimer)}</p><p class="small">${esc(t.footNote)}</p></div>
 ${legalLinks(lang)}
 </div></footer>
 ${isHome ? `<div class="sheet" id="rubi-sheet" hidden><div class="sheet-panel rubi-panel"><div class="sheet-head"><h2>Rubi</h2><button type="button" class="sheet-x" data-close>${esc(t.close)}</button></div><div class="sheet-body">${builderHTML(lang)}</div></div></div>` : ''}
