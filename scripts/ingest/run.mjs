@@ -37,6 +37,12 @@ for (const file of readdirSync('scripts/ingest/chains').filter((f) => f.endsWith
   CHAINS[mod.id] = { ...mod, days: cfg.days || mod.days || [], enabled: cfg.enabled !== false, blocker_note: cfg.blocker || null };
 }
 
+// The KV namespace id is written once, in worker/wrangler.toml, where Cloudflare
+// needs it to deploy the API. Nothing in code repeats it.
+const KV_NS = (readFileSync(new URL('../../worker/wrangler.toml', import.meta.url), 'utf8').match(/id\s*=\s*"([0-9a-f]{32})"/) || [])[1];
+if (!KV_NS) throw new Error('KV namespace id missing from worker/wrangler.toml');
+
+
 const args = process.argv.slice(2);
 const flag = (n) => args.includes('--' + n);
 const value = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
@@ -200,7 +206,7 @@ try {
   };
   writeFileSync('/tmp/ingest-status.json', JSON.stringify(status));
   const token = (() => { try { return readFileSync('.cf_token', 'utf8').trim(); } catch { return ''; } })();
-  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', 'ingest:status', '--path', '/tmp/ingest-status.json', '--remote'], {
+  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', KV_NS, 'ingest:status', '--path', '/tmp/ingest-status.json', '--remote'], {
     stdio: 'pipe', env: { ...process.env, CLOUDFLARE_API_TOKEN: token },
   });
   console.log('status pushed to the Worker');
@@ -209,3 +215,4 @@ try {
 }
 
 process.exit(failures ? 1 : 0);
+
