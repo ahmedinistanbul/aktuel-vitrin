@@ -674,3 +674,19 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 .lcmp li a { text-decoration: none; font-weight: 700; color: var(--brand, #103d2c); }
 .lcmp .lunit { color: var(--muted, #6b7280); font-size: .8rem; }
 .lcmp .lsince { display: inline; }
+
+
+/* The cookie/storage bar. It sits above the list bar so the two never overlap, and
+   it stays out of the way of the page: the content is never pushed down by it. */
+.cookiebar{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#12100e;color:#f6f2ec;box-shadow:0 -6px 24px rgba(0,0,0,.28)}
+.cookiebar[hidden]{display:none}
+.cookiebar-in{max-width:1080px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.cookiebar-txt{flex:1 1 320px;min-width:0}
+.cookiebar-txt b{display:block;font-size:15px;margin-bottom:2px}
+.cookiebar-txt p{margin:0;font-size:13px;line-height:1.45;color:#cfc7bd}
+.cookiebar-btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cookiebar .chip{background:#f6f2ec;color:#12100e;border-color:transparent}
+.cookiebar .chip.ghost{background:transparent;color:#f6f2ec;border:1px solid #4a423a}
+.cookiebar-link{color:#f6f2ec;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.linklike{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media (max-width:520px){.cookiebar-in{gap:8px}.cookiebar-btns{width:100%}}
