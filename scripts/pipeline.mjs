@@ -25,10 +25,10 @@ import { createHash } from 'node:crypto';
 import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validate, minProductsFor, stillOnSale, lastRuns, runForStatus, isDue, completeness, dropCheck } from './ingest/lib.mjs';
 import { freshnessFromDisk } from './ingest/freshness.mjs';
 
-// The KV namespace id is written once, in worker/wrangler.toml, where Cloudflare
-// needs it to deploy the API. Nothing in code repeats it.
-const KV_NS = (readFileSync(new URL('../worker/wrangler.toml', import.meta.url), 'utf8').match(/id\s*=\s*"([0-9a-f]{32})"/) || [])[1];
-if (!KV_NS) throw new Error('KV namespace id missing from worker/wrangler.toml');
+// The KV namespace id is not in the repo: it arrives as KV_NAMESPACE_ID from the
+// workflow secret, so a public tree carries no account identifier.
+const KV_NS = process.env.KV_NAMESPACE_ID;
+if (!KV_NS) throw new Error('KV_NAMESPACE_ID is not set');
 
 
 const args = process.argv.slice(2);
