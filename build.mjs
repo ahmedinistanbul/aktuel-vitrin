@@ -76,7 +76,19 @@ const PRICE_FILES = (() => {
   const out = [];
   for (const f of readdirSync(dir)) {
     if (!f.endsWith('.json')) continue;
-    try { out.push(JSON.parse(readFileSync(dir + '/' + f, 'utf8'))); } catch { /* a half-written file is not a price */ }
+    let j = null;
+    try { j = JSON.parse(readFileSync(dir + '/' + f, 'utf8')); } catch { /* a half-written file is not a price */ continue; }
+    // Two shapes live in this folder: the weekly snapshot ({week, rows}) and the
+    // per-chain daily read ({store, catalog, valid, offers}). Only the first was read
+    // here, so every per-chain day was collected and then ignored, and a product read
+    // twice in a week showed no change at all. A daily read is turned into the same
+    // row shape, dated by the catalogue's own first valid day: the price is the one
+    // that read recorded, not a later one.
+    if (!Array.isArray(j.rows) && Array.isArray(j.offers)) {
+      const day = (j.valid && (j.valid.start || j.valid.end)) || j.day || '';
+      j = { week: f.replace('.json', ''), day, rows: j.offers.map((o) => ({ ...o, store: o.store || j.store, day: o.day || day })) };
+    }
+    if (Array.isArray(j.rows)) out.push(j);
   }
   return out;
 })();
@@ -445,9 +457,6 @@ const STORES = [
   { id: 'bizimtoptan', name: 'Bizim Toptan', url: 'https://www.bizimtoptan.com.tr/gorulmemis-firsatlar', catalogNote: { ar: 'منتجات الفرص', en: 'Deal products', tr: 'Fırsat Ürünleri' } },
   { id: 'a101', name: 'A101', url: 'https://www.a101.com.tr/aktuel-katalog/', catalogNote: { ar: 'كتالوج أكتويل', en: 'Aktüel catalogue', tr: 'Aktüel katalog' } },
   { id: 'migros', name: 'Migros', url: 'https://www.migros.com.tr/tum-indirimli-urunler-dt-0', catalogNote: { ar: 'كتالوج ميجروس', en: 'Migros catalogue', tr: 'Migros katalog' } },
-  { id: 'macrocenter', name: 'Macrocenter', url: 'https://www.macrocenter.com.tr/tum-indirimli-urunler', catalogNote: { ar: 'عروض ماكروسنتر', en: 'Macrocenter deals', tr: 'Macrocenter indirimleri' } },
-  { id: 'gurmar', name: 'Gürmar', url: 'https://www.gurmar.com.tr/katalog-indirimleri-l', catalogNote: { ar: 'عروض غورمار', en: 'Gürmar catalogue deals', tr: 'Gürmar katalog indirimleri' } },
-  { id: 'ikea', name: 'IKEA', url: 'https://www.ikea.com.tr/sayfalar/kis-indirimi', catalogNote: { ar: 'تخفيضات IKEA', en: 'IKEA sale', tr: 'IKEA indirimi' } },
   { id: 'carrefoursa', name: 'CarrefourSA', url: 'https://www.carrefoursa.com/firsatlar/c/9002', catalogNote: { ar: 'كتالوج كارفور', en: 'CarrefourSA catalogue', tr: 'CarrefourSA katalog' } },
   { id: 'tarimkredi', name: 'Tarım Kredi', url: 'https://www.tkkoop.com.tr/haftalik-kampanyalar', catalogNote: { ar: 'عروض كوب ماركت الأسبوعية', en: 'Weekly Koop Market campaigns', tr: 'Haftalık Koop Market kampanyaları' } },
   { id: 'yunus', name: 'Yunus Market', url: 'https://www.yunusonline.com/', catalogNote: { ar: 'أسعار Yunus أونلاين', en: 'Yunus Online prices', tr: 'Yunus Online fiyatları' } },
@@ -464,7 +473,7 @@ const STORES = [
 ];
 
 const STORE_BY_ID = Object.fromEntries(STORES.map((x) => [x.id, x]));
-const STORE_BADGE = { mopas: 'Mopaş', bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', a101: 'A101', migros: 'Migros', carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar', happy: 'Happy Center', gratis: 'Gratis', watsons: 'Watsons', teknosa: 'Teknosa', vatan: 'Vatan Bilgisayar', rossmann: 'Rossmann', hakmarexpress: 'Hakmar Express', kimmarket: 'Kim Market', yunus: 'Yunus Market', macrocenter: 'Macrocenter', gurmar: 'Gürmar', ikea: 'IKEA'};
+const STORE_BADGE = { mopas: 'Mopaş', bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', a101: 'A101', migros: 'Migros', carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar', happy: 'Happy Center', gratis: 'Gratis', watsons: 'Watsons', teknosa: 'Teknosa', vatan: 'Vatan Bilgisayar', rossmann: 'Rossmann', hakmarexpress: 'Hakmar Express', kimmarket: 'Kim Market', yunus: 'Yunus Market'};
 const ACTIVE_STORES = () => STORES.filter((st) => data.offers.some((o) => o.store === st.id));
 
 // Chains we present but do not read at product level. Each URL is the chain's
@@ -686,6 +695,7 @@ const pathFor = (route, lang) => {
   if (route.kind === 'calendar') return `${base}calendar/`;
   if (route.kind === 'monthly') return `${base}prices/`;
   if (route.kind === 'best') return `${base}best/`;
+  if (route.kind === 'drops') return `${base}drops/`;
   if (route.kind === 'baskets') return `${base}baskets/`;
   if (route.kind === 'brand') return `${base}brand/${route.slug}/`;
   if (route.kind === 'list') return `${base}list/`;
@@ -1035,6 +1045,35 @@ function bestBlock(lang) {
   return `<section class="bestlist"><p class="mlead">${esc(t.bestRule)}</p><ol class="bestul">${li}</ol></section>`;
 }
 
+// The products whose price fell since the last time we read them. The delta comes
+// from scripts/pricehistory.mjs, the same rule the cards and the offer pages use, so
+// a product that says "down 12%" on its card appears here with the same number.
+const DROPS_T = {
+  ar: { name: 'المنخفضات',
+        lead: 'منتجات نزل سعرها عن آخر قراءة لينا. الرقم من قراءتنا نفسها، مش تقدير.',
+        empty: 'مفيش منتج نزل سعره في القراءة الحالية.',
+        note: 'بنعرض {n} منتج نزل سعرهم، الأكبر نزولاً الأول.' },
+  en: { name: 'Price drops',
+        lead: 'Products whose price fell since we last read them. The number comes from our own readings, not an estimate.',
+        empty: 'No product has dropped since the last reading.',
+        note: 'Showing {n} products that fell, biggest drop first.' },
+  tr: { name: 'Fiyatı düşenler',
+        lead: 'Son okumamızdan beri fiyatı düşen ürünler. Rakam kendi okumamızdan, tahmin değil.',
+        empty: 'Son okumada fiyatı düşen ürün yok.',
+        note: 'Fiyatı düşen {n} ürün, en çok düşen önce.' },
+};
+function dropsBlock(lang) {
+  const t2 = DROPS_T[lang] || DROPS_T.en;
+  const rows = data.offers
+    .map((o) => ({ o, ph: priceDeltaOf(o) }))
+    .filter((x) => x.ph && x.ph.delta !== null && x.ph.delta < 0)
+    .sort((a, b) => (a.ph.pct === null ? 0 : a.ph.pct) - (b.ph.pct === null ? 0 : b.ph.pct))
+    .slice(0, 120);
+  if (!rows.length) return `<section class="drops"><p class="listempty">${esc(t2.empty)}</p></section>`;
+  return `<section class="drops"><p class="small">${esc(t2.note.replace('{n}', String(rows.length)))}</p>`
+    + `<div class="grid">${rows.map((x) => cardHTML(x.o, lang)).join('\n')}</div></section>`;
+}
+
 function monthlyBlock(lang) {
   const t = T[lang];
   const weeks = HISTORY.map((h) => h.week).sort();
@@ -1256,7 +1295,7 @@ ${ICON_LINKS}
 <a class="skip" href="#main">${esc(lang === 'ar' ? 'تخطَّ إلى المحتوى' : lang === 'tr' ? 'İçeriğe geç' : 'Skip to content')}</a>
 <header class="site-head"><div class="wrap head-in">
   <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
-  <nav class="head-nav">${ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('')}<a href="${esc(pathFor({ kind: 'baskets' }, lang))}">${esc(t.baskets)}</a><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a><a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a></nav>
+  <nav class="head-nav">${ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('')}<a href="${esc(pathFor({ kind: 'baskets' }, lang))}">${esc(t.baskets)}</a><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a><a href="${esc(pathFor({ kind: 'drops' }, lang))}">${esc((DROPS_T[lang] || DROPS_T.en).name)}</a><a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a></nav>
   <div class="lang">${langLinks}</div>
 </div></header>
 <main class="wrap" id="main">
@@ -1277,7 +1316,7 @@ ${ICON_LINKS}
       return '';
     })()}
   </section>
-  ${scope === 'searchIndex' ? searchIndexBlock(lang) : scope === 'baskets' ? basketsBlock(lang) : scope === 'brand' ? brandBlock(lang, route) : scope === 'best' ? bestBlock(lang) : scope === 'monthly' ? monthlyBlock(lang) : scope === 'calendar' ? calendarTable(lang) : scope === 'list' ? `<section id="list-root" class="listpage"></section>` : scope === 'catalog' ? '' : `<section class="controls">
+  ${scope === 'searchIndex' ? searchIndexBlock(lang) : scope === 'baskets' ? basketsBlock(lang) : scope === 'brand' ? brandBlock(lang, route) : scope === 'best' ? bestBlock(lang) : scope === 'drops' ? dropsBlock(lang) : scope === 'monthly' ? monthlyBlock(lang) : scope === 'calendar' ? calendarTable(lang) : scope === 'list' ? `<section id="list-root" class="listpage"></section>` : scope === 'catalog' ? '' : `<section class="controls">
     <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}"></label>
     ${NO_GRID ? '' : `<button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>${esc(t.filter)}</span><span class="fcount" id="fcount" hidden>0</span></button>`}
   </section>`}
@@ -1327,7 +1366,7 @@ ${cookieBar(lang)}
 // arbitrary query, so these are the queries that get a real, server-rendered, linkable
 // page: the ones the chains' own titles say people are buying.
 const SEARCH_TERMS = topTerms(data.offers, { limit: 40 });
-const routes = [{ kind: 'home' }, { kind: 'calendar' }, { kind: 'list' }, { kind: 'searchIndex' }, { kind: 'monthly' }, { kind: 'best' }, { kind: 'baskets' }];
+const routes = [{ kind: 'home' }, { kind: 'calendar' }, { kind: 'list' }, { kind: 'searchIndex' }, { kind: 'monthly' }, { kind: 'best' }, { kind: 'drops' }, { kind: 'baskets' }];
 for (const lp of LEGAL_PAGES) routes.push({ kind: 'legal', slug: lp.slug });
 // One page per staple query, in each language: the queries people actually type,
 // answered without JavaScript. Anything else still needs the script.
@@ -1543,7 +1582,7 @@ ${ICON_LINKS}
 </head>
 <body data-lang="${lang}">
 <header class="site-head"><div class="wrap head-in"><a class="brand" href="${esc(home)}"><span class="dot">₺</span>${esc(BRAND[lang])}</a>
-<nav class="head-nav"><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a><a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a></nav></div></header>
+<nav class="head-nav"><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a><a href="${esc(pathFor({ kind: 'drops' }, lang))}">${esc((DROPS_T[lang] || DROPS_T.en).name)}</a><a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a></nav></div></header>
 <main class="wrap" id="main">
 <h1>${esc(t.notFoundTitle)}</h1>
 <p class="lead">${esc(t.notFoundLead)}</p>
@@ -1603,7 +1642,7 @@ ${ICON_LINKS}
 </head>
 <body data-lang="${lang}">
 <header class="site-head"><div class="wrap head-in"><a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang])}</a>
-<nav class="head-nav"><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a><a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a></nav></div></header>
+<nav class="head-nav"><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a><a href="${esc(pathFor({ kind: 'drops' }, lang))}">${esc((DROPS_T[lang] || DROPS_T.en).name)}</a><a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a></nav></div></header>
 <main class="wrap legal" id="main">
 <h1>${esc(title)}</h1>
 ${updated}
@@ -1731,6 +1770,13 @@ for (const lang of LANGS) {
       scope = 'best';
       h1 = t.bestDeals;
       lead = t.bestLead;
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+    } else if (route.kind === 'drops') {
+      scope = 'drops';
+      const dt = DROPS_T[lang] || DROPS_T.en;
+      h1 = dt.name;
+      lead = dt.lead;
       title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
     } else if (route.kind === 'monthly') {
