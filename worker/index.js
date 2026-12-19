@@ -14,11 +14,19 @@ const SOK_URL = 'https://www.sokmarket.com.tr/indirimli-urunler-cms-pl1';
 const STATE = 'state:v1';
 const SNAPSHOT = 'offers:v1';
 
-// Product descriptions live in their own key. The snapshot has exactly one
+// Product descriptions live in their own keys. The snapshot has exactly one
 // writer (the gated publisher); the description backfill used to rewrite the
 // snapshot itself, which let a second writer exist. It now writes here, and the
 // API merges these into the offers it serves.
+//
+// One key per description used to be the plan, but the read side needs every
+// description at once and KV has no bulk read. So a backfill round writes ONE
+// append-only key holding just the lines it produced, named by time and a random
+// suffix: two rounds running at the same time can never overwrite each other, and
+// nothing is read before writing. The publisher folds these into the snapshot and
+// the descriptions key, then deletes them (scripts/pipeline.mjs, merge-descriptions).
 const DESCRIPTIONS = 'descriptions:v1';
+const DESC_DELTA_PREFIX = 'descdelta:v1:';
 async function descMap(env) { return (await env.DEALS.get(DESCRIPTIONS, 'json')) || {}; }
 function withDescs(snap, descs) {
   if (!snap || !snap.offers) return snap;
@@ -30,16 +38,17 @@ async function loadSnap(env) {
   return snap ? withDescs(snap, descs) : snap;
 }
 async function saveDescs(env, offers) {
-  const m = await descMap(env);
-  let n = 0;
+  const fresh = {};
   for (const o of offers) {
     if (!o.desc || !o.desc.ar || !o.desc.en || !o.desc.tr) continue;
-    const cur = m[o.id];
-    if (cur && cur.ar === o.desc.ar && cur.en === o.desc.en && cur.tr === o.desc.tr) continue;
-    m[o.id] = { ar: o.desc.ar, en: o.desc.en, tr: o.desc.tr };
-    n++;
+    fresh[o.id] = { ar: o.desc.ar, en: o.desc.en, tr: o.desc.tr };
   }
-  if (n) await env.DEALS.put(DESCRIPTIONS, JSON.stringify(m));
+  const n = Object.keys(fresh).length;
+  if (!n) return 0;
+  const key = DESC_DELTA_PREFIX + Date.now() + ':' + crypto.randomUUID().slice(0, 8);
+  // Fourteen days: long enough for several publishes to fold it in, short enough
+  // that a delta nobody merged cannot sit in the namespace forever.
+  await env.DEALS.put(key, JSON.stringify(fresh), { expirationTtl: 14 * 86400 });
   return n;
 }
 const SOK_LIST_PAGES = 12;
@@ -60,19 +69,54 @@ async function getText(url, tries = 2) {
   throw last;
 }
 
+// Every URL this worker fetches is a shop page it already knows. The allowlist is
+// explicit rather than derived, so adding a chain means adding its host here on
+// purpose. A URL from a request body, a redirect or a saved value that is not on
+// this list never leaves the edge.
+const ALLOW_HOSTS = new Set([
+  'www.bim.com.tr', 'www.sokmarket.com.tr', 'www.bizimtoptan.com.tr',
+  'www.a101.com.tr', 'www.migros.com.tr', 'www.carrefoursa.com', 'www.rossmann.com.tr',
+  'www.gratis.com', 'www.watsons.com.tr', 'www.teknosa.com', 'www.vatanbilgisayar.com',
+  'www.ikea.com.tr', 'www.macrocenter.com.tr', 'www.mopas.com.tr', 'www.hakmarexpress.com.tr',
+  'www.tarimkredi.com.tr', 'www.yunusonline.com', 'www.happycenter.com.tr', 'www.kimmak.com',
+  'aktuel-vitrin.pages.dev',
+]);
+const MAX_BODY = 6e6;
+const FETCH_TIMEOUT_MS = 15000;
+
+function assertFetchable(raw) {
+  let u;
+  try { u = new URL(raw); } catch { throw new Error('refused url'); }
+  if (u.protocol !== 'https:') throw new Error('refused non-https url');
+  if (!ALLOW_HOSTS.has(u.hostname)) throw new Error('refused host ' + u.hostname);
+  return u;
+}
+
 async function getOnce(url) {
-  const res = await fetch(url, {
-    headers: {
-      'User-Agent': UA,
-      Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-      'Accept-Language': 'tr,en;q=0.8',
-      'Cache-Control': 'no-cache',
-      Referer: 'https://www.bizimtoptan.com.tr/',
-    },
-    redirect: 'follow',
-  });
+  assertFetchable(url);
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), FETCH_TIMEOUT_MS);
+  let res;
+  try {
+    res = await fetch(url, {
+      headers: {
+        'User-Agent': UA,
+        Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'Accept-Language': 'tr,en;q=0.8',
+        'Cache-Control': 'no-cache',
+        Referer: 'https://www.bizimtoptan.com.tr/',
+      },
+      redirect: 'follow',
+      signal: ctl.signal,
+    });
+  } finally { clearTimeout(timer); }
+  // A redirect is a second hop, and it gets checked too: a shop URL that bounces
+  // to another host is refused rather than followed.
+  if (res.url && res.url !== url) assertFetchable(res.url);
   if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + url);
-  return await res.text();
+  const text = await res.text();
+  if (text.length > MAX_BODY) throw new Error('response too large: ' + text.length + ' bytes');
+  return text;
 }
 
 function weekLabel(d) {
@@ -451,6 +495,7 @@ export default {
     return new Response('Aktüel Vitrin refresh API. See /api/meta.json', { headers: CORS });
   },
 };
+
 
 
 
