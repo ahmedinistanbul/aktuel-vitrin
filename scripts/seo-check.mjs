@@ -44,7 +44,14 @@ for (const f of files) {
   if (!canonical) problems.push({ url, problem: 'no canonical' });
 
   const alts = [...html.matchAll(/<link rel="alternate" hreflang="([a-z-]+)" href="([^"]*)"/g)].map((m) => m[1]);
-  const missing = LANGS.filter((l) => !alts.includes(l));
+  // An offer page is one URL carrying every language inside it (div.langsec per
+  // language, chosen in the browser), so there are no separate language URLs to
+  // declare: ?lang= is the same document. Declaring four alternates that all resolve
+  // to one Arabic-by-default document is what a search engine reads as duplicate
+  // language versions. Such a page is checked for its canonical only; every other
+  // page still has to declare each language.
+  const oneUrlManyLanguages = /class="langsec"/.test(html);
+  const missing = oneUrlManyLanguages ? [] : LANGS.filter((l) => !alts.includes(l));
   if (missing.length) problems.push({ url, problem: `hreflang missing ${missing.join(',')}` });
 
   // A tag that is never closed swallows whatever follows it. An unterminated
@@ -159,3 +166,4 @@ for (const [k, n] of Object.entries(byProblem).sort((a, b) => b[1] - a[1])) {
 }
 for (const p of problems.slice(0, 12)) console.log(`  - ${p.url}  ${p.problem}`);
 process.exit(fatal.length ? 1 : 0);
+
