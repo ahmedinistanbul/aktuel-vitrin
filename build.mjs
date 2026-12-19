@@ -869,8 +869,16 @@ function cardHTML(o, lang, opts = {}) {
   // map the offer pages are generated from, never a hand-kept list.
   const wrap = opts.link === false ? 'div' : 'a';
   const open = wrap === 'a' ? `<a class="card" href="${esc(offerPath(lang, o.id))}">` : '<div class="card card-static">';
+  // A chain that ships no image, and a chain whose image host refuses the request,
+  // both used to leave an empty white box under the badges. The card now draws a
+  // labelled tile instead: the category in the visitor's language, so the card still
+  // says what the thing is when the picture is missing.
+  const ph = `<span class="thumb-ph"><b>${esc(CAT_BY_SLUG[o.category] ? CAT_BY_SLUG[o.category][lang] : '')}</b></span>`;
+  const img = imgOf(o)
+    ? `<img src="${esc(imgOf(o))}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="400" height="320" loading="${IMG_SEQ++ < 6 ? 'eager' : 'lazy'}" decoding="async" onerror="this.classList.add('broken')">`
+    : '';
   return `${open}
-<div class="thumb">${o.discount_pct ? `<span class="disc">\u2212${o.discount_pct}%</span>` : ''}<span class="addbtn" role="button" tabindex="0" data-add="${esc(o.id)}" aria-label="${esc(t.addToList)}">+</span><span class="store ${o.store}">${STORE_BADGE[o.store]}</span>${o.store === 'bizimtoptan' ? `<span class="caselab">${esc(t.casePrice)}</span>` : ''}<img src="${esc(imgOf(o))}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="400" height="320" loading="${IMG_SEQ++ < 6 ? 'eager' : 'lazy'}" decoding="async" onerror="this.style.visibility='hidden'"></div>
+<div class="thumb${img ? '' : ' noimg'}">${o.discount_pct ? `<span class="disc">\u2212${o.discount_pct}%</span>` : ''}<span class="addbtn" role="button" tabindex="0" data-add="${esc(o.id)}" aria-label="${esc(t.addToList)}">+</span><span class="store ${o.store}">${STORE_BADGE[o.store]}</span>${o.store === 'bizimtoptan' ? `<span class="caselab">${esc(t.casePrice)}</span>` : ''}${img}${ph}</div>
 <div class="body">${o.brand ? `<div class="brandline">${esc(o.brand)}</div>` : ''}<h3 class="title">${esc(o.title)}</h3>${o.unit ? `<div class="unit">\u2066${esc(o.unit)}\u2069</div>` : ''}
 <div class="prices"><span class="price"><span class="num">${esc(pr.num)}</span><span class="cur">${pr.cur}</span></span>${o.old_price ? `<span class="old">${money(o.old_price, lang)}</span>` : ''}</div>
 ${(() => {
