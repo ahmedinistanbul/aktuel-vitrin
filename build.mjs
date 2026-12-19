@@ -271,6 +271,7 @@ const T = {
     archiveLink: 'أرشيف كتالوجات هذا المتجر',
     calendar: 'مواعيد الكتالوجات',
     priceIndex: 'مؤشر الأسعار',
+    priceIndexScope: 'المؤشر يغطي متاجر السوبرماركت والصيدليات ومتاجر التنظيف فقط. متاجر الإلكترونيات والأثاث تبيع أشياء أخرى، ومتوسطها لا يُقارن بمتوسط سعر المنتج في السوبرماركت.',
     priceIndexLead: 'متوسط سعر المنتج الواحد: المنتجات التي ظهرت في كل أسبوع سجّلناه، لكل متجر على حدة، بسعر آخر أسبوع مسجّل. لا نضيف تقديراً ولا نقطة بداية من عندنا.',
     basedOnWeeks: 'مبني على {n}',
     weekOne: 'أسبوع واحد مسجّل',
@@ -349,6 +350,7 @@ const T = {
     archiveLink: "This store's catalogue archive",
     calendar: 'Catalogue calendar',
     priceIndex: 'Price index',
+    priceIndexScope: 'The index covers supermarkets, pharmacies and household shops only. Electronics and furniture stores sell other things, and their average is not comparable with a supermarket product average.',
     priceIndexLead: 'The average price of one product: the products that appear in every week we recorded, per chain, at the last recorded week\u2019s price. No estimate and no baseline of our own.',
     basedOnWeeks: 'Based on {n}',
     weekOne: 'recorded week',
@@ -427,6 +429,7 @@ const T = {
     archiveLink: 'Bu marketin katalog arşivi',
     calendar: 'Katalog takvimi',
     priceIndex: 'Fiyat endeksi',
+    priceIndexScope: 'Endeks yalnızca marketleri, kişisel bakım ve temizlik mağazalarını kapsar. Elektronik ve mobilya mağazaları başka ürünler satar; ortalamaları market ürün ortalamasıyla karşılaştırılamaz.',
     priceIndexLead: 'Tek bir ürünün ortalama fiyatı: kaydettiğimiz her haftada görünen ürünler, zincir bazında, son kaydedilen haftanın fiyatıyla. Kendi tahminimizi veya başlangıç noktamızı eklemiyoruz.',
     basedOnWeeks: '{n} haftaya dayanıyor',
     weekOne: 'kayıtlı hafta',
@@ -519,6 +522,7 @@ T.ru = {
  "archiveLink": "Архив каталогов этого магазина",
  "calendar": "Календарь каталогов",
  "priceIndex": "Индекс цен",
+ "priceIndexScope": "Индекс охватывает только супермаркеты, аптеки и магазины бытовой химии. Магазины электроники и мебели продают другое, и их средняя цена несравнима со средней ценой продукта в супермаркете.",
  "priceIndexLead": "Средняя цена одного товара: товары, которые были в каждом записанном нами недельном каталоге, по каждой сети, по цене последней записанной недели. Без оценок и без догадок.",
  "basedOnWeeks": "На основе {n}",
  "weekOne": "записанной недели",
@@ -1108,8 +1112,14 @@ function cardHTML(o, lang, opts = {}) {
   // labelled tile instead: the category in the visitor's language, so the card still
   // says what the thing is when the picture is missing.
   const ph = `<span class="thumb-ph"><b>${esc(CAT_BY_SLUG[o.category] ? CAT_BY_SLUG[o.category][lang] : '')}</b></span>`;
+  const seq = IMG_SEQ++;
+  // The first card's picture is the LCP element on every list page (measured: 8.8 s
+  // on a throttled phone, and 90% of that was this one image loading from the
+  // store's CDN), so it is marked high priority and asked for first. Two are eager
+  // and the rest lazy: six eager images competed with it for the same connection.
+  const prio = seq === 0 ? ' loading="eager" fetchpriority="high"' : seq < 2 ? ' loading="eager"' : ' loading="lazy"';
   const img = imgOf(o)
-    ? `<img src="${esc(imgOf(o))}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="400" height="320" loading="${IMG_SEQ++ < 6 ? 'eager' : 'lazy'}" decoding="async" onerror="this.classList.add('broken')">`
+    ? `<img src="${esc(imgOf(o))}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="400" height="320"${prio} decoding="async" onerror="this.classList.add('broken')">`
     : '';
   return `${open}
 <div class="thumb${img ? '' : ' noimg'}">${o.discount_pct ? `<span class="disc">\u2212${o.discount_pct}%</span>` : ''}<span class="addbtn" role="button" tabindex="0" data-add="${esc(o.id)}" aria-label="${esc(t.addToList)}">+</span><span class="store ${o.store}"${badgeStyle(o.store)}>${STORE_BADGE[o.store]}</span>${o.store === 'bizimtoptan' ? `<span class="caselab">${esc(t.casePrice)}</span>` : ''}${img}${ph}</div>
@@ -1354,7 +1364,15 @@ function monthlyBlock(lang) {
   // Each chain's basket is its own set of products, so four baskets side by side
   // are four different things: the cross-store row is gone. What is left is each
   // chain's own basket followed across the weeks we recorded.
-  const stores = ACTIVE_STORES().map((st) => st.id);
+  // A price index is a comparison, so the shops in it have to sell comparable things.
+  // Teknosa, Vatan and IKEA are real stores with real offers and they stay on the
+  // site, but their average product price (28.905,06 and 26.706,50 on 19 Dec) sat
+  // beside BIM's 824,22 as if a fridge and a kilo of tomatoes were the same unit.
+  // They are named here rather than derived from categories, because several grocery
+  // chains still carry their own untranslated category names, and a share test would
+  // quietly drop those chains instead of these three.
+  const NOT_GROCERY = new Set(['teknosa', 'vatan', 'ikea']);
+  const stores = ACTIVE_STORES().map((st) => st.id).filter((id) => !NOT_GROCERY.has(id));
   const keys = stores;
   const basket = {};
   for (const k of keys) {
@@ -1393,6 +1411,7 @@ function monthlyBlock(lang) {
   <p class="mlead"><b>${esc(based)}</b> ${esc(weeks.length === 1 ? t.weekOne : t.weeksMany)} · ${esc(from)}${weeks.length > 1 ? ` — ${esc(to)}` : ''}${weeks.length === 1 ? ` · ${esc(t.needTwo)}` : ''}</p>
   <ul class="mcards">${cards}</ul>
   <p class="mnote">${esc(t.priceCountNote)}</p>
+  <p class="mnote">${esc(t.priceIndexScope)}</p>
 </section>`;
 }
 
@@ -2501,7 +2520,7 @@ ${NAV_TOGGLE(lang)}</div></header>
   ${staleBar(o.store, lang)}
   <article class="offer">
     <div class="offer-media">
-      <div class="offer-img"><span class="store ${o.store}"${badgeStyle(o.store)}>${esc(storeName)}</span><img src="${esc(img)}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="600" height="600"></div>
+      <div class="offer-img"><span class="store ${o.store}"${badgeStyle(o.store)}>${esc(storeName)}</span><img src="${esc(img)}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="600" height="600" fetchpriority="high" decoding="async"></div>
     </div>
     <div class="offer-body">
       <div class="row1"><span class="store ${o.store}"${badgeStyle(o.store)}>${esc(storeName)}</span><span class="cat">${esc(catName)}</span></div>
@@ -2626,10 +2645,21 @@ if (ONLY.includes('ar')) {
     const mineTokens = new Set(String(o.title || '').toLowerCase().split(/[^a-zçğıöşü0-9]+/).filter((w) => w.length >= 4));
     const shares = (x) => String(x.title || '').toLowerCase().split(/[^a-zçğıöşü0-9]+/).some((w) => w.length >= 4 && mineTokens.has(w));
     const mine = new Set(kindOf(o.title));
-    const sameThing = mine.size ? pool.filter((x) => kindOf(x.title).some((w) => mine.has(w))) : [];
-    const sameKind = pool.filter((x) => x.category === o.category && shares(x));
-    const sameCat = pool.filter((x) => x.category === o.category);
-    const sameChain = data.offers.filter((x) => x.id !== o.id && x.store === o.store && x.category === o.category);
+    // A related strip is read as "more of the same kind of thing", so a candidate
+    // has to be in the same price league as well. The aisle alone is not enough: a
+    // 62,45 TL kilo of potatoes was ending with an 869,96 TL Lego set, because the toy
+    // ("Patates Kizartmasi Kamyonu") is filed under fruit and veg by the chain's own
+    // catalogue and shares the word "patates". Four times up or down is the band
+    // where a shopper still reads the two as alternatives; outside it the strip
+    // shows the nearest real thing or nothing at all.
+    const league = (x) => {
+      const mine2 = Number(o.price); const theirs = Number(x.price);
+      return mine2 > 0 && theirs > 0 && theirs <= mine2 * 4 && theirs >= mine2 * 0.25;
+    };
+    const sameThing = mine.size ? pool.filter((x) => kindOf(x.title).some((w) => mine.has(w)) && league(x)) : [];
+    const sameKind = pool.filter((x) => x.category === o.category && shares(x) && league(x));
+    const sameCat = pool.filter((x) => x.category === o.category && league(x));
+    const sameChain = data.offers.filter((x) => x.id !== o.id && x.store === o.store && x.category === o.category && league(x));
     const related = [...sameThing, ...sameKind, ...sameCat, ...sameChain]
       .filter((x, i, arr) => arr.findIndex((y) => y.id === x.id) === i)
       .slice(0, 6);
