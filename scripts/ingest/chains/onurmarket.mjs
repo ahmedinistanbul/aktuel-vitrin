@@ -11,7 +11,7 @@
 // nothing about the catalogue.
 import { readFileSync } from 'node:fs';
 
-const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: ahmedinistanbul@gmail.com)';
+const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: contact@aktuel-vitrin.pages.dev)';
 const cfg = JSON.parse(readFileSync('data/chains.json', 'utf8'));
 const REGION = 'https://kurumsal.onurmarket.com/tr/kampanyalar/insertlerimiz?region=istanbul';
 
@@ -67,3 +67,4 @@ export default {
     };
   },
 };
+
