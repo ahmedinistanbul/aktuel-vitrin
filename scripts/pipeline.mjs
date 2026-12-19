@@ -8,7 +8,7 @@
 // Every step is recorded. A failing step stops the run before the next one, so a
 // broken parse can never reach the site, and the last good deploy stays live.
 
-import { readFileSync, writeFileSync, existsSync, appendFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, appendFileSync, readdirSync, statSync, unlinkSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 
 // The served offers API is ~4.5 MB of JSON and execFileSync's default maxBuffer is
@@ -336,6 +336,42 @@ await step('weekly-snapshot', () => {
     rows: [...map.values()].sort((a, b) => (keyOf(a) < keyOf(b) ? -1 : keyOf(a) > keyOf(b) ? 1 : 0)),
   });
   return `${week}: ${map.size} products stored (+${added} new today)`;
+});
+
+// One row per chain per day. The weekly snapshot answers "what did this product cost
+// last week"; a shopper asking "did it drop" wants yesterday. Written after every
+// publish, dated by the day the chain was read, and kept for three weeks: enough for
+// a price badge to mean something, short enough that the repository does not grow
+// without a limit. A file is rewritten for the same day, never appended, so a run
+// that repeats cannot double-count.
+const HISTORY_KEEP_DAYS = 21;
+await step('daily-snapshot', () => {
+  if (DRY) return 'skipped';
+  const pub = readJson('data/published.json', { offers: [] });
+  if (!pub.offers || !pub.offers.length) return 'skipped: nothing published';
+  const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Istanbul' }));
+  const day = now.toISOString().slice(0, 10);
+  const by = new Map();
+  for (const o of pub.offers) {
+    if (!o.store || !o.id || !(Number(o.price) > 0)) continue;
+    if (!by.has(o.store)) by.set(o.store, []);
+    by.get(o.store).push({ id: o.id, title: o.title || '', unit: o.unit || '', price: Math.round(Number(o.price) * 100) / 100 });
+  }
+  let written = 0;
+  for (const [store, rows] of by) {
+    writeJson(`data/history/${store}-${day}.json`, { store, day, count: rows.length, rows });
+    written += rows.length;
+  }
+  // Retention: a daily file is named <store>-<YYYY-MM-DD>.json, so the date in the
+  // name is what expires. The weekly files and anything else in the folder stay.
+  const cutoff = new Date(now.getTime() - HISTORY_KEEP_DAYS * 86400000).toISOString().slice(0, 10);
+  let pruned = 0;
+  for (const f of readdirSync('data/history')) {
+    const m = f.match(/^[a-z0-9]+-(\d{4}-\d{2}-\d{2})\.json$/);
+    if (!m || m[1] >= cutoff) continue;
+    try { unlinkSync('data/history/' + f); pruned++; } catch { /* another run's file */ }
+  }
+  return `${by.size} chains, ${written} rows for ${day}${pruned ? `, pruned ${pruned} old files` : ''}`;
 });
 
 // A dry run builds nothing, so there is no dist to check: running the gate there
