@@ -336,8 +336,34 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
     if (u.pathname === '/api/offers.json' || u.pathname === '/data/offers.json') {
       const snap = await loadSnap(env);
-      const body = JSON.stringify(snap || { offers: [] });
-      return new Response(body, { headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300' } });
+      const headers = { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300' };
+      const qp = u.searchParams;
+      const asked = ['page', 'per_page', 'store', 'cat', 'q'].some((k) => qp.has(k));
+      // A request with no parameters gets exactly what it always got: the site's own
+      // filter code reads the whole array and would break on a page-shaped answer.
+      if (!asked) return new Response(JSON.stringify(snap || { offers: [] }), { headers });
+      // An app on a phone should not have to pull 2.9 MB to show twenty offers.
+      const store = (qp.get('store') || '').trim();
+      const cat = (qp.get('cat') || '').trim();
+      const q = (qp.get('q') || '').trim().toLowerCase();
+      const all = (snap && snap.offers) || [];
+      let rows = all;
+      if (store) rows = rows.filter((o) => o.store === store);
+      if (cat) rows = rows.filter((o) => o.category === cat);
+      if (q) rows = rows.filter((o) => (String(o.title || '') + ' ' + String(o.brand || '')).toLowerCase().includes(q));
+      const perPage = Math.min(200, Math.max(1, parseInt(qp.get('per_page') || '50', 10) || 50));
+      const pages = Math.max(1, Math.ceil(rows.length / perPage));
+      const page = Math.min(pages, Math.max(1, parseInt(qp.get('page') || '1', 10) || 1));
+      return new Response(JSON.stringify({
+        generated_at: snap && snap.generated_at,
+        week_label: snap && snap.week_label,
+        total: rows.length,
+        page,
+        per_page: perPage,
+        pages,
+        filters: { store: store || null, cat: cat || null, q: q || null },
+        offers: rows.slice((page - 1) * perPage, page * perPage),
+      }), { headers });
     }
     if (u.pathname === '/api/meta.json') {
       const snap = await env.DEALS.get(SNAPSHOT, 'json');
