@@ -20,3 +20,9 @@
   Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
 
+# The app-link files are JSON with no extension on the Apple one: Pages would guess
+# the type from the path and iOS refuses an association file it cannot read as JSON.
+/.well-known/assetlinks.json
+  Content-Type: application/json
+/.well-known/apple-app-site-association
+  Content-Type: application/json
