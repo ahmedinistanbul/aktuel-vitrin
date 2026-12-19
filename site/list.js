@@ -108,7 +108,7 @@
   try { var inline = JSON.parse((document.getElementById('page-data') || {}).textContent || '[]'); if (inline && inline.length) index(inline); } catch (e) {}
   var SRC = document.documentElement.getAttribute('data-offers-src') || '/data/page.json';
   fetch(SRC, { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : []; })
-    .then(function (j) { if (!Object.keys(byId).length) index(j); render(); })
+    .then(function (j) { if (!Object.keys(byId).length) index(j); computeCompare(); render(); })
     .catch(function () {});
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
@@ -223,7 +223,7 @@
     if (!root) return;
     var items = read().map(function (x) {
       var o = byId[x.id];
-      return o ? { offer: o, qty: x.qty } : null;
+      return o ? { offer: o, qty: x.qty, at: x.at } : null;
     }).filter(Boolean);
     if (!items.length) { root.innerHTML = '<p class="listempty">' + S.empty + '</p>'; return; }
 
