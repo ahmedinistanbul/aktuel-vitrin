@@ -18,7 +18,7 @@ const SOK_URL = 'https://www.sokmarket.com.tr/indirimli-urunler-cms-pl1';
 const BT_URL = 'https://www.bizimtoptan.com.tr/gorulmemis-firsatlar';
 const SNAPSHOT = 'offers:v1';
 const LOG_KEY = 'ingest:status';
-const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: ahmedinistanbul@gmail.com)';
+const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: contact@aktuel-vitrin.pages.dev)';
 
 const iso = (d) => d.toISOString().slice(0, 10);
 const addDays = (isoDate, n) => iso(new Date(new Date(isoDate + 'T00:00:00Z').getTime() + n * 864e5));
@@ -207,3 +207,4 @@ export async function runDue(env) {
   for (const c of due) out.push(await runChain(env, c.id));
   return out;
 }
+
