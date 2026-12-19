@@ -3,7 +3,7 @@
 import { classifyBim } from '../../../pipeline/taxonomy.mjs';
 import { decode, trPrice } from '../../../pipeline/parse.mjs';
 
-const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: ahmedinistanbul@gmail.com)';
+const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: contact@aktuel-vitrin.pages.dev)';
 const URL = 'https://www.happycenter.com.tr/aktuel';
 
 export default {
@@ -46,3 +46,4 @@ export default {
     return { catalogueId: 'happy-aktuel', offers, cards };
   },
 };
+
