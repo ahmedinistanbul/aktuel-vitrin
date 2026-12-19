@@ -50,6 +50,12 @@ jobs:
       - name: Price history tests
         run: node scripts/tests/pricehistory.test.mjs
 
+      # The unit price a card prints is per kilo or per litre, worked out from the pack
+      # the chain published, and the same-product match across chains is decided in
+      # scripts/unitprice.mjs and tested here.
+      - name: Unit price tests
+        run: node scripts/tests/unitprice.test.mjs
+
       - name: Chat answer tests
         run: node scripts/tests/assistant.test.mjs
 
@@ -62,4 +68,5 @@ jobs:
           test -f dist/index.html
           test -f dist/sitemap.xml
           grep -q '<url>' dist/sitemap.xml
+
 
