@@ -284,7 +284,7 @@ await step('cf-token-check', () => {
   const token = cfToken();
   if (!token) return 'skipped: no token in the environment';
   try {
-    const out = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'heartbeat', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', '--remote', '--text'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: token }, stdio: 'pipe' }).toString();
+    const out = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'heartbeat', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', '--remote', '--text'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: token }, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 }).toString();
     return 'token can read KV (' + out.trim().slice(0, 40) + ')';
   } catch (e) {
     const msg = String((e && (e.stderr ? e.stderr.toString() : e.message)) || e).replace(/\s+/g, ' ').slice(0, 400);
@@ -320,7 +320,7 @@ await step('merge-descriptions', () => {
   if (!token) return 'skipped: no token';
   let raw = '';
   try {
-    raw = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'offers:v1', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', '--remote', '--text'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: token }, stdio: 'pipe' }).toString();
+    raw = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'offers:v1', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', '--remote', '--text'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: token }, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 }).toString();
   } catch (e) {
     // A step that fails silently is worse than one that fails loudly: this used to
     // say "KV read failed" and nothing else, so a run that could not reach KV at all
@@ -353,20 +353,20 @@ await step('merge-descriptions', () => {
   const kenv = { ...process.env, CLOUDFLARE_API_TOKEN: token };
   let names = [];
   try {
-    const out = execFileSync('npx', ['wrangler', 'kv', 'key', 'list', '--namespace-id', ns, '--remote', '--prefix', 'descdelta:v1:'], { env: kenv, stdio: 'pipe' }).toString();
+    const out = execFileSync('npx', ['wrangler', 'kv', 'key', 'list', '--namespace-id', ns, '--remote', '--prefix', 'descdelta:v1:'], { env: kenv, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 }).toString();
     const start = out.indexOf('[');
     names = start >= 0 ? JSON.parse(out.slice(start)).map((k) => (typeof k === 'string' ? k : k.name)).filter(Boolean) : [];
   } catch { names = []; }
   const fromDeltas = {};
   for (const name of names.slice(0, 400)) {
     try {
-      const raw = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', name, '--namespace-id', ns, '--remote', '--text'], { env: kenv, stdio: 'pipe' }).toString();
+      const raw = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', name, '--namespace-id', ns, '--remote', '--text'], { env: kenv, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 }).toString();
       Object.assign(fromDeltas, JSON.parse(raw));
     } catch { /* one unreadable delta must not stop the merge */ }
   }
   let agg = {};
   try {
-    agg = JSON.parse(execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'descriptions:v1', '--namespace-id', ns, '--remote', '--text'], { env: kenv, stdio: 'pipe' }).toString()) || {};
+    agg = JSON.parse(execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'descriptions:v1', '--namespace-id', ns, '--remote', '--text'], { env: kenv, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 }).toString()) || {};
   } catch { agg = {}; }
   Object.assign(agg, fromDeltas);
   const live = new Set((data.offers || []).map((o) => o.id));
@@ -381,13 +381,13 @@ await step('merge-descriptions', () => {
   if (Object.keys(fromDeltas).length) {
     writeFileSync('/tmp/descriptions.json', JSON.stringify(agg));
     try {
-      execFileSync('npx', ['wrangler', 'kv', 'key', 'put', 'descriptions:v1', '--namespace-id', ns, '--path', '/tmp/descriptions.json', '--remote'], { env: kenv, stdio: 'pipe' });
+      execFileSync('npx', ['wrangler', 'kv', 'key', 'put', 'descriptions:v1', '--namespace-id', ns, '--path', '/tmp/descriptions.json', '--remote'], { env: kenv, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
     } catch (e) {
       return `${filled} merged from snapshot, ${deltaFilled} from deltas; aggregate write failed, deltas kept`;
     }
     if (names.length) {
       writeFileSync('/tmp/descdelta-keys.json', JSON.stringify(names));
-      try { execFileSync('npx', ['wrangler', 'kv', 'bulk', 'delete', '--namespace-id', ns, '--remote', '/tmp/descdelta-keys.json'], { env: kenv, stdio: 'pipe' }); } catch { /* they expire in 14 days regardless */ }
+      try { execFileSync('npx', ['wrangler', 'kv', 'bulk', 'delete', '--namespace-id', ns, '--remote', '/tmp/descdelta-keys.json'], { env: kenv, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 }); } catch { /* they expire in 14 days regardless */ }
     }
   }
   return `${filled} merged from snapshot, ${deltaFilled} from ${names.length} deltas, ${Object.keys(agg).length} descriptions held`;
@@ -654,7 +654,7 @@ await step('push-catalogue', () => {
   const published = readJson('data/published.json', { offers: [] });
   let live = null;
   try {
-    const raw = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'offers:v1', '--namespace-id', ns, '--remote', '--text'], { env, stdio: 'pipe' }).toString();
+    const raw = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'offers:v1', '--namespace-id', ns, '--remote', '--text'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 }).toString();
     live = JSON.parse(raw);
   } catch { live = null; }
   // Compare what KV actually holds, not the date it was generated: a build that adds
@@ -669,7 +669,7 @@ await step('push-catalogue', () => {
     CATALOGUE_UNCHANGED = true;
     return `catalogue unchanged (${published.generated_at}, ${(published.offers || []).length} offers): no write`;
   }
-  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', ns, 'offers:v1', '--path', 'data/published.json', '--remote'], { env, stdio: 'pipe' });
+  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', ns, 'offers:v1', '--path', 'data/published.json', '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
   return `catalogue pushed (${published.generated_at}, ${(published.offers || []).length} offers)`;
 });
 
@@ -694,7 +694,7 @@ await step('push-index', async () => {
   const offers = dedupe(published.offers || []);
   const key = indexKey(published.generated_at, offers.length);
   writeJson('/tmp/chat-index.json', packedIndex(offers));
-  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', ns, key, '--path', '/tmp/chat-index.json', '--remote'], { env, stdio: 'pipe' });
+  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', ns, key, '--path', '/tmp/chat-index.json', '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
   return `chat index ${key} packed from ${offers.length} offers (offers:v1 carries ${(published.offers || []).length} rows)`;
 });
 
@@ -758,9 +758,9 @@ await step('push-snapshot', () => {
   // back: offers:v1 alone is overwritten and there is nothing to return to.
   const deployId = (readJson('/tmp/deploy-last.json', {}) || {}).id;
   if (deployId) {
-    execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', 'snapshot:' + deployId, '--path', 'data/published.json', '--remote'], { env, stdio: 'pipe' });
+    execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', 'snapshot:' + deployId, '--path', 'data/published.json', '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
   }
-  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', 'deploy:last', '--path', '/tmp/deploy-last.json', '--remote'], { env, stdio: 'pipe' });
+  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', 'deploy:last', '--path', '/tmp/deploy-last.json', '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
   return 'snapshot and deploy record pushed' + (deployId ? ` (versioned as snapshot:${deployId})` : '');
 });
 
@@ -851,7 +851,7 @@ async function pushStatus() {
   writeFileSync('/tmp/ingest-status.json', JSON.stringify(status));
   const token = cfToken();
   if (!token) return 'status not pushed: no token in the environment';
-  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', 'ingest:status', '--path', '/tmp/ingest-status.json', '--remote'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: token }, stdio: 'pipe' });
+  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', 'c44dfca8042448949bd298df5cdb2ac9', 'ingest:status', '--path', '/tmp/ingest-status.json', '--remote'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: token }, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
   return 'run log and status pushed';
 }
 
