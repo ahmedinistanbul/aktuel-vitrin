@@ -235,11 +235,20 @@ const buildStep = () => {
   if (DRY) return 'skipped (dry run)';
   const sh = (cmd, argv, opts = {}) => execFileSync(cmd, argv, { stdio: 'inherit', ...opts });
   const pass = (lang, extra = {}) => sh('node', ['build.mjs'], { env: { ...process.env, PAGES: lang, ...extra } });
+  // Every language the build knows about gets its own pass. Russian was added to
+  // LANGS in build.mjs and not here, so a deploy would have published a site whose
+  // Russian pages were never written: the sitemap and the language switch pointed at
+  // URLs that did not exist. Each pass is timed so a slow one can be named.
   const fullBuild = () => {
-    pass('ar');
-    pass('en', { CLEAN: '0' });
-    pass('tr', { CLEAN: '0' });
-    pass('none', { SITEMAP: '1', CLEAN: '0' });
+    const t0 = Date.now();
+    const times = [];
+    const timed = (name, fn) => { const s = Date.now(); fn(); times.push(name + ' ' + Math.round((Date.now() - s) / 1000) + 's'); };
+    timed('ar', () => pass('ar'));
+    timed('en', () => pass('en', { CLEAN: '0' }));
+    timed('tr', () => pass('tr', { CLEAN: '0' }));
+    timed('ru', () => pass('ru', { CLEAN: '0' }));
+    timed('sitemap', () => pass('none', { SITEMAP: '1', CLEAN: '0' }));
+    console.log('build passes: ' + times.join(', ') + ' | total ' + Math.round((Date.now() - t0) / 1000) + 's');
   };
   if (!KEEP) execFileSync('bash', ['-lc', 'rm -rf dist']);
   try {
