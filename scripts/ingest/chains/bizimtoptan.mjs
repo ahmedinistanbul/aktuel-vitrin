@@ -4,7 +4,7 @@
 import { parseBizimToptan } from '../../../pipeline/parse.mjs';
 import { classifyBim } from '../../../pipeline/taxonomy.mjs';
 
-const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: ahmedinistanbul@gmail.com)';
+const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: contact@aktuel-vitrin.pages.dev)';
 const URLS = [
   'https://www.bizimtoptan.com.tr/',
   'https://www.bizimtoptan.com.tr/gorulmemis-firsatlar',
@@ -39,3 +39,4 @@ export default {
     return { catalogueId: 'bizimtoptan-deals', offers, cards, duplicates: Math.max(0, cards - offers.length) };
   },
 };
+
