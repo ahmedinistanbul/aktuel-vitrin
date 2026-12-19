@@ -56,6 +56,11 @@ jobs:
       - name: Unit price tests
         run: node scripts/tests/unitprice.test.mjs
 
+      # A search page is only worth indexing when the query has a real page behind it;
+      # which words get one is decided in scripts/searchterms.mjs and tested here.
+      - name: Search term tests
+        run: node scripts/tests/searchterms.test.mjs
+
       - name: Chat answer tests
         run: node scripts/tests/assistant.test.mjs
 
@@ -68,5 +73,6 @@ jobs:
           test -f dist/index.html
           test -f dist/sitemap.xml
           grep -q '<url>' dist/sitemap.xml
+
 
 
