@@ -53,6 +53,12 @@ jobs:
             "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > /tmp/run-stamp.json
           cat /tmp/run-stamp.json
 
+      # The build makes its own small WebP copies of the first-row pictures (see
+      # scripts/thumbs.mjs). Without sharp it simply skips them and every card keeps
+      # the chain's own URL, so a registry hiccup must not fail the run.
+      - name: Image tools for first-row thumbnails
+        run: npm install sharp --no-save --no-audit --no-fund || echo "sharp unavailable: cards keep the chain URLs"
+
       - name: Parser tests
         run: node scripts/tests/parse.test.mjs
 
