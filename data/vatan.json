@@ -1,12 +1,12 @@
 {
  "chain": "vatan",
  "source_url": "https://www.vatanbilgisayar.com/kampanya",
- "read_at": "2026-12-18T20:29:30.000Z",
+ "read_at": "2026-12-19T03:49:00.000Z",
  "read_by": "browser (our own session, five category pages, first page only, human pace)",
  "catalog": "Kategori sayfaları: Cep Telefonu, Notebook, Tablet, Ekran Kartı, Monitör",
  "cards": null,
  "unpriced": 0,
- "count": 115,
+ "count": 116,
  "items": [
   {
    "id": "",
@@ -16,10 +16,10 @@
    "price": 57999,
    "was": null,
    "category": "Cep Telefonu",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/apple/thumb/0007-mtp43tu-a_small.jpg",
    "url": "",
    "page": "https://www.vatanbilgisayar.com/cep-telefonu-modelleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "153427",
@@ -29,10 +29,10 @@
    "price": 15999,
    "was": null,
    "category": "Tablet",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lenovo/thumb/153427-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/lenovo-idea-tab-2-0ghz-8gb-128gb-11inch-2-5k-android-tablet-153427.html",
    "page": "https://www.vatanbilgisayar.com/tabletler/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "155076",
@@ -42,10 +42,10 @@
    "price": 15999,
    "was": null,
    "category": "Tablet",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/honor/thumb/155076_small.jpg",
    "url": "https://www.vatanbilgisayar.com/honor-pad-x9a-2-8ghz-8gb-128gb-11-5-android-tablet-155076.html",
    "page": "https://www.vatanbilgisayar.com/tabletler/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "155220",
@@ -55,10 +55,10 @@
    "price": 35999,
    "was": null,
    "category": "Notebook",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/155220-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/asus-vivobook-15-1-nesil-core-5-120u-8gb-512gb-ssd-15-6inc-w11-155220.html",
    "page": "https://www.vatanbilgisayar.com/notebook/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "156451",
@@ -68,10 +68,10 @@
    "price": 34929,
    "was": null,
    "category": "Notebook",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/156451-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/asus-vivobook-go-15-7-nesil-ryzen-5-7520u-8gb-512gb-ssd-15-6inc-w11-156451.html",
    "page": "https://www.vatanbilgisayar.com/notebook/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "160508",
@@ -81,10 +81,10 @@
    "price": 59999,
    "was": null,
    "category": "Notebook",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lenovo/thumb/160508-3_small.jpg",
    "url": "https://www.vatanbilgisayar.com/lenovo-ideapad-slim-3-13-nesil-core-i7-13620h-16gb-512gb-ssd-15-3inc-w11-160508.html",
    "page": "https://www.vatanbilgisayar.com/notebook/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "160600",
@@ -94,10 +94,10 @@
    "price": 87419,
    "was": null,
    "category": "Notebook",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/160600-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/asus-tuf-gaming-a16-2-nesil-ryzen-7-260-rtx5050-8gb-16gb-512gb-16inc-w11-160600.html",
    "page": "https://www.vatanbilgisayar.com/notebook/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "7",
@@ -107,10 +107,10 @@
    "price": 10899,
    "was": null,
    "category": "Tablet",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/xiaomi/thumb/158207-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/redmi-pad-2-9-7.html",
    "page": "https://www.vatanbilgisayar.com/tabletler/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "acer-aspire-go-16-1-nesil-core-5-120u-8gb-512gb-ssd-16inc-w11",
@@ -120,10 +120,10 @@
    "price": 29999,
    "was": null,
    "category": "Notebook",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/acer/thumb/159788-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/acer-aspire-go-16-1-nesil-core-5-120u-8gb-512gb-ssd-16inc-w11.html",
    "page": "https://www.vatanbilgisayar.com/notebook/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "acer-aspire-lite-5-nesil-ryzen-7-5825u-16gb-512gb-ssd-15-6inc-w11",
@@ -133,10 +133,10 @@
    "price": 30999,
    "was": null,
    "category": "Notebook",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/acer/thumb/161222-1-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/acer-aspire-lite-5-nesil-ryzen-7-5825u-16gb-512gb-ssd-15-6inc-w11.html",
    "page": "https://www.vatanbilgisayar.com/notebook/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "asrock-radeon-rx-7600-challenger-oc-8gb-gddr6-128bit-amd-ekran-karti",
@@ -146,10 +146,10 @@
    "price": 20279,
    "was": null,
    "category": "Ekran Kartı",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asrock/thumb/157074-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/asrock-radeon-rx-7600-challenger-oc-8gb-gddr6-128bit-amd-ekran-karti.html",
    "page": "https://www.vatanbilgisayar.com/ekran-kartlari/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "asus-23-8-tuf-gaming-vg249q5r-0-3ms-200hz-full-hd-ips-gaming-monitor",
@@ -159,10 +159,10 @@
    "price": 5599,
    "was": null,
    "category": "Monitör",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/0012-katman-12_small.jpg",
    "url": "https://www.vatanbilgisayar.com/asus-23-8-tuf-gaming-vg249q5r-0-3ms-200hz-full-hd-ips-gaming-monitor.html",
    "page": "https://www.vatanbilgisayar.com/bilgisayar-monitorleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "asus-23-8-tuf-gaming-vg249qm5f-0-3ms-260hz-full-hd-ips-gaming-monitor",
@@ -175,7 +175,7 @@
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/160471-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/asus-23-8-tuf-gaming-vg249qm5f-0-3ms-260hz-full-hd-ips-gaming-monitor.html",
    "page": "https://www.vatanbilgisayar.com/bilgisayar-monitorleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "asus-24-5-tuf-gaming-vg259qm5a-0-3ms-240hz-fhd-ips-gaming-monitor",
@@ -185,10 +185,10 @@
    "price": 6989,
    "was": null,
    "category": "Monitör",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/153460-1-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/asus-24-5-tuf-gaming-vg259qm5a-0-3ms-240hz-fhd-ips-gaming-monitor.html",
    "page": "https://www.vatanbilgisayar.com/bilgisayar-monitorleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "asus-27-rog-strix-xg27acsr-0-3ms-220hz-qhd-ips-gaming-monitor",
@@ -198,10 +198,10 @@
    "price": 12899,
    "was": null,
    "category": "Monitör",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/159257-1-2_small.jpg",
    "url": "https://www.vatanbilgisayar.com/asus-27-rog-strix-xg27acsr-0-3ms-220hz-qhd-ips-gaming-monitor.html",
    "page": "https://www.vatanbilgisayar.com/bilgisayar-monitorleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "asus-27-tuf-gaming-vg279qml5a-0-3ms-240hz-full-hd-ips-monitor",
@@ -211,10 +211,10 @@
    "price": 9069,
    "was": null,
    "category": "Monitör",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/153766-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/asus-27-tuf-gaming-vg279qml5a-0-3ms-240hz-full-hd-ips-monitor.html",
    "page": "https://www.vatanbilgisayar.com/bilgisayar-monitorleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "asus-27-tuf-gaming-vg27aqe5a-0-3ms-165hz-qhd-ips-gaming-monitor",
@@ -227,7 +227,7 @@
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/157452_small.jpg",
    "url": "https://www.vatanbilgisayar.com/asus-27-tuf-gaming-vg27aqe5a-0-3ms-165hz-qhd-ips-gaming-monitor.html",
    "page": "https://www.vatanbilgisayar.com/bilgisayar-monitorleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "asus-dual-geforce-rtx-3050-oc-6gb-gddr6-96bit-nvidia-ekran-karti",
@@ -237,10 +237,10 @@
    "price": 29729,
    "was": null,
    "category": "Ekran Kartı",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/144316-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/asus-dual-geforce-rtx-3050-oc-6gb-gddr6-96bit-nvidia-ekran-karti.html",
    "page": "https://www.vatanbilgisayar.com/ekran-kartlari/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "asus-dual-geforce-rtx-5050-oc-8gb-gddr6-128bit-dlss-4-ekran-karti",
@@ -250,10 +250,10 @@
    "price": 32729,
    "was": null,
    "category": "Ekran Kartı",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/152385-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/asus-dual-geforce-rtx-5050-oc-8gb-gddr6-128bit-dlss-4-ekran-karti.html",
    "page": "https://www.vatanbilgisayar.com/ekran-kartlari/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "asus-dual-geforce-rtx-5060-oc-8gb-gddr7-128bit-dlss-4-ekran-karti",
@@ -266,7 +266,7 @@
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/151636-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/asus-dual-geforce-rtx-5060-oc-8gb-gddr7-128bit-dlss-4-ekran-karti.html",
    "page": "https://www.vatanbilgisayar.com/ekran-kartlari/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "asus-dual-geforce-rtx-5060-oc-white-8gb-gddr7-128bit-dlss-4-ekran-karti",
@@ -276,10 +276,10 @@
    "price": 34449,
    "was": null,
    "category": "Ekran Kartı",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/154000-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/asus-dual-geforce-rtx-5060-oc-white-8gb-gddr7-128bit-dlss-4-ekran-karti.html",
    "page": "https://www.vatanbilgisayar.com/ekran-kartlari/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "asus-dual-geforce-rtx-5060-ti-oc-16gb-gddr7-128bit-dlss-4-ekran-karti",
@@ -289,10 +289,10 @@
    "price": 67729,
    "was": null,
    "category": "Ekran Kartı",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/150985-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/asus-dual-geforce-rtx-5060-ti-oc-16gb-gddr7-128bit-dlss-4-ekran-karti.html",
    "page": "https://www.vatanbilgisayar.com/ekran-kartlari/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "asus-dual-geforce-rtx-5070-oc-12g-gddr7-192bit-dlss-4-ekran-karti",
@@ -302,10 +302,10 @@
    "price": 75859,
    "was": null,
    "category": "Ekran Kartı",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/152557-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/asus-dual-geforce-rtx-5070-oc-12g-gddr7-192bit-dlss-4-ekran-karti.html",
    "page": "https://www.vatanbilgisayar.com/ekran-kartlari/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "asus-geforce-gt-710-2gb-gddr5-evo-64-bit-nvidia-ekran-karti",
@@ -315,10 +315,10 @@
    "price": 5659,
    "was": null,
    "category": "Ekran Kartı",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/146931-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/asus-geforce-gt-710-2gb-gddr5-evo-64-bit-nvidia-ekran-karti.html",
    "page": "https://www.vatanbilgisayar.com/ekran-kartlari/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "asus-geforce-gt730-ddr5-2gb-64bit-nvidia-dx12-ekran-kartio",
@@ -328,10 +328,10 @@
    "price": 5969,
    "was": null,
    "category": "Ekran Kartı",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/130035_small.jpg",
    "url": "https://www.vatanbilgisayar.com/asus-geforce-gt730-ddr5-2gb-64bit-nvidia-dx12-ekran-kartio.html",
    "page": "https://www.vatanbilgisayar.com/ekran-kartlari/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "asus-prime-radeon-rx-9060-xt-oc-8gb-gddr6-128bit-amd-ekran-karti",
@@ -341,10 +341,10 @@
    "price": 33289,
    "was": null,
    "category": "Ekran Kartı",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/152122-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/asus-prime-radeon-rx-9060-xt-oc-8gb-gddr6-128bit-amd-ekran-karti.html",
    "page": "https://www.vatanbilgisayar.com/ekran-kartlari/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "asus-prime-radeon-rx-9070-xt-oc-16gb-gddr6-256bit-amd-ekran-karti",
@@ -354,10 +354,23 @@
    "price": 71209,
    "was": null,
    "category": "Ekran Kartı",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/150866-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/asus-prime-radeon-rx-9070-xt-oc-16gb-gddr6-256bit-amd-ekran-karti.html",
    "page": "https://www.vatanbilgisayar.com/ekran-kartlari/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
+  },
+  {
+   "id": "asus-tuf-gaming-f16-2-nesil-core-5-205h-rtx3050-6gb-16gb-512gb-16inc-w11",
+   "title": "Asus Tuf Gaming F16 2.Nesil Core 5 205H-RTX3050 6Gb-16Gb-512Gb-16inc-W11",
+   "brand": "",
+   "unit": "",
+   "price": 69539,
+   "was": null,
+   "category": "Notebook",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/160602-1_small.jpg",
+   "url": "https://www.vatanbilgisayar.com/asus-tuf-gaming-f16-2-nesil-core-5-205h-rtx3050-6gb-16gb-512gb-16inc-w11.html",
+   "page": "https://www.vatanbilgisayar.com/notebook/",
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "asus-vivobook-15-1-nesil-core-5-315-16gb-512gb-ssd-15-6inc-w11",
@@ -367,10 +380,10 @@
    "price": 44999,
    "was": null,
    "category": "Notebook",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/160587-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/asus-vivobook-15-1-nesil-core-5-315-16gb-512gb-ssd-15-6inc-w11.html",
    "page": "https://www.vatanbilgisayar.com/notebook/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "asus-vivobook-go-15-4-nesil-ryzen-5-40-8gb-256gb-ssd-15-6inc-w11",
@@ -380,10 +393,23 @@
    "price": 29909,
    "was": null,
    "category": "Notebook",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/159285-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/asus-vivobook-go-15-4-nesil-ryzen-5-40-8gb-256gb-ssd-15-6inc-w11.html",
    "page": "https://www.vatanbilgisayar.com/notebook/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
+  },
+  {
+   "id": "casper-excalibur-13-nesil-core-i7-13620h-rtx4050-6gb-16gb-500gb-ssd-15-6inc-w11",
+   "title": "Casper Excalibur 13.Nesil Core i7 13620H-RTX4050 6Gb-16Gb-500Gb Ssd-15.6inc-W11",
+   "brand": "",
+   "unit": "",
+   "price": 69999,
+   "was": null,
+   "category": "Notebook",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/casper/thumb/160125-1_small.jpg",
+   "url": "https://www.vatanbilgisayar.com/casper-excalibur-13-nesil-core-i7-13620h-rtx4050-6gb-16gb-500gb-ssd-15-6inc-w11.html",
+   "page": "https://www.vatanbilgisayar.com/notebook/",
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "casper-excalibur-2-nesil-core-7-230h-rtx3050-8gb-16gb-500gb-ssd-15-6inc-w11",
@@ -393,10 +419,10 @@
    "price": 62999,
    "was": null,
    "category": "Notebook",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/casper/thumb/160827-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/casper-excalibur-2-nesil-core-7-230h-rtx3050-8gb-16gb-500gb-ssd-15-6inc-w11.html",
    "page": "https://www.vatanbilgisayar.com/notebook/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "casper-excalibur-27-300hz-1ms-mprt-curved-g-sync-freesync-oyuncu-monitoru",
@@ -406,10 +432,10 @@
    "price": 8499,
    "was": null,
    "category": "Monitör",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/casper/thumb/149206-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/casper-excalibur-27-300hz-1ms-mprt-curved-g-sync-freesync-oyuncu-monitoru.html",
    "page": "https://www.vatanbilgisayar.com/bilgisayar-monitorleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "casper-nirvana-celeron-n100-4gb-128gb-ssd-15-6inc-w11",
@@ -419,10 +445,10 @@
    "price": 20999,
    "was": null,
    "category": "Notebook",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/casper/thumb/160829-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/casper-nirvana-celeron-n100-4gb-128gb-ssd-15-6inc-w11.html",
    "page": "https://www.vatanbilgisayar.com/notebook/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "casper-nirvana-s100-13-nesil-core-i5-13420h-16gb-500gb-ssd-16inc-w11",
@@ -432,10 +458,10 @@
    "price": 45999,
    "was": null,
    "category": "Notebook",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/casper/thumb/151547-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/casper-nirvana-s100-13-nesil-core-i5-13420h-16gb-500gb-ssd-16inc-w11.html",
    "page": "https://www.vatanbilgisayar.com/notebook/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "casper-nirvana-s100-13-nesil-core-i7-13620h-32gb-1tb-ssd-16inc-w11",
@@ -445,10 +471,10 @@
    "price": 52999,
    "was": null,
    "category": "Notebook",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/casper/thumb/149551-1-2_small.jpg",
    "url": "https://www.vatanbilgisayar.com/casper-nirvana-s100-13-nesil-core-i7-13620h-32gb-1tb-ssd-16inc-w11.html",
    "page": "https://www.vatanbilgisayar.com/notebook/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "casper-nirvana-x600-7-nesil-ryzen-5-7430u-8gb-500gb-ssd-15-6inc-w11",
@@ -458,10 +484,10 @@
    "price": 30999,
    "was": null,
    "category": "Notebook",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/casper/thumb/149047-1-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/casper-nirvana-x600-7-nesil-ryzen-5-7430u-8gb-500gb-ssd-15-6inc-w11.html",
    "page": "https://www.vatanbilgisayar.com/notebook/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "casper-nirvana-x650-13-nesil-core-i7-13620h-16gb-500gb-ssd-15-6inc-w11",
@@ -471,10 +497,10 @@
    "price": 48999,
    "was": null,
    "category": "Notebook",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/casper/thumb/152310-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/casper-nirvana-x650-13-nesil-core-i7-13620h-16gb-500gb-ssd-15-6inc-w11.html",
    "page": "https://www.vatanbilgisayar.com/notebook/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "casper-pad-d10-pen-2-2ghz-8gb-128gb-11-2-3k-android-tablet",
@@ -484,10 +510,23 @@
    "price": 12999,
    "was": null,
    "category": "Tablet",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/casper/thumb/161378-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/casper-pad-d10-pen-2-2ghz-8gb-128gb-11-2-3k-android-tablet.html",
    "page": "https://www.vatanbilgisayar.com/tabletler/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
+  },
+  {
+   "id": "casper-pad-h10-pro-2ghz-8gb-256gb-12-6-2-5k-android-tablet",
+   "title": "Casper Pad H10 Pro 2Ghz 8Gb 256Gb 12.6\"'2.5K -Android Tablet",
+   "brand": "",
+   "unit": "",
+   "price": 24999,
+   "was": null,
+   "category": "Tablet",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/casper/thumb/152758-2_small.jpg",
+   "url": "https://www.vatanbilgisayar.com/casper-pad-h10-pro-2ghz-8gb-256gb-12-6-2-5k-android-tablet.html",
+   "page": "https://www.vatanbilgisayar.com/tabletler/",
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "casper-pad-m10-pen-2-2ghz-8gb-128gb-12-2-2-4k-android-tablet",
@@ -497,10 +536,10 @@
    "price": 14999,
    "was": null,
    "category": "Tablet",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/casper/thumb/157890-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/casper-pad-m10-pen-2-2ghz-8gb-128gb-12-2-2-4k-android-tablet.html",
    "page": "https://www.vatanbilgisayar.com/tabletler/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "casper-via-s50-2ghz-4gb-128gb-11-fhd-android-tablet",
@@ -510,10 +549,10 @@
    "price": 8999,
    "was": null,
    "category": "Tablet",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/casper/thumb/1-7_small.jpg",
    "url": "https://www.vatanbilgisayar.com/casper-via-s50-2ghz-4gb-128gb-11-fhd-android-tablet.html",
    "page": "https://www.vatanbilgisayar.com/tabletler/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "fazeon-23-8-x24f182s-1ms-180hz-fhd-ips-gaming-monitor",
@@ -523,10 +562,10 @@
    "price": 3999,
    "was": null,
    "category": "Monitör",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/fazeon/thumb/157223-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/fazeon-23-8-x24f182s-1ms-180hz-fhd-ips-gaming-monitor.html",
    "page": "https://www.vatanbilgisayar.com/bilgisayar-monitorleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "fazeon-27-x27f182s-1ms-180hz-fhd-ips-gaming-monitor",
@@ -536,10 +575,10 @@
    "price": 4999,
    "was": null,
    "category": "Monitör",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/fazeon/thumb/157866-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/fazeon-27-x27f182s-1ms-180hz-fhd-ips-gaming-monitor.html",
    "page": "https://www.vatanbilgisayar.com/bilgisayar-monitorleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "general-mobile-gm-26-5g-8-128-gb-akilli-telefon-gumus",
@@ -549,10 +588,10 @@
    "price": 13999,
    "was": null,
    "category": "Cep Telefonu",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/general-mobile/thumb/158700-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/general-mobile-gm-26-5g-8-128-gb-akilli-telefon-gumus.html",
    "page": "https://www.vatanbilgisayar.com/cep-telefonu-modelleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "general-mobile-gm-26-pro-5g-dual-8-128-gb-akilli-telefon",
@@ -562,10 +601,10 @@
    "price": 13999,
    "was": null,
    "category": "Cep Telefonu",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/general-mobile/thumb/158698-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/general-mobile-gm-26-pro-5g-dual-8-128-gb-akilli-telefon.html",
    "page": "https://www.vatanbilgisayar.com/cep-telefonu-modelleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "honor-pad-10-2-63ghz-8gb-256gb-12-1-inc-android-tablet",
@@ -575,10 +614,10 @@
    "price": 19999,
    "was": null,
    "category": "Tablet",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/honor/thumb/152368-1-2_small.jpg",
    "url": "https://www.vatanbilgisayar.com/honor-pad-10-2-63ghz-8gb-256gb-12-1-inc-android-tablet.html",
    "page": "https://www.vatanbilgisayar.com/tabletler/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "honor-pad-x7b-2-9ghz-4gb-128gb-9-7-android-tablet",
@@ -591,7 +630,7 @@
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/honor/thumb/161557-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/honor-pad-x7b-2-9ghz-4gb-128gb-9-7-android-tablet.html",
    "page": "https://www.vatanbilgisayar.com/tabletler/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "honor-pad-x8b-2-4ghz-4gb-128gb-11-android-tablet",
@@ -601,10 +640,10 @@
    "price": 7999,
    "was": null,
    "category": "Tablet",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/honor/thumb/156515-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/honor-pad-x8b-2-4ghz-4gb-128gb-11-android-tablet.html",
    "page": "https://www.vatanbilgisayar.com/tabletler/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "honor-pad-x8b-2-4ghz-6gb-128gb-11-android-tablet",
@@ -614,10 +653,10 @@
    "price": 9499,
    "was": null,
    "category": "Tablet",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/honor/thumb/156786-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/honor-pad-x8b-2-4ghz-6gb-128gb-11-android-tablet.html",
    "page": "https://www.vatanbilgisayar.com/tabletler/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "honor-pad-x9b-2-9ghz-6gb-128gb-13-android-tablet-kalem-ve-klavyeli",
@@ -627,10 +666,10 @@
    "price": 17999,
    "was": null,
    "category": "Tablet",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/honor/thumb/159210-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/honor-pad-x9b-2-9ghz-6gb-128gb-13-android-tablet-kalem-ve-klavyeli.html",
    "page": "https://www.vatanbilgisayar.com/tabletler/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "ipad-128gb-wi-fi-11-liquid-retina-ekran-ipados-tablet-pembe",
@@ -640,23 +679,23 @@
    "price": 27999,
    "was": null,
    "category": "Tablet",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/apple/thumb/1-446_small.jpg",
    "url": "https://www.vatanbilgisayar.com/ipad-128gb-wi-fi-11-liquid-retina-ekran-ipados-tablet-pembe.html",
    "page": "https://www.vatanbilgisayar.com/tabletler/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "iphone-15-128-gb-akilli-telefon-mavi",
    "title": "iPhone 15 128 Gb Akıllı Telefon Mavi",
    "brand": "",
    "unit": "",
-   "price": 53999,
+   "price": 57999,
    "was": null,
    "category": "Cep Telefonu",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/apple/thumb/0007-mtp43tu-a_small.jpg",
    "url": "https://www.vatanbilgisayar.com/iphone-15-128-gb-akilli-telefon-mavi.html",
    "page": "https://www.vatanbilgisayar.com/cep-telefonu-modelleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "iphone-17-256-gb-akilli-telefon-beyaz",
@@ -666,10 +705,10 @@
    "price": 86499,
    "was": null,
    "category": "Cep Telefonu",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/apple/thumb/153480-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/iphone-17-256-gb-akilli-telefon-beyaz.html",
    "page": "https://www.vatanbilgisayar.com/cep-telefonu-modelleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "iphone-18-pro-256-gb-akilli-telefon-burgonya",
@@ -679,10 +718,10 @@
    "price": 137999,
    "was": null,
    "category": "Cep Telefonu",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/apple/thumb/160142-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/iphone-18-pro-256-gb-akilli-telefon-burgonya.html",
    "page": "https://www.vatanbilgisayar.com/cep-telefonu-modelleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "iphone-18-pro-max-512gb-burgonya",
@@ -692,10 +731,10 @@
    "price": 166999,
    "was": null,
    "category": "Cep Telefonu",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/apple/thumb/160146-1-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/iphone-18-pro-max-512gb-burgonya.html",
    "page": "https://www.vatanbilgisayar.com/cep-telefonu-modelleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "lenovo-23-8-l24-4c-1ms-mprt-144hz-full-hd-monitor",
@@ -705,10 +744,10 @@
    "price": 4699,
    "was": null,
    "category": "Monitör",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lenovo/thumb/156943-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/lenovo-23-8-l24-4c-1ms-mprt-144hz-full-hd-monitor.html",
    "page": "https://www.vatanbilgisayar.com/bilgisayar-monitorleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "lenovo-27-legion-27-10-0-5ms-240hz-full-hd-ips-gaming-monitor",
@@ -718,10 +757,10 @@
    "price": 6999,
    "was": null,
    "category": "Monitör",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lenovo/thumb/154466-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/lenovo-27-legion-27-10-0-5ms-240hz-full-hd-ips-gaming-monitor.html",
    "page": "https://www.vatanbilgisayar.com/bilgisayar-monitorleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "lenovo-idea-tab-2-0ghz-8gb-128gb-11inch-2-5k-android-tablet",
@@ -731,10 +770,10 @@
    "price": 12499,
    "was": null,
    "category": "Tablet",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lenovo/thumb/2-5_small.jpg",
    "url": "https://www.vatanbilgisayar.com/lenovo-idea-tab-2-0ghz-8gb-128gb-11inch-2-5k-android-tablet.html",
    "page": "https://www.vatanbilgisayar.com/tabletler/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "lenovo-idea-tab-pro-android-tablet",
@@ -744,10 +783,10 @@
    "price": 23999,
    "was": null,
    "category": "Tablet",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lenovo/thumb/2-6_small.jpg",
    "url": "https://www.vatanbilgisayar.com/lenovo-idea-tab-pro-android-tablet.html",
    "page": "https://www.vatanbilgisayar.com/tabletler/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "lenovo-ideapad-slim-3-13-nesil-core-i5-13420h-16gb-512gb-ssd-16inc-w11",
@@ -760,7 +799,7 @@
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lenovo/thumb/159593-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/lenovo-ideapad-slim-3-13-nesil-core-i5-13420h-16gb-512gb-ssd-16inc-w11.html",
    "page": "https://www.vatanbilgisayar.com/notebook/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "lenovo-ideapad-slim-3-3-nesil-core-3-304-8gb-512gb-ssd-15-3inc-w11",
@@ -770,10 +809,10 @@
    "price": 29999,
    "was": null,
    "category": "Notebook",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lenovo/thumb/159579-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/lenovo-ideapad-slim-3-3-nesil-core-3-304-8gb-512gb-ssd-15-3inc-w11.html",
    "page": "https://www.vatanbilgisayar.com/notebook/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "lenovo-loq-13-nesil-core-i7-13645hx-rtx5060-8gb-16gb-1tb-ssd-15-6-w11",
@@ -783,10 +822,10 @@
    "price": 99999,
    "was": null,
    "category": "Notebook",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lenovo/thumb/158736-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/lenovo-loq-13-nesil-core-i7-13645hx-rtx5060-8gb-16gb-1tb-ssd-15-6-w11.html",
    "page": "https://www.vatanbilgisayar.com/notebook/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "lenovo-loq-essential-13-nesil-core-i7-13650hx-rtx5050-8gb-16gb-512gb-ssd-15-6-w1",
@@ -796,10 +835,10 @@
    "price": 79999,
    "was": null,
    "category": "Notebook",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lenovo/thumb/158741-1-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/lenovo-loq-essential-13-nesil-core-i7-13650hx-rtx5050-8gb-16gb-512gb-ssd-15-6-w1.html",
    "page": "https://www.vatanbilgisayar.com/notebook/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "lenovo-tab-m10-1-8ghz-4gb-128gb-10-1inch-android-tablet",
@@ -809,10 +848,10 @@
    "price": 8999,
    "was": null,
    "category": "Tablet",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lenovo/thumb/149424-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/lenovo-tab-m10-1-8ghz-4gb-128gb-10-1inch-android-tablet.html",
    "page": "https://www.vatanbilgisayar.com/tabletler/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "lenovo-tab-one-1-8ghz-4gb-128gb-8-7inch-android-tablet",
@@ -822,10 +861,10 @@
    "price": 5799,
    "was": null,
    "category": "Tablet",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lenovo/thumb/153738-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/lenovo-tab-one-1-8ghz-4gb-128gb-8-7inch-android-tablet.html",
    "page": "https://www.vatanbilgisayar.com/tabletler/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "lenovo-yoga-7-3-nesil-core-ultra-5-322v-16gb-512gb-ssd-14inc-w11",
@@ -835,10 +874,10 @@
    "price": 75989,
    "was": null,
    "category": "Notebook",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lenovo/thumb/160506-18_small.jpg",
    "url": "https://www.vatanbilgisayar.com/lenovo-yoga-7-3-nesil-core-ultra-5-322v-16gb-512gb-ssd-14inc-w11.html",
    "page": "https://www.vatanbilgisayar.com/notebook/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "lg-23-8-24g411a-b-1ms-144hz-full-hd-ips-gaming-monitor",
@@ -848,10 +887,10 @@
    "price": 4999,
    "was": null,
    "category": "Monitör",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lg/thumb/154300-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/lg-23-8-24g411a-b-1ms-144hz-full-hd-ips-gaming-monitor.html",
    "page": "https://www.vatanbilgisayar.com/bilgisayar-monitorleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "lg-24-5-25g550b-b-1ms-300hz-full-hd-ips-monitor",
@@ -861,10 +900,10 @@
    "price": 6999,
    "was": null,
    "category": "Monitör",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lg/thumb/158483-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/lg-24-5-25g550b-b-1ms-300hz-full-hd-ips-monitor.html",
    "page": "https://www.vatanbilgisayar.com/bilgisayar-monitorleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "lg-27-27g411a-b-1ms-144hz-full-hd-ips-gaming-monitor",
@@ -874,10 +913,10 @@
    "price": 5799,
    "was": null,
    "category": "Monitör",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lg/thumb/155293-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/lg-27-27g411a-b-1ms-144hz-full-hd-ips-gaming-monitor.html",
    "page": "https://www.vatanbilgisayar.com/bilgisayar-monitorleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "lg-27-ultragear-27g610a-b-1ms-200hz-qhd-ips-gaming-monitor",
@@ -887,10 +926,10 @@
    "price": 10300,
    "was": null,
    "category": "Monitör",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lg/thumb/156119-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/lg-27-ultragear-27g610a-b-1ms-200hz-qhd-ips-gaming-monitor.html",
    "page": "https://www.vatanbilgisayar.com/bilgisayar-monitorleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "lg-27-ultragear-g5-1ms-300hz-fhd-ips-oyuncu-monitoru",
@@ -900,10 +939,10 @@
    "price": 7999,
    "was": null,
    "category": "Monitör",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lg/thumb/159190-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/lg-27-ultragear-g5-1ms-300hz-fhd-ips-oyuncu-monitoru.html",
    "page": "https://www.vatanbilgisayar.com/bilgisayar-monitorleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "macbook-air-m5-16gb-512gb-ssd-liquid-retina-13-6inc-gece-yarisi",
@@ -916,7 +955,7 @@
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/apple/thumb/161420-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/macbook-air-m5-16gb-512gb-ssd-liquid-retina-13-6inc-gece-yarisi.html",
    "page": "https://www.vatanbilgisayar.com/notebook/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "macbook-air-mdhh4tu-a-m5-16gb-512gb-ssd-liquid-retina-13-6inc-gok-mavisi",
@@ -926,10 +965,10 @@
    "price": 77999,
    "was": null,
    "category": "Notebook",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/apple/thumb/156780-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/macbook-air-mdhh4tu-a-m5-16gb-512gb-ssd-liquid-retina-13-6inc-gok-mavisi.html",
    "page": "https://www.vatanbilgisayar.com/notebook/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "macbook-neo-mhfc4tu-a-a18-pro-8gb-512gb-ssd-13inc-indigo",
@@ -939,10 +978,10 @@
    "price": 49999,
    "was": null,
    "category": "Notebook",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/apple/thumb/156847-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/macbook-neo-mhfc4tu-a-a18-pro-8gb-512gb-ssd-13inc-indigo.html",
    "page": "https://www.vatanbilgisayar.com/notebook/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "msi-15-6-pro-mp165-e6-4ms-60hz-fhd-ips-tasinabilir-monitor",
@@ -952,10 +991,10 @@
    "price": 5369,
    "was": null,
    "category": "Monitör",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/msi/thumb/160395-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/msi-15-6-pro-mp165-e6-4ms-60hz-fhd-ips-tasinabilir-monitor.html",
    "page": "https://www.vatanbilgisayar.com/bilgisayar-monitorleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "msi-23-8-mag-242f-0-5ms-gtg-200hz-fhd-ips-gaming-monitor",
@@ -968,7 +1007,7 @@
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/msi/thumb/156139-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/msi-23-8-mag-242f-0-5ms-gtg-200hz-fhd-ips-gaming-monitor.html",
    "page": "https://www.vatanbilgisayar.com/bilgisayar-monitorleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "msi-cyborg-15-13-nesil-core-i7-13420h-rtx5050-8gb-16gb-512gb-ssd-15-6inc-w11",
@@ -978,10 +1017,10 @@
    "price": 69999,
    "was": null,
    "category": "Notebook",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/msi/thumb/157980-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/msi-cyborg-15-13-nesil-core-i7-13420h-rtx5050-8gb-16gb-512gb-ssd-15-6inc-w11.html",
    "page": "https://www.vatanbilgisayar.com/notebook/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "msi-geforce-gt-1030-aero-itx-4gd4-oc-4gb-ddr4-64bit-nvidia-ekran-karti",
@@ -991,10 +1030,10 @@
    "price": 10759,
    "was": null,
    "category": "Ekran Kartı",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/msi/thumb/159545-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/msi-geforce-gt-1030-aero-itx-4gd4-oc-4gb-ddr4-64bit-nvidia-ekran-karti.html",
    "page": "https://www.vatanbilgisayar.com/ekran-kartlari/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "msi-geforce-rtx-5060-ti-shadow-2x-oc-8gb-gddr7-128bit-dlss-4-ekran-karti",
@@ -1004,10 +1043,10 @@
    "price": 47139,
    "was": null,
    "category": "Ekran Kartı",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/msi/thumb/152470-1-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/msi-geforce-rtx-5060-ti-shadow-2x-oc-8gb-gddr7-128bit-dlss-4-ekran-karti.html",
    "page": "https://www.vatanbilgisayar.com/ekran-kartlari/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "msi-geforce-rtx-5060-ti-shadow-2x-oc-plus-16gb-gddr7-128bit-dlss-4-ekran-karti",
@@ -1017,10 +1056,10 @@
    "price": 66379,
    "was": null,
    "category": "Ekran Kartı",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/msi/thumb/152691-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/msi-geforce-rtx-5060-ti-shadow-2x-oc-plus-16gb-gddr7-128bit-dlss-4-ekran-karti.html",
    "page": "https://www.vatanbilgisayar.com/ekran-kartlari/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "msi-geforce-rtx-5070-shadow-2x-oc-12g-gddr7-192bit-dlss-4-ekran-karti",
@@ -1030,10 +1069,10 @@
    "price": 88919,
    "was": null,
    "category": "Ekran Kartı",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/msi/thumb/149971-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/msi-geforce-rtx-5070-shadow-2x-oc-12g-gddr7-192bit-dlss-4-ekran-karti.html",
    "page": "https://www.vatanbilgisayar.com/ekran-kartlari/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "msi-geforce-rtx-5070-ti-ventus-3x-oc-16g-gddr7-256bit-dlss-4-ekran-karti",
@@ -1043,10 +1082,10 @@
    "price": 127869,
    "was": null,
    "category": "Ekran Kartı",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/msi/thumb/150183-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/msi-geforce-rtx-5070-ti-ventus-3x-oc-16g-gddr7-256bit-dlss-4-ekran-karti.html",
    "page": "https://www.vatanbilgisayar.com/ekran-kartlari/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "msi-geforce-rtx-5070-ventus-3x-oc-12g-gddr7-192bit-dlss-4-ekran-karti",
@@ -1056,10 +1095,10 @@
    "price": 76229,
    "was": null,
    "category": "Ekran Kartı",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/msi/thumb/150361-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/msi-geforce-rtx-5070-ventus-3x-oc-12g-gddr7-192bit-dlss-4-ekran-karti.html",
    "page": "https://www.vatanbilgisayar.com/ekran-kartlari/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "msi-gt710-gddr3-2gb-64bit-nvidia-geforce-dx12-ekran-karti",
@@ -1069,10 +1108,10 @@
    "price": 4259,
    "was": null,
    "category": "Ekran Kartı",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/msi/thumb/v2-85656-4_small.jpg",
    "url": "https://www.vatanbilgisayar.com/msi-gt710-gddr3-2gb-64bit-nvidia-geforce-dx12-ekran-karti.html",
    "page": "https://www.vatanbilgisayar.com/ekran-kartlari/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "msi-mag-276cf-e20-fhd-27-200hz-0-5-ms-gtg-curved-freesync-premium-oyuncu-monitoru",
@@ -1082,10 +1121,10 @@
    "price": 6579,
    "was": null,
    "category": "Monitör",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/msi/thumb/154146-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/msi-mag-276cf-e20-fhd-27-200hz-0-5-ms-gtg-curved-freesync-premium-oyuncu-monitoru.html",
    "page": "https://www.vatanbilgisayar.com/bilgisayar-monitorleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "msi-mag272f-fhd-27-200hz-0-5-ms-gtg-oyuncu-monitoru",
@@ -1095,10 +1134,10 @@
    "price": 6379,
    "was": null,
    "category": "Monitör",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/msi/thumb/153043-1-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/msi-mag272f-fhd-27-200hz-0-5-ms-gtg-oyuncu-monitoru.html",
    "page": "https://www.vatanbilgisayar.com/bilgisayar-monitorleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "samsung-24-odyssey-g3-1ms-180hz-full-hd-freesync-gaming-monitor",
@@ -1108,10 +1147,10 @@
    "price": 5499,
    "was": null,
    "category": "Monitör",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/147020-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/samsung-24-odyssey-g3-1ms-180hz-full-hd-freesync-gaming-monitor.html",
    "page": "https://www.vatanbilgisayar.com/bilgisayar-monitorleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "samsung-27-odyssey-g5-1ms-200hz-2k-ips-gaming-monitor",
@@ -1121,10 +1160,10 @@
    "price": 8499,
    "was": null,
    "category": "Monitör",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/155259-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/samsung-27-odyssey-g5-1ms-200hz-2k-ips-gaming-monitor.html",
    "page": "https://www.vatanbilgisayar.com/bilgisayar-monitorleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "samsung-32-odyssey-g5-1ms-180hz-2k-ips-gaming-monitor",
@@ -1134,10 +1173,10 @@
    "price": 12299,
    "was": null,
    "category": "Monitör",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/155334-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/samsung-32-odyssey-g5-1ms-180hz-2k-ips-gaming-monitor.html",
    "page": "https://www.vatanbilgisayar.com/bilgisayar-monitorleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "samsung-43-ls43fm700uuxuf-4ms-60hz-4k-smart-monitor",
@@ -1147,10 +1186,10 @@
    "price": 17999,
    "was": null,
    "category": "Monitör",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/152529-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/samsung-43-ls43fm700uuxuf-4ms-60hz-4k-smart-monitor.html",
    "page": "https://www.vatanbilgisayar.com/bilgisayar-monitorleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "samsung-galaxy-a08-4-128-gb-akilli-telefon-gumus",
@@ -1160,10 +1199,10 @@
    "price": 12499,
    "was": null,
    "category": "Cep Telefonu",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/160483-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/samsung-galaxy-a08-4-128-gb-akilli-telefon-gumus.html",
    "page": "https://www.vatanbilgisayar.com/cep-telefonu-modelleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "samsung-galaxy-a08-4-128-gb-akilli-telefon-lacivert",
@@ -1173,10 +1212,10 @@
    "price": 12499,
    "was": null,
    "category": "Cep Telefonu",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/160479-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/samsung-galaxy-a08-4-128-gb-akilli-telefon-lacivert.html",
    "page": "https://www.vatanbilgisayar.com/cep-telefonu-modelleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "samsung-galaxy-a17-8-256-gb-akilli-telefon-gri",
@@ -1186,10 +1225,10 @@
    "price": 21999,
    "was": null,
    "category": "Cep Telefonu",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/153090-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/samsung-galaxy-a17-8-256-gb-akilli-telefon-gri.html",
    "page": "https://www.vatanbilgisayar.com/cep-telefonu-modelleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "samsung-galaxy-a17-8-256-gb-akilli-telefon-mavi",
@@ -1199,10 +1238,10 @@
    "price": 21999,
    "was": null,
    "category": "Cep Telefonu",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/153089-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/samsung-galaxy-a17-8-256-gb-akilli-telefon-mavi.html",
    "page": "https://www.vatanbilgisayar.com/cep-telefonu-modelleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "samsung-galaxy-a27-5g-8-256-gb-akilli-telefon",
@@ -1212,10 +1251,10 @@
    "price": 23999,
    "was": null,
    "category": "Cep Telefonu",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/159146-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/samsung-galaxy-a27-5g-8-256-gb-akilli-telefon.html",
    "page": "https://www.vatanbilgisayar.com/cep-telefonu-modelleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "samsung-galaxy-a37-5g-8-256-gb-akilli-telefon",
@@ -1225,10 +1264,10 @@
    "price": 26999,
    "was": null,
    "category": "Cep Telefonu",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/157307-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/samsung-galaxy-a37-5g-8-256-gb-akilli-telefon.html",
    "page": "https://www.vatanbilgisayar.com/cep-telefonu-modelleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "samsung-galaxy-s26-fe-5g-akilli-telefon",
@@ -1238,10 +1277,10 @@
    "price": 46999,
    "was": null,
    "category": "Cep Telefonu",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/160137-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/samsung-galaxy-s26-fe-5g-akilli-telefon.html",
    "page": "https://www.vatanbilgisayar.com/cep-telefonu-modelleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "samsung-galaxy-tab-a11-128gb-8gb-8-7-android-tablet-sm-x130nzaetur-gri",
@@ -1251,10 +1290,10 @@
    "price": 8999,
    "was": null,
    "category": "Tablet",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/154065-1-4_small.jpg",
    "url": "https://www.vatanbilgisayar.com/samsung-galaxy-tab-a11-128gb-8gb-8-7-android-tablet-sm-x130nzaetur-gri.html",
    "page": "https://www.vatanbilgisayar.com/tabletler/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "samsung-galaxy-tab-a11-128gb-8gb-8-7-android-tablet-sm-x130nzsetur-gumus",
@@ -1264,10 +1303,10 @@
    "price": 8999,
    "was": null,
    "category": "Tablet",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/154066-1-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/samsung-galaxy-tab-a11-128gb-8gb-8-7-android-tablet-sm-x130nzsetur-gumus.html",
    "page": "https://www.vatanbilgisayar.com/tabletler/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "samsung-galaxy-tab-a11-256gb-8gb-11-android-tablet-sm-x230nzaptur-gri",
@@ -1277,10 +1316,10 @@
    "price": 13499,
    "was": null,
    "category": "Tablet",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/155149-1-3_small.jpg",
    "url": "https://www.vatanbilgisayar.com/samsung-galaxy-tab-a11-256gb-8gb-11-android-tablet-sm-x230nzaptur-gri.html",
    "page": "https://www.vatanbilgisayar.com/tabletler/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "samsung-galaxy-tab-a11-256gb-8gb-11-android-tablet-sm-x230nzsptur-gumus",
@@ -1290,10 +1329,10 @@
    "price": 13499,
    "was": null,
    "category": "Tablet",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/155150-1-3_small.jpg",
    "url": "https://www.vatanbilgisayar.com/samsung-galaxy-tab-a11-256gb-8gb-11-android-tablet-sm-x230nzsptur-gumus.html",
    "page": "https://www.vatanbilgisayar.com/tabletler/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "samsung-galaxy-tab-a11-64gb-4gb-8-7-android-tablet-sm-x130nzsatur-gumus",
@@ -1303,23 +1342,10 @@
    "price": 6499,
    "was": null,
    "category": "Tablet",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/154066-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/samsung-galaxy-tab-a11-64gb-4gb-8-7-android-tablet-sm-x130nzsatur-gumus.html",
    "page": "https://www.vatanbilgisayar.com/tabletler/",
-   "read_at": "2026-12-18T20:29:30.000Z"
-  },
-  {
-   "id": "samsung-galaxy-tab-a11-64gb-4gb-8-7-android-tabletsm-x130nzaatur-gri",
-   "title": "Samsung Galaxy Tab A11 64Gb 4GB-8.7'' Android TabletSM-X130NZAATUR Gri",
-   "brand": "",
-   "unit": "",
-   "price": 6999,
-   "was": null,
-   "category": "Tablet",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
-   "url": "https://www.vatanbilgisayar.com/samsung-galaxy-tab-a11-64gb-4gb-8-7-android-tabletsm-x130nzaatur-gri.html",
-   "page": "https://www.vatanbilgisayar.com/tabletler/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "samsung-galaxy-tab-a11-android-tablet",
@@ -1329,10 +1355,10 @@
    "price": 11499,
    "was": null,
    "category": "Tablet",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/155149-1-2_small.jpg",
    "url": "https://www.vatanbilgisayar.com/samsung-galaxy-tab-a11-android-tablet.html",
    "page": "https://www.vatanbilgisayar.com/tabletler/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "samsung-galaxy-tab-a9-128gb-6gb-11-android-tablet-sm-x230nzsrtur-gumus",
@@ -1342,10 +1368,10 @@
    "price": 11499,
    "was": null,
    "category": "Tablet",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/155150-1-2_small.jpg",
    "url": "https://www.vatanbilgisayar.com/samsung-galaxy-tab-a9-128gb-6gb-11-android-tablet-sm-x230nzsrtur-gumus.html",
    "page": "https://www.vatanbilgisayar.com/tabletler/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "sapphire-radeon-rx-7600-pulse-gaming-8gb-gddr6",
@@ -1358,7 +1384,7 @@
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/sapphire/thumb/139390-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/sapphire-radeon-rx-7600-pulse-gaming-8gb-gddr6.html",
    "page": "https://www.vatanbilgisayar.com/ekran-kartlari/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "tecno-camon-50-ultra-5g-akilli-telefon",
@@ -1368,10 +1394,10 @@
    "price": 38999,
    "was": null,
    "category": "Cep Telefonu",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/tecno/thumb/160105-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/tecno-camon-50-ultra-5g-akilli-telefon.html",
    "page": "https://www.vatanbilgisayar.com/cep-telefonu-modelleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "xfx-speedster-swift-210-radeon-rx-7600-8gb-gddr6-128bit-amd-ekran-karti",
@@ -1381,10 +1407,10 @@
    "price": 27869,
    "was": null,
    "category": "Ekran Kartı",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/xfx/thumb/155281-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/xfx-speedster-swift-210-radeon-rx-7600-8gb-gddr6-128bit-amd-ekran-karti.html",
    "page": "https://www.vatanbilgisayar.com/ekran-kartlari/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "xiaomi-18-pro-5g-12-256-gb-kirmizi-akilli-telefon",
@@ -1394,10 +1420,10 @@
    "price": 119999,
    "was": null,
    "category": "Cep Telefonu",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/xiaomi/thumb/161662-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/xiaomi-18-pro-5g-12-256-gb-kirmizi-akilli-telefon.html",
    "page": "https://www.vatanbilgisayar.com/cep-telefonu-modelleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "xiaomi-18-pro-max-5g-12-512-gb-kirmizi-akilli-telefon",
@@ -1407,10 +1433,10 @@
    "price": 139999,
    "was": null,
    "category": "Cep Telefonu",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/xiaomi/thumb/161639-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/xiaomi-18-pro-max-5g-12-512-gb-kirmizi-akilli-telefon.html",
    "page": "https://www.vatanbilgisayar.com/cep-telefonu-modelleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "xiaomi-redmi-17-4-256gb-mavi-akilli-telefon",
@@ -1423,7 +1449,7 @@
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/xiaomi/thumb/159724-1-4_small.jpg",
    "url": "https://www.vatanbilgisayar.com/xiaomi-redmi-17-4-256gb-mavi-akilli-telefon.html",
    "page": "https://www.vatanbilgisayar.com/cep-telefonu-modelleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "xiaomi-redmi-17-5g-akilli-telefon",
@@ -1433,23 +1459,10 @@
    "price": 16999,
    "was": null,
    "category": "Cep Telefonu",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/xiaomi/thumb/159733-1-2_small.jpg",
    "url": "https://www.vatanbilgisayar.com/xiaomi-redmi-17-5g-akilli-telefon.html",
    "page": "https://www.vatanbilgisayar.com/cep-telefonu-modelleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
-  },
-  {
-   "id": "xiaomi-redmi-a7-pro-4-128gb-akilli-telefon-palmiye-yesili",
-   "title": "Xiaomi Redmi A7 Pro 4/128GB Akıllı Telefon Palmiye Yeşili",
-   "brand": "",
-   "unit": "",
-   "price": 11999,
-   "was": null,
-   "category": "Cep Telefonu",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
-   "url": "https://www.vatanbilgisayar.com/xiaomi-redmi-a7-pro-4-128gb-akilli-telefon-palmiye-yesili.html",
-   "page": "https://www.vatanbilgisayar.com/cep-telefonu-modelleri/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "zotac-geforce-rtx-5060-ti-gaming-amp-8gb-gddr7-128bit-dlss-4-ekran-karti",
@@ -1462,7 +1475,20 @@
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/zotac/thumb/150948-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/zotac-geforce-rtx-5060-ti-gaming-amp-8gb-gddr7-128bit-dlss-4-ekran-karti.html",
    "page": "https://www.vatanbilgisayar.com/ekran-kartlari/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
+  },
+  {
+   "id": "zotac-geforce-rtx-5060-ti-gaming-twin-edge-oc-8gb-gddr7-128bit-dlss-4-ekran-karti",
+   "title": "ZOTAC GeForce RTX 5060 TI GAMING TWIN EDGE OC 8GB GDDR7 128Bit DLSS 4 Ekran Kartı",
+   "brand": "",
+   "unit": "",
+   "price": 51399,
+   "was": null,
+   "category": "Ekran Kartı",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/zotac/thumb/150966-1_small.jpg",
+   "url": "https://www.vatanbilgisayar.com/zotac-geforce-rtx-5060-ti-gaming-twin-edge-oc-8gb-gddr7-128bit-dlss-4-ekran-karti.html",
+   "page": "https://www.vatanbilgisayar.com/ekran-kartlari/",
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "zotac-geforce-rtx-5070-gaming-solid-oc-12gb-gddr7-192bit-dlss-4-ekran-karti",
@@ -1472,23 +1498,10 @@
    "price": 80499,
    "was": null,
    "category": "Ekran Kartı",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/zotac/thumb/149958-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/zotac-geforce-rtx-5070-gaming-solid-oc-12gb-gddr7-192bit-dlss-4-ekran-karti.html",
    "page": "https://www.vatanbilgisayar.com/ekran-kartlari/",
-   "read_at": "2026-12-18T20:29:30.000Z"
-  },
-  {
-   "id": "zotac-geforce-rtx-5070-twin-edge-oc-12gb-gddr7-192bit-dlss-4-ekran-karti",
-   "title": "ZOTAC GeForce RTX 5070 GAMING TWIN EDGE OC 12GB GDDR7 192Bit DLSS 4 Ekran Kartı",
-   "brand": "",
-   "unit": "",
-   "price": 78639,
-   "was": null,
-   "category": "Ekran Kartı",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
-   "url": "https://www.vatanbilgisayar.com/zotac-geforce-rtx-5070-twin-edge-oc-12gb-gddr7-192bit-dlss-4-ekran-karti.html",
-   "page": "https://www.vatanbilgisayar.com/ekran-kartlari/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   },
   {
    "id": "zotac-geforce-rtx-5080-gaming-solid-core-oc-16gb-gddr7-256bit-dlss-4-ekran-karti",
@@ -1498,10 +1511,10 @@
    "price": 179569,
    "was": null,
    "category": "Ekran Kartı",
-   "image": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/zotac/thumb/150957-1_small.jpg",
    "url": "https://www.vatanbilgisayar.com/zotac-geforce-rtx-5080-gaming-solid-core-oc-16gb-gddr7-256bit-dlss-4-ekran-karti.html",
    "page": "https://www.vatanbilgisayar.com/ekran-kartlari/",
-   "read_at": "2026-12-18T20:29:30.000Z"
+   "read_at": "2026-12-19T03:49:00.000Z"
   }
  ],
  "sources": [
