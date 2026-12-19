@@ -79,3 +79,10 @@ export function sameProductElsewhere(offers, o) {
     .filter((x) => x.id !== o.id && !seen.has(x.store) && seen.add(x.store))
     .sort((a, b) => Number(a.price) - Number(b.price));
 }
+
+// The list page compares a saved product against the same product at other chains,
+// and it must use this rule, not a second copy of it. The file is served as a module
+// and leaves the functions on the page.
+if (typeof window !== 'undefined') {
+  window.avUnit = { perUnitOf: perUnitOf, crossKey: crossKey, sameProductElsewhere: sameProductElsewhere };
+}
