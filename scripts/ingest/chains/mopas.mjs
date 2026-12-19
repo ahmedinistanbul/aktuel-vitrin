@@ -15,7 +15,7 @@
 import { classifyBim } from '../../../pipeline/taxonomy.mjs';
 import { decode, trPrice } from '../../../pipeline/parse.mjs';
 
-const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: ahmedinistanbul@gmail.com)';
+const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: contact@aktuel-vitrin.pages.dev)';
 const BASE = 'https://mopas.com.tr';
 const LIST = BASE + '/search?q=%3Arelevance%3AdiscountFlag%3Atrue';
 // 40 pages of 24 is 960 cards. The list holds a few hundred; the cap only stops
@@ -97,3 +97,4 @@ export default {
     };
   },
 };
+
