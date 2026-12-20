@@ -78,7 +78,9 @@
     // and not an empty frame; a product with no picture keeps the placeholder.
     var img = thumb
       ? '<img src="/assets/thumbs/' + esc(thumb) + '" alt="" width="240" height="240" loading="lazy" decoding="async">'
-      : '<img src="/assets/ph.webp" alt="" width="240" height="240" loading="lazy" decoding="async">';
+      // ph.webp does not exist; the placeholder the site actually ships is ph.svg, and
+      // pointing at the wrong one left every picture-less result with a broken frame.
+      : '<img src="/assets/ph.svg" alt="" width="240" height="240" loading="lazy" decoding="async">';
     return '<a class="card" href="' + esc(href) + '">'
       + '<div class="thumb">' + img + '<span class="store ' + esc(store) + '">' + esc(BADGE[store] || store) + '</span></div>'
       + '<div class="body"><h3 class="title">' + esc(title) + '</h3>'
