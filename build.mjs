@@ -371,6 +371,7 @@ const T = {
     qCount: '{n} نتيجة',
     qNone: 'مفيش نتيجة لـ«{q}». جرّب كلمة أقصر، أو ابدأ من قسم.',
     qMore: '{n} نتيجة كمان — ضيّق البحث بكلمة أوضح.',
+    qMoreBtn: 'اعرض المزيد',
     addToList: 'أضف إلى القائمة',
     casePrice: 'سعر الكرتونة',
     noEndDate: 'تاريخ الانتهاء غير معلن',
@@ -451,6 +452,7 @@ const T = {
     qCount: '{n} results',
     qNone: 'Nothing for “{q}”. Try a shorter word, or start from a category.',
     qMore: '{n} more results — narrow the search with a clearer word.',
+    qMoreBtn: 'Show more',
     addToList: 'Add to list',
     casePrice: 'Case price',
     noEndDate: 'End date not announced',
@@ -531,6 +533,7 @@ const T = {
     qCount: '{n} sonuç',
     qNone: '“{q}” için sonuç yok. Daha kısa bir kelime deneyin ya da bir kategoriden başlayın.',
     qMore: '{n} sonuç daha var — daha belirgin bir kelimeyle daraltın.',
+    qMoreBtn: 'Daha fazla göster',
     addToList: 'Listeye ekle',
     casePrice: 'Koli fiyatı',
     noEndDate: 'Bitiş tarihi açıklanmadı',
@@ -628,6 +631,7 @@ T.ru = {
  "qCount": "{n} результатов",
  "qNone": "По «{q}» ничего нет. Попробуйте слово короче или начните с категории.",
  "qMore": "Ещё {n} результатов — уточните запрос.",
+ "qMoreBtn": "Показать ещё",
  "addToList": "Добавить в список",
  "casePrice": "Цена за коробку",
  "noEndDate": "Дата окончания не объявлена",
@@ -1831,7 +1835,7 @@ function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead
     noResults: t.noResults, disc: t.disc, price: t.price, any: t.any, priceBands: t.priceBands,
     activeFilters: t.activeFilters, clearAll: t.clearAll, emptyWhy: t.emptyWhy,
     endsOn: t.endsOn, priceReadOn: t.priceReadOn, weekEnd: WEEK_END, filterWord: t.filter, addToList: t.addToList, noSize: t.noSize,
-    qTitle: t.qTitle, qCount: t.qCount, qNone: t.qNone, qMore: t.qMore,
+    qTitle: t.qTitle, qCount: t.qCount, qNone: t.qNone, qMore: t.qMore, qMoreBtn: t.qMoreBtn,
   }).replace(/</g, '\\u003c');
   // The counts are the whole set the page belongs to, not the slice on this page:
   // "Şok 0" on page 2 of a list that holds 537 Şok offers is a false zero, and a
@@ -2842,20 +2846,13 @@ for (const o of data.offers) {
     if (!wordIndex.has(w)) wordIndex.set(w, { n: 0, top: [] });
     const e = wordIndex.get(w);
     e.n++;
-    // The thumbnail's file name travels with the row, so the search page can show the
-    // product instead of an empty box. The name is short (a hash plus an extension)
-    // and only the five cheapest rows per word are kept, which is what keeps a letter
-    // file inside its size budget; a full URL per row would triple the index.
-    const th = THUMBS.get(o.id);
-    const thumb = th && th.files ? (th.files[240] || th.files[320] || th.files[640] || '') : '';
-    e.top.push([o.id, o.title, Math.round(o.price * 100) / 100, o.store, o.unit || '', thumb]);
-    // Ten, not five: a word with 27 offers was answering with five of them. Twenty
-    // would push the largest letter file to 313KB, past what the first result can
-    // wait for on a slow connection; ten keeps it at 240KB.
-    if (e.top.length > 13) { e.top.sort((a, b) => a[2] - b[2]); e.top.length = 10; }
+    // The picture does not travel with the row any more: the image index (img-*.json)
+    // carries one URL per offer and is fetched once per page, which keeps this file
+    // - the one that has to arrive before the first result - inside its budget.
+    e.top.push([o.id, o.title, Math.round(o.price * 100) / 100, o.store, o.unit || '']);
   }
 }
-for (const e of wordIndex.values()) { e.top.sort((a, b) => a[2] - b[2]); e.top.length = Math.min(10, e.top.length); }
+for (const e of wordIndex.values()) e.top.sort((a, b) => a[2] - b[2]);
 // The same offer, reachable by its Arabic, English and Russian name too: a shopper who
 // types "حليب" or "milk" or "молоко" gets the rows that "süt" already holds. Aliases
 // only add a key; they never replace a word the catalogue itself carries, and a group
@@ -2887,10 +2884,19 @@ try {
 console.log(`aliases: ${aliasGroups} groups, ${aliasKeys} extra keys`);
 mkdirSync('dist/data/idx', { recursive: true });
 const byLetter = new Map();
+const byMore = new Map();
+// Two files per letter: the first ten of each word travel with the page (small enough
+// that the first result lands fast), and the rest - up to forty - sit in a second file
+// the page asks for only when someone presses "show more". A word with 856 offers
+// used to answer with five and no way to reach the other 851.
 for (const [w, e] of wordIndex) {
   const b = bucketOf(w);
   if (!byLetter.has(b)) byLetter.set(b, {});
-  byLetter.get(b)[w] = [e.n, e.top];
+  byLetter.get(b)[w] = [e.n, e.top.slice(0, 10)];
+  if (e.top.length > 10) {
+    if (!byMore.has(b)) byMore.set(b, {});
+    byMore.get(b)[w] = [e.n, e.top.slice(10, 40)];
+  }
 }
 let idxBytes = 0, idxMax = 0;
 for (const [b, obj] of [...byLetter.entries()].sort()) {
@@ -2900,6 +2906,14 @@ for (const [b, obj] of [...byLetter.entries()].sort()) {
   idxMax = Math.max(idxMax, Buffer.byteLength(body));
 }
 console.log(`search index: ${byLetter.size} files, ${Math.round(idxBytes / 1024)} KB, largest ${Math.round(idxMax / 1024)} KB, ${wordIndex.size} words`);
+let moreBytes = 0, moreMax = 0;
+for (const [b, obj] of [...byMore.entries()].sort()) {
+  const body = JSON.stringify(obj);
+  writeFileSync(`dist/data/idx/w-${b}-more.json`, body);
+  moreBytes += Buffer.byteLength(body);
+  moreMax = Math.max(moreMax, Buffer.byteLength(body));
+}
+console.log(`search more: ${byMore.size} files, ${Math.round(moreBytes / 1024)} KB, largest ${Math.round(moreMax / 1024)} KB`);
 
 // The picture for a result, in its own small file per first letter of the offer id.
 // A word file already holds the five cheapest offers; this holds only where each
