@@ -1,0 +1,400 @@
+{
+ "chain": "koctas",
+ "source_url": "https://www.koctas.com.tr/firsat-urunleri",
+ "catalog": "Fırsat Ürünleri (Koçtaş online, cash prices)",
+ "read_at": "2026-12-20T23:46:17Z",
+ "read_by": "two independent reads of the same page: the crawler text and a real browser render; a row is kept only when both reads give the same product name and the same cash price",
+ "method": "html-two-reads",
+ "note": "Koçtaş is a home-improvement store, presented in the site as a non-grocery shop. The price published is the cash price shown on the card; installment lines (\"x 9 Aya Varan Taksit\") are ignored, and the \"Sepette\" basket price is not used.",
+ "stats": {
+  "products_on_page": 48,
+  "agreed": 48
+ },
+ "count": 48,
+ "items": [
+  {
+   "id": "koctas-001",
+   "title": "Led Berry Zincir Kırmızı Yeşil K 120 lik",
+   "price": 699.9,
+   "old_price": 949.9,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-002",
+   "title": "Einhell IMPAXXO 18/450 Solo Kömürsüz Darbeli Somun Sıkma",
+   "price": 5149.0,
+   "old_price": 8299.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-003",
+   "title": "Monogrom Sepet Bej Gri 40x30x33,5 Cm",
+   "price": 322.9,
+   "old_price": 379.9,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-004",
+   "title": "Can yer döşemeleri Duvar Panel Antares Su Yeşili S.Touch 2,8Mt",
+   "price": 489.9,
+   "old_price": 549.9,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-005",
+   "title": "Mistique Home 210 Cm Lux Yılbaşı Ağacı 620 Dal",
+   "price": 3199.0,
+   "old_price": 3499.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-006",
+   "title": "Veito Nevada R2425 Karbon Infrared Isıtıcı",
+   "price": 8499.0,
+   "old_price": 8999.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-007",
+   "title": "Housera 3F Duş Kolonu-MRG TPS-705",
+   "price": 1999.0,
+   "old_price": 3779.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-008",
+   "title": "GPD Pedra Lavabo Bataryası Mlb160",
+   "price": 3999.0,
+   "old_price": 4949.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-009",
+   "title": "100'lü Karışık Süs Kırmız Siyah Silver",
+   "price": 1599.0,
+   "old_price": 1899.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-010",
+   "title": "Tek-İş İp Sarkıt 30 cm Krem",
+   "price": 529.9,
+   "old_price": 649.9,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-011",
+   "title": "Philips Mauve Pir Sensörlü Plafonyer 16w 4000k",
+   "price": 1799.0,
+   "old_price": 2490.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-012",
+   "title": "Nusrat Bilişim Topraklı İkili Anahtarlı Fiş Priz",
+   "price": 399.9,
+   "old_price": 499.9,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-013",
+   "title": "Duracell Alkalin Aaa 8'li Paket Pil",
+   "price": 359.9,
+   "old_price": 503.9,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-014",
+   "title": "Philips Zylx Sensörlü Solar Aplik",
+   "price": 2399.0,
+   "old_price": 2799.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-015",
+   "title": "Premier Home Pera Fon Antrasit 150x260 cm",
+   "price": 896.9,
+   "old_price": 943.9,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-016",
+   "title": "Brazza Oturma Seti",
+   "price": 8999.0,
+   "old_price": 12999.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-017",
+   "title": "Good Home Riveo Katlanır Sandalye",
+   "price": 2499.0,
+   "old_price": 2999.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-018",
+   "title": "Piotta Oturma Seti",
+   "price": 13999.0,
+   "old_price": 19999.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-019",
+   "title": "Lorin P Tipi Kapı Pencere Bandı Beyaz 20 M",
+   "price": 429.9,
+   "old_price": 499.9,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-020",
+   "title": "Nisaluce Çift Camli Sarkit Bal",
+   "price": 579.9,
+   "old_price": 599.9,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-021",
+   "title": "Tenteli Kamp Sandalyesi",
+   "price": 2199.0,
+   "old_price": 2999.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-022",
+   "title": "Osram Slım Downlıght 18W/3000K Wt Ip20",
+   "price": 414.9,
+   "old_price": 435.9,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-023",
+   "title": "Remaks Asimetrik Kitaplık 5 Raflı",
+   "price": 1724.0,
+   "old_price": 2499.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-024",
+   "title": "Hetange Siyah Metal Lambader E27",
+   "price": 2199.0,
+   "old_price": 2699.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-025",
+   "title": "Aphaea Krom Spot E14 Tekli",
+   "price": 699.9,
+   "old_price": 899.9,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-026",
+   "title": "Mistique Home 210 Cm Beyaz Yılbaşı Ağacı 620 Dal",
+   "price": 4399.0,
+   "old_price": 4999.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-027",
+   "title": "Adell Lento Flexy Mutfak Bataryasi",
+   "price": 3099.0,
+   "old_price": 5999.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-028",
+   "title": "Opp Tekli Beyaz Spot",
+   "price": 399.9,
+   "old_price": 499.9,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-029",
+   "title": "Tığ Örgülü Sepet Siyah Large",
+   "price": 301.0,
+   "old_price": 429.9,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-030",
+   "title": "Duracell Optimum Kalem 8'lı AA",
+   "price": 399.9,
+   "old_price": 577.9,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-031",
+   "title": "Mac Allister Çok Amaçlı Merdiven FE4X3A",
+   "price": 5999.0,
+   "old_price": 7499.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-032",
+   "title": "Grundig 12000 BTU Split Klima GAC12004",
+   "price": 26999.0,
+   "old_price": 27999.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-033",
+   "title": "Evissa Olivin Sabit Masa",
+   "price": 4498.0,
+   "old_price": 5292.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-034",
+   "title": "Yılbaşı Aydınlatması 120 Ledli Sarı",
+   "price": 499.9,
+   "old_price": 649.9,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-035",
+   "title": "Eiger Mangal",
+   "price": 2499.0,
+   "old_price": 2899.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-036",
+   "title": "Philips Led Plafonyer 17W 2700K IP20",
+   "price": 1799.0,
+   "old_price": 1925.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-037",
+   "title": "Duracell Alkalin Aa Kalem Piller, 8 Li Paket",
+   "price": 349.9,
+   "old_price": 503.9,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-038",
+   "title": "Bosch Gsa 185-Lı Solo Panter Testere",
+   "price": 7868.0,
+   "old_price": 10899.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-039",
+   "title": "Mac Allister Benzinli Çim Biçme Makinesi 46 cm",
+   "price": 16999.0,
+   "old_price": 17999.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-040",
+   "title": "Mac Allister 3 Basamaklı Geniş Merdiven",
+   "price": 1899.0,
+   "old_price": 2399.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-041",
+   "title": "Yılbaşı Aydınlatması 240 Ledli Renkli",
+   "price": 649.9,
+   "old_price": 759.9,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-042",
+   "title": "Mac Allister 2 Basamaklı Geniş Merdiven",
+   "price": 1399.0,
+   "old_price": 1799.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-043",
+   "title": "ModeLight Sarkıt Artı Kahve Desen - Krem",
+   "price": 1899.0,
+   "old_price": 1999.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-044",
+   "title": "Minar Mobilya Eva Kitaplik Cam Kapakli Profil Ayakli B",
+   "price": 10829.0,
+   "old_price": 14999.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-045",
+   "title": "Artema Nexa Round Banyo Bataryasi",
+   "price": 5899.0,
+   "old_price": 6499.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-046",
+   "title": "INCA Oturma Seti",
+   "price": 10999.0,
+   "old_price": 13999.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-047",
+   "title": "Opp Benzinli Testere 46 cc 40 cm",
+   "price": 4199.0,
+   "old_price": 5999.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  },
+  {
+   "id": "koctas-048",
+   "title": "Fly Mutfak ve Banyo Perla 100 Cm Çalişma Masasi",
+   "price": 3999.0,
+   "old_price": 4499.0,
+   "url": "https://www.koctas.com.tr/firsat-urunleri",
+   "read_at": "2026-12-20T23:46:17Z"
+  }
+ ]
+}
