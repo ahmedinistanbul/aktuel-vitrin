@@ -354,7 +354,8 @@ table{border-collapse:collapse;width:100%}
   .card__title{font-size:var(--t-sm);min-height:36px}
   .price__now{font-size:var(--t-lg)}
   .price{min-height:46px}
-  .add{width:30px;height:30px;font-size:var(--t-md)}
+  /* 44px is the smallest box a thumb hits reliably; 30px failed the touch audit. */
+  .add{width:44px;height:44px;font-size:var(--t-md)}
   .pdp{grid-template-columns:minmax(0,1fr);gap:var(--s-4)}
   .pdp__gallery{aspect-ratio:4/3;padding:var(--s-4)}
   .buybox__title{font-size:var(--t-lg)}
