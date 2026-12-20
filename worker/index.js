@@ -39,13 +39,21 @@ function withDescs(snap, descs) {
 // questions on the free plan. There is deliberately no fallback to the snapshot here:
 // a fallback that is over the CPU limit is not a fallback, it is the same 503 with
 // extra steps. A missing index answers "nothing yet" instead.
+// Building 9,424 offer objects costs more than the free plan's 10ms, so it is done
+// once per isolate and reused: the isolate outlives the request, and the pointer only
+// changes when a new catalogue is published. Without this every question rebuilt the
+// whole array and answered 1102 (CPU limit) even though the read itself was small.
+let CHAT_MEMO = null;
 async function loadChat(env) {
   try {
     const key = await env.DEALS.get(IDX_POINTER, 'text');
     if (!key) return null;
+    if (CHAT_MEMO && CHAT_MEMO.key === key) return CHAT_MEMO.snap;
     const packed = await env.DEALS.get(key, 'json');
     const at = String(key).split(':')[2] || '';
-    return offersFromPacked(packed, at);
+    const snap = offersFromPacked(packed, at);
+    if (snap && snap.offers.length) CHAT_MEMO = { key, snap };
+    return snap;
   } catch (e) { return null; }
 }
 
