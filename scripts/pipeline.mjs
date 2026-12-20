@@ -440,14 +440,20 @@ await step('build', buildStep);
 // 18,500: enough headroom to notice, low enough that nothing is ever published at the
 // edge of the limit.
 const FILE_CAP = 18500;
+// Pictures are the only thing that grows the deployment file by file, so the build
+// caps them at this line and leaves the rest of the headroom to pages. The number is
+// recorded here after every build so the next build knows what the pages alone cost.
+const IMAGE_CAP = 18000;
 await step('file-budget', () => {
   if (NO_BUILD || DRY) return 'skipped';
   const n = Number(execFileSync('bash', ['-lc', 'find dist -type f | wc -l']).toString().trim());
   if (!Number.isFinite(n) || n <= 0) throw new Error('could not count the built files');
+  const pics = Number(execFileSync('bash', ['-lc', 'find dist/assets/thumbs dist/assets/vatan -type f 2>/dev/null | wc -l']).toString().trim()) || 0;
+  writeJson('data/file-budget.json', { total: n, pictures: pics, image_cap: IMAGE_CAP, file_cap: FILE_CAP, at: new Date().toISOString() });
   if (n > FILE_CAP) {
     throw new Error('the build wrote ' + n + ' files, over the ' + FILE_CAP + ' stop line (Cloudflare Pages refuses at 20,000). Nothing was published: cut pages or languages before the next run.');
   }
-  return n + ' files (stop line ' + FILE_CAP + ')';
+  return n + ' files (' + pics + ' pictures, image cap ' + IMAGE_CAP + ', stop line ' + FILE_CAP + ')';
 });
 
 // ---------- seo gate ----------
