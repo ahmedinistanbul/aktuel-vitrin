@@ -2797,6 +2797,29 @@ for (const [b, obj] of [...byLetter.entries()].sort()) {
   idxMax = Math.max(idxMax, Buffer.byteLength(body));
 }
 console.log(`search index: ${byLetter.size} files, ${Math.round(idxBytes / 1024)} KB, largest ${Math.round(idxMax / 1024)} KB, ${wordIndex.size} words`);
+
+// The picture for a result, in its own small file per first letter of the offer id.
+// A word file already holds the five cheapest offers; this holds only where each
+// product's picture lives, so the search page shows the product itself without the
+// word file growing a URL per row. Products with no picture get no entry and keep the
+// placeholder.
+const imgByLetter = new Map();
+for (const o of data.offers) {
+  const url = String(o.image || '').trim();
+  if (!url) continue;
+  const b = bucketOf(String(o.id).toLowerCase());
+  if (!imgByLetter.has(b)) imgByLetter.set(b, {});
+  imgByLetter.get(b)[o.id] = url;
+}
+let imgBytes = 0, imgMax = 0, imgN = 0;
+for (const [b, obj] of [...imgByLetter.entries()].sort()) {
+  const body = JSON.stringify(obj);
+  writeFileSync(`dist/data/idx/img-${b}.json`, body);
+  imgBytes += Buffer.byteLength(body);
+  imgMax = Math.max(imgMax, Buffer.byteLength(body));
+  imgN += Object.keys(obj).length;
+}
+console.log(`image index: ${imgByLetter.size} files, ${Math.round(imgBytes / 1024)} KB, largest ${Math.round(imgMax / 1024)} KB, ${imgN} offers with a picture`);
 writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 const lastmodOf = (route) => {
   if (route && route.kind === 'store') return String(lastReadAtOf(route.store) || data.generated_at).slice(0, 10);
