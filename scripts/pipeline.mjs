@@ -24,6 +24,7 @@ const BIG = { maxBuffer: 64 * 1024 * 1024 };
 import { createHash } from 'node:crypto';
 import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validate, minProductsFor, stillOnSale, lastRuns, runForStatus, isDue, completeness, dropCheck } from './ingest/lib.mjs';
 import { freshnessFromDisk } from './ingest/freshness.mjs';
+import { dedupeOffers } from './ingest/dedupe.mjs';
 
 // The KV namespace id is not in the repo: it arrives as KV_NAMESPACE_ID from the
 // workflow secret, so a public tree carries no account identifier.
@@ -446,6 +447,28 @@ await step('merge-descriptions', () => {
   }
   return `${filled} merged from snapshot, ${deltaFilled} from ${names.length} deltas, ${Object.keys(agg).length} descriptions held`;
 });
+// One product under two product codes is one card, not two. The rule and its guards
+// live in scripts/ingest/dedupe.mjs; it is applied to the merged catalogue here, so
+// data/offers.json, the built pages, data/published.json and the KV snapshot all
+// describe the same set. The invariant checks exactly that: a dedupe applied only
+// inside the build left offers.json one row per store ahead of the pages, and turned
+// the 20 Dec 13:53 run red with "ikea built 47 vs on sale 48".
+await step('dedupe', () => {
+  if (DRY) return 'skipped (dry run)';
+  const data = readJson(PATHS.offers, { offers: [], sources: [] });
+  const res = dedupeOffers(data.offers || []);
+  if (!res.removed.length) return 'no duplicate rows';
+  const counts = { total: res.offers.length };
+  for (const o of res.offers) counts[o.store] = (counts[o.store] || 0) + 1;
+  const sources = (data.sources || []).map((s) => ({ ...s, offers: counts[s.store] || 0 }));
+  writeJson(PATHS.offers, { ...data, offers: res.offers, counts, sources });
+  const record = { at: new Date().toISOString(), removed: res.removed.length, by_store: res.byStore, rows: res.removed };
+  writeJson('data/dedupe-last.json', record);
+  appendFileSync('data/dedupe-log.jsonl', JSON.stringify(record) + '\n');
+  const perStore = Object.entries(res.byStore).sort((a, b) => b[1] - a[1]).map(([st, n]) => `${st} ${n}`).join(', ');
+  return `${res.removed.length} duplicate row(s) removed (${perStore})`;
+});
+
 await step('build', buildStep);
 
 // Cloudflare Pages refuses a deploy past 20,000 files, and a build that crosses the
