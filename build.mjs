@@ -247,6 +247,14 @@ const istDay = (d = new Date()) => {
 const istDayOf = (v) => { const d = new Date(v); return Number.isNaN(d.getTime()) ? null : istDay(d); };
 const TODAY = istDay();
 const dropExpired = (list) => list.filter((o) => !(o.valid && o.valid.end && o.valid.end < TODAY));
+// A Kim card with a collected picture points at it; a card that already carries an
+// image of its own keeps that one.
+for (const o of data.offers) {
+  if (o.store !== 'kimmarket') continue;
+  if (String(o.image || '').trim()) continue;
+  const kp = KIM_FILE(o.id);
+  if (kp) o.image = kp;
+}
 data.offers = dropExpired(data.offers);
 // The chains' list thumbnails are 95-216px wide and were being stretched by the card.
 // Every stored URL is rewritten to the largest file that chain actually serves, which
@@ -1170,6 +1178,14 @@ const VATAN_FILE = (url) => {
   const p = String(url).replace('https://cdn.vatanbilgisayar.com/Upload/PRODUCT/', '');
   return VATAN_IMAGES.images && VATAN_IMAGES.images[p] ? '/assets/vatan/' + p.replace(/\//g, '_') : null;
 };
+// Kim Market's pictures are collected the same way Vatan's are: the file holds the
+// bytes, the build writes them under our own origin, and only an offer that has no
+// picture of its own takes the path. A missing or malformed file leaves every Kim
+// card on the placeholder instead of failing the build.
+const KIM_IMAGES = (() => {
+  try { return JSON.parse(readFileSync('data/kim-images.json', 'utf8')); } catch { return null; }
+})();
+const KIM_FILE = (id) => (KIM_IMAGES && KIM_IMAGES.images && KIM_IMAGES.images[id] ? '/assets/kim/' + id + '.jpg' : null);
 // Filled once the thumbnails are built, so a picture we already hold locally is the
 // one the page asks for. It starts empty because the thumbnail step itself asks
 // imgOf for the chain's own URL - the map must not exist yet when it does.
@@ -2375,6 +2391,16 @@ if (VATAN_IMAGES && VATAN_IMAGES.images) {
   }
   console.log(`vatan pictures: ${n} written from data/vatan-images.json`);
 }
+if (KIM_IMAGES && KIM_IMAGES.images) {
+  mkdirSync('dist/assets/kim', { recursive: true });
+  let n = 0;
+  for (const [id, rec] of Object.entries(KIM_IMAGES.images)) {
+    if (!rec || !rec.b64) continue;
+    writeFileSync('dist/assets/kim/' + id + '.jpg', Buffer.from(rec.b64, 'base64'));
+    n++;
+  }
+  console.log(`kim pictures: ${n} written from data/kim-images.json`);
+}
 mkdirSync('dist/assets/fonts', { recursive: true });
 for (const f of readdirSync('site/fonts')) if (f.endsWith('.woff2')) copyFileSync('site/fonts/' + f, 'dist/assets/fonts/' + f);
 
@@ -2456,7 +2482,7 @@ const THUMBS = await (async () => {
   const budget = (() => { try { return JSON.parse(readFileSync('data/file-budget.json', 'utf8')); } catch { return null; } })();
   const IMAGE_CAP = (budget && budget.image_cap) || 18000;
   const countFiles = (dir) => { try { return readdirSync(dir, { withFileTypes: true }).reduce((n, d) => n + (d.isDirectory() ? countFiles(dir + '/' + d.name) : 1), 0); } catch { return 0; } };
-  const alreadyPics = countFiles('dist/assets/thumbs') + countFiles('dist/assets/vatan');
+  const alreadyPics = countFiles('dist/assets/thumbs') + countFiles('dist/assets/vatan') + countFiles('dist/assets/kim');
   const baseFiles = budget && Number.isFinite(budget.total) ? budget.total - (Number(budget.pictures) || 0) : 0;
   const room = baseFiles ? Math.max(0, IMAGE_CAP - baseFiles - alreadyPics) : wide.length;
   if (wide.length > room) {
