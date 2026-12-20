@@ -696,6 +696,10 @@ const STORES = [
   { id: 'watsons', name: 'Watsons', url: 'https://www.watsons.com.tr/', catalogNote: { ar: 'أسعار المتجر', en: 'Store prices', tr: 'Mağaza fiyatları' } },
   { id: 'teknosa', name: 'Teknosa', url: 'https://www.teknosa.com/tekno-firsat', catalogNote: { ar: 'عروض تكنوسا', en: 'Tekno Fırsat offers', tr: 'Tekno Fırsat' } },
   { id: 'vatan', name: 'Vatan Bilgisayar', url: 'https://www.vatanbilgisayar.com/kampanya', catalogNote: { ar: 'عروض فاتان', en: 'Vatan campaigns', tr: 'Vatan kampanyaları' } },
+  // Onur's insert is read by OCR and kept in data/onurmarket.json, so it needs its
+  // store page like every other chain: without this line its offers were in the data
+  // and its /store/ URL answered 404.
+  { id: 'onurmarket', name: 'Onur Market', url: 'https://kurumsal.onurmarket.com/tr/kampanyalar/insertlerimiz?region=istanbul', catalogNote: { ar: 'كتالوج أونور', en: 'Onur insert', tr: 'Onur insert' } },
 ];
 
 // Russian names for the same catalogue lines. Added here, beside the stores, so a
@@ -708,7 +712,7 @@ const RU_STORE_NOTES = {
   hakmar: 'Бюллетень скидок', happy: 'Акции недели', rossmann: 'Цены Rossmann',
   hakmarexpress: 'Цены Hakmar Express онлайн', gratis: 'Цены Gratis', mopas: 'Каталог Mopaş',
   kimmarket: 'Каталог Kim Market', watsons: 'Цены магазина', teknosa: 'Акции Tekno Fırsat',
-  vatan: 'Кампании Vatan',
+  vatan: 'Кампании Vatan', onurmarket: 'Каталог Onur Market',
 };
 for (const st of STORES) if (st.catalogNote && RU_STORE_NOTES[st.id]) st.catalogNote.ru = RU_STORE_NOTES[st.id];
 const STORE_BY_ID = Object.fromEntries(STORES.map((x) => [x.id, x]));
@@ -718,7 +722,7 @@ const STORE_BADGE = { mopas: 'Mopaş', bim: 'BİM', sok: 'Şok', bizimtoptan: 'B
   carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar', happy: 'Happy Center', gratis: 'Gratis',
   watsons: 'Watsons', teknosa: 'Teknosa', vatan: 'Vatan Bilgisayar', rossmann: 'Rossmann', hakmarexpress: 'Hakmar Express',
   kimmarket: 'Kim Market', yunus: 'Yunus Market', gurmar: 'Gürmar', macrocenter: 'Macrocenter', ikea: 'IKEA', metro: 'Metro',
-  onur: 'Onur', file: 'File', sec: 'Seç' };
+  onur: 'Onur', file: 'File', sec: 'Seç', onurmarket: 'Onur Market' };
 // A badge is never blank: an unknown id falls back to the store's own name from the
 // data rather than to the string "undefined".
 const badgeName = (o) => STORE_BADGE[o.store] || (STORE_BY_ID[o.store] && STORE_BY_ID[o.store].name) || o.store;
