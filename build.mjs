@@ -1768,7 +1768,11 @@ const NO_GRID = ['calendar', 'list', 'searchIndex', 'monthly', 'best', 'brand', 
       .map((x) => `<button class="chip" data-f-store="${x.s.id}" aria-pressed="false">${esc(x.s.name)}<span class="n">${x.n}</span></button>`).join('');
   const catCounts = {};
   offers.forEach((o) => { catCounts[o.category] = (catCounts[o.category] || 0) + 1; });
-  const topCats = CATEGORIES.filter((c) => catCounts[c.slug]).sort((a, b) => catCounts[b.slug] - catCounts[a.slug]).slice(0, 14);
+  // Every category that has an offer, not the top fourteen. The slice hid the small
+  // ones, and electronics was one of them: once the home page lists the whole
+  // catalogue, a category a visitor cannot see in the filter is a category they cannot
+  // reach, even though its own page exists.
+  const topCats = CATEGORIES.filter((c) => catCounts[c.slug]).sort((a, b) => catCounts[b.slug] - catCounts[a.slug]);
   const catChips = `<button class="chip" data-f-cat="" aria-pressed="true">${esc(t.allCats)}</button>` +
     topCats.map((c) => `<button class="chip" data-f-cat="${c.slug}" aria-pressed="false">${esc(c[lang])}<span class="n">${catCounts[c.slug]}</span></button>`).join('');
   const discChips = `<button class="chip" data-f-disc="" aria-pressed="true">${esc(t.disc)}: ${esc(t.any)}</button>` +
