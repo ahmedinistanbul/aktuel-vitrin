@@ -44,6 +44,11 @@ const NO_DEPLOY = flag('no-deploy');
 const ONLY = value('chain', null);
 const KEEP = flag('keep-dist');
 const NO_BUILD = flag('no-build');
+// A self-test hook: --fail-at=<step> makes that step fail on purpose, after doing its
+// work, so the workflow can be proved to stop before the deploy instead of publishing
+// from a red run. It exists because it happened: run #141 deployed the new build and
+// then failed its post-deploy sitemap check, so a red run was live.
+const FAIL_AT = value('fail-at', null);
 
 // The token comes from the environment first (Actions, any CI); the local file is
 // only a convenience on a developer box, and a missing one must not kill a run
@@ -81,6 +86,7 @@ async function step(name, fn, opts = {}) {
     entry.detail = typeof out === 'string' ? out : (out && out.detail) || '';
     entry.duration_ms = Date.now() - t0;
     console.log(`ok   ${name}  ${entry.duration_ms}ms  ${entry.detail}`);
+    if (FAIL_AT && FAIL_AT === name) throw new Error(`deliberate failure at ${name} (--fail-at): the deploy-gate self-test`);
     return out;
   } catch (e) {
     entry.result = 'failed';
@@ -583,6 +589,12 @@ async function checkNotFoundMode(token) {
   return mode ? `not_found_handling ${mode}` : `not_found_handling unset: the top-level 404.html disables the fallback`;
 }
 
+// The sitemap is a sitemapindex: sitemap.xml names child files and the URLs live in
+// them. A count taken on the index alone reads 3 and calls a healthy sitemap broken,
+// which is exactly how run #141 went red after it had already deployed.
+const sitemapLocs = (body) => (body.match(/<loc>/g) || []).length;
+const sitemapChildren = (body) => [...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
+
 const deployStep = async () => {
   if (NO_DEPLOY || DRY) return 'skipped (no-deploy)';
   if (!CAN_PUBLISH) return 'skipped (not the publisher: run with --deploy to publish)';
@@ -745,7 +757,41 @@ await step('push-index', async () => {
   return `chat index ${key} packed from ${offers.length} offers (offers:v1 carries ${(published.offers || []).length} rows)`;
 });
 
-await step('deploy', deployStep);
+// Everything that can be judged from the built output is judged HERE, before the
+// deploy. A check that runs after the deploy cannot protect the site: the deploy has
+// already happened, and the red run publishes exactly like a green one.
+await step('dist-gate', () => {
+  if (NO_DEPLOY || DRY) return 'skipped';
+  if (!existsSync('dist/sitemap.xml')) throw new Error('dist/sitemap.xml is missing');
+  const body = readFileSync('dist/sitemap.xml', 'utf8');
+  if (!/^(<\?xml|<urlset|<sitemapindex)/.test(body.trim())) throw new Error('dist/sitemap.xml is not XML');
+  let urls = 0;
+  let children = 0;
+  if (/<sitemapindex/.test(body)) {
+    const locs = sitemapChildren(body);
+    children = locs.length;
+    if (!locs.length) throw new Error('dist/sitemap.xml is an index with no children');
+    for (const loc of locs) {
+      const path = 'dist/' + loc.replace(/^https?:\/\/[^/]+\//, '');
+      if (!existsSync(path)) throw new Error(`sitemap child ${loc} is named in the index but is not in dist`);
+      const childBody = readFileSync(path, 'utf8');
+      if (!/<urlset/.test(childBody)) throw new Error(`sitemap child ${loc} is not a <urlset>`);
+      const n = sitemapLocs(childBody);
+      if (n > 5000) throw new Error(`sitemap child ${loc} holds ${n} URLs, over the 5000 the split promises`);
+      urls += n;
+    }
+  } else {
+    urls = sitemapLocs(body);
+  }
+  if (urls < 100) throw new Error(`dist/sitemap.xml holds ${urls} URLs`);
+  if (!existsSync('dist/robots.txt')) throw new Error('dist/robots.txt is missing');
+  const robots = readFileSync('dist/robots.txt', 'utf8');
+  if (!/^Sitemap:/m.test(robots)) throw new Error('dist/robots.txt does not name a sitemap');
+  if (!existsSync('dist/404.html')) throw new Error('dist/404.html is missing');
+  const css = existsSync('dist/assets/app.css') ? readFileSync('dist/assets/app.css', 'utf8') : '';
+  if (!css.includes('--brand')) throw new Error('dist/assets/app.css is not the real stylesheet');
+  return `sitemap ${urls} URLs in ${children ? children + ' child files' : 'one file'}, robots names it, 404.html present, css real`;
+});
 
 
 await step('reconcile-state', () => {
@@ -791,6 +837,11 @@ await step('invariant', () => {
   }
   return `${published.length} offers, ${Object.keys(built).length} chains, build and state agree`;
 });
+// The deploy is the last thing that can fail the site, so it is the last thing that
+// runs before the checks that only describe it. Every assertion that can be made
+// against the build (state, invariant, sitemap, robots, css) has already passed.
+await step('deploy', deployStep);
+
 await step('push-snapshot', () => {
   if (NO_DEPLOY || DRY) return 'skipped';
   if (!CAN_PUBLISH) return 'skipped (not the publisher)';
@@ -840,7 +891,20 @@ await step('verify', async () => {
   if (sm.status !== 200) throw new Error(`/sitemap.xml answered ${sm.status}`);
   if (!/xml/i.test(sm.type)) throw new Error(`/sitemap.xml answered as ${sm.type}`);
   if (!/^(<\?xml|<urlset)/.test(sm.body.trim())) throw new Error('/sitemap.xml is not XML: the fallback page was served at its URL');
-  const smUrls = (sm.body.match(/<loc>/g) || []).length;
+  let smUrls = 0;
+  let smChildren = 0;
+  if (/<sitemapindex/.test(sm.body)) {
+    const locs = sitemapChildren(sm.body);
+    smChildren = locs.length;
+    for (const loc of locs) {
+      const r = await probe(new URL(loc).pathname);
+      if (r.status !== 200) throw new Error(`sitemap child ${loc} answered ${r.status}`);
+      if (!/<urlset/.test(r.body)) throw new Error(`sitemap child ${loc} is not a <urlset>`);
+      smUrls += sitemapLocs(r.body);
+    }
+  } else {
+    smUrls = sitemapLocs(sm.body);
+  }
   if (smUrls < 100) throw new Error(`/sitemap.xml holds ${smUrls} URLs`);
   const rb = await probe('/robots.txt');
   const rbSitemap = /^Sitemap:/m.test(rb.body);
@@ -850,7 +914,7 @@ await step('verify', async () => {
     const r = await probe(path);
     if (r.status !== 404) throw new Error(`${path} answered ${r.status} ${r.type}, not 404: the fallback is being served at asset URLs (not_found_handling has to be ${NOT_FOUND_MODE})`);
   }
-  return `css real, api ${apiCount} = build ${built}, 404 ok, sitemap ${smUrls} URLs as XML, missing .xml/.txt 404`;
+  return `css real, api ${apiCount} = build ${built}, 404 ok, sitemap ${smUrls} URLs as XML${smChildren ? ` (${smChildren} child files)` : ''}, missing .xml/.txt 404`;
 });
 
 // The status push is a function, not just a step: a run that fails after it has
