@@ -2803,11 +2803,19 @@ console.log(`search index: ${byLetter.size} files, ${Math.round(idxBytes / 1024)
 // product's picture lives, so the search page shows the product itself without the
 // word file growing a URL per row. Products with no picture get no entry and keep the
 // placeholder.
+const imgBucketOf = (id) => {
+  const t = String(id).toLowerCase();
+  let h = 0;
+  for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) & 0xffff;
+  return (t[0] || 'x') + (h % 4);
+};
 const imgByLetter = new Map();
 for (const o of data.offers) {
   const url = String(o.image || '').trim();
   if (!url) continue;
-  const b = bucketOf(String(o.id).toLowerCase());
+  // One file per first letter would put Migros's 2,300 products in a single 383KB
+  // file, past the size budget, so each letter is split four ways by a hash of the id.
+  const b = imgBucketOf(o.id);
   if (!imgByLetter.has(b)) imgByLetter.set(b, {});
   imgByLetter.get(b)[o.id] = url;
 }
