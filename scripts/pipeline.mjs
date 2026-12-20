@@ -206,6 +206,10 @@ const skippedWhy = () => dueNow.filter((x) => !x.due).map(({ chain }) => {
 
 const failures = [];
 await step('fetch-parse-validate', async () => {
+  // SITE_ONLY builds the site from the catalogue already in the repo: a code change
+  // does not need the shops read again, and waiting for a scrape before every deploy
+  // is what made a one-line fix cost 40 minutes.
+  if (process.env.SITE_ONLY) return 'skipped: site-only run builds from the repo catalogue';
   if (!targets.length) return `no chain due || ${skippedWhy()}`;
   const results = [];
   for (const chain of targets) {
