@@ -1514,12 +1514,17 @@ function brandBlock(lang, route) {
   return `<section class="brandgrid"><div class="grid">${list.map((o) => cardHTML(o, lang)).join('\n')}</div></section>`;
 }
 
+// What counts as a best deal, in one place: the list and the number above it must
+// never disagree, and the number used to be read from a list this page does not have.
+const bestRows = () => data.offers
+  .filter((o) => Number(o.discount_pct) >= 20 && o.old_price && (o.unit_price || Number(o.discount_pct) >= 40))
+  .sort((a, b) => (Number(b.discount_pct) - Number(a.discount_pct)) || (Number(a.price) - Number(b.price)))
+  .slice(0, 40);
+const bestRowCount = () => bestRows().length;
+
 function bestBlock(lang) {
   const t = T[lang];
-  const rows = data.offers
-    .filter((o) => Number(o.discount_pct) >= 20 && o.old_price && (o.unit_price || Number(o.discount_pct) >= 40))
-    .sort((a, b) => (Number(b.discount_pct) - Number(a.discount_pct)) || (Number(a.price) - Number(b.price)))
-    .slice(0, 40);
+  const rows = bestRows();
   if (!rows.length) return `<section class="bestlist"><p class="muted">${esc(lang === 'ar' ? 'لا توجد خصومات مسجّلة هذا الأسبوع.' : lang === 'tr' ? 'Bu hafta kayıtlı indirim yok.' : 'No discounts recorded this week.')}</p></section>`;
   const li = rows.map((o, i) => {
     const st4 = STORES.find((s4) => s4.id === o.store);
@@ -1892,7 +1897,7 @@ ${NAV_TOGGLE(lang)}</div></header>`}
     <div>
       <div class="kicker">${esc(t.readLine.replace('{d}', readDate))}</div>
       <h1 class="h1">${esc(h1)}</h1>
-      <div class="meta"><span><b class="num">${(allOffers || offers).length}</b> ${esc(t.offers)}</span>${scope === 'store' ? `<span><b class="num">${topCats.length}</b> ${esc(t.categories)}</span>` : scope === 'cat' || scope === 'search' ? '' : `<span><b class="num">${ACTIVE_STORES().length}</b> ${esc(t.stores)}</span>`}<span class="week-m">${esc(updatedLabel(lang))}</span><i class="dot"></i></div>
+      <div class="meta"><span><b class="num">${scope === 'best' ? bestRowCount() : (allOffers || offers).length}</b> ${esc(t.offers)}</span>${scope === 'store' ? `<span><b class="num">${topCats.length}</b> ${esc(t.categories)}</span>` : scope === 'cat' || scope === 'search' ? '' : `<span><b class="num">${ACTIVE_STORES().length}</b> ${esc(t.stores)}</span>`}<span class="week-m">${esc(updatedLabel(lang))}</span><i class="dot"></i></div>
     </div>
     <form class="search" role="search" action="${esc(pathFor({ kind: 'searchIndex' }, lang))}" method="get">
       <span class="search__ic" aria-hidden="true">\u2315</span>
@@ -2831,10 +2836,18 @@ for (const st of STAPLES) {
 // /search/<any word>/ is answered by the search page itself, in the browser, from the
 // letter file that word needs. Without this rule a word outside the fixed list was a
 // 404; with it, every word is a real page at a real URL.
-redir.push('/search/* /search/index.html 200');
-redir.push('/en/search/* /en/search/index.html 200');
-redir.push('/tr/search/* /tr/search/index.html 200');
-redir.push('/ru/search/* /ru/search/index.html 200');
+// A word is one path segment. The rule used to rewrite to /search/index.html, which
+// Pages answers with a 308 to /search/ - a rewrite cannot follow that, so every word
+// URL was a 404. The target is the directory itself, and :word keeps the rule from
+// matching /search/ and looping.
+redir.push('/search/:word /search/ 200');
+redir.push('/search/:word/ /search/ 200');
+redir.push('/en/search/:word /en/search/ 200');
+redir.push('/en/search/:word/ /en/search/ 200');
+redir.push('/tr/search/:word /tr/search/ 200');
+redir.push('/tr/search/:word/ /tr/search/ 200');
+redir.push('/ru/search/:word /ru/search/ 200');
+redir.push('/ru/search/:word/ /ru/search/ 200');
 redir.push('/en/offer/* /offer/:splat?lang=en 301');
 redir.push('/tr/offer/* /offer/:splat?lang=tr 301');
 redir.push('/ru/offer/* /offer/:splat?lang=ru 301');
