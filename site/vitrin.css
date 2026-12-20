@@ -475,7 +475,7 @@ html.cookie-open body{padding-bottom:calc(var(--cookiebar-h, 64px) + 10px)}
    instead of a block of grey text in the middle of the plate. */
 .card__plate .thumb-ph{flex-direction:column;gap:8px;color:#A9B5AC;padding:var(--s-4)}
 .card__plate .thumb-ph svg{opacity:.55}
-.card__plate .thumb-ph b{font-size:var(--t-xs);font-weight:var(--w-r);color:#9AA69C;text-align:center;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:92%}
+.card__plate .thumb-ph b{font-size:var(--t-xs);font-weight:var(--w-r);color:#5A6A5F;text-align:center;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:92%}
 /* A portrait picture was setting the plate's height: aspect-ratio loses to the
    image's own size unless the image is told to fill the box. Cards then had plates
    of different heights in the same row. */
@@ -521,3 +521,20 @@ html.cookie-open body{padding-bottom:calc(var(--cookiebar-h, 64px) + 10px)}
 /* A store tile on the home page is a tap target before it is a card. */
 .chain{padding:var(--s-3);min-height:56px}
 .chains-coming .chain-name{font-size:var(--t-xs)}
+
+/* The chain shelf had no styles of its own after the redesign, so its tiles were
+   plain inline links: text-sized tap targets that failed the touch-size check. */
+.chains{margin:var(--s-6) 0}
+.chains-head{margin-bottom:var(--s-3)}
+.chain-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.chain{display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 12px;
+  border:1px solid var(--n-3);border-radius:var(--r-sm);background:var(--n-0);
+  text-decoration:none;color:var(--ink)}
+.chain:hover{border-color:var(--ink);background:var(--n-1)}
+.chain-mark{font-weight:var(--w-b);font-size:var(--t-sm)}
+.chain-meta{margin-inline-start:auto;color:var(--n-4);font-size:var(--t-xs)}
+.chain-meta b{color:var(--ink);font-weight:var(--w-b)}
+.chain-note{display:inline-flex;align-items:center;gap:4px;font-size:var(--t-xs);color:#0F7B45;font-weight:var(--w-m)}
+.chains-coming{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:var(--s-3)}
+.chains-coming-label{font-size:var(--t-xs);color:var(--n-4);font-weight:var(--w-m)}
+.chains-coming .chain-name{padding:6px 10px;border:1px dashed var(--n-3);border-radius:999px;color:var(--n-4);font-size:var(--t-xs)}
