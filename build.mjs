@@ -1135,10 +1135,22 @@ const VATAN_FILE = (url) => {
   const p = String(url).replace('https://cdn.vatanbilgisayar.com/Upload/PRODUCT/', '');
   return VATAN_IMAGES.images && VATAN_IMAGES.images[p] ? '/assets/vatan/' + p.replace(/\//g, '_') : null;
 };
+// Filled once the thumbnails are built, so a picture we already hold locally is the
+// one the page asks for. It starts empty because the thumbnail step itself asks
+// imgOf for the chain's own URL - the map must not exist yet when it does.
+let THUMB_MAP = new Map();
+const thumbFileOf = (o, widths = [640, 668, 320]) => {
+  const th = THUMB_MAP.get(o.id);
+  if (!th || !th.files) return null;
+  for (const w of widths) if (th.files[w]) return th.files[w];
+  return null;
+};
 const imgOf = (o) => {
   if (!o.image) return '';
   const local = o.store === 'vatan' ? VATAN_FILE(o.image) : null;
   if (local) return local;
+  const own = thumbFileOf(o);
+  if (own) return '/assets/thumbs/' + own;
   return o.store === 'sok' ? String(o.image).replace('width=216,height=216', 'width=400,height=400') : o.image;
 };
 const catLabelOf = (o, lang) => {
@@ -1187,9 +1199,12 @@ function cardHTML(o, lang, opts = {}) {
   const prio = seq === 0 ? ' loading="eager" fetchpriority="high"' : seq < 2 ? ' loading="eager"' : ' loading="lazy"';
   const th = THUMBS.get(o.id);
   const alt = esc((o.brand ? o.brand + ' ' : '') + o.title);
+  const thWide = th ? (th.files[640] || th.files[668]) : null;
+  const thSmall = th ? (th.files[320] || thWide) : null;
+  const thSet = th && thSmall !== thWide ? ` srcset="/assets/thumbs/${thSmall} 320w, /assets/thumbs/${thWide} 640w" sizes="(max-width: 640px) 46vw, 210px"` : '';
   const img = imgOf(o)
-    ? (th
-      ? `<img src="/assets/thumbs/${th.files[640]}" srcset="/assets/thumbs/${th.files[320]} 320w, /assets/thumbs/${th.files[640]} 640w" sizes="(max-width: 640px) 46vw, 210px" alt="${alt}" width="400" height="320"${prio} decoding="async" onerror="this.classList.add('broken')">`
+    ? (th && thWide
+      ? `<img src="/assets/thumbs/${thWide}"${thSet} alt="${alt}" width="400" height="320"${prio} decoding="async" onerror="this.classList.add('broken')">`
       : `<img src="${esc(imgOf(o))}" alt="${alt}" width="400" height="320"${prio} decoding="async" onerror="this.classList.add('broken')">`)
     : '';
   return `${open}
@@ -1243,8 +1258,10 @@ function cardModern(o, lang, opts = {}) {
   const href = offerPath(lang, o.id);
   const th = THUMBS.get(o.id);
   const alt = esc((o.brand ? o.brand + ' ' : '') + o.title);
-  const src = th ? `/assets/thumbs/${th.files[640]}` : imgOf(o);
-  const srcset = th ? ` srcset="/assets/thumbs/${th.files[320]} 320w, /assets/thumbs/${th.files[640]} 640w" sizes="(max-width: 640px) 46vw, 240px"` : '';
+  const thWide = th ? (th.files[640] || th.files[668]) : null;
+  const thSmall = th ? (th.files[320] || thWide) : null;
+  const src = thWide ? `/assets/thumbs/${thWide}` : imgOf(o);
+  const srcset = thWide && thSmall !== thWide ? ` srcset="/assets/thumbs/${thSmall} 320w, /assets/thumbs/${thWide} 640w" sizes="(max-width: 640px) 46vw, 240px"` : '';
   const save = o.old_price && Number(o.old_price) > Number(o.price) ? Number(o.old_price) - Number(o.price) : 0;
   const per = perUnitOf(o);
   const cheaper = cheapestSameProduct(o);
@@ -2295,8 +2312,33 @@ const THUMBS = await (async () => {
     add1(o);
   }
   const { map, stats } = await buildThumbs(items, 'dist/assets/thumbs');
+  THUMB_MAP = map;
   if (stats) {
     console.log(`thumbs: ${stats.ok} of ${stats.attempted} pictures copied, ${stats.failed} failed, ${(stats.bytes / 1048576).toFixed(1)} MB downloaded${stats.budgetHit ? ' (budget reached)' : ''}`);
+  }
+  // The picture on a product page is the LCP element there, and a measured one was
+  // a 188 KB 600x600 PNG on a chain's own slow host taking 6.7 s of an 8 s LCP. The
+  // chains below either ship a full-size PNG or answer slowly, so every one of their
+  // pictures is copied at the width the page actually draws it at (668 CSS px, the
+  // 2x case) instead of only the first row. One width, one file each: the deployment
+  // stays under its file stop line, and every other chain keeps its own URL.
+  const SLOW_IMAGE_HOST = /(^|\.)(happycenter\.com\.tr|ceptesok\.com|tkkoop\.com\.tr|cloudfront\.net|b-cdn\.net)$/i;
+  const wide = [];
+  const wideSeen = new Set();
+  for (const o of data.offers) {
+    const u = String(o.image || '');
+    if (!/^https?:/.test(u) || wideSeen.has(o.id)) continue;
+    let host = '';
+    try { host = new URL(u).hostname; } catch { continue; }
+    if (!SLOW_IMAGE_HOST.test(host)) continue;
+    wideSeen.add(o.id);
+    wide.push({ id: o.id, url: u });
+  }
+  if (wide.length) {
+    const res = await buildThumbs(wide, 'dist/assets/thumbs', [668], { concurrency: 8, budgetMs: 8 * 60 * 1000 });
+    for (const [id, v] of res.map) map.set(id, v);
+    THUMB_MAP = map;
+    if (res.stats) console.log(`wide pictures: ${res.stats.ok} of ${res.stats.attempted} copied at 668px, ${res.stats.failed} failed, ${(res.stats.bytes / 1048576).toFixed(1)} MB downloaded${res.stats.budgetHit ? ' (budget reached)' : ''}`);
   }
   return map;
 })();
