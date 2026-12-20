@@ -55,7 +55,7 @@ const MONTHS = {
 const T = {
   ar: {
     htmlLang: 'ar', dir: 'rtl', name: 'العربية',
-    title: 'ابنِ سلتك بميزانيتك — Aktüel Vitrin',
+    title: `ابنِ سلتك بميزانيتك — ${BRAND.ar}`,
     h1: 'قل ميزانيتك، ونبني لك سلة من عروض هذا الأسبوع',
     lead: 'اكتب ميزانيتك والمدة (يوم، أسبوع، شهر) وسنجمع لك سلة من العروض الحقيقية في الموقع، بأسعارها وروابطها. لا نضيف منتجاً غير موجود ولا سعراً غير منشور.',
     budget: 'الميزانية (₺)', period: 'المدة', day: 'يوم', week: 'أسبوع', month: 'شهر',
@@ -68,7 +68,7 @@ const T = {
   },
   en: {
     htmlLang: 'en', dir: 'ltr', name: 'English',
-    title: 'Build a basket to your budget — Aktüel Vitrin',
+    title: `Build a basket to your budget — ${BRAND.en}`,
     h1: 'Tell me your budget, and I build a basket from this week’s offers',
     lead: 'Give a budget and a period (a day, a week, a month) and you get a basket of real offers from this site, with their prices and links. Nothing is added that is not in the catalogue, and no price is invented.',
     budget: 'Budget (₺)', period: 'Period', day: 'Day', week: 'Week', month: 'Month',
@@ -81,7 +81,7 @@ const T = {
   },
   tr: {
     htmlLang: 'tr', dir: 'ltr', name: 'Türkçe',
-    title: 'Bütçene göre sepet kur — Aktüel Vitrin',
+    title: `Bütçene göre sepet kur — ${BRAND.tr}`,
     h1: 'Bütçeni söyle, bu haftanın fırsatlarından sepet kuralım',
     lead: 'Bütçeni ve süreyi (gün, hafta, ay) yaz; sitede yayınlanan gerçek fırsatlardan, fiyatları ve bağlantılarıyla bir sepet kuruyoruz. Katalogda olmayan ürün eklenmez, fiyat uydurulmaz.',
     budget: 'Bütçe (₺)', period: 'Süre', day: 'Gün', week: 'Hafta', month: 'Ay',
@@ -115,7 +115,7 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${pathFor
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/manrope-latin.woff2" crossorigin>
 <link rel="stylesheet" href="${asset('app.css')}">
 <link rel="stylesheet" href="${asset('chat.css')}">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Rubi","inLanguage":"${t.htmlLang}","isPartOf":{"@type":"WebSite","name":"Aktüel Vitrin","url":"https://aktuel-vitrin.pages.dev"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Rubi","inLanguage":"${t.htmlLang}","isPartOf":{"@type":"WebSite","name":"${esc(BRAND[lang])}","url":"https://aktuel-vitrin.pages.dev"}}</script>
 </head>
 <body data-api="${API}" data-lang="${lang}">
 <header class="site-head"><div class="wrap head-in">
