@@ -21,3 +21,4 @@
 {"at":"2026-12-20T06:50:17.726Z","key":"missing:ikea:2026-12-20","subject":"Aktüel Vitrin: ikea has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-20T06:50:17.868Z","key":"missing:kimmarket:2026-12-20","subject":"Aktüel Vitrin: kimmarket has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-20T11:57:50.488Z","key":"fail:verify","subject":"Aktüel Vitrin: run failed at verify","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-20T13:15:50.736Z","key":"fail:dist-gate","subject":"Aktüel Vitrin: run failed at dist-gate","to":"ahmedinistanbul@gmail.com","result":"sent"}
