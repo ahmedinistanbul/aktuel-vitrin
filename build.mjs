@@ -1049,6 +1049,7 @@ const pathFor = (route, lang) => {
   if (route.kind === 'calendar') return `${base}calendar/`;
   if (route.kind === 'monthly') return `${base}prices/`;
   if (route.kind === 'best') return `${base}best/`;
+  if (route.kind === 'compare') return `${base}compare/${route.slug}/`;
   if (route.kind === 'drops') return `${base}drops/`;
   if (route.kind === 'baskets') return `${base}baskets/`;
   if (route.kind === 'brand') return `${base}brand/${route.slug}/`;
@@ -1522,6 +1523,31 @@ const bestRows = () => data.offers
   .slice(0, 40);
 const bestRowCount = () => bestRows().length;
 
+// The comparison table: one row per chain that sells this product, cheapest first.
+function compareBlock(lang, route) {
+  const g = COMPARE_BY_SLUG.get(route.slug);
+  const t = COMPARE_T[lang] || COMPARE_T.en;
+  if (!g) return `<section class="cmp"><p class="muted">${esc(t.none)}</p></section>`;
+  const rows = g.offers.slice().sort((a, b) => Number(a.price) - Number(b.price));
+  const cheapest = rows[0];
+  const stName = (id) => { const st = STORES.find((x) => x.id === id); return st ? st.name : id; };
+  const body = rows.map((o, i) => {
+    const diff = Number(o.price) - Number(cheapest.price);
+    const cls = i === 0 ? ' class="best"' : '';
+    return `<tr${cls}>
+<td><span class="cmp-store">${esc(stName(o.store))}</span>${i === 0 ? ` <span class="cmp-flag">${esc(t.cheapest)}</span>` : ''}</td>
+<td class="cmp-price"><b>${esc(money(o.price, lang))}</b>${diff > 0 ? `<span class="cmp-diff">${esc(t.save.replace('{s}', stName(cheapest.store)).replace('{d}', money(diff, lang)))}</span>` : ''}</td>
+<td>${o.unit_price ? esc(moneyParts(o.unit_price.value, lang).num) + ' ₺/' + esc(o.unit_price.unit) : '—'}</td>
+<td>${o.discount_pct ? '−' + esc(o.discount_pct) + '%' : '—'}</td>
+<td class="cmp-read">${esc(String(o.read_at || '').slice(0, 10))}</td>
+<td><a class="cmp-add" href="${esc(offerPath(lang, o.id))}">${esc(t.add)}</a></td>
+</tr>`;
+  }).join('');
+  return `<section class="cmp"><table class="cmp-table">
+<thead><tr><th>${esc(t.store)}</th><th>${esc(t.price)}</th><th>${esc(t.unit)}</th><th>${esc(t.disc)}</th><th>${esc(t.read)}</th><th></th></tr></thead>
+<tbody>${body}</tbody></table></section>`;
+}
+
 function bestBlock(lang) {
   const t = T[lang];
   const rows = bestRows();
@@ -1944,7 +1970,7 @@ ${NAV_TOGGLE(lang)}</div></header>`}
       <a class="btn btn--lime btn--sm btn--block" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi"${isHome ? ' aria-controls="rubi-sheet"' : ''}>${esc(t.myList)}</a>
     </div>
   </aside><div class="main-col">` : ''}
-  ${scope === 'searchIndex' ? searchIndexBlock(lang) : scope === 'baskets' ? basketsBlock(lang) : scope === 'brand' ? brandBlock(lang, route) : scope === 'best' ? bestBlock(lang) : scope === 'drops' ? dropsBlock(lang) : scope === 'monthly' ? monthlyBlock(lang) : scope === 'calendar' ? calendarTable(lang) : scope === 'list' ? `<section id="list-root" class="listpage"></section>` : scope === 'catalog' || MODERN ? '' : `<section class="controls">
+  ${scope === 'searchIndex' ? searchIndexBlock(lang) : scope === 'baskets' ? basketsBlock(lang) : scope === 'brand' ? brandBlock(lang, route) : scope === 'best' ? bestBlock(lang) : scope === 'compare' ? compareBlock(lang, route) : scope === 'drops' ? dropsBlock(lang) : scope === 'monthly' ? monthlyBlock(lang) : scope === 'calendar' ? calendarTable(lang) : scope === 'list' ? `<section id="list-root" class="listpage"></section>` : scope === 'catalog' || MODERN ? '' : `<section class="controls">
     <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}"></label>
     ${NO_GRID ? '' : `<button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>${esc(t.filter)}</span><span class="fcount" id="fcount" hidden>0</span></button>`}
   </section>`}
@@ -2007,6 +2033,55 @@ ${cookieBar(lang)}
 </html>`;
 }
 
+// ---- compare groups ----
+// The same product sold by two chains, found by an exact key and nothing else: the
+// brand, the name with its size and pack numbers taken out, and the unit. No fuzzy
+// matching - a key that does not match produces no group, because a comparison page
+// that puts two different products side by side is worse than no page.
+const cmpFold = (x) => String(x || '').toLowerCase()
+  .replace(/ı/g, 'i').replace(/İ/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u')
+  .replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/â/g, 'a')
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+const cmpSize = /\b\d+([.,]\d+)?\s*(g|gr|kg|ml|cl|l|lt|adet|li|lu|lü|ad|lı|x)\b/g;
+const cmpStrip = (x) => cmpFold(x).replace(cmpSize, ' ').replace(/\b\d+([.,]\d+)?\b/g, ' ').replace(/\s+/g, ' ').trim();
+const compareKeyOf = (o) => [cmpStrip(o.brand || ''), cmpStrip(o.title || ''), cmpFold(o.unit || '')].filter(Boolean).join('|');
+const cmpSlug = (key) => {
+  let h = 0;
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) & 0xffffff;
+  const base = cmpFold(key).replace(/ /g, '-').slice(0, 60).replace(/-+$/, '');
+  return base + '-' + h.toString(36);
+};
+const COMPARE = new Map();
+for (const o of data.offers) {
+  const k = compareKeyOf(o);
+  if (!k) continue;
+  if (!COMPARE.has(k)) COMPARE.set(k, { key: k, slug: cmpSlug(k), offers: [], stores: new Set() });
+  const g = COMPARE.get(k);
+  if (!g.stores.has(o.store)) { g.offers.push(o); g.stores.add(o.store); }
+}
+// Only a group that is still sold by two chains gets a page: one that shrank to a
+// single store after a catalogue update stops existing rather than showing a table
+// with one row in it.
+const COMPARE_BY_SLUG = new Map();
+for (const g of COMPARE.values()) {
+  if (g.stores.size < 2) continue;
+  g.offers.sort((a, b) => Number(a.price) - Number(b.price));
+  COMPARE_BY_SLUG.set(g.slug, g);
+}
+console.log(`compare: ${COMPARE_BY_SLUG.size} groups sold by two or more chains`);
+const COMPARE_T = {
+  ar: { title: 'مقارنة بين المتاجر', store: 'المتجر', price: 'السعر', unit: 'سعر الوحدة', disc: 'الخصم', read: 'آخر قراءة', cheapest: 'الأرخص', save: 'أرخص من {s} بفرق {d}', add: 'أضف للسلة', none: 'مفيش منتج متطابق في أكتر من متجر دلوقتي.' },
+  en: { title: 'Compare the shops', store: 'Shop', price: 'Price', unit: 'Unit price', disc: 'Discount', read: 'Last read', cheapest: 'Cheapest', save: 'Cheaper than {s} by {d}', add: 'Add to basket', none: 'No product is sold by more than one shop right now.' },
+  tr: { title: 'Marketleri karşılaştır', store: 'Market', price: 'Fiyat', unit: 'Birim fiyat', disc: 'İndirim', read: 'Son okuma', cheapest: 'En ucuz', save: '{s} mağazasından {d} daha ucuz', add: 'Sepete ekle', none: 'Şu anda birden fazla markette satılan ürün yok.' },
+  ru: { title: 'Сравнить магазины', store: 'Магазин', price: 'Цена', unit: 'Цена за единицу', disc: 'Скидка', read: 'Последнее чтение', cheapest: 'Дешевле всего', save: 'Дешевле, чем в {s}, на {d}', add: 'В корзину', none: 'Сейчас нет товара, который продают больше одного магазина.' },
+};
+const compareGroupOf = (offer) => {
+  const k = compareKeyOf(offer);
+  const g = k ? COMPARE_BY_SLUG.get(cmpSlug(k)) : null;
+  return g && g.offers.some((x) => x.id === offer.id) ? g : null;
+};
+
 // ---- routes ----
 // The words the catalogue itself repeats. A static site cannot render a page for an
 // arbitrary query, so these are the queries that get a real, server-rendered, linkable
@@ -2014,6 +2089,9 @@ ${cookieBar(lang)}
 const SEARCH_TERMS = topTerms(data.offers, { limit: 40 });
 const routes = [{ kind: 'home' }, { kind: 'calendar' }, { kind: 'list' }, { kind: 'searchIndex' }, { kind: 'monthly' }, { kind: 'best' }, ...(dropsReady() ? [{ kind: 'drops' }] : []), { kind: 'baskets' }];
 for (const lp of LEGAL_PAGES) routes.push({ kind: 'legal', slug: lp.slug });
+// A comparison page per group that two chains actually sell. Not in the sitemap:
+// the site's index should not fill up with thin pages.
+for (const g of COMPARE_BY_SLUG.values()) routes.push({ kind: 'compare', slug: g.slug });
 // One page per staple query, in each language: the queries people actually type,
 // answered without JavaScript. Anything else still needs the script.
 const slugOf = (s) => String(s).toLowerCase()
@@ -2556,6 +2634,14 @@ for (const lang of LANGS) {
       const b = BRAND_BY_SLUG.get(route.slug);
       h1 = b ? b.name : route.slug;
       lead = lang === 'ar' ? `كل عروض ${h1} هذا الأسبوع (${b ? b.offers.length : 0}).` : lang === 'tr' ? `Bu hafta ${h1} ürünlerinin tüm fırsatları (${b ? b.offers.length : 0}).` : `Every ${h1} offer this week (${b ? b.offers.length : 0}).`;
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+    } else if (route.kind === 'compare') {
+      scope = 'compare';
+      const cg = COMPARE_BY_SLUG.get(route.slug);
+      const ct = COMPARE_T[lang] || COMPARE_T.en;
+      h1 = cg && cg.offers[0] ? cg.offers[0].title : ct.title;
+      lead = ct.title + ' — ' + (cg ? cg.stores.size : 0) + ' ' + (lang === 'ar' ? 'متاجر' : lang === 'tr' ? 'market' : lang === 'ru' ? 'магазина' : 'shops');
       title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
     } else if (route.kind === 'best') {
@@ -3232,6 +3318,7 @@ ${NAV_TOGGLE(lang)}</div></header>
       ${isLive && liveIso ? `<div class="offer-end"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(t.priceReadOn.replace('{d}', fmtDate(liveIso, lang)))}</div>` : ''}
       ${endIso ? `<div class="offer-end"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(t.endsOn.replace('{d}', fmtDate(endIso, lang)))}</div>` : ''}
       <button class="btn-add" type="button" data-add="${esc(o.id)}"><span aria-hidden="true">+</span> ${esc(t.addToList)}</button>
+      ${(() => { const g = compareGroupOf(o); return g ? `<a class="btn-compare" href="${esc(pathFor({ kind: 'compare', slug: g.slug }, lang))}">${esc((COMPARE_T[lang] || COMPARE_T.en).title)} \u2066${g.stores.size}\u2069</a>` : ''; })()}
       <a class="btn-share" href="${esc('https://wa.me/?text=' + encodeURIComponent(`${o.title} · ${money(o.price, lang)} · ${storeName} · ${SITE}${offerPath2(lang, o.id)}`))}" target="_blank" rel="noopener nofollow">${esc(t.shareWhats)}</a>
       <p class="offer-sentence">${esc(o.desc && o.desc[lang] ? o.desc[lang] : sentence)}</p>
       <dl class="facts">
@@ -3384,6 +3471,8 @@ for (let i = 0; i < jobs.length; i += 40) {
 // the build ran.
 const allUrls = [];
 for (const route of routes) {
+  // Comparison pages are a utility, not content: they stay out of the sitemap.
+  if (route.kind === 'compare') continue;
   const sitemapLink = (l) => (route.kind === 'search' ? SITE + staplePath(route.q, l) : url(route, l));
   const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${sitemapLink(l)}"/>`).join('\n');
   for (const l of LANGS) {
