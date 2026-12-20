@@ -322,6 +322,148 @@ const CORS = {
   'Access-Control-Allow-Headers': 'content-type',
 };
 
+
+// ---- chain pictures the browser cannot load ------------------------------
+//
+// Watsons and Vatan answer 403 to any request that is not their own page, so a
+// card outside the first row had no picture at all. This route fetches the file
+// once and serves our own copy, cached at the edge for 30 days.
+//
+// It is an allowlist, not an open proxy: two hosts, https only, redirects followed
+// by hand for at most three hops with the host checked before every one. Bytes pass
+// through untouched, the body is read as a stream and cut at 1 MB, and every failure
+// answers with a small placeholder picture so the card never shows a hole.
+
+const IMG_HOSTS = new Set(['www.watsons.com.tr', 'cdn.vatanbilgisayar.com']);
+const IMG_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/avif', 'image/gif']);
+const IMG_MAX_BYTES = 1024 * 1024;
+const IMG_TIMEOUT_MS = 4000;
+const IMG_CACHE_SECONDS = 30 * 24 * 60 * 60;
+const IMG_MAX_HOPS = 3;
+
+// The same shape as the card's own placeholder: a light plate with the package mark.
+const IMG_FALLBACK_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240">'
+  + '<rect width="320" height="240" fill="#EFF2ED"/>'
+  + '<g fill="none" stroke="#A9B5AC" stroke-width="4" stroke-linejoin="round">'
+  + '<path d="M136 96 160 84l24 12v24l-24 12-24-12z"/><path d="M136 96l24 12 24-12M160 108v24"/></g></svg>';
+
+function imgError(status, message) {
+  return new Response(message, {
+    status,
+    headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
+  });
+}
+
+function imgFallback(extra) {
+  return new Response(IMG_FALLBACK_SVG, {
+    status: 200,
+    headers: {
+      'content-type': 'image/svg+xml; charset=utf-8',
+      'cache-control': 'public, max-age=300',
+      'cross-origin-resource-policy': 'cross-origin',
+      'access-control-allow-origin': '*',
+      'x-content-type-options': 'nosniff',
+      ...(extra || {}),
+    },
+  });
+}
+
+async function proxyImage(req, u, ctx) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    return new Response('method not allowed', { status: 405, headers: { allow: 'GET, HEAD', 'cache-control': 'no-store' } });
+  }
+  const raw = u.searchParams.get('u');
+  if (!raw) return imgError(400, 'missing u');
+  let target;
+  try { target = new URL(raw); } catch { return imgError(403, 'host not allowed'); }
+  if (target.protocol !== 'https:' || !IMG_HOSTS.has(target.hostname)) return imgError(403, 'host not allowed');
+
+  const cache = caches.default;
+  const key = new Request('https://img-cache.internal/' + encodeURIComponent(target.href), { method: 'GET' });
+  if (req.method === 'GET') {
+    const hit = await cache.match(key);
+    if (hit) return hit;
+  }
+
+  // One deadline for the whole exchange, body included: the signal aborts the
+  // stream as well as the headers, so a slow trickle cannot outlive it.
+  const signal = AbortSignal.timeout(IMG_TIMEOUT_MS);
+  let current = target;
+  let res = null;
+  for (let hop = 0; hop <= IMG_MAX_HOPS; hop++) {
+    if (current.protocol !== 'https:' || !IMG_HOSTS.has(current.hostname)) return imgFallback();
+    try {
+      res = await fetch(current.href, {
+        method: 'GET',
+        signal,
+        redirect: 'manual',
+        headers: {
+          'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+          accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
+          'accept-language': 'tr-TR,tr;q=0.9,en;q=0.8',
+          referer: current.origin + '/',
+        },
+      });
+    } catch {
+      return imgFallback();
+    }
+    if (res.status >= 300 && res.status < 400) {
+      const loc = res.headers.get('location');
+      if (!loc) return imgFallback();
+      let next;
+      try { next = new URL(loc, current); } catch { return imgFallback(); }
+      if (next.protocol !== 'https:' || !IMG_HOSTS.has(next.hostname)) return imgFallback();
+      current = next;
+      continue;
+    }
+    break;
+  }
+  if (!res || (res.status >= 300 && res.status < 400)) return imgFallback();
+
+  const type = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  if (!res.ok || !IMG_TYPES.has(type)) return imgFallback();
+  const declared = Number(res.headers.get('content-length') || 0);
+  if (declared > IMG_MAX_BYTES) return imgFallback();
+
+  // Streamed, counted, cut: a chunked answer with no length cannot slip past the cap.
+  let chunks = [];
+  let total = 0;
+  try {
+    const reader = res.body.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > IMG_MAX_BYTES) {
+        try { await reader.cancel(); } catch { /* the stream is already gone */ }
+        return imgFallback();
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return imgFallback();
+  }
+  if (!total) return imgFallback();
+  const bytes = new Uint8Array(total);
+  let off = 0;
+  for (const c of chunks) { bytes.set(c, off); off += c.byteLength; }
+  chunks = null;
+
+  const out = new Response(req.method === 'HEAD' ? null : bytes, {
+    status: 200,
+    headers: {
+      'content-type': type,
+      'content-length': String(total),
+      'cache-control': 'public, max-age=' + IMG_CACHE_SECONDS + ', immutable',
+      'cross-origin-resource-policy': 'cross-origin',
+      'access-control-allow-origin': '*',
+      'x-content-type-options': 'nosniff',
+    },
+  });
+  if (req.method === 'GET') ctx.waitUntil(cache.put(key, out.clone()));
+  return out;
+}
+
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil((async () => {
@@ -336,6 +478,7 @@ export default {
   async fetch(req, env, ctx) {
     const u = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+    if (u.pathname === '/img') return proxyImage(req, u, ctx);
     if (u.pathname === '/api/offers.json' || u.pathname === '/data/offers.json') {
       const snap = await loadSnap(env);
       const headers = { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300' };
