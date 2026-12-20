@@ -799,3 +799,6 @@ html.cookie-open body { padding-bottom: calc(var(--cookiebar-h, 64px) + 10px); }
    load only this stylesheet: it keeps at least 32px on each side. */
 .add { min-width: 32px; min-height: 32px; display: inline-flex; align-items: center; justify-content: center; }
 .addbtn { width: 32px; height: 32px; }
+
+/* The best-deals list links are tap targets too: a whole row, never a line of text. */
+.brow { min-height: 44px; display: flex; align-items: center; }
