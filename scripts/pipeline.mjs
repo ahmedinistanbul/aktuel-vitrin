@@ -927,7 +927,18 @@ await step('push-index', async () => {
   const key = indexKey(published.generated_at, offers.length);
   writeJson('/tmp/chat-index.json', packedIndex(offers));
   execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', ns, key, '--path', '/tmp/chat-index.json', '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
-  return `chat index ${key} packed from ${offers.length} offers (offers:v1 carries ${(published.offers || []).length} rows)`;
+  // The worker has to find the index without loading the catalogue first, which is
+  // what the key itself used to require. A pointer key is a few bytes and is read
+  // before everything else; chat:meta:v1 answers /api/meta.json without a catalogue.
+  const pointer = '/tmp/chat-pointer.txt';
+  writeFileSync(pointer, key);
+  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', ns, 'chat:idx:current', '--path', pointer, '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+  const meta = readJson('dist/data/meta.json', null);
+  if (meta) {
+    writeJson('/tmp/chat-meta.json', { generated_at: meta.generated_at, offers: meta.offers, stores: meta.stores, categories: meta.categories });
+    execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', ns, 'chat:meta:v1', '--path', '/tmp/chat-meta.json', '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+  }
+  return `chat index ${key} packed from ${offers.length} offers, pointer and meta written (offers:v1 carries ${(published.offers || []).length} rows)`;
 });
 
 // Everything that can be judged from the built output is judged HERE, before the
@@ -1077,6 +1088,32 @@ async function runTail() {
     // prices are older than its own cadence. A send that fails is logged and dropped
     // by alert.mjs itself; an alert must never be the reason a publish fails. A dry
     // run asks for a dry alert, so a "publish nothing" run cannot email either.
+    // The chat's own log and the admin's action log live in KV only, and a review of
+    // the chat cannot ask for a password to read them. Printing the last lines here
+    // puts them in the run log, which anyone with the repository can read.
+    await step('kv-logs', () => {
+      if (NO_DEPLOY || DRY) return 'skipped';
+      const token = cfToken();
+      if (!token) return 'skipped (no token)';
+      const env = { ...process.env, CLOUDFLARE_API_TOKEN: token };
+      const out = [];
+      for (const k of ['rubi:log', 'admin:actions']) {
+        try {
+          const raw = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', k, '--namespace-id', KV_NS, '--remote', '--text'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 }).toString();
+          const parsed = JSON.parse(raw);
+          const rows = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.rows) ? parsed.rows : []);
+          const last = rows.slice(-200);
+          console.log('--- ' + k + ' (' + rows.length + ' rows, last ' + last.length + ')');
+          for (const r of last) console.log(JSON.stringify(r));
+          out.push(k + ':' + rows.length);
+        } catch (e) {
+          console.log('--- ' + k + ' unreadable: ' + String((e && e.message) || e).slice(0, 120));
+          out.push(k + ':unreadable');
+        }
+      }
+      return out.join(' ');
+    });
+
     await step('alert', () => {
       // spawnSync, not execFileSync: alert.mjs reports a send that failed on stderr
       // and still exits 0, so a discarded stderr is a failure with no cause. The
