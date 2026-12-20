@@ -965,7 +965,7 @@ const weekRange = (lang) => {
   return `${lang === 'ar' ? '\u2067' : '\u2066'}${core} ${sun.getUTCFullYear()}\u2069`;
 };
 const updatedLabel = (lang) => {
-  const d = new Intl.DateTimeFormat(lang === 'ar' ? 'ar' : lang === 'tr' ? 'tr-TR' : 'en-GB', {
+  const d = new Intl.DateTimeFormat(lang === 'ar' ? 'ar' : lang === 'tr' ? 'tr-TR' : lang === 'ru' ? 'ru-RU' : 'en-GB', {
     timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', numberingSystem: 'latn',
   }).format(gen);
   return d;
@@ -1858,10 +1858,11 @@ ${(() => {
 <link rel="stylesheet" href="${asset(MODERN ? 'vitrin.css' : 'app.css')}">
 ${isHome ? '<link rel="stylesheet" href="' + asset('chat.css') + '">' : ''}
 ${ICON_LINKS}
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"${esc(BRAND[lang])}","url":"${esc(SITE)}","inLanguage":["ar","en","tr"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"${esc(BRAND[lang])}","url":"${esc(SITE)}","inLanguage":["ar","en","tr","ru"],"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"${esc(SITE)}/search/{search_term_string}/"},"query-input":"required name=search_term_string"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"${esc(BRAND[lang])}","url":"${esc(SITE)}","logo":"${esc(SITE)}/apple-touch-icon.png"}</script>
 </head>
 <body data-api="${CHAT_API}" data-lang="${lang}" data-design="${MODERN ? 'v2' : 'v1'}">
-<a class="skip" href="#main">${esc(lang === 'ar' ? 'تخطَّ إلى المحتوى' : lang === 'tr' ? 'İçeriğe geç' : 'Skip to content')}</a>
+<a class="skip" href="#main">${esc(lang === 'ar' ? 'تخطَّ إلى المحتوى' : lang === 'tr' ? 'İçeriğe geç' : lang === 'ru' ? 'Перейти к содержимому' : 'Skip to content')}</a>
 ${MODERN ? `<header class="site-head"><div class="wrap site-head__in">
   <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="brand__mark">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
   <div class="nav">${HEAD_NAV(lang, t)}</div>
@@ -1920,7 +1921,7 @@ ${NAV_TOGGLE(lang)}</div></header>`}
     <div class="rubi">
       <div class="rubi__t"><span class="rubi__av">\u2726</span>${esc(t.rubiStrip)}</div>
       <p>${esc(RUBI_T[lang] || RUBI_T.en)}</p>
-      <a class="btn btn--lime btn--sm btn--block" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi" aria-controls="rubi-sheet">${esc(t.myList)}</a>
+      <a class="btn btn--lime btn--sm btn--block" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi"${isHome ? ' aria-controls="rubi-sheet"' : ''}>${esc(t.myList)}</a>
     </div>
   </aside><div class="main-col">` : ''}
   ${scope === 'searchIndex' ? searchIndexBlock(lang) : scope === 'baskets' ? basketsBlock(lang) : scope === 'brand' ? brandBlock(lang, route) : scope === 'best' ? bestBlock(lang) : scope === 'drops' ? dropsBlock(lang) : scope === 'monthly' ? monthlyBlock(lang) : scope === 'calendar' ? calendarTable(lang) : scope === 'list' ? `<section id="list-root" class="listpage"></section>` : scope === 'catalog' || MODERN ? '' : `<section class="controls">
@@ -1929,7 +1930,7 @@ ${NAV_TOGGLE(lang)}</div></header>`}
   </section>`}
   ${MODERN || (scope === 'store' || scope === 'catalog' || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<div class="chips storerow">${storeChips}</div>`}
   ${MODERN || !isHome ? '' : `<div class="chips dealrow">${[30, 40, 50].map((b) => `<a class="chip" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `خصم \u2066${b}%\u2069 وأكثر` : lang === 'tr' ? `%${b} ve üzeri` : `${b}% off and more`)}</a>`).join('')}</div>`}
-  ${MODERN || !isHome ? '' : `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi" aria-controls="rubi-sheet"><span class="rubi-badge" aria-hidden="true">\u2726</span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>`}
+  ${MODERN || !isHome ? '' : `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi"${isHome ? ' aria-controls="rubi-sheet"' : ''}><span class="rubi-badge" aria-hidden="true">\u2726</span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>`}
   ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') || scope === 'catalog' ? '' : `<div class="${MODERN ? 'shead' : 'sectrow'}"><h2 class="${MODERN ? 'h2' : ''}">${esc(t.allOffers)}${MODERN ? ` <span class="shead__count num">${(allOffers || offers).length}</span>` : ''}</h2>${MODERN ? `<button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet">${esc(t.filter)}</button><div class="sorts" role="group" aria-label="${esc(t.sortBy)}">${[['smart', t.sortSmart], ['disc', t.sortDisc], ['asc', t.sortAsc], ['desc', t.sortDesc]].map(([k, lab], i) => `<button type="button" data-sort="${k}"${i === 0 ? ' aria-current="true"' : ''}>${esc(lab)}</button>`).join('')}</div>` : `<span class="sortnote">${esc(t.sortSmart)}</span>`}</div>`}
   ${NO_GRID ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => (MODERN ? cardModern : cardHTML)(o, lang, { link: scope === 'catalog' ? OFFER_BY_ID.has(o.id) : true })).join('\n')}</div>`}
   ${NO_GRID ? '' : `<div id="empty" class="empty" style="display:none"><p id="empty-msg">${esc(t.noResults)}</p><button class="chip" type="button" data-clear="all">${esc(t.clearAll)}</button></div>`}
@@ -2491,7 +2492,7 @@ for (const lang of LANGS) {
       desc = lead;
     } else if (route.kind === 'searchIndex') {
       scope = 'searchIndex';
-      h1 = lang === 'ar' ? 'ابحث في العروض' : lang === 'tr' ? 'Fırsatlarda ara' : 'Search the offers';
+      h1 = lang === 'ar' ? 'ابحث في العروض' : lang === 'tr' ? 'Fırsatlarda ara' : lang === 'ru' ? 'Поиск по акциям' : 'Search the offers';
       lead = lang === 'ar'
         ? 'ابحث باسم المنتج. الصفحات أدناه هي أكثر ما يُطلب، وكل واحدة منها صفحة كاملة تعمل بلا جافاسكربت.'
         : lang === 'tr'
@@ -2694,6 +2695,7 @@ for (const st of STAPLES) {
 // page's own boot script, which shows that language's section.
 redir.push('/en/offer/* /offer/:splat?lang=en 301');
 redir.push('/tr/offer/* /offer/:splat?lang=tr 301');
+redir.push('/ru/offer/* /offer/:splat?lang=ru 301');
 writeFileSync('dist/_redirects', redir.join('\n') + '\n');
 console.log(`redirects: ${redir.length}`);
 
@@ -2720,36 +2722,45 @@ const CAT_LINE = {
   supplements: { ar: 'من المكمّلات الغذائية', en: 'From the supplements range', tr: 'Takviye ürünlerinden' },
   'ready-food': { ar: 'من الوجبات الجاهزة', en: 'From the ready food range', tr: 'Hazır yemeklerden' },
   other: { ar: 'من عروض المتجر', en: 'From the store catalogue', tr: 'Market kataloğundan' },
+  electronics: { ar: 'من الإلكترونيات', en: 'From the electronics range', tr: 'Elektronik reyonundan' },
+  stationery: { ar: 'من القرطاسية', en: 'From the stationery range', tr: 'Kırtasiye reyonundan' },
 }
-CAT_LINE.ru = {
+// Keyed by category, then by language: CAT_LINE[slug][lang]. These lines were
+// once stored as CAT_LINE.ru[slug], which no lookup ever read.
+const CAT_LINE_RU = {
  "fruits-vegetables": "Из отдела овощей и фруктов",
  "meat-deli": "Из мясного отдела",
  "dairy-breakfast": "Из отдела молочного и завтраков",
  "bakery": "Из отдела хлеба и выпечки",
+ "frozen": "Из отдела замороженных продуктов",
+ "pantry": "Из отдела бакалеи",
  "drinks": "Из отдела напитков",
  "snacks": "Из отдела снеков",
- "cleaning": "Из отдела уборки и бытовой химии",
  "personal-care": "Из отдела личной гигиены",
- "home-living": "Из отдела товаров для дома",
  "baby-kids": "Из детского отдела",
+ "cleaning": "Из отдела уборки и бытовой химии",
+ "paper": "Из отдела бумаги и салфеток",
+ "pets": "Из отдела товаров для животных",
  "clothing": "Из отдела одежды",
- "other": "Из каталога магазина"
+ "home-living": "Из отдела товаров для дома",
+ "supplements": "Из отдела витаминов и добавок",
+ "ready-food": "Из отдела готовой еды",
+ "other": "Из каталога магазина",
+ "electronics": "Из отдела электроники",
+ "stationery": "Из отдела канцелярии"
 };
+for (const [slug, line] of Object.entries(CAT_LINE_RU)) CAT_LINE[slug] = { ...(CAT_LINE[slug] || {}), ru: line };
 ;
 
 const CTA = { ar: 'اذهب إلى صفحة المنتج عند المتجر', en: "Open the product page at the store", tr: 'Ürün sayfasını mağazada aç' }
-CTA.ru = {
- "open": "Открыть страницу товара в магазине"
-};
+CTA.ru = "Открыть страницу товара в магазине";
 ;
 const CTA_NOTE = {
   ar: 'يفتح موقع المتجر الرسمي في نافذة جديدة. السعر النهائي عند الكاشير.',
   en: "Opens the store's own site in a new tab. The price at the till is final.",
   tr: 'Mağazanın kendi sitesini yeni sekmede açar. Kasada geçerli fiyat esastır.',
 }
-CTA_NOTE.ru = {
- "note": "Открывает сайт магазина в новой вкладке. Окончательная цена — на кассе."
-};
+CTA_NOTE.ru = "Открывает сайт магазина в новой вкладке. Окончательная цена — на кассе.";
 ;
 const LBL = {
   ar: { price: 'السعر', was: 'قبل الخصم', save: 'الخصم', brand: 'الماركة', size: 'العبوة', store: 'المتجر', cat: 'القسم', cat2: 'الكتالوج', valid: 'ساري', read: 'قُرئ في', unitPrice: 'سعر الوحدة', related: 'عروض مشابهة', back: 'كل العروض', source: 'صفحة المصدر' },
@@ -2778,16 +2789,22 @@ const offerPath2 = (lang, id) => '/offer/' + id + '/';
 
 function offerSentence(o, lang) {
   const t = T[lang], l = LBL[lang];
-  const cat = CAT_LINE[o.category] ? CAT_LINE[o.category][lang] : '';
-  const brand = o.brand ? (lang === 'tr' ? `${o.brand} ` : lang === 'ar' ? `من ${o.brand} ` : `by ${o.brand} `) : '';
+  // The label is what the sentence opens with, so a missing line here reads as
+  // "undefined:" at the top of a product page. Every category has a line in every
+  // language now, and when a new one is added without one the sentence opens with
+  // the category's own translated name instead of the word undefined.
+  const catLine = CAT_LINE[o.category];
+  const cat = (catLine && catLine[lang]) || (CAT_BY_SLUG[o.category] ? CAT_BY_SLUG[o.category][lang] : '') || (catLine ? catLine.ar : '');
+  const brand = o.brand ? (lang === 'tr' ? `${o.brand} ` : lang === 'ar' ? `من ${o.brand} ` : lang === 'ru' ? `от ${o.brand} ` : `by ${o.brand} `) : '';
   const unit = o.unit ? ` (${o.unit})` : '';
   const price = money(o.price, lang);
-  const was = o.old_price ? (lang === 'ar' ? ` بدل ${money(o.old_price, lang)}` : lang === 'tr' ? `, eski fiyat ${money(o.old_price, lang)}` : `, down from ${money(o.old_price, lang)}`) : '';
+  const was = o.old_price ? (lang === 'ar' ? ` بدل ${money(o.old_price, lang)}` : lang === 'tr' ? `, eski fiyat ${money(o.old_price, lang)}` : lang === 'ru' ? ` вместо ${money(o.old_price, lang)}` : `, down from ${money(o.old_price, lang)}`) : '';
   const store = STORES.find((s) => s.id === o.store);
   const storeName = store ? store.name : o.store;
-  const when = o.store === 'bim' && o.valid ? (lang === 'ar' ? ` في كتالوج ${rangeLabel(o.valid, lang)}` : lang === 'tr' ? `, ${rangeLabel(o.valid, lang)} kataloğunda` : `, in the ${rangeLabel(o.valid, lang)} catalogue`) : '';
+  const when = o.store === 'bim' && o.valid ? (lang === 'ar' ? ` في كتالوج ${rangeLabel(o.valid, lang)}` : lang === 'tr' ? `, ${rangeLabel(o.valid, lang)} kataloğunda` : lang === 'ru' ? ` в каталоге ${rangeLabel(o.valid, lang)}` : `, in the ${rangeLabel(o.valid, lang)} catalogue`) : '';
   if (lang === 'ar') return `${cat}: ${o.title}${unit} ${brand}معروض في ${storeName} بسعر ${price}${was}${when}.`;
   if (lang === 'tr') return `${cat}: ${brand}${o.title}${unit}, ${storeName} marketlerinde ${price}${was}${when}.`;
+  if (lang === 'ru') return `${cat}: ${brand}${o.title}${unit} в ${storeName} по цене ${price}${was}${when}.`;
   return `${cat}: ${brand}${o.title}${unit} at ${storeName} for ${price}${was}${when}.`;
 }
 
@@ -2914,9 +2931,15 @@ function pageOfferAll(o, related, langs) {
       return out;
     });
     scripts[l] = found.join('\n');
-    secs.push(`<div class="langsec" data-sec="${l}" lang="${l}">${inner}</div>`);
+    // The first language is on before any script runs: the stylesheet hides every
+    // section until one carries .on, so a visitor with scripts off used to get an
+    // empty page where the product should be.
+    // One h1 per document: the language sections share the page, so only the one
+    // that is on by default keeps the h1 and the others step down to h2.
+    if (l !== first) inner = inner.replace(/<h1>/g, '<h2>').replace(/<\/h1>/g, '</h2>');
+    secs.push(`<div class="langsec${l === first ? ' on' : ''}" data-sec="${l}" lang="${l}">${inner}</div>`);
   }
-  const boot = `<script>(function(){var q=new URLSearchParams(location.search);var s=q.get('lang');if(${JSON.stringify(langs)}.indexOf(s)<0)s=${JSON.stringify(first)};var d=document.documentElement;var M={ar:['ar','rtl'],tr:['tr','ltr'],en:['en','ltr']};function show(l){d.setAttribute('lang',M[l][0]);d.setAttribute('dir',M[l][1]);d.setAttribute('data-lang',l);var all=document.querySelectorAll('.langsec');for(var i=0;i<all.length;i++){all[i].classList.toggle('on',all[i].getAttribute('data-sec')===l);}var host=document.getElementById('langsec-scripts');if(host){host.innerHTML='';var sc=window.__OFFER_SCRIPTS[l];if(sc){var t=document.createElement('template');t.innerHTML=sc;var ns=t.content.querySelectorAll('script');for(var j=0;j<ns.length;j++){var e=document.createElement('script');if(ns[j].src)e.src=ns[j].src;else e.textContent=ns[j].textContent;document.body.appendChild(e);}}}var ls=document.querySelectorAll('[data-langswitch]');for(var k=0;k<ls.length;k++){var L=ls[k].getAttribute('data-langswitch');ls[k].setAttribute('href','?lang='+L);if(L===l)ls[k].setAttribute('aria-current','true');}}window.__OFFER_SCRIPTS=${JSON.stringify(scripts).replace(/</g, '\\u003c')};show(s);})();</script>`;
+  const boot = `<script>(function(){var q=new URLSearchParams(location.search);var s=q.get('lang');if(${JSON.stringify(langs)}.indexOf(s)<0)s=${JSON.stringify(first)};var d=document.documentElement;var M={ar:['ar','rtl'],tr:['tr','ltr'],en:['en','ltr'],ru:['ru','ltr']};function show(l){d.setAttribute('lang',M[l][0]);d.setAttribute('dir',M[l][1]);d.setAttribute('data-lang',l);var all=document.querySelectorAll('.langsec');for(var i=0;i<all.length;i++){all[i].classList.toggle('on',all[i].getAttribute('data-sec')===l);}var host=document.getElementById('langsec-scripts');if(host){host.innerHTML='';var sc=window.__OFFER_SCRIPTS[l];if(sc){var t=document.createElement('template');t.innerHTML=sc;var ns=t.content.querySelectorAll('script');for(var j=0;j<ns.length;j++){var e=document.createElement('script');if(ns[j].src)e.src=ns[j].src;else e.textContent=ns[j].textContent;document.body.appendChild(e);}}}var ls=document.querySelectorAll('[data-langswitch]');for(var k=0;k<ls.length;k++){var L=ls[k].getAttribute('data-langswitch');ls[k].setAttribute('href','?lang='+L);if(L===l)ls[k].setAttribute('aria-current','true');}}window.__OFFER_SCRIPTS=${JSON.stringify(scripts).replace(/</g, '\\u003c')};show(s);})();</script>`;
   // The first language's own <body> attributes carry what the page scripts read
   // (the API base, the build stamp); only the language attribute is left to the
   // switcher.
@@ -2953,19 +2976,34 @@ function pageOffer(lang, o, related) {
   const desc = sentence.slice(0, 300);
   const img = imgOf(o);
   const alts = LANGS.map((x) => `<link rel="alternate" hreflang="${x}" href="${esc(SITE + offerPath2(x, o.id))}">`).join('\n');
-  const langLinks = LANGS.map((x) => `<a href="${esc(offerPath2(x, o.id))}" hreflang="${x}" lang="${x}" ${x === lang ? 'aria-current="true"' : ''}>${T[x].switchName}</a>`).join('');
+  // One document holds every language, so the switch is a query string, not a path.
+  // Written into the href here: the link works before the boot script runs, and it
+  // is the same URL the boot script would have set.
+  const langLinks = LANGS.map((x) => `<a href="${esc(offerPath2(x, o.id))}?lang=${x}" hreflang="${x}" lang="${x}" data-langswitch="${x}" ${x === lang ? 'aria-current="true"' : ''}>${T[x].switchName}</a>`).join('');
   const valid = o.valid ? rangeLabel(o.valid, lang) : '';
   const readOn = new Date(data.generated_at).toLocaleDateString(lang === 'ar' ? 'ar' : lang === 'tr' ? 'tr-TR' : 'en-GB', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', numberingSystem: 'latn' });
   const jsonld = JSON.stringify({
     '@context': 'https://schema.org', '@type': 'Product',
     name: o.title, brand: o.brand ? { '@type': 'Brand', name: o.brand } : undefined,
-    image: img || undefined, category: catName,
+    image: img ? (/^https?:/.test(img) ? img : SITE + img) : undefined, category: catName,
     offers: {
       '@type': 'Offer', price: o.price.toFixed(2), priceCurrency: 'TRY',
       availability: 'https://schema.org/InStock',
       validThrough: (o.valid && o.valid.end) ? `${o.valid.end}T23:59:59+03:00` : (liveIso ? `${liveIso}T23:59:59+03:00` : undefined),
       seller: { '@type': 'Organization', name: storeName }, url: SITE + offerPath2(lang, o.id),
     },
+    // The trail is on the page as links already; this is the same trail for a
+    // search engine, with the same three steps and the same destinations.
+    mainEntityOfPage: SITE + offerPath2(lang, o.id),
+  });
+  const crumbs = JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: t.home, item: SITE + pathFor({ kind: 'home' }, lang) },
+      { '@type': 'ListItem', position: 2, name: storeName, item: SITE + pathFor({ kind: 'store', store: o.store }, lang) },
+      { '@type': 'ListItem', position: 3, name: catName, item: SITE + pathFor({ kind: 'cat', slug: o.category }, lang) },
+      { '@type': 'ListItem', position: 4, name: o.title },
+    ],
   });
   return `<!doctype html>
 <html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-generated="${data.generated_at}" data-offer-base="${lang === 'ar' ? '/offer/' : '/' + lang + '/offer/'}">
@@ -2983,6 +3021,7 @@ ${alts}
 <link rel="stylesheet" href="${asset('app.css')}">
 
 <script type="application/ld+json">${jsonld.replace(/</g, '\\u003c')}</script>
+<script type="application/ld+json">${crumbs.replace(/</g, '\\u003c')}</script>
 </head>
 <body data-api="${CHAT_API}" data-lang="${lang}">
 <header class="site-head"><div class="wrap head-in">
