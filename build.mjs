@@ -2101,9 +2101,11 @@ const offersFor = (route, lang) => {
   // A brand page lists the offers that carry that brand, so its header count and
   // its grid come from the same set.
   if (route.kind === 'brand') return data.offers.filter((o) => slugOf(o.brand) === route.slug);
-  // The home list is the supermarket shelf: electronics stay on their own category
-  // and store pages, where a visitor who wants a monitor is already looking.
-  if (route.kind === 'home') return data.offers.filter((o) => !NOT_GROCERY_CATS.has(o.category));
+  // The home list is the whole catalogue. It used to drop the electronics shelf, and
+  // the header then counted 9,124 offers while /data/offers.json and the filter rail
+  // counted 9,448: two numbers on one page, and the smaller one was the one a phone
+  // saw. A count a visitor reads has to be the number of offers the site publishes.
+  if (route.kind === 'home') return data.offers;
   if (route.kind === 'store') return data.offers.filter((o) => o.store === route.store);
   return data.offers.filter((o) => o.category === route.slug);
 };
@@ -2386,7 +2388,8 @@ const THUMBS = await (async () => {
   const ordered = [];
   const taken = new Set();
   const push = (o) => { if (o && !taken.has(o.id) && slowHost(o)) { taken.add(o.id); ordered.push(o); } };
-  for (const o of sortOffers(data.offers.filter((o) => !NOT_GROCERY_CATS.has(o.category))).slice(0, HOME_CARDS)) push(o);
+  // The first cards the home page draws, in the same order it draws them.
+  for (const o of sortOffers(data.offers).slice(0, HOME_CARDS)) push(o);
   for (const st of STORES) for (const o of sortOffers(data.offers.filter((o) => o.store === st.id)).slice(0, FIRST_PAGE)) push(o);
   const rest = STORES.map((st) => sortOffers(data.offers.filter((o) => o.store === st.id)));
   for (let round = 0; ordered.length < TOP_OFFERS_FOR_PICTURES; round++) {
