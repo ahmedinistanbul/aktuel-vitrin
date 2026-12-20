@@ -215,10 +215,12 @@
    5,
    6
   ],
-  "enabled": false,
+  "enabled": true,
+  "file_fed": true,
+  "min_products": 8,
   "source": "https://brosurler.metro-tr.com/",
-  "scope": "cash&carry catalogues only (Yeni Yıl Sofra Kataloğu, İşletmenizin Temel Ürünleri)",
-  "blocker": "Metro is a cash&carry: its catalogues price the case, not the shelf. The 1-31 Aralık 'Sofra Kataloğu' PDF carries a real text layer and reads cleanly (293 of 297 rows agreed by two independent PDF readers), but 239 of those 293 rows state a case quantity ('10.000 adet') and the price is for that case, so none of it is a consumer price - measured 2026-12-19"
+  "scope": "only rows whose flyer card states an explicit unit price (\"100 g fiyatı: X TL\"), published as the price per 100 g; the arithmetic pack_price x 100 / grams = unit price must hold within 1%",
+  "note": "Metro is a cash&carry and prices the case. Case-price rows (\"Adet fiyatı\" beside a case price) are excluded on purpose; what is published is the unit price per 100 g."
  },
  "onurmarket": {
   "name": "Onur Market",
