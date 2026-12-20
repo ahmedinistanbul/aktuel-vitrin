@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="no photo">
+  <rect width="600" height="600" fill="#F1EEE8"/>
+  <g fill="none" stroke="#C9C2B6" stroke-width="14" stroke-linecap="round">
+    <rect x="150" y="180" width="300" height="240" rx="28"/>
+    <circle cx="230" cy="255" r="22"/>
+    <path d="M165 395l95-95 70 70 45-45 60 60"/>
+  </g>
+  <text x="300" y="500" text-anchor="middle" font-family="system-ui, sans-serif" font-size="34" fill="#9A9186">لا توجد صورة</text>
+</svg>
