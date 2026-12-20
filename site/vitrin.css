@@ -558,3 +558,8 @@ html.cookie-open body{padding-bottom:calc(var(--cookiebar-h, 64px) + 10px)}
 .chains-coming{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:var(--s-3)}
 .chains-coming-label{font-size:var(--t-xs);color:var(--n-4);font-weight:var(--w-m)}
 .chains-coming .chain-name{padding:6px 10px;border:1px dashed var(--n-3);border-radius:999px;color:var(--n-4);font-size:var(--t-xs)}
+
+/* The category name is a link to its own page: it has to look like the label it is,
+   not like a coloured link inside a filter row. */
+.chk a.chk__link{color:inherit;text-decoration:none}
+.chk a.chk__link:hover{text-decoration:underline}

@@ -346,7 +346,13 @@
     b.addEventListener('click', function () { state.store = b.getAttribute('data-f-store'); syncChips(); render(true); });
   });
   document.querySelectorAll('[data-f-cat]').forEach(function (b) {
-    b.addEventListener('click', function () { state.cat = b.getAttribute('data-f-cat'); syncChips(); render(true); });
+    // The category name is a real link to that category's page, so a visitor without
+    // JavaScript still has a route to it. The checkbox still filters in place, so a
+    // click on the link must not also flip the filter under the reader.
+    b.addEventListener('click', function (e) {
+      if (e.target && e.target.closest && e.target.closest('a')) return;
+      state.cat = b.getAttribute('data-f-cat'); syncChips(); render(true);
+    });
   });
   document.querySelectorAll('[data-f-disc]').forEach(function (b) {
     b.addEventListener('click', function () { state.disc = b.getAttribute('data-f-disc'); syncChips(); render(true); });

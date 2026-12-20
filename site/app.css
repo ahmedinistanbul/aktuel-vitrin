@@ -780,3 +780,8 @@ html.cookie-open body { padding-bottom: calc(var(--cookiebar-h, 64px) + 10px); }
   .cookiebar-btns { width: 100%; justify-content: space-between; }
   .cookiebar.slim .cookiebar-txt { display: none; }
 }
+
+/* The category name is a link to its own page: it has to look like the label it is,
+   not like a coloured link inside a filter row. */
+.chk a.chk__link{color:inherit;text-decoration:none}
+.chk a.chk__link:hover{text-decoration:underline}
