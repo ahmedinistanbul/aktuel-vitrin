@@ -703,63 +703,6 @@ await step('publish-guard', () => {
 // a run with no new read must not spend a build and three writes republishing
 // bytes that are already live.
 let CATALOGUE_UNCHANGED = false;
-await step('push-catalogue', () => {
-  if (NO_DEPLOY || DRY) return 'skipped';
-  if (!CAN_PUBLISH) return 'skipped (not the publisher)';
-  const token = cfToken();
-  if (!token) throw new Error('no Cloudflare token in the environment');
-  const env = { ...process.env, CLOUDFLARE_API_TOKEN: token };
-  const ns = KV_NS;
-  const published = readJson('data/published.json', { offers: [] });
-  let live = null;
-  try {
-    const raw = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'offers:v1', '--namespace-id', ns, '--remote', '--text'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 }).toString();
-    live = JSON.parse(raw);
-  } catch { live = null; }
-  // Compare what KV actually holds, not the date it was generated: a build that adds
-  // a brand, a unit or a corrected field to the same catalogue leaves generated_at and
-  // the offer count alone, and the old check skipped the write, so the pages carried
-  // the change and the API did not. A hash of the offers sees any change at all.
-  const contentHash = (obj) => createHash('sha1').update(JSON.stringify((obj && obj.offers) || [])).digest('hex');
-  const same = Boolean(live && Array.isArray(live.offers)
-    && live.offers.length === (published.offers || []).length
-    && contentHash(live) === contentHash(published));
-  if (same) {
-    CATALOGUE_UNCHANGED = true;
-    return `catalogue unchanged (${published.generated_at}, ${(published.offers || []).length} offers): no write`;
-  }
-  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', ns, 'offers:v1', '--path', 'data/published.json', '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
-  return `catalogue pushed (${published.generated_at}, ${(published.offers || []).length} offers)`;
-});
-
-// The chat's token index is built once, here, from the same array that was just
-// written to offers:v1 - and keyed by the count the WORKER will compute, which is
-// the deduped count, not the raw one (862 rows collapse to 847 by the worker's own
-// rule). A key packed under the raw count never matches, and then the first question
-// after every publish pays for a full rebuild, which is the CPU limit we are trying
-// to stay under. packedIndex, dedupe and indexKey are the worker's own functions, so
-// the pipeline cannot drift from what the worker looks up.
-await step('push-index', async () => {
-  if (NO_DEPLOY || DRY) return 'skipped';
-  if (!CAN_PUBLISH) return 'skipped (not the publisher)';
-  if (CATALOGUE_UNCHANGED) return 'catalogue unchanged: index already in KV';
-  const token = cfToken();
-  if (!token) throw new Error('no Cloudflare token in the environment');
-  const env = { ...process.env, CLOUDFLARE_API_TOKEN: token };
-  const ns = KV_NS;
-  const published = readJson('data/published.json', { offers: [] });
-  globalThis.self = globalThis;   // the worker modules register themselves on `self`
-  const { dedupe, packedIndex, indexKey } = await import('../worker/assistant.js');
-  const offers = dedupe(published.offers || []);
-  const key = indexKey(published.generated_at, offers.length);
-  writeJson('/tmp/chat-index.json', packedIndex(offers));
-  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', ns, key, '--path', '/tmp/chat-index.json', '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
-  return `chat index ${key} packed from ${offers.length} offers (offers:v1 carries ${(published.offers || []).length} rows)`;
-});
-
-// Everything that can be judged from the built output is judged HERE, before the
-// deploy. A check that runs after the deploy cannot protect the site: the deploy has
-// already happened, and the red run publishes exactly like a green one.
 await step('dist-gate', () => {
   if (NO_DEPLOY || DRY) return 'skipped';
   if (!existsSync('dist/sitemap.xml')) throw new Error('dist/sitemap.xml is missing');
@@ -841,6 +784,69 @@ await step('invariant', () => {
 // runs before the checks that only describe it. Every assertion that can be made
 // against the build (state, invariant, sitemap, robots, css) has already passed.
 await step('deploy', deployStep);
+
+// The KV writes come after the deploy, on the parent's rule: all the checks, then the
+// deploy, then KV, then the live verify. A KV failure after a good deploy still turns
+// the run red, and that is the honest record - the site is up, the API is behind, and
+// the run says so instead of hiding it behind a green tick.
+await step('push-catalogue', () => {
+  if (NO_DEPLOY || DRY) return 'skipped';
+  if (!CAN_PUBLISH) return 'skipped (not the publisher)';
+  const token = cfToken();
+  if (!token) throw new Error('no Cloudflare token in the environment');
+  const env = { ...process.env, CLOUDFLARE_API_TOKEN: token };
+  const ns = KV_NS;
+  const published = readJson('data/published.json', { offers: [] });
+  let live = null;
+  try {
+    const raw = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'offers:v1', '--namespace-id', ns, '--remote', '--text'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 }).toString();
+    live = JSON.parse(raw);
+  } catch { live = null; }
+  // Compare what KV actually holds, not the date it was generated: a build that adds
+  // a brand, a unit or a corrected field to the same catalogue leaves generated_at and
+  // the offer count alone, and the old check skipped the write, so the pages carried
+  // the change and the API did not. A hash of the offers sees any change at all.
+  const contentHash = (obj) => createHash('sha1').update(JSON.stringify((obj && obj.offers) || [])).digest('hex');
+  const same = Boolean(live && Array.isArray(live.offers)
+    && live.offers.length === (published.offers || []).length
+    && contentHash(live) === contentHash(published));
+  if (same) {
+    CATALOGUE_UNCHANGED = true;
+    return `catalogue unchanged (${published.generated_at}, ${(published.offers || []).length} offers): no write`;
+  }
+  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', ns, 'offers:v1', '--path', 'data/published.json', '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+  return `catalogue pushed (${published.generated_at}, ${(published.offers || []).length} offers)`;
+});
+
+// The chat's token index is built once, here, from the same array that was just
+// written to offers:v1 - and keyed by the count the WORKER will compute, which is
+// the deduped count, not the raw one (862 rows collapse to 847 by the worker's own
+// rule). A key packed under the raw count never matches, and then the first question
+// after every publish pays for a full rebuild, which is the CPU limit we are trying
+// to stay under. packedIndex, dedupe and indexKey are the worker's own functions, so
+// the pipeline cannot drift from what the worker looks up.
+await step('push-index', async () => {
+  if (NO_DEPLOY || DRY) return 'skipped';
+  if (!CAN_PUBLISH) return 'skipped (not the publisher)';
+  if (CATALOGUE_UNCHANGED) return 'catalogue unchanged: index already in KV';
+  const token = cfToken();
+  if (!token) throw new Error('no Cloudflare token in the environment');
+  const env = { ...process.env, CLOUDFLARE_API_TOKEN: token };
+  const ns = KV_NS;
+  const published = readJson('data/published.json', { offers: [] });
+  globalThis.self = globalThis;   // the worker modules register themselves on `self`
+  const { dedupe, packedIndex, indexKey } = await import('../worker/assistant.js');
+  const offers = dedupe(published.offers || []);
+  const key = indexKey(published.generated_at, offers.length);
+  writeJson('/tmp/chat-index.json', packedIndex(offers));
+  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', ns, key, '--path', '/tmp/chat-index.json', '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+  return `chat index ${key} packed from ${offers.length} offers (offers:v1 carries ${(published.offers || []).length} rows)`;
+});
+
+// Everything that can be judged from the built output is judged HERE, before the
+// deploy. A check that runs after the deploy cannot protect the site: the deploy has
+// already happened, and the red run publishes exactly like a green one.
+
 
 await step('push-snapshot', () => {
   if (NO_DEPLOY || DRY) return 'skipped';
