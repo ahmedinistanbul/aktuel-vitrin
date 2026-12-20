@@ -27,6 +27,7 @@
   --ink:#103D2C;          /* deep green — text, rules, primary surfaces */
   --ink-2:#1B3527;        /* second ink for long copy */
   --lime:#D5F65B;         /* accent — badges, CTA, price highlight */
+  --lime-ink:#103D2C;     /* any text on the lime, 11.9:1 */
   --lime-soft:#F0FAD3;    /* accent wash for chips */
   --lime-line:#DDEBB6;
 
@@ -36,6 +37,7 @@
   --n-2:#EFF2ED;          /* image plate */
   --n-3:#DCE3DC;          /* hairline */
   --n-4:#5A6A5F;          /* muted text */
+  --warn:#8A5A00;         /* on #FFF6E0, 5.51:1 */
   --n-5:#5A6A5F;          /* was #7C8A80, 3.36:1 on the page ground */
 
   /* Semantic */
@@ -87,6 +89,8 @@ img{display:block;max-width:100%}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 table{border-collapse:collapse;width:100%}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* On the dark ground the green ring was 1.89:1; the lime one is 9.94:1. */
+.site-foot :focus-visible,.on-dark :focus-visible,header :focus-visible,.cmp-table tr.best :focus-visible{outline-color:#D5F65B}
 .num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .skip{position:absolute;inset-inline-start:var(--s-4);top:-48px;background:var(--ink);color:#fff;
@@ -259,6 +263,10 @@ table{border-collapse:collapse;width:100%}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3) var(--s-6);
   margin-top:var(--s-5);padding-top:var(--s-4);border-top:1px solid var(--n-3);font-size:var(--t-sm)}
 .facts div{display:flex;justify-content:space-between;gap:var(--s-3);padding-block:4px}
+/* The dotted leader belongs between the label and its value, not under the value. */
+.facts dt{position:relative}
+[dir="rtl"] .facts div{direction:rtl}
+[dir="rtl"] .facts dd{text-align:left}
 .facts dt{color:var(--n-4)}
 .facts dd{margin:0;font-weight:var(--w-m);color:var(--ink-2)}
 .note{font-size:var(--t-xs);color:var(--n-4);line-height:1.5}
@@ -327,7 +335,7 @@ table{border-collapse:collapse;width:100%}
 .pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding-inline:var(--s-2);
   border-radius:var(--r-pill);background:var(--n-1);border:1px solid var(--n-3);
   font-size:var(--t-xs);color:var(--n-4)}
-.pill--warn{background:#FDF3E7;border-color:#F3DEC0;color:#8A5A16}
+.pill--warn{background:#FFF6E0;border-color:#F3DEC0;color:var(--warn,#8A5A00)}
 .pill--ok{background:#EFF5EA;border-color:#D7E7CC;color:#1B4A36}
 
 /* ---------- 17. Responsive ----------------------------------------------- */
@@ -617,3 +625,6 @@ li+.brow,li+li .brow{margin-top:2px}
 .cmp-read{color:var(--n-4);white-space:nowrap}
 .cmp-add{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:var(--r-sm);background:var(--ink);color:#fff;text-decoration:none;font-weight:var(--w-m)}
 .btn-compare{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:var(--r-sm);border:1px solid var(--n-3);background:var(--n-0);color:var(--ink);text-decoration:none;font-weight:var(--w-m);margin-inline-start:8px}
+.search-more{margin:var(--s-3) 0 0;font-size:var(--t-s);color:var(--n-4)}
+.more-btn{margin-inline-start:6px;min-height:40px;padding:0 14px;border-radius:var(--r-sm);border:1px solid var(--n-3);background:var(--n-0);color:var(--ink);font:inherit;font-weight:var(--w-m);cursor:pointer}
+.more-btn[disabled]{opacity:.6;cursor:default}
