@@ -1,70 +1,37 @@
-// Onur Market publishes its weekly inserts as downloadable PDFs. The campaign
-// pages around them carry the insert's title and dates and no prices at all, and
-// the PDFs are page images: they come out of Adobe's image-conversion plug-in and
-// hold no readable text.
+// Onur Market publishes its weekly insert as a PDF whose pages are pictures: the file
+// comes out of Adobe's image-conversion plug-in and holds no text layer at all, so
+// every price and every name on it exists only as pixels.
 //
-// So this module does not invent prices and does not run OCR. It reads the
-// insert pages for the region we serve, collects the current insert PDFs, reads
-// the first pages of one of them and reports what it actually found. The check is
-// a range read of the file's opening, not a download: the file server holds a
-// plain GET open until it times out, and a check that fails for that reason says
-// nothing about the catalogue.
-import { readFileSync } from 'node:fs';
+// The reading is done outside this module, by scripts/read/ocr_catalog.py's sibling
+// /workspace/ocr/onur_build.py, which renders the pages at 300 dpi, anchors each card on
+// its yellow price flash, reads the amount twice (RapidOCR and tesseract) and the name
+// twice as well, and keeps a row only when both reads of both agree. What survives is
+// written to data/onurmarket.json in the same shape a browser read writes, and this
+// module reads that file exactly like CarrefourSA's: same freshness rule (48 hours),
+// same row rules, same refusal to repair anything.
+//
+// Why the yield is small and why that is deliberate: the insert sets the price as a
+// 20 px digit and the name under a photograph, so a good share of cards cannot be read
+// twice to the same answer. Those rows are dropped and counted in
+// data/onur-rejects.jsonl, one line per row with its reason, rather than guessed.
+import { loadFileSource } from '../fileSource.mjs';
 
-const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: contact@aktuel-vitrin.pages.dev)';
-const cfg = JSON.parse(readFileSync('data/chains.json', 'utf8'));
-const REGION = 'https://kurumsal.onurmarket.com/tr/kampanyalar/insertlerimiz?region=istanbul';
-
-const get = async (url) => {
-  const res = await fetch(url, { headers: { 'User-Agent': UA, 'Accept-Language': 'tr' }, signal: AbortSignal.timeout(25000) });
-  if (!res.ok) throw new Error(`HTTP ${res.status} on ${url}`);
-  return res.text();
-};
-
-const priceTokens = (html) => (html.match(/\d+[.,]\d{2}\s*(?:TL|₺)/g) || []).length;
+const SOURCE = 'https://kurumsal.onurmarket.com/tr/kampanyalar/insertlerimiz?region=istanbul';
 
 export default {
   id: 'onurmarket',
   name: 'Onur Market',
-  source: cfg.onurmarket.source,
-  days: cfg.onurmarket.days,
+  source: SOURCE,
+  days: [3],
   async fetchCatalogue() {
-    const region = await get(REGION);
-    const campaigns = [...new Set([...region.matchAll(/insertlerimiz\?region=istanbul(?:&amp;|&)campaign=([a-z0-9-]+)/g)].map((m) => m[1]))];
-    const pdfs = [];
-    let pricesInHtml = priceTokens(region);
-    for (const c of campaigns) {
-      const page = await get(`${REGION}&campaign=${c}`);
-      pricesInHtml += priceTokens(page);
-      // The first "download/....pdf" on a campaign page is its current insert; the
-      // page also links the previous one under "Geçmiş İnsert", which is not the
-      // catalogue on sale today.
-      const first = (page.match(/href="(download\/[^"]+\.pdf)"/) || [])[1];
-      if (first) pdfs.push(new URL(first, 'https://kurumsal.onurmarket.com/').href);
-    }
-    if (!pdfs.length) {
-      return { catalogueId: 'onurmarket-inserts', offers: [], blocker: 'no insert PDF link found on the insert pages for Istanbul' };
-    }
-    // What the file is made of decides whether this can ever be read: a PDF whose
-    // opening pages carry image XObjects and no font resources is page pictures,
-    // and its prices are only in the pictures.
-    let shape = 'the PDF could not be read';
-    let images = 0;
-    let fonts = 0;
-    try {
-      const res = await fetch(pdfs[0], { headers: { 'User-Agent': UA, Range: 'bytes=0-262143' }, signal: AbortSignal.timeout(20000) });
-      if (res.ok) {
-        const head = Buffer.from(await res.arrayBuffer()).toString('latin1');
-        images = (head.match(/\/Subtype\s*\/Image/g) || []).length;
-        fonts = (head.match(/\/Font|\/ToUnicode/g) || []).length;
-        shape = images && !fonts ? `page images with no font resources in its first pages` : `${images} image and ${fonts} font references in its first pages`;
-      }
-    } catch { /* the page-level evidence below still stands */ }
+    const r = loadFileSource({ id: 'onurmarket' });
+    if (r.blocker) return { offers: [], blocker: r.blocker, withhold: r.withhold };
     return {
-      catalogueId: 'onurmarket-inserts',
-      offers: [],
-      blocker: `weekly insert is ${pdfs.length} PDF files (${pdfs[0].split('/').pop()}: ${shape}) and the insert pages carry ${pricesInHtml} prices in their HTML; the prices exist only inside the page images, and OCR is not used`,
+      catalogueId: `onurmarket-ocr-${String(r.read_at).slice(0, 10)}`,
+      catalogueDate: String(r.read_at).slice(0, 10),
+      offers: r.offers,
+      cards: r.items.length,
+      read_at: r.read_at,
     };
   },
 };
-
