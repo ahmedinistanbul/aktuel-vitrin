@@ -21,13 +21,25 @@ export async function buildThumbs(items, outDir, widths = THUMB_WIDTHS, opts = {
   const map = new Map();
   const stats = { attempted: 0, ok: 0, failed: 0, bytes: 0, budgetHit: false };
   const startedAt = Date.now();
-  let sharp;
-  try {
-    sharp = (await import('sharp')).default;
-  } catch {
-    return map; // no image library on this machine: every card keeps its own URL
-  }
+  // The directory exists either way. A build without sharp used to return before it
+  // was made, so the caller's file count read a directory that was never created and
+  // the picture budget was computed from nothing.
   mkdirSync(outDir, { recursive: true });
+  let sharp;
+  // AV_NO_SHARP forces the fallback on a machine that does have sharp, so the test
+  // can prove the path a CI box without the image library would take.
+  if (!process.env.AV_NO_SHARP) {
+    try {
+      sharp = (await import('sharp')).default;
+    } catch {
+      sharp = null;
+    }
+  }
+  if (!sharp) {
+    // No image library on this machine: every card keeps its own URL. The shape of
+    // the answer stays the same, because the caller destructures it.
+    return { map, stats };
+  }
   // Six at a time, five seconds each, and a hard budget for the whole step: a chain
   // that refuses every request must cost minutes, never the job's timeout.
   let next = 0;
