@@ -71,16 +71,37 @@
     try { return new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v); }
     catch (e) { return Number(v).toFixed(2); }
   }
-  function card(row) {
+  // Where each product's picture lives, one small file per first letter of the id.
+  // The word file carries no URL per row; this map does, and it is fetched once for
+  // the letters the results actually need.
+  function imgBuckets(rows) {
+    var seen = {}, out = [];
+    for (var i = 0; i < rows.length; i++) {
+      var b = bucketOf(String(rows[i][0]).toLowerCase());
+      if (!seen[b]) { seen[b] = 1; out.push(b); }
+    }
+    return out;
+  }
+  function loadImages(rows) {
+    var buckets = imgBuckets(rows);
+    return Promise.all(buckets.map(function (b) {
+      return fetch('/data/idx/img-' + encodeURIComponent(b) + '.json', { credentials: 'omit' })
+        .then(function (r) { return r.ok ? r.json() : {}; })
+        .catch(function () { return {}; });
+    })).then(function (maps) {
+      var all = {};
+      maps.forEach(function (m) { for (var k in m) if (Object.prototype.hasOwnProperty.call(m, k)) all[k] = m[k]; });
+      return all;
+    });
+  }
+
+  function card(row, pics) {
     var id = row[0], title = row[1], price = row[2], store = row[3], unit = row[4], thumb = row[5];
     var href = '/offer/' + encodeURIComponent(id) + '/' + (LANG === 'ar' ? '' : '?lang=' + LANG);
-    // The row carries the thumbnail's file name, so a result shows the product itself
-    // and not an empty frame; a product with no picture keeps the placeholder.
-    var img = thumb
-      ? '<img src="/assets/thumbs/' + esc(thumb) + '" alt="" width="240" height="240" loading="lazy" decoding="async">'
-      // ph.webp does not exist; the placeholder the site actually ships is ph.svg, and
-      // pointing at the wrong one left every picture-less result with a broken frame.
-      : '<img src="/assets/ph.svg" alt="" width="240" height="240" loading="lazy" decoding="async">';
+    // A local thumbnail first, then the product's own picture from the image index,
+    // then the placeholder the site ships (ph.svg; ph.webp does not exist).
+    var src = thumb ? '/assets/thumbs/' + thumb : ((pics && pics[id]) || '/assets/ph.svg');
+    var img = '<img src="' + esc(src) + '" alt="" width="240" height="240" loading="lazy" decoding="async">';
     return '<a class="card" href="' + esc(href) + '">'
       + '<div class="thumb">' + img + '<span class="store ' + esc(store) + '">' + esc(BADGE[store] || store) + '</span></div>'
       + '<div class="body"><h3 class="title">' + esc(title) + '</h3>'
@@ -107,7 +128,10 @@
     rows.sort(function (a, b) { return Number(a[2]) - Number(b[2]); });
     var title = (strings.qTitle || '{q}').replace('{q}', q);
     head.textContent = rows.length ? title + ' — ' + (strings.qCount || '{n}').replace('{n}', String(rows.length)) : (strings.qNone || '').replace('{q}', q);
-    grid.innerHTML = rows.slice(0, LIMIT).map(card).join('');
+    var shown = rows.slice(0, LIMIT);
+    loadImages(shown).then(function (pics) {
+      grid.innerHTML = shown.map(function (r) { return card(r, pics); }).join('');
+    });
     if (note) head.textContent = note;
     root.hidden = false;
     document.title = title + ' · ' + document.title.split('·').pop().trim();
@@ -147,7 +171,10 @@
       var seen = {}, rows = [];
       suggestions.forEach(function (e) { (e[1] || []).forEach(function (r) { if (!seen[r[0]]) { seen[r[0]] = 1; rows.push(r); } }); });
       rows.sort(function (a, b) { return Number(a[2]) - Number(b[2]); });
-      grid.innerHTML = rows.slice(0, 6).map(card).join('');
+      var shown2 = rows.slice(0, 6);
+      loadImages(shown2).then(function (pics2) {
+        grid.innerHTML = shown2.map(function (r) { return card(r, pics2); }).join('');
+      });
       root.hidden = false;
     })
     .catch(function () { head.textContent = (strings.qNone || '').replace('{q}', q); root.hidden = false; });
