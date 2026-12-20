@@ -628,3 +628,16 @@ li+.brow,li+li .brow{margin-top:2px}
 .search-more{margin:var(--s-3) 0 0;font-size:var(--t-s);color:var(--n-4)}
 .more-btn{margin-inline-start:6px;min-height:40px;padding:0 14px;border-radius:var(--r-sm);border:1px solid var(--n-3);background:var(--n-0);color:var(--ink);font:inherit;font-weight:var(--w-m);cursor:pointer}
 .more-btn[disabled]{opacity:.6;cursor:default}
+
+/* One icon weight and three sizes across the site; the drawn arrow mirrors in RTL. */
+.icon,.icon-back{vertical-align:-.15em}
+[dir="rtl"] .icon-back{transform:scaleX(-1)}
+
+/* A loading state for the two lists that arrive from JavaScript: the search results
+   and the catalogue. Without it the page sat blank until the first file landed. */
+.sk-card{background:var(--n-0);border:1px solid var(--n-3);border-radius:var(--r-lg);overflow:hidden;padding-bottom:var(--s-3)}
+.sk-plate{aspect-ratio:4/3;background:linear-gradient(100deg,var(--n-2) 30%,#E7ECE6 50%,var(--n-2) 70%);background-size:200% 100%;animation:sk 1.2s linear infinite}
+.sk-line{height:12px;margin:var(--s-3) var(--s-3) 0;border-radius:6px;background:var(--n-2)}
+.sk-line.short{width:45%}
+@keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
+@media (prefers-reduced-motion: reduce){.sk-plate{animation:none}}
