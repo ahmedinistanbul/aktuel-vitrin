@@ -26,7 +26,10 @@ export const writeState = (chain, v) => writeJson(stateFile(chain), v);
 // One definition of "still on sale", shared by the ingest and the build, so the
 // snapshot, the KV state and the built pages cannot describe different sets.
 // A catalogue window that has ended is not an offer any more.
-export const istToday = (d = new Date()) => new Date(d.toLocaleString('en-US', { timeZone: 'Europe/Istanbul' })).toISOString().slice(0, 10);
+// The Istanbul calendar day, read with Intl rather than by shifting a Date: the
+// old form depended on the box's own timezone and could name the wrong day.
+const IST_DAY_FMT = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' });
+export const istToday = (d = new Date()) => IST_DAY_FMT.format(d);
 export const stillOnSale = (offers, today = istToday()) =>
   (offers || []).filter((o) => !(o.valid && o.valid.end && o.valid.end < today));
 
@@ -140,16 +143,26 @@ export function lastRuns(limit = 40) {
 // weekday and the "ran today" comparison have to be read in Istanbul time or a
 // chain that published after midnight reads as not having run, and a Wednesday
 // catalogue reads as Tuesday's.
+// The time a chain's own data file says it was read, or null for a live chain.
+export function chainReadAt(chain) {
+  const raw = readJson(`data/${chain.id}.json`, null);
+  const at = raw && raw.read_at ? new Date(raw.read_at) : null;
+  return at && !Number.isNaN(at.getTime()) ? at : null;
+}
+
 export function isDue(chain, now = new Date()) {
   const ist = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Istanbul' }));
   const dow = ist.getDay();
   const today = istToday(now);
   const st = readState(chain.id);
-  const ranToday = st.last_ok_at
-    ? new Date(new Date(st.last_ok_at).toLocaleString('en-US', { timeZone: 'Europe/Istanbul' })).toISOString().slice(0, 10) === today
-    : false;
+  const mergedAt = st.last_ok_at ? new Date(st.last_ok_at) : null;
+  const ranToday = mergedAt ? istToday(mergedAt) === today : false;
   const isDay = chain.days.includes(dow);
-  return { due: isDay && !ranToday, isDay, ranToday };
+  // A read newer than the last merge is work still owed, even on a day the chain
+  // already merged once: otherwise a 04:43 read after a 00:09 merge waits a day.
+  const readAt = chainReadAt(chain);
+  const pendingRead = !!(readAt && mergedAt && readAt > mergedAt);
+  return { due: (isDay && !ranToday) || pendingRead, isDay, ranToday, pendingRead, readAt: readAt ? readAt.toISOString() : null };
 }
 
 // How a run appears in the status history. The outcome is decided by the steps,
