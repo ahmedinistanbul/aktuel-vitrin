@@ -36,7 +36,7 @@
   --n-2:#EFF2ED;          /* image plate */
   --n-3:#DCE3DC;          /* hairline */
   --n-4:#5A6A5F;          /* muted text */
-  --n-5:#7C8A80;          /* faint text (only at 12.5px+) */
+  --n-5:#5A6A5F;          /* was #7C8A80, 3.36:1 on the page ground */
 
   /* Semantic */
   --save:#0F7B45;         /* verified saving */
@@ -568,3 +568,37 @@ html.cookie-open body{padding-bottom:calc(var(--cookiebar-h, 64px) + 10px)}
 /* A row in the best-deals list is the tap target: 44px tall, with room between rows. */
 .brow{min-height:44px;display:flex;align-items:center;gap:var(--s-2)}
 li+.brow,li+li .brow{margin-top:2px}
+
+/* The best-deals list, in the stylesheet this page actually loads. The markup was
+   written against app.css's class names while /best/ loads vitrin.css, so the page
+   rendered as a bare numbered list. Same classes, this design's tokens. */
+.bestlist{margin:var(--s-4) 0 0}
+.bestlist .mlead{color:var(--n-4);font-size:var(--t-s);margin:0 0 var(--s-3)}
+.bestul{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-2)}
+.bestul li{border-bottom:1px solid var(--n-3);padding-bottom:var(--s-2)}
+.brow{display:block;text-decoration:none;color:inherit}
+.bhead{display:flex;align-items:baseline;gap:var(--s-2)}
+.brank{font-size:var(--t-xs);color:var(--n-4);font-variant-numeric:tabular-nums;min-width:1.4rem}
+.bt{font-size:var(--t-s);line-height:1.35;flex:1;color:var(--ink-2)}
+.bdisc{font-size:var(--t-xs);font-weight:var(--w-b);color:#B42318;white-space:nowrap}
+.bmeta{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s-2);margin:2px 0 0 1.6rem;font-size:var(--t-xs);color:var(--n-4)}
+.bstore{font-weight:var(--w-m);color:var(--ink)}
+.bprice{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.bprice b{font-size:var(--t-s);font-weight:var(--w-b);color:var(--ink)}
+.bwas{text-decoration:line-through;color:var(--n-4);margin-inline-start:4px}
+.bunit{white-space:nowrap;color:var(--n-4)}
+[dir="rtl"] .bmeta{margin-inline-start:1.6rem;margin-inline-end:0}
+.bestcount{font-size:var(--t-s);font-weight:var(--w-b);color:var(--ink);margin:0 0 4px}
+
+/* The search result card. search.js writes the app.css class names, and this page
+   loads vitrin.css, so the results arrived as an empty frame with no picture. Same
+   names, this design's plate and type; the chain chip keeps its light ground so the
+   label reads at 11:1 instead of white on near-white. */
+.card .thumb{position:relative;background:var(--n-2);aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:var(--r-lg) var(--r-lg) 0 0}
+.card .thumb img{display:block;width:100%;height:100%;object-fit:contain;background:var(--n-2)}
+.card .thumb .store{position:absolute;inset-block-start:8px;inset-inline-start:8px;margin:0;padding:2px 6px;
+  background:#EEF2EE;color:#103D2C;border:1px solid #DDE4DE;border-radius:var(--r-sm);font-size:var(--t-xs);font-weight:var(--w-m)}
+.card .body{padding:var(--s-3);display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.card .title{font-size:var(--t-md);line-height:1.4;font-weight:var(--w-m);color:var(--ink-2);margin:0}
+.card .unitp{font-size:var(--t-xs);color:var(--n-4)}
+.card .prices .num{font-size:var(--t-md);font-weight:var(--w-b);color:var(--ink)}
