@@ -253,7 +253,11 @@
     });
     // A search ranks by relevance first; the chosen sort only breaks ties. Otherwise
     // a 50%-off bra beats a litre of milk for the query "süt".
-    if (q) out.sort(function (a, b) { return (b._rank || 0) - (a._rank || 0); });
+    // An offer with no picture still answers the query; it just never outranks one
+    // with a picture at the same relevance. One chain's whole bulletin is page scans,
+    // so its 109 offers would otherwise take the top of every search they match.
+    var pic = function (o) { return o && o.image && String(o.image).trim() ? 1 : 0; };
+    if (q) out.sort(function (a, b) { return pic(b) - pic(a) || (b._rank || 0) - (a._rank || 0); });
     else if (state.sort === 'smart') out = smartOrder(out);
     else if (state.sort === 'disc') out.sort(function (a, b) { return (b.discount_pct || 0) - (a.discount_pct || 0) || a.price - b.price; });
     else if (state.sort === 'asc') out.sort(function (a, b) { return a.price - b.price; });

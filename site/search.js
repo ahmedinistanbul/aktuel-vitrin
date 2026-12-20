@@ -73,7 +73,9 @@
       }
       scored.push({ o: o, s: s });
     }
-    scored.sort(function (a, b) { return b.s - a.s || Number(a.o.price) - Number(b.o.price); });
+    // Pictureless offers rank below the rest at equal relevance (see app.js).
+    var pic = function (o) { return o && o.image && String(o.image).trim() ? 1 : 0; };
+    scored.sort(function (a, b) { return pic(b.o) - pic(a.o) || b.s - a.s || Number(a.o.price) - Number(b.o.price); });
     var top = scored.slice(0, LIMIT);
     var head_text = (strings.qTitle || '{q}').replace('{q}', q);
     var count_text = (strings.qCount || '{n}').replace('{n}', String(scored.length));
