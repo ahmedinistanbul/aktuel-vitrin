@@ -728,6 +728,9 @@ const STORES = [
   // Metro's insert prints unit prices, not pack prices: every price is per 100 g,
   // so the card and the offer page have to say so or the number reads as a pack.
   { id: 'metro', name: 'Metro', url: 'https://brosurler.metro-tr.com/', catalogNote: { ar: 'كتالوج Metro - الأسعار أسعار وحدة (لكل 100 جم)', en: 'Metro catalogue - prices are unit prices per 100 g', tr: 'Metro kataloğu - fiyatlar 100 g birim fiyatıdır' } },
+  // Koçtaş is not a grocer: it belongs in the diverse group, away from the basket
+  // comparisons, so a basket of food never picks up a drill.
+  { id: 'koctas', name: 'Koçtaş', url: 'https://www.koctas.com.tr/firsat-urunleri', group: 'diverse', catalogNote: { ar: 'عروض Koçtaş', en: 'Koçtaş deals', tr: 'Koçtaş fırsatları' } },
 ];
 
 // Russian names for the same catalogue lines. Added here, beside the stores, so a
@@ -742,6 +745,7 @@ const RU_STORE_NOTES = {
   kimmarket: 'Каталог Kim Market', watsons: 'Цены магазина', teknosa: 'Акции Tekno Fırsat',
   vatan: 'Кампании Vatan', onurmarket: 'Каталог Onur Market',
   metro: 'Каталог Metro (цена за 100 г)',
+  koctas: 'Акции Koçtaş',
 };
 for (const st of STORES) if (st.catalogNote && RU_STORE_NOTES[st.id]) st.catalogNote.ru = RU_STORE_NOTES[st.id];
 const STORE_BY_ID = Object.fromEntries(STORES.map((x) => [x.id, x]));
@@ -750,7 +754,7 @@ const STORE_BY_ID = Object.fromEntries(STORES.map((x) => [x.id, x]));
 const STORE_BADGE = { mopas: 'Mopaş', bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', a101: 'A101', migros: 'Migros',
   carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar', happy: 'Happy Center', gratis: 'Gratis',
   watsons: 'Watsons', teknosa: 'Teknosa', vatan: 'Vatan Bilgisayar', rossmann: 'Rossmann', hakmarexpress: 'Hakmar Express',
-  kimmarket: 'Kim Market', yunus: 'Yunus Market', gurmar: 'Gürmar', macrocenter: 'Macrocenter', ikea: 'IKEA', metro: 'Metro',
+  kimmarket: 'Kim Market', yunus: 'Yunus Market', gurmar: 'Gürmar', macrocenter: 'Macrocenter', ikea: 'IKEA', metro: 'Metro', koctas: 'Koçtaş',
   onur: 'Onur', file: 'File', sec: 'Seç', onurmarket: 'Onur Market' };
 // A badge is never blank: an unknown id falls back to the store's own name from the
 // data rather than to the string "undefined".
