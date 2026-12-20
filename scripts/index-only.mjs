@@ -17,7 +17,13 @@ const require = createRequire(import.meta.url);
 require('../site/lexicon.js');
 const { dedupe, packedIndex, indexKey, IDX_POINTER } = await import('../worker/assistant.js');
 
-const published = JSON.parse(readFileSync('data/published.json', 'utf8'));
+// data/offers.json is the file the site is built from, so the index and the pages
+// cannot disagree about how many offers exist. published.json is the pipeline's own
+// copy and lagged by 40 offers once, which showed up as a count that did not match
+// the site. The pipeline's push-index step publishes published.json, so this one
+// follows the pages.
+const catalogue = JSON.parse(readFileSync('data/offers.json', 'utf8'));
+const published = { generated_at: catalogue.generated_at || new Date().toISOString(), offers: catalogue.offers || catalogue };
 const offers = dedupe(published.offers || []);
 if (!offers.length) throw new Error('data/published.json carries no offers');
 
