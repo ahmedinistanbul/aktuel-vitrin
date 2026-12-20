@@ -2334,6 +2334,20 @@ const THUMBS = await (async () => {
     wideSeen.add(o.id);
     wide.push({ id: o.id, url: u });
   }
+  // Pictures are the only part of the deployment that grows a file at a time, and
+  // Cloudflare Pages refuses a deploy past 20,000 files. The last build recorded what
+  // the pages alone cost (data/file-budget.json), so the pictures stop at 18,000 and
+  // the run says how many were left out rather than discovering the wall at deploy.
+  const budget = (() => { try { return JSON.parse(readFileSync('data/file-budget.json', 'utf8')); } catch { return null; } })();
+  const IMAGE_CAP = (budget && budget.image_cap) || 18000;
+  const countFiles = (dir) => { try { return readdirSync(dir, { withFileTypes: true }).reduce((n, d) => n + (d.isDirectory() ? countFiles(dir + '/' + d.name) : 1), 0); } catch { return 0; } };
+  const alreadyPics = countFiles('dist/assets/thumbs') + countFiles('dist/assets/vatan');
+  const baseFiles = budget && Number.isFinite(budget.total) ? budget.total - (Number(budget.pictures) || 0) : 0;
+  const room = baseFiles ? Math.max(0, IMAGE_CAP - baseFiles - alreadyPics) : wide.length;
+  if (wide.length > room) {
+    console.log(`wide pictures: ${wide.length - room} left out, the deployment is at its ${IMAGE_CAP}-file picture line (base ${baseFiles} files + ${alreadyPics} pictures)`);
+    wide.length = room;
+  }
   if (wide.length) {
     const res = await buildThumbs(wide, 'dist/assets/thumbs', [668], { concurrency: 8, budgetMs: 8 * 60 * 1000 });
     for (const [id, v] of res.map) map.set(id, v);
