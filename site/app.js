@@ -390,6 +390,10 @@
   // and every filter wait for the same request, so nothing changes for them.
   function warm() {
     if (loaded || loading) return;
+    // A product page carries its own offer in the HTML and shows nothing that comes
+    // from the catalogue file: 527 KB of other offers would be downloaded for a page
+    // that cannot use it, and it competes with that page's picture for the connection.
+    if (document.body && document.body.hasAttribute('data-offer')) return;
     loadAll();
   }
   document.addEventListener('pointerdown', warm, { once: true, passive: true });

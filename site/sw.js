@@ -63,9 +63,17 @@ self.addEventListener('fetch', (e) => {
     })));
     return;
   }
-  // The offers payload is data, so the network wins and the cache is the fallback.
+  // The offers payload is data, so a fresh copy wins - but it is also 527 KB, and
+  // waiting for it before showing a list spent the visitor's bandwidth on the way to
+  // a screen the HTML could already draw. Stale-while-revalidate: the cached copy
+  // answers at once and the network copy replaces it for the next navigation. The
+  // first visit still waits for the network, which is the only visit that has no copy.
   if (url.pathname === '/data/page.json') {
-    e.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; }).catch(() => caches.match(req)));
+    e.respondWith(caches.match(req).then((cached) => {
+      const fresh = fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; }).catch(() => null);
+      if (cached) { e.waitUntil(fresh); return cached; }
+      return fresh.then((res) => res || new Response('', { status: 504 }));
+    }));
   }
 });
 
