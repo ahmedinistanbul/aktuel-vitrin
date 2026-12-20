@@ -14,7 +14,11 @@ const API = 'https://aktuel-vitrin-api.ahmedinistanbul.workers.dev';
 // The same brand string the rest of the site reads, in the reader's script: the
 // Arabic page was showing the Latin "Aktüel Vitrin" in its own header.
 const ASSET_V = (() => {
-  return createHash('sha1').update(['site/app.css', 'site/app.js', 'site/lexicon.js', 'site/sheets.js', 'site/list.js', 'site/chat.css']
+  // The same file list build.mjs hashes. A shorter list gave the chat pages a
+  // different version string from every other page (28351c7c against 41c4efee), so
+  // the chat looked like it was served from another deploy.
+  return createHash('sha1').update(['site/app.css', 'site/vitrin.css', 'site/app.js', 'site/lexicon.js', 'site/sheets.js', 'site/list.js', 'site/search.js', 'site/consent.js', 'scripts/unitprice.mjs', 'site/chat.css', 'site/sw.js',
+   'site/fonts/manrope-latin.woff2', 'site/fonts/manrope-latin-ext.woff2', 'site/fonts/noto-arabic-400.woff2', 'site/fonts/noto-arabic-700.woff2']
     .map((f) => { try { return readFileSync(f, 'utf8'); } catch { return ''; } }).join('\n')).digest('hex').slice(0, 8);
 })();
 const asset = (f) => `/assets/${f}?v=${ASSET_V}`;
