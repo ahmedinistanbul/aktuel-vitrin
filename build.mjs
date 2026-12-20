@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync, appendFileSync, mkdirSync, rmSync, copyFil
 import { fixBrandUnit, fixDiscount, brandFromTitle, brandKey } from './scripts/ingest/rowrules.mjs';
 import { parseSize, unitPrice } from './pipeline/size.mjs';
 import { freshnessFromDisk } from './scripts/ingest/freshness.mjs';
+import { dedupeOffers } from './scripts/ingest/dedupe.mjs';
 import { lastReadAt } from './scripts/storepage.mjs';
 import { buildPriceHistory, deltaFor } from './scripts/pricehistory.mjs';
 import { perUnitOf, sameProductElsewhere as sameProductIn } from './scripts/unitprice.mjs';
@@ -266,6 +267,31 @@ console.log(`images: ${imageUpgraded} offers now point at the chain's largest fi
     if (m && m < 500) byStore[o.store] = (byStore[o.store] || 0) + 1;
   }
   console.log(`images: ${small} offers are on chains that publish nothing wider than 500px ${JSON.stringify(byStore)}`);
+}
+
+// One product under two product codes is one card, not two. The rule and its guards
+// live in scripts/ingest/dedupe.mjs; here it is applied to the catalogue the site is
+// built from, so the pages, dist/data/offers.json and data/published.json all show
+// the same set. What was removed is written down: the run log carries the count per
+// store, data/dedupe-log.jsonl keeps the rows, and the pipeline's build step reads
+// data/dedupe-last.json into its own record.
+const DEDUPE = dedupeOffers(data.offers);
+data.offers = DEDUPE.offers;
+{
+  const perStore = Object.entries(DEDUPE.byStore).sort((a, b) => b[1] - a[1]);
+  const line = perStore.map(([st, n]) => `${st} ${n}`).join(', ');
+  console.log(`duplicates: ${DEDUPE.removed.length} row(s) removed${line ? ` (${line})` : ''}`);
+  const record = {
+    at: new Date().toISOString(),
+    removed: DEDUPE.removed.length,
+    by_store: DEDUPE.byStore,
+    rows: DEDUPE.removed,
+  };
+  writeFileSync('data/dedupe-last.json', JSON.stringify(record, null, 1));
+  // The build runs once per language; one line per pipeline run is enough, and the
+  // first pass is the one that writes it.
+  const firstPass = (process.env.PAGES || 'ar,en,tr').split(',')[0] === 'ar';
+  if (firstPass) appendFileSync('data/dedupe-log.jsonl', JSON.stringify(record) + '\n');
 }
 
 const LANGS = ['ar', 'en', 'tr', 'ru'];
@@ -1318,6 +1344,12 @@ const unitLine = (up, lang) => `\u2066${moneyParts(up.value, lang).num} \u20BA/$
 // keeps at most two of the same product side by side.
 const STAPLE_CATS = new Set(['pantry', 'dairy-breakfast', 'meat-deli', 'fruits-vegetables', 'bakery', 'frozen', 'drinks']);
 const endKey = (o) => (o.valid && o.valid.end ? o.valid.end : '9999-12-31');
+// A card with no picture at all reads as broken, and one chain publishes its
+// bulletin as page scans, so 109 of its offers have no image. They keep their pages
+// and stay in the catalogue; they just stop taking the first screen from the offers
+// that have a picture.
+const hasImage = (o) => !!(o.image && String(o.image).trim());
+
 const smartSort = (list) => {
   const ordered = [...list].sort((a, b) =>
     (STAPLE_CATS.has(b.category) ? 1 : 0) - (STAPLE_CATS.has(a.category) ? 1 : 0)
@@ -1354,7 +1386,12 @@ const smartSort = (list) => {
       if (next) { out.push(next); pushed = true; }
     }
   }
-  return out.concat(deferred);
+  // Pictureless offers go last, in the order they already had: the shop-by-shop
+  // deal above still holds inside each group.
+  const withPic = [];
+  const noPic = [];
+  for (const o of out.concat(deferred)) (hasImage(o) ? withPic : noPic).push(o);
+  return withPic.concat(noPic);
 };
 const sortOffers = (list) => smartSort(list);
 
@@ -2071,7 +2108,9 @@ const offersFor = (route, lang) => {
     const scored = data.offers
       .map((o) => ({ o, s: LEX.scoreOffer(q, o, o.category) }))
       .filter((x) => x.s > 0)
-      .sort((a, b) => b.s - a.s)
+      // A pictureless offer still answers the question; it just never outranks one
+      // with a picture at the same relevance.
+      .sort((a, b) => (hasImage(b.o) ? 1 : 0) - (hasImage(a.o) ? 1 : 0) || b.s - a.s)
       .slice(0, 60)
       .map((x) => x.o);
     return scored;
