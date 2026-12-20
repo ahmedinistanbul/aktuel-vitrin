@@ -34,21 +34,19 @@ function withDescs(snap, descs) {
   return snap;
 }
 // The chat and the basket answer from the packed index: a pointer key names the
-// current one, and it carries the five fields a result needs. Reading and parsing
-// that is milliseconds; parsing the 5.5MB snapshot is what answered 503 (error 1102)
-// to most questions on the free plan. The snapshot stays as the fallback for the
-// first run after a deploy, before the pipeline has written the pointer.
+// current one, and it carries the fields a result needs. Reading and parsing that is
+// milliseconds; parsing the 5.5MB snapshot is what answered 503 (error 1102) to most
+// questions on the free plan. There is deliberately no fallback to the snapshot here:
+// a fallback that is over the CPU limit is not a fallback, it is the same 503 with
+// extra steps. A missing index answers "nothing yet" instead.
 async function loadChat(env) {
   try {
     const key = await env.DEALS.get(IDX_POINTER, 'text');
-    if (key) {
-      const packed = await env.DEALS.get(key, 'json');
-      const at = String(key).split(':')[2] || '';
-      const built = offersFromPacked(packed, at);
-      if (built && built.offers.length) return built;
-    }
-  } catch (e) {}
-  return loadSnap(env);
+    if (!key) return null;
+    const packed = await env.DEALS.get(key, 'json');
+    const at = String(key).split(':')[2] || '';
+    return offersFromPacked(packed, at);
+  } catch (e) { return null; }
 }
 
 async function loadSnap(env) {
@@ -359,7 +357,9 @@ export default {
     try { u.pathname = decodeURIComponent(rawUrl.pathname); } catch { /* a malformed escape answers as typed */ }
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
     if (u.pathname === '/api/offers.json' || u.pathname === '/data/offers.json') {
-      const snap = await loadSnap(env);
+      // The same packed catalogue the chat reads: this route answered 503 to every
+      // request because it parsed the whole snapshot first.
+      const snap = await loadChat(env);
       const headers = { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300' };
       const qp = u.searchParams;
       const asked = ['page', 'per_page', 'store', 'cat', 'q'].some((k) => qp.has(k));
@@ -417,7 +417,7 @@ export default {
       let body;
       try { body = await req.json(); } catch { return json({ ok: false, error: 'bad json' }, 400); }
       const snap = await loadChat(env);
-      if (!snap || !snap.offers || !snap.offers.length) return json({ ok: false, error: 'no snapshot yet' }, 503);
+      if (!snap || !snap.offers || !snap.offers.length) return json({ ok: false, error: 'catalogue refreshing, try again in a minute' }, 503);
       snap.offers = liveOffers(snap);
       const lang = ['ar', 'en', 'tr'].includes(body.lang) ? body.lang : 'en';
       const message = String(body.message || '').slice(0, 400);
@@ -528,7 +528,11 @@ export default {
       let body;
       try { body = await req.json(); } catch { return json({ ok: false, error: 'bad json' }, 400); }
       const snap = await loadChat(env);
-      if (!snap || !snap.offers || !snap.offers.length) return json({ ok: false, error: 'no snapshot yet' }, 503);
+      // No index yet is not an error the visitor can act on, and it must not become a
+      // 5.5MB load: answer that there is nothing to match against right now.
+      if (!snap || !snap.offers || !snap.offers.length) {
+        return json({ ok: true, mode: 'answer', answer: 'The catalogue is being refreshed. Try again in a minute.', items: [], model: false, generated_at: null });
+      }
       snap.offers = liveOffers(snap);
       const lang = ['ar', 'en', 'tr'].includes(body.lang) ? body.lang : 'en';
       const question = String(body.message || '').slice(0, 300);
