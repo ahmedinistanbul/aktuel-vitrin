@@ -740,7 +740,19 @@ await step('dist-gate', () => {
   if (!existsSync('dist/404.html')) throw new Error('dist/404.html is missing');
   const css = existsSync('dist/assets/app.css') ? readFileSync('dist/assets/app.css', 'utf8') : '';
   if (!css.includes('--brand')) throw new Error('dist/assets/app.css is not the real stylesheet');
-  return `sitemap ${urls} URLs in ${children ? children + ' child files' : 'one file'}, robots names it, 404.html present, css real`;
+  // The number a visitor reads on the home page has to be the number of offers the
+  // site publishes. It drifted once and nobody noticed: the page said 9,124 because
+  // the home shelf dropped the electronics, while /data/offers.json and the filter
+  // rail said 9,448. Two numbers on one page, and a phone saw only the smaller one.
+  const publishedData = JSON.parse(readFileSync('dist/data/offers.json', 'utf8'));
+  const offerCount = (publishedData.offers || publishedData).length;
+  const home = readFileSync('dist/index.html', 'utf8');
+  const headerCount = Number((home.match(/class="meta"><span><b class="num">(\d+)<\/b>/) || [])[1]);
+  const railCount = Number((home.match(/data-f-store=""><span class="chk__box"><\/span>[^<]*<span class="chk__n num">(\d+)<\/span>/) || [])[1]);
+  if (!headerCount) throw new Error('the home page carries no offer count');
+  if (headerCount !== offerCount) throw new Error(`the home page says ${headerCount} offers, /data/offers.json holds ${offerCount}`);
+  if (railCount && railCount !== offerCount) throw new Error(`the filter rail says ${railCount} offers, /data/offers.json holds ${offerCount}`);
+  return `sitemap ${urls} URLs in ${children ? children + ' child files' : 'one file'}, robots names it, 404.html present, css real, home page counts ${headerCount} = ${offerCount} published`;
 });
 
 
