@@ -2674,6 +2674,7 @@ for (const st of STAPLES) {
 // page's own boot script, which shows that language's section.
 redir.push('/en/offer/* /offer/:splat?lang=en 301');
 redir.push('/tr/offer/* /offer/:splat?lang=tr 301');
+redir.push('/ru/offer/* /offer/:splat?lang=ru 301');
 writeFileSync('dist/_redirects', redir.join('\n') + '\n');
 console.log(`redirects: ${redir.length}`);
 
@@ -2700,36 +2701,45 @@ const CAT_LINE = {
   supplements: { ar: 'من المكمّلات الغذائية', en: 'From the supplements range', tr: 'Takviye ürünlerinden' },
   'ready-food': { ar: 'من الوجبات الجاهزة', en: 'From the ready food range', tr: 'Hazır yemeklerden' },
   other: { ar: 'من عروض المتجر', en: 'From the store catalogue', tr: 'Market kataloğundan' },
+  electronics: { ar: 'من الإلكترونيات', en: 'From the electronics range', tr: 'Elektronik reyonundan' },
+  stationery: { ar: 'من القرطاسية', en: 'From the stationery range', tr: 'Kırtasiye reyonundan' },
 }
-CAT_LINE.ru = {
+// Keyed by category, then by language: CAT_LINE[slug][lang]. These lines were
+// once stored as CAT_LINE.ru[slug], which no lookup ever read.
+const CAT_LINE_RU = {
  "fruits-vegetables": "Из отдела овощей и фруктов",
  "meat-deli": "Из мясного отдела",
  "dairy-breakfast": "Из отдела молочного и завтраков",
  "bakery": "Из отдела хлеба и выпечки",
+ "frozen": "Из отдела замороженных продуктов",
+ "pantry": "Из отдела бакалеи",
  "drinks": "Из отдела напитков",
  "snacks": "Из отдела снеков",
- "cleaning": "Из отдела уборки и бытовой химии",
  "personal-care": "Из отдела личной гигиены",
- "home-living": "Из отдела товаров для дома",
  "baby-kids": "Из детского отдела",
+ "cleaning": "Из отдела уборки и бытовой химии",
+ "paper": "Из отдела бумаги и салфеток",
+ "pets": "Из отдела товаров для животных",
  "clothing": "Из отдела одежды",
- "other": "Из каталога магазина"
+ "home-living": "Из отдела товаров для дома",
+ "supplements": "Из отдела витаминов и добавок",
+ "ready-food": "Из отдела готовой еды",
+ "other": "Из каталога магазина",
+ "electronics": "Из отдела электроники",
+ "stationery": "Из отдела канцелярии"
 };
+for (const [slug, line] of Object.entries(CAT_LINE_RU)) CAT_LINE[slug] = { ...(CAT_LINE[slug] || {}), ru: line };
 ;
 
 const CTA = { ar: 'اذهب إلى صفحة المنتج عند المتجر', en: "Open the product page at the store", tr: 'Ürün sayfasını mağazada aç' }
-CTA.ru = {
- "open": "Открыть страницу товара в магазине"
-};
+CTA.ru = "Открыть страницу товара в магазине";
 ;
 const CTA_NOTE = {
   ar: 'يفتح موقع المتجر الرسمي في نافذة جديدة. السعر النهائي عند الكاشير.',
   en: "Opens the store's own site in a new tab. The price at the till is final.",
   tr: 'Mağazanın kendi sitesini yeni sekmede açar. Kasada geçerli fiyat esastır.',
 }
-CTA_NOTE.ru = {
- "note": "Открывает сайт магазина в новой вкладке. Окончательная цена — на кассе."
-};
+CTA_NOTE.ru = "Открывает сайт магазина в новой вкладке. Окончательная цена — на кассе.";
 ;
 const LBL = {
   ar: { price: 'السعر', was: 'قبل الخصم', save: 'الخصم', brand: 'الماركة', size: 'العبوة', store: 'المتجر', cat: 'القسم', cat2: 'الكتالوج', valid: 'ساري', read: 'قُرئ في', unitPrice: 'سعر الوحدة', related: 'عروض مشابهة', back: 'كل العروض', source: 'صفحة المصدر' },
@@ -2758,16 +2768,22 @@ const offerPath2 = (lang, id) => '/offer/' + id + '/';
 
 function offerSentence(o, lang) {
   const t = T[lang], l = LBL[lang];
-  const cat = CAT_LINE[o.category] ? CAT_LINE[o.category][lang] : '';
-  const brand = o.brand ? (lang === 'tr' ? `${o.brand} ` : lang === 'ar' ? `من ${o.brand} ` : `by ${o.brand} `) : '';
+  // The label is what the sentence opens with, so a missing line here reads as
+  // "undefined:" at the top of a product page. Every category has a line in every
+  // language now, and when a new one is added without one the sentence opens with
+  // the category's own translated name instead of the word undefined.
+  const catLine = CAT_LINE[o.category];
+  const cat = (catLine && catLine[lang]) || (CAT_BY_SLUG[o.category] ? CAT_BY_SLUG[o.category][lang] : '') || (catLine ? catLine.ar : '');
+  const brand = o.brand ? (lang === 'tr' ? `${o.brand} ` : lang === 'ar' ? `من ${o.brand} ` : lang === 'ru' ? `от ${o.brand} ` : `by ${o.brand} `) : '';
   const unit = o.unit ? ` (${o.unit})` : '';
   const price = money(o.price, lang);
-  const was = o.old_price ? (lang === 'ar' ? ` بدل ${money(o.old_price, lang)}` : lang === 'tr' ? `, eski fiyat ${money(o.old_price, lang)}` : `, down from ${money(o.old_price, lang)}`) : '';
+  const was = o.old_price ? (lang === 'ar' ? ` بدل ${money(o.old_price, lang)}` : lang === 'tr' ? `, eski fiyat ${money(o.old_price, lang)}` : lang === 'ru' ? ` вместо ${money(o.old_price, lang)}` : `, down from ${money(o.old_price, lang)}`) : '';
   const store = STORES.find((s) => s.id === o.store);
   const storeName = store ? store.name : o.store;
-  const when = o.store === 'bim' && o.valid ? (lang === 'ar' ? ` في كتالوج ${rangeLabel(o.valid, lang)}` : lang === 'tr' ? `, ${rangeLabel(o.valid, lang)} kataloğunda` : `, in the ${rangeLabel(o.valid, lang)} catalogue`) : '';
+  const when = o.store === 'bim' && o.valid ? (lang === 'ar' ? ` في كتالوج ${rangeLabel(o.valid, lang)}` : lang === 'tr' ? `, ${rangeLabel(o.valid, lang)} kataloğunda` : lang === 'ru' ? ` в каталоге ${rangeLabel(o.valid, lang)}` : `, in the ${rangeLabel(o.valid, lang)} catalogue`) : '';
   if (lang === 'ar') return `${cat}: ${o.title}${unit} ${brand}معروض في ${storeName} بسعر ${price}${was}${when}.`;
   if (lang === 'tr') return `${cat}: ${brand}${o.title}${unit}, ${storeName} marketlerinde ${price}${was}${when}.`;
+  if (lang === 'ru') return `${cat}: ${brand}${o.title}${unit} в ${storeName} по цене ${price}${was}${when}.`;
   return `${cat}: ${brand}${o.title}${unit} at ${storeName} for ${price}${was}${when}.`;
 }
 
@@ -2894,9 +2910,12 @@ function pageOfferAll(o, related, langs) {
       return out;
     });
     scripts[l] = found.join('\n');
-    secs.push(`<div class="langsec" data-sec="${l}" lang="${l}">${inner}</div>`);
+    // The first language is on before any script runs: the stylesheet hides every
+    // section until one carries .on, so a visitor with scripts off used to get an
+    // empty page where the product should be.
+    secs.push(`<div class="langsec${l === first ? ' on' : ''}" data-sec="${l}" lang="${l}">${inner}</div>`);
   }
-  const boot = `<script>(function(){var q=new URLSearchParams(location.search);var s=q.get('lang');if(${JSON.stringify(langs)}.indexOf(s)<0)s=${JSON.stringify(first)};var d=document.documentElement;var M={ar:['ar','rtl'],tr:['tr','ltr'],en:['en','ltr']};function show(l){d.setAttribute('lang',M[l][0]);d.setAttribute('dir',M[l][1]);d.setAttribute('data-lang',l);var all=document.querySelectorAll('.langsec');for(var i=0;i<all.length;i++){all[i].classList.toggle('on',all[i].getAttribute('data-sec')===l);}var host=document.getElementById('langsec-scripts');if(host){host.innerHTML='';var sc=window.__OFFER_SCRIPTS[l];if(sc){var t=document.createElement('template');t.innerHTML=sc;var ns=t.content.querySelectorAll('script');for(var j=0;j<ns.length;j++){var e=document.createElement('script');if(ns[j].src)e.src=ns[j].src;else e.textContent=ns[j].textContent;document.body.appendChild(e);}}}var ls=document.querySelectorAll('[data-langswitch]');for(var k=0;k<ls.length;k++){var L=ls[k].getAttribute('data-langswitch');ls[k].setAttribute('href','?lang='+L);if(L===l)ls[k].setAttribute('aria-current','true');}}window.__OFFER_SCRIPTS=${JSON.stringify(scripts).replace(/</g, '\\u003c')};show(s);})();</script>`;
+  const boot = `<script>(function(){var q=new URLSearchParams(location.search);var s=q.get('lang');if(${JSON.stringify(langs)}.indexOf(s)<0)s=${JSON.stringify(first)};var d=document.documentElement;var M={ar:['ar','rtl'],tr:['tr','ltr'],en:['en','ltr'],ru:['ru','ltr']};function show(l){d.setAttribute('lang',M[l][0]);d.setAttribute('dir',M[l][1]);d.setAttribute('data-lang',l);var all=document.querySelectorAll('.langsec');for(var i=0;i<all.length;i++){all[i].classList.toggle('on',all[i].getAttribute('data-sec')===l);}var host=document.getElementById('langsec-scripts');if(host){host.innerHTML='';var sc=window.__OFFER_SCRIPTS[l];if(sc){var t=document.createElement('template');t.innerHTML=sc;var ns=t.content.querySelectorAll('script');for(var j=0;j<ns.length;j++){var e=document.createElement('script');if(ns[j].src)e.src=ns[j].src;else e.textContent=ns[j].textContent;document.body.appendChild(e);}}}var ls=document.querySelectorAll('[data-langswitch]');for(var k=0;k<ls.length;k++){var L=ls[k].getAttribute('data-langswitch');ls[k].setAttribute('href','?lang='+L);if(L===l)ls[k].setAttribute('aria-current','true');}}window.__OFFER_SCRIPTS=${JSON.stringify(scripts).replace(/</g, '\\u003c')};show(s);})();</script>`;
   // The first language's own <body> attributes carry what the page scripts read
   // (the API base, the build stamp); only the language attribute is left to the
   // switcher.
@@ -2933,7 +2952,10 @@ function pageOffer(lang, o, related) {
   const desc = sentence.slice(0, 300);
   const img = imgOf(o);
   const alts = LANGS.map((x) => `<link rel="alternate" hreflang="${x}" href="${esc(SITE + offerPath2(x, o.id))}">`).join('\n');
-  const langLinks = LANGS.map((x) => `<a href="${esc(offerPath2(x, o.id))}" hreflang="${x}" lang="${x}" ${x === lang ? 'aria-current="true"' : ''}>${T[x].switchName}</a>`).join('');
+  // One document holds every language, so the switch is a query string, not a path.
+  // Written into the href here: the link works before the boot script runs, and it
+  // is the same URL the boot script would have set.
+  const langLinks = LANGS.map((x) => `<a href="${esc(offerPath2(x, o.id))}?lang=${x}" hreflang="${x}" lang="${x}" data-langswitch="${x}" ${x === lang ? 'aria-current="true"' : ''}>${T[x].switchName}</a>`).join('');
   const valid = o.valid ? rangeLabel(o.valid, lang) : '';
   const readOn = new Date(data.generated_at).toLocaleDateString(lang === 'ar' ? 'ar' : lang === 'tr' ? 'tr-TR' : 'en-GB', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', numberingSystem: 'latn' });
   const jsonld = JSON.stringify({
