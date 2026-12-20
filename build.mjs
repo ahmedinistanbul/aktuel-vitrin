@@ -2678,6 +2678,45 @@ const meta = {
 };
 writeFileSync('dist/data/meta.json', JSON.stringify(meta));
 console.log(`chat meta: ${Math.round(Buffer.byteLength(JSON.stringify(meta)) / 1024)} KB, ${data.offers.length} offers in ${Object.keys(byStore).length} chains`);
+
+// The search page answers any word, so it cannot be a page per word: 7,771 words is
+// more pages than the file budget allows and 96% of them would still 404. Instead the
+// build writes one file per first letter of a word, and the page in the browser reads
+// the one file its term needs: word -> [how many offers carry it, the five cheapest].
+// A word's whole answer is in one file of at most ~170KB, which is why the first
+// result can land inside a second on a slow connection.
+const FOLD = (x) => String(x || '').toLowerCase()
+  .replace(/ı/g, 'i').replace(/İ/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g')
+  .replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/â/g, 'a')
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/[^a-z0-9]+/g, ' ').trim();
+const wordIndex = new Map();
+for (const o of data.offers) {
+  const words = new Set(FOLD([o.title, o.brand, o.category].filter(Boolean).join(' ')).split(' ').filter((w) => w.length >= 3));
+  for (const w of words) {
+    if (!wordIndex.has(w)) wordIndex.set(w, { n: 0, top: [] });
+    const e = wordIndex.get(w);
+    e.n++;
+    e.top.push([o.id, o.title, Math.round(o.price * 100) / 100, o.store, o.unit || '']);
+    if (e.top.length > 8) { e.top.sort((a, b) => a[2] - b[2]); e.top.length = 5; }
+  }
+}
+for (const e of wordIndex.values()) { e.top.sort((a, b) => a[2] - b[2]); e.top.length = Math.min(5, e.top.length); }
+mkdirSync('dist/data/idx', { recursive: true });
+const byLetter = new Map();
+for (const [w, e] of wordIndex) {
+  const b = w[0];
+  if (!byLetter.has(b)) byLetter.set(b, {});
+  byLetter.get(b)[w] = [e.n, e.top];
+}
+let idxBytes = 0, idxMax = 0;
+for (const [b, obj] of [...byLetter.entries()].sort()) {
+  const body = JSON.stringify(obj);
+  writeFileSync(`dist/data/idx/w-${b}.json`, body);
+  idxBytes += Buffer.byteLength(body);
+  idxMax = Math.max(idxMax, Buffer.byteLength(body));
+}
+console.log(`search index: ${byLetter.size} files, ${Math.round(idxBytes / 1024)} KB, largest ${Math.round(idxMax / 1024)} KB, ${wordIndex.size} words`);
 writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 const lastmodOf = (route) => {
   if (route && route.kind === 'store') return String(lastReadAtOf(route.store) || data.generated_at).slice(0, 10);
@@ -2714,6 +2753,13 @@ for (const st of STAPLES) {
 // 2,000 static rules but only 100 dynamic ones, and 6,840 offers x 2 static rules
 // would have blown the static limit. The destination query string is read by the
 // page's own boot script, which shows that language's section.
+// /search/<any word>/ is answered by the search page itself, in the browser, from the
+// letter file that word needs. Without this rule a word outside the fixed list was a
+// 404; with it, every word is a real page at a real URL.
+redir.push('/search/* /search/index.html 200');
+redir.push('/en/search/* /en/search/index.html 200');
+redir.push('/tr/search/* /tr/search/index.html 200');
+redir.push('/ru/search/* /ru/search/index.html 200');
 redir.push('/en/offer/* /offer/:splat?lang=en 301');
 redir.push('/tr/offer/* /offer/:splat?lang=tr 301');
 redir.push('/ru/offer/* /offer/:splat?lang=ru 301');
