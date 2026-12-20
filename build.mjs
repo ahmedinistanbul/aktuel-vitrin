@@ -2663,6 +2663,21 @@ const slimAll = data.offers.map((o) => {
 });
 writeFileSync('dist/data/page.json', JSON.stringify(slimAll).replace(/</g, '\\u003c'));
 console.log(`offers file: ${Math.round(Buffer.byteLength(JSON.stringify(slimAll)) / 1024)} KB for ${slimAll.length} offers`);
+
+// The chat Worker reads this catalogue on every question, and on the free plan it has
+// 10ms of CPU for the whole request: parsing the 5.5MB snapshot there is what answered
+// 503 (error 1102) to 20 of 34 questions. meta.json is the counts the chat and the
+// status line ask for, with no catalogue inside it.
+const byStore = {};
+for (const o of data.offers) byStore[o.store] = (byStore[o.store] || 0) + 1;
+const meta = {
+  generated_at: data.generated_at,
+  offers: data.offers.length,
+  stores: byStore,
+  categories: data.offers.reduce((m, o) => { const k = o.category || 'other'; m[k] = (m[k] || 0) + 1; return m; }, {}),
+};
+writeFileSync('dist/data/meta.json', JSON.stringify(meta));
+console.log(`chat meta: ${Math.round(Buffer.byteLength(JSON.stringify(meta)) / 1024)} KB, ${data.offers.length} offers in ${Object.keys(byStore).length} chains`);
 writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 const lastmodOf = (route) => {
   if (route && route.kind === 'store') return String(lastReadAtOf(route.store) || data.generated_at).slice(0, 10);
