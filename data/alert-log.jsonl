@@ -23,4 +23,6 @@
 {"at":"2026-12-20T11:57:50.488Z","key":"fail:verify","subject":"Aktüel Vitrin: run failed at verify","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-20T13:15:50.736Z","key":"fail:dist-gate","subject":"Aktüel Vitrin: run failed at dist-gate","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-20T15:10:16.148Z","key":"fail:invariant","subject":"Aktüel Vitrin: run failed at invariant","to":"ahmedinistanbul@gmail.com","result":"sent"}
-{"at":"2026-12-20T20:58:42.355Z","key":"fail:verify","subject":"Aktüel Vitrin: run failed at verify","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-20T21:34:11.173Z","key":"fail:publish-guard","subject":"Aktüel Vitrin: BİM run failed at publish-guard","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-20T21:34:11.300Z","key":"stale:ikea:2026-12-19","subject":"Aktüel Vitrin: ikea prices are stale (2026-12-19 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-20T21:34:11.461Z","key":"stale:kimmarket:2026-12-19","subject":"Aktüel Vitrin: kimmarket prices are stale (2026-12-19 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
