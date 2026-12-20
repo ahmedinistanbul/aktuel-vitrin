@@ -19,6 +19,7 @@
 
   var head = document.getElementById('search-head');
   var grid = document.getElementById('search-grid');
+  var moreEl = document.getElementById('search-more');
   var input = document.getElementById('search-q');
 
   var strings = {};
@@ -122,7 +123,8 @@
   var file = '/data/idx/w-' + encodeURIComponent(bucketOf(fold(q).split(' ')[0] || '_')) + '.json';
 
   function render(words, note) {
-    var seen = {}, rows = [];
+    var seen = {}, rows = [], total = 0;
+    for (var t0 = 0; t0 < words.length; t0++) if (words[t0]) total += Number(words[t0][0]) || 0;
     for (var i = 0; i < words.length; i++) {
       var entry = words[i];
       if (!entry) continue;
@@ -137,6 +139,11 @@
     rows.sort(function (a, b) { return Number(a[2]) - Number(b[2]); });
     var title = (strings.qTitle || '{q}').replace('{q}', q);
     head.textContent = rows.length ? title + ' — ' + (strings.qCount || '{n}').replace('{n}', String(rows.length)) : (strings.qNone || '').replace('{q}', q);
+    // The word file keeps the cheapest ten; a word with twenty-seven offers says so
+    // instead of quietly looking like it has ten.
+    var more = '';
+    if (total > rows.length && strings.qMore) more = (strings.qMore || '').replace('{n}', String(total - rows.length));
+    if (moreEl) { moreEl.textContent = more; moreEl.hidden = !more; }
     var shown = rows.slice(0, LIMIT);
     loadImages(shown).then(function (pics) {
       grid.innerHTML = shown.map(function (r) { return card(r, pics); }).join('');
