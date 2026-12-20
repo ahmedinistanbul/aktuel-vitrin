@@ -74,3 +74,18 @@ counts. The status object's `runs` array is the pipeline's own history
 (`data/pipeline-runs.jsonl`); `ingest_runs` is the retired ingest runner's
 chain-level log, kept for reference only and never a health signal.
 
+## A new store needs a full pipeline run, not site-only
+
+`site-only` builds the pages from the `data/offers.json` already in the tree and
+never scrapes. So a store that has just been added - its module in
+`scripts/ingest/chains/`, its row in `data/chains.json`, its entry in `STORES` in
+`build.mjs` - will have **zero offers** in that file until a run has actually read
+its catalogue, and `/store/<id>/` will 404.
+
+Adding a store therefore goes: land the code, then run the **full pipeline** (which
+fetches first). A `site-only` run in between is fine for other fixes, but it will
+not make the new store appear. Metro (Dec 2026) was the first case: 12 offers sat
+in `data/metro.json` while `data/offers.json` had none.
+
+The other way round is fine: a full pipeline run also builds the site, so it
+publishes code changes too.
