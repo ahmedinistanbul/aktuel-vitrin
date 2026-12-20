@@ -1511,7 +1511,10 @@ function bestBlock(lang) {
 <span class="bmeta"><span class="bstore">${esc(st4 ? st4.name : o.store)}</span><span class="bprice"><b>${esc(money(o.price, lang))}</b>${o.old_price ? `<span class="bwas">${esc(money(o.old_price, lang))}</span>` : ''}</span>${o.unit_price ? `<span class="bunit">${esc(t.bestUnit)} \u2066${esc(moneyParts(o.unit_price.value, lang).num)} \u20BA/${esc(o.unit_price.unit)}\u2069</span>` : ''}</span>
 </a></li>`;
   }).join('');
-  return `<section class="bestlist"><p class="mlead">${esc(t.bestRule)}</p><ol class="bestul">${li}</ol></section>`;
+  // The number is written here, in the build, from the rows that are actually on the
+  // page: the counter above the list used to sit at zero because the client-side
+  // script that was supposed to fill it never runs on this page.
+  return `<section class="bestlist"><p class="bestcount">${esc(t.qCount.replace('{n}', String(rows.length)))}</p><p class="mlead">${esc(t.bestRule)}</p><ol class="bestul">${li}</ol></section>`;
 }
 
 // The products whose price fell since the last time we read them. The delta comes
@@ -2707,7 +2710,13 @@ for (const o of data.offers) {
     if (!wordIndex.has(w)) wordIndex.set(w, { n: 0, top: [] });
     const e = wordIndex.get(w);
     e.n++;
-    e.top.push([o.id, o.title, Math.round(o.price * 100) / 100, o.store, o.unit || '']);
+    // The thumbnail's file name travels with the row, so the search page can show the
+    // product instead of an empty box. The name is short (a hash plus an extension)
+    // and only the five cheapest rows per word are kept, which is what keeps a letter
+    // file inside its size budget; a full URL per row would triple the index.
+    const th = THUMBS.get(o.id);
+    const thumb = th && th.files ? (th.files[240] || th.files[320] || th.files[640] || '') : '';
+    e.top.push([o.id, o.title, Math.round(o.price * 100) / 100, o.store, o.unit || '', thumb]);
     if (e.top.length > 8) { e.top.sort((a, b) => a[2] - b[2]); e.top.length = 5; }
   }
 }
