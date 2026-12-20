@@ -7,7 +7,7 @@
 //
 // The only inputs are the chain's configured days and the last successful read in
 // data/state/<chain>.json. Nothing here estimates a price or invents a date.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
 const DAY_MS = 86400000;
 export const iso = (v) => String(v || '').slice(0, 10);
@@ -68,17 +68,21 @@ export function chainFreshness({ chains, stateOf, todayIso, override }) {
   for (const [id, cfg] of Object.entries(chains || {})) {
     if (!cfg || cfg.enabled === false) continue;
     const days = (cfg.days || []).slice().sort((a, b) => a - b);
-    if (!days.length) continue;
+    // A store with a state file but no published cadence is not silently dropped: it
+    // appears in the report with the date it was last read and no verdict, because a
+    // missed cycle cannot be judged against a schedule nobody configured.
+    if (!days.length && !cfg.cadence_unknown) continue;
     const st = stateOf(id) || {};
     const forced = override && override.get(id);
     const lastReadAt = forced === 'never' ? null : forced ? forced + 'T00:00:00.000Z' : (st.last_ok_at || null);
     const lastReadDate = lastReadAt ? istDayOf(lastReadAt) : null;
     const expected = expectedReadDate(days, todayIso);
     const neverRead = !lastReadDate;
-    const missedCycles = neverRead ? null : cyclesBetween(days, lastReadDate, todayIso);
+    const judged = days.length > 0;
+    const missedCycles = !judged || neverRead ? null : cyclesBetween(days, lastReadDate, todayIso);
     // More than one missed cycle is stale. One missed day can be a late run or a
     // chain that published nothing; two in a row is a read that did not happen.
-    const stale = neverRead ? true : missedCycles >= 2;
+    const stale = !judged ? false : neverRead ? true : missedCycles >= 2;
     out.push({
       chain: id,
       days,
@@ -88,6 +92,7 @@ export function chainFreshness({ chains, stateOf, todayIso, override }) {
       missed_cycles: missedCycles,
       never_read: neverRead,
       stale,
+      cadence_unknown: !judged,
       forced: Boolean(forced),
       count: st.count || 0,
     });
@@ -98,6 +103,16 @@ export function chainFreshness({ chains, stateOf, todayIso, override }) {
 export function freshnessFromDisk(root = '.') {
   const read = (p, f) => { try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return f; } };
   const chains = read(root + '/data/chains.json', {});
+  // Every store that has been read gets a row. Yunus and Tarım Kredi are read from
+  // their own sites and the market-price feed, so they have state but no entry in
+  // chains.json - and they were missing from the status page entirely.
+  let stateFiles = [];
+  try { stateFiles = readdirSync(root + '/data/state').filter((f) => f.endsWith('.json')); } catch { stateFiles = []; }
+  for (const f of stateFiles) {
+    const id = f.replace(/\.json$/, '');
+    if (chains[id]) continue;
+    chains[id] = { name: id, days: [], enabled: true, cadence_unknown: true };
+  }
   const stateOf = (id) => read(root + '/data/state/' + id + '.json', {});
   const todayIso = istDay();
   return chainFreshness({ chains, stateOf, todayIso, override: overrideMap() });
