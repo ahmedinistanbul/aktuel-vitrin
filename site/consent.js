@@ -17,7 +17,13 @@
   // and re-measured whenever the bar folds to its slim one-line form.
   function measure() {
     if (bar.hidden) return;
-    document.documentElement.style.setProperty('--cookiebar-h', bar.offsetHeight + 'px');
+    // Read the height after the frame that shows the bar, not inside the script that
+    // is still parsing the page: reading offsetHeight here forces the first layout of
+    // the whole document into the same task, and that task is the long one.
+    requestAnimationFrame(function () {
+      if (bar.hidden) return;
+      document.documentElement.style.setProperty('--cookiebar-h', bar.offsetHeight + 'px');
+    });
   }
   function show() {
     bar.hidden = false;
