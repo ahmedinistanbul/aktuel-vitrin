@@ -785,3 +785,17 @@ html.cookie-open body { padding-bottom: calc(var(--cookiebar-h, 64px) + 10px); }
    not like a coloured link inside a filter row. */
 .chk a.chk__link{color:inherit;text-decoration:none}
 .chk a.chk__link:hover{text-decoration:underline}
+
+/* A row of cards is one row: every card in it is as tall as the tallest, and the
+   price sits at the bottom instead of a long title lifting one card's text and
+   leaving its neighbours short. */
+.grid { align-items: stretch; }
+.grid > .card, .grid > .card-static { align-self: stretch; height: 100%; }
+.card { display: flex; flex-direction: column; }
+.card > .body { flex: 1 1 auto; display: flex; flex-direction: column; }
+.card > .body .prices { margin-top: auto; }
+
+/* The add-to-list control is a tap target on every page, including the pages that
+   load only this stylesheet: it keeps at least 32px on each side. */
+.add { min-width: 32px; min-height: 32px; display: inline-flex; align-items: center; justify-content: center; }
+.addbtn { width: 32px; height: 32px; }
