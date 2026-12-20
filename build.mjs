@@ -1906,6 +1906,11 @@ ${isHome ? '<link rel="stylesheet" href="' + asset('chat.css') + '">' : ''}
 ${ICON_LINKS}
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"${esc(BRAND[lang])}","url":"${esc(SITE)}","inLanguage":["ar","en","tr","ru"],"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"${esc(SITE)}/search/{search_term_string}/"},"query-input":"required name=search_term_string"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"${esc(BRAND[lang])}","url":"${esc(SITE)}","logo":"${esc(SITE)}/apple-touch-icon.png"}</script>
+${scope === 'searchIndex' || scope === 'search' ? `<script>(function(){var q='';try{q=(new URLSearchParams(location.search).get('q')||'').trim();}catch(e){}if(!q){var m=/\/search\/(.+)$/.exec(location.pathname.replace(/\/+$/,''));if(m){try{q=decodeURIComponent(m[1]);}catch(e){q=m[1];}}}
+if(!q)return;var f=function(v){return String(v==null?'':v).toLowerCase().replace(/\u0131/g,'i').replace(/\u0130/g,'i').replace(/\u015f/g,'s').replace(/\u011f/g,'g').replace(/\u00fc/g,'u').replace(/\u00f6/g,'o').replace(/\u00e7/g,'c').replace(/\u00e2/g,'a').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\u0600-\u06FF\u0400-\u04FF]+/g,' ').trim();};
+var t=f(q).split(' ')[0]||'_';var c=t.charAt(0)||'_';var cp=c.codePointAt(0);var b=/[a-z0-9]/.test(c)?c:(cp>=0x600&&cp<=0x6ff?'ar':(cp>=0x400&&cp<=0x4ff?'ru':'_'));
+var url='/data/idx/w-'+encodeURIComponent(b)+'.json';
+window.__idxFetch=window.__idxFetch||{};window.__idxFetch[url]=fetch(url,{credentials:'omit'});})();</script>` : ''}
 </head>
 <body data-api="${CHAT_API}" data-lang="${lang}" data-design="${MODERN ? 'v2' : 'v1'}">
 <a class="skip" href="#main">${esc(lang === 'ar' ? 'تخطَّ إلى المحتوى' : lang === 'tr' ? 'İçeriğe geç' : lang === 'ru' ? 'Перейти к содержимому' : 'Skip to content')}</a>
@@ -2835,10 +2840,13 @@ for (const o of data.offers) {
     const th = THUMBS.get(o.id);
     const thumb = th && th.files ? (th.files[240] || th.files[320] || th.files[640] || '') : '';
     e.top.push([o.id, o.title, Math.round(o.price * 100) / 100, o.store, o.unit || '', thumb]);
-    if (e.top.length > 8) { e.top.sort((a, b) => a[2] - b[2]); e.top.length = 5; }
+    // Ten, not five: a word with 27 offers was answering with five of them. Twenty
+    // would push the largest letter file to 313KB, past what the first result can
+    // wait for on a slow connection; ten keeps it at 240KB.
+    if (e.top.length > 13) { e.top.sort((a, b) => a[2] - b[2]); e.top.length = 10; }
   }
 }
-for (const e of wordIndex.values()) { e.top.sort((a, b) => a[2] - b[2]); e.top.length = Math.min(5, e.top.length); }
+for (const e of wordIndex.values()) { e.top.sort((a, b) => a[2] - b[2]); e.top.length = Math.min(10, e.top.length); }
 // The same offer, reachable by its Arabic, English and Russian name too: a shopper who
 // types "حليب" or "milk" or "молоко" gets the rows that "süt" already holds. Aliases
 // only add a key; they never replace a word the catalogue itself carries, and a group
@@ -2959,6 +2967,12 @@ for (const st of STAPLES) {
 // matching /search/ and looping.
 redir.push('/search/:word /search/ 200');
 redir.push('/search/:word/ /search/ 200');
+// A word with a space arrives as two segments, so one placeholder is not enough.
+redir.push('/search/:a/:b /search/ 200');
+redir.push('/search/:a/:b/ /search/ 200');
+redir.push('/en/search/:a/:b/ /en/search/ 200');
+redir.push('/tr/search/:a/:b/ /tr/search/ 200');
+redir.push('/ru/search/:a/:b/ /ru/search/ 200');
 redir.push('/en/search/:word /en/search/ 200');
 redir.push('/en/search/:word/ /en/search/ 200');
 redir.push('/tr/search/:word /tr/search/ 200');
