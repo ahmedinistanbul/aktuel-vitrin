@@ -43,7 +43,19 @@
       .replace(/ı/g, 'i').replace(/İ/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g')
       .replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/â/g, 'a')
       .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-z0-9]+/g, ' ').trim();
+      .replace(/[^a-z0-9\u0600-\u06FF\u0400-\u04FF]+/g, ' ').trim();
+  }
+
+  // The build keeps Arabic and Cyrillic words in their own file each (a file name in
+  // those scripts is not safe on every host), so the page has to ask for the same
+  // bucket the build wrote.
+  function bucketOf(w) {
+    var c = String(w || '')[0] || '_';
+    if (/[a-z0-9]/.test(c)) return c;
+    var cp = c.codePointAt(0);
+    if (cp >= 0x600 && cp <= 0x6ff) return 'ar';
+    if (cp >= 0x400 && cp <= 0x4ff) return 'ru';
+    return '_';
   }
 
   var q = termFromUrl();
@@ -60,17 +72,22 @@
     catch (e) { return Number(v).toFixed(2); }
   }
   function card(row) {
-    var id = row[0], title = row[1], price = row[2], store = row[3], unit = row[4];
+    var id = row[0], title = row[1], price = row[2], store = row[3], unit = row[4], thumb = row[5];
     var href = '/offer/' + encodeURIComponent(id) + '/' + (LANG === 'ar' ? '' : '?lang=' + LANG);
+    // The row carries the thumbnail's file name, so a result shows the product itself
+    // and not an empty frame; a product with no picture keeps the placeholder.
+    var img = thumb
+      ? '<img src="/assets/thumbs/' + esc(thumb) + '" alt="" width="240" height="240" loading="lazy" decoding="async">'
+      : '<img src="/assets/ph.webp" alt="" width="240" height="240" loading="lazy" decoding="async">';
     return '<a class="card" href="' + esc(href) + '">'
-      + '<div class="thumb"><span class="store ' + esc(store) + '">' + esc(BADGE[store] || store) + '</span></div>'
+      + '<div class="thumb">' + img + '<span class="store ' + esc(store) + '">' + esc(BADGE[store] || store) + '</span></div>'
       + '<div class="body"><h3 class="title">' + esc(title) + '</h3>'
       + (unit ? '<div class="unitp">' + esc(unit) + '</div>' : '')
       + '<div class="prices"><span class="price"><span class="num">' + esc(money(price)) + '</span><span class="cur"> ₺</span></span></div>'
       + '</div></a>';
   }
 
-  var file = '/data/idx/w-' + encodeURIComponent(fold(q).charAt(0) || '_') + '.json';
+  var file = '/data/idx/w-' + encodeURIComponent(bucketOf(fold(q).split(' ')[0] || '_')) + '.json';
 
   function render(words, note) {
     var seen = {}, rows = [];
