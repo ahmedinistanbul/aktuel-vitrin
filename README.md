@@ -64,6 +64,16 @@ namespace id.
 Nothing else changes: the runner and the pipeline discover modules from the
 directory.
 
+## Deployment limits
+
+Cloudflare Pages refuses a deployment past 20,000 files. The pipeline stops at
+18,500 (`FILE_CAP` in `scripts/pipeline.mjs`) and the build stops adding pictures
+at 18,000 (`IMAGE_CAP`); `data/file-budget.json` records the count and the picture
+count after every run (15,580 files at run #132 on 20 Dec 2026, about 1,700 of them
+pictures). New pictures are added only for the offers the site shows first (the
+home page and the first page of each store) until visit data exists to rank the
+top 500 offers by weekly visits; nothing else may add pictures past the 18,000 line.
+
 ## Deploying
 
 `npm run pipeline` builds all three languages, runs the SEO gate, deploys to
