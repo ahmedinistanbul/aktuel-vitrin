@@ -76,6 +76,17 @@ top 500 offers by weekly visits; nothing else may add pictures past the 18,000 l
 
 ## Deploying
 
-`npm run pipeline` builds all three languages, runs the SEO gate, deploys to
-Cloudflare Pages, pushes the snapshot to KV and verifies the served CSS, the API
-count and a real 404 before it reports success.
+لا نشر الا بعد نجاح dist-gate وinvariant.
+
+Nothing is published unless `dist-gate` and `invariant` pass. `npm run pipeline`
+builds all three languages, runs the SEO gate, the completeness gate, the publish
+guard, `dist-gate` (the built sitemap, robots, 404 and stylesheet), the state
+reconcile and the invariant, and only then deploys to Cloudflare Pages. The KV
+writes (catalogue, chat index, versioned snapshot) follow the deploy, and the live
+verify comes last. A red run therefore means the site was not touched; a KV
+failure after a good deploy still turns the run red, because the API is then
+behind the pages and that has to be visible.
+
+Run #141 on 20 Dec 2026 deployed and then failed a sitemap check that counted
+`<loc>` on the index instead of its children: the site published from a red run.
+That is what this order exists to prevent.
