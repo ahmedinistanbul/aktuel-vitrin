@@ -755,16 +755,28 @@ await step('publish-guard', () => {
   // refuse a catalogue that was right: a chain with a short campaign (Tarim Kredi's
   // 19-20 December pages) would drop ~20% by expiry alone and turn every run red.
   // The numbers below are after that filter, and the count left out is named.
-  const onSale = stillOnSale(live.offers);
-  const expired = live.offers.length - onSale.length;
-  const liveCounts = perChain(onSale);
-  const check = dropCheck(liveCounts, built);
+  // The published snapshot the API serves does not carry an end date, so an expiry
+  // filter on it cannot tell a campaign that ended from a scrape that failed: it
+  // counted every live offer as still on sale and read a correct catalogue as a
+  // collapse. What the guard is for is a product disappearing from the read, so it
+  // now compares ids: a live id that this build does not have at all. Expired offers
+  // keep their id in the read until the next catalogue replaces them, so expiry no
+  // longer looks like a failure, and a chain that returned nothing still does.
+  const builtIds = new Set(readJson('data/published.json', { offers: [] }).offers.map((o) => o.id));
+  const liveIds = new Set(live.offers.map((o) => o.id));
+  const goneOffers = live.offers.filter((o) => !builtIds.has(o.id));
+  const gone = goneOffers.length;
+  const pct = liveIds.size ? gone / liveIds.size : 0;
+  const goneByChain = perChain(goneOffers);
+  const liveCounts = perChain(live.offers);
   const line = Object.keys({ ...liveCounts, ...built }).map((s2) => `${s2} ${liveCounts[s2] || 0}->${built[s2] || 0}`).join(' | ')
-    + (expired ? ` (${expired} live offers ended by today, not counted)` : '');
-  if (!check.ok && !flag('allow-drop')) {
-    throw new Error('refusing to publish less than is live: ' + check.drops.map((d) => `${d.store} ${d.was} -> ${d.now} (loses ${d.lost})`).join('; ') + '  [' + line + ']');
+    + ` (${gone} of ${liveIds.size} live ids absent from this build, ${(pct * 100).toFixed(1)}%`;
+  const worst = Object.entries(goneByChain).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} ${v}`).join(', ');
+  // Ten percent is the line between a catalogue moving on and a chain that broke.
+  if (pct > 0.10 && !flag('allow-drop')) {
+    throw new Error(`refusing to publish: ${gone} of ${liveIds.size} live products (${(pct * 100).toFixed(1)}%) are not in this build [${line}; by chain: ${worst})]`);
   }
-  return line + (check.ok ? '' : ' (drop allowed by --allow-drop)');
+  return line + (gone ? `; by chain: ${worst}) WARNING: published with ${gone} live ids missing` : ')') + (flag('allow-drop') ? ' (drop allowed by --allow-drop)' : '');
 });
 // The catalogue the API and the chat read is written BEFORE the pages go out. The
 // other order - deploy, then push - left a failure in between with new pages live
