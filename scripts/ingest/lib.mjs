@@ -45,6 +45,15 @@ export function minProductsFor(chainId, dflt = 20) {
   } catch { return dflt; }
 }
 
+// A price ceiling per chain, not one number for everyone. A supermarket's dearest
+// item and an electronics store's are not the same: a flat 100000 was dropping real
+// rows (a 124,499 TL phone, a 180,899 TL television). It stays a ceiling, so a parse
+// that turns "12,449.00" into 1244900 is still refused, and every refusal is logged
+// with the store, the price and the product name.
+export const PRICE_CEILING = { teknosa: 500000, vatan: 500000, ikea: 150000 };
+export const DEFAULT_PRICE_CEILING = 100000;
+export const ceilingFor = (chain) => PRICE_CEILING[chain] || DEFAULT_PRICE_CEILING;
+
 export function validate(chain, offers, prev, minProducts = 20) {
   const problems = [];
   if (!Array.isArray(offers) || !offers.length) problems.push('no products parsed');
@@ -57,7 +66,7 @@ export function validate(chain, offers, prev, minProducts = 20) {
     if (!o.id || ids.has(o.id)) dupes++;
     ids.add(o.id);
     if (!o.title || !String(o.title).trim() || String(o.title).trim().length < 3) badName++;
-    if (!(typeof o.price === 'number') || !isFinite(o.price) || o.price <= 0 || o.price > 100000) badPrice++;
+    if (!(typeof o.price === 'number') || !isFinite(o.price) || o.price <= 0 || o.price > ceilingFor(chain)) badPrice++;
     if (o.old_price != null && (!isFinite(o.old_price) || o.old_price < o.price)) badOld++;
   }
   if (dupes) problems.push(`${dupes} duplicate or missing ids`);
