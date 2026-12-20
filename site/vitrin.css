@@ -7,6 +7,20 @@
    serves ar (RTL) and tr/en/ru (LTR). Nothing here needs a [dir] override.
    ========================================================================== */
 
+/* Noto Sans Cyrillic, the Russian interface. The same 20 KB variable file app.css
+   uses, declared with its unicode-range so it downloads only on a Russian page.
+   This stylesheet had no @font-face at all: the stack named "Noto Sans Arabic" and
+   "Noto Sans" and neither was ever loaded, so every page fell to the system font and
+   the Russian interface looked different from the rest of the site. */
+@font-face {
+  font-family: 'Noto Sans Cyrillic';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/assets/fonts/noto-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
 /* ---------- 1. Tokens ---------------------------------------------------- */
 :root{
   /* Brand */
@@ -55,7 +69,7 @@
   --head-h:64px;
   --rail-w:236px;
 
-  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Arabic","Noto Sans",Tahoma,Arial,sans-serif;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Arabic","Noto Sans Cyrillic","Noto Sans",Tahoma,Arial,sans-serif;
 }
 
 /* ---------- 2. Base ------------------------------------------------------ */
