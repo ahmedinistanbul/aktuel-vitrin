@@ -24,6 +24,8 @@ const BIG = { maxBuffer: 64 * 1024 * 1024 };
 import { createHash } from 'node:crypto';
 import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validate, minProductsFor, stillOnSale, lastRuns, runForStatus, isDue, completeness, dropCheck } from './ingest/lib.mjs';
 import { freshnessFromDisk } from './ingest/freshness.mjs';
+import { dedupeOffers } from './ingest/dedupe.mjs';
+import { parseSize } from '../pipeline/size.mjs';
 
 // The KV namespace id is not in the repo: it arrives as KV_NAMESPACE_ID from the
 // workflow secret, so a public tree carries no account identifier.
@@ -446,6 +448,65 @@ await step('merge-descriptions', () => {
   }
   return `${filled} merged from snapshot, ${deltaFilled} from ${names.length} deltas, ${Object.keys(agg).length} descriptions held`;
 });
+// One product under two product codes is one card, not two. The rule and its guards
+// live in scripts/ingest/dedupe.mjs; it is applied to the merged catalogue here, so
+// data/offers.json, the built pages, data/published.json and the KV snapshot all
+// describe the same set. The invariant checks exactly that: a dedupe applied only
+// inside the build left offers.json one row per store ahead of the pages, and turned
+// the 20 Dec 13:53 run red with "ikea built 47 vs on sale 48". (This step was lost
+// from main once already by a push that did not start from the current file; it is
+// back, and the live catalogue is the deduped one.)
+await step('dedupe', () => {
+  if (DRY) return 'skipped (dry run)';
+  const data = readJson(PATHS.offers, { offers: [], sources: [] });
+  const res = dedupeOffers(data.offers || []);
+  if (!res.removed.length) return 'no duplicate rows';
+  const counts = { total: res.offers.length };
+  for (const o of res.offers) counts[o.store] = (counts[o.store] || 0) + 1;
+  const sources = (data.sources || []).map((s) => ({ ...s, offers: counts[s.store] || 0 }));
+  writeJson(PATHS.offers, { ...data, offers: res.offers, counts, sources });
+  const record = { at: new Date().toISOString(), removed: res.removed.length, by_store: res.byStore, rows: res.removed };
+  writeJson('data/dedupe-last.json', record);
+  appendFileSync('data/dedupe-log.jsonl', JSON.stringify(record) + '\n');
+  const perStore = Object.entries(res.byStore).sort((a, b) => b[1] - a[1]).map(([st, n]) => `${st} ${n}`).join(', ');
+  return `${res.removed.length} duplicate row(s) removed (${perStore})`;
+});
+
+// The unit a card needs for a price per kilo or per litre is missing on nearly half the
+// catalogue: the chain publishes the size in the title and leaves its own unit field
+// empty. The size is parsed from the title, never guessed - exactly one size token, and
+// it has to be a weight or a volume, so "6+2 Li" (a pack count) and a title carrying two
+// sizes both stay empty rather than put a wrong number on the card.
+const SIZE_TOKEN = /(\d+(?:[.,]\d+)?)\s*(kg|gr|g|lt|l|ml|cl)(?![a-zçğıöşü0-9])/gi;
+const unitText = (r) => {
+  if (!r) return null;
+  if (r.grams) return r.grams >= 1000 && r.grams % 100 === 0 ? `${r.grams / 1000} kg` : `${Math.round(r.grams)} g`;
+  if (r.litres) return r.litres < 1 ? `${Math.round(r.litres * 1000)} ml` : `${r.litres} l`;
+  return null;
+};
+await step('fill-units', () => {
+  if (DRY) return 'skipped (dry run)';
+  const data = readJson(PATHS.offers, { offers: [], sources: [] });
+  const byStore = {};
+  let filled = 0;
+  for (const o of data.offers || []) {
+    if (String(o.unit || '').trim()) continue;
+    const title = String(o.title || '');
+    const hits = [...title.matchAll(SIZE_TOKEN)];
+    if (hits.length !== 1) continue;
+    const unit = unitText(parseSize(title, ''));
+    if (!unit) continue;
+    o.unit = unit;
+    o.unit_from = 'title';
+    filled++;
+    byStore[o.store] = (byStore[o.store] || 0) + 1;
+  }
+  if (!filled) return 'no unit could be filled from a title';
+  writeJson(PATHS.offers, data);
+  const perStore = Object.entries(byStore).sort((a, b) => b[1] - a[1]).map(([st, n]) => `${st} ${n}`).join(', ');
+  return `${filled} unit(s) filled from the title (${perStore})`;
+});
+
 await step('build', buildStep);
 
 // Cloudflare Pages refuses a deploy past 20,000 files, and a build that crosses the
