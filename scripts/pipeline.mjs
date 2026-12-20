@@ -752,6 +752,8 @@ await step('dist-gate', () => {
   if (!headerCount) throw new Error('the home page carries no offer count');
   if (headerCount !== offerCount) throw new Error(`the home page says ${headerCount} offers, /data/offers.json holds ${offerCount}`);
   if (railCount && railCount !== offerCount) throw new Error(`the filter rail says ${railCount} offers, /data/offers.json holds ${offerCount}`);
+  const sectionCount = Number((home.match(/shead__count num">(\d+)</) || [])[1]);
+  if (sectionCount && sectionCount !== offerCount) throw new Error(`the "all offers" heading says ${sectionCount}, /data/offers.json holds ${offerCount}`);
   return `sitemap ${urls} URLs in ${children ? children + ' child files' : 'one file'}, robots names it, 404.html present, css real, home page counts ${headerCount} = ${offerCount} published`;
 });
 
