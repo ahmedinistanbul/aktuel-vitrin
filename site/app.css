@@ -122,10 +122,15 @@ select.sortsel {
 }
 .body { padding: 10px 11px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .row1 { display: flex; align-items: center; gap: 6px; }
-.store { font-size: 12px; font-weight: 800; color: #fff; padding: 3px 7px; border-radius: 7px; letter-spacing: .03em; }
-.store.bim { background: var(--bim); }
-.store.sok { background: var(--sok); }
-.store.bizimtoptan { background: #C8102E; }
+.store { font-size: 12px; font-weight: 800; padding: 3px 7px; border-radius: 7px; letter-spacing: .03em;
+  /* A chip that sits on a pale surface without a brand colour of its own was white on
+     near-white (1.08:1). It now has its own light ground and dark ink. */
+  color: #103D2C; background: #EEF2EE; border: 1px solid #DDE4DE; }
+/* A chain's colour is its brand, so the colour stays and the text changes instead:
+   Şok is yellow with dark ink (11.26:1), BİM and Bizim Toptan are red with white. */
+.store.bim { background: var(--bim); color: #fff; }
+.store.sok { background: var(--sok); color: #14251C; }
+.store.bizimtoptan { background: #C8102E; color: #fff; }
 .cat { font-size: 11px; color: var(--muted); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .title {
   font-size: 13.5px; line-height: 1.32; font-weight: 600; margin: 0; color: #1F2937;
@@ -173,12 +178,12 @@ select.sortsel {
 .offer-sentence { color: #4B5563; font-size: 14.5px; margin: 4px 0 12px; }
 .facts { margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
 .facts > div { display: flex; gap: 10px; font-size: 13.5px; border-bottom: 1px dashed var(--line); padding-bottom: 7px; }
-.facts dt { color: #9CA3AF; min-width: 92px; font-weight: 600; }
-.facts dd { margin: 0; color: #1F2937; font-weight: 600; }
+.facts dt { color: #5A6A5F; min-width: 92px; font-weight: 600; text-align: start; }
+.facts dd { margin: 0; color: #1F2937; font-weight: 600; text-align: start; justify-self: start; }
 .cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--ink); color: #fff; font-weight: 700; font-size: 15px; padding: 14px 20px; border-radius: 14px; width: 100%; }
 @media (min-width: 760px) { .cta { width: auto; } }
 .cta:hover { background: #000; }
-.cta-note { font-size: 11.5px; color: #9CA3AF; margin: 8px 0 0; }
+.cta-note { font-size: 11.5px; color: #5A6A5F; margin: 8px 0 0; }
 .related { margin-top: 30px; }
 .related h2 { font-size: 16px; margin: 0 0 10px; }
 .backlink { margin: 22px 0 8px; font-size: 13.5px; }
@@ -505,7 +510,7 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 /* Cheaper alternative */
 .altline { font-size: .9rem; margin: 1rem 0 0; line-height: 1.5; }
 .altline a { color: var(--brand, #103d2c); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.altline .muted { color: var(--muted, #9ca3af); font-size: .8rem; white-space: nowrap; }
+.altline .muted { color: var(--muted, #5A6A5F); font-size: .8rem; white-space: nowrap; }
 .altline.none { color: var(--muted, #9ca3af); }
 
 /* Best deals */
@@ -556,8 +561,8 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 .casenote { display: inline-block; margin: .35rem 0 0; padding: 4px 10px; border-radius: 8px; background: #103d2c; color: #fff; font-size: 12px; font-weight: 700; }
 
 /* 10. Keyboard: a visible focus ring everywhere it matters, and a skip link. */
-:focus-visible { outline: 3px solid #103d2c; outline-offset: 2px; border-radius: 6px; }
-.search input:focus-visible, #q:focus-visible, .search404 input:focus-visible { outline: 3px solid #103d2c; outline-offset: 2px; }
+:focus-visible { outline: 3px solid #1F6B4A; outline-offset: 2px; border-radius: 6px; }
+.search input:focus-visible, #q:focus-visible, .search404 input:focus-visible { outline: 3px solid #1F6B4A; outline-offset: 2px; }
 .skip { position: absolute; inset-inline-start: -9999px; top: 8px; background: #103d2c; color: #fff; padding: 10px 16px; border-radius: 10px; z-index: 999; font-weight: 700; }
 .skip:focus { inset-inline-start: 8px; }
 
