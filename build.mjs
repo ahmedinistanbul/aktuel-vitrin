@@ -1267,9 +1267,15 @@ function cardModern(o, lang, opts = {}) {
   const cheaper = cheapestSameProduct(o);
   const cheaperSt = cheaper ? STORE_BY_ID[cheaper.store] : null;
   const link = opts.link === false ? null : href;
+  // The link around the picture needs a name of its own (the image is decorative and
+  // the placeholder is hidden once a picture loads, so without one it is an unnamed
+  // link). The name starts with the text the card actually shows, then adds the price
+  // and the discount: a label that does not begin with the visible text is what the
+  // label-content-name-mismatch audit flags.
+  const plateName = `${o.title}${o.price ? ' ' + money(o.price, lang) : ''}${o.discount_pct ? ` \u2212${o.discount_pct}%` : ''}`;
   return `<article class="card">
-  <a class="card__plate"${link ? ` href="${esc(href)}"` : ''} tabindex="-1">
-    ${o.discount_pct ? `<span class="badge-off num" aria-hidden="true">\u2212${esc(String(o.discount_pct))}%</span>` : ''}
+  <a class="card__plate"${link ? ` href="${esc(href)}" aria-label="${esc(plateName)}"` : ''} tabindex="-1">
+    ${o.discount_pct ? `<span class="badge-off num">\u2212${esc(String(o.discount_pct))}%</span>` : ''}
     ${src ? `<img src="${esc(src)}"${srcset} alt="" width="400" height="300" loading="lazy" decoding="async" onerror="this.onerror=function(){this.classList.add('broken')};${th ? `this.src='${esc(imgOf(o))}'` : "this.classList.add('broken')"}">` : ''}
     <span class="thumb-ph"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21 3 16.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg><b>${esc(o.title)}</b></span>
   </a>
