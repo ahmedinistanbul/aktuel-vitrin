@@ -1880,10 +1880,14 @@ ${NAV_TOGGLE(lang)}</div></header>`}
     ${scope === 'store' ? `
     <div class="rail__h">${esc(t.categories)} <span>${topCats.length}</span></div>
     <div class="chk" role="checkbox" aria-checked="true" data-f-cat=""><span class="chk__box"></span>${esc(t.allCats)}<span class="chk__n num">${offers.length}</span></div>
-    ${topCats.map((c) => `<div class="chk" role="checkbox" aria-checked="false" data-f-cat="${esc(c.slug)}"><span class="chk__box"></span>${esc(c[lang])}<span class="chk__n num">${catCounts[c.slug]}</span></div>`).join('')}` : `
+    ${topCats.map((c) => `<div class="chk" role="checkbox" aria-checked="false" data-f-cat="${esc(c.slug)}"><span class="chk__box"></span><a class="chk__link" href="${esc(pathFor({ kind: 'cat', slug: c.slug }, lang))}">${esc(c[lang])}</a><span class="chk__n num">${catCounts[c.slug]}</span></div>`).join('')}` : `
     <div class="rail__h">${esc(t.stores)} <span>${ACTIVE_STORES().length}</span></div>
     <div class="chk" role="checkbox" aria-checked="true" data-f-store=""><span class="chk__box"></span>${esc(t.allOffers)}<span class="chk__n num">${data.offers.length}</span></div>
-    ${ACTIVE_STORES().map((st) => `<div class="chk" role="checkbox" aria-checked="false" data-f-store="${esc(st.id)}"><span class="chk__box"></span>${esc(st.name)}<span class="chk__n num">${data.offers.filter((o) => o.store === st.id).length}</span></div>`).join('')}`}
+    ${ACTIVE_STORES().map((st) => `<div class="chk" role="checkbox" aria-checked="false" data-f-store="${esc(st.id)}"><span class="chk__box"></span>${esc(st.name)}<span class="chk__n num">${data.offers.filter((o) => o.store === st.id).length}</span></div>`).join('')}
+    <div class="rail__block">
+      <div class="rail__h">${esc(t.categories)} <span>${topCats.length}</span></div>
+      ${topCats.map((c) => `<div class="chk" role="checkbox" aria-checked="false" data-f-cat="${esc(c.slug)}"><span class="chk__box"></span><a class="chk__link" href="${esc(pathFor({ kind: 'cat', slug: c.slug }, lang))}">${esc(c[lang])}</a><span class="chk__n num">${catCounts[c.slug]}</span></div>`).join('')}
+    </div>`}
     <div class="rail__block">
       <div class="rail__h">${esc(DISC_T[lang] || DISC_T.en)}</div>
       ${[30, 40, 50].map((b) => `<a class="rail__link" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `\u2066${b}%\u2069+` : `%${b}+`)}<span class="num">${data.offers.filter((o) => Number(o.discount_pct) >= b).length}</span></a>`).join('')}
