@@ -2323,16 +2323,33 @@ const THUMBS = await (async () => {
   // 2x case) instead of only the first row. One width, one file each: the deployment
   // stays under its file stop line, and every other chain keeps its own URL.
   const SLOW_IMAGE_HOST = /(^|\.)(happycenter\.com\.tr|ceptesok\.com|tkkoop\.com\.tr|cloudfront\.net|b-cdn\.net)$/i;
+  // Only the offers the site shows first get a copy, not the whole catalogue: the
+  // deployment has room for a few hundred pictures, not for nine thousand, and a
+  // picture nobody scrolls to is a file spent for nothing. Until visit data exists to
+  // rank the real top 500 by weekly visits, this is that list: the first offers of
+  // every store, taken a store at a time so one big chain cannot take the whole budget.
+  const TOP_OFFERS_FOR_PICTURES = 500;
+  const slowHost = (o) => {
+    const u = String(o.image || '');
+    if (!/^https?:/.test(u)) return false;
+    try { return SLOW_IMAGE_HOST.test(new URL(u).hostname); } catch { return false; }
+  };
+  const queues = STORES
+    .map((st) => sortOffers(data.offers.filter((o) => o.store === st.id)).filter(slowHost))
+    .filter((q) => q.length);
   const wide = [];
   const wideSeen = new Set();
-  for (const o of data.offers) {
-    const u = String(o.image || '');
-    if (!/^https?:/.test(u) || wideSeen.has(o.id)) continue;
-    let host = '';
-    try { host = new URL(u).hostname; } catch { continue; }
-    if (!SLOW_IMAGE_HOST.test(host)) continue;
-    wideSeen.add(o.id);
-    wide.push({ id: o.id, url: u });
+  for (let round = 0; wide.length < TOP_OFFERS_FOR_PICTURES; round++) {
+    let took = 0;
+    for (const q of queues) {
+      if (wide.length >= TOP_OFFERS_FOR_PICTURES) break;
+      const o = q[round];
+      if (!o || wideSeen.has(o.id)) continue;
+      wideSeen.add(o.id);
+      wide.push({ id: o.id, url: o.image });
+      took++;
+    }
+    if (!took) break;
   }
   // Pictures are the only part of the deployment that grows a file at a time, and
   // Cloudflare Pages refuses a deploy past 20,000 files. The last build recorded what
