@@ -44,15 +44,11 @@ try {
   for (const m of src.matchAll(/'([^'\\\n]{1,200})'/g)) if (/[^\x00-\x7F]/.test(m[1])) add(m[1]);
 } catch {}
 
-// Russian is served by the system font stack on purpose: the four web fonts are the
-// Arabic and Latin faces, and a Cyrillic webfont would be a fifth file for a language
-// that reads fine in the platform's own font. Cyrillic text is therefore allowed to
-// be uncovered; nothing else is.
-// Combining marks (U+0300-U+036F) attach to the base letter and take its font; a
-// decomposed "İ" in a Turkish title is the case this covers.
+// Every script the site prints has a shipped face now, so nothing is exempt: a
+// character in no font fails the build. Combining marks (U+0300-U+036F) attach to the
+// letter before them and take its font; a decomposed Turkish title is that case.
 const COMBINING = (c) => c >= 0x0300 && c <= 0x036f;
-const CYRILLIC = (c) => (c >= 0x0400 && c <= 0x04ff) || (c >= 0x0500 && c <= 0x052f) || c === 0x0451 || c === 0x0401;
-const missing = [...used].filter((c) => c !== 0x20 && c !== 0x09 && c !== 0x0a && !covered.has(c) && !CYRILLIC(c) && !COMBINING(c));
+const missing = [...used].filter((c) => c !== 0x20 && c !== 0x09 && c !== 0x0a && !covered.has(c) && !COMBINING(c));
 if (missing.length) problems.push(`${missing.length} character(s) in neither shipped font: ${missing.map((c) => String.fromCodePoint(c) + ' U+' + c.toString(16).toUpperCase()).join(', ')}`);
 
 if (problems.length) {
