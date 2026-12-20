@@ -315,7 +315,14 @@ const buildStep = () => {
   sh('node', ['chat-build.mjs']);
   const pages = execFileSync('bash', ['-lc', 'find dist -name index.html | wc -l']).toString().trim();
   const published = readJson('data/published.json', { offers: [] });
-  return { detail: `${pages} pages, ${published.offers.length} offers` };
+  // A duplicate removed is a change to what visitors see, so the run record says how
+  // many and where - a number that only lives in the build's own stdout is a number
+  // nobody reads again.
+  const dd = readJson('data/dedupe-last.json', null);
+  const ddLine = dd && dd.removed
+    ? `, ${dd.removed} duplicate row(s) removed (${Object.entries(dd.by_store || {}).sort((a, b) => b[1] - a[1]).map(([st, n]) => `${st} ${n}`).join(', ')})`
+    : '';
+  return { detail: `${pages} pages, ${published.offers.length} offers${ddLine}` };
 };
 if (NO_BUILD) console.log('skip build (no-build)'); else await step('backup-site-data', () => {
   if (DRY || NO_BUILD) return 'skipped';
