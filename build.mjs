@@ -3082,7 +3082,22 @@ for (const o of data.offers) {
   allUrls.push(`  <url>\n    <loc>${u}</loc>\n    <lastmod>${data.generated_at.slice(0, 10)}</lastmod>\n${alts}\n  </url>`);
 }
 if (process.env.SITEMAP === '1') {
-  writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${allUrls.join('\n')}\n</urlset>\n`);
+  // One 8.5 MB file of 14,775 URLs, each with six hreflang alternates, is what Google
+  // answered "Couldn't fetch" to for two days while the file itself served 200
+  // application/xml. Split into parts of at most 5,000 URLs, and keep /sitemap.xml as
+  // the one URL robots.txt and Search Console already know: it is now the index that
+  // lists the parts, still a 200 XML answer at the same address, never a 404.
+  const SITEMAP_PART = 5000;
+  const parts = [];
+  for (let i = 0; i < allUrls.length; i += SITEMAP_PART) parts.push(allUrls.slice(i, i + SITEMAP_PART));
+  const xmlHead = '<?xml version="1.0" encoding="UTF-8"?>';
+  const urlsetNs = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml"';
+  parts.forEach((chunk, n) => {
+    writeFileSync(`dist/sitemap-${n + 1}.xml`, `${xmlHead}\n<urlset ${urlsetNs}>\n${chunk.join('\n')}\n</urlset>\n`);
+  });
+  const indexBody = parts.map((_, n) => `  <sitemap>\n    <loc>${SITE}/sitemap-${n + 1}.xml</loc>\n    <lastmod>${data.generated_at.slice(0, 10)}</lastmod>\n  </sitemap>`).join('\n');
+  writeFileSync('dist/sitemap.xml', `${xmlHead}\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexBody}\n</sitemapindex>\n`);
+  console.log(`sitemap index: ${parts.length} files, ${allUrls.length} urls`);
 }
 console.log(`built ${offerPages} offer pages (${ONLY.join(',')}), sitemap urls ${allUrls.length}`);
 
