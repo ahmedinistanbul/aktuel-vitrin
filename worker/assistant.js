@@ -445,7 +445,7 @@ let HEAD_VOCAB = null;
 // that built it: a change to the tokenizer or to this layout against an unchanged
 // catalogue would otherwise read back an index made by the old code. Bump the
 // format version whenever either changes, and the old keys simply stop matching.
-const IDX_FORMAT = 2;
+const IDX_FORMAT = 3;
 const bucketOf = (w) => stripArPrefix(w).slice(0, 3);
 export function indexKey(generated_at, count) {
   return 'idx:v' + IDX_FORMAT + ':' + String(generated_at || '') + '|' + count;
@@ -469,7 +469,25 @@ export function packedIndex(offers) {
     }
     let cat = c.get(o.category); if (!cat) c.set(o.category, cat = []); cat.push(o.id);
   }
-  return { t: [...t], b: [...b], c: [...c] };
+  // The five fields a result needs, per offer, in one table. Without this the worker
+  // had to parse the 5.5MB snapshot before it could name a price, which is what
+  // answered 503 (error 1102) to most questions on the free plan.
+  const r = offers.map((o) => [o.id, o.title || '', o.brand || '', Math.round((o.price || 0) * 100) / 100,
+    o.old_price || 0, o.discount_pct || 0, o.store, o.unit || '', o.category || 'other']);
+  return { t: [...t], b: [...b], c: [...c], r };
+}
+
+// A packed index carries enough to answer without the snapshot. The pipeline writes
+// one pointer key so a request reads two small keys instead of the whole catalogue.
+export const IDX_POINTER = 'chat:idx:current';
+
+export function offersFromPacked(packed, generated_at) {
+  if (!packed || !Array.isArray(packed.r)) return null;
+  const offers = packed.r.map(([id, title, brand, price, old_price, discount_pct, store, unit, category]) => ({
+    id, title, brand, price, old_price: old_price || null, discount_pct: discount_pct || null,
+    store, unit, category, valid: null, source: 'catalogue', image: null, url: '', desc: null,
+  }));
+  return { generated_at, offers };
 }
 
 export async function ask(env, snapshot, question, lang, history, prevIds, ctx) {
