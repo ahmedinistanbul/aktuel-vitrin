@@ -422,6 +422,11 @@ table{border-collapse:collapse;width:100%}
 /* a card whose picture the chain's host refuses shows the category instead */
 .thumb-ph{display:none}
 .card__plate .thumb-ph{display:flex;align-items:center;justify-content:center;text-align:center;padding:var(--s-3);font-size:var(--t-sm);color:var(--n-4);font-weight:var(--w-m)}
+/* The placeholder sits behind every picture so a failed load has something to show.
+   While a picture is there it stays hidden, and it comes back the moment the picture
+   fails: no text bleeding through a photo. */
+.card__plate img + .thumb-ph{display:none}
+.card__plate img.broken + .thumb-ph{display:flex}
 .card__plate img.broken{display:none}
 .card__plate img.broken + .thumb-ph,.card__plate img.broken ~ .thumb-ph{display:flex}
 /* cookie bar */
