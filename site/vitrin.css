@@ -602,3 +602,18 @@ li+.brow,li+li .brow{margin-top:2px}
 .card .title{font-size:var(--t-md);line-height:1.4;font-weight:var(--w-m);color:var(--ink-2);margin:0}
 .card .unitp{font-size:var(--t-xs);color:var(--n-4)}
 .card .prices .num{font-size:var(--t-md);font-weight:var(--w-b);color:var(--ink)}
+
+/* The comparison table: cheapest row marked, the difference to the next shop said
+   in words, and one row per chain that actually sells the product. */
+.cmp{margin:var(--s-4) 0 0;overflow-x:auto}
+.cmp-table{width:100%;border-collapse:collapse;font-size:var(--t-s)}
+.cmp-table th{text-align:start;font-weight:var(--w-m);color:var(--n-4);padding:8px 10px;border-bottom:1px solid var(--n-3);white-space:nowrap}
+.cmp-table td{padding:10px;border-bottom:1px solid var(--n-3);vertical-align:middle}
+.cmp-table tr.best{background:var(--lime-soft,#F2F8DC)}
+.cmp-store{font-weight:var(--w-m);color:var(--ink)}
+.cmp-flag{font-size:var(--t-xs);background:var(--lime);color:var(--lime-ink);padding:1px 6px;border-radius:999px;font-weight:var(--w-b)}
+.cmp-price b{font-size:var(--t-md);color:var(--ink)}
+.cmp-diff{display:block;font-size:var(--t-xs);color:var(--n-4)}
+.cmp-read{color:var(--n-4);white-space:nowrap}
+.cmp-add{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:var(--r-sm);background:var(--ink);color:#fff;text-decoration:none;font-weight:var(--w-m)}
+.btn-compare{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:var(--r-sm);border:1px solid var(--n-3);background:var(--n-0);color:var(--ink);text-decoration:none;font-weight:var(--w-m);margin-inline-start:8px}
