@@ -141,30 +141,64 @@ for (const file of readdirSync('scripts/ingest/chains').filter((f) => f.endsWith
   CHAINS[mod.id] = { ...mod, days: cfg.days || mod.days || [], enabled: cfg.enabled !== false, paused: (readJson('data/chains.json', {}) || {})[mod.id]?.paused === true };
 }
 
+// The time a chain's own data file says it was read. Only the file-fed chains
+// carry one; a chain we fetch live has no read marker and always runs when due.
+function chainReadAt(chain) {
+  const raw = readJson(`data/${chain.id}.json`, null);
+  const at = raw && raw.read_at ? new Date(raw.read_at) : null;
+  return at && !Number.isNaN(at.getTime()) ? at : null;
+}
+
 // A chain is due on its publication day, and also when its last published
 // catalogue is older than its cadence - a missed day is caught up, not skipped.
+//
+// "Already published today" is measured against the last merge, and a read that
+// arrived after that merge is work still owed. Vatan's file is written at 04:43
+// while its last merge was 00:09 the same Istanbul day; the old rule read that as
+// "done today" and threw the new read away until tomorrow, which is exactly how
+// 117 rows sat unpublished while the site showed 110.
 function dueToday(chain, now) {
   if (!chain.enabled || chain.paused) return false;
   const st = readState(chain.id);
   const today = istDate(now);
-  if (st.last_ok_at && istDate(new Date(st.last_ok_at)) === today) return false;
+  const mergedAt = st.last_ok_at ? new Date(st.last_ok_at) : null;
+  const readAt = chainReadAt(chain);
+  if (readAt && mergedAt && readAt > mergedAt) return true;
+  if (mergedAt && istDate(mergedAt) === today) return false;
   if (chain.days.includes(istDow(now))) return true;
-  const last = st.last_ok_at ? new Date(st.last_ok_at) : null;
+  const last = mergedAt;
   const maxAgeDays = chain.days.length ? Math.ceil(7 / chain.days.length) + 1 : 7;
   return !last || (now - last) > maxAgeDays * 864e5;
 }
 
 // Day maths in the user's timezone, not the box's: a catalogue day is a Turkish
 // calendar day, and UTC drifts it by three hours.
-const IST = (d = new Date()) => new Date(d.toLocaleString('en-US', { timeZone: 'Europe/Istanbul' }));
-const istDate = (d = new Date()) => IST(d).toISOString().slice(0, 10);
-const istDow = (d = new Date()) => IST(d).getUTCDay();
+// Read the date in Istanbul directly instead of shifting a Date object: the old
+// `new Date(d.toLocaleString(...))` re-parsed a local-looking string in the box's
+// own timezone, so the answer depended on where the job ran.
+const IST_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' });
+const istDate = (d = new Date()) => IST_DAY.format(d);
+const istDow = (d = new Date()) => new Date(`${IST_DAY.format(d)}T12:00:00Z`).getUTCDay();
 const now = new Date();
-const targets = ONLY ? [CHAINS[ONLY]].filter(Boolean) : Object.values(CHAINS).filter((c) => dueToday(c, now));
+const dueNow = Object.values(CHAINS).map((c) => ({ chain: c, due: dueToday(c, now) }));
+const targets = ONLY ? [CHAINS[ONLY]].filter(Boolean) : dueNow.filter((x) => x.due).map((x) => x.chain);
+// A chain that is not due says why, every run, in the run log. Silence used to
+// mean "nothing to do", which is how a whole day of skipped vatan reads went
+// unnoticed.
+const skippedWhy = () => dueNow.filter((x) => !x.due).map(({ chain }) => {
+  if (!chain.enabled || chain.paused) return `${chain.id}: off`;
+  const st = readState(chain.id);
+  const mergedAt = st.last_ok_at ? new Date(st.last_ok_at) : null;
+  const readAt = chainReadAt(chain);
+  if (mergedAt && istDate(mergedAt) === istDate(now)) {
+    return `${chain.id}: skipped, already merged today at ${new Date(mergedAt).toISOString().slice(11, 16)}Z, no newer read`;
+  }
+  return `${chain.id}: skipped, not on today's schedule (${(chain.days || []).join(',')})`;
+}).join(' | ');
 
 const failures = [];
 await step('fetch-parse-validate', async () => {
-  if (!targets.length) return 'no chain due';
+  if (!targets.length) return `no chain due || ${skippedWhy()}`;
   const results = [];
   for (const chain of targets) {
     const prev = readState(chain.id);
@@ -234,7 +268,8 @@ await step('fetch-parse-validate', async () => {
     writeState(chain.id, { ...prev, fingerprint: fp, catalogue_id: cat.catalogueId, catalogue_date: cat.catalogueDate || null, last_ok_at: new Date().toISOString(), count: live.length, parsed_count: cat.offers.length, expired_count: cat.offers.length - live.length, advertised: advertised, duplicate_links: duplicateLinks, cards: cards, last_result: 'ok' });
     results.push(`${chain.id}: ${live.length} published (${cat.offers.length} parsed)`);
   }
-  return results.join(' | ') + (failures.length ? `  ||  ${failures.length} chain(s) failed` : '');
+  const skipped = skippedWhy();
+  return results.join(' | ') + (skipped ? `  ||  ${skipped}` : '') + (failures.length ? `  ||  ${failures.length} chain(s) failed` : '');
 });
 
 // ---------- build ----------
