@@ -19,6 +19,11 @@ globalThis.self = globalThis;
 createRequire(import.meta.url)('./site/lexicon.js');
 const LEX = globalThis.AVLEX;
 
+// A glyph the fonts do not carry is invisible until a shopper reads a word in a
+// fallback face, so the build refuses to run when a character the catalogue or the
+// interface can print is in neither shipped font.
+await import('./scripts/check-font-coverage.mjs');
+
 const SITE = process.env.SITE || 'https://aktuel-vitrin.pages.dev';
 const VERIFY_META = '<meta name="google-site-verification" content="_WcVKm9TcupGXr69gLryQ_J33GqNgDW8YGEiKjmvXpo" />';
 // The icon set. The inline SVG is the mark itself and costs no request; the two
