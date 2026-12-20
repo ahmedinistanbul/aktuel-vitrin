@@ -2,6 +2,13 @@
    Filter state lives in the URL (?store=&cat=&disc=&price=&sort=&q=) so it
    survives a language switch, and is mirrored in localStorage. */
 (function () {
+  // A role="checkbox" element says whether it is checked with aria-checked; aria-pressed
+  // is the button state and on a checkbox it is a second, conflicting answer.
+  function setSel(x, on) {
+    if (x.getAttribute('role') === 'checkbox') x.setAttribute('aria-checked', String(on));
+    else x.setAttribute('aria-pressed', String(on));
+  }
+
   var grid = document.getElementById('grid');
   if (!grid) return;
   // The offers arrive as a separate cacheable file rather than inline in every page.
@@ -293,10 +300,10 @@
   }
 
   function syncChips() {
-    document.querySelectorAll('[data-f-store]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-f-store') === state.store)); });
-    document.querySelectorAll('[data-f-cat]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-f-cat') === state.cat)); });
-    document.querySelectorAll('[data-f-disc]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-f-disc') === state.disc)); });
-    document.querySelectorAll('[data-f-price]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-f-price') === state.price)); });
+    document.querySelectorAll('[data-f-store]').forEach(function (x) { setSel(x, x.getAttribute('data-f-store') === state.store); });
+    document.querySelectorAll('[data-f-cat]').forEach(function (x) { setSel(x, x.getAttribute('data-f-cat') === state.cat); });
+    document.querySelectorAll('[data-f-disc]').forEach(function (x) { setSel(x, x.getAttribute('data-f-disc') === state.disc); });
+    document.querySelectorAll('[data-f-price]').forEach(function (x) { setSel(x, x.getAttribute('data-f-price') === state.price); });
     var sel = document.getElementById('sort');
     if (sel) sel.value = state.sort;
     document.querySelectorAll('.sorts [data-sort]').forEach(function (b) {
