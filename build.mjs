@@ -1231,7 +1231,8 @@ function cardModern(o, lang, opts = {}) {
   return `<article class="card">
   <a class="card__plate"${link ? ` href="${esc(href)}" aria-label="${esc(o.title)}${o.discount_pct ? ` \u2212${o.discount_pct}%` : ''}"` : ''} tabindex="-1">
     ${o.discount_pct ? `<span class="badge-off num">\u2212${esc(String(o.discount_pct))}%</span>` : ''}
-    ${src ? `<img src="${esc(src)}"${srcset} alt="" width="400" height="300" loading="lazy" decoding="async" onerror="${th ? `this.onerror=null;this.src='${esc(imgOf(o))}'` : "this.classList.add('broken')"}">` : `<span class="thumb-ph"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21 3 16.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg><b>${esc(o.title)}</b></span>`}
+    ${src ? `<img src="${esc(src)}"${srcset} alt="" width="400" height="300" loading="lazy" decoding="async" onerror="this.onerror=function(){this.classList.add('broken')};${th ? `this.src='${esc(imgOf(o))}'` : "this.classList.add('broken')"}">` : ''}
+    <span class="thumb-ph"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21 3 16.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg><b>${esc(o.title)}</b></span>
   </a>
   <div class="card__body">
     <div class="store"><span class="store__dot" style="background:${esc(chainColor(o.store))}"></span><b>${esc(badgeName(o))}</b></div>
