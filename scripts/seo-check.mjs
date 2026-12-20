@@ -92,7 +92,19 @@ for (const f of files) {
 // exist as a file in this build.
 try {
   const sm = readFileSync('dist/sitemap.xml', 'utf8');
-  const urls = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  const locs = (body) => [...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  // The sitemap is a sitemapindex: sitemap.xml names the child files and the page
+  // URLs live in them. Reading the index alone checked three child files and called
+  // them "3 URLs", so the orphan check covered nothing; the pages it exists to check
+  // were never looked at.
+  let urls = locs(sm);
+  if (/<sitemapindex/.test(sm)) {
+    urls = [];
+    for (const child of locs(sm)) {
+      const childPath = 'dist/' + child.replace(/^https?:\/\/[^/]+\//, '');
+      urls.push(...locs(readFileSync(childPath, 'utf8')));
+    }
+  }
   const missing = [];
   for (const u of urls) {
     const path = u.replace('https://aktuel-vitrin.pages.dev', '').replace(/\?.*$/, '');
