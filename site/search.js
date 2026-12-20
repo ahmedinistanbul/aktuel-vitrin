@@ -106,7 +106,7 @@
   }
 
   function card(row, pics) {
-    var id = row[0], title = row[1], price = row[2], store = row[3], unit = row[4], thumb = row[5];
+    var id = row[0], title = row[1], price = row[2], store = row[3], unit = row[4], thumb = row[5] || '';
     var href = '/offer/' + encodeURIComponent(id) + '/' + (LANG === 'ar' ? '' : '?lang=' + LANG);
     // A local thumbnail first, then the product's own picture from the image index,
     // then the placeholder the site ships (ph.svg; ph.webp does not exist).
@@ -122,7 +122,26 @@
 
   var file = '/data/idx/w-' + encodeURIComponent(bucketOf(fold(q).split(' ')[0] || '_')) + '.json';
 
-  function render(words, note) {
+  // The rest of a word's offers live in a second file per letter, fetched only when
+  // someone asks for them, so the first screen stays small.
+  var lastWord = '';
+  function appendMore() {
+    var b = bucketOf(fold(lastWord).split(' ')[0] || '_');
+    fetch('/data/idx/w-' + encodeURIComponent(b) + '-more.json', { credentials: 'omit' })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (idx) {
+        var e = idx[lastWord];
+        if (!e || !e[1] || !e[1].length) { if (moreEl) moreEl.hidden = true; return; }
+        var extra = e[1];
+        return loadImages(extra).then(function (pics) {
+          grid.insertAdjacentHTML('beforeend', extra.map(function (r2) { return card(r2, pics); }).join(''));
+          if (moreEl) { moreEl.textContent = ''; moreEl.hidden = true; }
+        });
+      })
+      .catch(function () { if (moreEl) moreEl.hidden = true; });
+  }
+
+  function render(words, note, word) {
     var seen = {}, rows = [], total = 0;
     for (var t0 = 0; t0 < words.length; t0++) if (words[t0]) total += Number(words[t0][0]) || 0;
     for (var i = 0; i < words.length; i++) {
@@ -143,7 +162,22 @@
     // instead of quietly looking like it has ten.
     var more = '';
     if (total > rows.length && strings.qMore) more = (strings.qMore || '').replace('{n}', String(total - rows.length));
-    if (moreEl) { moreEl.textContent = more; moreEl.hidden = !more; }
+    lastWord = word || '';
+    if (moreEl) {
+      if (!more) { moreEl.textContent = ''; moreEl.hidden = true; }
+      else {
+        moreEl.hidden = false;
+        moreEl.innerHTML = '';
+        var txt = document.createTextNode(more + ' ');
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'more-btn';
+        btn.textContent = strings.qMoreBtn || 'Show more';
+        btn.addEventListener('click', function () { btn.disabled = true; btn.textContent = '…'; appendMore(); });
+        moreEl.appendChild(txt);
+        moreEl.appendChild(btn);
+      }
+    }
     var shown = rows.slice(0, LIMIT);
     loadImages(shown).then(function (pics) {
       grid.innerHTML = shown.map(function (r) { return card(r, pics); }).join('');
@@ -181,7 +215,7 @@
     .then(function (r) { return r.ok ? r.json() : {}; })
     .then(function (idx) {
       var got = lookup(idx || {});
-      if (got.hits.length) return render(got.hits);
+      if (got.hits.length) return render(got.hits, null, got.word);
       // No match for the word: say so, and show what is close by in the same letter.
       var suggestions = (got.near || []).map(function (x) { return x[1]; });
       var none = (strings.qNone || '').replace('{q}', q);
