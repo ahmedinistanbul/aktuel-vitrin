@@ -19,6 +19,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { fixBrandUnit } from './rowrules.mjs';
 import { classifyBim } from '../../pipeline/taxonomy.mjs';
+import { ceilingFor } from './lib.mjs';
 
 export const MAX_AGE_HOURS = 48;
 
@@ -85,11 +86,19 @@ export function loadFileSource({ id, now = new Date(), maxAgeHours = MAX_AGE_HOU
   const items = Array.isArray(raw.items) ? raw.items : [];
   const offers = [];
   const problems = [];
+  const rejected = [];
+  const cap = ceilingFor(id);
   for (const it of items) {
     const title = String(it.title || it.name || '').trim();
     const price = num(it.price);
     if (title.length < 3) { problems.push('a row without a name'); continue; }
-    if (price === null || price <= 0 || price > 100000) { problems.push(`"${title.slice(0, 30)}" without a usable price`); continue; }
+    if (price === null || price <= 0 || price > cap) {
+      // Named, priced and counted: a ceiling that eats a real row has to be visible
+      // in the log, not just a number missing from the total.
+      rejected.push(`${id} ${price === null ? 'no price' : price + ' TL'} "${title.slice(0, 60)}"`);
+      problems.push(`"${title.slice(0, 30)}" without a usable price`);
+      continue;
+    }
     const old = num(it.old_price != null ? it.old_price : it.was);
     const row = fixBrandUnit({ brand: String(it.brand || '').trim(), unit: String(it.unit || '').trim() });
     // The offer id has to be stable and unique, and a slug alone is neither: Vatan
@@ -136,5 +145,6 @@ export function loadFileSource({ id, now = new Date(), maxAgeHours = MAX_AGE_HOU
     suffixed++;
   }
   if (suffixed) problems.push(`${suffixed} row(s) shared an id with an earlier row and were numbered to keep ids unique`);
-  return { offers, items, read_at: readAt, problems, blocker: null };
+  for (const r of rejected) console.log(`price rejected: ${r}`);
+  return { offers, items, rejected, read_at: readAt, problems, blocker: null };
 }
