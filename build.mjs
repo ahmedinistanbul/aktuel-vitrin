@@ -246,18 +246,8 @@ const istDay = (d = new Date()) => {
 // A timestamp that will not parse gives null, not an exception.
 const istDayOf = (v) => { const d = new Date(v); return Number.isNaN(d.getTime()) ? null : istDay(d); };
 const TODAY = istDay();
-// Onur Market's insert is a picture: the chain publishes no image URL per product, so
-// the photo is cropped from its own catalogue page (data/onur-images.json) and served
-// from our origin, exactly like Vatan's local copies. Nothing here invents a picture:
-// an offer with no entry in that file keeps no image.
-const ONUR_IMAGES = (() => {
-  try { return JSON.parse(readFileSync('data/onur-images.json', 'utf8')); } catch { return null; }
-})();
-const onurImage = (id) => (ONUR_IMAGES && ONUR_IMAGES.images && ONUR_IMAGES.images[id] ? '/assets/onur/' + id + '.jpg' : null);
-
 const dropExpired = (list) => list.filter((o) => !(o.valid && o.valid.end && o.valid.end < TODAY));
 data.offers = dropExpired(data.offers);
-data.offers = data.offers.map((o) => (!o.image && onurImage(o.id)) ? { ...o, image: onurImage(o.id), image_from: 'catalogue' } : o);
 // The chains' list thumbnails are 95-216px wide and were being stretched by the card.
 // Every stored URL is rewritten to the largest file that chain actually serves, which
 // also fixes the offers already in the catalogue: the transform is part of the URL,
@@ -1929,7 +1919,7 @@ ${NAV_TOGGLE(lang)}</div></header>`}
     ${NO_GRID ? '' : `<button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>${esc(t.filter)}</span><span class="fcount" id="fcount" hidden>0</span></button>`}
   </section>`}
   ${MODERN || (scope === 'store' || scope === 'catalog' || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<div class="chips storerow">${storeChips}</div>`}
-  ${MODERN || !isHome ? '' : `<div class="chips dealrow">${[30, 40, 50].map((b) => `<a class="chip" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `خصم \u2066${b}%\u2069 وأكثر` : lang === 'tr' ? `%${b} ve üzeri` : `${b}% off and more`)}</a>`).join('')}</div>`}
+  ${MODERN || !isHome ? '' : `<div class="chips dealrow">${[30, 40, 50].map((b) => `<a class="chip" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `خصم \u2066${b}%\u2069 وأكثر` : lang === 'tr' ? `%${b} ve üzeri` : lang === 'ru' ? `скидка ${b}% и больше` : `${b}% off and more`)}</a>`).join('')}</div>`}
   ${MODERN || !isHome ? '' : `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi"${isHome ? ' aria-controls="rubi-sheet"' : ''}><span class="rubi-badge" aria-hidden="true">\u2726</span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>`}
   ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') || scope === 'catalog' ? '' : `<div class="${MODERN ? 'shead' : 'sectrow'}"><h2 class="${MODERN ? 'h2' : ''}">${esc(t.allOffers)}${MODERN ? ` <span class="shead__count num">${(allOffers || offers).length}</span>` : ''}</h2>${MODERN ? `<button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet">${esc(t.filter)}</button><div class="sorts" role="group" aria-label="${esc(t.sortBy)}">${[['smart', t.sortSmart], ['disc', t.sortDisc], ['asc', t.sortAsc], ['desc', t.sortDesc]].map(([k, lab], i) => `<button type="button" data-sort="${k}"${i === 0 ? ' aria-current="true"' : ''}>${esc(lab)}</button>`).join('')}</div>` : `<span class="sortnote">${esc(t.sortSmart)}</span>`}</div>`}
   ${NO_GRID ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => (MODERN ? cardModern : cardHTML)(o, lang, { link: scope === 'catalog' ? OFFER_BY_ID.has(o.id) : true })).join('\n')}</div>`}
@@ -2363,16 +2353,6 @@ if (VATAN_IMAGES && VATAN_IMAGES.images) {
   }
   console.log(`vatan pictures: ${n} written from data/vatan-images.json`);
 }
-if (ONUR_IMAGES && ONUR_IMAGES.images) {
-  mkdirSync('dist/assets/onur', { recursive: true });
-  let n = 0;
-  for (const [id, rec] of Object.entries(ONUR_IMAGES.images)) {
-    if (!rec || !rec.b64) continue;
-    writeFileSync('dist/assets/onur/' + id + '.jpg', Buffer.from(rec.b64, 'base64'));
-    n++;
-  }
-  console.log(`onur pictures: ${n} written from data/onur-images.json`);
-}
 mkdirSync('dist/assets/fonts', { recursive: true });
 for (const f of readdirSync('site/fonts')) if (f.endsWith('.woff2')) copyFileSync('site/fonts/' + f, 'dist/assets/fonts/' + f);
 
@@ -2454,7 +2434,7 @@ const THUMBS = await (async () => {
   const budget = (() => { try { return JSON.parse(readFileSync('data/file-budget.json', 'utf8')); } catch { return null; } })();
   const IMAGE_CAP = (budget && budget.image_cap) || 18000;
   const countFiles = (dir) => { try { return readdirSync(dir, { withFileTypes: true }).reduce((n, d) => n + (d.isDirectory() ? countFiles(dir + '/' + d.name) : 1), 0); } catch { return 0; } };
-  const alreadyPics = countFiles('dist/assets/thumbs') + countFiles('dist/assets/vatan') + countFiles('dist/assets/onur');
+  const alreadyPics = countFiles('dist/assets/thumbs') + countFiles('dist/assets/vatan');
   const baseFiles = budget && Number.isFinite(budget.total) ? budget.total - (Number(budget.pictures) || 0) : 0;
   const room = baseFiles ? Math.max(0, IMAGE_CAP - baseFiles - alreadyPics) : wide.length;
   if (wide.length > room) {
@@ -2482,7 +2462,7 @@ for (const lang of LANGS) {
     let h1 = t.h1, lead = t.lead, title, desc, scope = 'all';
     if (route.kind === 'deals') {
       scope = 'deals';
-      h1 = lang === 'ar' ? `خصومات \u2066${route.band}%\u2069 وأكثر` : lang === 'tr' ? `%${route.band} ve üzeri indirimler` : `${route.band}% off and more`;
+      h1 = lang === 'ar' ? `خصومات \u2066${route.band}%\u2069 وأكثر` : lang === 'tr' ? `%${route.band} ve üzeri indirimler` : lang === 'ru' ? `Скидки ${route.band}% и больше` : `${route.band}% off and more`;
       lead = lang === 'ar'
         ? `كل عرض هذا الأسبوع بخصم \u2066${route.band}%\u2069 أو أكثر، مرتباً بالأنسب. صفحة ثابتة تعمل بلا جافاسكربت.`
         : lang === 'tr'
@@ -2567,7 +2547,7 @@ for (const lang of LANGS) {
         ? `الصفحة ${route.n} من ${pages}، بنفس ترتيب الصفحة الأولى. تعمل بلا جافاسكربت.`
         : lang === 'tr'
           ? `${pages} sayfanın ${route.n}. sayfası, ilk sayfayla aynı sırada. JavaScript gerekmez.`
-          : `Page ${route.n} of ${pages}, in the same order as the first page. Works without JavaScript.`;
+          : lang === 'ru' ? `Страница ${route.n} из ${pages}, в том же порядке, что и первая. Работает без JavaScript.` : `Page ${route.n} of ${pages}, in the same order as the first page. Works without JavaScript.`;
       title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
     } else if (route.kind === 'list') {
@@ -2591,7 +2571,7 @@ for (const lang of LANGS) {
       const range = isoWeekRange(route.week);
       const wl = range ? weekLabel(range[0], range[1], lang) : route.week;
       scope = 'catalog';
-      h1 = lang === 'ar' ? `كتالوج ${s2.name} أسبوع ${wl}` : lang === 'tr' ? `${s2.name} kataloğu, ${wl} haftası` : `${s2.name} catalogue, week of ${wl}`;
+      h1 = lang === 'ar' ? `كتالوج ${s2.name} أسبوع ${wl}` : lang === 'tr' ? `${s2.name} kataloğu, ${wl} haftası` : lang === 'ru' ? `Каталог ${s2.name}, неделя ${wl}` : `${s2.name} catalogue, week of ${wl}`;
       lead = lang === 'ar'
         ? `${route.rows.length} منتجاً سجّلناه من كتالوج ${s2.name} في هذا الأسبوع، بالسعر الذي كان معروضاً حينها. صفحة أرشيف: الأسعار لا تتحدث بعد الأسبوع.`
         : lang === 'tr'
