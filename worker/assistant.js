@@ -975,7 +975,9 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
   if (cheapAsked) {
     const byPrice = shortlist.slice().sort((a, b) => a.price - b.price || (b.discount_pct || 0) - (a.discount_pct || 0));
     const top = byPrice[0];
-    const n = shortlist.length;
+    // The sentence counts the offers it is about to show, not every match: it used to
+    // say "40" above a list of three, which reads as three missing results.
+    const n = Math.min(3, shortlist.length);
     const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${tl(o.price)}`;
     const answer = n === 1
       ? (lang === 'ar' ? `الأرخص: ${line(top)}.` : lang === 'tr' ? `En ucuz: ${line(top)}.` : `Cheapest: ${line(top)}.`)
