@@ -71,7 +71,9 @@ for (const o of offers) {
   else {
     const last = t.split(/\s+/).pop();
     // a single trailing letter is a unit (g, l, m for metre) or a cut word
-    if (last.length === 1 && !/^[glm]$/i.test(last) && !/^\d$/.test(last)) badName.push(o);
+    // a lone trailing character is a cut word unless it is a unit (g/l/m) or a
+    // closing bracket: "( Törpü - Cımbız - Makas )" is the store's own name.
+    if (last.length === 1 && !/^[glm)]$/i.test(last) && !/^\d$/.test(last)) badName.push(o);
   }
 
   const old = o.old_price;

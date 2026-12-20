@@ -11,6 +11,7 @@
 // catalogue deals, the flash deals and the per-aisle discount listings - each
 // with the cards it renders.
 import { classifyBim } from '../../../pipeline/taxonomy.mjs';
+import { ceilingFor } from '../lib.mjs';
 import { trPrice } from '../../../pipeline/parse.mjs';
 
 const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: ahmedinistanbul@gmail.com)';
@@ -109,7 +110,7 @@ export default {
       const cat = (CATS.find(([re]) => re.test(path)) || [])[1] || null;
       for (const c of cards) {
         if (seen.has(c.id)) continue;
-        if (!(c.price > 0) || c.price > 100000) continue;
+        if (!(c.price > 0) || c.price > ceilingFor('gurmar')) continue;
         seen.add(c.id);
         const old = c.old && c.old > c.price ? c.old : null;
         offers.push({
