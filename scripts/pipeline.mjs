@@ -915,12 +915,17 @@ await step('push-catalogue', () => {
 await step('push-index', async () => {
   if (NO_DEPLOY || DRY) return 'skipped';
   if (!CAN_PUBLISH) return 'skipped (not the publisher)';
-  if (CATALOGUE_UNCHANGED) return 'catalogue unchanged: index already in KV';
+  // Even when the catalogue is unchanged the pointer and the meta are rewritten: an
+  // index written by hand (index-only) can be older than the pages, and a missing
+  // pointer is what sends the chat back to parsing the whole catalogue.
   const token = cfToken();
   if (!token) throw new Error('no Cloudflare token in the environment');
   const env = { ...process.env, CLOUDFLARE_API_TOKEN: token };
   const ns = KV_NS;
-  const published = readJson('data/published.json', { offers: [] });
+  // The build's own input, not the pipeline's copy: an index built from a different
+  // file is how the chat came to report 9,424 offers on a site showing 9,464.
+  const catalogue = readJson('data/offers.json', { offers: [] });
+  const published = { generated_at: catalogue.generated_at, offers: catalogue.offers || catalogue };
   globalThis.self = globalThis;   // the worker modules register themselves on `self`
   const { dedupe, packedIndex, indexKey } = await import('../worker/assistant.js');
   const offers = dedupe(published.offers || []);
