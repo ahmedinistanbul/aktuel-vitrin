@@ -247,6 +247,15 @@ const istDay = (d = new Date()) => {
 const istDayOf = (v) => { const d = new Date(v); return Number.isNaN(d.getTime()) ? null : istDay(d); };
 const TODAY = istDay();
 const dropExpired = (list) => list.filter((o) => !(o.valid && o.valid.end && o.valid.end < TODAY));
+// Kim Market's pictures are collected the same way Vatan's are: the file holds the
+// bytes, the build writes them under our own origin, and only an offer that has no
+// picture of its own takes the path. A missing or malformed file leaves every Kim
+// card on the placeholder instead of failing the build.
+const KIM_IMAGES = (() => {
+  try { return JSON.parse(readFileSync('data/kim-images.json', 'utf8')); } catch { return null; }
+})();
+const KIM_FILE = (id) => (KIM_IMAGES && KIM_IMAGES.images && KIM_IMAGES.images[id] ? '/assets/kim/' + id + '.jpg' : null);
+
 // A Kim card with a collected picture points at it; a card that already carries an
 // image of its own keeps that one.
 for (const o of data.offers) {
@@ -1178,14 +1187,6 @@ const VATAN_FILE = (url) => {
   const p = String(url).replace('https://cdn.vatanbilgisayar.com/Upload/PRODUCT/', '');
   return VATAN_IMAGES.images && VATAN_IMAGES.images[p] ? '/assets/vatan/' + p.replace(/\//g, '_') : null;
 };
-// Kim Market's pictures are collected the same way Vatan's are: the file holds the
-// bytes, the build writes them under our own origin, and only an offer that has no
-// picture of its own takes the path. A missing or malformed file leaves every Kim
-// card on the placeholder instead of failing the build.
-const KIM_IMAGES = (() => {
-  try { return JSON.parse(readFileSync('data/kim-images.json', 'utf8')); } catch { return null; }
-})();
-const KIM_FILE = (id) => (KIM_IMAGES && KIM_IMAGES.images && KIM_IMAGES.images[id] ? '/assets/kim/' + id + '.jpg' : null);
 // Filled once the thumbnails are built, so a picture we already hold locally is the
 // one the page asks for. It starts empty because the thumbnail step itself asks
 // imgOf for the chain's own URL - the map must not exist yet when it does.
