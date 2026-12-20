@@ -808,7 +808,7 @@ function chainsHTML(lang) {
   const ct = CHAIN_T[lang];
   const mine = ACTIVE_STORES().map((st) => {
     const n = data.offers.filter((o) => o.store === st.id).length;
-    return `<a class="chain chain-ours" href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}"><span class="chain-mark">${esc(st.name)}</span><span class="chain-meta"><b>${n}</b> ${esc(ct.offer)}</span><span class="chain-note">${esc(ct.ours)}<svg class="ic-int" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span></a>`;
+    return `<a class="chain chain-ours" href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}"><span class="chain-mark">${esc(st.name)}</span><span class="chain-meta"><b>${n}</b> ${esc(ct.offer)}</span><span class="chain-note">${esc(ct.ours)}<svg class="ic-int" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span></a>`;
   }).join('');
   // A chain with no offers of ours is not a card. A card that leaves our site for the
   // chain's own catalogue sits under our branding and sends a visitor to another shop;
@@ -1302,7 +1302,7 @@ ${(() => {
   const st6 = STORE_BY_ID[xc.store];
   return `<div class="xchip">${esc(t.xChip.replace('{store}', st6 ? st6.name : (STORE_BADGE[xc.store] || xc.store)).replace('{price}', money(xc.price, lang)))}</div>`;
 })()}
-${endTxt ? `<div class="meta endline"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(endTxt)}</div>` : ''}</div></${wrap}>`;
+${endTxt ? `<div class="meta endline"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(endTxt)}</div>` : ''}</div></${wrap}>`;
 }
 
 // ---- design system v2 (home page) ------------------------------------------
@@ -1350,7 +1350,7 @@ function cardModern(o, lang, opts = {}) {
   <a class="card__plate"${link ? ` href="${esc(href)}" aria-label="${esc(plateName)}"` : ''} tabindex="-1">
     ${o.discount_pct ? `<span class="badge-off num">\u2212${esc(String(o.discount_pct))}%</span>` : ''}
     ${src ? `<img src="${esc(src)}"${srcset} alt="" width="400" height="300" loading="lazy" decoding="async" onerror="this.onerror=function(){this.classList.add('broken')};${th ? `this.src='${esc(imgOf(o))}'` : "this.classList.add('broken')"}">` : ''}
-    <span class="thumb-ph"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21 3 16.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg><b>${esc(o.title)}</b></span>
+    <span class="thumb-ph"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21 3 16.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg><b>${esc(o.title)}</b></span>
   </a>
   <div class="card__body">
     <div class="store"><span class="store__dot" style="background:${esc(chainColor(o.store))}"></span><b>${esc(badgeName(o))}</b></div>
@@ -1694,7 +1694,7 @@ function searchIndexBlock(lang) {
   </form>
   <section class="searchres" id="search-root" hidden>
     <h2 id="search-head"></h2>
-    <div class="grid" id="search-grid"></div>
+    <div class="grid" id="search-grid">${Array.from({ length: 6 }, () => '<div class="sk-card" aria-hidden="true"><div class="sk-plate"></div><div class="sk-line"></div><div class="sk-line short"></div></div>').join('')}</div>
     <p class="search-more" id="search-more" hidden></p>
   </section>
   <h2 class="idxhead">${esc(t.popularSearches)}</h2>
@@ -1759,7 +1759,7 @@ function calendarTable(lang) {
 // index, the calendar, the list or search: the footer was the only way through.
 // The button and its script travel together so every shell gets the same behaviour
 // from one insertion, and a page without a header nav gains nothing but a hidden button.
-const NAV_TOGGLE = (lang) => `<button class="navtoggle" type="button" aria-expanded="false" aria-controls="head-nav" aria-label="${esc(T[lang].menu)}"><span aria-hidden="true">\u2630</span></button><script>(function(){var b=document.querySelector('.navtoggle'),n=document.getElementById('head-nav');if(!b||!n)return;var set=function(o){b.setAttribute('aria-expanded',o?'true':'false');n.classList.toggle('open',o);var w=n.closest('.nav');if(w)w.classList.toggle('open',o);};b.addEventListener('click',function(e){e.preventDefault();set(!n.classList.contains('open'));});n.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});var mb=document.querySelector('.navmore-btn'),ml=document.querySelector('.navmore');if(mb&&ml){mb.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var o=ml.classList.toggle('open');mb.setAttribute('aria-expanded',o?'true':'false');});document.addEventListener('click',function(e){if(!ml.contains(e.target)){ml.classList.remove('open');mb.setAttribute('aria-expanded','false');}});document.addEventListener('keydown',function(e){if(e.key==='Escape'){ml.classList.remove('open');mb.setAttribute('aria-expanded','false');}});}document.addEventListener('click',function(e){if(!n.contains(e.target)&&!b.contains(e.target))set(false);});})();</script>`;
+const NAV_TOGGLE = (lang) => `<button class="navtoggle" type="button" aria-expanded="false" aria-controls="head-nav" aria-label="${esc(T[lang].menu)}"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><script>(function(){var b=document.querySelector('.navtoggle'),n=document.getElementById('head-nav');if(!b||!n)return;var set=function(o){b.setAttribute('aria-expanded',o?'true':'false');n.classList.toggle('open',o);var w=n.closest('.nav');if(w)w.classList.toggle('open',o);};b.addEventListener('click',function(e){e.preventDefault();set(!n.classList.contains('open'));});n.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});var mb=document.querySelector('.navmore-btn'),ml=document.querySelector('.navmore');if(mb&&ml){mb.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var o=ml.classList.toggle('open');mb.setAttribute('aria-expanded',o?'true':'false');});document.addEventListener('click',function(e){if(!ml.contains(e.target)){ml.classList.remove('open');mb.setAttribute('aria-expanded','false');}});document.addEventListener('keydown',function(e){if(e.key==='Escape'){ml.classList.remove('open');mb.setAttribute('aria-expanded','false');}});}document.addEventListener('click',function(e){if(!n.contains(e.target)&&!b.contains(e.target))set(false);});})();</script>`;
 
 // The header's links live in one place. Every shell renders the same menu, so a
 // phone on a 404 page or a product page is not offered a shorter list than a phone
@@ -1948,9 +1948,9 @@ ${NAV_TOGGLE(lang)}</div></header>`}
       <div class="meta"><span><b class="num">${scope === 'best' ? bestRowCount() : (allOffers || offers).length}</b> ${esc(t.offers)}</span>${scope === 'store' ? `<span><b class="num">${topCats.length}</b> ${esc(t.categories)}</span>` : scope === 'cat' || scope === 'search' ? '' : `<span><b class="num">${ACTIVE_STORES().length}</b> ${esc(t.stores)}</span>`}<span class="week-m">${esc(updatedLabel(lang))}</span><i class="dot"></i></div>
     </div>
     <form class="search" role="search" action="${esc(pathFor({ kind: 'searchIndex' }, lang))}" method="get">
-      <span class="search__ic" aria-hidden="true">\u2315</span>
+      <span class="search__ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
       <input id="q" type="search" name="q" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}">
-      <button type="submit" aria-label="${esc(t.search)}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <button type="submit" aria-label="${esc(t.search)}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
     </form>
   </div></div>` : `  <section class="topbar">
     ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'baskets') ? '' : `<span class="weekline"><span class="live"></span>${scope === 'store' ? '' : `<span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · `}<b id="topcount">${(allOffers || offers).length}</b> ${esc(t.offers)}</span>`}
@@ -1987,18 +1987,18 @@ ${NAV_TOGGLE(lang)}</div></header>`}
       ${[30, 40, 50].map((b) => `<a class="rail__link" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `\u2066${b}%\u2069+` : `%${b}+`)}<span class="num">${data.offers.filter((o) => Number(o.discount_pct) >= b).length}</span></a>`).join('')}
     </div>
     <div class="rubi">
-      <div class="rubi__t"><span class="rubi__av">\u2726</span>${esc(t.rubiStrip)}</div>
+      <div class="rubi__t"><span class="rubi__av"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span>${esc(t.rubiStrip)}</div>
       <p>${esc(RUBI_T[lang] || RUBI_T.en)}</p>
       <a class="btn btn--lime btn--sm btn--block" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi"${isHome ? ' aria-controls="rubi-sheet"' : ''}>${esc(t.myList)}</a>
     </div>
   </aside><div class="main-col">` : ''}
   ${scope === 'searchIndex' ? searchIndexBlock(lang) : scope === 'baskets' ? basketsBlock(lang) : scope === 'brand' ? brandBlock(lang, route) : scope === 'best' ? bestBlock(lang) : scope === 'compare' ? compareBlock(lang, route) : scope === 'drops' ? dropsBlock(lang) : scope === 'monthly' ? monthlyBlock(lang) : scope === 'calendar' ? calendarTable(lang) : scope === 'list' ? `<section id="list-root" class="listpage"></section>` : scope === 'catalog' || MODERN ? '' : `<section class="controls">
-    <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}"></label>
-    ${NO_GRID ? '' : `<button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>${esc(t.filter)}</span><span class="fcount" id="fcount" hidden>0</span></button>`}
+    <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}"></label>
+    ${NO_GRID ? '' : `<button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>${esc(t.filter)}</span><span class="fcount" id="fcount" hidden>0</span></button>`}
   </section>`}
   ${MODERN || (scope === 'store' || scope === 'catalog' || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<div class="chips storerow">${storeChips}</div>`}
   ${MODERN || !isHome ? '' : `<div class="chips dealrow">${[30, 40, 50].map((b) => `<a class="chip" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `خصم \u2066${b}%\u2069 وأكثر` : lang === 'tr' ? `%${b} ve üzeri` : lang === 'ru' ? `скидка ${b}% и больше` : `${b}% off and more`)}</a>`).join('')}</div>`}
-  ${MODERN || !isHome ? '' : `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi"${isHome ? ' aria-controls="rubi-sheet"' : ''}><span class="rubi-badge" aria-hidden="true">\u2726</span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>`}
+  ${MODERN || !isHome ? '' : `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi"${isHome ? ' aria-controls="rubi-sheet"' : ''}><span class="rubi-badge" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>`}
   ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') || scope === 'catalog' ? '' : `<div class="${MODERN ? 'shead' : 'sectrow'}"><h2 class="${MODERN ? 'h2' : ''}">${esc(t.allOffers)}${MODERN ? ` <span class="shead__count num">${(allOffers || offers).length}</span>` : ''}</h2>${MODERN ? `<button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet">${esc(t.filter)}</button><div class="sorts" role="group" aria-label="${esc(t.sortBy)}">${[['smart', t.sortSmart], ['disc', t.sortDisc], ['asc', t.sortAsc], ['desc', t.sortDesc]].map(([k, lab], i) => `<button type="button" data-sort="${k}"${i === 0 ? ' aria-current="true"' : ''}>${esc(lab)}</button>`).join('')}</div>` : `<span class="sortnote">${esc(t.sortSmart)}</span>`}</div>`}
   ${NO_GRID ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => (MODERN ? cardModern : cardHTML)(o, lang, { link: scope === 'catalog' ? OFFER_BY_ID.has(o.id) : true })).join('\n')}</div>`}
   ${NO_GRID ? '' : `<div id="empty" class="empty" style="display:none"><p id="empty-msg">${esc(t.noResults)}</p><button class="chip" type="button" data-clear="all">${esc(t.clearAll)}</button></div>`}
@@ -2413,7 +2413,7 @@ ${HEAD_NAV(lang, t)}${NAV_TOGGLE(lang)}</div></header>
 <h1>${esc(title)}</h1>
 ${updated}
 ${body}
-<p class="backlink"><a href="${esc(pathFor({ kind: 'home' }, lang))}">← ${esc(lang === 'ar' ? 'العودة إلى العروض' : lang === 'tr' ? 'Fırsatlara dön' : 'Back to the deals')}</a></p>
+<p class="backlink"><a href="${esc(pathFor({ kind: 'home' }, lang))}"><svg class="icon-back" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg> ${esc(lang === 'ar' ? 'العودة إلى العروض' : lang === 'tr' ? 'Fırsatlara dön' : 'Back to the deals')}</a></p>
 </main>
 <footer class="site-foot"><div class="wrap foot-in">
   <div><h2>${esc(t.sources)}</h2><ul>${ACTIVE_STORES().map((st) => `<li><a href="${esc(st.url)}" target="_blank" rel="noopener nofollow">${esc(st.name)}</a></li>`).join('')}</ul></div>
@@ -3357,8 +3357,8 @@ ${NAV_TOGGLE(lang)}</div></header>
       ${o.brand ? `<div class="brandline">${BRAND_BY_SLUG.has(slugOf(o.brand)) ? `<a href="${esc(pathFor({ kind: 'brand', slug: slugOf(o.brand) }, lang))}">${esc(o.brand)}</a>` : esc(o.brand)}</div>` : ''}
       <div class="offer-price"><span class="price-big"><span class="num">${esc(moneyParts(o.price, lang).num)}</span><span class="cur">₺</span></span>${o.old_price ? `<span class="old">${money(o.old_price, lang)}</span>` : ''}${o.discount_pct ? `<span class="save">−${o.discount_pct}%</span>` : ''}</div>
       ${o.store === 'bizimtoptan' ? `<div class="casenote">${esc(t.casePrice)}</div>` : ''}
-      ${isLive && liveIso ? `<div class="offer-end"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(t.priceReadOn.replace('{d}', fmtDate(liveIso, lang)))}</div>` : ''}
-      ${endIso ? `<div class="offer-end"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(t.endsOn.replace('{d}', fmtDate(endIso, lang)))}</div>` : ''}
+      ${isLive && liveIso ? `<div class="offer-end"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(t.priceReadOn.replace('{d}', fmtDate(liveIso, lang)))}</div>` : ''}
+      ${endIso ? `<div class="offer-end"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(t.endsOn.replace('{d}', fmtDate(endIso, lang)))}</div>` : ''}
       <button class="btn-add" type="button" data-add="${esc(o.id)}"><span aria-hidden="true">+</span> ${esc(t.addToList)}</button>
       ${(() => { const g = compareGroupOf(o); return g ? `<a class="btn-compare" href="${esc(pathFor({ kind: 'compare', slug: g.slug }, lang))}">${esc((COMPARE_T[lang] || COMPARE_T.en).title)} \u2066${g.stores.size}\u2069</a>` : ''; })()}
       <a class="btn-share" href="${esc('https://wa.me/?text=' + encodeURIComponent(`${o.title} · ${money(o.price, lang)} · ${storeName} · ${SITE}${offerPath2(lang, o.id)}`))}" target="_blank" rel="noopener nofollow">${esc(t.shareWhats)}</a>
@@ -3430,7 +3430,7 @@ ${NAV_TOGGLE(lang)}</div></header>
     </div>
   </article>
   ${related.length ? `<section class="related"><h2>${esc(l.related)}</h2><div class="grid">${related.map((r) => cardHTML(r, lang)).join('\n')}</div></section>` : ''}
-  <p class="backlink"><a href="${esc(pathFor({ kind: 'home' }, lang))}">← ${esc(l.back)}</a></p>
+  <p class="backlink"><a href="${esc(pathFor({ kind: 'home' }, lang))}"><svg class="icon-back" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg> ${esc(l.back)}</a></p>
 </main>
 <footer class="site-foot"><div class="wrap foot-in">
   <div><h2>${esc(t.sources)}</h2><ul>${ACTIVE_STORES().map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener nofollow">${esc(s.name)} — ${esc(s.catalogNote[lang])}</a></li>`).join('')}</ul><p class="small">${esc(t.sourcesNote)}</p></div>
