@@ -43,6 +43,47 @@ function withDescs(snap, descs) {
 // once per isolate and reused: the isolate outlives the request, and the pointer only
 // changes when a new catalogue is published. Without this every question rebuilt the
 // whole array and answered 1102 (CPU limit) even though the read itself was small.
+// The question itself says which slice of the catalogue it needs: each word's letter
+// file already holds the five cheapest offers for that word. So a question reads one
+// or two small files and scores a few dozen rows, instead of building 9,424 offer
+// objects (which is over the free plan's 10ms on its own, before any matching).
+const FOLD_W = (x) => String(x || '').toLowerCase()
+  .replace(/ı/g, 'i').replace(/İ/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g')
+  .replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/â/g, 'a')
+  .replace(/[\u0300-\u036f]/g, '')
+  .replace(/[^a-z0-9]+/g, ' ').trim();
+const SITE_ORIGIN = 'https://aktuel-vitrin.pages.dev';
+
+async function loadChatFor(env, question) {
+  const words = [...new Set(FOLD_W(question).split(' ').filter((w) => w.length >= 3))].slice(0, 5);
+  if (!words.length) return null;
+  const rows = [];
+  const seen = new Set();
+  const letters = [...new Set(words.map((w) => w[0]))];
+  for (const l of letters) {
+    let idx = null;
+    try {
+      const r = await fetch(SITE_ORIGIN + '/data/idx/w-' + encodeURIComponent(l) + '.json', { cf: { cacheTtl: 600 } });
+      if (r.ok) idx = await r.json();
+    } catch (e) { idx = null; }
+    if (!idx) continue;
+    for (const w of words) {
+      const e = idx[w];
+      if (!e || !e[1]) continue;
+      for (const row of e[1]) {
+        if (seen.has(row[0])) continue;
+        seen.add(row[0]);
+        rows.push({ id: row[0], title: row[1], price: row[2], store: row[3], unit: row[4] || '',
+          brand: '', category: '', old_price: null, discount_pct: null, valid: null,
+          image: null, url: '', desc: null });
+      }
+    }
+  }
+  if (!rows.length) return null;
+  rows.sort((a, b) => a.price - b.price);
+  return { generated_at: null, offers: rows.slice(0, 40) };
+}
+
 let CHAT_MEMO = null;
 async function loadChat(env) {
   try {
@@ -535,7 +576,9 @@ export default {
       if (!(await cacheRate(req, 20, 60, 'rla'))) return json({ ok: false, error: 'too many requests', retry_after: 60 }, 429);
       let body;
       try { body = await req.json(); } catch { return json({ ok: false, error: 'bad json' }, 400); }
-      const snap = await loadChat(env);
+      // The question decides the slice: a few dozen rows from the letter files, never
+      // the whole catalogue. This is the path that has to fit inside 10ms.
+      const snap = await loadChatFor(env, String(body.message || ''));
       // No index yet is not an error the visitor can act on, and it must not become a
       // 5.5MB load: answer that there is nothing to match against right now.
       if (!snap || !snap.offers || !snap.offers.length) {
