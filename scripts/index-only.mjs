@@ -1,0 +1,43 @@
+// Rebuild the chat's packed index and the meta file, and put them in KV, without
+// touching the catalogue or the site. The full pipeline scrapes and builds 14,800
+// pages first, which is 40 minutes; a Worker fix that only needs the index cannot
+// wait for that. Everything here comes from data/published.json in the repo, the same
+// file the pipeline publishes, so the index cannot disagree with the catalogue.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+
+const KV_NS = process.env.KV_NAMESPACE_ID;
+const TOKEN = process.env.CLOUDFLARE_API_TOKEN;
+if (!KV_NS) throw new Error('KV_NAMESPACE_ID is not set');
+if (!TOKEN) throw new Error('CLOUDFLARE_API_TOKEN is not set');
+
+globalThis.self = globalThis;
+const require = createRequire(import.meta.url);
+require('../site/lexicon.js');
+const { dedupe, packedIndex, indexKey, IDX_POINTER } = await import('../worker/assistant.js');
+
+const published = JSON.parse(readFileSync('data/published.json', 'utf8'));
+const offers = dedupe(published.offers || []);
+if (!offers.length) throw new Error('data/published.json carries no offers');
+
+const packed = packedIndex(offers);
+const key = indexKey(published.generated_at, offers.length);
+writeFileSync('/tmp/chat-index.json', JSON.stringify(packed));
+writeFileSync('/tmp/chat-pointer.txt', key);
+const byStore = {};
+for (const o of offers) byStore[o.store] = (byStore[o.store] || 0) + 1;
+const meta = {
+  generated_at: published.generated_at,
+  offers: offers.length,
+  stores: byStore,
+  categories: offers.reduce((m, o) => { const k = o.category || 'other'; m[k] = (m[k] || 0) + 1; return m; }, {}),
+};
+writeFileSync('/tmp/chat-meta.json', JSON.stringify(meta));
+
+const env = { ...process.env, CLOUDFLARE_API_TOKEN: TOKEN };
+const put = (k, path) => execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', KV_NS, k, '--path', path, '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+put(key, '/tmp/chat-index.json');
+put(IDX_POINTER, '/tmp/chat-pointer.txt');
+put('chat:meta:v1', '/tmp/chat-meta.json');
+console.log(`index ${key}: ${offers.length} offers, records ${packed.r ? packed.r.length : 0}, ${Math.round(JSON.stringify(packed).length / 1024)} KB; pointer and meta written`);
