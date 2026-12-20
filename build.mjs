@@ -1806,7 +1806,7 @@ const NO_GRID = ['calendar', 'list', 'searchIndex', 'monthly', 'best', 'brand', 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(String(title).replace(/[\u2066-\u2069]/g, ''))}</title>
 <meta name="description" content="${esc(desc)}">
-${route.kind === 'search' ? '<meta name="robots" content="noindex,follow">' : ''}
+${route.kind === 'search' || route.kind === 'searchIndex' ? '<meta name="robots" content="noindex,follow">' : ''}
 <link rel="canonical" href="${esc(url(route, lang))}">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#103d2c">
@@ -2664,16 +2664,20 @@ const slimAll = data.offers.map((o) => {
 writeFileSync('dist/data/page.json', JSON.stringify(slimAll).replace(/</g, '\\u003c'));
 console.log(`offers file: ${Math.round(Buffer.byteLength(JSON.stringify(slimAll)) / 1024)} KB for ${slimAll.length} offers`);
 writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+const lastmodOf = (route) => {
+  if (route && route.kind === 'store') return String(lastReadAtOf(route.store) || data.generated_at).slice(0, 10);
+  return data.generated_at.slice(0, 10);
+};
 const urls = [];
 for (const route of routes) {
   // A search result page is a way in, not a page to index: it was 83 of the sitemap's
   // 14,795 URLs and every one of them is a duplicate of the offers it lists.
-  if (route.kind === 'search') continue;
+  if (route.kind === 'search' || route.kind === 'searchIndex') continue;
   const sitemapLink = (l) => (route.kind === 'search' ? SITE + staplePath(route.q, l) : url(route, l));
   const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${sitemapLink(l)}"/>`).join('\n');
   for (const l of LANGS) {
     if (route.kind === 'search' && route.lang !== l) continue;
-    urls.push(`  <url>\n    <loc>${sitemapLink(l)}</loc>\n    <lastmod>${data.generated_at.slice(0, 10)}</lastmod>\n${alts}\n  </url>`);
+    urls.push(`  <url>\n    <loc>${sitemapLink(l)}</loc>\n    <lastmod>${lastmodOf(route)}</lastmod>\n${alts}\n  </url>`);
   }
 }
 writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`);
@@ -3198,10 +3202,6 @@ for (let i = 0; i < jobs.length; i += 40) {
 // on the same day, which is true of none of them. A store page changes when that
 // chain was last read, an offer page when its own row was read, everything else when
 // the build ran.
-const lastmodOf = (route) => {
-  if (route && route.kind === 'store') return String(lastReadAtOf(route.store) || data.generated_at).slice(0, 10);
-  return data.generated_at.slice(0, 10);
-};
 const allUrls = [];
 for (const route of routes) {
   const sitemapLink = (l) => (route.kind === 'search' ? SITE + staplePath(route.q, l) : url(route, l));
