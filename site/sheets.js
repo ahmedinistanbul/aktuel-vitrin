@@ -7,6 +7,7 @@
     el.hidden = false;
     document.documentElement.classList.add('sheet-open');
     open = el;
+    syncViewport();
     var f = el.querySelector('input, select, button');
     if (f) setTimeout(function () { try { f.focus(); } catch (e) {} }, 60);
   }
@@ -36,10 +37,13 @@
     root.style.setProperty('--vvh', vv.height + 'px');
     root.style.setProperty('--vvt', vv.offsetTop + 'px');
   }
+  // Nothing here runs at load. The values only matter while a sheet is open, and the
+  // stylesheet already carries a 100vh fallback for them, so publishing them during
+  // the first paint only bought a forced style and layout of the whole page before
+  // the browser needed one.
   if (vv) {
-    vv.addEventListener('resize', syncViewport);
-    vv.addEventListener('scroll', syncViewport);
-    syncViewport();
+    vv.addEventListener('resize', function () { if (open) syncViewport(); });
+    vv.addEventListener('scroll', function () { if (open) syncViewport(); });
   }
 
   var box = document.getElementById('active-filters');
