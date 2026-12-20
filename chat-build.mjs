@@ -37,11 +37,12 @@ const NAV_WORDS = {
   ar: { best: 'أقوى الخصومات', monthly: 'مؤشر الأسعار' },
   en: { best: 'Biggest discounts', monthly: 'Price index' },
   tr: { best: 'En iyi indirimler', monthly: 'Fiyat endeksi' },
+  ru: { best: 'Самые большие скидки', monthly: 'Индекс цен' },
 };
 const BRAND = (() => { try { return JSON.parse(readFileSync('data/brand.json', 'utf8')); } catch { return { ar: 'أكتويل فيترين', en: 'Aktüel Vitrin', tr: 'Aktüel Vitrin' }; } })();
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-const LANGS = ['ar', 'en', 'tr'];
+const LANGS = ['ar', 'en', 'tr', 'ru'];
 
 // The chat page carries the same legal row as every other page. Same manifest, same
 // rule: no manifest entry, no link, and nothing pointing at a page that was not built.
@@ -95,6 +96,19 @@ const T = {
     suggestions: ['500 liralık haftalık sepet', '200 liraya en ucuz günlük sepet', '2000 liralık aylık, sütsüz'],
     openOffer: 'Fırsat detayı', err: 'Bir hata oldu, tekrar dene.', cheaperAt: 'Daha ucuz:', alsoAt: 'Ayrıca', alternatives: 'Daha ucuz alternatifler', fits: 'bütçeye giriyor', stillOver: 'hâlâ bütçe üstü', restored: 'Bu son sepetin, buradan devam et.', askPh: 'Rubi’ye sor…', askSend: 'Sor', askThink: 'Düşünüyorum…', askErr: 'Şu an cevap veremedim, tekrar dene.',
     home: 'Ana sayfa', stores: 'Marketler', chat: 'Sepet',
+  },
+  ru: {
+    htmlLang: 'ru', dir: 'ltr', name: 'Русский',
+    title: `Соберите корзину под свой бюджет — ${BRAND.ru || 'Aktüel Vitrin'}`,
+    h1: 'Назовите бюджет — соберём корзину из скидок этой недели',
+    lead: 'Укажите бюджет и срок (день, неделя, месяц), и мы соберём корзину из реальных акций сайта, с ценами и ссылками. Продукт, которого нет в каталоге, не добавляем, цену не придумываем.',
+    budget: 'Бюджет (₺)', period: 'Срок', day: 'День', week: 'Неделя', month: 'Месяц',
+    placeholder: 'например: 500 лир на неделю, без мяса', send: 'Собрать корзину', thinking: 'Собираю…',
+    total: 'Итого', budgetWord: 'Бюджет', left: 'Остаток', items: 'товаров', leftOut: 'Не поместилось',
+    empty: 'Под этот бюджет товаров нет.', needBudget: 'Сначала укажите бюджет.',
+    suggestions: ['Корзина на неделю за 500 лир', 'Самая дешёвая корзина на день за 200 лир', 'На месяц за 2000 лир, без молочного'],
+    openOffer: 'Подробнее об акции', err: 'Что-то пошло не так, попробуйте ещё раз.', cheaperAt: 'Дешевле в', alsoAt: 'Также в', alternatives: 'Что дешевле', fits: 'входит в бюджет', stillOver: 'всё ещё дороже бюджета', restored: 'Это ваша прошлая корзина, продолжайте с неё.', askPh: 'Спросите Руби…', askSend: 'Спросить', askThink: 'Думаю…', askErr: 'Сейчас не могу ответить, попробуйте ещё раз.',
+    home: 'Главная', stores: 'Магазины', chat: 'Корзина',
   },
 };
 
