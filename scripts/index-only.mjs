@@ -35,7 +35,11 @@ const byStore = {};
 for (const o of offers) byStore[o.store] = (byStore[o.store] || 0) + 1;
 const meta = {
   generated_at: published.generated_at,
-  offers: offers.length,
+  // The count the site shows, not the count after dedupe: 40 rows are the same
+  // product listed twice, and the chat hides the duplicate while the pages still
+  // count it. Reporting the deduped number made the API disagree with the site.
+  offers: (published.offers || []).length,
+  chat_offers: offers.length,
   stores: byStore,
   categories: offers.reduce((m, o) => { const k = o.category || 'other'; m[k] = (m[k] || 0) + 1; return m; }, {}),
 };
