@@ -2689,7 +2689,17 @@ const FOLD = (x) => String(x || '').toLowerCase()
   .replace(/ı/g, 'i').replace(/İ/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g')
   .replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/â/g, 'a')
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-  .replace(/[^a-z0-9]+/g, ' ').trim();
+  .replace(/[^a-z0-9\u0600-\u06FF\u0400-\u04FF]+/g, ' ').trim();
+// One file per first letter, but Arabic and Cyrillic keys cannot be file names worth
+// trusting on every host, so those words share one bucket each.
+const bucketOf = (w) => {
+  const c = w[0];
+  if (/[a-z0-9]/.test(c)) return c;
+  const cp = c.codePointAt(0);
+  if (cp >= 0x600 && cp <= 0x6ff) return 'ar';
+  if (cp >= 0x400 && cp <= 0x4ff) return 'ru';
+  return 'xx';
+};
 const wordIndex = new Map();
 for (const o of data.offers) {
   const words = new Set(FOLD([o.title, o.brand, o.category].filter(Boolean).join(' ')).split(' ').filter((w) => w.length >= 3));
@@ -2702,10 +2712,39 @@ for (const o of data.offers) {
   }
 }
 for (const e of wordIndex.values()) { e.top.sort((a, b) => a[2] - b[2]); e.top.length = Math.min(5, e.top.length); }
+// The same offer, reachable by its Arabic, English and Russian name too: a shopper who
+// types "حليب" or "milk" or "молоко" gets the rows that "süt" already holds. Aliases
+// only add a key; they never replace a word the catalogue itself carries, and a group
+// with no offer behind it writes nothing.
+let aliasGroups = 0, aliasKeys = 0;
+try {
+  const aliasFile = JSON.parse(readFileSync('data/aliases.json', 'utf8'));
+  for (const g of aliasFile.groups || []) {
+    const rows = new Map();
+    for (const k of [...(g.tr || []), ...(g.ar || []), ...(g.en || []), ...(g.ru || [])]) {
+      const e = wordIndex.get(FOLD(k));
+      if (e) for (const row of e.top) rows.set(row[0], row);
+    }
+    if (!rows.size) continue;
+    const top = [...rows.values()].sort((a, b) => a[2] - b[2]).slice(0, 5);
+    const n = rows.size;
+    for (const k of [...(g.tr || []), ...(g.ar || []), ...(g.en || []), ...(g.ru || [])]) {
+      for (const w of FOLD(k).split(' ').filter(Boolean)) {
+        if (wordIndex.has(w)) continue;
+        wordIndex.set(w, { n, top: top.slice() });
+        aliasKeys++;
+      }
+    }
+    aliasGroups++;
+  }
+} catch (e) {
+  if (e.code !== 'ENOENT') throw e;
+}
+console.log(`aliases: ${aliasGroups} groups, ${aliasKeys} extra keys`);
 mkdirSync('dist/data/idx', { recursive: true });
 const byLetter = new Map();
 for (const [w, e] of wordIndex) {
-  const b = w[0];
+  const b = bucketOf(w);
   if (!byLetter.has(b)) byLetter.set(b, {});
   byLetter.get(b)[w] = [e.n, e.top];
 }
