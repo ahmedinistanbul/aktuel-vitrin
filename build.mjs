@@ -2,10 +2,11 @@
 import { createHash } from 'node:crypto';
 import { buildThumbs } from './scripts/thumbs.mjs';
 import { largeImage, chainMaxWidth } from './pipeline/images.mjs';
-import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, appendFileSync, mkdirSync, rmSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
 import { fixBrandUnit, fixDiscount, brandFromTitle, brandKey } from './scripts/ingest/rowrules.mjs';
 import { parseSize, unitPrice } from './pipeline/size.mjs';
 import { freshnessFromDisk } from './scripts/ingest/freshness.mjs';
+import { dedupeOffers } from './scripts/ingest/dedupe.mjs';
 import { lastReadAt } from './scripts/storepage.mjs';
 import { buildPriceHistory, deltaFor } from './scripts/pricehistory.mjs';
 import { perUnitOf, sameProductElsewhere as sameProductIn } from './scripts/unitprice.mjs';
@@ -266,6 +267,31 @@ console.log(`images: ${imageUpgraded} offers now point at the chain's largest fi
     if (m && m < 500) byStore[o.store] = (byStore[o.store] || 0) + 1;
   }
   console.log(`images: ${small} offers are on chains that publish nothing wider than 500px ${JSON.stringify(byStore)}`);
+}
+
+// One product under two product codes is one card, not two. The rule and its guards
+// live in scripts/ingest/dedupe.mjs; here it is applied to the catalogue the site is
+// built from, so the pages, dist/data/offers.json and data/published.json all show
+// the same set. What was removed is written down: the run log carries the count per
+// store, data/dedupe-log.jsonl keeps the rows, and the pipeline's build step reads
+// data/dedupe-last.json into its own record.
+const DEDUPE = dedupeOffers(data.offers);
+data.offers = DEDUPE.offers;
+{
+  const perStore = Object.entries(DEDUPE.byStore).sort((a, b) => b[1] - a[1]);
+  const line = perStore.map(([st, n]) => `${st} ${n}`).join(', ');
+  console.log(`duplicates: ${DEDUPE.removed.length} row(s) removed${line ? ` (${line})` : ''}`);
+  const record = {
+    at: new Date().toISOString(),
+    removed: DEDUPE.removed.length,
+    by_store: DEDUPE.byStore,
+    rows: DEDUPE.removed,
+  };
+  writeFileSync('data/dedupe-last.json', JSON.stringify(record, null, 1));
+  // The build runs once per language; one line per pipeline run is enough, and the
+  // first pass is the one that writes it.
+  const firstPass = (process.env.PAGES || 'ar,en,tr').split(',')[0] === 'ar';
+  if (firstPass) appendFileSync('data/dedupe-log.jsonl', JSON.stringify(record) + '\n');
 }
 
 const LANGS = ['ar', 'en', 'tr', 'ru'];
