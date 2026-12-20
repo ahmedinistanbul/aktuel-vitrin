@@ -16,8 +16,11 @@ import { createHash } from 'node:crypto';
 
 export const THUMB_WIDTHS = [320, 640];
 
-export async function buildThumbs(items, outDir, widths = THUMB_WIDTHS) {
+export async function buildThumbs(items, outDir, widths = THUMB_WIDTHS, opts = {}) {
+  const { concurrency = 6, timeoutMs = 5000, budgetMs = 15 * 60 * 1000 } = opts;
   const map = new Map();
+  const stats = { attempted: 0, ok: 0, failed: 0, bytes: 0, budgetHit: false };
+  const startedAt = Date.now();
   let sharp;
   try {
     sharp = (await import('sharp')).default;
@@ -25,14 +28,18 @@ export async function buildThumbs(items, outDir, widths = THUMB_WIDTHS) {
     return map; // no image library on this machine: every card keeps its own URL
   }
   mkdirSync(outDir, { recursive: true });
-  for (const { id, url } of items) {
-    if (!id || !url || !/^https?:/.test(url)) continue;
+  // Six at a time, five seconds each, and a hard budget for the whole step: a chain
+  // that refuses every request must cost minutes, never the job's timeout.
+  let next = 0;
+  const one = async ({ id, url }) => {
+    stats.attempted++;
+    if (!id || !url || !/^https?:/.test(url)) { stats.failed++; return; }
     try {
       // Watsons and Vatan answer 403 to a plain fetch and 200 to a browser asking for
       // an image from their own page, so the request looks like that one.
       const origin = new URL(url).origin;
       const res = await fetch(url, {
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.timeout(timeoutMs),
         headers: {
           'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
           accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
@@ -40,9 +47,9 @@ export async function buildThumbs(items, outDir, widths = THUMB_WIDTHS) {
           referer: origin + '/',
         },
       });
-      if (!res.ok) continue;
+      if (!res.ok) { stats.failed++; return; }
       const buf = Buffer.from(await res.arrayBuffer());
-      if (buf.length < 200) continue; // a 1-byte placeholder is not a picture
+      if (buf.length < 200) { stats.failed++; return; } // a 1-byte placeholder is not a picture
       const hash = createHash('sha1').update(buf).digest('hex').slice(0, 12);
       const files = {};
       for (const w of widths) {
@@ -54,9 +61,21 @@ export async function buildThumbs(items, outDir, widths = THUMB_WIDTHS) {
         files[w] = name;
       }
       map.set(id, { hash, files });
+      stats.ok++;
+      stats.bytes += buf.length;
     } catch {
       // keep the chain's URL for this one
+      stats.failed++;
     }
-  }
-  return map;
+  };
+  const lane = async () => {
+    for (;;) {
+      if (Date.now() - startedAt > budgetMs) { stats.budgetHit = true; return; }
+      const idx = next++;
+      if (idx >= items.length) return;
+      await one(items[idx]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, lane));
+  return { map, stats };
 }
