@@ -74,10 +74,17 @@
   // Where each product's picture lives, one small file per first letter of the id.
   // The word file carries no URL per row; this map does, and it is fetched once for
   // the letters the results actually need.
+  // The same bucket the build wrote: first letter of the id plus a hash of the whole
+  // id modulo four, because one letter alone would be a file too big to be quick.
+  function imgBucketOf(id) {
+    var t = String(id).toLowerCase(), h = 0;
+    for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) & 0xffff;
+    return (t.charAt(0) || 'x') + (h % 4);
+  }
   function imgBuckets(rows) {
     var seen = {}, out = [];
     for (var i = 0; i < rows.length; i++) {
-      var b = bucketOf(String(rows[i][0]).toLowerCase());
+      var b = imgBucketOf(rows[i][0]);
       if (!seen[b]) { seen[b] = 1; out.push(b); }
     }
     return out;
