@@ -21,6 +21,9 @@ on:
       archive_sha256:
         description: 'SHA-256 of the archive this commit was built from (optional)'
         required: false
+      fail_at:
+        description: 'Self-test. Fail this step on purpose (for example dist-gate) to prove a red run publishes nothing.'
+        required: false
 
 concurrency:
   group: pipeline
@@ -122,6 +125,7 @@ jobs:
           ARGS=""
           if [ -n "${{ inputs.chain }}" ]; then ARGS="$ARGS --chain ${{ inputs.chain }}"; fi
           if [ "${{ inputs.dry }}" = "true" ]; then ARGS="$ARGS --dry --no-deploy"; fi
+          if [ -n "${{ inputs.fail_at }}" ]; then ARGS="$ARGS --fail-at ${{ inputs.fail_at }}"; fi
           node scripts/pipeline.mjs $ARGS
 
       # The fallback alert, and only the fallback.
