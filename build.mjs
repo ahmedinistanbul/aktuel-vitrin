@@ -2334,23 +2334,26 @@ const THUMBS = await (async () => {
     if (!/^https?:/.test(u)) return false;
     try { return SLOW_IMAGE_HOST.test(new URL(u).hostname); } catch { return false; }
   };
-  const queues = STORES
-    .map((st) => sortOffers(data.offers.filter((o) => o.store === st.id)).filter(slowHost))
-    .filter((q) => q.length);
-  const wide = [];
-  const wideSeen = new Set();
-  for (let round = 0; wide.length < TOP_OFFERS_FOR_PICTURES; round++) {
+  // The order is the order people arrive in: the home page's own grid first, then the
+  // first page of every store, then the rest of the catalogue a store at a time so one
+  // big chain cannot take the whole budget.
+  const HOME_CARDS = 40;
+  const FIRST_PAGE = 40;
+  const ordered = [];
+  const taken = new Set();
+  const push = (o) => { if (o && !taken.has(o.id) && slowHost(o)) { taken.add(o.id); ordered.push(o); } };
+  for (const o of sortOffers(data.offers.filter((o) => !NOT_GROCERY_CATS.has(o.category))).slice(0, HOME_CARDS)) push(o);
+  for (const st of STORES) for (const o of sortOffers(data.offers.filter((o) => o.store === st.id)).slice(0, FIRST_PAGE)) push(o);
+  const rest = STORES.map((st) => sortOffers(data.offers.filter((o) => o.store === st.id)));
+  for (let round = 0; ordered.length < TOP_OFFERS_FOR_PICTURES; round++) {
     let took = 0;
-    for (const q of queues) {
-      if (wide.length >= TOP_OFFERS_FOR_PICTURES) break;
-      const o = q[round];
-      if (!o || wideSeen.has(o.id)) continue;
-      wideSeen.add(o.id);
-      wide.push({ id: o.id, url: o.image });
-      took++;
+    for (const q of rest) {
+      if (ordered.length >= TOP_OFFERS_FOR_PICTURES) break;
+      if (q[round]) { push(q[round]); took++; }
     }
     if (!took) break;
   }
+  const wide = ordered.slice(0, TOP_OFFERS_FOR_PICTURES).map((o) => ({ id: o.id, url: o.image }));
   // Pictures are the only part of the deployment that grows a file at a time, and
   // Cloudflare Pages refuses a deploy past 20,000 files. The last build recorded what
   // the pages alone cost (data/file-budget.json), so the pictures stop at 18,000 and
