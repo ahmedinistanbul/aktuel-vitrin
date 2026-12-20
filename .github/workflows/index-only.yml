@@ -1,0 +1,28 @@
+name: index-only
+
+# The chat answers from a packed index in KV. Rebuilding the whole site to refresh it
+# takes 40 minutes; this does only the index, from the catalogue already in the repo,
+# so a Worker fix can be measured in minutes instead of behind a full pipeline queue.
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: index-only
+  cancel-in-progress: true
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: build and publish the chat index
+        env:
+          KV_NAMESPACE_ID: ${{ secrets.KV_NAMESPACE_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/index-only.mjs
