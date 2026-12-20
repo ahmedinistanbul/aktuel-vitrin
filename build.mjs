@@ -721,6 +721,9 @@ const STORES = [
   // store page like every other chain: without this line its offers were in the data
   // and its /store/ URL answered 404.
   { id: 'onurmarket', name: 'Onur Market', url: 'https://kurumsal.onurmarket.com/tr/kampanyalar/insertlerimiz?region=istanbul', catalogNote: { ar: 'كتالوج أونور', en: 'Onur insert', tr: 'Onur insert' } },
+  // Metro's insert prints unit prices, not pack prices: every price is per 100 g,
+  // so the card and the offer page have to say so or the number reads as a pack.
+  { id: 'metro', name: 'Metro', url: 'https://brosurler.metro-tr.com/', catalogNote: { ar: 'كتالوج Metro - الأسعار أسعار وحدة (لكل 100 جم)', en: 'Metro catalogue - prices are unit prices per 100 g', tr: 'Metro kataloğu - fiyatlar 100 g birim fiyatıdır' } },
 ];
 
 // Russian names for the same catalogue lines. Added here, beside the stores, so a
@@ -734,6 +737,7 @@ const RU_STORE_NOTES = {
   hakmarexpress: 'Цены Hakmar Express онлайн', gratis: 'Цены Gratis', mopas: 'Каталог Mopaş',
   kimmarket: 'Каталог Kim Market', watsons: 'Цены магазина', teknosa: 'Акции Tekno Fırsat',
   vatan: 'Кампании Vatan', onurmarket: 'Каталог Onur Market',
+  metro: 'Каталог Metro (цена за 100 г)',
 };
 for (const st of STORES) if (st.catalogNote && RU_STORE_NOTES[st.id]) st.catalogNote.ru = RU_STORE_NOTES[st.id];
 const STORE_BY_ID = Object.fromEntries(STORES.map((x) => [x.id, x]));
