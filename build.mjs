@@ -1180,8 +1180,12 @@ const thumbFileOf = (o, widths = [640, 668, 320]) => {
   for (const w of widths) if (th.files[w]) return th.files[w];
   return null;
 };
+// One chain publishes its bulletin as page scans, so a few offers have no picture at
+// all. An <img src=""> reads as a broken tile; the placeholder is a local file that
+// says the same thing without pretending to be a photo.
+const NO_PHOTO = '/assets/ph.svg';
 const imgOf = (o) => {
-  if (!o.image) return '';
+  if (!o.image) return NO_PHOTO;
   const local = o.store === 'vatan' ? VATAN_FILE(o.image) : null;
   if (local) return local;
   const own = thumbFileOf(o);
@@ -1800,8 +1804,9 @@ const NO_GRID = ['calendar', 'list', 'searchIndex', 'monthly', 'best', 'brand', 
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)}</title>
+<title>${esc(String(title).replace(/[\u2066-\u2069]/g, ''))}</title>
 <meta name="description" content="${esc(desc)}">
+${route.kind === 'search' ? '<meta name="robots" content="noindex,follow">' : ''}
 <link rel="canonical" href="${esc(url(route, lang))}">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#103d2c">
@@ -2255,6 +2260,19 @@ ${(sec.body || []).map(block).join('\n')}
 <title>${esc(title)} — ${esc(BRAND[lang])}</title>
 <meta name="description" content="${esc(desc)}">
 <meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(title)} — ${esc(BRAND[lang])}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${esc(here)}">
+<meta property="og:site_name" content="${esc(BRAND[lang])}">
+<meta property="og:locale" content="${lang === 'ar' ? 'ar_TR' : lang === 'tr' ? 'tr_TR' : lang === 'ru' ? 'ru_RU' : 'en_GB'}">
+<meta property="og:image" content="${SITE}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)} — ${esc(BRAND[lang])}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${SITE}/assets/og.png">
 <link rel="canonical" href="${esc(here)}">
 ${alts}
 ${ICON_LINKS}
@@ -2328,6 +2346,7 @@ writeFileSync('dist/manifest.webmanifest', JSON.stringify({
     { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
   ],
 }, null, 2) + '\n');
+copyFileSync('site/ph.svg', 'dist/assets/ph.svg');
 copyFileSync('site/app.css', 'dist/assets/app.css');
 copyFileSync('site/vitrin.css', 'dist/assets/vitrin.css');
 copyFileSync('site/app.js', 'dist/assets/app.js');
@@ -2647,6 +2666,9 @@ console.log(`offers file: ${Math.round(Buffer.byteLength(JSON.stringify(slimAll)
 writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 const urls = [];
 for (const route of routes) {
+  // A search result page is a way in, not a page to index: it was 83 of the sitemap's
+  // 14,795 URLs and every one of them is a duplicate of the offers it lists.
+  if (route.kind === 'search') continue;
   const sitemapLink = (l) => (route.kind === 'search' ? SITE + staplePath(route.q, l) : url(route, l));
   const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${sitemapLink(l)}"/>`).join('\n');
   for (const l of LANGS) {
@@ -2995,7 +3017,8 @@ function pageOffer(lang, o, related) {
 ${alts}
 <link rel="alternate" hreflang="x-default" href="${esc(SITE + offerPath2('ar', o.id))}">
 <meta property="og:type" content="product"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
-<meta property="og:image" content="${esc(/^https?:/.test(img) ? img : SITE + img)}"><meta property="og:url" content="${esc(SITE + offerPath2(lang, o.id))}">
+<meta property="og:image" content="${esc(img && img !== NO_PHOTO ? (/^https?:/.test(img) ? img : SITE + img) : SITE + '/assets/og.png')}"><meta property="og:url" content="${esc(SITE + offerPath2(lang, o.id))}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${esc(img && img !== NO_PHOTO ? (/^https?:/.test(img) ? img : SITE + img) : SITE + '/assets/og.png')}">
 <meta name="theme-color" content="#FAF6F0">
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/manrope-latin.woff2" crossorigin>
 <link rel="stylesheet" href="${asset('app.css')}">
@@ -3171,19 +3194,27 @@ for (let i = 0; i < jobs.length; i += 40) {
 }
 
 // sitemap, now with every offer page
+// A single lastmod for all 14,795 URLs told a search engine that every page changed
+// on the same day, which is true of none of them. A store page changes when that
+// chain was last read, an offer page when its own row was read, everything else when
+// the build ran.
+const lastmodOf = (route) => {
+  if (route && route.kind === 'store') return String(lastReadAtOf(route.store) || data.generated_at).slice(0, 10);
+  return data.generated_at.slice(0, 10);
+};
 const allUrls = [];
 for (const route of routes) {
   const sitemapLink = (l) => (route.kind === 'search' ? SITE + staplePath(route.q, l) : url(route, l));
   const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${sitemapLink(l)}"/>`).join('\n');
   for (const l of LANGS) {
     if (route.kind === 'search' && route.lang !== l) continue;
-    allUrls.push(`  <url>\n    <loc>${sitemapLink(l)}</loc>\n    <lastmod>${data.generated_at.slice(0, 10)}</lastmod>\n${alts}\n  </url>`);
+    allUrls.push(`  <url>\n    <loc>${sitemapLink(l)}</loc>\n    <lastmod>${lastmodOf(route)}</lastmod>\n${alts}\n  </url>`);
   }
 }
 for (const o of data.offers) {
   const u = SITE + '/offer/' + o.id + '/';
   const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${u}${l === 'ar' ? '' : '?lang=' + l}"/>`).join('\n');
-  allUrls.push(`  <url>\n    <loc>${u}</loc>\n    <lastmod>${data.generated_at.slice(0, 10)}</lastmod>\n${alts}\n  </url>`);
+  allUrls.push(`  <url>\n    <loc>${u}</loc>\n    <lastmod>${String(o.read_at || data.generated_at).slice(0, 10)}</lastmod>\n${alts}\n  </url>`);
 }
 if (process.env.SITEMAP === '1') {
   // One 8.5 MB file of 14,775 URLs, each with six hreflang alternates, is what Google
