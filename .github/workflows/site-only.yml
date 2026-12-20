@@ -1,0 +1,32 @@
+name: site-only
+
+# Build the site from the catalogue already in the repo and deploy it: no shop is read
+# again. A code change does not need new prices, and waiting behind a full scrape made
+# every fix cost the length of the data pipeline. The scrape stays on its own schedule.
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: site-only
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: build, gate, deploy and publish the index
+        env:
+          SITE_ONLY: '1'
+          KV_NAMESPACE_ID: ${{ secrets.KV_NAMESPACE_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_TO: ${{ secrets.ALERT_TO }}
+          ALERT_FROM: ${{ secrets.ALERT_FROM }}
+        run: node scripts/pipeline.mjs
