@@ -2241,17 +2241,24 @@ for (const f of readdirSync('site/fonts')) if (f.endsWith('.woff2')) copyFileSyn
 const THUMBS = await (async () => {
   const seen = new Set();
   const items = [];
-  const add = (list) => {
-    for (const o of list.slice(0, 6)) {
-      if (seen.has(o.id)) continue;
-      seen.add(o.id);
-      items.push({ id: o.id, url: imgOf(o) });
-    }
+  const add1 = (o) => {
+    if (seen.has(o.id)) return;
+    seen.add(o.id);
+    items.push({ id: o.id, url: imgOf(o) });
   };
+  const add = (list) => { for (const o of list.slice(0, 6)) add1(o); };
   add(sortOffers(data.offers));
   for (const st of STORES) add(sortOffers(data.offers.filter((o) => o.store === st.id)));
-  const map = await buildThumbs(items, 'dist/assets/thumbs');
-  if (map.size) console.log(`thumbs: ${map.size} of ${items.length} first-row pictures resized`);
+  // Two chains refuse a browser request for their own pictures, so every card past
+  // the first row had no image at all. Their whole catalogue is copied here instead:
+  // the step runs six at a time with a five-second timeout and a hard budget, and a
+  // picture that will not come is simply not a thumb - the card keeps the placeholder.
+  const BLOCKED = new Set(['watsons', 'vatan']);
+  for (const o of data.offers) if (BLOCKED.has(o.store)) add1(o);
+  const { map, stats } = await buildThumbs(items, 'dist/assets/thumbs');
+  if (stats) {
+    console.log(`thumbs: ${stats.ok} of ${stats.attempted} pictures copied, ${stats.failed} failed, ${(stats.bytes / 1048576).toFixed(1)} MB downloaded${stats.budgetHit ? ' (budget reached)' : ''}`);
+  }
   return map;
 })();
 
