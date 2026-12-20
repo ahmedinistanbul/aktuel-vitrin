@@ -12,7 +12,9 @@
 
   var API = document.body.getAttribute('data-api') || '';
   var LANG = document.documentElement.getAttribute('lang') || 'ar';
-  var BADGE = { bim: 'BİM', sok: 'Şok', a101: 'A101', migros: 'Migros', carrefoursa: 'CarrefourSA', bizimtoptan: 'Bizim Toptan', hakmar: 'Hakmar', hakmarexpress: 'Hakmar Express', happy: 'Happy Center', gratis: 'Gratis', watsons: 'Watsons', rossmann: 'Rossmann', mopas: 'Mopaş', tarimkredi: 'Tarım Kredi', teknosa: 'Teknosa', vatan: 'Vatan Bilgisayar', kimmarket: 'Kim Market', ikea: 'IKEA', macrocenter: 'Macrocenter', yunus: 'Yunus', onurmarket: 'Onur Market' };
+  // Every chain the catalogue carries, with the name it writes on its own badge. A
+  // missing key used to print the raw id in lower case ("gurmar").
+  var BADGE = { bim: 'BİM', sok: 'Şok', a101: 'A101', migros: 'Migros', carrefoursa: 'CarrefourSA', bizimtoptan: 'Bizim Toptan', hakmar: 'Hakmar', hakmarexpress: 'Hakmar Express', happy: 'Happy Center', gratis: 'Gratis', watsons: 'Watsons', rossmann: 'Rossmann', mopas: 'Mopaş', tarimkredi: 'Tarım Kredi', teknosa: 'Teknosa', vatan: 'Vatan Bilgisayar', kimmarket: 'Kim Market', ikea: 'IKEA', macrocenter: 'Macrocenter', yunus: 'Yunus', onurmarket: 'Onur Market', gurmar: 'Gürmar', metro: 'Metro', onur: 'Onur Market', file: 'File Market', sec: 'Seç Market' };
   var LIMIT = 60;
 
   var head = document.getElementById('search-head');
@@ -165,7 +167,10 @@
     return { hits: [], near: near.slice(0, 6) };
   }
 
-  fetch(file, { credentials: 'omit' })
+  // The page starts this fetch in <head>, before this script is parsed, so the letter
+  // file is already travelling while the rest of the page loads.
+  var early = (window.__idxFetch && window.__idxFetch[file]) || null;
+  (early || fetch(file, { credentials: 'omit' }))
     .then(function (r) { return r.ok ? r.json() : {}; })
     .then(function (idx) {
       var got = lookup(idx || {});
