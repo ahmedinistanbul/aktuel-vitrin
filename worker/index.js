@@ -51,15 +51,29 @@ const FOLD_W = (x) => String(x || '').toLowerCase()
   .replace(/ı/g, 'i').replace(/İ/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g')
   .replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/â/g, 'a')
   .replace(/[\u0300-\u036f]/g, '')
-  .replace(/[^a-z0-9]+/g, ' ').trim();
+  .replace(/[^a-z0-9\u0600-\u06FF]+/g, ' ').trim();
 const SITE_ORIGIN = 'https://aktuel-vitrin.pages.dev';
 
+// A question already names the slice of the catalogue it needs: the word index holds,
+// per word, the five cheapest offers that carry it. So answering reads one small file
+// per first letter instead of building 9,464 offer objects, which is over the free
+// plan's 10ms on its own.
 async function loadChatFor(env, question) {
   const words = [...new Set(FOLD_W(question).split(' ').filter((w) => w.length >= 3))].slice(0, 5);
   if (!words.length) return null;
+  // Same bucketing as the build: latin letters stand alone, Arabic and Cyrillic share
+  // one file each.
+  const bucketOf = (w) => {
+    const c = w[0];
+    if (/[a-z0-9]/.test(c)) return c;
+    const cp = c.codePointAt(0);
+    if (cp >= 0x600 && cp <= 0x6ff) return 'ar';
+    if (cp >= 0x400 && cp <= 0x4ff) return 'ru';
+    return 'xx';
+  };
+  const letters = [...new Set(words.map(bucketOf))];
   const rows = [];
   const seen = new Set();
-  const letters = [...new Set(words.map((w) => w[0]))];
   for (const l of letters) {
     let idx = null;
     try {
@@ -578,7 +592,8 @@ export default {
       try { body = await req.json(); } catch { return json({ ok: false, error: 'bad json' }, 400); }
       // The question decides the slice: a few dozen rows from the letter files, never
       // the whole catalogue. This is the path that has to fit inside 10ms.
-      const snap = await loadChatFor(env, String(body.message || ''));
+      const q0 = String(body.message || '');
+      const snap = await loadChatFor(env, q0);
       // No index yet is not an error the visitor can act on, and it must not become a
       // 5.5MB load: answer that there is nothing to match against right now.
       if (!snap || !snap.offers || !snap.offers.length) {
@@ -586,7 +601,7 @@ export default {
       }
       snap.offers = liveOffers(snap);
       const lang = ['ar', 'en', 'tr'].includes(body.lang) ? body.lang : 'en';
-      const question = String(body.message || '').slice(0, 300);
+      const question = q0.slice(0, 300);
       if (!question) return json({ ok: false, error: 'empty question' }, 400);
       try {
         const res = await ask(env, snap, question, lang, body.history, Array.isArray(body.prev_ids) ? body.prev_ids.slice(0, 12) : [], ctx);
