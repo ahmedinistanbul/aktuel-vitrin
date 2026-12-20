@@ -1122,7 +1122,25 @@ const offerPath = (lang, id) => '/offer/' + id + '/';
 // A row without an image used to throw here and take the whole build with it: one
 // Şok offer with no image stopped every page from being written. The card already
 // hides a broken image, so a missing one is an empty src, not a failed build.
-const imgOf = (o) => (o.image ? (o.store === 'sok' ? String(o.image).replace('width=216,height=216', 'width=400,height=400') : o.image) : '');
+// Vatan answers a bot challenge to every client that is not a real browser, so its
+// pictures cannot be fetched by the build or shown by a visitor. They were captured
+// once through a real browser and are carried here as bytes: the cards load from our
+// own origin, and the page depends on nobody's CDN. Source and capture time are in
+// the file itself.
+const VATAN_IMAGES = (() => {
+  try { return JSON.parse(readFileSync('data/vatan-images.json', 'utf8')); } catch { return null; }
+})();
+const VATAN_FILE = (url) => {
+  if (!VATAN_IMAGES || !url) return null;
+  const p = String(url).replace('https://cdn.vatanbilgisayar.com/Upload/PRODUCT/', '');
+  return VATAN_IMAGES.images && VATAN_IMAGES.images[p] ? '/assets/vatan/' + p.replace(/\//g, '_') : null;
+};
+const imgOf = (o) => {
+  if (!o.image) return '';
+  const local = o.store === 'vatan' ? VATAN_FILE(o.image) : null;
+  if (local) return local;
+  return o.store === 'sok' ? String(o.image).replace('width=216,height=216', 'width=400,height=400') : o.image;
+};
 const catLabelOf = (o, lang) => {
   if (o.source === 'marketfiyati') return 'Market Fiyatı';
   if (o.store === 'bim') return `${T[lang].catalogue} ${rangeLabel(o.valid, lang)}`.trim();
@@ -2236,6 +2254,16 @@ copyFileSync('scripts/unitprice.mjs', 'dist/assets/unitprice.js');
 copyFileSync('site/og.png', 'dist/assets/og.png');
 // The fonts the site renders with, served from our own origin and covered by the
 // same content hash as every other asset.
+if (VATAN_IMAGES && VATAN_IMAGES.images) {
+  mkdirSync('dist/assets/vatan', { recursive: true });
+  let n = 0;
+  for (const [p, rec] of Object.entries(VATAN_IMAGES.images)) {
+    if (!rec || !rec.b64) continue;
+    writeFileSync('dist/assets/vatan/' + p.replace(/\//g, '_'), Buffer.from(rec.b64, 'base64'));
+    n++;
+  }
+  console.log(`vatan pictures: ${n} written from data/vatan-images.json`);
+}
 mkdirSync('dist/assets/fonts', { recursive: true });
 for (const f of readdirSync('site/fonts')) if (f.endsWith('.woff2')) copyFileSync('site/fonts/' + f, 'dist/assets/fonts/' + f);
 
@@ -2257,8 +2285,15 @@ const THUMBS = await (async () => {
   // the first row had no image at all. Their whole catalogue is copied here instead:
   // the step runs six at a time with a five-second timeout and a hard budget, and a
   // picture that will not come is simply not a thumb - the card keeps the placeholder.
-  const BLOCKED = new Set(['watsons', 'vatan']);
-  for (const o of data.offers) if (BLOCKED.has(o.store)) add1(o);
+  // Watsons refuses every client but a browser, so its pictures only ever arrive
+  // from this step. Vatan's pictures are already local (data/vatan-images.json),
+  // and a local path must never be handed to the downloader.
+  const BLOCKED = new Set(['watsons']);
+  for (const o of data.offers) {
+    if (!BLOCKED.has(o.store)) continue;
+    if (String(o.image || '').startsWith('/')) continue;
+    add1(o);
+  }
   const { map, stats } = await buildThumbs(items, 'dist/assets/thumbs');
   if (stats) {
     console.log(`thumbs: ${stats.ok} of ${stats.attempted} pictures copied, ${stats.failed} failed, ${(stats.bytes / 1048576).toFixed(1)} MB downloaded${stats.budgetHit ? ' (budget reached)' : ''}`);
@@ -2696,6 +2731,20 @@ function pageOfferAll(o, related, langs) {
     let inner = s2.slice(b1, b2);
     const found = [];
     inner = inner.replace(/<script[\s\S]*?<\/script>/g, (m) => { found.push(m); return ''; });
+    // Every language body is in the file, but only one is on screen. The hidden ones
+    // were asking for their pictures at high priority too: eight high-priority images
+    // on a page with one visible picture, and the product shot waited behind them
+    // (LCP 5.8s -> 8.7s). One high image per page, everything else lazy.
+    let keptHigh = false;
+    inner = inner.replace(/<img\b[^>]*>/g, (tag) => {
+      // The one picture that is on screen keeps its priority; every other one waits.
+      if (l === langs[0] && !keptHigh && /fetchpriority="high"/.test(tag)) { keptHigh = true; return tag; }
+      let out = tag.replace(/ fetchpriority="high"/, '');
+      out = / loading="(eager|lazy)"/.test(out)
+        ? out.replace(/ loading="(eager|lazy)"/, ' loading="lazy"')
+        : out.replace(/<img\b/, '<img loading="lazy"');
+      return out;
+    });
     scripts[l] = found.join('\n');
     secs.push(`<div class="langsec" data-sec="${l}" lang="${l}">${inner}</div>`);
   }
@@ -2760,7 +2809,7 @@ function pageOffer(lang, o, related) {
 ${alts}
 <link rel="alternate" hreflang="x-default" href="${esc(SITE + offerPath2('ar', o.id))}">
 <meta property="og:type" content="product"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
-<meta property="og:image" content="${esc(img)}"><meta property="og:url" content="${esc(SITE + offerPath2(lang, o.id))}">
+<meta property="og:image" content="${esc(/^https?:/.test(img) ? img : SITE + img)}"><meta property="og:url" content="${esc(SITE + offerPath2(lang, o.id))}">
 <meta name="theme-color" content="#FAF6F0">
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/manrope-latin.woff2" crossorigin>
 <link rel="stylesheet" href="${asset('app.css')}">
