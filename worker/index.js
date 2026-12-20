@@ -5,7 +5,7 @@
 import { bimTabGroups, parseBimCatalog, parseSokList, sokProductLinks, parseTrDateLabel, parseBizimToptan } from '../pipeline/parse.mjs';
 import { SOK_CATEGORY_IDS, classifyBim } from '../pipeline/taxonomy.mjs';
 import { buildBasket, readIntent, writeSummary, fallbackSummary, parseIntentLocal } from './basket.js';
-import { describeBatch, ask } from './assistant.js';
+import { describeBatch, ask, offersFromPacked, IDX_POINTER } from './assistant.js';
 import { MODEL as MODEL_FOR_DEBUG, textOf } from './basket.js';
 
 const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: contact@aktuel-vitrin.pages.dev)';
@@ -33,6 +33,24 @@ function withDescs(snap, descs) {
   for (const o of snap.offers) { const d = descs[o.id]; if (d) o.desc = d; }
   return snap;
 }
+// The chat and the basket answer from the packed index: a pointer key names the
+// current one, and it carries the five fields a result needs. Reading and parsing
+// that is milliseconds; parsing the 5.5MB snapshot is what answered 503 (error 1102)
+// to most questions on the free plan. The snapshot stays as the fallback for the
+// first run after a deploy, before the pipeline has written the pointer.
+async function loadChat(env) {
+  try {
+    const key = await env.DEALS.get(IDX_POINTER, 'text');
+    if (key) {
+      const packed = await env.DEALS.get(key, 'json');
+      const at = String(key).split(':')[2] || '';
+      const built = offersFromPacked(packed, at);
+      if (built && built.offers.length) return built;
+    }
+  } catch (e) {}
+  return loadSnap(env);
+}
+
 async function loadSnap(env) {
   const [snap, descs] = await Promise.all([env.DEALS.get(SNAPSHOT, 'json'), descMap(env)]);
   return snap ? withDescs(snap, descs) : snap;
@@ -334,7 +352,11 @@ export default {
     })());
   },
   async fetch(req, env, ctx) {
-    const u = new URL(req.url);
+    const rawUrl = new URL(req.url);
+    // /search/süt/ and /search/s%C3%BCt/ are the same page. A URL object keeps the
+    // encoded form in pathname, so both are decoded once here and matched decoded.
+    const u = rawUrl;
+    try { u.pathname = decodeURIComponent(rawUrl.pathname); } catch { /* a malformed escape answers as typed */ }
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
     if (u.pathname === '/api/offers.json' || u.pathname === '/data/offers.json') {
       const snap = await loadSnap(env);
@@ -368,17 +390,21 @@ export default {
       }), { headers });
     }
     if (u.pathname === '/api/meta.json') {
-      const snap = await env.DEALS.get(SNAPSHOT, 'json');
+      // The build writes chat:meta:v1 already counted (a kilobyte), so this route no
+      // longer parses the whole catalogue: on the free plan that parse alone was over
+      // the 10ms CPU budget and answered 503 (error 1102).
+      const pre = await env.DEALS.get('chat:meta:v1', 'json');
+      const snap = pre ? null : await env.DEALS.get(SNAPSHOT, 'json');
       const st = await env.DEALS.get(STATE, 'json');
       // counts by chain, from the offers themselves: the snapshot's own counts
       // object has been known to list two chains out of four, which reads as if
       // the other two had published nothing.
-      const byChain = {};
-      for (const o of (snap && snap.offers) || []) byChain[o.store] = (byChain[o.store] || 0) + 1;
+      const byChain = pre ? (pre.stores || {}) : {};
+      if (!pre) for (const o of (snap && snap.offers) || []) byChain[o.store] = (byChain[o.store] || 0) + 1;
       return new Response(
         JSON.stringify({
-          generated_at: snap && snap.generated_at,
-          counts: { total: (snap && snap.offers && snap.offers.length) || 0, ...byChain },
+          generated_at: pre ? pre.generated_at : snap && snap.generated_at,
+          counts: { total: pre ? pre.offers : (snap && snap.offers && snap.offers.length) || 0, ...byChain },
           week_label: snap && snap.week_label,
           run: st ? { progress: st.idx + '/' + st.queue.length, started: st.started, errors: st.errors.slice(0, 5) } : null,
         }),
@@ -390,7 +416,7 @@ export default {
       if (!rateOk(ip)) return json({ ok: false, error: 'too many requests' }, 429);
       let body;
       try { body = await req.json(); } catch { return json({ ok: false, error: 'bad json' }, 400); }
-      const snap = await loadSnap(env);
+      const snap = await loadChat(env);
       if (!snap || !snap.offers || !snap.offers.length) return json({ ok: false, error: 'no snapshot yet' }, 503);
       snap.offers = liveOffers(snap);
       const lang = ['ar', 'en', 'tr'].includes(body.lang) ? body.lang : 'en';
@@ -501,7 +527,7 @@ export default {
       if (!(await cacheRate(req, 20, 60, 'rla'))) return json({ ok: false, error: 'too many requests', retry_after: 60 }, 429);
       let body;
       try { body = await req.json(); } catch { return json({ ok: false, error: 'bad json' }, 400); }
-      const snap = await loadSnap(env);
+      const snap = await loadChat(env);
       if (!snap || !snap.offers || !snap.offers.length) return json({ ok: false, error: 'no snapshot yet' }, 503);
       snap.offers = liveOffers(snap);
       const lang = ['ar', 'en', 'tr'].includes(body.lang) ? body.lang : 'en';
