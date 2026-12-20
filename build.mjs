@@ -370,6 +370,7 @@ const T = {
     qTitle: 'نتائج البحث عن «{q}»',
     qCount: '{n} نتيجة',
     qNone: 'مفيش نتيجة لـ«{q}». جرّب كلمة أقصر، أو ابدأ من قسم.',
+    qMore: '{n} نتيجة كمان — ضيّق البحث بكلمة أوضح.',
     addToList: 'أضف إلى القائمة',
     casePrice: 'سعر الكرتونة',
     noEndDate: 'تاريخ الانتهاء غير معلن',
@@ -449,6 +450,7 @@ const T = {
     qTitle: 'Results for “{q}”',
     qCount: '{n} results',
     qNone: 'Nothing for “{q}”. Try a shorter word, or start from a category.',
+    qMore: '{n} more results — narrow the search with a clearer word.',
     addToList: 'Add to list',
     casePrice: 'Case price',
     noEndDate: 'End date not announced',
@@ -528,6 +530,7 @@ const T = {
     qTitle: '“{q}” için sonuçlar',
     qCount: '{n} sonuç',
     qNone: '“{q}” için sonuç yok. Daha kısa bir kelime deneyin ya da bir kategoriden başlayın.',
+    qMore: '{n} sonuç daha var — daha belirgin bir kelimeyle daraltın.',
     addToList: 'Listeye ekle',
     casePrice: 'Koli fiyatı',
     noEndDate: 'Bitiş tarihi açıklanmadı',
@@ -624,6 +627,7 @@ T.ru = {
  "qTitle": "Результаты по «{q}»",
  "qCount": "{n} результатов",
  "qNone": "По «{q}» ничего нет. Попробуйте слово короче или начните с категории.",
+ "qMore": "Ещё {n} результатов — уточните запрос.",
  "addToList": "Добавить в список",
  "casePrice": "Цена за коробку",
  "noEndDate": "Дата окончания не объявлена",
@@ -1679,6 +1683,7 @@ function searchIndexBlock(lang) {
   <section class="searchres" id="search-root" hidden>
     <h2 id="search-head"></h2>
     <div class="grid" id="search-grid"></div>
+    <p class="search-more" id="search-more" hidden></p>
   </section>
   <h2 class="idxhead">${esc(t.popularSearches)}</h2>
   <div class="staples">${[...stapleLinks, ...termLinks].join('')}</div>
@@ -1822,7 +1827,7 @@ function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead
     noResults: t.noResults, disc: t.disc, price: t.price, any: t.any, priceBands: t.priceBands,
     activeFilters: t.activeFilters, clearAll: t.clearAll, emptyWhy: t.emptyWhy,
     endsOn: t.endsOn, priceReadOn: t.priceReadOn, weekEnd: WEEK_END, filterWord: t.filter, addToList: t.addToList, noSize: t.noSize,
-    qTitle: t.qTitle, qCount: t.qCount, qNone: t.qNone,
+    qTitle: t.qTitle, qCount: t.qCount, qNone: t.qNone, qMore: t.qMore,
   }).replace(/</g, '\\u003c');
   // The counts are the whole set the page belongs to, not the slice on this page:
   // "Şok 0" on page 2 of a list that holds 537 Şok offers is a false zero, and a
