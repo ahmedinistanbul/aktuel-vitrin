@@ -846,3 +846,11 @@ html.cookie-open body { padding-bottom: calc(var(--cookiebar-h, 64px) + 10px); }
 .sk-line.short{width:45%}
 @keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
 @media (prefers-reduced-motion: reduce){.sk-plate{animation:none}}
+
+/* Touch targets on the search and offer pages: the same 44px floor as vitrin.css. */
+@media (pointer: coarse) {
+  .chip, .sorts button, header a, .lang a, .pager a, .pager button,
+  .search button, .add, .buy, .act { min-height: 44px; }
+  .chip, .sorts button, header a, .lang a { display: inline-flex; align-items: center; }
+  .chip, .sorts button { padding-inline: 14px; }
+}
