@@ -737,7 +737,18 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 .cookiebar .chip.ghost{background:transparent;color:#f6f2ec;border:1px solid #4a423a}
 .cookiebar-link{color:#f6f2ec;font-size:13px;text-decoration:underline;text-underline-offset:3px}
 .linklike{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-@media (max-width:520px){.cookiebar-in{gap:8px}.cookiebar-btns{width:100%}}
+@media (max-width:520px){
+  /* Same bar, same defects on the pages that load this file: the heading shares the
+     sentence's line and the link runs off the bottom. One column, heading on its own
+     line, link on its own row, and a cap so the bar never outgrows the screen. */
+  .cookiebar{max-height:60vh;overflow-y:auto}
+  .cookiebar-in{gap:8px}
+  .cookiebar-txt{min-width:0}
+  .cookiebar-txt b{display:block;margin-bottom:2px}
+  .cookiebar-txt p{overflow-wrap:anywhere}
+  .cookiebar-btns{width:100%;justify-content:space-between;row-gap:8px}
+  .cookiebar-link{flex:1 1 100%;order:3;display:block;margin-top:4px;white-space:normal}
+}
 
 /* A card with no picture, or a picture the chain's host refuses, shows a labelled
    tile instead of an empty white box: the category in the reader's language, over
