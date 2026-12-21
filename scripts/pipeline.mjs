@@ -205,11 +205,36 @@ const skippedWhy = () => dueNow.filter((x) => !x.due).map(({ chain }) => {
 }).join(' | ');
 
 const failures = [];
+
+// SITE_ONLY never reads a shop, so its catalogue has to come from somewhere. It comes
+// from the published API: the same rows the verify compares against, without a scrape.
+// Building from whatever data/offers.json the tree happened to hold made every
+// site-only run end red on a verify that saw a newer catalogue live, and shipped a
+// price list that was never published.
+async function pullLiveCatalogue() {
+  const url = 'https://aktuel-vitrin-api.ahmedinistanbul.workers.dev/api/offers.json';
+  const res = await fetch(url, { headers: { 'cache-control': 'no-cache' } });
+  if (!res.ok) throw new Error(`live catalogue answered ${res.status}`);
+  const live = await res.json();
+  const offers = Array.isArray(live.offers) ? live.offers : [];
+  if (offers.length < 1000) throw new Error(`live catalogue looks empty (${offers.length} offers)`);
+  const prev = readJson(PATHS.offers, { offers: [], sources: [] });
+  const counts = { total: offers.length };
+  for (const o of offers) counts[o.store] = (counts[o.store] || 0) + 1;
+  const generated_at = live.generated_at || prev.generated_at || new Date().toISOString();
+  writeJson(PATHS.offers, { ...prev, generated_at, offers, counts });
+  return { count: offers.length, generated_at };
+}
+
 await step('fetch-parse-validate', async () => {
   // SITE_ONLY builds the site from the catalogue already in the repo: a code change
   // does not need the shops read again, and waiting for a scrape before every deploy
   // is what made a one-line fix cost 40 minutes.
-  if (process.env.SITE_ONLY) return 'skipped: site-only run builds from the repo catalogue';
+  if (process.env.SITE_ONLY) {
+    if (DRY) return 'skipped: site-only dry run';
+    const live = await pullLiveCatalogue();
+    return `site-only: live catalogue pulled (${live.count} offers, generated ${live.generated_at})`;
+  }
   if (!targets.length) return `no chain due || ${skippedWhy()}`;
   const results = [];
   for (const chain of targets) {
@@ -994,14 +1019,28 @@ await step('verify', async () => {
   // KV is eventually consistent: the snapshot push allows up to 90 seconds, and this
   // check used to read it once. One slow propagation turned a good deploy into a red
   // run, so it waits for the same window before it calls a disagreement.
-  const built = readJson('data/published.json', { offers: [] }).offers.length;
+  const published = readJson('data/published.json', { offers: [] }).offers;
+  const built = published.length;
   let apiCount = -1;
+  let apiOffers = [];
   for (let i = 0; i < 18; i++) {
-    apiCount = JSON.parse(execFileSync('bash', ['-lc', 'curl -s https://aktuel-vitrin-api.ahmedinistanbul.workers.dev/api/offers.json'], BIG).toString()).offers.length;
+    apiOffers = JSON.parse(execFileSync('bash', ['-lc', 'curl -s https://aktuel-vitrin-api.ahmedinistanbul.workers.dev/api/offers.json'], BIG).toString()).offers || [];
+    apiCount = apiOffers.length;
     if (apiCount === built) break;
     execFileSync('bash', ['-lc', 'sleep 5']);
   }
-  if (apiCount !== built) throw new Error(`API ${apiCount} vs build ${built} after 90s`);
+  if (apiCount !== built) {
+    // A count alone says nothing about which rows moved: name the ids, and which
+    // chain they came from, so the next run has a lead instead of a number.
+    const builtIds = new Set(published.map((o) => o.id));
+    const apiIds = new Set(apiOffers.map((o) => o.id));
+    const missing = [...builtIds].filter((id) => !apiIds.has(id));
+    const extra = [...apiIds].filter((id) => !builtIds.has(id));
+    const byStore = {};
+    for (const id of extra) { const st = String(id).split('-')[0]; byStore[st] = (byStore[st] || 0) + 1; }
+    const where = Object.entries(byStore).sort((a, b) => b[1] - a[1]).map(([st, n]) => `${st} ${n}`).join(', ') || 'none';
+    throw new Error(`API ${apiCount} vs build ${built} after 90s: ${missing.length} built ids missing live, ${extra.length} live ids missing from the build (by chain: ${where}); e.g. ${extra.slice(0, 3).join(' ') || 'none'}`);
+  }
   const notFound = execFileSync('bash', ['-lc', 'curl -s -o /dev/null -w "%{http_code}" https://aktuel-vitrin.pages.dev/no-such-page-xyz']).toString().trim();
   if (notFound !== '404') throw new Error('unknown paths are not 404 (' + notFound + ')');
   // The sitemap is the only route Google has to 2,900 pages, and it was refused as
