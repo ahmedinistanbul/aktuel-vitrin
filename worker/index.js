@@ -506,6 +506,73 @@ const CORS = {
   'Access-Control-Allow-Headers': 'content-type',
 };
 
+// The scheduled pipeline is a GitHub cron, and GitHub dropped it twice in one day
+// (07:30 and 18:30 on 21 December) while the site kept serving yesterday's prices and
+// nobody was told. This watchdog runs on the worker's own cron instead, so it does not
+// depend on the thing that failed: it reads the same status the API serves and mails an
+// alert when a slot has passed with no publish, or when the newest data is over 12
+// hours old. It never writes prices and never publishes anything.
+const SLOTS = [{ h: 7, m: 30 }, { h: 18, m: 30 }];   // Istanbul wall clock
+const SLOT_GRACE_MIN = 45;
+const STALE_HOURS = 12;
+
+const istParts = (d) => {
+  const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(d);
+  const g = (t) => (p.find((x) => x.type === t) || {}).value;
+  return { day: g('day') + '-' + g('month') + '-' + g('year'), h: Number(g('hour')), m: Number(g('minute')) };
+};
+
+async function mailAlert(env, subject, text) {
+  const key = env.RESEND_API_KEY, to = env.ALERT_TO || 'alerts@lekaa.app', from = env.ALERT_FROM;
+  if (!key || !to || !from) return 'no-mail-config';
+  try {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' },
+      body: JSON.stringify({ from, to: [to], subject, text }),
+    });
+    return r.ok ? 'sent' : 'resend ' + r.status;
+  } catch (e) { return 'mail failed'; }
+}
+
+async function watchdog(env) {
+  const st = await env.DEALS.get('ingest:status', 'json').catch(() => null);
+  if (!st) return;
+  const now = new Date();
+  const t = istParts(now);
+  const mins = t.h * 60 + t.m;
+  const published = st.published_at ? new Date(st.published_at) : null;
+  const ageH = published ? (now - published) / 3600000 : Infinity;
+  const publishedToday = published ? istParts(published).day === t.day : false;
+
+  // 1) a slot that passed with no publish today
+  for (const s of SLOTS) {
+    const due = s.h * 60 + s.m + SLOT_GRACE_MIN;
+    if (mins < due || publishedToday) continue;
+    const k = 'alert:slot:' + t.day + ':' + s.h + s.m;
+    if (await env.DEALS.get(k).catch(() => null)) continue;
+    const res = await mailAlert(env,
+      'Aktüel Vitrin: the ' + String(s.h).padStart(2, '0') + ':' + String(s.m).padStart(2, '0') + ' run did not publish',
+      'No publish since ' + (st.published_at || 'never') + '. Now ' + t.day + ' ' + t.h + ':' + String(t.m).padStart(2, '0') + ' Istanbul.\n'
+      + 'Last deploy: ' + ((st.deploy && st.deploy.at) || 'unknown') + '\n'
+      + 'Chains with missed cycles: ' + ((st.freshness || []).filter((f) => f.missed_cycles > 0).map((f) => f.chain + '(' + f.missed_cycles + ')').join(', ') || 'none'));
+    await env.DEALS.put(k, res, { expirationTtl: 86400 }).catch(() => {});
+  }
+
+  // 2) the site is serving data older than twelve hours
+  if (ageH > STALE_HOURS) {
+    const bucket = Math.floor(now.getTime() / (6 * 3600000));
+    const k = 'alert:stale:' + bucket;
+    if (!(await env.DEALS.get(k).catch(() => null))) {
+      const res = await mailAlert(env,
+        'Aktüel Vitrin: prices are ' + Math.round(ageH) + ' hours old',
+        'The newest publish is from ' + (st.published_at || 'never') + ', which is ' + Math.round(ageH) + ' hours ago.\n'
+        + 'The site is still serving them; this is the notice that nobody else sends.');
+      await env.DEALS.put(k, res, { expirationTtl: 86400 }).catch(() => {});
+    }
+  }
+}
+
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil((async () => {
@@ -515,6 +582,7 @@ export default {
       // "the cron stopped running".
       try { await flushRubi(env); } catch (e) { /* the buffer is best effort */ }
       try { await env.DEALS.put('heartbeat', JSON.stringify({ at: new Date().toISOString() })); } catch (e) { /* KV hiccup */ }
+      try { await watchdog(env); } catch (e) { /* a watchdog must never break the cron */ }
     })());
   },
   async fetch(req, env, ctx) {
