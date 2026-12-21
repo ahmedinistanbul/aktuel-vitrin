@@ -332,5 +332,41 @@
     "min_products": 10,
     "group": "diverse",
     "note": "Home and kitchen chain, shown in the non-grocery group."
+  },
+  "mediamarkt": {
+    "name": "MediaMarkt",
+    "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "enabled": true,
+    "source": "https://www.mediamarkt.com.tr/",
+    "scope": "own site is a JavaScript storefront and yields no product listing to the pipeline; rows come from the aggregator (akakce.com/magaza/...) and are marked indirect",
+    "min_products": 10,
+    "group": "diverse",
+    "indirect": true
+  },
+  "decathlon": {
+    "name": "Decathlon",
+    "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "enabled": true,
+    "source": "https://www.decathlon.com.tr/",
+    "scope": "own site is a JavaScript storefront and yields no product listing to the pipeline; rows come from the aggregator (akakce.com/magaza/...) and are marked indirect",
+    "min_products": 10,
+    "group": "diverse",
+    "indirect": true
   }
 }
