@@ -701,3 +701,14 @@ li+.brow,li+li .brow{margin-top:2px}
 .bthumb img{max-width:100%;max-height:100%;object-fit:contain;mix-blend-mode:multiply}
 .brow .bhead,.brow .bmeta{flex:1;min-width:0}
 @media (max-width:640px){.bthumb{width:48px;height:48px}}
+
+/* ---------- touch targets --------------------------------------------------
+   A finger is not a cursor. On a touch device every control a shopper taps - a filter
+   chip, a sort button, a language link, a header link - is at least 44x44. The design
+   review measured 36-40px on the phone, which is under the size a thumb can hit. */
+@media (pointer: coarse) {
+  .chip, .sorts button, .head-nav a, .lang a, .navmore-btn, .rail__link,
+  .pager a, .pager button, .storechip, .brow { min-height: 44px; }
+  .chip, .sorts button, .head-nav a, .lang a, .navmore-btn { display: inline-flex; align-items: center; }
+  .chip, .sorts button { padding-inline: 14px; }
+}
