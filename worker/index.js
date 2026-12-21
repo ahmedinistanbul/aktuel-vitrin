@@ -62,7 +62,9 @@ const FOLD_W = (x) => String(x || '').toLowerCase()
   .normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, '')
   .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627').replace(/\u0629/g, '\u0647').replace(/\u0649/g, '\u064a')
   .replace(/[\u060c\u061b\u061f\u0640]/g, ' ')
-  .replace(/[^a-z0-9\u0600-\u06FF]+/g, ' ').trim();
+  // Cyrillic stays: the Russian basket words are part of the same list, and stripping
+  // them folded 'корзин' to an empty string.
+  .replace(/[^a-z0-9\u0400-\u04FF\u0600-\u06FF]+/g, ' ').trim();
 const SITE_ORIGIN = 'https://aktuel-vitrin.pages.dev';
 
 // A question about a basket is answered by the basket builder, not by the catalogue.
@@ -715,7 +717,11 @@ export default {
       // Both sides folded: the question is folded before this test, so a list holding the
       // unfolded "سلة" never matched "سله" - and "عايز سلة فطور بـ300 ليرة" was answered
       // as a search for the word "سله" instead of as a basket to build.
-      if (BASKET_WORDS.some((w) => FOLD_W(question).includes(FOLD_W(w)))) {
+      // A folded word can come out empty, and ''.includes('') is true for every
+      // question: 'корзин' and 'бюджет' folded to nothing, so this test matched
+      // everything and the chat answered "send me your budget" to every product
+      // question. An empty or one-letter fold never counts as a match.
+      if (BASKET_WORDS.some((w) => { const f = FOLD_W(w); return f.length >= 2 && FOLD_W(question).includes(f); })) {
         // A basket question that already carries a budget is a basket to build, not a
         // request to repeat the budget: "breakfast basket for 300 lira" answered "send
         // me your budget" while the payload held both fields.
