@@ -90,6 +90,15 @@ const FOUND_OF = {
 };
 // The index is there and the word is simply not in it: that is not "the catalogue is
 // being refreshed", which the chat said while the next question answered normally.
+// The letter files hold the cheapest offers for a word, so the dearest one is not in
+// them at all. Saying "the most expensive X is N" would be a lie; this says what it
+// actually has and that it may not be the top of the market.
+const DEARER = {
+  ar: 'الفهرس بيرتّب من الأرخص. أغلى اللي عندي في «{w}» هو {p} ₺ — وممكن يكون فيه أغلى منه مش مفهرس.',
+  en: 'The index runs cheapest first. The most expensive “{w}” I have is {p} ₺ — there may be dearer ones it does not cover.',
+  tr: 'Dizin en ucuzdan başlar. “{w}” için elimdeki en pahalısı {p} ₺ — daha pahalıları dizinde olmayabilir.',
+  ru: 'Индекс идёт от дешёвых. Самое дорогое «{w}» у меня — {p} ₺; возможно, есть дороже, чего в индексе нет.',
+};
 const ASK_WHAT = {
   ar: 'عايز أرخص إيه؟ اكتب اسم المنتج (زيت، أرز، حليب…) وأنا أجيبلك أرخص عروضه.',
   en: 'What should I find for you? Type the product (oil, rice, milk…) and I will list its cheapest offers.',
@@ -129,7 +138,7 @@ const STOP = new Set(['the', 'you', 'have', 'any', 'for', 'and', 'are', 'there',
     'ارخص', 'أرخص', 'اغلى', 'أغلى', 'اكبر', 'أكبر', 'اصغر', 'أصغر', 'احسن', 'أحسن', 'اجمد', 'أجمد']);
 
 async function loadChatFor(env, question) {
-  const words = [...new Set(FOLD_W(question).split(' ').filter((w) => w.length >= 3 && !STOP.has(w)))].slice(0, 5);
+  const words = [...new Set(FOLD_W(question).split(' ').filter((w) => !STOP.has(w) && (w.length >= 3 || (w.length === 2 && /[\u0600-\u06FF]/.test(w)))))].slice(0, 5);
   // Nothing but question words ("ازاي اشتري"): that is not a missing index, and the
   // caller must not answer "the catalogue is refreshing" for it.
   if (!words.length) return { generated_at: null, offers: [], words: [], total: 0, indexSeen: true, noWords: true };
@@ -753,7 +762,13 @@ export default {
           url: '/offer/' + encodeURIComponent(o.id) + '/' + (lang === 'ar' ? '' : '?lang=' + lang),
         }));
         const w = snap.words[0];
+        const dearer = /(اغلى|أغلى|اغلي|أغلي|dearest|most expensive)/.test(FOLD_W(question));
         const shown = items.length;
+        if (dearer) {
+          const top = items[0] ? items[0].price : null;
+          const line = (DEARER[lang] || DEARER.en).replace('{w}', w).replace('{p}', top == null ? '—' : String(top));
+          return json({ ok: true, mode: 'list', answer: line, items, model: false, generated_at: null, dearer: true });
+        }
         const totalN = Math.max(Number(snap.total) || shown, shown);
         const answer = totalN > shown
           ? (FOUND_OF[lang] || FOUND_OF.en).replace('{n}', String(shown)).replace('{t}', String(totalN)).replace('{w}', w)
