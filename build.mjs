@@ -2888,7 +2888,11 @@ console.log(`chat meta: ${Math.round(Buffer.byteLength(JSON.stringify(meta)) / 1
 const FOLD = (x) => String(x || '').toLowerCase()
   .replace(/ı/g, 'i').replace(/İ/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g')
   .replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/â/g, 'a')
-  .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  // NFD splits "أ" into alef + a combining hamza, and that hamza is U+0654, not in
+  // the Latin 0300-036F range: the index stored "أرز" as two codepoints while a shopper
+  // types the precomposed "أرز", so 46 offers of rice were unreachable by their name.
+  // Arabic marks go with the Latin ones.
+  .normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, '')
   .replace(/[^a-z0-9\u0600-\u06FF\u0400-\u04FF]+/g, ' ').trim();
 // One file per first letter, but Arabic and Cyrillic keys cannot be file names worth
 // trusting on every host, so those words share one bucket each.
