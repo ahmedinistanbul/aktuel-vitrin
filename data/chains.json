@@ -264,7 +264,8 @@
   "source": "https://www.a101.com.tr/kapida/aldin-aldin",
   "scope": "campaign page read in our browser; Cloudflare refuses server fetches and GitHub runners",
   "min_products": 20,
-  "total_source": "rendered-cards"
+  "total_source": "rendered-cards",
+  "file_fed": true
  },
  "rossmann": {
   "name": "Rossmann",
