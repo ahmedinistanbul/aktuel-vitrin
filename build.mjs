@@ -2612,6 +2612,38 @@ for (const f of readdirSync('site/fonts')) if (f.endsWith('.woff2')) copyFileSyn
 // The pictures in the first row of the pages people land on: the home page and every
 // store page. These are the cards whose image is the LCP element, so they get our own
 // small WebP copy (see scripts/thumbs.mjs); every other card keeps the chain's URL.
+// The picture cache. actions/cache keeps .cache/thumbs between runs; the build writes
+// its pictures into dist, which is wiped at the start of every build, so the cache has
+// to be copied in before the step and copied back after it. Until this existed the
+// cache held nothing and every run started with an empty manifest.
+const THUMB_CACHE = '.cache/thumbs';
+const THUMB_OUT = 'dist/assets/thumbs';
+const thumbCacheIn = () => {
+  try {
+    mkdirSync(THUMB_OUT, { recursive: true });
+    for (const f of readdirSync(THUMB_CACHE)) {
+      try { copyFileSync(THUMB_CACHE + '/' + f, THUMB_OUT + '/' + f); } catch { /* one bad file */ }
+    }
+  } catch { /* no cache yet */ }
+};
+const thumbCacheOut = () => {
+  try {
+    mkdirSync(THUMB_CACHE, { recursive: true });
+    for (const f of readdirSync(THUMB_OUT)) {
+      try { copyFileSync(THUMB_OUT + '/' + f, THUMB_CACHE + '/' + f); } catch { /* one bad file */ }
+    }
+  } catch { /* a cache that cannot be written costs time, never correctness */ }
+};
+// One width is built now (480), so a lookup for the old 640 file has to find it: the
+// cards ask for 640/668/320 by name and would fall back to the chain's own full-size
+// picture if that name were missing.
+const aliasThumbWidths = (map) => {
+  for (const v of map.values()) {
+    if (v && v.files && v.files[480] && !v.files[640]) v.files[640] = v.files[480];
+  }
+  return map;
+};
+thumbCacheIn();
 const THUMBS = await (async () => {
   const seen = new Set();
   const items = [];
@@ -2631,15 +2663,25 @@ const THUMBS = await (async () => {
   // from this step. Vatan's pictures are already local (data/vatan-images.json),
   // and a local path must never be handed to the downloader.
   const BLOCKED = new Set(['watsons']);
+  // Two thousand pictures is the whole picture budget: the deployment has room for
+  // 4,169 more files and one 480w file per offer spends 2,000 of them.
+  const PICTURE_CAP = 2000;
   for (const o of data.offers) {
+    if (items.length >= PICTURE_CAP) break;
     if (!BLOCKED.has(o.store)) continue;
     if (String(o.image || '').startsWith('/')) continue;
     add1(o);
   }
-  const { map, stats } = await buildThumbs(items, 'dist/assets/thumbs');
-  THUMB_MAP = map;
+  // One width, 480: a card is drawn at 210 CSS px, so 480 covers a 2x phone screen and
+  // the desktop card without a second file. The deployment has room for 4,169 more
+  // files, and one width for 2,000 pictures is 2,000 files (18,715 of 20,000); a
+  // second width would pass the line. If the measurement says 480 is not enough for a
+  // card, the width goes up - a second size does not come back.
+  const thumbStart = Date.now();
+  const { map, stats } = await buildThumbs(items, THUMB_OUT, [480]);
+  THUMB_MAP = aliasThumbWidths(map);
   if (stats) {
-    console.log(`thumbs: ${stats.ok} of ${stats.attempted} pictures copied, ${stats.cached || 0} already on disk (not fetched), ${stats.failed} failed, ${(stats.bytes / 1048576).toFixed(1)} MB downloaded${stats.budgetHit ? ' (budget reached)' : ''}`);
+    console.log(`thumbs: ${stats.ok} of ${stats.attempted} pictures copied, ${stats.cached || 0} already on disk (not fetched), ${stats.failed} failed, ${(stats.bytes / 1048576).toFixed(1)} MB downloaded, ${Math.round((Date.now() - thumbStart) / 1000)}s${stats.budgetHit ? ' (budget reached)' : ''}`);
   }
   // The picture on a product page is the LCP element there, and a measured one was
   // a 188 KB 600x600 PNG on a chain's own slow host taking 6.7 s of an 8 s LCP. The
@@ -2653,7 +2695,7 @@ const THUMBS = await (async () => {
   // picture nobody scrolls to is a file spent for nothing. Until visit data exists to
   // rank the real top 500 by weekly visits, this is that list: the first offers of
   // every store, taken a store at a time so one big chain cannot take the whole budget.
-  const TOP_OFFERS_FOR_PICTURES = 500;
+  const TOP_OFFERS_FOR_PICTURES = 2000;
   const slowHost = (o) => {
     const u = String(o.image || '');
     if (!/^https?:/.test(u)) return false;
@@ -2695,11 +2737,13 @@ const THUMBS = await (async () => {
     wide.length = room;
   }
   if (wide.length) {
-    const res = await buildThumbs(wide, 'dist/assets/thumbs', [668], { concurrency: 8, budgetMs: 8 * 60 * 1000 });
+    const t0 = Date.now();
+    const res = await buildThumbs(wide, THUMB_OUT, [480], { concurrency: 8, budgetMs: 10 * 60 * 1000 });
     for (const [id, v] of res.map) map.set(id, v);
-    THUMB_MAP = map;
-    if (res.stats) console.log(`wide pictures: ${res.stats.ok} of ${res.stats.attempted} copied at 668px, ${res.stats.failed} failed, ${(res.stats.bytes / 1048576).toFixed(1)} MB downloaded${res.stats.budgetHit ? ' (budget reached)' : ''}`);
+    THUMB_MAP = aliasThumbWidths(map);
+    if (res.stats) console.log(`wide pictures: ${res.stats.ok} of ${res.stats.attempted} copied at 480px, ${res.stats.cached || 0} already on disk, ${res.stats.failed} failed, ${(res.stats.bytes / 1048576).toFixed(1)} MB downloaded, ${Math.round((Date.now() - t0) / 1000)}s${res.stats.budgetHit ? ' (budget reached)' : ''}`);
   }
+  thumbCacheOut();
   return map;
 })();
 
