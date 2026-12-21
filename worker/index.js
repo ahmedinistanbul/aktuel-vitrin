@@ -111,13 +111,12 @@ const NOT_FOUND = {
 const QUESTION_WORDS = new Set(['ايه', 'إيه', 'فين', 'كام', 'مين', 'هو', 'هي', 'يا', 'هل', 'ازاي', 'إزاي',
   'ليه', 'امتى', 'إمتى', 'انهي', 'أنهي', 'عايز', 'عاوز', 'عايزة', 'محتاج', 'محتاجة', 'ممكن', 'عندك', 'عندكم',
   'فيه', 'بقولك', 'لو', 'سمحت', 'what', 'which', 'where', 'how', 'much', 'many', 'the', 'any', 'have']);
-const words0 = (q) => (FOLD_W(q).split(' ').find((w) => w.length >= 3 && !QUESTION_WORDS.has(w)) || '');
+const words0 = (q) => (FOLD_W(q).split(' ').find((w) => w.length >= 3 && !STOP.has(w) && !QUESTION_WORDS.has(w)) || '');
 // Four words or a question mark is a sentence, not a search word.
 const looksLikeQuestion = (q) => /[?؟]/.test(q) || String(q).trim().split(/\s+/).length >= 4;
 
-async function loadChatFor(env, question) {
-  // Question words are not product words: "do you have coffee" answered on "you".
-  const STOP = new Set(['the', 'you', 'have', 'any', 'for', 'and', 'are', 'there', 'what', 'which', 'with',
+// Question words are not product words: "do you have coffee" answered on "you".
+const STOP = new Set(['the', 'you', 'have', 'any', 'for', 'and', 'are', 'there', 'what', 'which', 'with',
     'هل', 'فيه', 'عندك', 'عندكم', 'ايه', 'إيه', 'من', 'في', 'على', 'عن', 'ولا', 'او', 'أو', 'كل',
     'var', 'mi', 'mı', 'mu', 'mü', 've', 'bir', 'icin', 'için', 'neler', 'hangi', 'fiyat', 'kac', 'kaç',
     'est', 'les', 'des', 'une', 'der', 'die', 'das', 'und', 'ist', 'gibt', 'es', 'v', 'na',
@@ -128,8 +127,12 @@ async function loadChatFor(env, question) {
     // Sorting and quality words are orders, not products: "ارخص" alone is a question
     // about what to sort, and answering "no offers with ارخص" hides the catalogue.
     'ارخص', 'أرخص', 'اغلى', 'أغلى', 'اكبر', 'أكبر', 'اصغر', 'أصغر', 'احسن', 'أحسن', 'اجمد', 'أجمد']);
+
+async function loadChatFor(env, question) {
   const words = [...new Set(FOLD_W(question).split(' ').filter((w) => w.length >= 3 && !STOP.has(w)))].slice(0, 5);
-  if (!words.length) return null;
+  // Nothing but question words ("ازاي اشتري"): that is not a missing index, and the
+  // caller must not answer "the catalogue is refreshing" for it.
+  if (!words.length) return { generated_at: null, offers: [], words: [], total: 0, indexSeen: true, noWords: true };
   // Same bucketing as the build: latin letters stand alone, Arabic and Cyrillic share
   // one file each.
   const bucketOf = (w) => {
