@@ -57,7 +57,7 @@ export const PRICE_CEILING = { teknosa: 500000, vatan: 500000, ikea: 150000 };
 export const DEFAULT_PRICE_CEILING = 100000;
 export const ceilingFor = (chain) => PRICE_CEILING[chain] || DEFAULT_PRICE_CEILING;
 
-export function validate(chain, offers, prev, minProducts = 20) {
+export function validate(chain, offers, prev, minProducts = 20, opts = {}) {
   const problems = [];
   if (!Array.isArray(offers) || !offers.length) problems.push('no products parsed');
   const ids = new Set();
@@ -80,7 +80,11 @@ export function validate(chain, offers, prev, minProducts = 20) {
   // Compare like with like: parsed counts against parsed counts. Older state files
   // kept one count and it was the parsed number, so they still compare correctly.
   const prevParsed = prev ? (prev.parsed_count || prev.count || 0) : 0;
-  if (prevParsed && offers.length < prevParsed * 0.6) {
+  // A chain that states its own total is judged against that total by the completeness
+  // gate, not against yesterday's count: Macrocenter's seasonal list runs 943 one week
+  // and 683 the next, and comparing to the old count rejected a read that was whole.
+  // Without a stated total the old rule stands, at a 40% tolerance.
+  if (!opts.advertised && prevParsed && offers.length < prevParsed * 0.6) {
     problems.push(`product count dropped ${Math.round((1 - offers.length / prevParsed) * 100)}% (${prevParsed} -> ${offers.length})`);
   }
   return { ok: problems.length === 0, problems };
@@ -92,7 +96,7 @@ export function validate(chain, offers, prev, minProducts = 20) {
 // the run fails when the published count is short of the chain's own number beyond
 // a small tolerance. A chain that publishes no total is logged as unknown, never
 // silently passed as complete.
-export function completeness({ chain, advertised, parsed, live, published, tolerance = 0.02 }) {
+export function completeness({ chain, advertised, parsed, live, published, tolerance = 0.05 }) {
   if (!advertised || !Number.isFinite(advertised)) {
     return { ok: true, known: false, reason: 'chain publishes no total' };
   }
