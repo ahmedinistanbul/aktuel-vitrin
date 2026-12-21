@@ -309,11 +309,23 @@ const buildStep = () => {
     timed('tr', () => pass('tr', { CLEAN: '0' }));
     timed('ru', () => pass('ru', { CLEAN: '0' }));
     timed('sitemap', () => pass('none', { SITEMAP: '1', CLEAN: '0' }));
-    console.log('build passes: ' + times.join(', ') + ' | total ' + Math.round((Date.now() - t0) / 1000) + 's');
+    const line = 'build passes: ' + times.join(', ') + ' | total ' + Math.round((Date.now() - t0) / 1000) + 's';
+    console.log(line);
+    return line;
   };
-  if (!KEEP) execFileSync('bash', ['-lc', 'rm -rf dist']);
+  // The pictures are the slowest thing in a build and they do not change between
+  // runs: keep them outside dist, restore them before the build, and write them back
+  // after it, so a fresh checkout does not download 1,334 images to produce the same
+  // files it had an hour ago. THUMB_CACHE is filled by actions/cache in the workflow.
+  const THUMB_CACHE = process.env.THUMB_CACHE || '.cache/thumbs';
+  if (!KEEP) {
+    execFileSync('bash', ['-lc', `mkdir -p ${THUMB_CACHE} && if [ -d dist/assets/thumbs ]; then cp -a dist/assets/thumbs/. ${THUMB_CACHE}/ 2>/dev/null || true; fi`]);
+    execFileSync('bash', ['-lc', 'rm -rf dist']);
+    execFileSync('bash', ['-lc', `mkdir -p dist/assets/thumbs && cp -a ${THUMB_CACHE}/. dist/assets/thumbs/ 2>/dev/null || true`]);
+  }
+  let passesLine = '';
   try {
-    fullBuild();
+    passesLine = fullBuild() || '';
   } catch (e) {
     // A build that dies once (a filesystem race while dist is being cleared, a
     // killed child) must not end the run: clear the directory and build again,
@@ -322,6 +334,7 @@ const buildStep = () => {
     console.log('build failed once, rebuilding from a clean dist:', String((e && e.message) || e).slice(0, 200));
     fullBuild();
   }
+  execFileSync('bash', ['-lc', `mkdir -p ${THUMB_CACHE} && cp -a dist/assets/thumbs/. ${THUMB_CACHE}/ 2>/dev/null || true`]);
   execFileSync('bash', ['-lc', 'cp site/app.css site/app.js site/lexicon.js site/sheets.js site/chat.js site/chat.css site/og.png dist/assets/ && cp site/_headers dist/_headers']);
   sh('node', ['chat-build.mjs']);
   const pages = execFileSync('bash', ['-lc', 'find dist -name index.html | wc -l']).toString().trim();
@@ -333,7 +346,9 @@ const buildStep = () => {
   const ddLine = dd && dd.removed
     ? `, ${dd.removed} duplicate row(s) removed (${Object.entries(dd.by_store || {}).sort((a, b) => b[1] - a[1]).map(([st, n]) => `${st} ${n}`).join(', ')})`
     : '';
-  return { detail: `${pages} pages, ${published.offers.length} offers${ddLine}` };
+  // The per-pass times ride in the run record: a 45-minute build is a fact about one
+  // step, and the next person to ask "which pass" should not need the job log.
+  return { detail: `${pages} pages, ${published.offers.length} offers${ddLine}${passesLine ? ' | ' + passesLine : ''}` };
 };
 if (NO_BUILD) console.log('skip build (no-build)'); else await step('backup-site-data', () => {
   if (DRY || NO_BUILD) return 'skipped';
