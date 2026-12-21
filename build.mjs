@@ -3274,7 +3274,7 @@ const CAT_LINE = {
   pantry: { ar: 'من المواد الأساسية للطبخ', en: 'From the pantry and cooking staples', tr: 'Temel gıda ürünlerinden' },
   snacks: { ar: 'من السناكس والحلويات', en: 'From the snacks and sweets range', tr: 'Atıştırmalık ve tatlılardan' },
   drinks: { ar: 'من المشروبات', en: 'From the drinks range', tr: 'İçecek reyonundan' },
-  'personal-care': { ar: 'من العناية ��لشخصية', en: 'From the personal care range', tr: 'Kişisel bakım ürünlerinden' },
+  'personal-care': { ar: 'من العناية الشخصية', en: 'From the personal care range', tr: 'Kişisel bakım ürünlerinden' },
   'baby-kids': { ar: 'من قسم الأطفال', en: 'From the baby and kids range', tr: 'Anne bebek ürünlerinden' },
   cleaning: { ar: 'من مواد التنظيف', en: 'From the cleaning range', tr: 'Temizlik ürünlerinden' },
   paper: { ar: 'من الورقيات', en: 'From the paper and tissue range', tr: 'Kağıt ürünlerinden' },
