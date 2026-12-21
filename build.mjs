@@ -2385,7 +2385,7 @@ function notFoundPage(lang) {
   const t = T[lang];
   const home = pathFor({ kind: 'home' }, lang);
   return `<!doctype html>
-<html lang="${t.htmlLang}" dir="${t.dir}">
+<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-build="${ASSET_V}" data-generated="${BUILT_AT}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2440,7 +2440,7 @@ ${(sec.body || []).map(block).join('\n')}
     ? `<p class="legal-updated">${esc(page.updated_line[lang])}</p>`
     : '';
   return `<!doctype html>
-<html lang="${t.htmlLang}" dir="${t.dir}">
+<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-build="${ASSET_V}" data-generated="${BUILT_AT}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
