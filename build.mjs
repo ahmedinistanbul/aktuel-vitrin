@@ -1894,7 +1894,7 @@ const NO_GRID = ['calendar', 'list', 'searchIndex', 'monthly', 'best', 'brand', 
     ['u50', '50-100', '100-200', '200p'].map((k) => `<button class="chip" data-f-price="${k}" aria-pressed="false">${esc(t.priceBands[k])}</button>`).join('');
   const first = sortOffers(offers).slice(0, 40);
   return `<!doctype html>
-<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-generated="${BUILT_AT}" data-offers-src="/data/page.json" data-offer-base="${lang === 'ar' ? '/offer/' : '/' + lang + '/offer/'}">
+<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-generated="${BUILT_AT}" data-build="${ASSET_V}" data-offers-src="/data/page.json" data-offer-base="${lang === 'ar' ? '/offer/' : '/' + lang + '/offer/'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1952,8 +1952,13 @@ ${ICON_LINKS}
 ${scope === 'searchIndex' || scope === 'search' ? `<script>(function(){var q='';try{q=(new URLSearchParams(location.search).get('q')||'').trim();}catch(e){}if(!q){var m=/\/search\/(.+)$/.exec(location.pathname.replace(/\/+$/,''));if(m){try{q=decodeURIComponent(m[1]);}catch(e){q=m[1];}}}
 if(!q)return;var f=function(v){return String(v==null?'':v).toLowerCase().replace(/\u0131/g,'i').replace(/\u0130/g,'i').replace(/\u015f/g,'s').replace(/\u011f/g,'g').replace(/\u00fc/g,'u').replace(/\u00f6/g,'o').replace(/\u00e7/g,'c').replace(/\u00e2/g,'a').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\u0600-\u06FF\u0400-\u04FF]+/g,' ').trim();};
 var t=f(q).split(' ')[0]||'_';var c=t.charAt(0)||'_';var cp=c.codePointAt(0);var b=/[a-z0-9]/.test(c)?c:(cp>=0x600&&cp<=0x6ff?'ar':(cp>=0x400&&cp<=0x4ff?'ru':'_'));
-var url='/data/idx/w-'+encodeURIComponent(b)+'.json';
-window.__idxFetch=window.__idxFetch||{};window.__idxFetch[url]=fetch(url,{credentials:'omit'});})();</script>` : ''}
+var url='/data/idx/w-'+encodeURIComponent(b)+'.json?v=${ASSET_V}';
+window.__idxFetch=window.__idxFetch||{};window.__idxFetch[url]=fetch(url,{credentials:'omit'});
+// The pictures live in their own small file per letter and were asked for only after
+// the results arrived: a cold copy took 9-10 seconds while the letter file took 1.9.
+// Both start here, so the browser fetches them side by side.
+var iurl='/data/idx/img-'+encodeURIComponent(b)+'.json?v=${ASSET_V}';
+window.__idxFetch[iurl]=fetch(iurl,{credentials:'omit'});})();</script>` : ''}
 </head>
 <body data-api="${CHAT_API}" data-lang="${lang}" data-design="${MODERN ? 'v2' : 'v1'}">
 <a class="skip" href="#main">${esc(lang === 'ar' ? 'تخطَّ إلى المحتوى' : lang === 'tr' ? 'İçeriğe geç' : lang === 'ru' ? 'Перейти к содержимому' : 'Skip to content')}</a>
@@ -2319,7 +2324,9 @@ for (const store of Object.keys(countsByStore)) {
   if (!sources.some((s) => s.store === store)) sources.push({ store, status: 'ok', offers: countsByStore[store] });
 }
 writeFileSync('data/published.json', JSON.stringify({
-  generated_at: data.generated_at,
+  // The build stamp, not the catalogue's: /api/meta.json is written from this file, and
+  // it lagged two hours behind the pages it described (02:55 in meta, 05:04 on the page).
+  generated_at: BUILT_AT,
   week_label: data.week_label,
   sources,
   counts: { total: published.length, ...countsByStore },
@@ -3339,7 +3346,10 @@ function pageOffer(lang, o, related) {
   // No hreflang on these: every language link points at the same document with a
   // query string, and telling a search engine those are four alternates of one offer
   // is a promise the pages do not keep. The canonical and the head alternates stay.
-  const langLinks = LANGS.map((x) => `<a href="${esc(offerPath2(x, o.id))}?lang=${x}" lang="${x}" data-langswitch="${x}" ${x === lang ? 'aria-current="true"' : ''}>${T[x].switchName}</a>`).join('');
+  // No language switcher on an offer page: the four ?lang= URLs serve the same HTML, so
+  // the switcher promised a translation the page does not have. The head alternates and
+  // the canonical stay; every other page keeps its switcher.
+  const langLinks = '';
   const valid = o.valid ? rangeLabel(o.valid, lang) : '';
   const readOn = new Date(data.generated_at).toLocaleDateString(lang === 'ar' ? 'ar' : lang === 'tr' ? 'tr-TR' : 'en-GB', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', numberingSystem: 'latn' });
   const jsonld = JSON.stringify({
@@ -3366,7 +3376,7 @@ function pageOffer(lang, o, related) {
     ],
   });
   return `<!doctype html>
-<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-generated="${BUILT_AT}" data-offer-base="${lang === 'ar' ? '/offer/' : '/' + lang + '/offer/'}">
+<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-generated="${BUILT_AT}" data-build="${ASSET_V}" data-offer-base="${lang === 'ar' ? '/offer/' : '/' + lang + '/offer/'}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
