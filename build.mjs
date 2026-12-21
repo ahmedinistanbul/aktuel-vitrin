@@ -1048,37 +1048,7 @@ const checkedLabel = (store, lang) => {
     timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', numberingSystem: 'latn',
   }).format(d);
 };
-const PRICE_CHECK_T = { ar: 'آخر تحقق من السعر', en: 'Price last checked', tr: 'Fiyat son kontrol', ru: 'Цена проверена' };
-
-// A chain read from a picture catalogue publishes a partial read, and the page says so
-// with the three numbers that describe it: how many offers the read produced, how many
-// are published, how many were dropped because they could not be read twice the same
-// way. Rule set by the owner on 21 December: a partial read is published, not hidden,
-// and never rounded into one number.
-const READ_STATS_T = {
-  ar: (r, p, d) => `قراءة جزئية من كتالوج الصور: ${r} عرضًا مقروءًا، ${p} منشورًا، ${d} استُبعد لأنه غير مقروء`,
-  en: (r, p, d) => `Partial read from the picture catalogue: ${r} offers read, ${p} published, ${d} dropped as unreadable`,
-  tr: (r, p, d) => `Resim kataloğundan kısmi okuma: ${r} teklif okundu, ${p} yayınlandı, ${d} okunamadığı için çıkarıldı`,
-  ru: (r, p, d) => `Частичное чтение каталога-картинки: прочитано ${r}, опубликовано ${p}, отброшено как нечитаемые ${d}`,
-};
-// Two shapes of counts reach this line: the reader's own (offers_read, published,
-// dropped_unreadable) and the earlier one Onur's first OCR read wrote (cards,
-// rows_kept, rows_rejected). Both describe the same three things, and the third is
-// always read minus published - derived, never carried over from a stale number.
-const readStatsOf = (store) => {
-  const s = (data.sources || []).find((x) => x && x.store === store);
-  const st = s && s.read_stats;
-  if (!st) return null;
-  const read = Number.isFinite(st.offers_read) ? st.offers_read : (Number.isFinite(st.cards) ? st.cards : (Number.isFinite(st.badges) ? st.badges : null));
-  const published = Number.isFinite(st.published) ? st.published : (Number.isFinite(st.rows_kept) ? st.rows_kept : (Number.isFinite(st.kept) ? st.kept : null));
-  const dropped = Number.isFinite(st.dropped_unreadable) ? st.dropped_unreadable : (read != null && published != null ? read - published : null);
-  if (read == null || published == null || dropped == null) return null;
-  return { offers_read: read, published, dropped_unreadable: dropped };
-};
-const readStatsLine = (store, lang) => {
-  const st = readStatsOf(store);
-  if (!st) return '';
-  return (READ_STATS_T[lang] || READ_STATS_T.en)(st.offers_read, st.published, st.dropped_unreadable);
+const PRICE_CHECK_T = { ar: 'آخر تحقق من السعر', en: 'Price last checked', tr: 'Fiyat son kontrol', ru: 'Цена проверена',
 };
 
 // One row of links at the bottom of every page, and only for pages that exist. A
@@ -2154,7 +2124,7 @@ ${MODERN ? `<footer class="foot"><div class="wrap">
   <div class="foot__bar"><span>${esc(updatedLabel(lang))} · ${esc(t.footNote)}</span><span>\u00A9 2026 ${esc(BRAND[lang] || 'Aktüel Vitrin')}</span></div>
 </div></footer>` : `<footer class="site-foot"><div class="wrap foot-in">
   <div><h2>${esc(t.sources)}</h2><ul>${ACTIVE_STORES().map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener nofollow">${esc(s.name)} — ${esc(s.catalogNote[lang])}</a></li>`).join('')}</ul><p class="small">${esc(t.sourcesNote)}</p></div>
-  <div><h2>${esc(route.kind === 'store' ? PRICE_CHECK_T[lang] : t.updated)}</h2><p>${esc(route.kind === 'store' ? checkedLabel(route.store, lang) : updatedLabel(lang) + ' · ' + t.lastChecked)}</p>${route.kind === 'store' && readStatsLine(route.store, lang) ? `<p class="small">${esc(readStatsLine(route.store, lang))}</p>` : ''}<p class="small">${esc(t.disclaimer)}</p><p class="small">${esc(t.footNote)}</p></div>
+  <div><h2>${esc(route.kind === 'store' ? PRICE_CHECK_T[lang] : t.updated)}</h2><p>${esc(route.kind === 'store' ? checkedLabel(route.store, lang) : updatedLabel(lang) + ' · ' + t.lastChecked)}</p><p class="small">${esc(t.disclaimer)}</p><p class="small">${esc(t.footNote)}</p></div>
 ${legalLinks(lang)}
 </div></footer>`}
 ${isHome ? `<div class="sheet" id="rubi-sheet" hidden><div class="sheet-panel rubi-panel"><div class="sheet-head"><h2>Rubi</h2><button type="button" class="sheet-x" data-close>${esc(t.close)}</button></div><div class="sheet-body">${builderHTML(lang)}</div></div></div>` : ''}
@@ -3304,7 +3274,7 @@ const CAT_LINE = {
   pantry: { ar: 'من المواد الأساسية للطبخ', en: 'From the pantry and cooking staples', tr: 'Temel gıda ürünlerinden' },
   snacks: { ar: 'من السناكس والحلويات', en: 'From the snacks and sweets range', tr: 'Atıştırmalık ve tatlılardan' },
   drinks: { ar: 'من المشروبات', en: 'From the drinks range', tr: 'İçecek reyonundan' },
-  'personal-care': { ar: 'من العناية الشخصية', en: 'From the personal care range', tr: 'Kişisel bakım ürünlerinden' },
+  'personal-care': { ar: 'من العناية ��لشخصية', en: 'From the personal care range', tr: 'Kişisel bakım ürünlerinden' },
   'baby-kids': { ar: 'من قسم الأطفال', en: 'From the baby and kids range', tr: 'Anne bebek ürünlerinden' },
   cleaning: { ar: 'من مواد التنظيف', en: 'From the cleaning range', tr: 'Temizlik ürünlerinden' },
   paper: { ar: 'من الورقيات', en: 'From the paper and tissue range', tr: 'Kağıt ürünlerinden' },
@@ -3543,7 +3513,18 @@ function pageOfferAll(o, related, langs) {
     if (l !== first) inner = inner.replace(/<h1>/g, '<h2>').replace(/<\/h1>/g, '</h2>');
     secs.push(`<div class="langsec${l === first ? ' on' : ''}" data-sec="${l}" lang="${l}">${inner}</div>`);
   }
-  const boot = `<script>(function(){var q=new URLSearchParams(location.search);var s=q.get('lang');if(${JSON.stringify(langs)}.indexOf(s)<0)s=${JSON.stringify(first)};var d=document.documentElement;var M={ar:['ar','rtl'],tr:['tr','ltr'],en:['en','ltr'],ru:['ru','ltr']};function show(l){d.setAttribute('lang',M[l][0]);d.setAttribute('dir',M[l][1]);d.setAttribute('data-lang',l);var all=document.querySelectorAll('.langsec');for(var i=0;i<all.length;i++){all[i].classList.toggle('on',all[i].getAttribute('data-sec')===l);}var host=document.getElementById('langsec-scripts');if(host){host.innerHTML='';var sc=window.__OFFER_SCRIPTS[l];if(sc){var t=document.createElement('template');t.innerHTML=sc;var ns=t.content.querySelectorAll('script');for(var j=0;j<ns.length;j++){var e=document.createElement('script');if(ns[j].src)e.src=ns[j].src;else e.textContent=ns[j].textContent;document.body.appendChild(e);}}}var ls=document.querySelectorAll('[data-langswitch]');for(var k=0;k<ls.length;k++){var L=ls[k].getAttribute('data-langswitch');ls[k].setAttribute('href','?lang='+L);if(L===l)ls[k].setAttribute('aria-current','true');}}window.__OFFER_SCRIPTS=${JSON.stringify(scripts).replace(/</g, '\\u003c')};show(s);})();</script>`;
+  // What each language's page says about itself, kept for the edge: the document that
+  // is served at /en/offer/<id>/ has to carry the English title and description, and
+  // the head of the stacked file is the Arabic one. Written here, read by the function.
+  const heads = {};
+  for (const l of langs) {
+    const src = built[l];
+    const ti = (src.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '';
+    const de = (src.match(/<meta name="description" content="([^"]*)">/) || [])[1] || '';
+    heads[l] = { title: ti, desc: de };
+  }
+  const headJson = `<script type="application/json" id="offer-heads">${JSON.stringify(heads).replace(/</g, '\\u003c')}</script>`;
+  const boot = `<script>(function(){var q=new URLSearchParams(location.search);var s=q.get('lang');var d=document.documentElement;if(${JSON.stringify(langs)}.indexOf(s)<0)s=d.getAttribute('data-lang');if(${JSON.stringify(langs)}.indexOf(s)<0)s=${JSON.stringify(first)};var M={ar:['ar','rtl'],tr:['tr','ltr'],en:['en','ltr'],ru:['ru','ltr']};function show(l){d.setAttribute('lang',M[l][0]);d.setAttribute('dir',M[l][1]);d.setAttribute('data-lang',l);var all=document.querySelectorAll('.langsec');for(var i=0;i<all.length;i++){all[i].classList.toggle('on',all[i].getAttribute('data-sec')===l);}var host=document.getElementById('langsec-scripts');if(host){host.innerHTML='';var sc=window.__OFFER_SCRIPTS[l];if(sc){var t=document.createElement('template');t.innerHTML=sc;var ns=t.content.querySelectorAll('script');for(var j=0;j<ns.length;j++){var e=document.createElement('script');if(ns[j].src)e.src=ns[j].src;else e.textContent=ns[j].textContent;document.body.appendChild(e);}}}var OID=document.body.getAttribute('data-offer')||'';var ls=document.querySelectorAll('[data-langswitch]');for(var k=0;k<ls.length;k++){var L=ls[k].getAttribute('data-langswitch');ls[k].setAttribute('href','/'+L+'/offer/'+OID+'/');if(L===l)ls[k].setAttribute('aria-current','true');}}window.__OFFER_SCRIPTS=${JSON.stringify(scripts).replace(/</g, '\\u003c')};show(s);})();</script>`;
   // The first language's own <body> attributes carry what the page scripts read
   // (the API base, the build stamp); only the language attribute is left to the
   // switcher.
@@ -3558,6 +3539,7 @@ function pageOfferAll(o, related, langs) {
 ${bodyOpen.replace('<body', `<body data-offer="${esc(o.id)}"`)}
 ${secs.join('\n')}
 <div id="langsec-scripts"></div>
+${headJson}
 ${boot}
 </body>
 </html>`;
@@ -3827,10 +3809,17 @@ for (const route of routes) {
     allUrls.push(`  <url>\n    <loc>${sitemapLink(l)}</loc>\n    <lastmod>${lastmodOf(route)}</lastmod>\n${alts}\n  </url>`);
   }
 }
+// One address per language, once each. The four used to be one Arabic URL with the
+// other three hung off it as ?lang= alternates, which told a search engine there was
+// one document in four languages when there were four documents to index.
 for (const o of data.offers) {
-  const u = SITE + '/offer/' + o.id + '/';
-  const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${u}${l === 'ar' ? '' : '?lang=' + l}"/>`).join('\n');
-  allUrls.push(`  <url>\n    <loc>${u}</loc>\n    <lastmod>${String(o.read_at || data.generated_at).slice(0, 10)}</lastmod>\n${alts}\n  </url>`);
+  const langUrl = (l) => SITE + '/' + l + '/offer/' + o.id + '/';
+  const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${langUrl(l)}"/>`).join('\n')
+    + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${langUrl('ar')}"/>`;
+  const lm = String(o.read_at || data.generated_at).slice(0, 10);
+  for (const l of LANGS) {
+    allUrls.push(`  <url>\n    <loc>${langUrl(l)}</loc>\n    <lastmod>${lm}</lastmod>\n${alts}\n  </url>`);
+  }
 }
 if (process.env.SITEMAP === '1') {
   // One 8.5 MB file of 14,775 URLs, each with six hreflang alternates, is what Google
