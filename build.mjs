@@ -60,13 +60,14 @@ const NOT_GROCERY_CATS = new Set(['electronics']);
 // filed through one normaliser here, so the pages, the counts and the API agree, and
 // the original label is kept beside it rather than thrown away.
 for (const o of data.offers || []) {
-  // The pipeline has already filed every offer through the one classifier in
-  // pipeline/taxonomy.mjs. The build keeps that answer instead of asking again, so a
-  // rule can only live in one place: two passes over the same title drifted apart and
-  // put the same product on two different shelves.
-  if (CAT_BY_SLUG[o.category]) continue;
+  // One rule file, applied to every offer here. The pipeline runs the same function
+  // before the build, and running it again is the point: a classification fix used to
+  // wait for the next scrape, and the aisle numbers on the site stayed wrong for an
+  // hour after the rule was already on main. Applying it at build time makes any rule
+  // change ship with a site-only build.
+  const before = o.category;
   const c = normalizeCategory(o.category, o.title, o.store);
-  if (c !== o.category) { o.raw_category = o.category; o.category = c; }
+  if (c !== before) { if (!o.raw_category) o.raw_category = before; o.category = c; }
 }
 // A file-fed chain (A101 today, CarrefourSA and the others read by a browser job) is
 // not read inside the pipeline, so its rows carry the time we looked. The store page
