@@ -747,7 +747,11 @@ li+.brow,li+li .brow{margin-top:2px}
 .sorts{flex-wrap:wrap;max-width:100%}
 .sorts button,.sorts a{white-space:nowrap}
 @media (max-width:700px){
-  .sorts{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
+  /* Wrap, never scroll. A scrolling sort row still lets its widest chip push the
+     document sideways: measured +54px on /tr/ and +53px on /ru/ at 390, where the
+     Russian "Цена: по убыванию" is 612px wide. Wrapping puts it on a second line. */
+  .sorts{flex-wrap:wrap;overflow:visible;max-width:100%}
+  .sorts button,.sorts a{white-space:nowrap}
 }
 
 /* ---------- the last of the horizontal overflow at 390 ---------------------
@@ -759,5 +763,11 @@ li+.brow,li+li .brow{margin-top:2px}
 .bhead *{min-width:0;overflow-wrap:anywhere}
 .bestul,.bestlist,.main-col,.grid,.cards{min-width:0}
 .chain{min-width:0}
-.chain-note{flex:0 0 auto}
+.chain-note{flex:0 1 auto;min-width:0}
+/* On a phone the rail's tiles carry a "our offers" note that is wider than the tile it
+   sits in (444px measured on /tr/ at 390): it shrinks and cuts with an ellipsis instead
+   of pushing the page sideways. */
+@media (max-width:480px){
+  .chain-note{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
 .chains,.chainrow,.rail__list,.rail{min-width:0}
