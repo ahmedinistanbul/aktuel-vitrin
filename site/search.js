@@ -373,7 +373,34 @@
         // the "nothing found" line and the page looks like it is still loading.
         var sk0 = document.getElementById('search-skel');
         if (sk0 && sk0.parentNode) sk0.parentNode.removeChild(sk0);
-        head.textContent = none; grid.innerHTML = ''; root.hidden = false; return;
+        // A dead end with no way out: the sentence said "try a shorter word, or start
+        // from a category" and neither was a link. Now both are, and the box can be
+        // cleared without deleting the word by hand.
+        head.textContent = none;
+        grid.innerHTML = '';
+        var out = document.createElement('p');
+        out.className = 'search-out';
+        var cat = document.createElement('a');
+        cat.className = 'chip';
+        cat.href = (LANG === 'ar' ? '' : '/' + LANG) + '/category/';
+        cat.textContent = strings.qStartCat || 'Categories';
+        var clr = document.createElement('button');
+        clr.type = 'button';
+        clr.className = 'chip';
+        clr.textContent = strings.qClear || 'Clear';
+        clr.addEventListener('click', function () {
+          if (input) { input.value = ''; input.focus(); }
+          var u = location.pathname;
+          history.replaceState(null, '', u);
+          grid.innerHTML = '';
+          head.textContent = '';
+        });
+        out.appendChild(cat);
+        out.appendChild(document.createTextNode(' '));
+        out.appendChild(clr);
+        grid.appendChild(out);
+        root.hidden = false;
+        return;
       }
       head.textContent = none + ' — ' + (strings.qNear || '');
       var seen = {}, rows = [];
