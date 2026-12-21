@@ -27,6 +27,12 @@
 
 /data/idx/*
   Cache-Control: public, max-age=31536000, immutable
+# The offers payload is the 3MB one every list page reads. It is immutable only because
+# the pages now ask for it at /data/page.json?v=<build hash>: a new build is a new URL,
+# so a year-long copy can never answer for a build it does not belong to. Without the
+# version it has to revalidate, which is what it did on every load.
+/data/page.json
+  Cache-Control: public, max-age=31536000, immutable
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 /.well-known/assetlinks.json
