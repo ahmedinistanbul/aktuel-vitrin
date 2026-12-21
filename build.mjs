@@ -35,6 +35,19 @@ const ICON_LINKS = `<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23E11D48'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3E%E2%82%BA%3C/text%3E%3C/svg%3E">`;
 const data = JSON.parse(readFileSync('data/offers.json', 'utf8'));
+// The stamp on every page is the last time a catalogue was actually read, not the
+// time this file was written: the two drifted apart when a rebuild republished
+// unchanged data (21:57 while the offers had moved on).
+const newestRead = (list) => {
+  let best = null;
+  for (const o of list || []) {
+    const t = Date.parse(o.read_at || '');
+    if (!Number.isNaN(t) && (best === null || t > best)) best = t;
+  }
+  return best === null ? null : new Date(best).toISOString();
+};
+const NEWEST_READ = newestRead(data.offers);
+if (NEWEST_READ && (!data.generated_at || Date.parse(NEWEST_READ) > Date.parse(data.generated_at))) data.generated_at = NEWEST_READ;
 // A monitor is not a supermarket offer. Electronics keep their category and store
 // pages, but they are not in the default list a visitor lands on.
 const NOT_GROCERY_CATS = new Set(['electronics']);
@@ -1263,7 +1276,9 @@ function cardHTML(o, lang, opts = {}) {
   // both used to leave an empty white box under the badges. The card now draws a
   // labelled tile instead: the category in the visitor's language, so the card still
   // says what the thing is when the picture is missing.
-  const ph = `<span class="thumb-ph"><b>${esc(CAT_BY_SLUG[o.category] ? CAT_BY_SLUG[o.category][lang] : '')}</b></span>`;
+  // No text in the placeholder: it printed an Arabic label on the Turkish and
+  // Russian pages too. A drawn mark reads the same in every language.
+  const ph = `<span class="thumb-ph"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21 3 16.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg></span>`;
   const seq = IMG_SEQ++;
   // The first card's picture is the LCP element on every list page (measured: 8.8 s
   // on a throttled phone, and 90% of that was this one image loading from the
@@ -1814,7 +1829,9 @@ function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead
   const MODERN = ['home', 'store', 'cat', 'search', 'best', 'deals', 'page'].includes(route.kind);
   const linkIn = (l) => (route.kind === 'search' ? staplePath(route.q, l) : pathFor(route, l));
   const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(SITE + linkIn(l))}">`).join('\n');
-  const langLinks = LANGS.map((l) => `<a href="${esc(linkIn(l))}" data-lang-link="1" hreflang="${l}" lang="${l}" ${l === lang ? 'aria-current="true"' : ''}>${T[l].switchName}</a>`).join('');
+  // hreflang removed: on the offer page every language resolves to the same document
+  // with ?lang=, so naming four alternates tells a search engine something untrue.
+  const langLinks = LANGS.map((l) => `<a href="${esc(linkIn(l))}" data-lang-link="1" lang="${l}" ${l === lang ? 'aria-current="true"' : ''}>${T[l].switchName}</a>`).join('');
   const readDate = fmtDate(istDayOf(data.generated_at) || '', lang);
   // Only the fields the page's own scripts read: the full offer objects carry three
   // descriptions each and a source URL, and none of that is used in the browser.
@@ -2705,7 +2722,7 @@ for (const lang of LANGS) {
         ? (lang === 'ar' ? `عروض ${st2.name} - صفحة ${route.n}` : lang === 'tr' ? `${st2.name} fırsatları - sayfa ${route.n}` : `${st2.name} offers - page ${route.n}`)
         : cat2
           ? (lang === 'ar' ? `عروض ${cat2} - صفحة ${route.n}` : lang === 'tr' ? `${cat2} fırsatları - sayfa ${route.n}` : `${cat2} offers - page ${route.n}`)
-          : (lang === 'ar' ? `كل العروض - صفحة ${route.n}` : lang === 'tr' ? `Tüm fırsatlar - sayfa ${route.n}` : `All offers - page ${route.n}`);
+          : (lang === 'ar' ? `كل العروض - صفحة ${route.n}` : lang === 'tr' ? `Tüm fırsatlar - sayfa ${route.n}` : lang === 'ru' ? `Все акции - страница ${route.n}` : `All offers - page ${route.n}`);
       lead = lang === 'ar'
         ? `الصفحة ${route.n} من ${pages}، بنفس ترتيب الصفحة الأولى. تعمل بلا جافاسكربت.`
         : lang === 'tr'
