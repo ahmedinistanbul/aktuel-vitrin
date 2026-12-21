@@ -132,7 +132,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 table{border-collapse:collapse;width:100%}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 /* On the dark ground the green ring was 1.89:1; the lime one is 9.94:1. */
-.site-foot :focus-visible,.on-dark :focus-visible,header :focus-visible,.cmp-table tr.best :focus-visible{outline-color:#D5F65B}
+.site-foot :focus-visible,.on-dark :focus-visible,header :focus-visible,.site-head :focus-visible,.cmp-table tr.best :focus-visible{outline-color:#D5F65B}
 .num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .skip{position:absolute;inset-inline-start:var(--s-4);top:-48px;background:var(--ink);color:#fff;
@@ -507,6 +507,11 @@ table{border-collapse:collapse;width:100%}
 .card__plate img.broken + .thumb-ph{display:flex}
 .card__plate img.broken{display:none}
 .card__plate img.broken + .thumb-ph,.card__plate img.broken ~ .thumb-ph{display:flex}
+/* A forward arrow points forward: in a right-to-left page that is to the left. Only the
+   back icon was mirrored, so every "go to store / next" chevron pointed at the door. */
+[dir="rtl"] .ic-int,[dir="rtl"] .icon-next{transform:scaleX(-1)}
+[dir="rtl"] .icon-back{transform:scaleX(-1)}
+
 /* cookie bar */
 .cookiebar{position:sticky;bottom:0;z-index:60;margin-top:auto;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;box-shadow:0 -6px 24px rgba(0,0,0,.2)}
 .cookiebar[hidden]{display:none}
@@ -825,6 +830,9 @@ li+.brow,li+li .brow{margin-top:2px}
 .bestul,.bestlist,.main-col,.grid,.cards{min-width:0}
 .chain{min-width:0}
 .chain-note{flex:0 1 auto;min-width:0}
+/* The arrow is a fixed mark, not a flexible gap: with no flex basis it was squeezed to
+   0x12 on 17 of 22 tiles and the label clipped mid-word beside it. */
+.chain-note svg{flex:0 0 auto;min-width:12px;min-height:12px}
 /* On a phone the rail's tiles carry a "our offers" note that is wider than the tile it
    sits in (444px measured on /tr/ at 390): it shrinks and cuts with an ellipsis instead
    of pushing the page sideways. */
@@ -832,3 +840,15 @@ li+.brow,li+li .brow{margin-top:2px}
   .chain-note{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 .chains,.chainrow,.rail__list,.rail{min-width:0}
+
+/* A tile you can open, a button you can press, a control that cannot act: the stylesheet
+   had six :hover rules and none of them on the product card, the button or the language
+   links, and no disabled state at all, so "nothing happened" looked the same as "this is
+   not ready". */
+.card:hover{border-color:var(--ink);box-shadow:0 2px 8px rgba(16,61,44,.10)}
+.card:focus-within{border-color:var(--ink)}
+.btn:hover{filter:brightness(.94)}
+.langs a:hover{color:var(--ink)}
+.btn:disabled,.sendbtn:disabled,[aria-disabled="true"]{opacity:.5;cursor:not-allowed;filter:none}
+.field input[aria-invalid="true"]{border-color:#B42318}
+.field input[aria-invalid="true"]:focus-visible{outline-color:#B42318}
