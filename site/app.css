@@ -880,7 +880,11 @@ html.cookie-open body { padding-bottom: calc(var(--cookiebar-h, 64px) + 10px); }
 .sorts{flex-wrap:wrap;max-width:100%}
 .sorts button,.sorts a{white-space:nowrap}
 @media (max-width:700px){
-  .sorts{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
+  /* Wrap, never scroll. A scrolling sort row still lets its widest chip push the
+     document sideways: measured +54px on /tr/ and +53px on /ru/ at 390, where the
+     Russian "Цена: по убыванию" is 612px wide. Wrapping puts it on a second line. */
+  .sorts{flex-wrap:wrap;overflow:visible;max-width:100%}
+  .sorts button,.sorts a{white-space:nowrap}
 }
 
 /* ---------- the last of the horizontal overflow at 390 ---------------------
