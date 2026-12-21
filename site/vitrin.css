@@ -712,3 +712,14 @@ li+.brow,li+li .brow{margin-top:2px}
   .chip, .sorts button, .head-nav a, .lang a, .navmore-btn { display: inline-flex; align-items: center; }
   .chip, .sorts button { padding-inline: 14px; }
 }
+
+/* The Rubi sheet carries the same builder as the /chat/ page, and had the same fault:
+   on a desktop it stretched to the viewport, so the budget field sat at one edge and
+   "build the basket" at the other. The panel is one centred column, and the form
+   inside it keeps its own 720px width, on whichever page opens it. */
+.sheet-panel.rubi-panel{max-width:760px;margin-inline:auto;width:100%}
+@media (min-width: 900px){
+  .sheet{align-items:center}
+  .sheet-panel.rubi-panel{max-width:760px;border-radius:var(--r-lg)}
+}
+.rubi-panel .builder{max-width:720px;margin-inline:auto}
