@@ -117,7 +117,10 @@
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{
-  margin:0;background:var(--n-1);color:var(--ink-2);
+  /* One text colour: the body used a second ink (--ink-2) while every other page used
+     --ink, so the same sentence was a different colour depending on which stylesheet the
+     page loaded. --ink-2 stays defined for long copy that asks for it by name. */
+  margin:0;background:var(--n-1);color:var(--ink);
   font-family:var(--font);font-size:var(--t-md);line-height:var(--lh-body);
   -webkit-font-smoothing:antialiased;
 }
@@ -152,7 +155,15 @@ table{border-collapse:collapse;width:100%}
 .nav{display:flex;gap:var(--s-5);font-size:var(--t-sm);color:var(--n-4)}
 .nav a{padding-block:var(--s-1)}
 .nav a[aria-current]{color:var(--ink);font-weight:var(--w-m);box-shadow:inset 0 -2px 0 var(--ink)}
-.head-end{margin-inline-start:auto;display:flex;align-items:center;gap:var(--s-3)}
+.head-end{margin-inline-start:auto;display:flex;align-items:center;gap:var(--s-3);min-width:0}
+/* On a 390px phone the language pills plus the menu button came to 396px and pushed the
+   page 6px wide on tr and ru. The end of the header now shrinks and, if it still does
+   not fit, scrolls sideways inside itself instead of widening the page. */
+@media (max-width:430px){
+  .head-end{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;flex:1 1 auto;justify-content:flex-end}
+  .head-end::-webkit-scrollbar{display:none}
+  .langs a{padding:6px 7px}
+}
 .langs{display:flex;border:1px solid var(--n-3);border-radius:var(--r-sm);overflow:hidden}
 .langs a{padding:6px 9px;font-size:var(--t-xs);color:var(--n-4);font-weight:var(--w-m)}
 .langs a[aria-current]{background:var(--ink);color:#fff}
