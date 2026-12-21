@@ -21,7 +21,8 @@ export const CATEGORIES = [
   { slug: 'home-living', ar: 'منزل ومعيشة', en: 'Home & Living', tr: 'Ev ve Yaşam' },
   { slug: 'ready-food', ar: 'وجبات جاهزة', en: 'Ready Food', tr: 'Hazır Yemek' },
   { slug: 'electronics', ar: 'إلكترونيات', en: 'Electronics', tr: 'Elektronik' },
-  { slug: 'stationery', ar: 'قرطاسية وألعاب', en: 'Stationery & Toys', tr: 'Kırtasiye ve Oyuncak' },
+  { slug: 'toys', ar: 'ألعاب', en: 'Toys', tr: 'Oyuncak' },
+  { slug: 'stationery', ar: 'قرطاسية', en: 'Stationery', tr: 'Kırtasiye' },
   { slug: 'other', ar: 'عروض أخرى', en: 'Other Offers', tr: 'Diğer' },
 ];
 
@@ -226,13 +227,25 @@ const STRICT_TITLE = [
 ];
 const CLOTHING_WORDS = ['ÇORAP', 'SWEATSHIRT', 'TİŞÖRT', 'PANTOLON', 'KÜLOT', 'GÖMLEK', 'ELBİSE', 'MONT', 'KABAN', 'HIRKA', 'PİJAMA', 'EŞOFMAN'];
 
+// A toy is named by what it is, not by the aisle the chain put it in.
+const TOY_WORDS = ['OYUNCAK', 'LEGO', 'PUZZLE', 'PELUŞ', 'PELUS', 'BOYAMA KITABI', 'SU HAMURU',
+  'OYUN HAMURU', 'BARBIE', 'MATTEL', 'FIGÜR', 'FIGUR', 'OYUN SETI', 'ZEKA OYUNU', 'YAPI KARTI',
+  'OYUNCAK ARABA', 'BEBEK OYUNCAK', 'EĞITICI OYUNCAK', 'PUZZLE SETI'];
+
 export function normalizeCategory(raw, title, store) {
   const r = String(raw == null ? '' : raw).trim();
   const t = ' ' + foldTr(decodeEnt(title)) + ' ';
   // An oven in an electronics chain is an oven; the same word in a bakery is bread.
   if (r === 'Fırın') return /teknosa|vatan/.test(String(store || '')) ? 'electronics' : 'bakery';
   const mapped = KNOWN.has(r) ? r : (RAW_CATEGORY_MAP[r] || 'other');
-  if (mapped === 'electronics' || mapped === 'stationery') return mapped;
+  if (mapped === 'electronics') return mapped;
+  // Toys are their own aisle, and the chains file them under stationery, baby and home.
+  // It runs after electronics has answered, so a figure-print headset stays electronics
+  // while a tub of play dough becomes a toy.
+  if (mapped === 'stationery' || mapped === 'baby-kids' || mapped === 'home-living' || mapped === 'other') {
+    for (const w of TOY_WORDS) if (hasWordStem(t, w)) return 'toys';
+    if (mapped === 'stationery') return mapped;
+  }
   for (const [slug, words] of NEVER_FOOD) {
     for (const w of words) if (hasWord(t, w)) return slug;
   }
