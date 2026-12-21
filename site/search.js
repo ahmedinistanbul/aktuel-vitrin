@@ -168,6 +168,11 @@
         return loadImages(extra).then(function (pics) {
           grid.insertAdjacentHTML('beforeend', extra.map(function (r2) { return card(r2, pics); }).join(''));
           if (moreEl) { moreEl.textContent = ''; moreEl.hidden = true; }
+          // The heading was written from the word file alone (twelve) and stayed at
+          // twelve while the rest of the shelf was already on screen. It counts what is
+          // actually rendered now, so the number and the cards agree.
+          var n = grid.querySelectorAll('.card').length;
+          if (head && n) head.textContent = (strings.qTitle || '{q}').replace('{q}', q) + ' — ' + (strings.qCount || '{n}').replace('{n}', String(n));
         });
       })
       .catch(function () { if (moreEl) moreEl.hidden = true; });
