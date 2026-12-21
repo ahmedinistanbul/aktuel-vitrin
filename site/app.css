@@ -241,7 +241,11 @@ h2, .sect-h { font-size: 20px; line-height: 26px; font-weight: 750; }
 .card:hover { transform: none; box-shadow: 0 2px 0 rgba(16,61,44,.06); }
 .card-static { cursor: default; }
 .card-static:hover { transform: none; box-shadow: none; }
-.card .thumb { position: relative; aspect-ratio: 5 / 4; background: var(--img-bg); padding: 8px; display: grid; place-items: center; }
+/* One picture plate height for every card in the row. With aspect-ratio the plate
+   took its height from the card's width and from the picture inside it, so a row came
+   out 346px, 346px, 396px with plates at 172, 200 and 249. */
+.card { height: 100%; }
+.card .thumb { position: relative; height: 200px; aspect-ratio: auto; background: var(--img-bg); padding: 8px; display: grid; place-items: center; overflow: hidden; }
 .card .thumb img { width: 100%; height: 100%; object-fit: contain; }
 .disc {
   position: absolute; inset-block-start: 8px; inset-inline-end: 8px;
