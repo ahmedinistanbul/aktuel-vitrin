@@ -1599,7 +1599,14 @@ function bestBlock(lang) {
   if (!rows.length) return `<section class="bestlist"><p class="muted">${esc(lang === 'ar' ? 'لا توجد خصومات مسجّلة هذا الأسبوع.' : lang === 'tr' ? 'Bu hafta kayıtlı indirim yok.' : 'No discounts recorded this week.')}</p></section>`;
   const li = rows.map((o, i) => {
     const st4 = STORES.find((s4) => s4.id === o.store);
+    // The best-deals page was the one page on the site with no picture on it: forty rows
+    // of text. It gets the same picture a card gets - the local thumbnail when we have
+    // one, the chain's own file otherwise - at 112px, so the row still reads as a list.
+    const th = THUMBS.get(o.id);
+    const thWide = th ? (th.files[640] || th.files[668] || th.files[320]) : null;
+    const bsrc = thWide ? `/assets/thumbs/${thWide}` : imgOf(o);
     return `<li><a class="brow" href="${esc(offerPath(lang, o.id))}">
+<span class="bthumb">${bsrc ? `<img src="${esc(bsrc)}" alt="" width="112" height="112" loading="lazy" decoding="async">` : ''}</span>
 <span class="bhead"><span class="brank">${i + 1}</span><b class="bt">${esc(o.title)}</b><span class="bdisc">\u2066\u2212${esc(o.discount_pct)}%\u2069</span></span>
 <span class="bmeta"><span class="bstore">${esc(st4 ? st4.name : o.store)}</span><span class="bprice"><b>${esc(money(o.price, lang))}</b>${o.old_price ? `<span class="bwas">${esc(money(o.old_price, lang))}</span>` : ''}</span>${o.unit_price ? `<span class="bunit">${esc(t.bestUnit)} \u2066${esc(moneyParts(o.unit_price.value, lang).num)} \u20BA/${esc(o.unit_price.unit)}\u2069</span>` : ''}</span>
 </a></li>`;
