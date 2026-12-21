@@ -602,8 +602,12 @@ li+.brow,li+li .brow{margin-top:2px}
    loads vitrin.css, so the results arrived as an empty frame with no picture. Same
    names, this design's plate and type; the chain chip keeps its light ground so the
    label reads at 11:1 instead of white on near-white. */
-.card .thumb{position:relative;background:var(--n-2);aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:var(--r-lg) var(--r-lg) 0 0}
+/* A result card is a row of equal boxes: the picture plate is one height for every
+   card, so a tall photo cannot push a title down and leave the row ragged (346 vs 396
+   on /tr/search/sabun/, plates at 172, 200 and 249). */
+.card .thumb{position:relative;background:var(--n-2);height:200px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:var(--r-lg) var(--r-lg) 0 0}
 .card .thumb img{display:block;width:100%;height:100%;object-fit:contain;background:var(--n-2)}
+.card{height:100%}
 .card .thumb .store{position:absolute;inset-block-start:8px;inset-inline-start:8px;margin:0;padding:2px 6px;
   background:#EEF2EE;color:#103D2C;border:1px solid #DDE4DE;border-radius:var(--r-sm);font-size:var(--t-xs);font-weight:var(--w-m)}
 .card .body{padding:var(--s-3);display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
