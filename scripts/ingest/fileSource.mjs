@@ -23,6 +23,20 @@ import { ceilingFor } from './lib.mjs';
 
 export const MAX_AGE_HOURS = 48;
 
+// A chain that publishes weekly cannot be held to a two-day freshness rule: it would
+// be dropped for five days out of seven and come back every week, which is how IKEA
+// and Kim Market left the site on 21 December while their files held 48 and 109 rows.
+// The limit is the chain's own cycle plus one day of slack, read from the days it
+// publishes on, so a daily chain keeps 48 hours and a weekly one gets 8 days.
+export const maxAgeHoursFor = (id, root = '.') => {
+  try {
+    const chains = JSON.parse(readFileSync(root + '/data/chains.json', 'utf8'));
+    const days = ((chains[id] || {}).days || []).slice();
+    if (!days.length) return MAX_AGE_HOURS;
+    return Math.round(168 / days.length + 24);
+  } catch { return MAX_AGE_HOURS; }
+};
+
 const num = (v) => {
   if (typeof v === 'number') return Number.isFinite(v) ? v : null;
   if (typeof v !== 'string') return null;
@@ -62,7 +76,7 @@ const offerIdPart = (it, title) => {
   return full.length > 48 ? `${full.slice(0, 48)}-${shortHash(base)}` : full;
 };
 
-export function loadFileSource({ id, now = new Date(), maxAgeHours = MAX_AGE_HOURS, file = null }) {
+export function loadFileSource({ id, now = new Date(), maxAgeHours = maxAgeHoursFor(id), file = null }) {
   const path = file || `data/${id}.json`;
   if (!existsSync(path)) {
     return { offers: [], items: [], read_at: null, blocker: `no browser read yet: ${path} does not exist`, withhold: true };
@@ -76,13 +90,13 @@ export function loadFileSource({ id, now = new Date(), maxAgeHours = MAX_AGE_HOU
   if (age === null) {
     return { offers: [], items: [], read_at: null, blocker: `${path} has no usable read_at, so nothing from it can be dated`, withhold: true };
   }
-  if (age > maxAgeHours) {
-    return {
-      offers: [], items: [], read_at: readAt,
-      blocker: `last browser read ${readAt} is ${Math.round(age)}h old, past the ${maxAgeHours}h limit - nothing from this source is published`,
-      withhold: true,
-    };
-  }
+  // An old read is not a reason to take a shop off the site. The rows still carry the
+  // moment they were read, so the cards and the store page say "not updated" and the
+  // chain stays where people expect it; only a file with nothing usable in it is
+  // withheld. (Rule set by the owner on 21 December: a chain disappears on an explicit
+  // stop decision, never because a read came back old or empty.)
+  const stale = age > maxAgeHours;
+  if (stale) console.log(`${id}: last read ${readAt} is ${Math.round(age)}h old, past the ${maxAgeHours}h limit for its schedule - serving it marked not updated`);
   const items = Array.isArray(raw.items) ? raw.items : [];
   const offers = [];
   const problems = [];
@@ -146,5 +160,5 @@ export function loadFileSource({ id, now = new Date(), maxAgeHours = MAX_AGE_HOU
   }
   if (suffixed) problems.push(`${suffixed} row(s) shared an id with an earlier row and were numbered to keep ids unique`);
   for (const r of rejected) console.log(`price rejected: ${r}`);
-  return { offers, items, rejected, read_at: readAt, problems, blocker: null };
+  return { offers, items, rejected, read_at: readAt, problems, blocker: null, stale, age_hours: Math.round(age) };
 }
