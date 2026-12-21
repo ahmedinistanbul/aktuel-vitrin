@@ -101,6 +101,11 @@ const ASSET_V = (() => {
     .map((f) => { try { return readFileSync(f, 'utf8'); } catch { return ''; } }).join('\n')).digest('hex').slice(0, 8);
 })();
 const asset = (f) => `/assets/${f}?v=${ASSET_V}`;
+// /data/page.json is the 3MB offers payload and is cached for a year, so its URL has to
+// move on every build - ASSET_V only moves when an asset file changes, and a build that
+// changed only the catalogue would keep the same URL and serve yesterday's prices from
+// a browser cache. This one is stamped per build.
+const PAGE_V = createHash('sha1').update(BUILT_AT).digest('hex').slice(0, 8);
 
 // Each chain's read age against its own cadence. A chain that has missed more than
 // one of its publication days is stale: its prices still ship, because a frozen
@@ -1894,7 +1899,7 @@ const NO_GRID = ['calendar', 'list', 'searchIndex', 'monthly', 'best', 'brand', 
     ['u50', '50-100', '100-200', '200p'].map((k) => `<button class="chip" data-f-price="${k}" aria-pressed="false">${esc(t.priceBands[k])}</button>`).join('');
   const first = sortOffers(offers).slice(0, 40);
   return `<!doctype html>
-<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-generated="${BUILT_AT}" data-build="${ASSET_V}" data-offers-src="/data/page.json" data-offer-base="${lang === 'ar' ? '/offer/' : '/' + lang + '/offer/'}">
+<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-generated="${BUILT_AT}" data-build="${ASSET_V}" data-offers-src="/data/page.json?v=${PAGE_V}" data-offer-base="${lang === 'ar' ? '/offer/' : '/' + lang + '/offer/'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1954,11 +1959,12 @@ if(!q)return;var f=function(v){return String(v==null?'':v).toLowerCase().replace
 var t=f(q).split(' ')[0]||'_';var c=t.charAt(0)||'_';var cp=c.codePointAt(0);var b=/[a-z0-9]/.test(c)?c:(cp>=0x600&&cp<=0x6ff?'ar':(cp>=0x400&&cp<=0x4ff?'ru':'_'));
 var url='/data/idx/w-'+encodeURIComponent(b)+'.json?v=${ASSET_V}';
 window.__idxFetch=window.__idxFetch||{};window.__idxFetch[url]=fetch(url,{credentials:'omit'});
-// The pictures live in their own small file per letter and were asked for only after
-// the results arrived: a cold copy took 9-10 seconds while the letter file took 1.9.
-// Both start here, so the browser fetches them side by side.
-var iurl='/data/idx/img-'+encodeURIComponent(b)+'.json?v=${ASSET_V}';
-window.__idxFetch[iurl]=fetch(iurl,{credentials:'omit'});})();</script>` : ''}
+// The pictures are not preloaded here on purpose: an offer's picture sits in the file
+// for the first letter of the offer's id (img-<letter><0-3>.json), not of the word that
+// was typed, so the head has no way to know which one a result needs. This line used to
+// ask for img-<letter>.json, a name the build never writes, and every search opened on a
+// 404. The page asks for the right buckets as soon as it knows the result ids.
+</script>` : ''}
 </head>
 <body data-api="${CHAT_API}" data-lang="${lang}" data-design="${MODERN ? 'v2' : 'v1'}">
 <a class="skip" href="#main">${esc(lang === 'ar' ? 'تخطَّ إلى المحتوى' : lang === 'tr' ? 'İçeriğe geç' : lang === 'ru' ? 'Перейти к содержимому' : 'Skip to content')}</a>
