@@ -37,12 +37,15 @@ const CHAT_SRC = '/assets/chat.js' + (CHAT_V ? '?v=' + CHAT_V : '');
 // is the site's own order and its own names; this takes the first eight chains that
 // actually have offers today.
 const CHAINS = (() => { try { return JSON.parse(readFileSync('data/chains.json', 'utf8')); } catch { return {}; } })();
+// The order the rest of the site's header uses, and the names it prints. Ranking by
+// size alone pushed A101 (163 offers) and CarrefourSA (30) off the end, and Tarım
+// Kredi is not in chains.json at all, so it never appeared however the list was sorted.
+const STORE_ORDER = ['bim', 'sok', 'bizimtoptan', 'a101', 'migros', 'carrefoursa', 'tarimkredi', 'yunus', 'hakmar', 'happy'];
+const STORE_NAMES = { tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar', a101: 'A101', yunus: 'Yunus Market' };
 const STORES = (() => {
-  const counts = {};
-  for (const o of data.offers) counts[o.store] = (counts[o.store] || 0) + 1;
-  return Object.keys(counts).filter((id) => CHAINS[id] && CHAINS[id].name)
-    .sort((a, b) => counts[b] - counts[a]).slice(0, 10)
-    .map((id) => [id, CHAINS[id].name]);
+  const have = new Set(data.offers.map((o) => o.store));
+  return STORE_ORDER.filter((id) => have.has(id))
+    .map((id) => [id, (CHAINS[id] && CHAINS[id].name) || STORE_NAMES[id] || id]);
 })();
 const NAV_WORDS = {
   ar: { best: 'أقوى الخصومات', monthly: 'مؤشر الأسعار' },
