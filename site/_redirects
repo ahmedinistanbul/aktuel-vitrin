@@ -1,0 +1,8 @@
+# The API is a separate worker host. Every check and every run log that names
+# "/api/ingest-status.json" means the worker, but on the site's own domain that path
+# fell through to the app shell and answered the 404 page, which is how a health check
+# that had been passing every morning read as "the file does not exist".
+# These two read-only endpoints answer at the short path now; the worker is still the
+# only place that writes them, and /api/ask and /admin stay on the worker's own host.
+/api/ingest-status.json  https://aktuel-vitrin-api.ahmedinistanbul.workers.dev/api/ingest-status.json  200
+/api/meta.json           https://aktuel-vitrin-api.ahmedinistanbul.workers.dev/api/meta.json           200
