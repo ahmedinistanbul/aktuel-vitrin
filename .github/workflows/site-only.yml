@@ -20,6 +20,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      # The picture cache: buildThumbs records what it made in a manifest, and a build
+      # that finds a file on disk does not download it again. Restoring this between
+      # runs is what turns 1,334 image downloads into zero on an unchanged catalogue.
+      - name: Restore the picture cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/thumbs
+          key: thumbs-${{ hashFiles('data/offers.json') }}
+          restore-keys: |
+            thumbs-
       - name: build, gate, deploy and publish the index
         env:
           SITE_ONLY: '1'
