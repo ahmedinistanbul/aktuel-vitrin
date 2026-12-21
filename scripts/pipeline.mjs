@@ -861,17 +861,23 @@ await step('dist-gate', () => {
   const publishedData = JSON.parse(readFileSync('dist/data/offers.json', 'utf8'));
   const offerCount = (publishedData.offers || publishedData).length;
   const home = readFileSync('dist/index.html', 'utf8');
-  const headerCount = Number((home.match(/class="meta"><span><b class="num">(\d+)<\/b>/) || [])[1]);
-  const railCount = Number((home.match(/data-f-store=""><span class="chk__box"><\/span>[^<]*<span class="chk__n num">(\d+)<\/span>/) || [])[1]);
+  // Counts are printed the way prices are printed: 9.466, with the Turkish thousands
+  // dot. The gate compares numbers, so the separators come off before the comparison.
+  const numOf = (v) => Number(String(v == null ? '' : v).replace(/[.\s\u00a0]/g, ''));
+  const headerCount = numOf((home.match(/class="meta"><span><b class="num">([\d.\s]+)<\/b>/) || [])[1]);
+  const railCount = numOf((home.match(/data-f-store=""><span class="chk__box"><\/span>[^<]*<span class="chk__n num">([\d.\s]+)<\/span>/) || [])[1]);
   if (!headerCount) throw new Error('the home page carries no offer count');
   if (headerCount !== offerCount) throw new Error(`the home page says ${headerCount} offers, /data/offers.json holds ${offerCount}`);
   if (railCount && railCount !== offerCount) throw new Error(`the filter rail says ${railCount} offers, /data/offers.json holds ${offerCount}`);
   // A card with no picture reads as broken, and one chain's bulletin is page scans.
   // Those offers keep their pages; the first screen of the site does not show them.
   const homeCards = home.split('<article class="card').slice(1).map((c) => c.split('</article>')[0]);
-  const pictureless = homeCards.filter((c) => !/<img/.test(c)).length;
-  if (pictureless) throw new Error(`the home grid carries ${pictureless} card(s) with no picture`);
-  const sectionCount = Number((home.match(/shead__count num">(\d+)</) || [])[1]);
+  // An offer with no picture of its own no longer emits an <img> at all: it draws the
+  // tile that names the product instead, so the card is not an empty grey box. A card
+  // counts as pictureless only when it has neither.
+  const pictureless = homeCards.filter((c) => !/<img/.test(c) && !/thumb-ph/.test(c)).length;
+  if (pictureless) throw new Error(`the home grid carries ${pictureless} card(s) with neither a picture nor a named tile`);
+  const sectionCount = numOf((home.match(/shead__count num">([\d.\s]+)</) || [])[1]);
   if (sectionCount && sectionCount !== offerCount) throw new Error(`the "all offers" heading says ${sectionCount}, /data/offers.json holds ${offerCount}`);
   return `sitemap ${urls} URLs in ${children ? children + ' child files' : 'one file'}, robots names it, 404.html present, css real, home page counts ${headerCount} = ${offerCount} published`;
 });
