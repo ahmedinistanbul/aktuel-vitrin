@@ -54,8 +54,10 @@ function withDescs(snap, descs) {
 const FOLD_W = (x) => String(x || '').toLowerCase()
   .replace(/ı/g, 'i').replace(/İ/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g')
   .replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/â/g, 'a')
-  .replace(/[\u0300-\u036f]/g, '')
-  .replace(/[\u060c\u061b\u061f\u0640\u064b-\u065f\u0670]/g, ' ')
+  // Arabic marks go with the Latin ones: NFD splits "أ" into alef + U+0654, and a
+  // query typed precomposed would never match an index key written that way.
+  .replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, '')
+  .replace(/[\u060c\u061b\u061f\u0640]/g, ' ')
   .replace(/[^a-z0-9\u0600-\u06FF]+/g, ' ').trim();
 const SITE_ORIGIN = 'https://aktuel-vitrin.pages.dev';
 
