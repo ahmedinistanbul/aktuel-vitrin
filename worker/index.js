@@ -711,7 +711,10 @@ export default {
       // "build me a breakfast basket for 200 lira" used to be answered as a product
       // search, and "sepet" found a toy called Basket. A basket question is a basket
       // question: it goes to the builder, which needs the budget, not the catalogue.
-      if (BASKET_WORDS.some((w) => FOLD_W(question).includes(w))) {
+      // Both sides folded: the question is folded before this test, so a list holding the
+      // unfolded "سلة" never matched "سله" - and "عايز سلة فطور بـ300 ليرة" was answered
+      // as a search for the word "سله" instead of as a basket to build.
+      if (BASKET_WORDS.some((w) => FOLD_W(question).includes(FOLD_W(w)))) {
         // A basket question that already carries a budget is a basket to build, not a
         // request to repeat the budget: "breakfast basket for 300 lira" answered "send
         // me your budget" while the payload held both fields.
