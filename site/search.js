@@ -269,11 +269,19 @@
       // No match for the word: say so, and show what is close by in the same letter.
       var suggestions = (got.near || []).map(function (x) { return x[1]; });
       var none = (strings.qNone || '').replace('{q}', q);
-      if (!suggestions.length) { head.textContent = none; grid.innerHTML = ''; root.hidden = false; return; }
+      if (!suggestions.length) {
+        // No result at all: the placeholder cards must go too, or they sit on top of
+        // the "nothing found" line and the page looks like it is still loading.
+        var sk0 = document.getElementById('search-skel');
+        if (sk0 && sk0.parentNode) sk0.parentNode.removeChild(sk0);
+        head.textContent = none; grid.innerHTML = ''; root.hidden = false; return;
+      }
       head.textContent = none + ' — ' + (strings.qNear || '');
       var seen = {}, rows = [];
       suggestions.forEach(function (e) { (e[1] || []).forEach(function (r) { if (!seen[r[0]]) { seen[r[0]] = 1; rows.push(r); } }); });
       rows.sort(function (a, b) { return Number(a[2]) - Number(b[2]); });
+      var sk1 = document.getElementById('search-skel');
+      if (sk1 && sk1.parentNode) sk1.parentNode.removeChild(sk1);
       var shown2 = rows.slice(0, 6);
       loadImages(shown2).then(function (pics2) {
         grid.innerHTML = shown2.map(function (r) { return card(r, pics2); }).join('');
