@@ -15,6 +15,7 @@ import { topTerms, termSlug } from './scripts/searchterms.mjs';
 import { CATEGORIES, CAT_BY_SLUG, normalizeCategory } from './pipeline/taxonomy.mjs';
 import STAPLES from './pipeline/staples.mjs';
 import { createRequire } from 'node:module';
+import { gunzipSync } from 'node:zlib';
 // The browser dictionary is a plain script; load it here so the pages generated for
 // people without JavaScript use the same ranking the search does.
 globalThis.self = globalThis;
@@ -36,6 +37,29 @@ const ICON_LINKS = `<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23E11D48'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3E%E2%82%BA%3C/text%3E%3C/svg%3E">`;
 const data = JSON.parse(readFileSync('data/offers.json', 'utf8'));
+
+// A chain whose newest read is not trusted serves the last catalogue it published, with
+// the date that catalogue was read. A hold file in the repository says which rows those
+// are and why: a shop that halves overnight is a number nobody can explain, and an
+// explanation that lives in a chat message is not an explanation the next build can read.
+// The rows are gzipped because the file is data, not code, and it costs one blob.
+{
+  let holds = [];
+  try { holds = readdirSync('data/hold').filter((f) => /\.json(\.gz)?(\.b64)?$/.test(f)); } catch { holds = []; }
+  for (const f of holds) {
+    try {
+      let buf = readFileSync('data/hold/' + f);
+      // The web editor can only write text, so the hold file travels as base64 of the
+      // gzipped JSON: still one file, still reviewable, and no binary in the history.
+      if (f.endsWith('.b64')) buf = Buffer.from(buf.toString('utf8').replace(/\s+/g, ''), 'base64');
+      const hold = JSON.parse((f.includes('.gz') ? gunzipSync(buf) : buf).toString('utf8'));
+      if (!hold || !hold.store || !Array.isArray(hold.offers) || !hold.offers.length) continue;
+      const kept = hold.offers.map((o) => ({ ...o, store: hold.store, read_at: o.read_at || hold.last_ok_at, stale: true }));
+      data.offers = data.offers.filter((o) => o.store !== hold.store).concat(kept);
+      console.log(`hold: ${hold.store} serves its last good read, ${kept.length} offers, not updated`);
+    } catch (e) { console.log(`hold: ${f} unreadable - ${e.message}`); }
+  }
+}
 // data-generated is read by the page to say how fresh it is, and it used to print the
 // catalogue's own stamp: that froze at 21:57 while four builds went out under it.
 const BUILT_AT = new Date().toISOString();
