@@ -102,6 +102,13 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  var CNF = null;
+  function countNum(n) {
+    var v = Number(n);
+    if (!isFinite(v)) return '';
+    try { if (!CNF) CNF = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0, numberingSystem: 'latn' }); return CNF.format(v); }
+    catch (e) { return String(Math.round(v)); }
+  }
   function money(v) {
     try { return new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v); }
     catch (e) { return Number(v).toFixed(2); }
@@ -172,7 +179,7 @@
           // twelve while the rest of the shelf was already on screen. It counts what is
           // actually rendered now, so the number and the cards agree.
           var n = grid.querySelectorAll('.card').length;
-          if (head && n) head.textContent = (strings.qTitle || '{q}').replace('{q}', q) + ' — ' + (strings.qCount || '{n}').replace('{n}', String(n));
+          if (head && n) head.textContent = (strings.qTitle || '{q}').replace('{q}', q) + ' — ' + (strings.qCount || '{n}').replace('{n}', countNum(n));
         });
       })
       .catch(function () { if (moreEl) moreEl.hidden = true; });
@@ -203,7 +210,7 @@
     }
     rows.sort(function (a, b) { return Number(a[2]) - Number(b[2]); });
     var title = (strings.qTitle || '{q}').replace('{q}', q);
-    head.textContent = rows.length ? title + ' — ' + (strings.qCount || '{n}').replace('{n}', String(rows.length)) : (strings.qNone || '').replace('{q}', q);
+    head.textContent = rows.length ? title + ' — ' + (strings.qCount || '{n}').replace('{n}', countNum(rows.length)) : (strings.qNone || '').replace('{q}', q);
     // The word file keeps the cheapest ten; a word with twenty-seven offers says so
     // instead of quietly looking like it has ten.
     var more = '';
