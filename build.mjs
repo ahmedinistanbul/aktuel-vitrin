@@ -173,7 +173,11 @@ const dropsRows = () => {
     .sort((a, b) => (a.ph.pct === null ? 0 : a.ph.pct) - (b.ph.pct === null ? 0 : b.ph.pct));
   return __drops;
 };
-const dropsReady = () => dropsRows().length >= 20;
+// Ten, not twenty. Measured over eight days the site held 14-15 real drops a day, so a
+// twenty-drop gate meant the page existed almost never; fourteen products that fell is a
+// real page. A first reading is not a drop: a product with no earlier price has no delta
+// and never reaches this list.
+const dropsReady = () => dropsRows().length >= 10;
 // The same product at another chain, read off this build's catalogue.
 const sameProductElsewhere = (o) => sameProductIn(data.offers, o);
 function cheapestSameProduct(o) {
@@ -1649,29 +1653,36 @@ const DROPS_T = {
   ar: { name: 'المنخفضات',
         lead: 'منتجات نزل سعرها عن آخر قراءة لينا. الرقم من قراءتنا نفسها، مش تقدير.',
         empty: 'مفيش منتج نزل سعره في القراءة الحالية.',
-        note: 'بنعرض {n} منتج نزل سعرهم، الأكبر نزولاً الأول.' },
+        note: 'بنعرض {n} منتج نزل سعرهم، الأكبر نزولاً الأول.',
+        read: 'الأسعار اتقرأت آخر مرة: {d}' },
   en: { name: 'Price drops',
         lead: 'Products whose price fell since we last read them. The number comes from our own readings, not an estimate.',
         empty: 'No product has dropped since the last reading.',
-        note: 'Showing {n} products that fell, biggest drop first.' },
+        note: 'Showing {n} products that fell, biggest drop first.',
+        read: 'Prices last read: {d}' },
   tr: { name: 'Fiyatı düşenler',
         lead: 'Son okumamızdan beri fiyatı düşen ürünler. Rakam kendi okumamızdan, tahmin değil.',
         empty: 'Son okumada fiyatı düşen ürün yok.',
-        note: 'Fiyatı düşen {n} ürün, en çok düşen önce.' },
+        note: 'Fiyatı düşen {n} ürün, en çok düşen önce.',
+        read: 'Fiyatlar son okunma: {d}' },
 }
 // Russian: written for this site, reviewed against the English map key by key.
 DROPS_T.ru = {
  "name": "Цены упали",
  "lead": "Товары, которые подешевели с нашей прошлой проверки. Цифра из наших собственных замеров, не оценка.",
  "empty": "С последней проверки ни один товар не подешевел.",
- "note": "Показано {n} товаров, которые подешевели, сильнее всего — первыми."
+ "note": "Показано {n} товаров, которые подешевели, сильнее всего — первыми.",
+ "read": "Цены прочитаны в последний раз: {d}"
 };
 ;
 function dropsBlock(lang) {
   const t2 = DROPS_T[lang] || DROPS_T.en;
   const rows = dropsRows().slice(0, 120);
   if (!rows.length) return `<section class="drops"><p class="listempty">${esc(t2.empty)}</p></section>`;
-  return `<section class="drops"><p class="small">${esc(t2.note.replace('{n}', String(rows.length)))}</p>`
+  // The page's whole value is that it is fresh, so it says when the prices were read:
+  // date and time, from the build's own stamp, not a relative "today".
+  const readAt = `${fmtDate(istDayOf(data.generated_at) || '', lang)} ${new Date(data.generated_at).toLocaleTimeString('en-GB', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' })}`;
+  return `<section class="drops"><p class="small drops-read">${esc((t2.read || '{d}').replace('{d}', readAt))}</p><p class="small">${esc(t2.note.replace('{n}', String(rows.length)))}</p>`
     + `<div class="grid">${rows.map((x) => cardHTML(x.o, lang)).join('\n')}</div></section>`;
 }
 
