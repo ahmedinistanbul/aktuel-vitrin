@@ -1810,4 +1810,1831 @@ const PAGE_LINKS = (lang, t) => `<a href="${esc(pathFor({ kind: 'baskets' }, lan
 // The header row has 1132px of usable width at the widest breakpoint, and the
 // store names differ a lot in length (Şok against Happy Center). The row used to
 // take all twenty stores and ran past the edge: on the live home page the last
-// link was clippe
+// link was clipped mid-word ("ppy Center", 19 Dec). So the row is filled by an
+// estimated width budget and every store that does not fit moves behind "More".
+const navTextWidth = (str) => [...str].reduce((w, ch) => w + (/[\u0600-\u06FF\u0750-\u077F]/.test(ch) ? 6.9 : 7.5), 0);
+const navItemWidth = (label) => navTextWidth(label) + 24;
+// The header row measures 744px at 1280 wide: the brand and the language switch take
+// the rest. Twenty store links plus seven site pages never fitted, so the row ran off
+// the edge and the last link was cut mid-word ("ppy Center" on the live home page,
+// 19 Dec). Stores fill the row up to this width; every other store and every site
+// page sits in the More menu, still plain links in the HTML for a crawler.
+const NAV_STORE_WIDTH = 470;
+const HEAD_NAV = (lang, t) => {
+  const stores = ACTIVE_STORES();
+  const pages = [
+    { href: pathFor({ kind: 'baskets' }, lang), label: t.baskets },
+    { href: pathFor({ kind: 'best' }, lang), label: t.bestDeals },
+    ...(dropsReady() ? [{ href: pathFor({ kind: 'drops' }, lang), label: (DROPS_T[lang] || DROPS_T.en).name }] : []),
+    { href: pathFor({ kind: 'monthly' }, lang), label: t.priceIndex },
+    { href: pathFor({ kind: 'calendar' }, lang), label: t.calendar },
+    { href: pathFor({ kind: 'list' }, lang), label: t.myList },
+    { href: pathFor({ kind: 'searchIndex' }, lang), label: t.searchWord },
+  ];
+  let budget = NAV_STORE_WIDTH;
+  const top = [];
+  const rest = [];
+  for (const st of stores) {
+    const w = navItemWidth(st.name);
+    if (rest.length === 0 && w <= budget) { top.push(st); budget -= w; } else { rest.push(st); }
+  }
+  const link = (st) => `<a href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}">${esc(st.name)}</a>`;
+  const pageLinks = pages.map((pg) => `<a href="${esc(pg.href)}">${esc(pg.label)}</a>`).join('');
+  const more = `<div class="navmore"><button class="navmore-btn" type="button" aria-expanded="false">${esc(t.more)}</button><div class="navmore-list">`
+    + (rest.length ? `<span class="navmore-h">${esc(t.stores)}</span>${rest.map(link).join('')}` : '')
+    + `<span class="navmore-h">${esc(t.pages)}</span>${pageLinks}</div></div>`;
+  return `<nav class="head-nav" id="head-nav">${top.map(link).join('')}${more}</nav>`;
+};
+
+function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead, scope }) {
+  const t = T[lang];
+  const isHome = route.kind === 'home';
+  // Stage 1 of the redesign: the home page carries the new system, every other page
+  // keeps the stylesheet it was built with until its own stage lands.
+  const MODERN = ['home', 'store', 'cat', 'search', 'best', 'deals', 'page'].includes(route.kind);
+  const linkIn = (l) => (route.kind === 'search' ? staplePath(route.q, l) : pathFor(route, l));
+  const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(SITE + linkIn(l))}">`).join('\n');
+  // hreflang removed: on the offer page every language resolves to the same document
+  // with ?lang=, so naming four alternates tells a search engine something untrue.
+  const langLinks = LANGS.map((l) => `<a href="${esc(linkIn(l))}" data-lang-link="1" lang="${l}" ${l === lang ? 'aria-current="true"' : ''}>${T[l].switchName}</a>`).join('');
+  const readDate = fmtDate(istDayOf(data.generated_at) || '', lang);
+  // Only the fields the page's own scripts read: the full offer objects carry three
+  // descriptions each and a source URL, and none of that is used in the browser.
+  const CLIENT_FIELDS = ['id', 'title', 'brand', 'unit', 'price', 'old_price', 'discount_pct', 'store', 'category', 'image', 'valid', 'source', 'price_stamped', 'unit_price'];
+  // Where "more" goes with JavaScript off: page 2 of this same list.
+  const moreBase = route.kind === 'page' ? route.base : route.kind;
+  const moreTotal = moreBase === 'home' ? data.offers.length
+    : moreBase === 'store' ? data.offers.filter((o) => o.store === route.store).length
+    : moreBase === 'cat' ? data.offers.filter((o) => o.category === route.slug).length : 0;
+  const moreNext = route.kind === 'page' ? route.n + 1 : 2;
+  const moreRoute = moreTotal > (moreNext - 1) * PER_PAGE
+    ? { kind: 'page', base: moreBase, store: route.store, slug: route.slug, n: moreNext } : null;
+  const slim = (o) => {
+    const out = {};
+    for (const k of CLIENT_FIELDS) if (o[k] !== undefined && o[k] !== null) out[k] = o[k];
+    return out;
+  };
+  const payload = JSON.stringify(offers.map(slim)).replace(/</g, '\\u003c');
+  const ui = JSON.stringify({
+    cats: Object.fromEntries(CATEGORIES.map((c) => [c.slug, c[lang]])),
+    months: MONTHS[lang], catalogue: t.catalogue, weekDeals: t.weekDeals, shown: t.shown, loadMore: t.loadMore,
+    noResults: t.noResults, disc: t.disc, price: t.price, any: t.any, priceBands: t.priceBands,
+    activeFilters: t.activeFilters, clearAll: t.clearAll, emptyWhy: t.emptyWhy,
+    endsOn: t.endsOn, priceReadOn: t.priceReadOn, weekEnd: WEEK_END, filterWord: t.filter, addToList: t.addToList, noSize: t.noSize,
+    qTitle: t.qTitle, qCount: t.qCount, qNone: t.qNone, qMore: t.qMore, qMoreBtn: t.qMoreBtn,
+  }).replace(/</g, '\\u003c');
+  // The counts are the whole set the page belongs to, not the slice on this page:
+  // "Şok 0" on page 2 of a list that holds 537 Şok offers is a false zero, and a
+  // zero chip can only lead to an empty page.
+  const chipOffers = allOffers || offers;
+// A page with no offer grid has nothing to filter: the price index and the other
+// summary pages were shipping the filter button and "No offers match" under their
+// own content, which reads as a page that failed to load its offers.
+const NO_GRID = ['calendar', 'list', 'searchIndex', 'monthly', 'best', 'brand', 'baskets'].includes(scope);
+  const storeChips = `<button class="chip" data-f-store="" aria-pressed="true">${esc(t.allStores)}</button>` +
+    ACTIVE_STORES().map((s) => ({ s, n: chipOffers.filter((o) => o.store === s.id).length }))
+      .filter((x) => x.n > 0)
+      .map((x) => `<button class="chip" data-f-store="${x.s.id}" aria-pressed="false">${esc(x.s.name)}<span class="n">${x.n}</span></button>`).join('');
+  const catCounts = {};
+  offers.forEach((o) => { catCounts[o.category] = (catCounts[o.category] || 0) + 1; });
+  // Every category that has an offer, not the top fourteen. The slice hid the small
+  // ones, and electronics was one of them: once the home page lists the whole
+  // catalogue, a category a visitor cannot see in the filter is a category they cannot
+  // reach, even though its own page exists.
+  const topCats = CATEGORIES.filter((c) => catCounts[c.slug]).sort((a, b) => catCounts[b.slug] - catCounts[a.slug]);
+  const catChips = `<button class="chip" data-f-cat="" aria-pressed="true">${esc(t.allCats)}</button>` +
+    topCats.map((c) => `<button class="chip" data-f-cat="${c.slug}" aria-pressed="false">${esc(c[lang])}<span class="n">${catCounts[c.slug]}</span></button>`).join('');
+  const discChips = `<button class="chip" data-f-disc="" aria-pressed="true">${esc(t.disc)}: ${esc(t.any)}</button>` +
+    [20, 30, 50].map((d) => `<button class="chip" data-f-disc="${d}" aria-pressed="false">${d}%+</button>`).join('');
+  const priceChips = `<button class="chip" data-f-price="" aria-pressed="true">${esc(t.price)}: ${esc(t.any)}</button>` +
+    ['u50', '50-100', '100-200', '200p'].map((k) => `<button class="chip" data-f-price="${k}" aria-pressed="false">${esc(t.priceBands[k])}</button>`).join('');
+  const first = sortOffers(offers).slice(0, 40);
+  return `<!doctype html>
+<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-generated="${BUILT_AT}" data-build="${ASSET_V}" data-offers-src="/data/page.json?v=${PAGE_V}" data-offer-base="${lang === 'ar' ? '/offer/' : '/' + lang + '/offer/'}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(String(title).replace(/[\u2066-\u2069]/g, ''))}</title>
+<meta name="description" content="${esc(desc)}">
+${route.kind === 'search' || route.kind === 'searchIndex' ? '<meta name="robots" content="noindex,follow">' : ''}
+<link rel="canonical" href="${esc(url(route, lang))}">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#103d2c">
+${alts}
+<link rel="alternate" hreflang="x-default" href="${esc(url(route, 'ar'))}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${esc(url(route, lang))}">
+<meta property="og:locale" content="${lang === 'ar' ? 'ar_TR' : lang === 'tr' ? 'tr_TR' : 'en_GB'}">
+<meta property="og:site_name" content="${esc(BRAND[lang])}">
+<meta property="og:image" content="${SITE}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${SITE}/assets/og.png">
+<meta name="google-site-verification" content="_WcVKm9TcupGXr69gLryQ_J33GqNgDW8YGEiKjmvXpo" />
+<meta name="theme-color" content="#FAF6F0">
+${(() => {
+  // The first card's picture is the largest thing above the fold, so it is the LCP
+  // element on every list page (Lighthouse mobile: 8.8s, and that image was the
+  // element). Two hints cut the wait: the chain's host is connected to before the
+  // stylesheet is parsed, and the file itself is preloaded, so it stops being
+  // discovered only after the CSS and the header scripts have run.
+  const head = (offers && offers[0]) || (allOffers && allOffers[0]);
+  const th = head ? THUMBS.get(head.id) : null;
+  // The picture we hold for the first card, at whatever widths this build made for it:
+  // a set with only the 668px copy used to emit href="/assets/thumbs/undefined", a 404
+  // that also competed with the real LCP image for the connection.
+  const thWide = th ? (th.files[640] || th.files[668] || null) : null;
+  if (thWide) {
+    const thSmall = th.files[320] && th.files[320] !== thWide ? ` imagesrcset="/assets/thumbs/${th.files[320]} 320w, /assets/thumbs/${thWide} 640w" imagesizes="(max-width: 640px) 46vw, 210px"` : '';
+    return `<link rel="preload" as="image" href="/assets/thumbs/${thWide}"${thSmall} fetchpriority="high">\n`;
+  }
+  const first = head ? imgOf(head) : '';
+  if (!first || !/^https?:/.test(first)) return '';
+  let host = '';
+  try { host = new URL(first).origin; } catch (e) { return ''; }
+  return `<link rel="preconnect" href="${esc(host)}" crossorigin>\n<link rel="preload" as="image" href="${esc(first)}" fetchpriority="high">\n`;
+})()}
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/manrope-latin.woff2" crossorigin>
+<link rel="stylesheet" href="${asset(MODERN ? 'vitrin.css' : 'app.css')}">
+${isHome ? '<link rel="stylesheet" href="' + asset('chat.css') + '">' : ''}
+${ICON_LINKS}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"${esc(BRAND[lang])}","url":"${esc(SITE)}","inLanguage":["ar","en","tr","ru"],"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"${esc(SITE)}/search/{search_term_string}/"},"query-input":"required name=search_term_string"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"${esc(BRAND[lang])}","url":"${esc(SITE)}","logo":"${esc(SITE)}/apple-touch-icon.png"}</script>
+${scope === 'searchIndex' || scope === 'search' ? `<script>(function(){var q='';try{q=(new URLSearchParams(location.search).get('q')||'').trim();}catch(e){}if(!q){var m=/\/search\/(.+)$/.exec(location.pathname.replace(/\/+$/,''));if(m){try{q=decodeURIComponent(m[1]);}catch(e){q=m[1];}}}
+if(!q)return;var f=function(v){return String(v==null?'':v).toLowerCase().replace(/\u0131/g,'i').replace(/\u0130/g,'i').replace(/\u015f/g,'s').replace(/\u011f/g,'g').replace(/\u00fc/g,'u').replace(/\u00f6/g,'o').replace(/\u00e7/g,'c').replace(/\u00e2/g,'a').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\u0600-\u06FF\u0400-\u04FF]+/g,' ').trim();};
+var t=f(q).split(' ')[0]||'_';var c=t.charAt(0)||'_';var cp=c.codePointAt(0);var b=/[a-z0-9]/.test(c)?c:(cp>=0x600&&cp<=0x6ff?'ar':(cp>=0x400&&cp<=0x4ff?'ru':'_'));
+var url='/data/idx/w-'+encodeURIComponent(b)+'.json?v=${ASSET_V}';
+window.__idxFetch=window.__idxFetch||{};window.__idxFetch[url]=fetch(url,{credentials:'omit'});
+// The pictures are not preloaded here on purpose: an offer's picture sits in the file
+// for the first letter of the offer's id (img-<letter><0-3>.json), not of the word that
+// was typed, so the head has no way to know which one a result needs. This line used to
+// ask for img-<letter>.json, a name the build never writes, and every search opened on a
+// 404. The page asks for the right buckets as soon as it knows the result ids.
+</script>` : ''}
+</head>
+<body data-api="${CHAT_API}" data-lang="${lang}" data-design="${MODERN ? 'v2' : 'v1'}">
+<a class="skip" href="#main">${esc(lang === 'ar' ? 'تخطَّ إلى المحتوى' : lang === 'tr' ? 'İçeriğe geç' : lang === 'ru' ? 'Перейти к содержимому' : 'Skip to content')}</a>
+${MODERN ? `<header class="site-head"><div class="wrap site-head__in">
+  <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="brand__mark">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
+  <div class="nav">${HEAD_NAV(lang, t)}</div>
+  <div class="head-end"><div class="langs">${langLinks}</div>${NAV_TOGGLE(lang)}</div>
+</div></header>` : `<header class="site-head"><div class="wrap head-in">
+  <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
+  ${HEAD_NAV(lang, t)}
+  <div class="lang">${langLinks}</div>
+${NAV_TOGGLE(lang)}</div></header>`}
+<main class="${MODERN ? 'wrap shell' : 'wrap'}" id="main">
+  ${MODERN ? `<div class="page-head-wrap"><div class="page-head">
+    <div>
+      <div class="kicker">${esc(t.readLine.replace('{d}', readDate))}</div>
+      <h1 class="h1">${esc(h1)}</h1>
+      <div class="meta"><span><b class="num">${scope === 'best' ? bestRowCount() : (allOffers || offers).length}</b> ${esc(t.offers)}</span>${scope === 'store' ? `<span><b class="num">${topCats.length}</b> ${esc(t.categories)}</span>` : scope === 'cat' || scope === 'search' ? '' : `<span><b class="num">${ACTIVE_STORES().length}</b> ${esc(t.stores)}</span>`}<span class="week-m">${esc(updatedLabel(lang))}</span><i class="dot"></i></div>
+    </div>
+    <form class="search" role="search" action="${esc(pathFor({ kind: 'searchIndex' }, lang))}" method="get">
+      <span class="search__ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+      <input id="q" type="search" name="q" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}">
+      <button type="submit" aria-label="${esc(t.search)}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+    </form>
+  </div></div>` : `  <section class="topbar">
+    ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'baskets') ? '' : `<span class="weekline"><span class="live"></span>${scope === 'store' ? '' : `<span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · `}<b id="topcount">${(allOffers || offers).length}</b> ${esc(t.offers)}</span>`}
+    <h1 class="h1-compact">${esc(h1)}</h1>
+    ${scope === 'store' ? staleBar(route.store, lang) : ''}
+    ${(() => {
+      // A page nobody links to is a page nobody finds: the store page points at its
+      // week archive, and each archive page points back at the store.
+      if (route.kind === 'store') {
+        const last = CATALOG.filter((c) => c.store === route.store).sort((a, b) => (a.week < b.week ? 1 : -1))[0];
+        const lr = last && isoWeekRange(last.week);
+        const lw = lr ? weekLabel(lr[0], lr[1], lang) : (last ? last.week : '');
+        return last ? `<a class="archlink" href="${esc(pathFor(last, lang))}">${esc(t.archiveLink)} \u2066${esc(lw)}\u2069</a>` : '';
+      }
+      if (route.kind === 'catalog') return `<a class="archlink" href="${esc(pathFor({ kind: 'store', store: route.store }, lang))}">${esc(t.storeNow)}</a>`;
+      return '';
+    })()}
+  </section>
+`}
+  ${MODERN ? `<aside class="rail">
+    ${scope === 'store' ? `
+    <div class="rail__h">${esc(t.categories)} <span>${topCats.length}</span></div>
+    <div class="chk" role="checkbox" aria-checked="true" data-f-cat=""><span class="chk__box"></span>${esc(t.allCats)}<span class="chk__n num">${offers.length}</span></div>
+    ${topCats.map((c) => `<div class="chk" role="checkbox" aria-checked="false" data-f-cat="${esc(c.slug)}"><span class="chk__box"></span><a class="chk__link" href="${esc(pathFor({ kind: 'cat', slug: c.slug }, lang))}">${esc(c[lang])}</a><span class="chk__n num">${catCounts[c.slug]}</span></div>`).join('')}` : `
+    <div class="rail__h">${esc(t.stores)} <span>${ACTIVE_STORES().length}</span></div>
+    <div class="chk" role="checkbox" aria-checked="true" data-f-store=""><span class="chk__box"></span>${esc(t.allOffers)}<span class="chk__n num">${data.offers.length}</span></div>
+    ${ACTIVE_STORES().map((st) => `<div class="chk" role="checkbox" aria-checked="false" data-f-store="${esc(st.id)}"><span class="chk__box"></span>${esc(st.name)}<span class="chk__n num">${data.offers.filter((o) => o.store === st.id).length}</span></div>`).join('')}
+    <div class="rail__block">
+      <div class="rail__h">${esc(t.categories)} <span>${topCats.length}</span></div>
+      ${topCats.map((c) => `<div class="chk" role="checkbox" aria-checked="false" data-f-cat="${esc(c.slug)}"><span class="chk__box"></span><a class="chk__link" href="${esc(pathFor({ kind: 'cat', slug: c.slug }, lang))}">${esc(c[lang])}</a><span class="chk__n num">${catCounts[c.slug]}</span></div>`).join('')}
+    </div>`}
+    <div class="rail__block">
+      <div class="rail__h">${esc(DISC_T[lang] || DISC_T.en)}</div>
+      ${[30, 40, 50].map((b) => `<a class="rail__link" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `\u2066${b}%\u2069+` : `%${b}+`)}<span class="num">${data.offers.filter((o) => Number(o.discount_pct) >= b).length}</span></a>`).join('')}
+    </div>
+    <div class="rubi">
+      <div class="rubi__t"><span class="rubi__av"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span>${esc(t.rubiStrip)}</div>
+      <p>${esc(RUBI_T[lang] || RUBI_T.en)}</p>
+      <a class="btn btn--lime btn--sm btn--block" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi"${isHome ? ' aria-controls="rubi-sheet"' : ''}>${esc(t.rubiCta)}</a>
+    </div>
+  </aside><div class="main-col">` : ''}
+  ${scope === 'searchIndex' ? searchIndexBlock(lang) : scope === 'baskets' ? basketsBlock(lang) : scope === 'brand' ? brandBlock(lang, route) : scope === 'best' ? bestBlock(lang) : scope === 'compare' ? compareBlock(lang, route) : scope === 'drops' ? dropsBlock(lang) : scope === 'monthly' ? monthlyBlock(lang) : scope === 'calendar' ? calendarTable(lang) : scope === 'list' ? `<section id="list-root" class="listpage"></section>` : scope === 'catalog' || MODERN ? '' : `<section class="controls">
+    <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}"></label>
+    ${NO_GRID ? '' : `<button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>${esc(t.filter)}</span><span class="fcount" id="fcount" hidden>0</span></button>`}
+  </section>`}
+  ${MODERN || (scope === 'store' || scope === 'catalog' || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<div class="chips storerow">${storeChips}</div>`}
+  ${MODERN || !isHome ? '' : `<div class="chips dealrow">${[30, 40, 50].map((b) => `<a class="chip" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `خصم \u2066${b}%\u2069 وأكثر` : lang === 'tr' ? `%${b} ve üzeri` : lang === 'ru' ? `скидка ${b}% и больше` : `${b}% off and more`)}</a>`).join('')}</div>`}
+  ${MODERN || !isHome ? '' : `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi"${isHome ? ' aria-controls="rubi-sheet"' : ''}><span class="rubi-badge" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>`}
+  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') || scope === 'catalog' ? '' : `<div class="${MODERN ? 'shead' : 'sectrow'}"><h2 class="${MODERN ? 'h2' : ''}">${esc(t.allOffers)}${MODERN ? ` <span class="shead__count num">${(allOffers || offers).length}</span>` : ''}</h2>${MODERN ? `<button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet">${esc(t.filter)}</button><div class="sorts" role="group" aria-label="${esc(t.sortBy)}">${[['smart', t.sortSmart], ['disc', t.sortDisc], ['asc', t.sortAsc], ['desc', t.sortDesc]].map(([k, lab], i) => `<button type="button" data-sort="${k}"${i === 0 ? ' aria-current="true"' : ''}>${esc(lab)}</button>`).join('')}</div>` : `<span class="sortnote">${esc(t.sortSmart)}</span>`}</div>`}
+  ${NO_GRID ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => (MODERN ? cardModern : cardHTML)(o, lang, { link: scope === 'catalog' ? OFFER_BY_ID.has(o.id) : true })).join('\n')}</div>`}
+  ${NO_GRID ? '' : `<div id="empty" class="empty" style="display:none"><p id="empty-msg">${esc(t.noResults)}</p><button class="chip" type="button" data-clear="all">${esc(t.clearAll)}</button></div>`}
+  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') || scope === 'catalog' ? '' : `<div class="count" id="count">${esc(t.shown.replace('{n}', String(Math.min(40, offers.length))).replace('{m}', String((allOffers || offers).length)))}</div>
+  <div class="more"><button id="more-btn" type="button">${esc(t.loadMore)}</button>${moreRoute ? `<noscript><style>.morelink{display:inline-block}</style></noscript><a class="morelink" href="${esc(pathFor(moreRoute, lang))}" rel="next">${esc(t.loadMore)}</a>` : ''}</div>`}
+  ${isHome ? chainsHTML(lang) : ''}
+${MODERN ? '</div>' : ''}</main>
+${MODERN ? `<footer class="foot"><div class="wrap">
+  <div class="foot__in">
+    <div>
+      <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="brand__mark">\u20BA</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
+      <p class="note mt-3">${esc(t.sourcesNote)}</p>
+      <p class="note mt-3">${esc(t.disclaimer)}</p>
+    </div>
+    <div><h2>${esc(t.stores)}</h2><ul>${ACTIVE_STORES().filter((st) => st.group !== 'diverse').slice(0, 7).map((st) => `<li><a href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}">${esc(st.name)}</a></li>`).join('')}</ul>
+      ${ACTIVE_STORES().some((st) => st.group === 'diverse') ? `<h2 class="foot__sub">${esc(lang === 'ar' ? 'متاجر متنوعة' : lang === 'tr' ? 'Diğer mağazalar' : lang === 'ru' ? 'Другие магазины' : 'Other shops')}</h2><ul>${ACTIVE_STORES().filter((st) => st.group === 'diverse').map((st) => `<li><a href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}">${esc(st.name)}</a></li>`).join('')}</ul>` : ''}</div>
+    <div><h2>${esc(t.pages)}</h2><ul>
+      <li><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a></li>
+      <li><a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a></li>
+      <li><a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a></li>
+      <li><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a></li>
+      <li><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a></li>
+    </ul></div>
+    <div><h2>${esc(t.sources)}</h2><ul>${LEGAL_PAGES.slice(0, 5).map((lp) => `<li><a href="${esc(pathFor({ kind: 'legal', slug: lp.slug }, lang))}">${esc((lp.nav && (lp.nav[lang] || lp.nav.en)) || lp.slug)}</a></li>`).join('')}<li><button type="button" class="linklike" data-consent-open>${esc((CT[lang] || CT.en).settings)}</button></li></ul></div>
+  </div>
+  <div class="foot__bar"><span>${esc(updatedLabel(lang))} · ${esc(t.footNote)}</span><span>\u00A9 2026 ${esc(BRAND[lang] || 'Aktüel Vitrin')}</span></div>
+</div></footer>` : `<footer class="site-foot"><div class="wrap foot-in">
+  <div><h2>${esc(t.sources)}</h2><ul>${ACTIVE_STORES().map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener nofollow">${esc(s.name)} — ${esc(s.catalogNote[lang])}</a></li>`).join('')}</ul><p class="small">${esc(t.sourcesNote)}</p></div>
+  <div><h2>${esc(route.kind === 'store' ? PRICE_CHECK_T[lang] : t.updated)}</h2><p>${esc(route.kind === 'store' ? checkedLabel(route.store, lang) : updatedLabel(lang) + ' · ' + t.lastChecked)}</p><p class="small">${esc(t.disclaimer)}</p><p class="small">${esc(t.footNote)}</p></div>
+${legalLinks(lang)}
+</div></footer>`}
+${isHome ? `<div class="sheet" id="rubi-sheet" hidden><div class="sheet-panel rubi-panel"><div class="sheet-head"><h2>Rubi</h2><button type="button" class="sheet-x" data-close>${esc(t.close)}</button></div><div class="sheet-body">${builderHTML(lang)}</div></div></div>` : ''}
+${scope === 'catalog' ? '' : `
+<div class="sheet" id="filter-sheet" hidden><div class="sheet-panel"><div class="sheet-head"><h2>${esc(t.filter)}</h2><button type="button" class="sheet-x" data-close>${esc(t.close)}</button></div><div class="sheet-body">
+${scope === 'store' ? '' : `<div class="chips">${storeChips}</div>`}
+${scope === 'cat' ? '' : `<div class="chips">${catChips}</div>`}
+<div class="chips">${discChips}</div>
+<div class="chips">${priceChips}</div>
+<label class="sortfield"><span>${esc(t.sortBy)}</span><select id="sort" class="sortsel"><option value="smart">${esc(t.sortSmart)}</option><option value="disc">${esc(t.sortDisc)}</option><option value="asc">${esc(t.sortAsc)}</option><option value="desc">${esc(t.sortDesc)}</option></select></label>
+<div class="active" id="active-filters"></div>
+</div><div class="sheet-foot"><button type="button" class="btn-primary" id="sheet-apply" data-close>${esc(t.showAll.replace('{n}', String(offers.length)))}</button></div></div></div>`}
+<script id="ui-strings" type="application/json">${ui}</script>
+
+<script src="${asset('lexicon.js')}" defer></script>
+<script type="module" src="${asset('unitprice.js')}"></script>
+<script src="${asset('app.js')}" defer></script>
+<script src="${asset('search.js')}" defer></script>
+<script src="${asset('sheets.js')}" defer></script>
+<script src="${asset('list.js')}" defer></script>
+<div class="listbar" id="listbar" hidden><a href="${esc(pathFor({ kind: 'list' }, lang))}"><span class="listbar-n">0</span></a></div>
+${isHome ? `<script id="ui" type="application/json">${chatUi(lang)}</script><script src="/assets/chat.js" defer></script>` : ''}
+<script src="${asset('consent.js')}" defer></script>
+${cookieBar(lang)}
+</body>
+</html>`;
+}
+
+// ---- compare groups ----
+// The same product sold by two chains, found by an exact key and nothing else: the
+// brand, the name with its size and pack numbers taken out, and the unit. No fuzzy
+// matching - a key that does not match produces no group, because a comparison page
+// that puts two different products side by side is worse than no page.
+const cmpFold = (x) => String(x || '').toLowerCase()
+  .replace(/ı/g, 'i').replace(/İ/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u')
+  .replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/â/g, 'a')
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+const cmpSize = /\b\d+([.,]\d+)?\s*(g|gr|kg|ml|cl|l|lt|adet|li|lu|lü|ad|lı|x)\b/g;
+const cmpStrip = (x) => cmpFold(x).replace(cmpSize, ' ').replace(/\b\d+([.,]\d+)?\b/g, ' ').replace(/\s+/g, ' ').trim();
+const compareKeyOf = (o) => [cmpStrip(o.brand || ''), cmpStrip(o.title || ''), cmpFold(o.unit || '')].filter(Boolean).join('|');
+const cmpSlug = (key) => {
+  let h = 0;
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) & 0xffffff;
+  const base = cmpFold(key).replace(/ /g, '-').slice(0, 60).replace(/-+$/, '');
+  return base + '-' + h.toString(36);
+};
+const COMPARE = new Map();
+for (const o of data.offers) {
+  const k = compareKeyOf(o);
+  if (!k) continue;
+  if (!COMPARE.has(k)) COMPARE.set(k, { key: k, slug: cmpSlug(k), offers: [], stores: new Set() });
+  const g = COMPARE.get(k);
+  if (!g.stores.has(o.store)) { g.offers.push(o); g.stores.add(o.store); }
+}
+// Only a group that is still sold by two chains gets a page: one that shrank to a
+// single store after a catalogue update stops existing rather than showing a table
+// with one row in it.
+const COMPARE_BY_SLUG = new Map();
+for (const g of COMPARE.values()) {
+  if (g.stores.size < 2) continue;
+  g.offers.sort((a, b) => Number(a.price) - Number(b.price));
+  COMPARE_BY_SLUG.set(g.slug, g);
+}
+console.log(`compare: ${COMPARE_BY_SLUG.size} groups sold by two or more chains`);
+const COMPARE_T = {
+  ar: { title: 'مقارنة بين المتاجر', store: 'المتجر', price: 'السعر', unit: 'سعر الوحدة', disc: 'الخصم', read: 'آخر قراءة', cheapest: 'الأرخص', save: 'أرخص من {s} بفرق {d}', add: 'أضف للسلة', none: 'مفيش منتج متطابق في أكتر من متجر دلوقتي.' },
+  en: { title: 'Compare the shops', store: 'Shop', price: 'Price', unit: 'Unit price', disc: 'Discount', read: 'Last read', cheapest: 'Cheapest', save: 'Cheaper than {s} by {d}', add: 'Add to basket', none: 'No product is sold by more than one shop right now.' },
+  tr: { title: 'Marketleri karşılaştır', store: 'Market', price: 'Fiyat', unit: 'Birim fiyat', disc: 'İndirim', read: 'Son okuma', cheapest: 'En ucuz', save: '{s} mağazasından {d} daha ucuz', add: 'Sepete ekle', none: 'Şu anda birden fazla markette satılan ürün yok.' },
+  ru: { title: 'Сравнить магазины', store: 'Магазин', price: 'Цена', unit: 'Цена за единицу', disc: 'Скидка', read: 'Последнее чтение', cheapest: 'Дешевле всего', save: 'Дешевле, чем в {s}, на {d}', add: 'В корзину', none: 'Сейчас нет товара, который продают больше одного магазина.' },
+};
+const compareGroupOf = (offer) => {
+  const k = compareKeyOf(offer);
+  const g = k ? COMPARE_BY_SLUG.get(cmpSlug(k)) : null;
+  return g && g.offers.some((x) => x.id === offer.id) ? g : null;
+};
+
+// ---- routes ----
+// The words the catalogue itself repeats. A static site cannot render a page for an
+// arbitrary query, so these are the queries that get a real, server-rendered, linkable
+// page: the ones the chains' own titles say people are buying.
+const SEARCH_TERMS = topTerms(data.offers, { limit: 40 });
+const routes = [{ kind: 'home' }, { kind: 'calendar' }, { kind: 'list' }, { kind: 'searchIndex' }, { kind: 'monthly' }, { kind: 'best' }, ...(dropsReady() ? [{ kind: 'drops' }] : []), { kind: 'baskets' }];
+for (const lp of LEGAL_PAGES) routes.push({ kind: 'legal', slug: lp.slug });
+// A comparison page per group that two chains actually sell. Not in the sitemap:
+// the site's index should not fill up with thin pages.
+for (const g of COMPARE_BY_SLUG.values()) routes.push({ kind: 'compare', slug: g.slug });
+// One page per staple query, in each language: the queries people actually type,
+// answered without JavaScript. Anything else still needs the script.
+const slugOf = (s) => String(s).toLowerCase()
+  .replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c')
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// A staple page carries its own language's word in the URL: a visitor who reads
+// «حليب» should not be sent to /search/sut/. The Arabic letters survive as they
+// are, because there is nothing to transliterate them into.
+const langBase = (l) => (l === 'ar' ? '/' : `/${l}/`);
+const slugFor = (st, l) => slugOf(st[l] || st.tr) || String(st[l] || st.tr);
+const staplePath = (st, l) => `${langBase(l)}search/${slugFor(st, l)}/`;
+for (const st of STAPLES) for (const l of LANGS) routes.push({ kind: 'search', slug: slugFor(st, l), q: st, lang: l });
+// A term page is Turkish, because the term came out of a Turkish title. Only the
+// staples have Arabic and English words, and those are translations a person wrote,
+// not something the catalogue can tell us.
+const TAKEN = new Set(routes.filter((r) => r.kind === 'search').map((r) => r.slug));
+for (const term of SEARCH_TERMS) {
+  const slug = termSlug(term.term);
+  if (!slug || TAKEN.has(slug)) continue;
+  TAKEN.add(slug);
+  routes.push({ kind: 'search', slug, q: { tr: term.term }, lang: 'tr' });
+}
+// One page per brand we actually carry, from the catalogue itself: a brand with
+// fewer than three offers this week is not a page, it is a row on someone else's.
+const BRANDS = (() => {
+  const m = new Map();
+  for (const o of data.offers) {
+    const name = String(o.brand || '').trim();
+    if (!name) continue;
+    const slug = slugOf(name);
+    if (!slug) continue;
+    if (!m.has(slug)) m.set(slug, { slug, name, offers: [] });
+    m.get(slug).offers.push(o);
+  }
+  return [...m.values()].filter((b) => b.offers.length >= 3).sort((a, b) => b.offers.length - a.offers.length);
+})();
+const BRAND_BY_SLUG = new Map(BRANDS.map((b) => [b.slug, b]));
+for (const b of BRANDS) routes.push({ kind: 'brand', slug: b.slug });
+// Discount bands as pages, so the chips have a link behind them: 30%+, 40%+, 50%+.
+for (const band of [30, 40, 50]) {
+  if (data.offers.filter((o) => (o.discount_pct || 0) >= band).length >= 10) routes.push({ kind: 'deals', band });
+}
+for (const s of STORES) if (data.offers.some((o) => o.store === s.id)) routes.push({ kind: 'store', store: s.id });
+// Real pages behind the "more" control, so the list is walkable with JavaScript off
+// and every offer is reachable by a link from the page before it.
+const PER_PAGE = 40;
+const pageCountOf = (n) => Math.ceil(n / PER_PAGE);
+for (const base of routes.slice()) {
+  if (base.kind !== 'home' && base.kind !== 'store') continue;
+  const total = base.kind === 'home' ? data.offers.length : data.offers.filter((o) => o.store === base.store).length;
+  for (let n = 2; n <= pageCountOf(total); n++) routes.push({ kind: 'page', base: base.kind, store: base.store, n });
+}
+const catCountsAll = {};
+data.offers.forEach((o) => { catCountsAll[o.category] = (catCountsAll[o.category] || 0) + 1; });
+for (const c of CATEGORIES) if ((catCountsAll[c.slug] || 0) >= 3) routes.push({ kind: 'cat', slug: c.slug });
+// A category that holds more than one page of offers gets its own page 2, 3 and so
+// on: the aisle is browsable to its end, not only through the client-side list.
+for (const c of CATEGORIES) {
+  const n = catCountsAll[c.slug] || 0;
+  for (let p = 2; p <= Math.ceil(n / PER_PAGE); p++) routes.push({ kind: 'page', base: 'cat', slug: c.slug, n: p });
+}
+
+// One page per chain per week, built from the weekly snapshots in data/history.
+// The snapshot is the only record of that week's prices, so a week that was never
+// stored never gets a page: nothing is reconstructed after the fact.
+const HISTORY = (() => {
+  const dir = 'data/history';
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).filter((f) => /^\d{4}-W\d{2}\.json$/.test(f)).map((f) => {
+    const j = JSON.parse(readFileSync(`${dir}/${f}`, 'utf8'));
+    return { week: j.week || f.replace('.json', ''), rows: j.rows || [] };
+  });
+})();
+// Older snapshots hold [id, store, price, day]; the product is recovered from the
+// current offer of the same id. When the product is gone from the current week the
+// row cannot be shown and is left out rather than shown without a title.
+const OFFER_BY_ID = new Map(data.offers.map((o) => [o.id, o]));
+// Every price we have recorded for a product, week by week. A product shows a
+// history block only when there are two points to compare: one point is not a trend.
+const PRICE_HISTORY = (() => {
+  const m = new Map();
+  for (const h of HISTORY) {
+    for (const r of h.rows) {
+      const row = Array.isArray(r) ? { id: r[0], price: r[2] } : r;
+      if (!row || !row.id) continue;
+      if (!m.has(row.id)) m.set(row.id, []);
+      m.get(row.id).push({ week: h.week, price: row.price });
+    }
+  }
+  for (const list of m.values()) list.sort((a, b) => (a.week < b.week ? -1 : 1));
+  return m;
+})();
+
+const normRow = (r) => {
+  if (!Array.isArray(r)) return { ...r };
+  const o = OFFER_BY_ID.get(r[0]);
+  if (!o) return null;
+  return { id: r[0], store: r[1], price: r[2], title: o.title, unit: o.unit || '', image: o.image || '', category: o.category || '', old_price: o.old_price ?? null, discount_pct: o.discount_pct ?? null, valid: o.valid || null };
+};
+const CATALOG = [];
+for (const h of HISTORY) {
+  for (const st of STORES) {
+    const rows = h.rows.map(normRow).filter((r) => r && r.store === st.id && r.title);
+    if (rows.length >= 3) CATALOG.push({ kind: 'catalog', store: st.id, week: h.week, rows });
+  }
+}
+for (const c of CATALOG) routes.push(c);
+
+// The whole list a paginated page belongs to. A store page and a category page are
+// the same idea: page 2 of the fruit aisle shows the fruit aisle, not page 2 of
+// everything. Without this a large category stopped at its first forty offers and
+// the rest were reachable only through the client-side list.
+const pagePool = (route) => (route.base === 'store' ? data.offers.filter((o) => o.store === route.store)
+  : route.base === 'cat' ? data.offers.filter((o) => o.category === route.slug)
+  : data.offers);
+const offersFor = (route, lang) => {
+  if (route.kind === 'catalog') return route.rows;
+  if (route.kind === 'calendar') return [];
+  // The list page needs every offer on the page: the visitor's items can come from
+  // any chain, and the per-chain totals compare all of them.
+  if (route.kind === 'list') return data.offers;
+  if (route.kind === 'searchIndex') return [];
+  // A discount needs a basis: an offer with no old price has no percentage to rank.
+  if (route.kind === 'deals') return data.offers.filter((o) => (o.discount_pct || 0) >= route.band && o.old_price);
+  if (route.kind === 'search') {
+    const q = route.q[lang] || route.q.tr;
+    const scored = data.offers
+      .map((o) => ({ o, s: LEX.scoreOffer(q, o, o.category) }))
+      .filter((x) => x.s > 0)
+      // A pictureless offer still answers the question; it just never outranks one
+      // with a picture at the same relevance.
+      .sort((a, b) => (hasImage(b.o) ? 1 : 0) - (hasImage(a.o) ? 1 : 0) || b.s - a.s)
+      .slice(0, 60)
+      .map((x) => x.o);
+    return scored;
+  }
+  if (route.kind === 'page') {
+    const all = sortOffers(pagePool(route));
+    return all.slice((route.n - 1) * PER_PAGE, route.n * PER_PAGE);
+  }
+  // A brand page lists the offers that carry that brand, so its header count and
+  // its grid come from the same set.
+  if (route.kind === 'brand') return data.offers.filter((o) => slugOf(o.brand) === route.slug);
+  // The home list is the whole catalogue. It used to drop the electronics shelf, and
+  // the header then counted 9,124 offers while /data/offers.json and the filter rail
+  // counted 9,448: two numbers on one page, and the smaller one was the one a phone
+  // saw. A count a visitor reads has to be the number of offers the site publishes.
+  if (route.kind === 'home') return data.offers;
+  if (route.kind === 'store') return data.offers.filter((o) => o.store === route.store);
+  return data.offers.filter((o) => o.category === route.slug);
+};
+
+// Cloudflare Pages serves /404.html with a real 404 status for unknown paths.
+// Without it every junk URL answered 200 with the homepage, which is a soft 404.
+// The API and the pages must agree, so the exact set the pages show is written
+// out here and pushed to KV by scripts/publish.sh.
+const published = dropExpired(data.offers);
+// One total, computed from the offers themselves, and per-chain status derived from
+// what each chain actually contributed to this snapshot - never from a flag that
+// survived an error, and never a chain that returned nothing.
+const countsByStore = {};
+for (const o of published) countsByStore[o.store] = (countsByStore[o.store] || 0) + 1;
+const sources = (data.sources || []).map((s) => {
+  const n = countsByStore[s.store] || 0;
+  const failed = n === 0;
+  return {
+    ...s,
+    offers: n,
+    status: failed ? (s.status === 'failed' ? 'failed' : 'empty') : 'ok',
+    note: failed ? 'no offers in this snapshot; the last good catalogue is the one shown' : s.note,
+  };
+});
+// A chain that is in the catalogue but not in sources (or the other way round) is a
+// contradiction the file must not carry.
+for (const store of Object.keys(countsByStore)) {
+  if (!sources.some((s) => s.store === store)) sources.push({ store, status: 'ok', offers: countsByStore[store] });
+}
+writeFileSync('data/published.json', JSON.stringify({
+  // The build stamp, not the catalogue's: /api/meta.json is written from this file, and
+  // it lagged two hours behind the pages it described (02:55 in meta, 05:04 on the page).
+  generated_at: BUILT_AT,
+  week_label: data.week_label,
+  sources,
+  counts: { total: published.length, ...countsByStore },
+  // Per-chain read age against its own cadence: the status endpoint and the alert
+  // path read this instead of guessing from a date on a page.
+  freshness: FRESH,
+  degraded: FRESH.some((f) => f.stale),
+  // Only errors that explain a missing chain are carried: a 503 on one URL of a
+  // chain that still produced 97 offers is noise, not a contradiction.
+  errors: (data.errors || []).filter((e) => {
+    if (!e || !e.url) return false;
+    const host = String(e.url).replace(/^https?:\/\//, '').split('/')[0];
+    const store = Object.keys(countsByStore).sort((a, b) => b.length - a.length).find((st) => host.includes(st));
+    return !store || !countsByStore[store];
+  }).slice(0, 20),
+  offers: published,
+}));
+if (CLEAN) rmSync('dist', { recursive: true, force: true });
+mkdirSync('dist/assets', { recursive: true });
+mkdirSync('dist/data', { recursive: true });
+// Cloudflare Pages serves the closest 404.html it can find for a path it cannot
+// match: /en/whatever/ looks for /en/404.html before it looks at /404.html. One
+// Arabic page at the root answered every language's missing URL in Arabic, in the
+// wrong direction, with the wrong links, so each language gets its own. The page is
+// noindex and carries no canonical: a 404 that claims to be another page is a soft
+// 404, and one Arabic page used to answer every language's missing URL.
+function notFoundPage(lang) {
+  const t = T[lang];
+  const home = pathFor({ kind: 'home' }, lang);
+  return `<!doctype html>
+<html lang="${t.htmlLang}" dir="${t.dir}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(t.notFoundTitle)} — ${esc(BRAND[lang])}</title>
+<meta name="robots" content="noindex">
+${ICON_LINKS}
+<link rel="stylesheet" href="${asset('app.css')}">
+</head>
+<body data-lang="${lang}">
+<header class="site-head"><div class="wrap head-in"><a class="brand" href="${esc(home)}"><span class="dot">₺</span>${esc(BRAND[lang])}</a>
+${HEAD_NAV(lang, t)}${NAV_TOGGLE(lang)}</div></header>
+<main class="wrap" id="main">
+<h1>${esc(t.notFoundTitle)}</h1>
+<p class="lead">${esc(t.notFoundLead)}</p>
+<form class="search404" action="${esc(home)}" method="get" role="search"><input type="search" name="q" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}"><button type="submit">${esc(t.searchWord)}</button></form>
+<h2 class="lh2">${esc(t.allStores)}</h2>
+<ul class="chains404">${ACTIVE_STORES().map((s) => `<li><a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a></li>`).join('')}</ul>
+<p><a class="btn-primary" style="display:inline-block;padding:12px 18px;border-radius:12px;background:#103D2C;color:#fff;text-decoration:none;font-weight:700" href="${esc(home)}">${esc(t.allOffers)}</a></p>
+</main></body></html>`;
+}
+// A legal page is the approved text, set in the site's own shell: same header, same
+// footer, same type. Nothing is composed here. Every sentence comes from
+// data/legal.json, and a page that is not in the manifest is not written and not
+// linked. It is an indexable page, so it carries what the SEO gate requires: title,
+// description, canonical, the three hreflang alternates, and one JSON-LD block.
+function pageLegal(lang, page) {
+  const t = T[lang];
+  const route = { kind: 'legal', slug: page.slug };
+  const here = url(route, lang);
+  const pick = (v) => (v && (v[lang] || v.en)) || '';
+  const title = pick(page.title);
+  const desc = pick(page.description);
+  const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(url(route, l))}">`).join('\n');
+  // The manifest is already per language: a section's heading and its paragraphs are
+  // the approved words for this language, not a map to pick from.
+  const block = (b) => {
+    if (!b) return '';
+    if (b.type === 'ul') {
+      return `<ul>${(b.items || []).map((it) => `<li>${esc(it)}</li>`).join('')}</ul>`;
+    }
+    return `<p>${esc(b.text)}</p>`;
+  };
+  const sections = (page.sections_by_lang && page.sections_by_lang[lang]) || [];
+  const body = sections.map((sec) => `<section>
+${sec.heading ? `<h2>${esc(sec.heading)}</h2>` : ''}
+${(sec.body || []).map(block).join('\n')}
+</section>`).join('\n');
+  // The approved text carries its own date line ("last updated: 17 December 2026")
+  // and its own sentence saying the date is written above the text, so the line is
+  // set at the top of the page, in the words the file gives, not reformatted.
+  const updated = (page.updated_line && page.updated_line[lang])
+    ? `<p class="legal-updated">${esc(page.updated_line[lang])}</p>`
+    : '';
+  return `<!doctype html>
+<html lang="${t.htmlLang}" dir="${t.dir}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)} — ${esc(BRAND[lang])}</title>
+<meta name="description" content="${esc(desc)}">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(title)} — ${esc(BRAND[lang])}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${esc(here)}">
+<meta property="og:site_name" content="${esc(BRAND[lang])}">
+<meta property="og:locale" content="${lang === 'ar' ? 'ar_TR' : lang === 'tr' ? 'tr_TR' : lang === 'ru' ? 'ru_RU' : 'en_GB'}">
+<meta property="og:image" content="${SITE}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)} — ${esc(BRAND[lang])}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${SITE}/assets/og.png">
+<link rel="canonical" href="${esc(here)}">
+${alts}
+${ICON_LINKS}
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/manrope-latin.woff2" crossorigin>
+<link rel="stylesheet" href="${asset('app.css')}">
+<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebPage', name: title, description: desc, url: here, inLanguage: lang, isPartOf: { '@type': 'WebSite', name: BRAND[lang], url: SITE } })}</script>
+</head>
+<body data-lang="${lang}">
+<header class="site-head"><div class="wrap head-in"><a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang])}</a>
+${HEAD_NAV(lang, t)}${NAV_TOGGLE(lang)}</div></header>
+<main class="wrap legal" id="main">
+<h1>${esc(title)}</h1>
+${updated}
+${body}
+<p class="backlink"><a href="${esc(pathFor({ kind: 'home' }, lang))}"><svg class="icon-back" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg> ${esc(lang === 'ar' ? 'العودة إلى العروض' : lang === 'tr' ? 'Fırsatlara dön' : 'Back to the deals')}</a></p>
+</main>
+<footer class="site-foot"><div class="wrap foot-in">
+  <div><h2>${esc(t.sources)}</h2><ul>${ACTIVE_STORES().map((st) => `<li><a href="${esc(st.url)}" target="_blank" rel="noopener nofollow">${esc(st.name)}</a></li>`).join('')}</ul></div>
+  <div><h2>${esc(t.updated)}</h2><p>${esc(updatedLabel(lang))} · ${esc(t.lastChecked)}</p><p class="small">${esc(t.disclaimer)}</p></div>
+  ${legalLinks(lang)}
+</div></footer>
+</body></html>`;
+}
+
+for (const lang of LANGS.filter((l) => ONLY.includes(l))) {
+  const file = 'dist/' + (lang === 'ar' ? '' : lang + '/') + '404.html';
+  if (lang !== 'ar') mkdirSync('dist/' + lang, { recursive: true });
+  writeFileSync(file, notFoundPage(lang));
+  for (const lp of LEGAL_PAGES) {
+    const target = 'dist/' + (lang === 'ar' ? '' : lang + '/') + lp.slug + '/index.html';
+    mkdirSync('dist/' + (lang === 'ar' ? '' : lang + '/') + lp.slug, { recursive: true });
+    writeFileSync(target, pageLegal(lang, lp));
+  }
+}
+
+copyFileSync('site/_headers', 'dist/_headers');
+// Deep links: a link shared from the site should open the app when it is installed.
+// Android reads /.well-known/assetlinks.json and iOS reads
+// /.well-known/apple-app-site-association; both were 404, which is why neither
+// platform could verify the domain. The files ship now with honest empty content
+// (no app, no certificate fingerprint, no Apple team id yet) so the paths answer 200
+// and the real entries drop in when the app is built.
+mkdirSync('dist/.well-known', { recursive: true });
+for (const f of ['assetlinks.json', 'apple-app-site-association']) {
+  copyFileSync('site/.well-known/' + f, 'dist/.well-known/' + f);
+}
+// PWA: a manifest, two icons and a service worker. The worker file lives at the
+// site root so its scope covers every page.
+// The cache name carries the build, so a deploy always retires the previous
+// cache instead of leaving visitors on the assets of their first visit.
+{
+  writeFileSync('dist/sw.js', readFileSync('site/sw.js', 'utf8').replace(/__BUILD__/g, ASSET_V));
+}
+copyFileSync('site/icon-192.png', 'dist/icon-192.png');
+copyFileSync('site/favicon.ico', 'dist/favicon.ico');
+copyFileSync('site/apple-touch-icon.png', 'dist/apple-touch-icon.png');
+copyFileSync('site/icon-512.png', 'dist/icon-512.png');
+writeFileSync('dist/manifest.webmanifest', JSON.stringify({
+  name: BRAND.ar + ' — ' + BRAND.en,
+  short_name: BRAND.en,
+  start_url: '/',
+  scope: '/',
+  display: 'standalone',
+  background_color: '#ffffff',
+  theme_color: '#103d2c',
+  lang: 'ar',
+  dir: 'rtl',
+  icons: [
+    { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+    { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+    { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+  ],
+}, null, 2) + '\n');
+copyFileSync('site/ph.svg', 'dist/assets/ph.svg');
+copyFileSync('site/app.css', 'dist/assets/app.css');
+copyFileSync('site/vitrin.css', 'dist/assets/vitrin.css');
+copyFileSync('site/app.js', 'dist/assets/app.js');
+copyFileSync('site/lexicon.js', 'dist/assets/lexicon.js');
+copyFileSync('site/list.js', 'dist/assets/list.js');
+copyFileSync('site/consent.js', 'dist/assets/consent.js');
+// The search page's own script. The page referenced it before the build copied it,
+// so /assets/search.js answered 404 and the results never painted.
+copyFileSync('site/search.js', 'dist/assets/search.js');
+// The same-product rule, served to the browser so the list compares prices with
+// the rule the build used, not with a second copy that can drift from it.
+copyFileSync('scripts/unitprice.mjs', 'dist/assets/unitprice.js');
+copyFileSync('site/og.png', 'dist/assets/og.png');
+// The fonts the site renders with, served from our own origin and covered by the
+// same content hash as every other asset.
+if (VATAN_IMAGES && VATAN_IMAGES.images) {
+  mkdirSync('dist/assets/vatan', { recursive: true });
+  let n = 0;
+  for (const [p, rec] of Object.entries(VATAN_IMAGES.images)) {
+    if (!rec || !rec.b64) continue;
+    writeFileSync('dist/assets/vatan/' + p.replace(/\//g, '_'), Buffer.from(rec.b64, 'base64'));
+    n++;
+  }
+  console.log(`vatan pictures: ${n} written from data/vatan-images.json`);
+}
+if (KIM_IMAGES && KIM_IMAGES.images) {
+  mkdirSync('dist/assets/kim', { recursive: true });
+  let n = 0;
+  for (const [id, rec] of Object.entries(KIM_IMAGES.images)) {
+    if (!rec || !rec.b64) continue;
+    writeFileSync('dist/assets/kim/' + id + '.jpg', Buffer.from(rec.b64, 'base64'));
+    n++;
+  }
+  console.log(`kim pictures: ${n} written from data/kim-images.json`);
+}
+mkdirSync('dist/assets/fonts', { recursive: true });
+for (const f of readdirSync('site/fonts')) if (f.endsWith('.woff2')) copyFileSync('site/fonts/' + f, 'dist/assets/fonts/' + f);
+
+// The pictures in the first row of the pages people land on: the home page and every
+// store page. These are the cards whose image is the LCP element, so they get our own
+// small WebP copy (see scripts/thumbs.mjs); every other card keeps the chain's URL.
+const THUMBS = await (async () => {
+  const seen = new Set();
+  const items = [];
+  const add1 = (o) => {
+    if (seen.has(o.id)) return;
+    seen.add(o.id);
+    items.push({ id: o.id, url: imgOf(o) });
+  };
+  const add = (list) => { for (const o of list.slice(0, 6)) add1(o); };
+  add(sortOffers(data.offers));
+  for (const st of STORES) add(sortOffers(data.offers.filter((o) => o.store === st.id)));
+  // Two chains refuse a browser request for their own pictures, so every card past
+  // the first row had no image at all. Their whole catalogue is copied here instead:
+  // the step runs six at a time with a five-second timeout and a hard budget, and a
+  // picture that will not come is simply not a thumb - the card keeps the placeholder.
+  // Watsons refuses every client but a browser, so its pictures only ever arrive
+  // from this step. Vatan's pictures are already local (data/vatan-images.json),
+  // and a local path must never be handed to the downloader.
+  const BLOCKED = new Set(['watsons']);
+  for (const o of data.offers) {
+    if (!BLOCKED.has(o.store)) continue;
+    if (String(o.image || '').startsWith('/')) continue;
+    add1(o);
+  }
+  const { map, stats } = await buildThumbs(items, 'dist/assets/thumbs');
+  THUMB_MAP = map;
+  if (stats) {
+    console.log(`thumbs: ${stats.ok} of ${stats.attempted} pictures copied, ${stats.cached || 0} already on disk (not fetched), ${stats.failed} failed, ${(stats.bytes / 1048576).toFixed(1)} MB downloaded${stats.budgetHit ? ' (budget reached)' : ''}`);
+  }
+  // The picture on a product page is the LCP element there, and a measured one was
+  // a 188 KB 600x600 PNG on a chain's own slow host taking 6.7 s of an 8 s LCP. The
+  // chains below either ship a full-size PNG or answer slowly, so every one of their
+  // pictures is copied at the width the page actually draws it at (668 CSS px, the
+  // 2x case) instead of only the first row. One width, one file each: the deployment
+  // stays under its file stop line, and every other chain keeps its own URL.
+  const SLOW_IMAGE_HOST = /(^|\.)(happycenter\.com\.tr|ceptesok\.com|tkkoop\.com\.tr|cloudfront\.net|b-cdn\.net)$/i;
+  // Only the offers the site shows first get a copy, not the whole catalogue: the
+  // deployment has room for a few hundred pictures, not for nine thousand, and a
+  // picture nobody scrolls to is a file spent for nothing. Until visit data exists to
+  // rank the real top 500 by weekly visits, this is that list: the first offers of
+  // every store, taken a store at a time so one big chain cannot take the whole budget.
+  const TOP_OFFERS_FOR_PICTURES = 500;
+  const slowHost = (o) => {
+    const u = String(o.image || '');
+    if (!/^https?:/.test(u)) return false;
+    try { return SLOW_IMAGE_HOST.test(new URL(u).hostname); } catch { return false; }
+  };
+  // The order is the order people arrive in: the home page's own grid first, then the
+  // first page of every store, then the rest of the catalogue a store at a time so one
+  // big chain cannot take the whole budget.
+  const HOME_CARDS = 40;
+  const FIRST_PAGE = 40;
+  const ordered = [];
+  const taken = new Set();
+  const push = (o) => { if (o && !taken.has(o.id) && slowHost(o)) { taken.add(o.id); ordered.push(o); } };
+  // The first cards the home page draws, in the same order it draws them.
+  for (const o of sortOffers(data.offers).slice(0, HOME_CARDS)) push(o);
+  for (const st of STORES) for (const o of sortOffers(data.offers.filter((o) => o.store === st.id)).slice(0, FIRST_PAGE)) push(o);
+  const rest = STORES.map((st) => sortOffers(data.offers.filter((o) => o.store === st.id)));
+  for (let round = 0; ordered.length < TOP_OFFERS_FOR_PICTURES; round++) {
+    let took = 0;
+    for (const q of rest) {
+      if (ordered.length >= TOP_OFFERS_FOR_PICTURES) break;
+      if (q[round]) { push(q[round]); took++; }
+    }
+    if (!took) break;
+  }
+  const wide = ordered.slice(0, TOP_OFFERS_FOR_PICTURES).map((o) => ({ id: o.id, url: o.image }));
+  // Pictures are the only part of the deployment that grows a file at a time, and
+  // Cloudflare Pages refuses a deploy past 20,000 files. The last build recorded what
+  // the pages alone cost (data/file-budget.json), so the pictures stop at 18,000 and
+  // the run says how many were left out rather than discovering the wall at deploy.
+  const budget = (() => { try { return JSON.parse(readFileSync('data/file-budget.json', 'utf8')); } catch { return null; } })();
+  const IMAGE_CAP = (budget && budget.image_cap) || 18000;
+  const countFiles = (dir) => { try { return readdirSync(dir, { withFileTypes: true }).reduce((n, d) => n + (d.isDirectory() ? countFiles(dir + '/' + d.name) : 1), 0); } catch { return 0; } };
+  const alreadyPics = countFiles('dist/assets/thumbs') + countFiles('dist/assets/vatan') + countFiles('dist/assets/kim');
+  const baseFiles = budget && Number.isFinite(budget.total) ? budget.total - (Number(budget.pictures) || 0) : 0;
+  const room = baseFiles ? Math.max(0, IMAGE_CAP - baseFiles - alreadyPics) : wide.length;
+  if (wide.length > room) {
+    console.log(`wide pictures: ${wide.length - room} left out, the deployment is at its ${IMAGE_CAP}-file picture line (base ${baseFiles} files + ${alreadyPics} pictures)`);
+    wide.length = room;
+  }
+  if (wide.length) {
+    const res = await buildThumbs(wide, 'dist/assets/thumbs', [668], { concurrency: 8, budgetMs: 8 * 60 * 1000 });
+    for (const [id, v] of res.map) map.set(id, v);
+    THUMB_MAP = map;
+    if (res.stats) console.log(`wide pictures: ${res.stats.ok} of ${res.stats.attempted} copied at 668px, ${res.stats.failed} failed, ${(res.stats.bytes / 1048576).toFixed(1)} MB downloaded${res.stats.budgetHit ? ' (budget reached)' : ''}`);
+  }
+  return map;
+})();
+
+
+let pages = 0;
+for (const lang of LANGS) {
+  const t = T[lang];
+  for (const route of routes) {
+    IMG_SEQ = 0;
+    if (route.lang && route.lang !== lang) continue;
+    if (route.kind === 'legal') continue;
+    const offers = route.kind === 'search' ? offersFor(route, lang) : sortOffers(offersFor(route));
+    let h1 = t.h1, lead = t.lead, title, desc, scope = 'all';
+    if (route.kind === 'deals') {
+      scope = 'deals';
+      h1 = lang === 'ar' ? `خصومات \u2066${route.band}%\u2069 وأكثر` : lang === 'tr' ? `%${route.band} ve üzeri indirimler` : lang === 'ru' ? `Скидки ${route.band}% и больше` : `${route.band}% off and more`;
+      lead = lang === 'ar'
+        ? `كل عرض هذا الأسبوع بخصم \u2066${route.band}%\u2069 أو أكثر، مرتباً بالأنسب. صفحة ثابتة تعمل بلا جافاسكربت.`
+        : lang === 'tr'
+          ? `Bu hafta %${route.band} ve üzeri indirimli tüm fırsatlar, öne çıkanlar önce. JavaScript gerekmeyen sabit sayfa.`
+          : `Every offer this week at ${route.band}% off or more, best matches first. A static page that works without JavaScript.`;
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+    } else if (route.kind === 'searchIndex') {
+      scope = 'searchIndex';
+      h1 = lang === 'ar' ? 'ابحث في العروض' : lang === 'tr' ? 'Fırsatlarda ara' : lang === 'ru' ? 'Поиск по акциям' : 'Search the offers';
+      lead = lang === 'ar'
+        ? 'ابحث باسم المنتج. الصفحات أدناه هي أكثر ما يُطلب، وكل واحدة منها صفحة كاملة تعمل بلا جافاسكربت.'
+        : lang === 'tr'
+          ? 'Ürün adıyla arayın. Aşağıdaki sayfalar en çok arananlar; her biri JavaScript olmadan da çalışan tam bir sayfa.'
+          : 'Search by product name. The pages below are the most requested ones, and each is a full page that works without JavaScript.';
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+    } else if (route.kind === 'search') {
+      scope = 'search';
+      const w = route.q[lang] || route.q.tr;
+      h1 = lang === 'ar' ? `عروض «${w}»` : lang === 'tr' ? `«${w}» fırsatları` : `“${w}” offers`;
+      lead = lang === 'ar'
+        ? `كل عرض هذا الأسبوع يطابق «${w}»، مرتباً بالأقرب. صفحة ثابتة تعمل بلا جافاسكربت.`
+        : lang === 'tr'
+          ? `Bu hafta «${w}» ile eşleşen tüm fırsatlar, en yakın eşleşme önce. JavaScript gerekmeyen sabit sayfa.`
+          : `Every offer this week matching “${w}”, closest match first. A static page that works without JavaScript.`;
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+    } else if (route.kind === 'baskets') {
+      scope = 'baskets';
+      h1 = t.baskets;
+      lead = t.basketsLead;
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+    } else if (route.kind === 'brand') {
+      scope = 'brand';
+      const b = BRAND_BY_SLUG.get(route.slug);
+      h1 = b ? b.name : route.slug;
+      lead = lang === 'ar' ? `كل عروض ${h1} هذا الأسبوع (${b ? b.offers.length : 0}).` : lang === 'tr' ? `Bu hafta ${h1} ürünlerinin tüm fırsatları (${b ? b.offers.length : 0}).` : `Every ${h1} offer this week (${b ? b.offers.length : 0}).`;
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+    } else if (route.kind === 'compare') {
+      scope = 'compare';
+      const cg = COMPARE_BY_SLUG.get(route.slug);
+      const ct = COMPARE_T[lang] || COMPARE_T.en;
+      h1 = cg && cg.offers[0] ? cg.offers[0].title : ct.title;
+      lead = ct.title + ' — ' + (cg ? cg.stores.size : 0) + ' ' + (lang === 'ar' ? 'متاجر' : lang === 'tr' ? 'market' : lang === 'ru' ? 'магазина' : 'shops');
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+    } else if (route.kind === 'best') {
+      scope = 'best';
+      h1 = t.bestDeals;
+      lead = t.bestLead;
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+    } else if (route.kind === 'drops') {
+      scope = 'drops';
+      const dt = DROPS_T[lang] || DROPS_T.en;
+      h1 = dt.name;
+      lead = dt.lead;
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+    } else if (route.kind === 'monthly') {
+      scope = 'monthly';
+      h1 = t.priceIndex;
+      lead = t.priceIndexLead;
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+    } else if (route.kind === 'page') {
+      // A paginated page keeps the scope of the list it belongs to. Without the cat
+      // case, page 2 of a category shipped with scope 'all': the grid carried no
+      // data-scope-cat, so the client's own Load more and every chip on that page
+      // rendered the first offers of the whole catalogue under a title and canonical
+      // that said "Snacks page 2".
+      scope = route.base === 'store' ? 'store' : route.base === 'cat' ? 'cat' : 'all';
+      const st2 = route.base === 'store' ? (STORE_BY_ID[route.store] || { name: route.store }) : null;
+      // Page 2 of a category names the category, not "all offers": it is the aisle's
+      // own second page, and its title is what a searcher sees.
+      const cat2 = route.base === 'cat' ? (CAT_BY_SLUG[route.slug] ? CAT_BY_SLUG[route.slug][lang] : route.slug) : null;
+      const total2 = route.base === 'store' ? data.offers.filter((o) => o.store === route.store).length
+        : route.base === 'cat' ? data.offers.filter((o) => o.category === route.slug).length
+        : data.offers.length;
+      const pages = pageCountOf(total2);
+      h1 = st2
+        ? (lang === 'ar' ? `عروض ${st2.name} - صفحة ${route.n}` : lang === 'tr' ? `${st2.name} fırsatları - sayfa ${route.n}` : `${st2.name} offers - page ${route.n}`)
+        : cat2
+          ? (lang === 'ar' ? `عروض ${cat2} - صفحة ${route.n}` : lang === 'tr' ? `${cat2} fırsatları - sayfa ${route.n}` : `${cat2} offers - page ${route.n}`)
+          : (lang === 'ar' ? `كل العروض - صفحة ${route.n}` : lang === 'tr' ? `Tüm fırsatlar - sayfa ${route.n}` : lang === 'ru' ? `Все акции - страница ${route.n}` : `All offers - page ${route.n}`);
+      lead = lang === 'ar'
+        ? `الصفحة ${route.n} من ${pages}، بنفس ترتيب الصفحة الأولى. تعمل بلا جافاسكربت.`
+        : lang === 'tr'
+          ? `${pages} sayfanın ${route.n}. sayfası, ilk sayfayla aynı sırada. JavaScript gerekmez.`
+          : lang === 'ru' ? `Страница ${route.n} из ${pages}, в том же порядке, что и первая. Работает без JavaScript.` : `Page ${route.n} of ${pages}, in the same order as the first page. Works without JavaScript.`;
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+    } else if (route.kind === 'list') {
+      scope = 'list';
+      h1 = t.listTitle;
+      lead = t.listLead;
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+    } else if (route.kind === 'calendar') {
+      scope = 'calendar';
+      h1 = t.calendar;
+      lead = lang === 'ar'
+        ? 'كل متجر وموعده: اليوم الذي ينزل فيه الكتالوج الجديد، وآخر مرة قرأناه، والعدد الذي وجدناه. المواعيد من جدول النشر الذي يشغّل الزحف، لا من قائمة نكتبها بيدنا.'
+        : lang === 'tr'
+          ? 'Her market ve takvimi: yeni kataloğun indiği günler, en son ne zaman okuduğumuz ve kaç ürün bulduğumuz. Günler elle tutulan bir liste değil, taramayı çalıştıran yayın takviminden geliyor.'
+          : 'Each store and its schedule: the days its new catalogue lands, when we last read it, and how many products we found. The days come from the publishing schedule the crawl runs on, not from a list kept by hand.';
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+    } else if (route.kind === 'catalog') {
+      const s2 = STORE_BY_ID[route.store] || { name: route.store };
+      const range = isoWeekRange(route.week);
+      const wl = range ? weekLabel(range[0], range[1], lang) : route.week;
+      scope = 'catalog';
+      h1 = lang === 'ar' ? `كتالوج ${s2.name} أسبوع ${wl}` : lang === 'tr' ? `${s2.name} kataloğu, ${wl} haftası` : lang === 'ru' ? `Каталог ${s2.name}, неделя ${wl}` : `${s2.name} catalogue, week of ${wl}`;
+      lead = lang === 'ar'
+        ? `${route.rows.length} منتجاً سجّلناه من كتالوج ${s2.name} في هذا الأسبوع، بالسعر الذي كان معروضاً حينها. صفحة أرشيف: الأسعار لا تتحدث بعد الأسبوع.`
+        : lang === 'tr'
+          ? `${s2.name} kataloğundan o hafta kaydettiğimiz ${route.rows.length} ürün, o günkü raf fiyatıyla. Arşiv sayfası: fiyatlar hafta kapandıktan sonra güncellenmez.`
+          : `The ${route.rows.length} products we recorded from the ${s2.name} catalogue that week, at the price shown then. An archive page: prices do not change after the week closes.`;
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+    } else if (route.kind === 'store') {
+      const s = STORES.find((x) => x.id === route.store);
+      scope = 'store';
+      const isPriceStore = data.offers.some((o) => o.store === s.id && o.source === 'marketfiyati');
+      if (isPriceStore) {
+        const d = liveStamp(lang);
+        h1 = lang === 'ar' ? `أسعار ${s.name} اليوم` : lang === 'tr' ? `${s.name} güncel fiyatları` : `${s.name} prices today`;
+        lead = lang === 'ar'
+          ? `أسعار الرف كما تنشرها ${s.name} على منصة وزارة التجارة «Market Fiyatı»، مقروءة في ${d}. ليست عروض كتالوج ولا خصومات معلنة.`
+          : lang === 'tr'
+            ? `${s.name} raf fiyatları, Ticaret Bakanlığı'nın Market Fiyatı platformunda yayınlandığı gibi, ${d} tarihinde okundu. Katalog fırsatı veya ilan edilmiş indirim değildir.`
+            : `Shelf prices as ${s.name} publishes them on the Trade Ministry's Market Fiyatı platform, read on ${d}. These are not catalogue offers or advertised discounts.`;
+      } else if (readAtOf(s.id)) {
+        const d = fmtDate(String(readAtOf(s.id)).slice(0, 10), lang);
+        h1 = t.h1store(s.name);
+        lead = lang === 'ar'
+          ? `كل عروض ${s.name} كما قرأناها من كتالوج المتجر في ${d}. السعر هو ما كان معروضاً في تلك اللحظة، وليس سعر اليوم.`
+          : lang === 'tr'
+            ? `${s.name} fırsatlarının tamamı, kataloğundan ${d} tarihinde okunduğu gibi. Fiyat o an rafta görünen fiyattır, bugünün fiyatı değildir.`
+            : `Every ${s.name} offer as we read it from the store catalogue on ${d}. The price is what the shelf showed then, not today's price.`;
+      } else {
+        h1 = t.h1store(s.name);
+        lead = lang === 'ar' ? `كل عروض ${s.name} من الكتالوج الرسمي، مع السعر قبل الخصم ونسبة التخفيض.` : lang === 'tr' ? `${s.name} kataloğundaki tüm fırsatlar; indirimli fiyat, eski fiyat ve indirim oranıyla.` : `Every ${s.name} offer from its own catalogue, with the old price and the discount shown.`;
+      }
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+    } else if (route.kind === 'cat') {
+      const c = CAT_BY_SLUG[route.slug];
+      scope = 'cat';
+      h1 = t.h1cat(c[lang]);
+      lead = lang === 'ar'
+        ? `كل عروض ${c.ar} في كتالوجات السوبرماركت التركية لهذا الأسبوع - BİM وŞok وBizim Toptan وHappy Center - بالسعر قبل الخصم ونسبته، مقروءة من مواقع المتاجر.`
+        : lang === 'tr'
+          ? `Bu hafta Türkiye market kataloglarındaki tüm ${c.tr} fırsatları - BİM, Şok, Bizim Toptan ve Happy Center - indirimli fiyat ve eski fiyatla, marketlerin kendi sitelerinden okundu.`
+          : `Every ${c.en.toLowerCase()} offer in this week's Turkish supermarket catalogues - BİM, Şok, Bizim Toptan and Happy Center - with the price, the old price and the discount, read from the chains' own sites.`;
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+    } else {
+      title = `${t.h1} — ${BRAND[lang]}`;
+      desc = t.lead;
+    }
+    // A paginated page still knows how many offers the whole list holds, so its
+    // chips and header count the list, not the forty cards in front of the reader.
+    const allOffers = route.kind === 'page' ? pagePool(route) : undefined;
+    const html = pageShell({ lang, route, title, desc, h1, lead, offers, allOffers, scope });
+    const dir = 'dist' + pathFor(route, lang);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(dir + 'index.html', html);
+    pages++;
+  }
+}
+
+// data + robots + sitemap
+writeFileSync('dist/data/offers.json', JSON.stringify(data));
+
+// The offers the pages filter over, as one cacheable file instead of inline in every
+// page. Same fields the inline payload used to carry, so nothing downstream changes.
+const PAGE_FIELDS = ['id', 'title', 'brand', 'unit', 'price', 'old_price', 'discount_pct', 'store', 'category', 'image', 'valid', 'source', 'price_stamped', 'unit_price'];
+const slimAll = data.offers.map((o) => {
+  const out = {};
+  for (const k of PAGE_FIELDS) if (o[k] !== undefined && o[k] !== null) out[k] = o[k];
+  return out;
+});
+writeFileSync('dist/data/page.json', JSON.stringify(slimAll).replace(/</g, '\\u003c'));
+
+// The offers that expire today, by id. The build already leaves out anything that
+// expired before today, so these are the only rows that can go dead between two
+// builds: a build that runs late would keep showing them as live. The page reads this
+// once and hides them before it paints, which keeps its counts honest too.
+const expiresToday = data.offers.filter((o) => o.valid && o.valid.end === TODAY).map((o) => o.id);
+writeFileSync('dist/data/expires.json', JSON.stringify({ day: TODAY, ids: expiresToday }).replace(/</g, '\\u003c'));
+console.log(`expiring today: ${expiresToday.length} offers (${TODAY})`);
+console.log(`offers file: ${Math.round(Buffer.byteLength(JSON.stringify(slimAll)) / 1024)} KB for ${slimAll.length} offers`);
+
+// The chat Worker reads this catalogue on every question, and on the free plan it has
+// 10ms of CPU for the whole request: parsing the 5.5MB snapshot there is what answered
+// 503 (error 1102) to 20 of 34 questions. meta.json is the counts the chat and the
+// status line ask for, with no catalogue inside it.
+const byStore = {};
+for (const o of data.offers) byStore[o.store] = (byStore[o.store] || 0) + 1;
+const meta = {
+  // The build stamp: /api/meta.json is the freshness figure a visitor sees, and it was
+  // reporting the catalogue's stamp two hours behind the pages it described.
+  generated_at: BUILT_AT,
+  offers: data.offers.length,
+  stores: byStore,
+  categories: data.offers.reduce((m, o) => { const k = o.category || 'other'; m[k] = (m[k] || 0) + 1; return m; }, {}),
+};
+writeFileSync('dist/data/meta.json', JSON.stringify(meta));
+console.log(`chat meta: ${Math.round(Buffer.byteLength(JSON.stringify(meta)) / 1024)} KB, ${data.offers.length} offers in ${Object.keys(byStore).length} chains`);
+
+// The search page answers any word, so it cannot be a page per word: 7,771 words is
+// more pages than the file budget allows and 96% of them would still 404. Instead the
+// build writes one file per first letter of a word, and the page in the browser reads
+// the one file its term needs: word -> [how many offers carry it, the five cheapest].
+// A word's whole answer is in one file of at most ~170KB, which is why the first
+// result can land inside a second on a slow connection.
+const FOLD = (x) => String(x || '').toLowerCase()
+  .replace(/ı/g, 'i').replace(/İ/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g')
+  .replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/â/g, 'a')
+  // NFD splits "أ" into alef + a combining hamza, and that hamza is U+0654, not in
+  // the Latin 0300-036F range: the index stored "أرز" as two codepoints while a shopper
+  // types the precomposed "أرز", so 46 offers of rice were unreachable by their name.
+  // Arabic marks go with the Latin ones.
+  .normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, '')
+  .replace(/[^a-z0-9\u0600-\u06FF\u0400-\u04FF]+/g, ' ').trim();
+// One file per first letter, but Arabic and Cyrillic keys cannot be file names worth
+// trusting on every host, so those words share one bucket each.
+const bucketOf = (w) => {
+  const c = w[0];
+  if (/[a-z0-9]/.test(c)) return c;
+  const cp = c.codePointAt(0);
+  if (cp >= 0x600 && cp <= 0x6ff) return 'ar';
+  if (cp >= 0x400 && cp <= 0x4ff) return 'ru';
+  return 'xx';
+};
+const wordIndex = new Map();
+for (const o of data.offers) {
+  const words = new Set(FOLD([o.title, o.brand, o.category].filter(Boolean).join(' ')).split(' ').filter((w) => w.length >= 3));
+  for (const w of words) {
+    if (!wordIndex.has(w)) wordIndex.set(w, { n: 0, top: [] });
+    const e = wordIndex.get(w);
+    e.n++;
+    // The picture does not travel with the row any more: the image index (img-*.json)
+    // carries one URL per offer and is fetched once per page, which keeps this file
+    // - the one that has to arrive before the first result - inside its budget.
+    e.top.push([o.id, o.title, Math.round(o.price * 100) / 100, o.store, o.unit || '']);
+  }
+}
+for (const e of wordIndex.values()) e.top.sort((a, b) => a[2] - b[2]);
+// The same offer, reachable by its Arabic, English and Russian name too: a shopper who
+// types "حليب" or "milk" or "молоко" gets the rows that "süt" already holds. Aliases
+// only add a key; they never replace a word the catalogue itself carries, and a group
+// with no offer behind it writes nothing.
+let aliasGroups = 0, aliasKeys = 0;
+try {
+  const aliasFile = JSON.parse(readFileSync('data/aliases.json', 'utf8'));
+  for (const g of aliasFile.groups || []) {
+    const rows = new Map();
+    for (const k of [...(g.tr || []), ...(g.ar || []), ...(g.en || []), ...(g.ru || [])]) {
+      // "bebek bezi" is two index keys, never one: looking up the phrase alone found
+      // nothing, so the Arabic name for nappies pointed at an empty shelf. The rows a
+      // phrase means are the offers that carry every one of its words.
+      const full = wordIndex.get(FOLD(k));
+      if (full) { for (const row of full.top) rows.set(row[0], row); continue; }
+      const parts = FOLD(k).split(' ').filter(Boolean);
+      if (parts.length < 2) continue;
+      let shared = null;
+      for (const w of parts) {
+        const e = wordIndex.get(w);
+        if (!e) { shared = null; break; }
+        const ids = new Set(e.top.map((r) => r[0]));
+        shared = shared === null ? ids : new Set([...shared].filter((id) => ids.has(id)));
+      }
+      if (shared && shared.size) {
+        for (const e of parts.map((w) => wordIndex.get(w))) for (const row of e.top) if (shared.has(row[0])) rows.set(row[0], row);
+      }
+    }
+    if (!rows.size) continue;
+    const top = [...rows.values()].sort((a, b) => a[2] - b[2]).slice(0, 5);
+    const n = rows.size;
+    for (const k of [...(g.tr || []), ...(g.ar || []), ...(g.en || []), ...(g.ru || [])]) {
+      for (const w of FOLD(k).split(' ').filter(Boolean)) {
+        if (wordIndex.has(w)) continue;
+        wordIndex.set(w, { n, top: top.slice() });
+        aliasKeys++;
+      }
+    }
+    aliasGroups++;
+  }
+} catch (e) {
+  if (e.code !== 'ENOENT') throw e;
+}
+console.log(`aliases: ${aliasGroups} groups, ${aliasKeys} extra keys`);
+mkdirSync('dist/data/idx', { recursive: true });
+const byLetter = new Map();
+const byMore = new Map();
+// Two files per letter: the first ten of each word travel with the page (small enough
+// that the first result lands fast), and the rest - up to forty - sit in a second file
+// the page asks for only when someone presses "show more". A word with 856 offers
+// used to answer with five and no way to reach the other 851.
+for (const [w, e] of wordIndex) {
+  const b = bucketOf(w);
+  if (!byLetter.has(b)) byLetter.set(b, {});
+  byLetter.get(b)[w] = [e.n, e.top.slice(0, 10)];
+  if (e.top.length > 10) {
+    if (!byMore.has(b)) byMore.set(b, {});
+    byMore.get(b)[w] = [e.n, e.top.slice(10, 40)];
+  }
+}
+let idxBytes = 0, idxMax = 0;
+for (const [b, obj] of [...byLetter.entries()].sort()) {
+  const body = JSON.stringify(obj);
+  writeFileSync(`dist/data/idx/w-${b}.json`, body);
+  idxBytes += Buffer.byteLength(body);
+  idxMax = Math.max(idxMax, Buffer.byteLength(body));
+}
+console.log(`search index: ${byLetter.size} files, ${Math.round(idxBytes / 1024)} KB, largest ${Math.round(idxMax / 1024)} KB, ${wordIndex.size} words`);
+let moreBytes = 0, moreMax = 0;
+for (const [b, obj] of [...byMore.entries()].sort()) {
+  const body = JSON.stringify(obj);
+  writeFileSync(`dist/data/idx/w-${b}-more.json`, body);
+  moreBytes += Buffer.byteLength(body);
+  moreMax = Math.max(moreMax, Buffer.byteLength(body));
+}
+console.log(`search more: ${byMore.size} files, ${Math.round(moreBytes / 1024)} KB, largest ${Math.round(moreMax / 1024)} KB`);
+
+// The picture for a result, in its own small file per first letter of the offer id.
+// A word file already holds the five cheapest offers; this holds only where each
+// product's picture lives, so the search page shows the product itself without the
+// word file growing a URL per row. Products with no picture get no entry and keep the
+// placeholder.
+const imgBucketOf = (id) => {
+  const t = String(id).toLowerCase();
+  let h = 0;
+  for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) & 0xffff;
+  return (t[0] || 'x') + (h % 4);
+};
+const imgByLetter = new Map();
+for (const o of data.offers) {
+  const url = String(o.image || '').trim();
+  if (!url) continue;
+  // One file per first letter would put Migros's 2,300 products in a single 383KB
+  // file, past the size budget, so each letter is split four ways by a hash of the id.
+  const b = imgBucketOf(o.id);
+  if (!imgByLetter.has(b)) imgByLetter.set(b, {});
+  imgByLetter.get(b)[o.id] = url;
+}
+let imgBytes = 0, imgMax = 0, imgN = 0;
+for (const [b, obj] of [...imgByLetter.entries()].sort()) {
+  const body = JSON.stringify(obj);
+  writeFileSync(`dist/data/idx/img-${b}.json`, body);
+  imgBytes += Buffer.byteLength(body);
+  imgMax = Math.max(imgMax, Buffer.byteLength(body));
+  imgN += Object.keys(obj).length;
+}
+console.log(`image index: ${imgByLetter.size} files, ${Math.round(imgBytes / 1024)} KB, largest ${Math.round(imgMax / 1024)} KB, ${imgN} offers with a picture`);
+writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+const lastmodOf = (route) => {
+  if (route && route.kind === 'store') return String(lastReadAtOf(route.store) || data.generated_at).slice(0, 10);
+  return data.generated_at.slice(0, 10);
+};
+const urls = [];
+for (const route of routes) {
+  // A search result page is a way in, not a page to index: it was 83 of the sitemap's
+  // 14,795 URLs and every one of them is a duplicate of the offers it lists.
+  if (route.kind === 'search' || route.kind === 'searchIndex') continue;
+  const sitemapLink = (l) => (route.kind === 'search' ? SITE + staplePath(route.q, l) : url(route, l));
+  const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${sitemapLink(l)}"/>`).join('\n');
+  for (const l of LANGS) {
+    if (route.kind === 'search' && route.lang !== l) continue;
+    urls.push(`  <url>\n    <loc>${sitemapLink(l)}</loc>\n    <lastmod>${lastmodOf(route)}</lastmod>\n${alts}\n  </url>`);
+  }
+}
+writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`);
+// The staple pages used to carry the Turkish slug in every language. Those URLs
+// still exist in links and in what search engines indexed, so each one redirects
+// to the page for the language it was serving.
+const redir = [];
+for (const st of STAPLES) {
+  for (const l of LANGS) {
+    const from = `${langBase(l)}search/${slugOf(st.tr)}/`;
+    const to = staplePath(st, l);
+    if (from !== to) redir.push(`${encodeURI(from)} ${encodeURI(to)} 301`);
+  }
+}
+// The first offer-page shape wrote one page per offer per language, at
+// /en/offer/<id>/ and /tr/offer/<id>/. Those URLs are in old links and in what
+// search engines indexed, so they must not 404 now that a single page carries all
+// three languages. Splat rules keep this to two lines: Cloudflare Pages allows
+// 2,000 static rules but only 100 dynamic ones, and 6,840 offers x 2 static rules
+// would have blown the static limit. The destination query string is read by the
+// page's own boot script, which shows that language's section.
+// /search/<any word>/ is answered by the search page itself, in the browser, from the
+// letter file that word needs. Without this rule a word outside the fixed list was a
+// 404; with it, every word is a real page at a real URL.
+// A word is one path segment. The rule used to rewrite to /search/index.html, which
+// Pages answers with a 308 to /search/ - a rewrite cannot follow that, so every word
+// URL was a 404. The target is the directory itself, and :word keeps the rule from
+// matching /search/ and looping.
+redir.push('/search/:word /search/ 200');
+redir.push('/search/:word/ /search/ 200');
+// A word with a space arrives as two segments, so one placeholder is not enough.
+redir.push('/search/:a/:b /search/ 200');
+redir.push('/search/:a/:b/ /search/ 200');
+redir.push('/en/search/:a/:b/ /en/search/ 200');
+redir.push('/tr/search/:a/:b/ /tr/search/ 200');
+redir.push('/ru/search/:a/:b/ /ru/search/ 200');
+redir.push('/en/search/:word /en/search/ 200');
+redir.push('/en/search/:word/ /en/search/ 200');
+redir.push('/tr/search/:word /tr/search/ 200');
+redir.push('/tr/search/:word/ /tr/search/ 200');
+redir.push('/ru/search/:word /ru/search/ 200');
+redir.push('/ru/search/:word/ /ru/search/ 200');
+redir.push('/en/offer/* /offer/:splat?lang=en 301');
+redir.push('/tr/offer/* /offer/:splat?lang=tr 301');
+redir.push('/ru/offer/* /offer/:splat?lang=ru 301');
+writeFileSync('dist/_redirects', redir.join('\n') + '\n');
+console.log(`redirects: ${redir.length}`);
+
+console.log(`built ${pages} pages, ${data.offers.length} offers, week ${data.week_label}`);
+// Appended to build.mjs: one page per offer in each language.
+// Run after the listing pages are written (same process, end of build.mjs).
+
+const CAT_LINE = {
+  'fruits-vegetables': { ar: 'من قسم الخضار والفواكه', en: 'From the fruit and veg range', tr: 'Meyve sebze reyonundan' },
+  'meat-deli': { ar: 'من قسم اللحوم ومصنّعاتها', en: 'From the meat and deli counter', tr: 'Et ve şarküteri reyonundan' },
+  'dairy-breakfast': { ar: 'من قسم الألبان والإفطار', en: 'From the dairy and breakfast range', tr: 'Süt ve kahvaltılık reyonundan' },
+  bakery: { ar: 'من المخبوزات', en: 'From the bakery', tr: 'Fırın reyonundan' },
+  frozen: { ar: 'من المجمّدات', en: 'From the frozen range', tr: 'Dondurulmuş ürünlerden' },
+  pantry: { ar: 'من المواد الأساسية للطبخ', en: 'From the pantry and cooking staples', tr: 'Temel gıda ürünlerinden' },
+  snacks: { ar: 'من السناكس والحلويات', en: 'From the snacks and sweets range', tr: 'Atıştırmalık ve tatlılardan' },
+  drinks: { ar: 'من المشروبات', en: 'From the drinks range', tr: 'İçecek reyonundan' },
+  'personal-care': { ar: 'من العناية الشخصية', en: 'From the personal care range', tr: 'Kişisel bakım ürünlerinden' },
+  'baby-kids': { ar: 'من قسم الأطفال', en: 'From the baby and kids range', tr: 'Anne bebek ürünlerinden' },
+  cleaning: { ar: 'من مواد التنظيف', en: 'From the cleaning range', tr: 'Temizlik ürünlerinden' },
+  paper: { ar: 'من الورقيات', en: 'From the paper and tissue range', tr: 'Kağıt ürünlerinden' },
+  pets: { ar: 'من مستلزمات الحيوانات الأليفة', en: 'From the pet range', tr: 'Evcil hayvan ürünlerinden' },
+  clothing: { ar: 'من الملابس', en: 'From the clothing range', tr: 'Giyim ürünlerinden' },
+  'home-living': { ar: 'من أدوات المنزل', en: 'From the home range', tr: 'Ev ve yaşam ürünlerinden' },
+  supplements: { ar: 'من المكمّلات الغذائية', en: 'From the supplements range', tr: 'Takviye ürünlerinden' },
+  'ready-food': { ar: 'من الوجبات الجاهزة', en: 'From the ready food range', tr: 'Hazır yemeklerden' },
+  other: { ar: 'من عروض المتجر', en: 'From the store catalogue', tr: 'Market kataloğundan' },
+  electronics: { ar: 'من الإلكترونيات', en: 'From the electronics range', tr: 'Elektronik reyonundan' },
+  toys: { ar: 'من قسم الألعاب', en: 'From the toys aisle', tr: 'Oyuncak reyonundan' },
+  stationery: { ar: 'من القرطاسية', en: 'From the stationery range', tr: 'Kırtasiye reyonundan' },
+}
+// Keyed by category, then by language: CAT_LINE[slug][lang]. These lines were
+// once stored as CAT_LINE.ru[slug], which no lookup ever read.
+const CAT_LINE_RU = {
+ "fruits-vegetables": "Из отдела овощей и фруктов",
+ "meat-deli": "Из мясного отдела",
+ "dairy-breakfast": "Из отдела молочного и завтраков",
+ "bakery": "Из отдела хлеба и выпечки",
+ "frozen": "Из отдела замороженных продуктов",
+ "pantry": "Из отдела бакалеи",
+ "drinks": "Из отдела напитков",
+ "snacks": "Из отдела снеков",
+ "personal-care": "Из отдела личной гигиены",
+ "baby-kids": "Из детского отдела",
+ "cleaning": "Из отдела уборки и бытовой химии",
+ "paper": "Из отдела бумаги и салфеток",
+ "pets": "Из отдела товаров для животных",
+ "clothing": "Из отдела одежды",
+ "home-living": "Из отдела товаров для дома",
+ "supplements": "Из отдела витаминов и добавок",
+ "ready-food": "Из отдела готовой еды",
+ "other": "Из каталога магазина",
+ "electronics": "Из отдела электроники",
+ "toys": "Из отдела игрушек",
+ "stationery": "Из отдела канцелярии"
+};
+for (const [slug, line] of Object.entries(CAT_LINE_RU)) CAT_LINE[slug] = { ...(CAT_LINE[slug] || {}), ru: line };
+;
+
+const CTA = { ar: 'اذهب إلى صفحة المنتج عند المتجر', en: "Open the product page at the store", tr: 'Ürün sayfasını mağazada aç' }
+CTA.ru = "Открыть страницу товара в магазине";
+;
+const CTA_NOTE = {
+  ar: 'يفتح موقع المتجر الرسمي في نافذة جديدة. السعر النهائي عند الكاشير.',
+  en: "Opens the store's own site in a new tab. The price at the till is final.",
+  tr: 'Mağazanın kendi sitesini yeni sekmede açar. Kasada geçerli fiyat esastır.',
+}
+CTA_NOTE.ru = "Открывает сайт магазина в новой вкладке. Окончательная цена — на кассе.";
+;
+const LBL = {
+  ar: { price: 'السعر', was: 'قبل الخصم', save: 'الخصم', brand: 'الماركة', size: 'العبوة', store: 'المتجر', cat: 'القسم', cat2: 'الكتالوج', valid: 'ساري', read: 'قُرئ في', unitPrice: 'سعر الوحدة', related: 'عروض مشابهة', back: 'كل العروض', source: 'صفحة المصدر' },
+  en: { price: 'Price', was: 'Was', save: 'Discount', brand: 'Brand', size: 'Pack size', store: 'Store', cat: 'Category', cat2: 'Catalogue', valid: 'Valid', read: 'Read on', unitPrice: 'Unit price', related: 'Similar offers', back: 'All offers', source: 'Source page' },
+  tr: { price: 'Fiyat', was: 'Eski fiyat', save: 'İndirim', brand: 'Marka', size: 'Gramaj', store: 'Market', cat: 'Kategori', cat2: 'Katalog', valid: 'Geçerlilik', read: 'Okunma', unitPrice: 'Birim fiyat', related: 'Benzer fırsatlar', back: 'Tüm fırsatlar', source: 'Kaynak sayfa' },
+}
+LBL.ru = {
+ "price": "Цена",
+ "was": "Было",
+ "save": "Скидка",
+ "brand": "Бренд",
+ "size": "Упаковка",
+ "store": "Магазин",
+ "cat": "Категория",
+ "cat2": "Каталог",
+ "valid": "Действует",
+ "read": "Прочитано",
+ "unitPrice": "Цена за единицу",
+ "related": "Похожие акции",
+ "back": "Все акции",
+ "source": "Страница источника"
+};
+;
+
+const offerPath2 = (lang, id) => '/offer/' + id + '/';
+
+function offerSentence(o, lang) {
+  const t = T[lang], l = LBL[lang];
+  // The label is what the sentence opens with, so a missing line here reads as
+  // "undefined:" at the top of a product page. Every category has a line in every
+  // language now, and when a new one is added without one the sentence opens with
+  // the category's own translated name instead of the word undefined.
+  const catLine = CAT_LINE[o.category];
+  const cat = (catLine && catLine[lang]) || (CAT_BY_SLUG[o.category] ? CAT_BY_SLUG[o.category][lang] : '') || (catLine ? catLine.ar : '');
+  const brand = o.brand ? (lang === 'tr' ? `${o.brand} ` : lang === 'ar' ? `من ${o.brand} ` : lang === 'ru' ? `от ${o.brand} ` : `by ${o.brand} `) : '';
+  const unit = o.unit ? ` (${o.unit})` : '';
+  const price = money(o.price, lang);
+  const was = o.old_price ? (lang === 'ar' ? ` بدل ${money(o.old_price, lang)}` : lang === 'tr' ? `, eski fiyat ${money(o.old_price, lang)}` : lang === 'ru' ? ` вместо ${money(o.old_price, lang)}` : `, down from ${money(o.old_price, lang)}`) : '';
+  const store = STORES.find((s) => s.id === o.store);
+  const storeName = store ? store.name : o.store;
+  const when = o.store === 'bim' && o.valid ? (lang === 'ar' ? ` في كتالوج ${rangeLabel(o.valid, lang)}` : lang === 'tr' ? `, ${rangeLabel(o.valid, lang)} kataloğunda` : lang === 'ru' ? ` в каталоге ${rangeLabel(o.valid, lang)}` : `, in the ${rangeLabel(o.valid, lang)} catalogue`) : '';
+  if (lang === 'ar') return `${cat}: ${o.title}${unit} ${brand}معروض في ${storeName} بسعر ${price}${was}${when}.`;
+  if (lang === 'tr') return `${cat}: ${brand}${o.title}${unit}, ${storeName} marketlerinde ${price}${was}${when}.`;
+  if (lang === 'ru') return `${cat}: ${brand}${o.title}${unit} в ${storeName} по цене ${price}${was}${when}.`;
+  return `${cat}: ${brand}${o.title}${unit} at ${storeName} for ${price}${was}${when}.`;
+}
+
+// A cheaper alternative is only shown when it is cheaper in a comparable way:
+// per unit when both sides have a unit price, otherwise by the shelf price. Same
+// product at another chain first, then the same aisle. Nothing is recommended on
+// a guess, and when there is nothing cheaper the page says that instead.
+const normTitle = (s2) => String(s2 || '').toLowerCase().replace(/[^a-z0-9\u00c0-\u024f\u0600-\u06ff]+/g, ' ').trim();
+// Both sides of an aisle comparison have to be the same measurement. The catalogue's
+// own unit price mixes per-100 g and per-kilo rows, so 5,54 ₺/100g beside 55,40 ₺/kg
+// read as ten times cheaper when they are the same shelf. Compare per kilo or litre,
+// and compare nothing when the pack is unknown.
+const unitCost = (x) => { const u = perUnitOf(x); return u ? u.value : null; };
+// Words that say nothing about what a product is, plus unit noise and the
+// category names themselves, which every product in the aisle would share.
+const ALT_STOP = new Set(['ve', 'ile', 'veya', 'icin', 'için', 'the', 'and', 'with', 'for', 'of', 'to', 'in', 'on', 'bir', 'adet', 'ml', 'kg', 'gr', 'lt', 'pk', 'cm', 'mm', 'li', 'lu', 'siz', 'suz', 'من', 'في', 'على', 'مع', 'أو', 'و', 'ال', 'هذا', 'هذه', 'عدد', 'كيلو', 'جرام']);
+const CAT_TOKENS = (() => {
+  const set = new Set();
+  for (const c of CATEGORIES) for (const l of LANGS) String(c[l] || '').toLowerCase().split(/[^a-z0-9\u0600-\u06ff]+/).forEach((w) => { if (w.length >= 3) set.add(w); });
+  return set;
+})();
+const altTokens = (s2) => normTitle(s2).split(' ').filter((w) => w.length >= 3 && !ALT_STOP.has(w) && !CAT_TOKENS.has(w) && !/^\d+$/.test(w));
+// One shared word is often a brand or a colour ("kahve" in a hair dye and in a
+// coffee glass). Two shared words, or one shared word when the shorter title has
+// almost nothing else in it, is the line between a real alternative and a word
+// that happens to appear twice.
+// A brand is learned from the catalogue itself, never from a hand-written list: a
+// word that leads five or more different products is a brand word, not a product
+// type. The set is rebuilt on every build, so it follows the catalogue.
+const BRAND_TOKENS = (() => {
+  const lead = new Map();
+  for (const o of data.offers) {
+    const first = altTokens(o.title)[0];
+    if (first) lead.set(first, (lead.get(first) || 0) + 1);
+  }
+  const set = new Set();
+  for (const [w, n] of lead) if (n >= 5) set.add(w);
+  return set;
+})();
+const sharesTypeWord = (a, b) => {
+  const A = altTokens(a); const B = altTokens(b);
+  const setB = new Set(B);
+  const shared = A.filter((w) => setB.has(w));
+  // Two shared non-brand words, full stop. One shared word kept producing pairs
+  // that read as a joke (a face wash against a shaving foam, bananas against a
+  // baby purée), and a missing line costs nothing while a silly one costs trust.
+  const sharedType = shared.filter((w) => !BRAND_TOKENS.has(w));
+  return sharedType.length >= 2;
+};
+const comparable = (o, x) => {
+  const mine = Number(o.price); const theirs = Number(x.price);
+  if (!(mine > 0) || !(theirs > 0) || theirs >= mine) return false;
+  // A fifth of the price is a different product, not a cheaper one.
+  if (theirs < mine * 0.35) return false;
+  const mu = unitCost(o); const xu = unitCost(x);
+  if (mu && xu && xu < mu * 0.35) return false;
+  return sharesTypeWord(o.title, x.title);
+};
+function cheaperAlt(o) {
+  const mine = unitCost(o);
+  const pool = data.offers.filter((x) => x.id !== o.id && x.store !== o.store && Number(x.price) > 0);
+  const cheaper = (x) => {
+    const u = unitCost(x);
+    if (mine && u) return u < mine;
+    if (!mine && !u) return Number(x.price) < Number(o.price);
+    return false;
+  };
+  const key = (x) => unitCost(x) || Number(x.price);
+  const pick = (arr) => arr.slice().sort((a, b) => key(a) - key(b))[0] || null;
+  const same = pick(pool.filter((x) => normTitle(x.title) === normTitle(o.title) && cheaper(x)));
+  if (same) return { x: same, same: true };
+  // The same aisle is not the same product: a wok pan is not cheaper because a
+  // 49 lira dish sits in the same aisle. A fallback suggestion has to share a
+  // product-type word with the original and be in the same price league, or it is
+  // a different product and the page says nothing cheaper instead.
+  const cat = pick(pool.filter((x) => x.category === o.category && cheaper(x) && comparable(o, x)));
+  return cat ? { x: cat, same: false } : null;
+}
+
+// The same offer, three languages, one file. Each language's page is built by
+// pageOffer exactly as before, then the bodies are stacked and only the chosen one
+// is shown; its scripts run when it becomes visible, so the buttons in the language
+// on screen are the ones bound. The URL does not change with the language: the
+// canonical is the page, and the alternates are ?lang= variants of it.
+function pageOfferAll(o, related, langs) {
+  const built = {};
+  for (const l of langs) built[l] = pageOffer(l, o, related);
+  const first = langs[0];
+  const headEnd = built[first].indexOf('</head>');
+  let head = built[first].slice(0, headEnd);
+  const url = SITE + '/offer/' + o.id + '/';
+  head = head
+    .replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${url}">`)
+    .replace(/<link rel="alternate"[^>]*>\n?/g, '')
+    .replace(/<meta property="og:url"[^>]*>/, `<meta property="og:url" content="${url}">`);
+  // One URL, every language inside it: the file carries all four and picks one in
+  // the browser, so ?lang=en is the same document, not a second version of it.
+  // Declaring ?lang= as hreflang alternates told a search engine there were four
+  // language URLs when there is one Arabic-by-default document. The canonical is
+  // the page and there is nothing else to declare.
+  const alts = '';
+  const secs = [];
+  const scripts = {};
+  for (const l of langs) {
+    const s2 = built[l];
+    const b0 = s2.indexOf('<body');
+    const b1 = s2.indexOf('>', b0) + 1;
+    const b2 = s2.lastIndexOf('</body>');
+    let inner = s2.slice(b1, b2);
+    const found = [];
+    inner = inner.replace(/<script[\s\S]*?<\/script>/g, (m) => { found.push(m); return ''; });
+    // Every language body is in the file, but only one is on screen. The hidden ones
+    // were asking for their pictures at high priority too: eight high-priority images
+    // on a page with one visible picture, and the product shot waited behind them
+    // (LCP 5.8s -> 8.7s). One high image per page, everything else lazy.
+    let keptHigh = false;
+    inner = inner.replace(/<img\b[^>]*>/g, (tag) => {
+      // The one picture that is on screen keeps its priority; every other one waits.
+      if (l === langs[0] && !keptHigh && /fetchpriority="high"/.test(tag)) { keptHigh = true; return tag; }
+      let out = tag.replace(/ fetchpriority="high"/, '');
+      out = / loading="(eager|lazy)"/.test(out)
+        ? out.replace(/ loading="(eager|lazy)"/, ' loading="lazy"')
+        : out.replace(/<img\b/, '<img loading="lazy"');
+      return out;
+    });
+    scripts[l] = found.join('\n');
+    // The first language is on before any script runs: the stylesheet hides every
+    // section until one carries .on, so a visitor with scripts off used to get an
+    // empty page where the product should be.
+    // One h1 per document: the language sections share the page, so only the one
+    // that is on by default keeps the h1 and the others step down to h2.
+    if (l !== first) inner = inner.replace(/<h1>/g, '<h2>').replace(/<\/h1>/g, '</h2>');
+    secs.push(`<div class="langsec${l === first ? ' on' : ''}" data-sec="${l}" lang="${l}">${inner}</div>`);
+  }
+  const boot = `<script>(function(){var q=new URLSearchParams(location.search);var s=q.get('lang');if(${JSON.stringify(langs)}.indexOf(s)<0)s=${JSON.stringify(first)};var d=document.documentElement;var M={ar:['ar','rtl'],tr:['tr','ltr'],en:['en','ltr'],ru:['ru','ltr']};function show(l){d.setAttribute('lang',M[l][0]);d.setAttribute('dir',M[l][1]);d.setAttribute('data-lang',l);var all=document.querySelectorAll('.langsec');for(var i=0;i<all.length;i++){all[i].classList.toggle('on',all[i].getAttribute('data-sec')===l);}var host=document.getElementById('langsec-scripts');if(host){host.innerHTML='';var sc=window.__OFFER_SCRIPTS[l];if(sc){var t=document.createElement('template');t.innerHTML=sc;var ns=t.content.querySelectorAll('script');for(var j=0;j<ns.length;j++){var e=document.createElement('script');if(ns[j].src)e.src=ns[j].src;else e.textContent=ns[j].textContent;document.body.appendChild(e);}}}var ls=document.querySelectorAll('[data-langswitch]');for(var k=0;k<ls.length;k++){var L=ls[k].getAttribute('data-langswitch');ls[k].setAttribute('href','?lang='+L);if(L===l)ls[k].setAttribute('aria-current','true');}}window.__OFFER_SCRIPTS=${JSON.stringify(scripts).replace(/</g, '\\u003c')};show(s);})();</script>`;
+  // The first language's own <body> attributes carry what the page scripts read
+  // (the API base, the build stamp); only the language attribute is left to the
+  // switcher.
+  const bodyOpen = (() => {
+    const s2 = built[first];
+    const b0 = s2.indexOf('<body');
+    return s2.slice(b0, s2.indexOf('>', b0) + 1).replace(/ data-lang="[a-z]{2}"/, '');
+  })();
+  return `${head}${alts}
+<style>.langsec{display:none}.langsec.on{display:block}</style>
+</head>
+${bodyOpen.replace('<body', `<body data-offer="${esc(o.id)}"`)}
+${secs.join('\n')}
+<div id="langsec-scripts"></div>
+${boot}
+</body>
+</html>`;
+}
+
+function pageOffer(lang, o, related) {
+  IMG_SEQ = 0;
+  const t = T[lang], l = LBL[lang];
+  const isLive = o.source === 'marketfiyati';
+  const liveIso = isLive && o.price_stamped ? trStampToIso(o.price_stamped) : null;
+  const endIso = isLive ? null : ((o.valid && o.valid.end) || null);
+  const store = STORES.find((s) => s.id === o.store);
+  const storeName = store ? store.name : o.store;
+  // The chain's own page for this product, when it published one. The note under
+  // the button says a store link opens in a new window, so there is one to open.
+  const outUrl = (() => { const u = String(o.url || o.source_url || ''); return /^https?:\/\//.test(u) ? u : ''; })();
+  const catName = CAT_BY_SLUG[o.category] ? CAT_BY_SLUG[o.category][lang] : '';
+  const sentence = offerSentence(o, lang);
+  const title = `${o.title}${o.brand ? ' · ' + o.brand : ''} — ${storeName} ${money(o.price, lang)} | ${BRAND[lang]}`;
+  const desc = sentence.slice(0, 300);
+  const img = imgOf(o);
+  const alts = LANGS.map((x) => `<link rel="alternate" hreflang="${x}" href="${esc(SITE + offerPath2(x, o.id))}">`).join('\n');
+  // One document holds every language, so the switch is a query string, not a path.
+  // Written into the href here: the link works before the boot script runs, and it
+  // is the same URL the boot script would have set.
+  // No hreflang on these: every language link points at the same document with a
+  // query string, and telling a search engine those are four alternates of one offer
+  // is a promise the pages do not keep. The canonical and the head alternates stay.
+  // No language switcher on an offer page: the four ?lang= URLs serve the same HTML, so
+  // the switcher promised a translation the page does not have. The head alternates and
+  // the canonical stay; every other page keeps its switcher.
+  const langLinks = '';
+  const valid = o.valid ? rangeLabel(o.valid, lang) : '';
+  const readOn = new Date(data.generated_at).toLocaleDateString(lang === 'ar' ? 'ar' : lang === 'tr' ? 'tr-TR' : 'en-GB', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', numberingSystem: 'latn' });
+  const jsonld = JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'Product',
+    name: o.title, brand: o.brand ? { '@type': 'Brand', name: o.brand } : undefined,
+    image: img ? (/^https?:/.test(img) ? img : SITE + img) : undefined, category: catName,
+    offers: {
+      '@type': 'Offer', price: o.price.toFixed(2), priceCurrency: 'TRY',
+      availability: 'https://schema.org/InStock',
+      validThrough: (o.valid && o.valid.end) ? `${o.valid.end}T23:59:59+03:00` : (liveIso ? `${liveIso}T23:59:59+03:00` : undefined),
+      seller: { '@type': 'Organization', name: storeName }, url: SITE + offerPath2(lang, o.id),
+    },
+    // The trail is on the page as links already; this is the same trail for a
+    // search engine, with the same three steps and the same destinations.
+    mainEntityOfPage: SITE + offerPath2(lang, o.id),
+  });
+  const crumbs = JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: t.home, item: SITE + pathFor({ kind: 'home' }, lang) },
+      { '@type': 'ListItem', position: 2, name: storeName, item: SITE + pathFor({ kind: 'store', store: o.store }, lang) },
+      { '@type': 'ListItem', position: 3, name: catName, item: SITE + pathFor({ kind: 'cat', slug: o.category }, lang) },
+      { '@type': 'ListItem', position: 4, name: o.title },
+    ],
+  });
+  return `<!doctype html>
+<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-generated="${BUILT_AT}" data-build="${ASSET_V}" data-offer-base="${lang === 'ar' ? '/offer/' : '/' + lang + '/offer/'}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${esc(SITE + offerPath2(lang, o.id))}">
+${alts}
+<link rel="alternate" hreflang="x-default" href="${esc(SITE + offerPath2('ar', o.id))}">
+<meta property="og:type" content="product"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
+<meta property="og:image" content="${esc(img && img !== NO_PHOTO ? (/^https?:/.test(img) ? img : SITE + img) : SITE + '/assets/og.png')}"><meta property="og:url" content="${esc(SITE + offerPath2(lang, o.id))}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${esc(img && img !== NO_PHOTO ? (/^https?:/.test(img) ? img : SITE + img) : SITE + '/assets/og.png')}">
+<meta name="theme-color" content="#FAF6F0">
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/manrope-latin.woff2" crossorigin>
+<link rel="stylesheet" href="${asset('app.css')}">
+
+<script type="application/ld+json">${jsonld.replace(/</g, '\\u003c')}</script>
+<script type="application/ld+json">${crumbs.replace(/</g, '\\u003c')}</script>
+</head>
+<body data-api="${CHAT_API}" data-lang="${lang}">
+<header class="site-head"><div class="wrap head-in">
+  <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
+  ${HEAD_NAV(lang, t)}
+  <div class="lang">${langLinks}</div>
+${NAV_TOGGLE(lang)}</div></header>
+<main class="wrap" id="main">
+  <nav class="crumb"><a href="${esc(pathFor({ kind: 'home' }, lang))}">${esc(t.home)}</a> / <a href="${esc(pathFor({ kind: 'store', store: o.store }, lang))}">${esc(storeName)}</a> / <a href="${esc(pathFor({ kind: 'cat', slug: o.category }, lang))}">${esc(catName)}</a></nav>
+  ${staleBar(o.store, lang)}
+  <article class="offer">
+    <div class="offer-media">
+      <div class="offer-img"><span class="store ${o.store}"${badgeStyle(o.store)}>${esc(storeName)}</span><img src="${esc(img)}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="600" height="600" fetchpriority="high" decoding="async"></div>
+    </div>
+    <div class="offer-body">
+      <div class="row1"><span class="store ${o.store}"${badgeStyle(o.store)}>${esc(storeName)}</span><span class="cat">${esc(catName)}</span></div>
+      <h1>${esc(o.title)}</h1>
+      ${o.brand ? `<div class="brandline">${BRAND_BY_SLUG.has(slugOf(o.brand)) ? `<a href="${esc(pathFor({ kind: 'brand', slug: slugOf(o.brand) }, lang))}">${esc(o.brand)}</a>` : esc(o.brand)}</div>` : ''}
+      <div class="offer-price"><span class="price-big"><span class="num">${esc(moneyParts(o.price, lang).num)}</span><span class="cur">₺</span></span>${o.old_price ? `<span class="old">${money(o.old_price, lang)}</span>` : ''}${o.discount_pct ? `<span class="save">−${o.discount_pct}%</span>` : ''}</div>
+      ${o.store === 'bizimtoptan' ? `<div class="casenote">${esc(t.casePrice)}</div>` : ''}
+      ${isLive && liveIso ? `<div class="offer-end"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(t.priceReadOn.replace('{d}', fmtDate(liveIso, lang)))}</div>` : ''}
+      ${endIso ? `<div class="offer-end"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(t.endsOn.replace('{d}', fmtDate(endIso, lang)))}</div>` : ''}
+      <button class="btn-add" type="button" data-add="${esc(o.id)}"><span aria-hidden="true">+</span> ${esc(t.addToList)}</button>
+      ${(() => { const g = compareGroupOf(o); return g ? `<a class="btn-compare" href="${esc(pathFor({ kind: 'compare', slug: g.slug }, lang))}">${esc((COMPARE_T[lang] || COMPARE_T.en).title)} \u2066${g.stores.size}\u2069</a>` : ''; })()}
+      <a class="btn-share" href="${esc('https://wa.me/?text=' + encodeURIComponent(`${o.title} · ${money(o.price, lang)} · ${storeName} · ${SITE}${offerPath2(lang, o.id)}`))}" target="_blank" rel="noopener nofollow">${esc(t.shareWhats)}</a>
+      <p class="offer-sentence">${esc(o.desc && o.desc[lang] ? o.desc[lang] : sentence)}</p>
+      <dl class="facts">
+        ${o.brand ? `<div><dt>${esc(l.brand)}</dt><dd>${esc(o.brand)}</dd></div>` : ''}
+        ${o.unit ? `<div><dt>${esc(l.size)}</dt><dd>\u2066${esc(o.unit)}\u2069</dd></div>` : ''}
+        <div><dt>${esc(l.unitPrice)}</dt><dd>${perUnitOf(o) ? esc(unitLine(perUnitOf(o), lang)) : `<span class="muted">${esc(t.noSize)}</span>`}</dd></div>
+        <div><dt>${esc(l.store)}</dt><dd>${esc(storeName)}</dd></div>
+        ${outUrl ? `<div><dt>${esc(l.source)}</dt><dd><a href="${esc(outUrl)}" target="_blank" rel="noopener nofollow">${esc(storeName)} \u2197</a></dd></div>` : ''}
+        <div><dt>${esc(l.cat)}</dt><dd><a href="${esc(pathFor({ kind: 'cat', slug: o.category }, lang))}">${esc(catName)}</a></dd></div>
+        <div><dt>${esc(l.cat2)}</dt><dd>${esc(catLabelOf(o, lang))}</dd></div>
+        ${valid ? `<div><dt>${esc(l.valid)}</dt><dd>${esc(valid)}</dd></div>` : ''}
+        <div><dt>${esc(l.read)}</dt><dd>${esc(isLive && liveIso ? fmtDate(liveIso, lang) : readOn)}</dd></div>
+        ${isLive ? `<div><dt>${esc(l.source)}</dt><dd>Market Fiyatı</dd></div>` : ''}
+      </dl>
+      ${(() => {
+        // The product's own price record, not the offer id's: an id belongs to one
+        // catalogue, and the same product comes back next week under a new one.
+        const ph = priceDeltaOf(o);
+        if (!ph || !ph.points.length) return '';
+        const t2 = PD_T[lang];
+        // The table ends with today's price, the same number the page is about, so
+        // the list reads as a series and not as "everything except the current one".
+        const points = [...ph.points.slice(-7), { day: PRICE_TODAY() || '', price: Number(o.price), today: true }];
+        const rows = points.map((pt) => {
+          const mp = moneyParts(pt.price, lang);
+          return `<li${pt.today ? ' class="today"' : ''}><span>${esc(pt.today ? (lang === 'ar' ? 'اليوم' : lang === 'tr' ? 'Bugün' : 'Today') : fmtDate(pt.day, lang))}</span><b><span class="num">${esc(mp.num)}</span> <span class="cur">${esc(mp.cur)}</span></b></li>`;
+        }).join('');
+        const when = ph.prev ? t2.since.replace('{d}', fmtDate(ph.prev.day, lang)) : '';
+        let note;
+        if (ph.delta === null) note = t2.none;
+        else if (ph.delta === 0) note = `${t2.same} ${when}`;
+        else {
+          const amt = money(Math.abs(ph.delta), lang);
+          const pct = ph.pct === null ? '' : ` (%${String(Math.abs(ph.pct)).replace('.', ',')})`;
+          note = `${amt}${pct} ${ph.delta > 0 ? t2.up : t2.down} ${when}`;
+        }
+        const dir2 = ph.delta > 0 ? 'up' : ph.delta < 0 ? 'down' : 'flat';
+        return `<section class="phist"><h2>${esc(t2.history)}</h2><ul>${rows}</ul><p class="phist-note ${dir2}">${esc(note)}${ph.lowest ? ` \u00b7 ${esc(t2.low)}` : ''}</p></section>`;
+      })()}
+      ${(() => {
+        const others = sameProductElsewhere(o);
+        if (!others.length) return '';
+        const rows = others.map((x) => {
+          const st5 = STORE_BY_ID[x.store];
+          const xu = perUnitOf(x);
+          const diff = Number(x.price) - Number(o.price);
+          const pct = Number(o.price) > 0 ? (diff / Number(o.price)) * 100 : null;
+          const cls = diff < 0 ? 'down' : diff > 0 ? 'up' : 'flat';
+          const delta = diff === 0 ? t.xEqual : `${diff < 0 ? '\u2193' : '\u2191'} ${money(Math.abs(diff), lang)}${pct === null ? '' : ` (%${String(Math.abs(pct).toFixed(1)).replace('.', ',')})`}`;
+          return `<li><a href="${esc(offerPath2(lang, x.id))}"><span class="store ${x.store}"${badgeStyle(x.store)}>${esc(st5 ? st5.name : (STORE_BADGE[x.store] || x.store))}</span></a><b><span class="num">${esc(moneyParts(x.price, lang).num)}</span> <span class="cur">\u20BA</span></b>${xu ? `<span class="xunit">${esc(unitLine(xu, lang))}</span>` : ''}<span class="xdiff ${cls}">${esc(delta)}</span></li>`;
+        }).join('');
+        return `<section class="xchain"><h2>${esc(t.xTitle)}</h2><ul>${rows}</ul><p class="xchain-note">${esc(t.xNote)}</p></section>`;
+      })()}
+      ${(() => {
+        const alt = cheaperAlt(o);
+        // No line when no comparable offer was found. The old line said "nothing
+        // cheaper this week", an absolute claim the check behind it cannot support:
+        // on the live site 19 Dec, /offer/happy-1/ (potatoes, 62,45) said it while
+        // nine cheaper potato offers existed, the cheapest at 34,50. The check only
+        // compares offers whose titles share the type words, so silence is honest.
+        if (!alt) return '';
+        const st3 = STORES.find((s3) => s3.id === alt.x.store);
+        const label = (alt.same ? t.altSame : t.altCat).replace('{store}', st3 ? st3.name : alt.x.store).replace('{price}', money(alt.x.price, lang));
+        return `<p class="altline"><a href="${esc(offerPath2(lang, alt.x.id))}">${esc(label)}</a>${perUnitOf(alt.x) ? ` <span class="muted">· ${esc(t.altUnitNote)} ${esc(unitLine(perUnitOf(alt.x), lang))}</span>` : ''}</p>`;
+      })()}
+      <p class="cta-note">${esc(CTA_NOTE[lang])}</p>
+    </div>
+  </article>
+  ${related.length ? `<section class="related"><h2>${esc(l.related)}</h2><div class="grid">${related.map((r) => cardHTML(r, lang)).join('\n')}</div></section>` : ''}
+  <p class="backlink"><a href="${esc(pathFor({ kind: 'home' }, lang))}"><svg class="icon-back" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg> ${esc(l.back)}</a></p>
+</main>
+<footer class="site-foot"><div class="wrap foot-in">
+  <div><h2>${esc(t.sources)}</h2><ul>${ACTIVE_STORES().map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener nofollow">${esc(s.name)} — ${esc(s.catalogNote[lang])}</a></li>`).join('')}</ul><p class="small">${esc(t.sourcesNote)}</p></div>
+  <div><h2>${esc(t.updated)}</h2><p>${esc(updatedLabel(lang))} · ${esc(t.lastChecked)}</p><p class="small">${esc(t.disclaimer)}</p></div>
+${legalLinks(lang)}
+</div></footer>
+<script src="${asset('lexicon.js')}" defer></script>
+<script src="${asset('app.js')}" defer></script>
+<script src="${asset('sheets.js')}" defer></script>
+<script src="${asset('list.js')}" defer></script>
+<div class="listbar" id="listbar" hidden><a href="${esc(pathFor({ kind: 'list' }, lang))}"><span class="listbar-n">0</span></a></div>
+</body></html>`;
+}
+
+// The related strip under an offer should stay on the same kind of thing: a milk
+// offer used to end with a jar of honey because both sit in dairy-breakfast. The
+// kind word in the title decides before the aisle does.
+const KIND_WORDS = ['süt', 'peynir', 'yoğurt', 'ayran', 'yumurta', 'tereyağı', 'zeytin', 'bal', 'reçel', 'kahve', 'çay',
+  'makarna', 'bulgur', 'pirinç', 'un', 'şeker', 'tuz', 'yağ', 'salça', 'ketçap', 'mayonez', 'hardal', 'turşu',
+  'cips', 'kraker', 'bisküvi', 'çikolata', 'gofret', 'kek', 'gofret', 'deterjan', 'şampuan', 'sabun', 'çamaşır',
+  'peçete', 'havlu', 'mama', 'konserve', 'mısır', 'bezelye', 'fasulye', 'nohut', 'mercimek', 'su', 'kola',
+  'dondurma', 'et', 'tavuk', 'sucuk', 'salam', 'sosis', 'ekmek', 'irmik', 'nişasta'];
+const kindOf = (title) => {
+  const toks = new Set(String(title || '').toLowerCase().split(/[^a-zçğıöşü0-9]+/).filter(Boolean));
+  return KIND_WORDS.filter((w) => toks.has(w));
+};
+
+const fsp = await import('node:fs/promises');
+const byCat = {};
+for (const o of data.offers) (byCat[o.category] = byCat[o.category] || []).push(o);
+let offerPages = 0;
+const jobs = [];
+// The pipeline builds the site once per language (PAGES=ar, then tr, then en), and
+// an offer page carries all three languages inside it. So the offer pages are built
+// once, in the first pass, in every language: building them per pass would have each
+// pass overwrite the same file with a single-language copy, and the last pass would
+// win. Every other page stays per language, which is what PAGES means.
+const OFFER_LANGS = LANGS;
+if (ONLY.includes('ar')) {
+  for (const o of data.offers) {
+    const pool = data.offers.filter((x) => x.id !== o.id && x.store !== o.store);
+    const mineTokens = new Set(String(o.title || '').toLowerCase().split(/[^a-zçğıöşü0-9]+/).filter((w) => w.length >= 4));
+    const shares = (x) => String(x.title || '').toLowerCase().split(/[^a-zçğıöşü0-9]+/).some((w) => w.length >= 4 && mineTokens.has(w));
+    const mine = new Set(kindOf(o.title));
+    // A related strip is read as "more of the same kind of thing", so a candidate
+    // has to be in the same price league as well. The aisle alone is not enough: a
+    // 62,45 TL kilo of potatoes was ending with an 869,96 TL Lego set, because the toy
+    // ("Patates Kizartmasi Kamyonu") is filed under fruit and veg by the chain's own
+    // catalogue and shares the word "patates". Four times up or down is the band
+    // where a shopper still reads the two as alternatives; outside it the strip
+    // shows the nearest real thing or nothing at all.
+    const league = (x) => {
+      const mine2 = Number(o.price); const theirs = Number(x.price);
+      return mine2 > 0 && theirs > 0 && theirs <= mine2 * 4 && theirs >= mine2 * 0.25;
+    };
+    const sameThing = mine.size ? pool.filter((x) => kindOf(x.title).some((w) => mine.has(w)) && league(x)) : [];
+    const sameKind = pool.filter((x) => x.category === o.category && shares(x) && league(x));
+    const sameCat = pool.filter((x) => x.category === o.category && league(x));
+    const sameChain = data.offers.filter((x) => x.id !== o.id && x.store === o.store && x.category === o.category && league(x));
+    const related = [...sameThing, ...sameKind, ...sameCat, ...sameChain]
+      .filter((x, i, arr) => arr.findIndex((y) => y.id === x.id) === i)
+      .slice(0, 6);
+    const dir = 'dist/offer/' + o.id + '/';
+    const html = pageOfferAll(o, related, OFFER_LANGS);
+    jobs.push({ dir, html });
+  }
+}
+for (let i = 0; i < jobs.length; i += 40) {
+  await Promise.all(jobs.slice(i, i + 40).map(async (j) => {
+    await fsp.mkdir(j.dir, { recursive: true });
+    await fsp.writeFile(j.dir + 'index.html', j.html);
+  }));
+  offerPages += Math.min(40, jobs.length - i);
+}
+
+// sitemap, now with every offer page
+// A single lastmod for all 14,795 URLs told a search engine that every page changed
+// on the same day, which is true of none of them. A store page changes when that
+// chain was last read, an offer page when its own row was read, everything else when
+// the build ran.
+const allUrls = [];
+for (const route of routes) {
+  // Comparison pages are a utility, not content: they stay out of the sitemap.
+  if (route.kind === 'compare') continue;
+  const sitemapLink = (l) => (route.kind === 'search' ? SITE + staplePath(route.q, l) : url(route, l));
+  const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${sitemapLink(l)}"/>`).join('\n');
+  for (const l of LANGS) {
+    if (route.kind === 'search' && route.lang !== l) continue;
+    allUrls.push(`  <url>\n    <loc>${sitemapLink(l)}</loc>\n    <lastmod>${lastmodOf(route)}</lastmod>\n${alts}\n  </url>`);
+  }
+}
+for (const o of data.offers) {
+  const u = SITE + '/offer/' + o.id + '/';
+  const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${u}${l === 'ar' ? '' : '?lang=' + l}"/>`).join('\n');
+  allUrls.push(`  <url>\n    <loc>${u}</loc>\n    <lastmod>${String(o.read_at || data.generated_at).slice(0, 10)}</lastmod>\n${alts}\n  </url>`);
+}
+if (process.env.SITEMAP === '1') {
+  // One 8.5 MB file of 14,775 URLs, each with six hreflang alternates, is what Google
+  // answered "Couldn't fetch" to for two days while the file itself served 200
+  // application/xml. Split into parts of at most 5,000 URLs, and keep /sitemap.xml as
+  // the one URL robots.txt and Search Console already know: it is now the index that
+  // lists the parts, still a 200 XML answer at the same address, never a 404.
+  const SITEMAP_PART = 5000;
+  const parts = [];
+  for (let i = 0; i < allUrls.length; i += SITEMAP_PART) parts.push(allUrls.slice(i, i + SITEMAP_PART));
+  const xmlHead = '<?xml version="1.0" encoding="UTF-8"?>';
+  const urlsetNs = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml"';
+  parts.forEach((chunk, n) => {
+    writeFileSync(`dist/sitemap-${n + 1}.xml`, `${xmlHead}\n<urlset ${urlsetNs}>\n${chunk.join('\n')}\n</urlset>\n`);
+  });
+  const indexBody = parts.map((_, n) => `  <sitemap>\n    <loc>${SITE}/sitemap-${n + 1}.xml</loc>\n    <lastmod>${data.generated_at.slice(0, 10)}</lastmod>\n  </sitemap>`).join('\n');
+  writeFileSync('dist/sitemap.xml', `${xmlHead}\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexBody}\n</sitemapindex>\n`);
+  console.log(`sitemap index: ${parts.length} files, ${allUrls.length} urls`);
+}
+console.log(`built ${offerPages} offer pages (${ONLY.join(',')}), sitemap urls ${allUrls.length}`);
+
+
+
+
+
