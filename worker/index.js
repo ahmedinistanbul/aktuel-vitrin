@@ -106,7 +106,9 @@ async function loadChatFor(env, question) {
   const STOP = new Set(['the', 'you', 'have', 'any', 'for', 'and', 'are', 'there', 'what', 'which', 'with',
     'هل', 'فيه', 'عندك', 'عندكم', 'ايه', 'إيه', 'من', 'في', 'على', 'عن', 'ولا', 'او', 'أو', 'كل',
     'var', 'mi', 'mı', 'mu', 'mü', 've', 'bir', 'icin', 'için', 'neler', 'hangi', 'fiyat', 'kac', 'kaç',
-    'est', 'les', 'des', 'une', 'der', 'die', 'das', 'und', 'ist', 'gibt', 'es', 'yest', 'yest', 'v', 'na']);
+    'est', 'les', 'des', 'une', 'der', 'die', 'das', 'und', 'ist', 'gibt', 'es', 'v', 'na',
+    'عايز', 'عاوز', 'عايزة', 'محتاج', 'محتاجة', 'بكام', 'كام', 'حاجة', 'ازاي', 'فين', 'ليه', 'مين',
+    'عندكو', 'ممكن', 'بدي', 'اريد', 'أريد', 'سمحت', 'لو', 'بس', 'هو', 'هي', 'انا', 'أنا', 'مش']);
   const words = [...new Set(FOLD_W(question).split(' ').filter((w) => w.length >= 3 && !STOP.has(w)))].slice(0, 5);
   if (!words.length) return null;
   // Same bucketing as the build: latin letters stand alone, Arabic and Cyrillic share
@@ -132,7 +134,13 @@ async function loadChatFor(env, question) {
       if (r.ok) { idx = await r.json(); sawIndex = true; }
     } catch (e) { idx = null; }
     if (!idx) continue;
-    for (const w of words) {
+    for (const raw of words) {
+      // Arabic writes the article and the preposition onto the word: "للفطار" and
+      // "الفطار" are "فطار". Without this the chat answered "no offers with عايز".
+      const variants = [raw];
+      const bare = raw.replace(/^(وال|بال|كال|فال|لل|ال)/, '');
+      if (bare !== raw && bare.length >= 3) variants.push(bare);
+      const w = variants.find((v) => idx[v] && idx[v][1]) || raw;
       const e = idx[w];
       if (!e || !e[1]) continue;
       if (!hitWords.includes(w)) hitWords.push(w);
@@ -712,7 +720,10 @@ export default {
         if (looksLikeQuestion(question)) {
           try {
             const res = await ask(env, snap, question, lang, body.history, Array.isArray(body.prev_ids) ? body.prev_ids.slice(0, 12) : [], ctx);
-            if (res && res.answer) {
+            // Only a model-written answer replaces the index answer. ask() falls back to
+            // a heuristic when the model call fails, and that fallback said "nothing
+            // matched your question" while returning seven coffee offers.
+            if (res && res.model && res.answer) {
               logRubi(env, { at: new Date().toISOString(), lang, q: question.slice(0, 120), items: (res.items || []).length, model: Boolean(res.model), error: res.modelError || null }, ctx);
               return json({ ok: true, mode: 'answer', answer: res.answer, items: (res.items && res.items.length) ? res.items : items, model: Boolean(res.model), generated_at: snap.generated_at });
             }
