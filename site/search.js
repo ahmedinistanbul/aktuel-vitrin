@@ -7,6 +7,30 @@
 // page at a real URL, and the first result does not wait for the whole catalogue.
 // Without JavaScript the page still shows the box and the popular terms.
 (function () {
+  // Today in Istanbul, as YYYY-MM-DD: the catalogue's own days are Istanbul days.
+  function istToday() {
+    try {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    } catch (e) {
+      var d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+  }
+  // The ids whose offer ends on the build's own day, read once. Everything in it has
+  // expired by the time today is later than that day, so the test is a date compare.
+  var EXPIRES = { day: '', ids: {} };
+  function expired(id, today) {
+    if (!EXPIRES.day || today <= EXPIRES.day) return false;
+    return !!EXPIRES.ids[id];
+  }
+  fetch('/data/expires.json', { credentials: 'omit' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) {
+      if (!j || !j.ids) return;
+      EXPIRES.day = j.day || '';
+      for (var i = 0; i < j.ids.length; i++) EXPIRES.ids[j.ids[i]] = 1;
+    })
+    .catch(function () {});
   // The data files are cached for a year, so their URL has to change with the build.
   var __V = (document.documentElement.getAttribute('data-build') || '');
   var qv = __V ? ('?v=' + __V) : '';
@@ -146,6 +170,10 @@
 
   function render(words, note, word) {
     var seen = {}, rows = [], total = 0;
+    // An offer that expired before today is not a result, whatever the index still
+    // says: the index is as old as the last build. Filtering here, before the count and
+    // before the cards, keeps the number in the heading equal to the cards on screen.
+    var today = istToday();
     for (var t0 = 0; t0 < words.length; t0++) if (words[t0]) total += Number(words[t0][0]) || 0;
     for (var i = 0; i < words.length; i++) {
       var entry = words[i];
@@ -155,6 +183,7 @@
         var r = top[j];
         if (seen[r[0]]) continue;
         seen[r[0]] = 1;
+        if (expired(r[0], today)) continue;
         rows.push(r);
       }
     }
