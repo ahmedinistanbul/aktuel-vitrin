@@ -61,25 +61,33 @@ jobs:
           cat /tmp/run-stamp.json
 
 
-      # A scheduled wake is a check, not a rebuild for its own sake: a build that
-      # finished within the last six hours already carries today's catalogue and today's
-      # code, and a second one costs forty minutes and republishes the same bytes. The
-      # deploy stamp comes from the API, so this asks the site, not the clock.
-      - name: Skip when a build already went out
+      # A scheduled wake is a check, not a rebuild for its own sake. It skips only when
+      # BOTH are true: every chain due today has already been read today, and a build
+      # went out within the last six hours. Asking only about the last deploy was wrong:
+      # a site-only or a hand-dispatched build also deploys, so the schedule could keep
+      # skipping while the catalogue went stale and the run log looked healthy.
+      - name: Skip when today's chains are already read and a build is recent
         id: guard
         if: github.event_name == 'schedule'
         run: |
-          at=$(curl -fsS https://aktuel-vitrin-api.ahmedinistanbul.workers.dev/api/ingest-status.json \
-            | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const j=JSON.parse(s);process.stdout.write(String((j.deploy&&j.deploy.at)||''))}catch(e){process.stdout.write('')}})")
-          echo "last deploy: ${at:-unknown}"
-          if [ -n "$at" ]; then
-            age=$(( ( $(date +%s) - $(date -d "$at" +%s) ) / 60 ))
-            echo "age: ${age} min"
-            if [ "$age" -lt 360 ]; then
-              echo "skip=true" >> "$GITHUB_OUTPUT"
-              echo "a build deployed ${age} minutes ago: this scheduled run has nothing to add"
-            fi
-          fi
+          curl -fsS https://aktuel-vitrin-api.ahmedinistanbul.workers.dev/api/ingest-status.json -o /tmp/ingest.json || echo '{}' > /tmp/ingest.json
+          node -e '
+            const fs = require("fs");
+            let j = {};
+            try { j = JSON.parse(fs.readFileSync("/tmp/ingest.json", "utf8")); } catch (e) {}
+            const chains = Array.isArray(j.chains) ? j.chains : [];
+            const due = chains.filter((c) => c.due_today === true);
+            const unread = due.filter((c) => c.ran_today !== true).map((c) => c.chain);
+            const at = j.deploy && j.deploy.at ? Date.parse(j.deploy.at) : NaN;
+            const age = Number.isNaN(at) ? Infinity : (Date.now() - at) / 60000;
+            const skip = due.length > 0 && unread.length === 0 && age < 360;
+            console.log(`due today: ${due.length}, not read today: ${unread.length}${unread.length ? " (" + unread.join(", ") + ")" : ""}`);
+            console.log(`last deploy: ${Number.isNaN(at) ? "unknown" : Math.round(age) + " min ago"}`);
+            console.log(skip
+              ? "skip: every chain due today was read, and a build went out less than six hours ago"
+              : (unread.length ? "run: a chain due today has not been read yet" : "run: no recent build to stand in for this one"));
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `skip=${skip}\n`);
+          '
 
       # The build makes its own small WebP copies of the first-row pictures (see
       # scripts/thumbs.mjs). Without sharp it simply skips them and every card keeps
@@ -175,7 +183,7 @@ jobs:
       # so the fallback writes this run's own failure into it first. Otherwise the one
       # email a crash earns would report the previous run's failure as today's.
       - name: Alerts
-        if: failure()
+        if: failure() && steps.guard.outputs.skip != 'true'
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           ALERT_TO: ${{ secrets.ALERT_TO }}
@@ -270,7 +278,7 @@ jobs:
       # be traced to the exact bytes that produced it: the commit, its tree, the
       # archive it came from, the deploy id and the route count.
       - name: Release record
-        if: always()
+        if: always() && steps.guard.outputs.skip != 'true'
         env:
           ARCHIVE_SHA256: ${{ inputs.archive_sha256 }}
         run: |
@@ -311,7 +319,7 @@ jobs:
       # The run log is the record that it ran at all: commit it so the next run,
       # and anyone reading the repo, can see what happened without the dashboard.
       - name: Commit the run log
-        if: always()
+        if: always() && steps.guard.outputs.skip != 'true'
         run: |
           git config user.name "aktuel-vitrin-bot"
           git config user.email "bot@users.noreply.github.com"
@@ -341,7 +349,7 @@ jobs:
           fi
 
       - name: Upload the run log
-        if: always()
+        if: always() && steps.guard.outputs.skip != 'true'
         uses: actions/upload-artifact@v7
         with:
           name: pipeline-run
