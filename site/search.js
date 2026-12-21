@@ -210,7 +210,16 @@
     }
     rows.sort(function (a, b) { return Number(a[2]) - Number(b[2]); });
     var title = (strings.qTitle || '{q}').replace('{q}', q);
-    head.textContent = rows.length ? title + ' — ' + (strings.qCount || '{n}').replace('{n}', countNum(rows.length)) : (strings.qNone || '').replace('{q}', q);
+    // The number a visitor reads is the index's own count, not how many rows the page
+    // happened to draw: the file carries twelve ids and a total of forty-four, and the
+    // page said "12 results" while the catalogue held 44. Now it says "showing 12 of 44"
+    // and the total comes from the index entry, never from rows.length.
+    var shownTxt = rows.length
+      ? (strings.qShown
+          ? strings.qShown.replace('{n}', countNum(rows.length)).replace('{m}', countNum(total))
+          : (strings.qCount || '{n}').replace('{n}', countNum(total)))
+      : (strings.qNone || '').replace('{q}', q);
+    head.textContent = rows.length ? title + ' — ' + shownTxt : shownTxt;
     // The word file keeps the cheapest ten; a word with twenty-seven offers says so
     // instead of quietly looking like it has ten.
     var more = '';
