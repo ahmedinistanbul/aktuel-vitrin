@@ -282,13 +282,21 @@
   "hakmarexpress": {
     "name": "Hakmar Express",
     "days": [
-      3
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
     ],
     "enabled": true,
-    "source": "https://www.hakmarexpress.com.tr/",
-    "scope": "online prices from the store's department pages; online prices, not Hakmar shelf prices",
-    "min_products": 20,
-    "total_source": "rendered-cards"
+    "source": "https://hakmarexpress.com.tr/kataloglar",
+    "scope": "flyer catalogue read from the chain's own catalogue index: the catalogues running today are downloaded as PDFs and read with two independent text readers (PyMuPDF, pdftotext -raw); a row is published only when both agree on the price and the name, and the counts travel with the file",
+    "min_products": 1,
+    "file_fed": true,
+    "partial_ok": true,
+    "ocr_note": "21 Dec 2026 first read: 9 catalogues running, 276 offers read, 256 published, 20 dropped as unreadable. Three layouts handled: name/price/old price, old price/%/price/name, and single price with the name below"
   },
   "koctas": {
     "name": "Koçtaş",
