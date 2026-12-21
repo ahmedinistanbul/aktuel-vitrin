@@ -27,9 +27,21 @@ export function moneyTRNum(v) {
 // says "1.660,00 ₺/kg" next to "9466 عرض" stops looking like two different systems.
 // Whole numbers only: a count is never fractional.
 const CNF = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0, numberingSystem: 'latn' });
+// A dot between thousands reads as a decimal point to an Arabic reader: the home page
+// said "9.419 عرض" and a store tile "2.285". Counts follow the page's own language -
+// Turkish keeps the dot, Arabic and English use a comma, Russian a space - and the
+// digits stay Latin so a price and a count still look like one system.
+const CNF_BY_LANG = {
+  ar: new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 0, numberingSystem: 'latn', useGrouping: true }),
+  en: new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0, numberingSystem: 'latn' }),
+  tr: CNF,
+  ru: new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0, numberingSystem: 'latn' }),
+};
+let CN_LANG = 'tr';
+export function setCountLang(lang) { if (CNF_BY_LANG[lang]) CN_LANG = lang; }
 
 export function countTR(n) {
   const v = Number(n);
   if (!Number.isFinite(v)) return '—';
-  try { return CNF.format(v); } catch { return String(Math.round(v)); }
+  try { return (CNF_BY_LANG[CN_LANG] || CNF).format(v); } catch { return String(Math.round(v)); }
 }
