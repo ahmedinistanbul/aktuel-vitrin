@@ -1,443 +1,1307 @@
 {
  "chain": "ikea",
  "source_url": "https://www.ikea.com.tr/sayfalar/kis-indirimi",
- "catalog": "Kış indirimi + Yılbaşı fırsatı",
- "read_at": "2026-12-19T15:16:08Z",
- "read_by": "our own browser, the sale pages' own product cards",
+ "catalog": "Kış indirimi (kış indirimi sayfası, kategori filtreleriyle)",
+ "read_at": "2026-12-21T17:02:30Z",
+ "read_by": "our own browser, the sale page's own product cards",
  "method": "browser",
- "count": 48,
+ "count": 144,
  "items": [
   {
-   "id": "ikea-df8e41c9",
-   "title": "HEMNES divan, 80x200 cm beyaz",
-   "price": 19999,
-   "was": 24999,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE896328.jpg",
-   "url": "https://www.ikea.com.tr/urun/hemnes-beyaz-80x200-cm-divan-90349326",
-   "read_at": "2026-12-19T15:16:08Z"
+   "id": "ikea-00146776",
+   "title": "FORSÅ çalışma lambası siyah",
+   "price": 1999,
+   "was": 2399,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE684430.jpg",
+   "url": "https://www.ikea.com.tr/urun/forsa-siyah-calisma-lambasi-00146776",
+   "read_at": "2026-12-21T17:02:30Z"
   },
   {
-   "id": "ikea-6564d4d4",
-   "title": "BÅRSLÖV bazalı yataklı köşe kanepe tibbleby bej-gri",
-   "price": 34999,
-   "was": 42999,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE911220.jpg",
-   "url": "https://www.ikea.com.tr/urun/barslov-tibbleby-bej-gri-bazali-yatakli-kose-kanepe-80541594",
-   "read_at": "2026-12-19T15:16:08Z"
+   "id": "ikea-00248567",
+   "title": "SUNDVIK bebek karyolası, 60x120 cm beyaz",
+   "price": 6999,
+   "was": 8999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE698610.jpg",
+   "url": "https://www.ikea.com.tr/urun/sundvik-beyaz-60x120-cm-bebek-karyolasi-00248567",
+   "read_at": "2026-12-21T17:02:30Z"
   },
   {
-   "id": "ikea-7704c52d",
-   "title": "HEMNES/AFJALL divan, 80x200 cm beyaz",
-   "price": 26999,
-   "was": 31999,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE896336.jpg",
-   "url": "https://www.ikea.com.tr/urun/hemnes-afjall-beyaz-80x200-cm-divan-99521497",
-   "read_at": "2026-12-19T15:16:08Z"
+   "id": "ikea-00275848",
+   "title": "KALLAX açık raf ünitesi, 42x147 cm beyaz",
+   "price": 2499,
+   "was": 2999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE693171.jpg",
+   "url": "https://www.ikea.com.tr/urun/kallax-beyaz-42x147-cm-acik-raf-unitesi-00275848",
+   "read_at": "2026-12-21T17:02:30Z"
   },
   {
-   "id": "ikea-c3ac3d4f",
-   "title": "HEMNES/ÅGOTNES divan, 80x200 cm beyaz",
-   "price": 24999,
-   "was": 29999,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE896335.jpg",
-   "url": "https://www.ikea.com.tr/urun/hemnes-agotnes-beyaz-80x200-cm-divan-79428117",
-   "read_at": "2026-12-19T15:16:08Z"
-  },
-  {
-   "id": "ikea-aa678f83",
-   "title": "ALEX keson, 36x70 cm beyaz",
-   "price": 5800,
-   "was": 6800,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE813763.jpg",
-   "url": "https://www.ikea.com.tr/urun/alex-beyaz-36x70-cm-keson-00473546",
-   "read_at": "2026-12-19T15:16:08Z"
-  },
-  {
-   "id": "ikea-84cea2bb",
-   "title": "HEMNES/AFJALL divan, 80x200 cm beyaz",
-   "price": 26999,
-   "was": 31999,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE896336.jpg",
-   "url": "https://www.ikea.com.tr/urun/hemnes-afjall-beyaz-80x200-cm-divan-09521500",
-   "read_at": "2026-12-19T15:16:08Z"
-  },
-  {
-   "id": "ikea-4d8296f3",
-   "title": "HEMNES/VANNAREID divan, 80x200 cm beyaz",
-   "price": 32999,
-   "was": 37999,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE896329.jpg",
-   "url": "https://www.ikea.com.tr/urun/hemnes-vannareid-beyaz-80x200-cm-divan-09390962",
-   "read_at": "2026-12-19T15:16:08Z"
-  },
-  {
-   "id": "ikea-e955b539",
-   "title": "MARKUS çalışma sandalyesi, orta vissle koyu gri",
-   "price": 9999,
-   "was": 12999,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE734597.jpg",
-   "url": "https://www.ikea.com.tr/urun/markus-vissle-koyu-gri-orta-calisma-sandalyesi-70261150",
-   "read_at": "2026-12-19T15:16:08Z"
-  },
-  {
-   "id": "ikea-0263a8c4",
-   "title": "PAX/BERGSBO PAX gardırop, 150x60x236 cm beyaz",
-   "price": 25254,
-   "was": 28060,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE903767.jpg",
-   "url": "https://www.ikea.com.tr/urun/pax-bergsbo-beyaz-150x60x236-cm-pax-gardirop-79503121",
-   "read_at": "2026-12-19T15:16:08Z"
-  },
-  {
-   "id": "ikea-be8f55b5",
-   "title": "PAX/BERGSBO PAX gardırop, 100x60x236 cm beyaz",
-   "price": 15642,
-   "was": 17380,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE903527.jpg",
-   "url": "https://www.ikea.com.tr/urun/pax-bergsbo-beyaz-100x60x236-cm-pax-gardirop-59502655",
-   "read_at": "2026-12-19T15:16:08Z"
-  },
-  {
-   "id": "ikea-1c71f83e",
-   "title": "PAX/GRIMO PAX gardırop, 150x60x236 cm beyaz",
-   "price": 25011,
-   "was": 27790,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE903363.jpg",
-   "url": "https://www.ikea.com.tr/urun/pax-grimo-beyaz-150x60x236-cm-pax-gardirop-69502773",
-   "read_at": "2026-12-19T15:16:08Z"
-  },
-  {
-   "id": "ikea-b01998bd",
-   "title": "STORKLINTA 6 çekmeceli şifonyer, 140x50x75 cm beyaz",
-   "price": 9999,
-   "was": 11999,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE932540.jpg",
-   "url": "https://www.ikea.com.tr/urun/storklinta-beyaz-140x50x75-cm-6-cekmeceli-sifonyer-70627550",
-   "read_at": "2026-12-19T15:16:08Z"
-  },
-  {
-   "id": "ikea-25125332",
-   "title": "IKEA 365+ rende ve dilimleme aparatı siyah",
-   "price": 379,
-   "was": 449,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE741892.jpg",
-   "url": "https://www.ikea.com.tr/urun/ikea-365--siyah-rende-ve-dilimleme-aparati-00422321",
-   "read_at": "2026-12-19T15:16:08Z"
-  },
-  {
-   "id": "ikea-8c3b723e",
-   "title": "HEMNES vitrin, 90x197 cm beyaz vernik-açık kahverengi",
-   "price": 24999,
-   "was": 29999,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE769478.jpg",
-   "url": "https://www.ikea.com.tr/urun/hemnes-beyaz-vernik-acik-kahverengi-90x197-cm-vitrin-50413507",
-   "read_at": "2026-12-19T15:16:08Z"
-  },
-  {
-   "id": "ikea-ca9affe3",
-   "title": "HEMNES vitrin, 90x197 cm gri-yeşil-açık kahverengi",
-   "price": 24999,
-   "was": 29999,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE977587.jpg",
-   "url": "https://www.ikea.com.tr/urun/hemnes-gri-yesil-acik-kahverengi-90x197-cm-vitrin-00596161",
-   "read_at": "2026-12-19T15:16:08Z"
-  },
-  {
-   "id": "ikea-2751990a",
-   "title": "HEMNES tv sehpası, 148x47x57 cm beyaz vernik-açık kahverengi",
-   "price": 16999,
-   "was": 19999,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE671187.jpg",
-   "url": "https://www.ikea.com.tr/urun/hemnes-beyaz-vernik-acik-kahverengi-148x47x57-cm-tv-sehpasi-50413526",
-   "read_at": "2026-12-19T15:16:08Z"
-  },
-  {
-   "id": "ikea-701df95d",
-   "title": "VALEVÅG çift kişilik yatak, 160x200 cm açık mavi",
-   "price": 13999,
-   "was": 16999,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE884903.jpg",
-   "url": "https://www.ikea.com.tr/urun/valevag-acik-mavi-160x200-cm-cift-kisilik-yatak-40450680",
-   "read_at": "2026-12-19T15:16:08Z"
-  },
-  {
-   "id": "ikea-e56724db",
-   "title": "RÅSKOG servis arabası, 35x45x77 cm beyaz",
-   "price": 2999,
-   "was": 3599,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE957173.jpg",
-   "url": "https://www.ikea.com.tr/urun/raskog-beyaz-35x45x77-cm-servis-arabasi-30586783",
-   "read_at": "2026-12-19T15:16:08Z"
-  },
-  {
-   "id": "ikea-28271489",
-   "title": "BÅRSLÖV bazalı yataklı köşe kanepe tibbleby açık gri-turkuaz",
-   "price": 34999,
-   "was": 42999,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE949936.jpg",
-   "url": "https://www.ikea.com.tr/urun/barslov-tibbleby-acik-gri-turkuaz-bazali-yatakli-kose-kanepe-80530816",
-   "read_at": "2026-12-19T15:16:08Z"
-  },
-  {
-   "id": "ikea-2407bba9",
+   "id": "ikea-00321317",
    "title": "ÅRSTID yer lambası, 155 cm beyaz-pirinç rengi",
    "price": 4999,
    "was": 5699,
    "image": "https://image-ikea.mncdn.com/urunler/500_500/PE566328.jpg",
    "url": "https://www.ikea.com.tr/urun/arstid-beyaz-pirinc-rengi-155-cm-yer-lambasi-00321317",
-   "read_at": "2026-12-19T15:16:08Z"
+   "read_at": "2026-12-21T17:02:30Z"
   },
   {
-   "id": "ikea-8e301c3a",
+   "id": "ikea-00324518",
+   "title": "KALLAX açık raf ünitesi, 77x147 cm ağartılmış meşe görünümlü",
+   "price": 3799,
+   "was": 4499,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE606049.jpg",
+   "url": "https://www.ikea.com.tr/urun/kallax-agartilmis-mese-gorunumlu-77x147-cm-acik-raf-unitesi-00324518",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-00422321",
+   "title": "IKEA 365+ rende ve dilimleme aparatı siyah",
+   "price": 379,
+   "was": 449,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE741892.jpg",
+   "url": "https://www.ikea.com.tr/urun/ikea-365--siyah-rende-ve-dilimleme-aparati-00422321",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-00435385",
+   "title": "LOMMARP tv sehpası, 159x45x81 cm koyu mavi-yeşil",
+   "price": 21999,
+   "was": 24999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE741696.jpg",
+   "url": "https://www.ikea.com.tr/urun/lommarp-koyu-mavi-yesil-159x45x81-cm-tv-sehpasi-00435385",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-00450502",
+   "title": "VESTERÖY tek kişilik yatak, 90x200 cm açık mavi",
+   "price": 5999,
+   "was": 6999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE884906.jpg",
+   "url": "https://www.ikea.com.tr/urun/vesteroy-acik-mavi-90x200-cm-tek-kisilik-yatak-00450502",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-00450658",
+   "title": "VALEVÅG çift kişilik yatak, 140x200 cm açık mavi",
+   "price": 12999,
+   "was": 14999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE884903.jpg",
+   "url": "https://www.ikea.com.tr/urun/valevag-acik-mavi-140x200-cm-cift-kisilik-yatak-00450658",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-00470053",
+   "title": "VESTERÖY çift kişilik yatak, 140x200 cm açık mavi",
+   "price": 8999,
+   "was": 10999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE884907.jpg",
+   "url": "https://www.ikea.com.tr/urun/vesteroy-acik-mavi-140x200-cm-cift-kisilik-yatak-00470053",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-00473546",
+   "title": "ALEX keson, 36x70 cm beyaz",
+   "price": 5800,
+   "was": 6800,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE813763.jpg",
+   "url": "https://www.ikea.com.tr/urun/alex-beyaz-36x70-cm-keson-00473546",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-00595067",
+   "title": "BLASTASEN komodin, 50x37x76 cm beyaz",
+   "price": 3499,
+   "was": 4299,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE990525.jpg",
+   "url": "https://www.ikea.com.tr/urun/blastasen-beyaz-50x37x76-cm-komodin-00595067",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-00596161",
+   "title": "HEMNES vitrin, 90x197 cm gri-yeşil-açık kahverengi",
+   "price": 24999,
+   "was": 29999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE977587.jpg",
+   "url": "https://www.ikea.com.tr/urun/hemnes-gri-yesil-acik-kahverengi-90x197-cm-vitrin-00596161",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-00630061",
+   "title": "VINTERFINT kokulu tealight mum, 3.5 saat kırmızı",
+   "price": 149,
+   "was": 199,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE944234.jpg",
+   "url": "https://www.ikea.com.tr/urun/vinterfint-kirmizi-3-5-saat-kokulu-tealight-mum-00630061",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-00631414",
+   "title": "STORKLINTA komodin, 40x50x53 cm beyaz",
+   "price": 2499,
+   "was": 2999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1010806.jpg",
+   "url": "https://www.ikea.com.tr/urun/storklinta-beyaz-40x50x53-cm-komodin-00631414",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-00636765",
+   "title": "SNÖSISKA tealight mumluk, 2 cm kırık beyaz",
+   "price": 34.99,
+   "was": 44.99,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1022404.jpg",
+   "url": "https://www.ikea.com.tr/urun/snosiska-kirik-beyaz-2-cm-tealight-mumluk-00636765",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-00637133",
+   "title": "SNÖSISKA dekoratif aydınlatma, 16 cm beyaz",
+   "price": 999,
+   "was": 1299,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1023719.jpg",
+   "url": "https://www.ikea.com.tr/urun/snosiska-beyaz-16-cm-dekoratif-aydinlatma-00637133",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-00637331",
+   "title": "SMYCKA yapay çiçek, 60 cm açık pembe",
+   "price": 219,
+   "was": 299,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1022387.jpg",
+   "url": "https://www.ikea.com.tr/urun/smycka-acik-pembe-60-cm-yapay-cicek-00637331",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-09384051",
+   "title": "HEMNES vitrin, 270x197 cm beyaz vernik-açık kahverengi",
+   "price": 63997,
+   "was": 76997,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE776180.jpg",
+   "url": "https://www.ikea.com.tr/urun/hemnes-beyaz-vernik-acik-kahverengi-270x197-cm-vitrin-09384051",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-09390962",
+   "title": "HEMNES/VANNAREID divan, 80x200 cm beyaz",
+   "price": 32999,
+   "was": 37999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE896329.jpg",
+   "url": "https://www.ikea.com.tr/urun/hemnes-vannareid-beyaz-80x200-cm-divan-09390962",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-09470237",
+   "title": "KIVIK yataklı tekli koltuk tresund açık bej",
+   "price": 24299,
+   "was": 25999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE877959.jpg",
+   "url": "https://www.ikea.com.tr/urun/kivik-tresund-acik-bej-yatakli-tekli-koltuk-09470237",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-09521500",
+   "title": "HEMNES/AFJALL divan, 80x200 cm beyaz",
+   "price": 26999,
+   "was": 31999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE896336.jpg",
+   "url": "https://www.ikea.com.tr/urun/hemnes-afjall-beyaz-80x200-cm-divan-09521500",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-09568205",
+   "title": "PAX/BERGSBO PAX gardırop, 150x60x236 cm beyaz-buzlu cam",
+   "price": 25956,
+   "was": 28840,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE857979.jpg",
+   "url": "https://www.ikea.com.tr/urun/pax-bergsbo-beyaz-buzlu-cam-150x60x236-cm-pax-gardirop-09568205",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-09573023",
+   "title": "SUNDSÖ katlanabilir masa ve katlanabilir sandalye seti, 65x65 cm koyu mavi",
+   "price": 8097,
+   "was": 10297,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE952933.jpg",
+   "url": "https://www.ikea.com.tr/urun/sundso-koyu-mavi-65x65-cm-katlanabilir-masa-ve-katlanabilir-sandalye-seti-09573023",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-10209202",
+   "title": "MALINDA sandalye minderi, 40/35x38x7 cm ekru",
+   "price": 299,
+   "was": 349,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE302771.jpg",
+   "url": "https://www.ikea.com.tr/urun/malinda-ekru-40-35x38x7-cm-sandalye-minderi-10209202",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-10436997",
+   "title": "LOMMARP büfe, 102x101 cm açık bej",
+   "price": 20999,
+   "was": 23999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE741693.jpg",
+   "url": "https://www.ikea.com.tr/urun/lommarp-acik-bej-102x101-cm-bufe-10436997",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-10443974",
+   "title": "DRÖNA kutu, 33x38x33 cm koyu gri",
+   "price": 279,
+   "was": 349,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE558365.jpg",
+   "url": "https://www.ikea.com.tr/urun/drona-koyu-gri-33x38x33-cm-kutu-10443974",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-10450709",
+   "title": "VALEVÅG tek kişilik yatak, 90x200 cm açık mavi",
+   "price": 7999,
+   "was": 9999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE884904.jpg",
+   "url": "https://www.ikea.com.tr/urun/valevag-acik-mavi-90x200-cm-tek-kisilik-yatak-10450709",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-10470062",
    "title": "VESTERÖY çift kişilik yatak, 160x200 cm açık mavi",
    "price": 9999,
    "was": 12499,
    "image": "https://image-ikea.mncdn.com/urunler/500_500/PE884907.jpg",
-   "url": "https://www.ikea.com.tr/urun/vesteroy-acik-mavi-160x200-cm-cift-kisilik-yatak-40450618",
-   "read_at": "2026-12-19T15:16:08Z"
+   "url": "https://www.ikea.com.tr/urun/vesteroy-acik-mavi-160x200-cm-cift-kisilik-yatak-10470062",
+   "read_at": "2026-12-21T17:02:30Z"
   },
   {
-   "id": "ikea-db75393b",
+   "id": "ikea-10473555",
+   "title": "ALEX çalışma masası, 100x48 cm beyaz",
+   "price": 8499,
+   "was": 9999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE813725.jpg",
+   "url": "https://www.ikea.com.tr/urun/alex-beyaz-100x48-cm-calisma-masasi-10473555",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-10625714",
+   "title": "DRÖNA kutu, 33x38x33 cm siyah-kırık beyaz",
+   "price": 279,
+   "was": 349,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1000758.jpg",
+   "url": "https://www.ikea.com.tr/urun/drona-siyah-kirik-beyaz-33x38x33-cm-kutu-10625714",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-10630720",
+   "title": "VINTERFINT blok mum, 45 saat kırmızı-beyaz",
+   "price": 179,
+   "was": 219,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1017434.jpg",
+   "url": "https://www.ikea.com.tr/urun/vinterfint-kirmizi-beyaz-45-saat-blok-mum-10630720",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-10636430",
+   "title": "BLOMSTER mumluk, 17 cm soluk pembe",
+   "price": 549,
+   "was": 699,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1022373.jpg",
+   "url": "https://www.ikea.com.tr/urun/blomster-soluk-pembe-17-cm-mumluk-10636430",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-19009562",
+   "title": "MALM/LURÖY tek kişilik karyola, 90x200 cm beyaz",
+   "price": 8499,
+   "was": 9999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE704551.jpg",
+   "url": "https://www.ikea.com.tr/urun/malm-luroy-beyaz-90x200-cm-tek-kisilik-karyola-19009562",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-19058133",
+   "title": "TYSSEDAL/LÖNSET çift kişilik karyola, 160x200 cm beyaz",
+   "price": 33599,
+   "was": 40399,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE698420.jpg",
+   "url": "https://www.ikea.com.tr/urun/tyssedal-lonset-beyaz-160x200-cm-cift-kisilik-karyola-19058133",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-19299571",
+   "title": "HEMNES tv ünitesi, 326x197 cm beyaz vernik-açık kahverengi",
+   "price": 55997,
+   "was": 66997,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE769472.jpg",
+   "url": "https://www.ikea.com.tr/urun/hemnes-beyaz-vernik-acik-kahverengi-326x197-cm-tv-unitesi-19299571",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-19503162",
+   "title": "PAX/HASVIK PAX sürgü kapaklı gardırop, 200x66x236 cm beyaz",
+   "price": 34020,
+   "was": 37800,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE873629.jpg",
+   "url": "https://www.ikea.com.tr/urun/pax-hasvik-beyaz-200x66x236-cm-pax-surgu-kapakli-gardirop-19503162",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-19602341",
+   "title": "HEMNES vitrin, 180x197 cm gri-yeşil-açık kahverengi boyalı",
+   "price": 38998,
+   "was": 46998,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE977589.jpg",
+   "url": "https://www.ikea.com.tr/urun/hemnes-gri-yesil-acik-kahverengi-boyali-180x197-cm-vitrin-19602341",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-19625012",
+   "title": "POÄNG sallanan koltuk kelinge bej-huş",
+   "price": 5999,
+   "was": 6999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1009188.jpg",
+   "url": "https://www.ikea.com.tr/urun/poang-kelinge-bej-hus-sallanan-koltuk-19625012",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-20275814",
+   "title": "KALLAX açık raf ünitesi, 77x77 cm beyaz",
+   "price": 1999,
+   "was": 2299,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE702937.jpg",
+   "url": "https://www.ikea.com.tr/urun/kallax-beyaz-77x77-cm-acik-raf-unitesi-20275814",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-20275885",
+   "title": "KALLAX açık raf ünitesi, 77x147 cm venge",
+   "price": 3799,
+   "was": 4499,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE702938.jpg",
+   "url": "https://www.ikea.com.tr/urun/kallax-venge-77x147-cm-acik-raf-unitesi-20275885",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-20278167",
+   "title": "KALLAX kapaklı ek ünite, 33x33 cm beyaz",
+   "price": 500,
+   "was": 600,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE699973.jpg",
+   "url": "https://www.ikea.com.tr/urun/kallax-beyaz-33x33-cm-kapakli-ek-unite-20278167",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-20452294",
+   "title": "HEMNES kitaplık, 90x197 cm venge-kahverengi",
+   "price": 13999,
+   "was": 16999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE770199.jpg",
+   "url": "https://www.ikea.com.tr/urun/hemnes-venge-kahverengi-90x197-cm-kitaplik-20452294",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-20469906",
    "title": "VALEVÅG tek kişilik yatak, 120x200 cm açık mavi",
    "price": 9999,
    "was": 12999,
    "image": "https://image-ikea.mncdn.com/urunler/500_500/PE884904.jpg",
-   "url": "https://www.ikea.com.tr/urun/valevag-acik-mavi-120x200-cm-tek-kisilik-yatak-40469910",
-   "read_at": "2026-12-19T15:16:08Z"
+   "url": "https://www.ikea.com.tr/urun/valevag-acik-mavi-120x200-cm-tek-kisilik-yatak-20469906",
+   "read_at": "2026-12-21T17:02:30Z"
   },
   {
-   "id": "ikea-e1278f08",
+   "id": "ikea-20469949",
+   "title": "VALEVÅG çift kişilik yatak, 160x200 cm açık mavi",
+   "price": 13999,
+   "was": 16999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE884903.jpg",
+   "url": "https://www.ikea.com.tr/urun/valevag-acik-mavi-160x200-cm-cift-kisilik-yatak-20469949",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-20470009",
+   "title": "VALEVÅG çift kişilik yatak, 180x200 cm açık mavi",
+   "price": 15999,
+   "was": 18999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE884903.jpg",
+   "url": "https://www.ikea.com.tr/urun/valevag-acik-mavi-180x200-cm-cift-kisilik-yatak-20470009",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-20544492",
+   "title": "SILLTRUT oyun mutfağı, 68x40x100 cm gri",
+   "price": 9499,
+   "was": 10999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE937203.jpg",
+   "url": "https://www.ikea.com.tr/urun/silltrut-gri-68x40x100-cm-oyun-mutfagi-20544492",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-20586000",
+   "title": "HAUGA katlanır mutfak masası, 2-4 kişilik beyaz",
+   "price": 5999,
+   "was": 7499,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE952096.jpg",
+   "url": "https://www.ikea.com.tr/urun/hauga-beyaz-2-4-kisilik-katlanir-mutfak-masasi-20586000",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-20636477",
+   "title": "VINTERFINT masa örtüsü, 145x320 cm kırık beyaz-kırmızı",
+   "price": 1499,
+   "was": 1999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1017388.jpg",
+   "url": "https://www.ikea.com.tr/urun/vinterfint-kirik-beyaz-kirmizi-145x320-cm-masa-ortusu-20636477",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-20636769",
+   "title": "SNÖSISKA şamdan, 9 cm soluk gri-yeşil",
+   "price": 249,
+   "was": 349,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1022397.jpg",
+   "url": "https://www.ikea.com.tr/urun/snosiska-soluk-gri-yesil-9-cm-samdan-20636769",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-20637491",
+   "title": "STRÅLA dekoratif aydınlatma, 14 cm kırmızı",
+   "price": 899,
+   "was": 1299,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1023243.jpg",
+   "url": "https://www.ikea.com.tr/urun/strala-kirmizi-14-cm-dekoratif-aydinlatma-20637491",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-29002433",
+   "title": "MALM/LURÖY çift kişilik karyola, 160x200 cm beyaz",
+   "price": 14799,
+   "was": 16299,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE745499.jpg",
+   "url": "https://www.ikea.com.tr/urun/malm-luroy-beyaz-160x200-cm-cift-kisilik-karyola-29002433",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-29502765",
+   "title": "PAX/FORSAND PAX gardırop, 150x60x201 cm ağartılmış meşe görünümlü",
+   "price": 18504,
+   "was": 20560,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE903361.jpg",
+   "url": "https://www.ikea.com.tr/urun/pax-forsand-agartilmis-mese-gorunumlu-150x60x201-cm-pax-gardirop-29502765",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-29509007",
+   "title": "EKTORP 3'lü kanepe kilanda koyu mavi",
+   "price": 23999,
+   "was": 27499,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE902111.jpg",
+   "url": "https://www.ikea.com.tr/urun/ektorp-kilanda-koyu-mavi-3-lu-kanepe-29509007",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-29535596",
+   "title": "EKHOLMA 3'lü kanepe kilanda kahverengi-kırmızı",
+   "price": 24999,
+   "was": 30999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE954526.jpg",
+   "url": "https://www.ikea.com.tr/urun/ekholma-kilanda-kahverengi-kirmizi-3-lu-kanepe-29535596",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-29560675",
+   "title": "KALLAX tv sehpası, 147x39x60 cm beyaz",
+   "price": 6899,
+   "was": 7499,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE931113.jpg",
+   "url": "https://www.ikea.com.tr/urun/kallax-beyaz-147x39x60-cm-tv-sehpasi-29560675",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-30439117",
+   "title": "FORSÅ çalışma lambası beyaz",
+   "price": 1999,
+   "was": 2399,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE721952.jpg",
+   "url": "https://www.ikea.com.tr/urun/forsa-beyaz-calisma-lambasi-30439117",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-30450609",
    "title": "VESTERÖY çift kişilik yatak, 140x200 cm açık mavi",
    "price": 8999,
    "was": 10999,
    "image": "https://image-ikea.mncdn.com/urunler/500_500/PE884907.jpg",
    "url": "https://www.ikea.com.tr/urun/vesteroy-acik-mavi-140x200-cm-cift-kisilik-yatak-30450609",
-   "read_at": "2026-12-19T15:16:08Z"
+   "read_at": "2026-12-21T17:02:30Z"
   },
   {
-   "id": "ikea-244dbe02",
-   "title": "ALEX keson, 36x116 cm beyaz",
-   "price": 6999,
-   "was": 8499,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE813766.jpg",
-   "url": "https://www.ikea.com.tr/urun/alex-beyaz-36x116-cm-keson-90486139",
-   "read_at": "2026-12-19T15:16:08Z"
+   "id": "ikea-30592760",
+   "title": "VIHALS döşemeli sandalye beyaz-tibbleby bej gri",
+   "price": 2799,
+   "was": 3299,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE958749.jpg",
+   "url": "https://www.ikea.com.tr/urun/vihals-beyaz-tibbleby-bej-gri-dosemeli-sandalye-30592760",
+   "read_at": "2026-12-21T17:02:30Z"
   },
   {
-   "id": "ikea-0403dbac",
-   "title": "STRÅLA dekoratif aydınlatma, 13 cm yeşil",
-   "price": 649,
-   "was": 799,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1023233.jpg",
-   "url": "https://www.ikea.com.tr/urun/strala-yesil-13-cm-dekoratif-aydinlatma-40633562",
-   "read_at": "2026-12-19T15:16:08Z"
+   "id": "ikea-30627533",
+   "title": "STORKLINTA 3 çekmeceli şifonyer, 70x50x75 cm beyaz",
+   "price": 5499,
+   "was": 6399,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE932548.jpg",
+   "url": "https://www.ikea.com.tr/urun/storklinta-beyaz-70x50x75-cm-3-cekmeceli-sifonyer-30627533",
+   "read_at": "2026-12-21T17:02:30Z"
   },
   {
-   "id": "ikea-ab743b24",
-   "title": "VINTERFINT dekoratif kase, 10 cm kırmızı-beyaz",
-   "price": 999,
-   "was": 1199,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1017435.jpg",
-   "url": "https://www.ikea.com.tr/urun/vinterfint-kirmizi-beyaz-10-cm-dekoratif-kase-20633836",
-   "read_at": "2026-12-19T15:16:08Z"
-  },
-  {
-   "id": "ikea-5f943952",
-   "title": "VINTERFINT ağaç süsü çok renkli",
+   "id": "ikea-30636373",
+   "title": "SNÖSISKA mumluk, 11 cm kırık beyaz",
    "price": 349,
-   "was": 499,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1018018.jpg",
-   "url": "https://www.ikea.com.tr/urun/vinterfint-cok-renkli-agac-susu-00637326",
-   "read_at": "2026-12-19T15:16:08Z"
+   "was": 449,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1022395.jpg",
+   "url": "https://www.ikea.com.tr/urun/snosiska-kirik-beyaz-11-cm-mumluk-30636373",
+   "read_at": "2026-12-21T17:02:30Z"
   },
   {
-   "id": "ikea-aa41f232",
-   "title": "VINTERFINT ağaç süsü çok renkli",
-   "price": 499,
-   "was": 649,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE986459.jpg",
-   "url": "https://www.ikea.com.tr/urun/vinterfint-cok-renkli-agac-susu-10635440",
-   "read_at": "2026-12-19T15:16:08Z"
-  },
-  {
-   "id": "ikea-4fefcb98",
-   "title": "STRÅLA dekoratif aydınlatma, 28 cm beyaz",
-   "price": 999,
-   "was": 1299,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1023235.jpg",
-   "url": "https://www.ikea.com.tr/urun/strala-beyaz-28-cm-dekoratif-aydinlatma-20633563",
-   "read_at": "2026-12-19T15:16:08Z"
-  },
-  {
-   "id": "ikea-b9c06e5c",
-   "title": "VINTERFINT merdane kılıfı, 25 cm kalp desenli-kırmızı",
-   "price": 89.99,
-   "was": 149,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE862760.jpg",
-   "url": "https://www.ikea.com.tr/urun/vinterfint-kalp-desenli-kirmizi-25-cm-merdane-kilifi-00533135",
-   "read_at": "2026-12-19T15:16:08Z"
-  },
-  {
-   "id": "ikea-50d0eca7",
-   "title": "VINTERFINT ağaç süsü kırmızı",
+   "id": "ikea-30637320",
+   "title": "FEJKA yapay bitki, 12 cm açık pembe",
    "price": 399,
    "was": 549,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE944298.jpg",
-   "url": "https://www.ikea.com.tr/urun/vinterfint-kirmizi-agac-susu-00604608",
-   "read_at": "2026-12-19T15:16:08Z"
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1022379.jpg",
+   "url": "https://www.ikea.com.tr/urun/fejka-acik-pembe-12-cm-yapay-bitki-30637320",
+   "read_at": "2026-12-21T17:02:30Z"
   },
   {
-   "id": "ikea-00e3f68f",
-   "title": "VINTERFINT noel baba, 14 cm kırmızı",
-   "price": 199,
-   "was": 249,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE984166.jpg",
-   "url": "https://www.ikea.com.tr/urun/vinterfint-kirmizi-14-cm-noel-baba-00604991",
-   "read_at": "2026-12-19T15:16:08Z"
+   "id": "ikea-39057972",
+   "title": "TYSSEDAL/LURÖY çift kişilik karyola, 160x200 cm beyaz",
+   "price": 29999,
+   "was": 36799,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE698420.jpg",
+   "url": "https://www.ikea.com.tr/urun/tyssedal-luroy-beyaz-160x200-cm-cift-kisilik-karyola-39057972",
+   "read_at": "2026-12-21T17:02:30Z"
   },
   {
-   "id": "ikea-a3f53161",
-   "title": "VINTERFINT kurdele, 5 m çok renkli",
-   "price": 379,
-   "was": 449,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1017657.jpg",
-   "url": "https://www.ikea.com.tr/urun/vinterfint-cok-renkli-5-m-kurdele-00632244",
-   "read_at": "2026-12-19T15:16:08Z"
+   "id": "ikea-39240787",
+   "title": "POÄNG sallanan koltuk knisa açık bej-huş",
+   "price": 4999,
+   "was": 5999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE666933.jpg",
+   "url": "https://www.ikea.com.tr/urun/poang-knisa-acik-bej-hus-sallanan-koltuk-39240787",
+   "read_at": "2026-12-21T17:02:30Z"
   },
   {
-   "id": "ikea-00035aee",
-   "title": "VINTERFINT hediye paketi süsü çok renkli",
-   "price": 249,
-   "was": 349,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1018017.jpg",
-   "url": "https://www.ikea.com.tr/urun/vinterfint-cok-renkli-hediye-paketi-susu-00635916",
-   "read_at": "2026-12-19T15:16:08Z"
+   "id": "ikea-40450618",
+   "title": "VESTERÖY çift kişilik yatak, 160x200 cm açık mavi",
+   "price": 9999,
+   "was": 12499,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE884907.jpg",
+   "url": "https://www.ikea.com.tr/urun/vesteroy-acik-mavi-160x200-cm-cift-kisilik-yatak-40450618",
+   "read_at": "2026-12-21T17:02:30Z"
   },
   {
-   "id": "ikea-30aea501",
-   "title": "VINTERFINT hediye paketi kağıdı, 3x0.7 m/2.10 m² çok renkli",
-   "price": 179,
-   "was": 249,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1017524.jpg",
-   "url": "https://www.ikea.com.tr/urun/vinterfint-cok-renkli-3x0-7-m-2-10-m-hediye-paketi-kagidi-00636100",
-   "read_at": "2026-12-19T15:16:08Z"
+   "id": "ikea-40450680",
+   "title": "VALEVÅG çift kişilik yatak, 160x200 cm açık mavi",
+   "price": 13999,
+   "was": 16999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE884903.jpg",
+   "url": "https://www.ikea.com.tr/urun/valevag-acik-mavi-160x200-cm-cift-kisilik-yatak-40450680",
+   "read_at": "2026-12-21T17:02:30Z"
   },
   {
-   "id": "ikea-08a63a3a",
-   "title": "STRÅLA abajur başlığı, 55 cm beyaz",
-   "price": 799,
-   "was": 999,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1023323.jpg",
-   "url": "https://www.ikea.com.tr/urun/strala-beyaz-55-cm-abajur-basligi-00639877",
-   "read_at": "2026-12-19T15:16:08Z"
+   "id": "ikea-40469910",
+   "title": "VALEVÅG tek kişilik yatak, 120x200 cm açık mavi",
+   "price": 9999,
+   "was": 12999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE884904.jpg",
+   "url": "https://www.ikea.com.tr/urun/valevag-acik-mavi-120x200-cm-tek-kisilik-yatak-40469910",
+   "read_at": "2026-12-21T17:02:30Z"
   },
   {
-   "id": "ikea-e5c8a214",
-   "title": "VINTERFINT çelenk, 27 cm altın rengi",
-   "price": 199,
-   "was": 399,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE944737.jpg",
-   "url": "https://www.ikea.com.tr/urun/vinterfint-altin-rengi-27-cm-celenk-10579986",
-   "read_at": "2026-12-19T15:16:08Z"
+   "id": "ikea-40582181",
+   "title": "RÅSKOG servis arabası, 35x45x77 cm siyah",
+   "price": 2999,
+   "was": 3599,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE956339.jpg",
+   "url": "https://www.ikea.com.tr/urun/raskog-siyah-35x45x77-cm-servis-arabasi-40582181",
+   "read_at": "2026-12-21T17:02:30Z"
   },
   {
-   "id": "ikea-9149799b",
-   "title": "VINTERFINT ağaç süsü, 6 cm kırmızı",
-   "price": 349,
+   "id": "ikea-40596159",
+   "title": "HEMNES kitaplık, 90x197 cm gri-yeşil-açık kahverengi",
+   "price": 13999,
+   "was": 16999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE977592.jpg",
+   "url": "https://www.ikea.com.tr/urun/hemnes-gri-yesil-acik-kahverengi-90x197-cm-kitaplik-40596159",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-40627537",
+   "title": "STORKLINTA 4 çekmeceli şifonyer, 70x50x98 cm beyaz",
+   "price": 6999,
+   "was": 8299,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE932558.jpg",
+   "url": "https://www.ikea.com.tr/urun/storklinta-beyaz-70x50x98-cm-4-cekmeceli-sifonyer-40627537",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-40636382",
+   "title": "VINTERFINT yapay bitki, 12 cm beyaz",
+   "price": 399,
    "was": 499,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE944275.jpg",
-   "url": "https://www.ikea.com.tr/urun/vinterfint-kirmizi-6-cm-agac-susu-10580602",
-   "read_at": "2026-12-19T15:16:08Z"
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE951015.jpg",
+   "url": "https://www.ikea.com.tr/urun/vinterfint-beyaz-12-cm-yapay-bitki-40636382",
+   "read_at": "2026-12-21T17:02:30Z"
   },
   {
-   "id": "ikea-a65428c9",
-   "title": "VINTERFINT ağaç süsü, 6 cm cam-altın rengi",
-   "price": 249,
-   "was": 349,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE944263.jpg",
-   "url": "https://www.ikea.com.tr/urun/vinterfint-cam-altin-rengi-6-cm-agac-susu-10581201",
-   "read_at": "2026-12-19T15:16:08Z"
+   "id": "ikea-49392228",
+   "title": "IDANÄS/LÖNSET çift kişilik karyola, 160x200 cm beyaz",
+   "price": 46599,
+   "was": 55399,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE884724.jpg",
+   "url": "https://www.ikea.com.tr/urun/idanas-lonset-beyaz-160x200-cm-cift-kisilik-karyola-49392228",
+   "read_at": "2026-12-21T17:02:30Z"
   },
   {
-   "id": "ikea-e0950f65",
-   "title": "VINTERFINT hediye paketi kağıdı, 3x0.7 m/2.10 m² kırmızı",
-   "price": 49.99,
+   "id": "ikea-49440597",
+   "title": "KIVIK 3'lü kanepe tibbleby bej-gri",
+   "price": 23999,
+   "was": 27999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE848277.jpg",
+   "url": "https://www.ikea.com.tr/urun/kivik-tibbleby-bej-gri-3-lu-kanepe-49440597",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-49489640",
+   "title": "HYLTARP 3'lü kanepe hallarp beyaz",
+   "price": 37999,
+   "was": 42999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE901633.jpg",
+   "url": "https://www.ikea.com.tr/urun/hyltarp-hallarp-beyaz-3-lu-kanepe-49489640",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-49617713",
+   "title": "POÄNG sallanan koltuk kelinge koyu sarı-huş",
+   "price": 5999,
+   "was": 6999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1009196.jpg",
+   "url": "https://www.ikea.com.tr/urun/poang-kelinge-koyu-sari-hus-sallanan-koltuk-49617713",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-50337165",
+   "title": "NATTJASMIN çift kişilik nevresim seti, 240x220/50x60 cm beyaz",
+   "price": 2499,
+   "was": 2999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE681825.jpg",
+   "url": "https://www.ikea.com.tr/urun/nattjasmin-beyaz-240x220-50x60-cm-cift-kisilik-nevresim-seti-50337165",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-50371772",
+   "title": "HEMNES vitrin, 90x197 cm beyaz vernik",
+   "price": 24999,
+   "was": 29999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE692388.jpg",
+   "url": "https://www.ikea.com.tr/urun/hemnes-beyaz-vernik-90x197-cm-vitrin-50371772",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-50413507",
+   "title": "HEMNES vitrin, 90x197 cm beyaz vernik-açık kahverengi",
+   "price": 24999,
+   "was": 29999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE769478.jpg",
+   "url": "https://www.ikea.com.tr/urun/hemnes-beyaz-vernik-acik-kahverengi-90x197-cm-vitrin-50413507",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-50413526",
+   "title": "HEMNES tv sehpası, 148x47x57 cm beyaz vernik-açık kahverengi",
+   "price": 16999,
+   "was": 19999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE671187.jpg",
+   "url": "https://www.ikea.com.tr/urun/hemnes-beyaz-vernik-acik-kahverengi-148x47x57-cm-tv-sehpasi-50413526",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-50563752",
+   "title": "ALEX keson, 36x70 cm beyaz",
+   "price": 3500,
+   "was": 4200,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE909458.jpg",
+   "url": "https://www.ikea.com.tr/urun/alex-beyaz-36x70-cm-keson-50563752",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-50633934",
+   "title": "VINTERFINT amerikan servis, 45x35 cm turkuaz",
+   "price": 99,
+   "was": 149,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1017384.jpg",
+   "url": "https://www.ikea.com.tr/urun/vinterfint-turkuaz-45x35-cm-amerikan-servis-50633934",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-50636386",
+   "title": "VINTERFINT yapay bitki, 6 cm kırmızı",
+   "price": 79.99,
    "was": 99,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE985222.jpg",
-   "url": "https://www.ikea.com.tr/urun/vinterfint-kirmizi-3x0-7-m-2-10-m-hediye-paketi-kagidi-10603024",
-   "read_at": "2026-12-19T15:16:08Z"
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1017406.jpg",
+   "url": "https://www.ikea.com.tr/urun/vinterfint-kirmizi-6-cm-yapay-bitki-50636386",
+   "read_at": "2026-12-21T17:02:30Z"
   },
   {
-   "id": "ikea-b19c628c",
-   "title": "VINTERFINT ağaç süsü, 25 cm altın rengi",
-   "price": 349,
-   "was": 499,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE897194.jpg",
-   "url": "https://www.ikea.com.tr/urun/vinterfint-altin-rengi-25-cm-agac-susu-10604900",
-   "read_at": "2026-12-19T15:16:08Z"
+   "id": "ikea-50636428",
+   "title": "BLOMSTER mumluk, 21 cm pembe",
+   "price": 649,
+   "was": 849,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1022377.jpg",
+   "url": "https://www.ikea.com.tr/urun/blomster-pembe-21-cm-mumluk-50636428",
+   "read_at": "2026-12-21T17:02:30Z"
   },
   {
-   "id": "ikea-6cb6019b",
-   "title": "STRÅLA LED'li dekoratif aydınlatma, 26 cm beyaz",
-   "price": 349,
-   "was": 499,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE979790.jpg",
-   "url": "https://www.ikea.com.tr/urun/strala-beyaz-26-cm-led-li-dekoratif-aydinlatma-10606640",
-   "read_at": "2026-12-19T15:16:08Z"
-  },
-  {
-   "id": "ikea-3d81e54f",
-   "title": "VINTERFINT hediye paketi, 20x20x15 cm kahverengi",
-   "price": 44.99,
-   "was": 64.99,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1017653.jpg",
-   "url": "https://www.ikea.com.tr/urun/vinterfint-kahverengi-20x20x15-cm-hediye-paketi-10632248",
-   "read_at": "2026-12-19T15:16:08Z"
-  },
-  {
-   "id": "ikea-4c8347f5",
-   "title": "STRÅLA aydınlatma zinciri, 2.8 m zarf-kırmızı",
-   "price": 499,
-   "was": 699,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1023308.jpg",
-   "url": "https://www.ikea.com.tr/urun/strala-zarf-kirmizi-2-8-m-aydinlatma-zinciri-10633498",
-   "read_at": "2026-12-19T15:16:08Z"
-  },
-  {
-   "id": "ikea-b0169436",
-   "title": "VINTERFINT hediye paketi kağıdı, 3x0.7 m/2.10 m² kırmızı-pembe",
-   "price": 179,
-   "was": 249,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE985231.jpg",
-   "url": "https://www.ikea.com.tr/urun/vinterfint-kirmizi-pembe-3x0-7-m-2-10-m-hediye-paketi-kagidi-20602972",
-   "read_at": "2026-12-19T15:16:08Z"
-  },
-  {
-   "id": "ikea-ec4b09e2",
-   "title": "VINTERFINT ağaç süsü kırmızı-beyaz",
-   "price": 549,
-   "was": 699,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE986460.jpg",
-   "url": "https://www.ikea.com.tr/urun/vinterfint-kirmizi-beyaz-agac-susu-20633426",
-   "read_at": "2026-12-19T15:16:08Z"
-  },
-  {
-   "id": "ikea-94b83fbb",
-   "title": "STRÅLA aydınlatma zinciri, 2.8 m şeker-kırmızı",
-   "price": 699,
-   "was": 999,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1023292.jpg",
-   "url": "https://www.ikea.com.tr/urun/strala-seker-kirmizi-2-8-m-aydinlatma-zinciri-20633493",
-   "read_at": "2026-12-19T15:16:08Z"
-  },
-  {
-   "id": "ikea-a4312158",
-   "title": "VINTERFINT noel baba, 30 cm kırmızı",
+   "id": "ikea-50636701",
+   "title": "VINTERFINT cam vazo, 13 cm koyu yeşil",
    "price": 299,
    "was": 399,
-   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1017675.jpg",
-   "url": "https://www.ikea.com.tr/urun/vinterfint-kirmizi-30-cm-noel-baba-20633841",
-   "read_at": "2026-12-19T15:16:08Z"
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE986530.jpg",
+   "url": "https://www.ikea.com.tr/urun/vinterfint-koyu-yesil-13-cm-cam-vazo-50636701",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-59278307",
+   "title": "KALLAX açık raf ünitesi, 77x147 cm beyaz",
+   "price": 5899,
+   "was": 7199,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE747994.jpg",
+   "url": "https://www.ikea.com.tr/urun/kallax-beyaz-77x147-cm-acik-raf-unitesi-59278307",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-59502655",
+   "title": "PAX/BERGSBO PAX gardırop, 100x60x236 cm beyaz",
+   "price": 15642,
+   "was": 17380,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE903527.jpg",
+   "url": "https://www.ikea.com.tr/urun/pax-bergsbo-beyaz-100x60x236-cm-pax-gardirop-59502655",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-60413502",
+   "title": "HEMNES kitaplık, 90x197 cm beyaz vernik-açık kahverengi",
+   "price": 13999,
+   "was": 16999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE814822.jpg",
+   "url": "https://www.ikea.com.tr/urun/hemnes-beyaz-vernik-acik-kahverengi-90x197-cm-kitaplik-60413502",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-60470088",
+   "title": "VESTERÖY tek kişilik yatak, 120x200 cm açık mavi",
+   "price": 7999,
+   "was": 9499,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE884906.jpg",
+   "url": "https://www.ikea.com.tr/urun/vesteroy-acik-mavi-120x200-cm-tek-kisilik-yatak-60470088",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-60473548",
+   "title": "ALEX keson, 36x70 cm venge",
+   "price": 5800,
+   "was": 6800,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE813770.jpg",
+   "url": "https://www.ikea.com.tr/urun/alex-venge-36x70-cm-keson-60473548",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-60588894",
+   "title": "ALEX keson, 36x70 cm koyu gri",
+   "price": 5800,
+   "was": 6800,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE973103.jpg",
+   "url": "https://www.ikea.com.tr/urun/alex-koyu-gri-36x70-cm-keson-60588894",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-60630690",
+   "title": "FENOMEN blok mum, 70 saat kırmızı",
+   "price": 199,
+   "was": 259,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1018021.jpg",
+   "url": "https://www.ikea.com.tr/urun/fenomen-kirmizi-70-saat-blok-mum-60630690",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-60630746",
+   "title": "VINTERFINT bardakta kokulu mum, 20 saat beyaz",
+   "price": 99,
+   "was": 149,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1017508.jpg",
+   "url": "https://www.ikea.com.tr/urun/vinterfint-beyaz-20-saat-bardakta-kokulu-mum-60630746",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-60636767",
+   "title": "SNÖSISKA şamdan, 25 cm kırık beyaz",
+   "price": 349,
+   "was": 449,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1022396.jpg",
+   "url": "https://www.ikea.com.tr/urun/snosiska-kirik-beyaz-25-cm-samdan-60636767",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-60636786",
+   "title": "SNÖSISKA cam kapta kokulu mum, 40 saat koyu gri-yeşil",
+   "price": 499,
+   "was": 649,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1022400.jpg",
+   "url": "https://www.ikea.com.tr/urun/snosiska-koyu-gri-yesil-40-saat-cam-kapta-kokulu-mum-60636786",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-69392227",
+   "title": "IDANÄS/LURÖY çift kişilik karyola, 160x200 cm beyaz",
+   "price": 42999,
+   "was": 51799,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE884724.jpg",
+   "url": "https://www.ikea.com.tr/urun/idanas-luroy-beyaz-160x200-cm-cift-kisilik-karyola-69392227",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-69502773",
+   "title": "PAX/GRIMO PAX gardırop, 150x60x236 cm beyaz",
+   "price": 25011,
+   "was": 27790,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE903363.jpg",
+   "url": "https://www.ikea.com.tr/urun/pax-grimo-beyaz-150x60x236-cm-pax-gardirop-69502773",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-69647554",
+   "title": "PINNTORP mutfak masası takımı, 4 sandalyeli beyaz-açık kahverengi",
+   "price": 16995,
+   "was": 18995,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1035455.jpg",
+   "url": "https://www.ikea.com.tr/urun/pinntorp-beyaz-acik-kahverengi-4-sandalyeli-mutfak-masasi-takimi-69647554",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-70261150",
+   "title": "MARKUS çalışma sandalyesi, orta vissle koyu gri",
+   "price": 9999,
+   "was": 12999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE734597.jpg",
+   "url": "https://www.ikea.com.tr/urun/markus-vissle-koyu-gri-orta-calisma-sandalyesi-70261150",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-70514100",
+   "title": "KNÖCKLA çöp kutusu, 50 lt koyu gri",
+   "price": 1799,
+   "was": 2199,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE835654.jpg",
+   "url": "https://www.ikea.com.tr/urun/knockla-koyu-gri-50-lt-cop-kutusu-70514100",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-70563765",
+   "title": "ALEX keson, 36x70 cm siyah-kahverengi",
+   "price": 3500,
+   "was": 4200,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE909446.jpg",
+   "url": "https://www.ikea.com.tr/urun/alex-siyah-kahverengi-36x70-cm-keson-70563765",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-70590924",
+   "title": "STOREMOLLA komodin, 50x50x72 cm gri-kahverengi",
+   "price": 6999,
+   "was": 8499,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE982334.jpg",
+   "url": "https://www.ikea.com.tr/urun/storemolla-gri-kahverengi-50x50x72-cm-komodin-70590924",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-70612940",
+   "title": "VARMBLIXT masa lambası, 30 cm çok renkli",
+   "price": 4999,
+   "was": 5999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1001666.jpg",
+   "url": "https://www.ikea.com.tr/urun/varmblixt-cok-renkli-30-cm-masa-lambasi-70612940",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-70627550",
+   "title": "STORKLINTA 6 çekmeceli şifonyer, 140x50x75 cm beyaz",
+   "price": 9999,
+   "was": 11999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE932540.jpg",
+   "url": "https://www.ikea.com.tr/urun/storklinta-beyaz-140x50x75-cm-6-cekmeceli-sifonyer-70627550",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-70633848",
+   "title": "VINTERFINT fener, 22 cm kırmızı",
+   "price": 499,
+   "was": 599,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1017415.jpg",
+   "url": "https://www.ikea.com.tr/urun/vinterfint-kirmizi-22-cm-fener-70633848",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-70635418",
+   "title": "VINTERFINT dekoratif kase, 12 cm çok renkli",
+   "price": 1199,
+   "was": 1599,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1017437.jpg",
+   "url": "https://www.ikea.com.tr/urun/vinterfint-cok-renkli-12-cm-dekoratif-kase-70635418",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-70638252",
+   "title": "SNÖSISKA kapaklı camda kokulu mum, 20 saat soluk pembe",
+   "price": 349,
+   "was": 449,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1022402.jpg",
+   "url": "https://www.ikea.com.tr/urun/snosiska-soluk-pembe-20-saat-kapakli-camda-kokulu-mum-70638252",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-79428117",
+   "title": "HEMNES/ÅGOTNES divan, 80x200 cm beyaz",
+   "price": 24999,
+   "was": 29999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE896335.jpg",
+   "url": "https://www.ikea.com.tr/urun/hemnes-agotnes-beyaz-80x200-cm-divan-79428117",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-79502777",
+   "title": "PAX/TYSSEDAL PAX gardırop, 150x60x236 cm beyaz",
+   "price": 34866,
+   "was": 38740,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE903364.jpg",
+   "url": "https://www.ikea.com.tr/urun/pax-tyssedal-beyaz-150x60x236-cm-pax-gardirop-79502777",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-79502782",
+   "title": "PAX/ÅHEIM PAX gardırop, 150x60x236 cm beyaz-aynalı cam",
+   "price": 31086,
+   "was": 34540,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE903367.jpg",
+   "url": "https://www.ikea.com.tr/urun/pax-aheim-beyaz-aynali-cam-150x60x236-cm-pax-gardirop-79502782",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-79503017",
+   "title": "PAX/FORSAND PAX gardırop, 100x60x201 cm beyaz",
+   "price": 12258,
+   "was": 13620,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE903757.jpg",
+   "url": "https://www.ikea.com.tr/urun/pax-forsand-beyaz-100x60x201-cm-pax-gardirop-79503017",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-79503121",
+   "title": "PAX/BERGSBO PAX gardırop, 150x60x236 cm beyaz",
+   "price": 25254,
+   "was": 28060,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE903767.jpg",
+   "url": "https://www.ikea.com.tr/urun/pax-bergsbo-beyaz-150x60x236-cm-pax-gardirop-79503121",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-79535594",
+   "title": "EKHOLMA 3'lü kanepe hakebo bej",
+   "price": 22999,
+   "was": 29999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE954530.jpg",
+   "url": "https://www.ikea.com.tr/urun/ekholma-hakebo-bej-3-lu-kanepe-79535594",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-79560673",
+   "title": "KALLAX tv sehpası, 147x39x60 cm venge",
+   "price": 7599,
+   "was": 8199,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE931114.jpg",
+   "url": "https://www.ikea.com.tr/urun/kallax-venge-147x39x60-cm-tv-sehpasi-79560673",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-80012853",
+   "title": "VARIERA çekmece örtüsü, 150 cm şeffaf",
+   "price": 229,
+   "was": 279,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE693058.jpg",
+   "url": "https://www.ikea.com.tr/urun/variera-seffaf-150-cm-cekmece-ortusu-80012853",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-80146763",
+   "title": "FORSÅ çalışma lambası nikelaj kaplama",
+   "price": 1999,
+   "was": 2399,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE278160.jpg",
+   "url": "https://www.ikea.com.tr/urun/forsa-nikelaj-kaplama-calisma-lambasi-80146763",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-80275887",
+   "title": "KALLAX açık raf ünitesi, 77x147 cm beyaz",
+   "price": 3299,
+   "was": 3999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE702939.jpg",
+   "url": "https://www.ikea.com.tr/urun/kallax-beyaz-77x147-cm-acik-raf-unitesi-80275887",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-80297021",
+   "title": "HEMNES tv sehpası, 148x47x57 cm beyaz vernik",
+   "price": 16999,
+   "was": 19999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE702706.jpg",
+   "url": "https://www.ikea.com.tr/urun/hemnes-beyaz-vernik-148x47x57-cm-tv-sehpasi-80297021",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-80442607",
+   "title": "NATTJASMIN çift kişilik nevresim seti, 240x220/50x60 cm açık bej",
+   "price": 2499,
+   "was": 2999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE732633.jpg",
+   "url": "https://www.ikea.com.tr/urun/nattjasmin-acik-bej-240x220-50x60-cm-cift-kisilik-nevresim-seti-80442607",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-80474170",
+   "title": "PANGET konsol, 106x42x86 cm beyaz",
+   "price": 10999,
+   "was": 14999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE778550.jpg",
+   "url": "https://www.ikea.com.tr/urun/panget-beyaz-106x42x86-cm-konsol-80474170",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-80480393",
+   "title": "BRUSALI ayakkabı dolabı, 61x130 cm beyaz",
+   "price": 5999,
+   "was": 6999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE776595.jpg",
+   "url": "https://www.ikea.com.tr/urun/brusali-beyaz-61x130-cm-ayakkabi-dolabi-80480393",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-80528031",
+   "title": "DVÄRGMÅS oyun tüneli, 126 cm mavi-yeşil",
+   "price": 899,
+   "was": 1199,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE886307.jpg",
+   "url": "https://www.ikea.com.tr/urun/dvargmas-mavi-yesil-126-cm-oyun-tuneli-80528031",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-80530816",
+   "title": "BÅRSLÖV bazalı yataklı köşe kanepe tibbleby açık gri-turkuaz",
+   "price": 34999,
+   "was": 42999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE949936.jpg",
+   "url": "https://www.ikea.com.tr/urun/barslov-tibbleby-acik-gri-turkuaz-bazali-yatakli-kose-kanepe-80530816",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-80541594",
+   "title": "BÅRSLÖV bazalı yataklı köşe kanepe tibbleby bej-gri",
+   "price": 34999,
+   "was": 42999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE911220.jpg",
+   "url": "https://www.ikea.com.tr/urun/barslov-tibbleby-bej-gri-bazali-yatakli-kose-kanepe-80541594",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-80574099",
+   "title": "FRYKSÅS tv sehpası, 157x41x49 cm rattan",
+   "price": 22999,
+   "was": 27499,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE945866.jpg",
+   "url": "https://www.ikea.com.tr/urun/fryksas-rattan-157x41x49-cm-tv-sehpasi-80574099",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-80586243",
+   "title": "SUNDSÖ kapaklı dolap, 60x35x86 cm koyu mavi",
+   "price": 4799,
+   "was": 5999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE951714.jpg",
+   "url": "https://www.ikea.com.tr/urun/sundso-koyu-mavi-60x35x86-cm-kapakli-dolap-80586243",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-80587704",
+   "title": "VARKUMLA yataklı koltuk vansta mavi",
+   "price": 9999,
+   "was": 13999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE957819.jpg",
+   "url": "https://www.ikea.com.tr/urun/varkumla-vansta-mavi-yatakli-koltuk-80587704",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-80628667",
+   "title": "HEMNES konsol, 157x88 cm gri-yeşil-açık kahverengi boyalı",
+   "price": 19999,
+   "was": 24499,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE997278.jpg",
+   "url": "https://www.ikea.com.tr/urun/hemnes-gri-yesil-acik-kahverengi-boyali-157x88-cm-konsol-80628667",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-80630689",
+   "title": "FENOMEN blok mum, 70 saat yeşil",
+   "price": 199,
+   "was": 259,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1018020.jpg",
+   "url": "https://www.ikea.com.tr/urun/fenomen-yesil-70-saat-blok-mum-80630689",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-80630694",
+   "title": "VINTERFINT blok mum, 26 saat kırmızı",
+   "price": 79.99,
+   "was": 99,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1017433.jpg",
+   "url": "https://www.ikea.com.tr/urun/vinterfint-kirmizi-26-saat-blok-mum-80630694",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-80638567",
+   "title": "STRÅLA dekoratif aydınlatma, 28 cm kırmızı",
+   "price": 899,
+   "was": 1299,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1023246.jpg",
+   "url": "https://www.ikea.com.tr/urun/strala-kirmizi-28-cm-dekoratif-aydinlatma-80638567",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-89585395",
+   "title": "LAGKAPTEN/ALEX çalışma masası, 140x60 cm gri",
+   "price": 11399,
+   "was": 13099,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE982742.jpg",
+   "url": "https://www.ikea.com.tr/urun/lagkapten-alex-gri-140x60-cm-calisma-masasi-89585395",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-89606859",
+   "title": "PAX/BERGSBO PAX gardırop, 120x60x201 cm beyaz",
+   "price": 16668,
+   "was": 18520,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE995540.jpg",
+   "url": "https://www.ikea.com.tr/urun/pax-bergsbo-beyaz-120x60x201-cm-pax-gardirop-89606859",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-90349326",
+   "title": "HEMNES divan, 80x200 cm beyaz",
+   "price": 19999,
+   "was": 24999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE896328.jpg",
+   "url": "https://www.ikea.com.tr/urun/hemnes-beyaz-80x200-cm-divan-90349326",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-90371765",
+   "title": "HEMNES kitaplık, 90x197 cm beyaz vernik",
+   "price": 13999,
+   "was": 16999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE702555.jpg",
+   "url": "https://www.ikea.com.tr/urun/hemnes-beyaz-vernik-90x197-cm-kitaplik-90371765",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-90522420",
+   "title": "KALLAX açık raf ünitesi, 77x112 cm beyaz",
+   "price": 2999,
+   "was": 3499,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE881435.jpg",
+   "url": "https://www.ikea.com.tr/urun/kallax-beyaz-77x112-cm-acik-raf-unitesi-90522420",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-90569097",
+   "title": "VIHALS açılır mutfak masası, 2-4 kişilik beyaz",
+   "price": 7299,
+   "was": 8499,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE958738.jpg",
+   "url": "https://www.ikea.com.tr/urun/vihals-beyaz-2-4-kisilik-acilir-mutfak-masasi-90569097",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-90585101",
+   "title": "KALLAX çalışma masası, 111x39 cm meşe görünümlü",
+   "price": 3299,
+   "was": 3799,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE944489.jpg",
+   "url": "https://www.ikea.com.tr/urun/kallax-mese-gorunumlu-111x39-cm-calisma-masasi-90585101",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-90634253",
+   "title": "VINTERFINT tealight mumluk, 6 cm yeşil",
+   "price": 79.99,
+   "was": 99,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1017417.jpg",
+   "url": "https://www.ikea.com.tr/urun/vinterfint-yesil-6-cm-tealight-mumluk-90634253",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-90635177",
+   "title": "PINNTORP ahşap sandalye çam-beyaz",
+   "price": 2299,
+   "was": 2799,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1009581.jpg",
+   "url": "https://www.ikea.com.tr/urun/pinntorp-cam-beyaz-ahsap-sandalye-90635177",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-90635950",
+   "title": "VINTERFINT metal kutuda kokulu mum, 15-35 saat çok renkli",
+   "price": 799,
+   "was": 999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1018011.jpg",
+   "url": "https://www.ikea.com.tr/urun/vinterfint-cok-renkli-15-35-saat-metal-kutuda-kokulu-mum-90635950",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-90636469",
+   "title": "VINTERFINT örtü, 130x170 cm ekose desenli-çok renkli",
+   "price": 799,
+   "was": 1199,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1017354.jpg",
+   "url": "https://www.ikea.com.tr/urun/vinterfint-ekose-desenli-cok-renkli-130x170-cm-ortu-90636469",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-90636761",
+   "title": "SNÖSISKA dekoratif kase, 15 cm koyu gri-yeşil",
+   "price": 699,
+   "was": 999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE1022393.jpg",
+   "url": "https://www.ikea.com.tr/urun/snosiska-koyu-gri-yesil-15-cm-dekoratif-kase-90636761",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-99440585",
+   "title": "KIVIK uzanma koltuklu 4'lü kanepe tibbleby bej-gri",
+   "price": 38999,
+   "was": 42999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE848283.jpg",
+   "url": "https://www.ikea.com.tr/urun/kivik-tibbleby-bej-gri-uzanma-koltuklu-4-lu-kanepe-99440585",
+   "read_at": "2026-12-21T17:02:30Z"
+  },
+  {
+   "id": "ikea-99521497",
+   "title": "HEMNES/AFJALL divan, 80x200 cm beyaz",
+   "price": 26999,
+   "was": 31999,
+   "image": "https://image-ikea.mncdn.com/urunler/500_500/PE896336.jpg",
+   "url": "https://www.ikea.com.tr/urun/hemnes-afjall-beyaz-80x200-cm-divan-99521497",
+   "read_at": "2026-12-21T17:02:30Z"
   }
  ]
 }
