@@ -398,6 +398,7 @@ const T = {
     popularSearches: 'أكثر ما يُبحث عنه',
     qTitle: 'نتائج البحث عن «{q}»',
     qCount: '{n} نتيجة',
+    qShown: 'معروض {n} من {m}',
     qNone: 'مفيش نتيجة لـ«{q}». جرّب كلمة أقصر، أو ابدأ من قسم.',
     qMore: '{n} نتيجة كمان — ضيّق البحث بكلمة أوضح.',
     qMoreBtn: 'اعرض المزيد',
@@ -480,6 +481,7 @@ const T = {
     popularSearches: 'What people search for',
     qTitle: 'Results for “{q}”',
     qCount: '{n} results',
+    qShown: 'showing {n} of {m}',
     qNone: 'Nothing for “{q}”. Try a shorter word, or start from a category.',
     qMore: '{n} more results — narrow the search with a clearer word.',
     qMoreBtn: 'Show more',
@@ -562,6 +564,7 @@ const T = {
     popularSearches: 'En çok arananlar',
     qTitle: '“{q}” için sonuçlar',
     qCount: '{n} sonuç',
+    qShown: '{m} sonuçtan {n} tanesi gösteriliyor',
     qNone: '“{q}” için sonuç yok. Daha kısa bir kelime deneyin ya da bir kategoriden başlayın.',
     qMore: '{n} sonuç daha var — daha belirgin bir kelimeyle daraltın.',
     qMoreBtn: 'Daha fazla göster',
@@ -661,6 +664,7 @@ T.ru = {
  "popularSearches": "Что чаще всего ищут",
  "qTitle": "Результаты по «{q}»",
  "qCount": "{n} результатов",
+ "qShown": "показано {n} из {m}",
  "qNone": "По «{q}» ничего нет. Попробуйте слово короче или начните с категории.",
  "qMore": "Ещё {n} результатов — уточните запрос.",
  "qMoreBtn": "Показать ещё",
@@ -1902,7 +1906,7 @@ function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead
     noResults: t.noResults, disc: t.disc, price: t.price, any: t.any, priceBands: t.priceBands,
     activeFilters: t.activeFilters, clearAll: t.clearAll, emptyWhy: t.emptyWhy,
     endsOn: t.endsOn, priceReadOn: t.priceReadOn, weekEnd: WEEK_END, filterWord: t.filter, addToList: t.addToList, noSize: t.noSize,
-    qTitle: t.qTitle, qCount: t.qCount, qNone: t.qNone, qMore: t.qMore, qMoreBtn: t.qMoreBtn,
+    qTitle: t.qTitle, qCount: t.qCount, qShown: t.qShown, qNone: t.qNone, qMore: t.qMore, qMoreBtn: t.qMoreBtn,
   }).replace(/</g, '\\u003c');
   // The counts are the whole set the page belongs to, not the slice on this page:
   // "Şok 0" on page 2 of a list that holds 537 Şok offers is a false zero, and a
