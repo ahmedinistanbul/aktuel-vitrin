@@ -174,6 +174,18 @@
     if ((cp >= 0x600 && cp <= 0x6ff) || (cp >= 0x400 && cp <= 0x4ff)) return 'u' + cp.toString(16);
     return 'xx';
   }
+  // Two things called appendMore on the same render: the click handler's timer and the
+  // call after the first screen. Both fetches landed, both appended, and every offer
+  // past the twelfth was drawn twice - 116 cards for 64 offers, exactly 2n-12 on every
+  // word measured. One guard, one fetch.
+  var moreStarted = false;
+  var moreBtn = null;
+  function startMore() {
+    if (moreStarted) return;
+    moreStarted = true;
+    if (moreBtn) { moreBtn.disabled = true; moreBtn.textContent = '…'; }
+    appendMore();
+  }
   function appendMore() {
     var w0 = fold(lastWord).split(' ')[0] || '_';
     var b = bucketOf(w0);
@@ -251,24 +263,21 @@
         btn.type = 'button';
         btn.className = 'more-btn';
         btn.textContent = strings.qMoreBtn || 'Show more';
-        btn.addEventListener('click', function () { btn.disabled = true; btn.textContent = '…'; appendMore(); });
-        // Nobody should have to find a button to see the rest of the shelf: the word
-        // file carries twelve ids and the index knows there are more, so the rest is
-        // fetched once the first screen is painted. The button stays for the case where
-        // the file still holds more than one fetch brings.
-        setTimeout(function () { if (!btn.disabled) { btn.disabled = true; btn.textContent = '…'; appendMore(); } }, 400);
+        btn.addEventListener('click', function () { startMore(); });
+        moreBtn = btn;
         moreEl.appendChild(txt);
         moreEl.appendChild(btn);
       }
     }
     var shown = rows.slice(0, LIMIT);
+    moreStarted = false;
     loadImages(shown).then(function (pics) {
       grid.innerHTML = shown.map(function (r) { return card(r, pics); }).join('');
+      // The rest of the shelf is fetched once the first screen is painted: appending
+      // before that let the first screen's innerHTML wipe the appended cards, which is
+      // how a page ended up with the counter at twelve and no second batch at all.
+      if (total > rows.length) startMore();
     });
-    // The word file carries the cheapest twelve; the rest of the shelf is one more small
-    // immutable file. It is fetched straight away rather than waiting for a tap: five
-    // results for a word with seventy offers read as "the shop has five of these".
-    if (total > rows.length) appendMore();
     if (note) head.textContent = note;
     root.hidden = false;
     document.title = title + ' · ' + document.title.split('·').pop().trim();
