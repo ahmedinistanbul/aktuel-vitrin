@@ -1249,8 +1249,15 @@ const thumbFileOf = (o, widths = [640, 668, 320]) => {
 // all. An <img src=""> reads as a broken tile; the placeholder is a local file that
 // says the same thing without pretending to be a photo.
 const NO_PHOTO = '/assets/ph.svg';
+// A chain that has no picture for a product serves its own placeholder, and that file
+// was the largest element on the home page: 98 Tarım Kredi offers pointed at
+// tkkoop.com.tr/assets/image/yok.png, which the browser fetched from the chain's CDN,
+// lazily, on our page - the LCP and a third-party request for a picture of nothing.
+// "No picture" means our own file, served from our own origin.
+const PH_PATTERN = /(?:^|\/)(?:yok|placeholder|no[-_]?image|resim[-_]?yok|bos)\.(?:png|jpe?g|webp|svg)(?:\?|$)/i;
+const isPlaceholderPic = (url) => PH_PATTERN.test(String(url || ''));
 const imgOf = (o) => {
-  if (!o.image) return NO_PHOTO;
+  if (!o.image || isPlaceholderPic(o.image)) return NO_PHOTO;
   const local = o.store === 'vatan' ? VATAN_FILE(o.image) : null;
   if (local) return local;
   const own = thumbFileOf(o);
@@ -3023,7 +3030,7 @@ const imgBucketOf = (id) => {
 const imgByLetter = new Map();
 for (const o of data.offers) {
   const url = String(o.image || '').trim();
-  if (!url) continue;
+  if (!url || isPlaceholderPic(url)) continue;
   // One file per first letter would put Migros's 2,300 products in a single 383KB
   // file, past the size budget, so each letter is split four ways by a hash of the id.
   const b = imgBucketOf(o.id);
