@@ -21,7 +21,8 @@ export const CATEGORIES = [
   { slug: 'home-living', ar: 'منزل ومعيشة', en: 'Home & Living', tr: 'Ev ve Yaşam' },
   { slug: 'ready-food', ar: 'وجبات جاهزة', en: 'Ready Food', tr: 'Hazır Yemek' },
   { slug: 'electronics', ar: 'إلكترونيات', en: 'Electronics', tr: 'Elektronik' },
-  { slug: 'stationery', ar: 'قرطاسية وألعاب', en: 'Stationery & Toys', tr: 'Kırtasiye ve Oyuncak' },
+  { slug: 'toys', ar: 'ألعاب', en: 'Toys', tr: 'Oyuncak' },
+  { slug: 'stationery', ar: 'قرطاسية', en: 'Stationery', tr: 'Kırtasiye' },
   { slug: 'other', ar: 'عروض أخرى', en: 'Other Offers', tr: 'Diğer' },
 ];
 
@@ -49,6 +50,14 @@ export const SOK_CATEGORY_IDS = {
 
 // Ordered keyword rules for BİM product names (Turkish, upper-case compare).
 const RULES = [
+  // Toys were falling into stationery (Lego, oyuncak) and into "other" (Hot Wheels,
+  // Barbie, Play-Doh) because no rule named them. The names below are the ones the
+  // catalogues actually print.
+  ['toys', ['LEGO', 'OYUNCAK', 'OYUNCAĞI', 'HOT WHEELS', 'HOTWHEELS', 'BARBIE', 'PLAY-DOH', 'PLAYDOH',
+    'PELÜŞ', 'PUZZLE', 'YAPIŞTIRICI', 'SÜPER KAHRAMAN', 'BEBEK EVİ', 'KUM HAVUZU', 'SU TABANCASI',
+    'ROBOT ', 'ARABA SETİ', 'MAKET', 'OYUN HAMURU', 'UZAKTAN KUMANDA', 'TRANSFORMER', 'MY LITTLE PONY',
+    'FISHER PRICE', 'NERF', 'MONOPOLY', 'JENGA', 'MATTEL', 'HASBRO', 'ZURU', 'POKEMON', 'POKÉMON',
+    'ACTION FIGURE', 'KAMYON OYUNCAK', 'BULTAK', 'EĞİTİCİ OYUNCAK', 'AHŞAP OYUNCAK', 'DİNOZOR']],
   ['pets', ['KEDI MAMASI', 'KÖPEK MAMASI', 'KEDİ', 'KÖPEK', 'KUŞ YEMİ', 'AKVARYUM', 'EVEL DOST']],
   ['baby-kids', ['BEBEK', 'ÇOCUK', 'MAMA', 'BEBEK BEZİ', 'EMZİK', 'BİBERON', 'ISLAK HAVLU']],
   ['personal-care', ['MASCARA', 'MASKARA', 'EYELINER', 'LIP BALM', 'LIP CARE', 'CONCEALER', 'ROLL ON', 'ROLL-ON', 'BODY MIST', 'DEO SPREY', 'PREZERVATİF', 'VAZELİN', 'BANYO LİFİ', 'YÜZ TAŞI', 'KAĞIT TÖRPÜ', 'TIRNAK MAKASI', 'CIMBIZ', 'SAÇ FIRÇA', 'SAÇ TARAĞI', 'KETEN TAÇ', 'YILBAŞI TACI', 'HİDROFİL PAMUK', 'AĞIZ BAKIM SUYU', 'MAKYAJ TEMİZLEME', 'ERİYEN MASKE', 'SAÇ KÖPÜĞÜ', 'SAÇ YAĞI', 'WAX', 'PUTTY', 'JÖLE',
@@ -229,6 +238,7 @@ const CATEGORIES_RU = {
  "frozen": "Замороженное",
  "pet": "Товары для животных",
  "stationery": "Канцелярия",
+ "toys": "Игрушки",
  "electronics": "Электроника",
  "cosmetics": "Косметика",
  "garden": "Сад и дача"
