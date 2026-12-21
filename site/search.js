@@ -164,7 +164,15 @@
       + '</div></a>';
   }
 
-  var file = '/data/idx/w-' + encodeURIComponent(bucketOf(fold(q).split(' ')[0] || '_')) + '.json' + qv;
+  // One file per word, not one file for the whole query. The index is sharded by the
+  // word's own first letter, so "mutlu burgu" was looked up entirely inside the m file:
+  // "burgu" lives in the b file, the lookup found nothing, and a product that exists said
+  // it did not. Every word's shard is fetched now, and the query matches only offers that
+  // appear in all of them.
+  var qWords = fold(q).split(' ').filter(Boolean);
+  var files = (qWords.length ? qWords : ['_']).map(function (w) { return '/data/idx/w-' + encodeURIComponent(bucketOf(w)) + '.json' + qv; })
+    .filter(function (f, i, a) { return a.indexOf(f) === i; });
+  var file = files[0];
 
   // The rest of a word's offers live in a second file per letter, fetched only when
   // someone asks for them, so the first screen stays small.
@@ -292,7 +300,28 @@
   // "süt fiyatı" answers on "süt" instead of saying nothing matched.
   function lookup(idx) {
     var words = fold(q).split(' ').filter(Boolean);
-    var tries = [words.join(' ')].concat(words).filter(function (w, i, a) { return w && a.indexOf(w) === i; });
+    // The whole phrase first: the build writes an alias key for a phrase that names one
+    // product, and that is the most precise answer there is.
+    var phrase = idx[words.join(' ')];
+    if (phrase && phrase[1] && phrase[1].length) return { hits: [phrase], word: words.join(' ') };
+    // Then every word at once: a row has to be in every word's list. This is the case
+    // that was broken - "mutlu burgu" answered nothing while the product existed.
+    if (words.length > 1) {
+      var lists = words.map(function (w) { return idx[w] && idx[w][1] ? idx[w][1] : null; });
+      if (lists.every(function (l) { return l; })) {
+        var first = lists[0];
+        var shared = first.filter(function (r) {
+          for (var k = 1; k < lists.length; k++) {
+            var found = false;
+            for (var z = 0; z < lists[k].length; z++) if (lists[k][z][0] === r[0]) { found = true; break; }
+            if (!found) return false;
+          }
+          return true;
+        });
+        if (shared.length) return { hits: [[shared.length, shared]], word: words.join(' ') };
+      }
+    }
+    var tries = words.filter(function (w, i, a) { return w && a.indexOf(w) === i; });
     for (var t = 0; t < tries.length; t++) {
       var w = tries[t];
       var exact = idx[w];
@@ -312,8 +341,16 @@
   // The page starts this fetch in <head>, before this script is parsed, so the letter
   // file is already travelling while the rest of the page loads.
   var early = (window.__idxFetch && window.__idxFetch[file]) || null;
-  (early || fetch(file, { credentials: 'omit' }))
-    .then(function (r) { return r.ok ? r.json() : {}; })
+  var loads = files.map(function (f, i) {
+    if (i === 0 && early) return Promise.resolve(early);
+    return fetch(f, { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+  });
+  Promise.all(loads)
+    .then(function (parts) {
+      var merged = {};
+      parts.forEach(function (m) { for (var k in m) if (Object.prototype.hasOwnProperty.call(m, k)) merged[k] = m[k]; });
+      return merged;
+    })
     .then(function (idx) {
       var got = lookup(idx || {});
       if (got.hits.length) return render(got.hits, null, got.word);
