@@ -221,7 +221,12 @@ async function pullLiveCatalogue() {
   const prev = readJson(PATHS.offers, { offers: [], sources: [] });
   const counts = { total: offers.length };
   for (const o of offers) counts[o.store] = (counts[o.store] || 0) + 1;
-  const generated_at = live.generated_at || prev.generated_at || new Date().toISOString();
+  // The API's snapshot carried "2026-12-20T21" - a truncated stamp - and build.mjs
+  // formats that date, so a site-only run died at build.mjs with an Invalid Date
+  // before it built a page. Take the live stamp only when it parses; otherwise the
+  // tree's, otherwise now. A malformed stamp must never stop the build.
+  const parseable = (v) => typeof v === 'string' && v.length > 15 && !Number.isNaN(new Date(v).getTime());
+  const generated_at = [live.generated_at, prev.generated_at].find(parseable) || new Date().toISOString();
   writeJson(PATHS.offers, { ...prev, generated_at, offers, counts });
   return { count: offers.length, generated_at };
 }
