@@ -35,6 +35,9 @@ const ICON_LINKS = `<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23E11D48'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3E%E2%82%BA%3C/text%3E%3C/svg%3E">`;
 const data = JSON.parse(readFileSync('data/offers.json', 'utf8'));
+// data-generated is read by the page to say how fresh it is, and it used to print the
+// catalogue's own stamp: that froze at 21:57 while four builds went out under it.
+const BUILT_AT = new Date().toISOString();
 // The stamp on every page is the last time a catalogue was actually read, not the
 // time this file was written: the two drifted apart when a rebuild republished
 // unchanged data (21:57 while the offers had moved on).
@@ -1885,7 +1888,7 @@ const NO_GRID = ['calendar', 'list', 'searchIndex', 'monthly', 'best', 'brand', 
     ['u50', '50-100', '100-200', '200p'].map((k) => `<button class="chip" data-f-price="${k}" aria-pressed="false">${esc(t.priceBands[k])}</button>`).join('');
   const first = sortOffers(offers).slice(0, 40);
   return `<!doctype html>
-<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-generated="${data.generated_at}" data-offers-src="/data/page.json" data-offer-base="${lang === 'ar' ? '/offer/' : '/' + lang + '/offer/'}">
+<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-generated="${BUILT_AT}" data-offers-src="/data/page.json" data-offer-base="${lang === 'ar' ? '/offer/' : '/' + lang + '/offer/'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2885,8 +2888,23 @@ try {
   for (const g of aliasFile.groups || []) {
     const rows = new Map();
     for (const k of [...(g.tr || []), ...(g.ar || []), ...(g.en || []), ...(g.ru || [])]) {
-      const e = wordIndex.get(FOLD(k));
-      if (e) for (const row of e.top) rows.set(row[0], row);
+      // "bebek bezi" is two index keys, never one: looking up the phrase alone found
+      // nothing, so the Arabic name for nappies pointed at an empty shelf. The rows a
+      // phrase means are the offers that carry every one of its words.
+      const full = wordIndex.get(FOLD(k));
+      if (full) { for (const row of full.top) rows.set(row[0], row); continue; }
+      const parts = FOLD(k).split(' ').filter(Boolean);
+      if (parts.length < 2) continue;
+      let shared = null;
+      for (const w of parts) {
+        const e = wordIndex.get(w);
+        if (!e) { shared = null; break; }
+        const ids = new Set(e.top.map((r) => r[0]));
+        shared = shared === null ? ids : new Set([...shared].filter((id) => ids.has(id)));
+      }
+      if (shared && shared.size) {
+        for (const e of parts.map((w) => wordIndex.get(w))) for (const row of e.top) if (shared.has(row[0])) rows.set(row[0], row);
+      }
     }
     if (!rows.size) continue;
     const top = [...rows.values()].sort((a, b) => a[2] - b[2]).slice(0, 5);
@@ -3312,7 +3330,10 @@ function pageOffer(lang, o, related) {
   // One document holds every language, so the switch is a query string, not a path.
   // Written into the href here: the link works before the boot script runs, and it
   // is the same URL the boot script would have set.
-  const langLinks = LANGS.map((x) => `<a href="${esc(offerPath2(x, o.id))}?lang=${x}" hreflang="${x}" lang="${x}" data-langswitch="${x}" ${x === lang ? 'aria-current="true"' : ''}>${T[x].switchName}</a>`).join('');
+  // No hreflang on these: every language link points at the same document with a
+  // query string, and telling a search engine those are four alternates of one offer
+  // is a promise the pages do not keep. The canonical and the head alternates stay.
+  const langLinks = LANGS.map((x) => `<a href="${esc(offerPath2(x, o.id))}?lang=${x}" lang="${x}" data-langswitch="${x}" ${x === lang ? 'aria-current="true"' : ''}>${T[x].switchName}</a>`).join('');
   const valid = o.valid ? rangeLabel(o.valid, lang) : '';
   const readOn = new Date(data.generated_at).toLocaleDateString(lang === 'ar' ? 'ar' : lang === 'tr' ? 'tr-TR' : 'en-GB', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', numberingSystem: 'latn' });
   const jsonld = JSON.stringify({
@@ -3339,7 +3360,7 @@ function pageOffer(lang, o, related) {
     ],
   });
   return `<!doctype html>
-<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-generated="${data.generated_at}" data-offer-base="${lang === 'ar' ? '/offer/' : '/' + lang + '/offer/'}">
+<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-generated="${BUILT_AT}" data-offer-base="${lang === 'ar' ? '/offer/' : '/' + lang + '/offer/'}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
