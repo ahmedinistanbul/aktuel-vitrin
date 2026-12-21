@@ -2746,7 +2746,31 @@ const THUMBS = await (async () => {
   // picture nobody scrolls to is a file spent for nothing. Until visit data exists to
   // rank the real top 500 by weekly visits, this is that list: the first offers of
   // every store, taken a store at a time so one big chain cannot take the whole budget.
-  const TOP_OFFERS_FOR_PICTURES = 2000;
+  // Which offers a search actually puts on screen: every word's cheapest twelve, which
+  // is exactly what the index shows. An offer that appears under twelve words is seen
+  // far more often than one that appears under none, and the pictures go where they are
+  // seen. The order used to be a store-at-a-time round robin, which spent the budget on
+  // rows nobody searches for.
+  const searchRank = (() => {
+    const byWord = new Map();
+    const tok = (o) => String(o.title || '').toLowerCase().split(/[^\p{L}\p{N}%]+/u).filter((w) => w.length >= 2);
+    for (const o of data.offers) {
+      for (const w of new Set(tok(o))) {
+        const a = byWord.get(w);
+        if (a) a.push(o); else byWord.set(w, [o]);
+      }
+    }
+    const count = new Map();
+    for (const arr of byWord.values()) {
+      arr.sort((a, b) => Number(a.price) - Number(b.price));
+      for (const o of arr.slice(0, 12)) count.set(o.id, (count.get(o.id) || 0) + 1);
+    }
+    return count;
+  })();
+  const rankOf = (o) => searchRank.get(o.id) || 0;
+  // The cap is the deployment's own room, not a fixed number: the pictures take every
+  // file the pages leave, and the room is computed below from data/file-budget.json.
+  const TOP_OFFERS_FOR_PICTURES = 12000;
   const slowHost = (o) => {
     const u = String(o.image || '');
     if (!/^https?:/.test(u)) return false;
@@ -2759,19 +2783,23 @@ const THUMBS = await (async () => {
   const FIRST_PAGE = 40;
   const ordered = [];
   const taken = new Set();
-  const push = (o) => { if (o && !taken.has(o.id) && slowHost(o)) { taken.add(o.id); ordered.push(o); } };
+  // Any offer with a picture is a candidate now, not only the slow hosts: a local copy
+  // is what makes a search result show the product instead of waiting on a shop's CDN,
+  // and the ranking decides who gets one. A slow host still wins a tie, because its
+  // picture is the one that costs the visitor the most to wait for.
+  const push = (o) => {
+    if (!o || taken.has(o.id) || !/^https?:/.test(String(o.image || ''))) return;
+    taken.add(o.id);
+    ordered.push(o);
+  };
   // The first cards the home page draws, in the same order it draws them.
   for (const o of sortOffers(data.offers).slice(0, HOME_CARDS)) push(o);
   for (const st of STORES) for (const o of sortOffers(data.offers.filter((o) => o.store === st.id)).slice(0, FIRST_PAGE)) push(o);
-  const rest = STORES.map((st) => sortOffers(data.offers.filter((o) => o.store === st.id)));
-  for (let round = 0; ordered.length < TOP_OFFERS_FOR_PICTURES; round++) {
-    let took = 0;
-    for (const q of rest) {
-      if (ordered.length >= TOP_OFFERS_FOR_PICTURES) break;
-      if (q[round]) { push(q[round]); took++; }
-    }
-    if (!took) break;
-  }
+  // Everything else by how often search shows it, cheapest first on a tie.
+  const restAll = data.offers.filter((o) => !taken.has(o.id))
+    .sort((a, b) => rankOf(b) - rankOf(a) || (slowHost(b) - slowHost(a)) || Number(a.price) - Number(b.price));
+  for (const o of restAll) { if (ordered.length >= TOP_OFFERS_FOR_PICTURES) break; push(o); }
+  console.log(`pictures: ${searchRank.size} offers are shown by search, ${ordered.length} candidates for a local copy`);
   const wide = ordered.slice(0, TOP_OFFERS_FOR_PICTURES).map((o) => ({ id: o.id, url: o.image }));
   // Pictures are the only part of the deployment that grows a file at a time, and
   // Cloudflare Pages refuses a deploy past 20,000 files. The last build recorded what
