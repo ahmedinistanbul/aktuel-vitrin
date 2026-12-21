@@ -608,13 +608,14 @@ await step('build', buildStep);
 
 // Cloudflare Pages refuses a deploy past 20,000 files, and a build that crosses the
 // line is discovered only at the deploy, after half an hour of work. The stop line is
-// 18,500: enough headroom to notice, low enough that nothing is ever published at the
-// edge of the limit.
-const FILE_CAP = 18500;
+// 19,600: 400 files of headroom under the hard limit, which is what the picture cap
+// below fills. Two runs in a row stopped here at 18,630 and 18,880 while the site had
+// room for more pictures, so the line and the picture cap are set together now.
+const FILE_CAP = 19600;
 // Pictures are the only thing that grows the deployment file by file, so the build
 // caps them at this line and leaves the rest of the headroom to pages. The number is
 // recorded here after every build so the next build knows what the pages alone cost.
-const IMAGE_CAP = 18000;
+const IMAGE_CAP = 19200;
 await step('file-budget', () => {
   if (NO_BUILD || DRY) return 'skipped';
   const n = Number(execFileSync('bash', ['-lc', 'find dist -type f | wc -l']).toString().trim());
