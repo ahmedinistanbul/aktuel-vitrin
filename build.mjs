@@ -3037,6 +3037,7 @@ const CAT_LINE = {
   'ready-food': { ar: 'من الوجبات الجاهزة', en: 'From the ready food range', tr: 'Hazır yemeklerden' },
   other: { ar: 'من عروض المتجر', en: 'From the store catalogue', tr: 'Market kataloğundan' },
   electronics: { ar: 'من الإلكترونيات', en: 'From the electronics range', tr: 'Elektronik reyonundan' },
+  toys: { ar: 'من قسم الألعاب', en: 'From the toys aisle', tr: 'Oyuncak reyonundan' },
   stationery: { ar: 'من القرطاسية', en: 'From the stationery range', tr: 'Kırtasiye reyonundan' },
 }
 // Keyed by category, then by language: CAT_LINE[slug][lang]. These lines were
@@ -3061,6 +3062,7 @@ const CAT_LINE_RU = {
  "ready-food": "Из отдела готовой еды",
  "other": "Из каталога магазина",
  "electronics": "Из отдела электроники",
+ "toys": "Из отдела игрушек",
  "stationery": "Из отдела канцелярии"
 };
 for (const [slug, line] of Object.entries(CAT_LINE_RU)) CAT_LINE[slug] = { ...(CAT_LINE[slug] || {}), ru: line };
