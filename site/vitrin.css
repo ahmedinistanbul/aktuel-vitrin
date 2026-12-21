@@ -514,6 +514,22 @@ html.cookie-open body{padding-bottom:calc(var(--cookiebar-h, 64px) + 10px)}
    image's own size unless the image is told to fill the box. Cards then had plates
    of different heights in the same row. */
 .card__plate img{width:100%;height:100%;object-fit:contain}
+/* The plate owns its box. Measured on the home page: the picture box ran 193x138 to
+   193x489 and cards in one row were 706 and 502 tall, because the image was a flex
+   child with height:100% and min-height:auto, so a portrait bottle stretched the
+   plate it sat in. The picture is now taken out of flow and fitted inside a square
+   plate, so every card in a row is the same height and a long picture is letterboxed
+   instead of reshaping the card. */
+.card__plate{aspect-ratio:1/1;padding:0;overflow:hidden}
+.card__plate img{position:absolute;inset:var(--s-3);width:auto;height:auto;
+  max-width:calc(100% - var(--s-3)*2);max-height:calc(100% - var(--s-3)*2);object-fit:contain}
+/* The same box on the older card shape, so a list page and the home page agree. */
+.card .thumb{aspect-ratio:1/1;height:auto}
+/* The price row sits at the bottom of every card in a row, whatever the title length. */
+.card__body>.price{margin-top:auto}
+/* The search field cleared its own outline and beat the global :focus-visible rule on
+   specificity, so the keyboard had no caret marker at all. */
+.search input:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--r-sm)}
 /* ---------- 15. The working parts of a list page --------------------------- */
 /* Filter sheet, the load-more row, the empty state, the stale-price bar and the
    archive link. These exist on every list page and the design system has no
