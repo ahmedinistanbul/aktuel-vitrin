@@ -821,17 +821,28 @@ html.cookie-open body { padding-bottom: calc(var(--cookiebar-h, 64px) + 10px); }
    as an empty page. One shimmering card-shaped block stands in while the container is
    empty. It is pure CSS - :empty stops matching the moment the first card lands, so
    no script has to take it away. */
-#search-grid:empty::before, #list-root:empty::before {
+#list-root:empty::before {
   content: ""; display: block; grid-column: 1 / -1; height: 240px;
   border-radius: var(--r-lg, 18px);
   background: linear-gradient(100deg, #EFEAE2 30%, #F7F3EC 50%, #EFEAE2 70%);
   background-size: 220% 100%; animation: skel 1.4s ease-in-out infinite;
 }
-#search-grid:empty::after, #list-root:empty::after {
+#list-root:empty::after {
   content: ""; display: block; grid-column: 1 / -1; height: 14px; width: 45%;
   border-radius: 7px; background: #EFEAE2;
 }
 @keyframes skel { 0% { background-position: 120% 0; } 100% { background-position: -40% 0; } }
 @media (prefers-reduced-motion: reduce) {
-  #search-grid:empty::before, #list-root:empty::before { animation: none; }
+  #list-root:empty::before { animation: none; }
 }
+
+/* The search page renders six .sk-card blocks in its HTML and waits for the index file
+   before replacing them. The rules for them were written in vitrin.css, which this page
+   never loads, so the blocks were in the DOM with no styling at all - an invisible
+   skeleton. Same look, and the plate is square to match the new card. */
+.sk-card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;padding-bottom:10px}
+.sk-plate{aspect-ratio:1/1;background:linear-gradient(100deg,#EFEAE2 30%,#F7F3EC 50%,#EFEAE2 70%);background-size:200% 100%;animation:sk 1.2s linear infinite}
+.sk-line{height:12px;margin:10px 10px 0;border-radius:6px;background:#EFEAE2}
+.sk-line.short{width:45%}
+@keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
+@media (prefers-reduced-motion: reduce){.sk-plate{animation:none}}
