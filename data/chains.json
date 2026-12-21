@@ -1,318 +1,336 @@
 {
- "bim": {
-  "name": "BİM",
-  "days": [
-   0,
-   2,
-   5
-  ],
-  "enabled": true,
-  "source": "https://www.bim.com.tr/Categories/100/aktuel-urunler.aspx",
-  "scope": "weekly catalogue: current wave + live discount + home delivery",
-  "min_products": 20,
-  "total_source": "rendered-cards"
- },
- "sok": {
-  "name": "Şok",
-  "days": [
-   3
-  ],
-  "enabled": true,
-  "source": "https://www.sokmarket.com.tr/indirimli-urunler-cms-pl1",
-  "scope": "week's deals listing",
-  "min_products": 20,
-  "total_source": "page-payload"
- },
- "hakmar": {
-  "name": "Hakmar",
-  "days": [
-   3
-  ],
-  "enabled": false,
-  "source": "https://hakmar.com.tr/indirim/",
-  "scope": "weekly bulletin, published as page images",
-  "blocker": "bulletin pages are 612x859 JPGs (the weekend sheet 1066x1600): a price badge is 64x32 px and its digits about 20 px tall. Two independent OCR reads of the same badge return different amounts (279,90 read as 219,90, 375,90 as 30,90), so no price from it is publishable - measured 2026-12-19"
- },
- "bizimtoptan": {
-  "name": "Bizim Toptan",
-  "days": [
-   1,
-   4
-  ],
-  "enabled": true,
-  "source": "https://www.bizimtoptan.com.tr/",
-  "scope": "deal products from its own pages, plain HTML",
-  "min_products": 20,
-  "total_source": "rendered-cards"
- },
- "happy": {
-  "name": "Happy Center",
-  "days": [
-   3
-  ],
-  "enabled": true,
-  "source": "https://www.happycenter.com.tr/aktuel",
-  "scope": "weekly offers, plain HTML product cards",
-  "min_products": 10,
-  "total_source": "rendered-cards"
- },
- "migros": {
-  "name": "Migros",
-  "days": [
-   1,
-   4
-  ],
-  "enabled": true,
-  "source": "https://www.migros.com.tr/rest/search/screens/tum-indirimli-urunler-dt-0",
-  "scope": "all discounted products, from the store's own search API (JSON, no login)",
-  "min_products": 100
- },
- "macrocenter": {
-  "name": "Macrocenter",
-  "days": [
-   1,
-   4
-  ],
-  "enabled": true,
-  "source": "https://www.macrocenter.com.tr/rest/search/screens/tum-indirimli-urunler-dt-0",
-  "scope": "the chain's own discounted-products listing from its search API (JSON, no login, prices in kuruş)",
-  "min_products": 100,
-  "total_source": "api-pages"
- },
- "gratis": {
-  "name": "Gratis",
-  "days": [
-   1,
-   4
-  ],
-  "enabled": true,
-  "source": "https://api.gratis.retter.io/1oakekr4e/CALL/Search/search/default",
-  "scope": "first page of each top-level category, shelf prices (the Gratis Kart price needs the card)",
-  "min_products": 100
- },
- "carrefoursa": {
-  "name": "CarrefourSA",
-  "days": [
-   0,
-   1,
-   2,
-   3,
-   4,
-   5,
-   6
-  ],
-  "enabled": true,
-  "source": "https://www.carrefoursa.com/firsatlar/c/9002",
-  "scope": "campaign offers from the one catalogue page its robots.txt allows, read in our browser and kept in data/carrefoursa.json; a server fetch is refused (403, measured 2026-12-18)",
-  "min_products": 10,
-  "file_fed": true
- },
- "watsons": {
-  "name": "Watsons",
-  "days": [
-   0,
-   1,
-   2,
-   3,
-   4,
-   5,
-   6
-  ],
-  "enabled": true,
-  "source": "https://www.watsons.com.tr/",
-  "scope": "store prices from the catalogue API: six departments, two pages each",
-  "min_products": 100,
-  "total_source": "api-pages"
- },
- "teknosa": {
-  "name": "Teknosa",
-  "days": [
-   0,
-   1,
-   2,
-   3,
-   4,
-   5,
-   6
-  ],
-  "enabled": true,
-  "source": "https://www.teknosa.com/tekno-firsat",
-  "scope": "campaign and category prices read in our browser and kept in data/teknosa.json; a server fetch is refused (Cloudflare 403 to every path, measured 2026-12-18)",
-  "min_products": 10,
-  "file_fed": true
- },
- "vatan": {
-  "name": "Vatan Bilgisayar",
-  "days": [
-   0,
-   1,
-   2,
-   3,
-   4,
-   5,
-   6
-  ],
-  "enabled": true,
-  "source": "https://www.vatanbilgisayar.com/kampanya",
-  "scope": "campaign prices read in our browser and kept in data/vatan.json; a server fetch is refused (Cloudflare challenge, measured 2026-12-18)",
-  "min_products": 10,
-  "file_fed": true
- },
- "mopas": {
-  "name": "Mopaş",
-  "days": [
-   1,
-   4
-  ],
-  "enabled": true,
-  "source": "https://mopas.com.tr/search?q=%3Arelevance%3AdiscountFlag%3Atrue",
-  "scope": "discounted products from its own listing, server-rendered HTML",
-  "min_products": 50,
-  "total_source": "rendered-cards"
- },
- "gurmar": {
-  "name": "Gürmar",
-  "days": [
-   0,
-   1,
-   2,
-   3,
-   4,
-   5,
-   6
-  ],
-  "enabled": true,
-  "source": "https://www.gurmar.com.tr/katalog-indirimleri-l",
-  "scope": "the chain's own offer listings (catalogue discounts, flash deals, per-aisle discount pages), server-rendered cards with price, old price and unit price; robots.txt allows these pages and /api/ is never called",
-  "min_products": 10,
-  "total_source": "rendered-cards"
- },
- "ikea": {
-  "name": "IKEA",
-  "days": [
-   3
-  ],
-  "enabled": true,
-  "source": "https://www.ikea.com.tr/sayfalar/kis-indirimi",
-  "scope": "the sale pages' own product cards (kış indirimi, yılbaşı fırsatı), read in our browser and kept in data/ikea.json; the listing is rendered client-side, a server fetch returns no products [weekly: read on Wednesday only until a readable text source exists]",
-  "min_products": 10,
-  "file_fed": true
- },
- "metro": {
-  "name": "Metro",
-  "days": [
-   0,
-   1,
-   2,
-   3,
-   4,
-   5,
-   6
-  ],
-  "enabled": true,
-  "file_fed": true,
-  "min_products": 8,
-  "source": "https://brosurler.metro-tr.com/",
-  "scope": "only rows whose flyer card states an explicit unit price (\"100 g fiyatı: X TL\"), published as the price per 100 g; the arithmetic pack_price x 100 / grams = unit price must hold within 1%",
-  "note": "Metro is a cash&carry and prices the case. Case-price rows (\"Adet fiyatı\" beside a case price) are excluded on purpose; what is published is the unit price per 100 g."
- },
- "onurmarket": {
-  "name": "Onur Market",
-  "days": [
-   3
-  ],
-  "enabled": true,
-  "source": "https://kurumsal.onurmarket.com/tr/kampanyalar/insertlerimiz?region=istanbul",
-  "scope": "weekly insert PDF (page pictures), read by OCR: two independent reads must agree on the price and on the name, kept in data/onurmarket.json; rows that do not agree are dropped and logged in data/onur-rejects.jsonl",
-  "file_fed": true,
-  "min_products": 8,
-  "ocr_note": "17 pages, 153 cards: 76 prices agreed, 38 names agreed, 18 rows survived both gates. The crossed-out old price is not published because it was read once."
- },
- "kimmarket": {
-  "name": "Kim Market",
-  "days": [
-   1
-  ],
-  "enabled": true,
-  "source": "https://www.kimmarket.com/kurumsal/kim-insert.html",
-  "scope": "weekly insert PDF with a live text layer, read by two independent PDF text readers and kept in data/kimmarket.json [weekly: read on Monday only, the insert changes once a week]",
-  "min_products": 40,
-  "file_fed": true
- },
- "filemarket": {
-  "name": "File Market",
-  "days": [
-   3
-  ],
-  "enabled": false,
-  "source": "https://www.file.com.tr/",
-  "scope": "no product prices on its own site",
-  "blocker": "the chain's own site publishes no product prices; its only selling route is the File Market Online app, and its brochure is republished by third-party sites as page images"
- },
- "a101": {
-  "name": "A101",
-  "days": [
-   0,
-   1,
-   2,
-   3,
-   4,
-   5,
-   6
-  ],
-  "enabled": true,
-  "source": "https://www.a101.com.tr/kapida/aldin-aldin",
-  "scope": "campaign page read in our browser; Cloudflare refuses server fetches and GitHub runners",
-  "min_products": 20,
-  "total_source": "rendered-cards",
-  "file_fed": true
- },
- "rossmann": {
-  "name": "Rossmann",
-  "days": [
-   1
-  ],
-  "enabled": true,
-  "source": "https://www.rossmann.com.tr/indirimli-urunler",
-  "scope": "the chain's own discounted-products listing, shelf price only; the Rossmann Card price is carried in the offer data and not shown",
-  "min_products": 20,
-  "total_source": "page-payload"
- },
- "hakmarexpress": {
-  "name": "Hakmar Express",
-  "days": [
-   3
-  ],
-  "enabled": true,
-  "source": "https://www.hakmarexpress.com.tr/",
-  "scope": "online prices from the store's department pages; online prices, not Hakmar shelf prices",
-  "min_products": 20,
-  "total_source": "rendered-cards"
- },
- "koctas": {
-  "name": "Koçtaş",
-  "days": [
-   0,
-   1,
-   2,
-   3,
-   4,
-   5,
-   6
-  ],
-  "enabled": true,
-  "file_fed": true,
-  "min_products": 10,
-  "source": "https://www.koctas.com.tr/firsat-urunleri",
-  "scope": "Fırsat Ürünleri listing; cash price only, installment and basket prices ignored; a row is published only when two independent reads agree on name and price",
-  "group": "diverse",
-  "note": "Home-improvement chain, shown in the site under the non-grocery group."
- },
- "tarimkredi": {
-  "name": "Tarım Kredi",
-  "enabled": true,
-  "source": "https://www.tkkoop.com.tr/haftalik-kampanyalar",
-  "scope": "prices come from the marketfiyati feed (pipeline/marketfiyati.mjs), not from a chain scraper; this entry carries the name and the source so every page prints Tarım Kredi instead of the id",
-  "min_products": 20
- }
+  "bim": {
+    "name": "BİM",
+    "days": [
+      0,
+      2,
+      5
+    ],
+    "enabled": true,
+    "source": "https://www.bim.com.tr/Categories/100/aktuel-urunler.aspx",
+    "scope": "weekly catalogue: current wave + live discount + home delivery",
+    "min_products": 20,
+    "total_source": "rendered-cards"
+  },
+  "sok": {
+    "name": "Şok",
+    "days": [
+      3
+    ],
+    "enabled": true,
+    "source": "https://www.sokmarket.com.tr/indirimli-urunler-cms-pl1",
+    "scope": "week's deals listing",
+    "min_products": 20,
+    "total_source": "page-payload"
+  },
+  "hakmar": {
+    "name": "Hakmar",
+    "days": [
+      3
+    ],
+    "enabled": false,
+    "source": "https://hakmar.com.tr/indirim/",
+    "scope": "weekly bulletin, published as page images",
+    "blocker": "bulletin pages are 612x859 JPGs (the weekend sheet 1066x1600): a price badge is 64x32 px and its digits about 20 px tall. Two independent OCR reads of the same badge return different amounts (279,90 read as 219,90, 375,90 as 30,90), so no price from it is publishable - measured 2026-12-19"
+  },
+  "bizimtoptan": {
+    "name": "Bizim Toptan",
+    "days": [
+      1,
+      4
+    ],
+    "enabled": true,
+    "source": "https://www.bizimtoptan.com.tr/",
+    "scope": "deal products from its own pages, plain HTML",
+    "min_products": 20,
+    "total_source": "rendered-cards"
+  },
+  "happy": {
+    "name": "Happy Center",
+    "days": [
+      3
+    ],
+    "enabled": true,
+    "source": "https://www.happycenter.com.tr/aktuel",
+    "scope": "weekly offers, plain HTML product cards",
+    "min_products": 10,
+    "total_source": "rendered-cards"
+  },
+  "migros": {
+    "name": "Migros",
+    "days": [
+      1,
+      4
+    ],
+    "enabled": true,
+    "source": "https://www.migros.com.tr/rest/search/screens/tum-indirimli-urunler-dt-0",
+    "scope": "all discounted products, from the store's own search API (JSON, no login)",
+    "min_products": 100
+  },
+  "macrocenter": {
+    "name": "Macrocenter",
+    "days": [
+      1,
+      4
+    ],
+    "enabled": true,
+    "source": "https://www.macrocenter.com.tr/rest/search/screens/tum-indirimli-urunler-dt-0",
+    "scope": "the chain's own discounted-products listing from its search API (JSON, no login, prices in kuruş)",
+    "min_products": 100,
+    "total_source": "api-pages"
+  },
+  "gratis": {
+    "name": "Gratis",
+    "days": [
+      1,
+      4
+    ],
+    "enabled": true,
+    "source": "https://api.gratis.retter.io/1oakekr4e/CALL/Search/search/default",
+    "scope": "first page of each top-level category, shelf prices (the Gratis Kart price needs the card)",
+    "min_products": 100
+  },
+  "carrefoursa": {
+    "name": "CarrefourSA",
+    "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "enabled": true,
+    "source": "https://www.carrefoursa.com/firsatlar/c/9002",
+    "scope": "campaign offers from the one catalogue page its robots.txt allows, read in our browser and kept in data/carrefoursa.json; a server fetch is refused (403, measured 2026-12-18)",
+    "min_products": 10,
+    "file_fed": true
+  },
+  "watsons": {
+    "name": "Watsons",
+    "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "enabled": true,
+    "source": "https://www.watsons.com.tr/",
+    "scope": "store prices from the catalogue API: six departments, two pages each",
+    "min_products": 100,
+    "total_source": "api-pages"
+  },
+  "teknosa": {
+    "name": "Teknosa",
+    "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "enabled": true,
+    "source": "https://www.teknosa.com/tekno-firsat",
+    "scope": "campaign and category prices read in our browser and kept in data/teknosa.json; a server fetch is refused (Cloudflare 403 to every path, measured 2026-12-18)",
+    "min_products": 10,
+    "file_fed": true
+  },
+  "vatan": {
+    "name": "Vatan Bilgisayar",
+    "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "enabled": true,
+    "source": "https://www.vatanbilgisayar.com/kampanya",
+    "scope": "campaign prices read in our browser and kept in data/vatan.json; a server fetch is refused (Cloudflare challenge, measured 2026-12-18)",
+    "min_products": 10,
+    "file_fed": true
+  },
+  "mopas": {
+    "name": "Mopaş",
+    "days": [
+      1,
+      4
+    ],
+    "enabled": true,
+    "source": "https://mopas.com.tr/search?q=%3Arelevance%3AdiscountFlag%3Atrue",
+    "scope": "discounted products from its own listing, server-rendered HTML",
+    "min_products": 50,
+    "total_source": "rendered-cards"
+  },
+  "gurmar": {
+    "name": "Gürmar",
+    "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "enabled": true,
+    "source": "https://www.gurmar.com.tr/katalog-indirimleri-l",
+    "scope": "the chain's own offer listings (catalogue discounts, flash deals, per-aisle discount pages), server-rendered cards with price, old price and unit price; robots.txt allows these pages and /api/ is never called",
+    "min_products": 10,
+    "total_source": "rendered-cards"
+  },
+  "ikea": {
+    "name": "IKEA",
+    "days": [
+      3
+    ],
+    "enabled": true,
+    "source": "https://www.ikea.com.tr/sayfalar/kis-indirimi",
+    "scope": "the sale pages' own product cards (kış indirimi, yılbaşı fırsatı), read in our browser and kept in data/ikea.json; the listing is rendered client-side, a server fetch returns no products [weekly: read on Wednesday only until a readable text source exists]",
+    "min_products": 10,
+    "file_fed": true
+  },
+  "metro": {
+    "name": "Metro",
+    "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "enabled": true,
+    "file_fed": true,
+    "min_products": 8,
+    "source": "https://brosurler.metro-tr.com/",
+    "scope": "only rows whose flyer card states an explicit unit price (\"100 g fiyatı: X TL\"), published as the price per 100 g; the arithmetic pack_price x 100 / grams = unit price must hold within 1%",
+    "note": "Metro is a cash&carry and prices the case. Case-price rows (\"Adet fiyatı\" beside a case price) are excluded on purpose; what is published is the unit price per 100 g."
+  },
+  "onurmarket": {
+    "name": "Onur Market",
+    "days": [
+      3
+    ],
+    "enabled": true,
+    "source": "https://kurumsal.onurmarket.com/tr/kampanyalar/insertlerimiz?region=istanbul",
+    "scope": "weekly insert PDF (page pictures), read by OCR: two independent reads must agree on the price and on the name, kept in data/onurmarket.json; rows that do not agree are dropped and logged in data/onur-rejects.jsonl",
+    "file_fed": true,
+    "min_products": 8,
+    "ocr_note": "17 pages, 153 cards: 76 prices agreed, 38 names agreed, 18 rows survived both gates. The crossed-out old price is not published because it was read once."
+  },
+  "kimmarket": {
+    "name": "Kim Market",
+    "days": [
+      1
+    ],
+    "enabled": true,
+    "source": "https://www.kimmarket.com/kurumsal/kim-insert.html",
+    "scope": "weekly insert PDF with a live text layer, read by two independent PDF text readers and kept in data/kimmarket.json [weekly: read on Monday only, the insert changes once a week]",
+    "min_products": 40,
+    "file_fed": true
+  },
+  "filemarket": {
+    "name": "File Market",
+    "days": [
+      3
+    ],
+    "enabled": false,
+    "source": "https://www.file.com.tr/",
+    "scope": "no product prices on its own site",
+    "blocker": "the chain's own site publishes no product prices; its only selling route is the File Market Online app, and its brochure is republished by third-party sites as page images"
+  },
+  "a101": {
+    "name": "A101",
+    "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "enabled": true,
+    "source": "https://www.a101.com.tr/kapida/aldin-aldin",
+    "scope": "campaign page read in our browser; Cloudflare refuses server fetches and GitHub runners",
+    "min_products": 20,
+    "total_source": "rendered-cards",
+    "file_fed": true
+  },
+  "rossmann": {
+    "name": "Rossmann",
+    "days": [
+      1
+    ],
+    "enabled": true,
+    "source": "https://www.rossmann.com.tr/indirimli-urunler",
+    "scope": "the chain's own discounted-products listing, shelf price only; the Rossmann Card price is carried in the offer data and not shown",
+    "min_products": 20,
+    "total_source": "page-payload"
+  },
+  "hakmarexpress": {
+    "name": "Hakmar Express",
+    "days": [
+      3
+    ],
+    "enabled": true,
+    "source": "https://www.hakmarexpress.com.tr/",
+    "scope": "online prices from the store's department pages; online prices, not Hakmar shelf prices",
+    "min_products": 20,
+    "total_source": "rendered-cards"
+  },
+  "koctas": {
+    "name": "Koçtaş",
+    "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "enabled": true,
+    "file_fed": true,
+    "min_products": 10,
+    "source": "https://www.koctas.com.tr/firsat-urunleri",
+    "scope": "Fırsat Ürünleri listing; cash price only, installment and basket prices ignored; a row is published only when two independent reads agree on name and price",
+    "group": "diverse",
+    "note": "Home-improvement chain, shown in the site under the non-grocery group."
+  },
+  "tarimkredi": {
+    "name": "Tarım Kredi",
+    "enabled": true,
+    "source": "https://www.tkkoop.com.tr/haftalik-kampanyalar",
+    "scope": "prices come from the marketfiyati feed (pipeline/marketfiyati.mjs), not from a chain scraper; this entry carries the name and the source so every page prints Tarım Kredi instead of the id",
+    "min_products": 20
+  },
+  "karaca": {
+    "name": "Karaca",
+    "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "enabled": true,
+    "source": "https://www.karaca.com/indirimli-urunler",
+    "scope": "server-rendered discount listing; the card's own 'indirimli fiyat' is the price, the 'sepette' basket discount is never used",
+    "min_products": 10,
+    "group": "diverse",
+    "note": "Home and kitchen chain, shown in the non-grocery group."
+  }
 }
