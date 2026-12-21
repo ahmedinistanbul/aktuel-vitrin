@@ -262,6 +262,17 @@ export function normalizeCategory(raw, title, store) {
   if (mapped === 'fruits-vegetables') {
     for (const w of NUT_WORD) if (hasWordStem(t, w)) return 'snacks';
   }
+  // A bottle of grape juice is filed under fruit and veg because it says "üzüm";
+  // the word that decides is the one that says it is a drink.
+  if (mapped === 'fruits-vegetables') {
+    for (const w of ['SUYU', 'İÇECEK', 'GAZOZ', 'LİMONATA', 'ŞALGAM']) if (hasWordStem(t, w)) return 'drinks';
+  }
+  if (mapped === 'supplements') {
+    for (const w of ['PREZERVATİF', 'KONDOM', 'OKEY']) if (hasWordStem(t, w)) return 'personal-care';
+  }
+  if (mapped === 'meat-deli') {
+    for (const w of ['BAHARAT', 'ÇEŞNİSİ', 'ÇEŞNİ']) if (hasWordStem(t, w)) return 'pantry';
+  }
   if (mapped === 'supplements' || mapped === 'other') {
     for (const w of COSMETIC_WORD) if (hasWordStem(t, w)) return 'personal-care';
   }
