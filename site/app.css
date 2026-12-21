@@ -882,3 +882,15 @@ html.cookie-open body { padding-bottom: calc(var(--cookiebar-h, 64px) + 10px); }
 @media (max-width:700px){
   .sorts{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
 }
+
+/* ---------- the last of the horizontal overflow at 390 ---------------------
+   Measured in the browser: /best/ pushed the page 19px wide because a best-list row
+   header (.bhead) would not shrink below its text, and /tr/ pushed 21px because a
+   store tile in the horizontal chain rail (.chain-note) did the same. Both are min-width
+   problems, not font problems: the boxes were allowed to be wider than their column. */
+.bhead{min-width:0}
+.bhead *{min-width:0;overflow-wrap:anywhere}
+.bestul,.bestlist,.main-col,.grid,.cards{min-width:0}
+.chain{min-width:0}
+.chain-note{flex:0 0 auto}
+.chains,.chainrow,.rail__list,.rail{min-width:0}
