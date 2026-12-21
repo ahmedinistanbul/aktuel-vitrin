@@ -164,9 +164,20 @@
   // The rest of a word's offers live in a second file per letter, fetched only when
   // someone asks for them, so the first screen stays small.
   var lastWord = '';
+  // The rest of a word's shelf lives in a shard named after the word's first letter,
+  // the same way the build names it: an Arabic letter is not a safe file name, so it is
+  // written as its code point (ح -> u062d).
+  function shardOf(w) {
+    var c = String(w || '')[0] || '_';
+    if (/[a-z0-9]/.test(c)) return c;
+    var cp = c.codePointAt(0);
+    if ((cp >= 0x600 && cp <= 0x6ff) || (cp >= 0x400 && cp <= 0x4ff)) return 'u' + cp.toString(16);
+    return 'xx';
+  }
   function appendMore() {
-    var b = bucketOf(fold(lastWord).split(' ')[0] || '_');
-    fetch('/data/idx/w-' + encodeURIComponent(b) + '-more.json' + qv, { credentials: 'omit' })
+    var w0 = fold(lastWord).split(' ')[0] || '_';
+    var b = bucketOf(w0);
+    fetch('/data/idx/more/' + encodeURIComponent(b) + '/' + shardOf(w0) + '.json' + qv, { credentials: 'omit' })
       .then(function (r) { return r.ok ? r.json() : {}; })
       .then(function (idx) {
         var e = idx[lastWord];
