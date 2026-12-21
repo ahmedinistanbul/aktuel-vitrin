@@ -8,17 +8,17 @@
   var V2 = 'av:list:v2';
   var OLD = 'av:list:v1';
   var S = {
-    ar: { empty: 'قائمتك فارغة. أضف منتجات من أي عرض بزر + .', remove: 'حذف', less: 'أنقص', more: 'أضف واحداً',
+    ar: { empty: 'قائمتك فارغة. أضف منتجات من أي عرض بزر + .', browse: 'اتفرج على عروض النهاردة', remove: 'حذف', less: 'أنقص', more: 'أضف واحداً',
           perChain: 'تكلفة القائمة في كل متجر', cheapest: 'الأرخص', missing: 'ينقصه {n}', complete: 'كل الأصناف متوفرة',
           clear: 'إفراغ القائمة', share: 'شارك على واتساب', copy: 'انسخ رابط القائمة', copied: 'تم نسخ الرابط', soon: 'ينتهي قريباً', shareText: 'قائمتي من عروض هذا الأسبوع:', count: { one: 'صنف واحد', many: '{n} صنف' }, qty: { one: 'قطعة واحدة', many: '{n} قطعة' }, nudge: { one: 'صنف واحد في قائمتك ينتهي عرضه خلال يومين أو أقل.', many: '{n} صنفاً في قائمتك ينتهي عرضه خلال يومين أو أقل.' }, noComplete: 'لا يوجد متجر واحد فيه كل الأصناف - الأرقام أدناه لما يوفره كل متجر.', each: 'الحبة',
           addedAt: 'أضفته بـ{price} في {day}', sameSince: 'السعر زي ما هو', upSince: 'زاد {amt} ({pct}%)', downSince: 'قل {amt} ({pct}%)',
           cmpTitle: 'نفس المنتج في متاجر تانية', cmpNone: 'مفيش سلسلة تانية بتبيع نفس العبوة النهاردة', cmpHere: 'اللي في قائمتك' },
-    en: { empty: 'Your list is empty. Add products from any offer with the + button.', remove: 'Remove', less: 'One less', more: 'One more',
+    en: { empty: 'Your list is empty. Add products from any offer with the + button.', browse: 'Browse today\u2019s offers', remove: 'Remove', less: 'One less', more: 'One more',
           perChain: 'What this list costs at each store', cheapest: 'Cheapest', missing: '{n} missing', complete: 'has everything',
           clear: 'Empty the list', share: 'Share on WhatsApp', copy: 'Copy the list link', copied: 'Link copied', soon: 'Ends soon', shareText: 'My list from this week\u2019s offers:', count: { one: '1 item', many: '{n} items' }, qty: { one: '1 unit', many: '{n} units' }, nudge: { one: '1 item on your list ends within two days or less.', many: '{n} items on your list end within two days or less.' }, noComplete: 'No single store has everything on this list - the totals below cover what each one carries.', each: 'each',
           addedAt: 'Added at {price} on {day}', sameSince: 'price unchanged', upSince: 'up {amt} ({pct}%)', downSince: 'down {amt} ({pct}%)',
           cmpTitle: 'Same product at other chains', cmpNone: 'No other chain lists the same pack today', cmpHere: 'the one on your list' },
-    tr: { empty: 'Listeniz boş. Herhangi bir fırsattan + düğmesiyle ürün ekleyin.', remove: 'Kaldır', less: 'Bir eksilt', more: 'Bir ekle',
+    tr: { empty: 'Listeniz boş. Herhangi bir fırsattan + düğmesiyle ürün ekleyin.', browse: 'Bugünün fırsatlarına bak', remove: 'Kaldır', less: 'Bir eksilt', more: 'Bir ekle',
           perChain: 'Bu listenin her marketteki tutarı', cheapest: 'En ucuz', missing: '{n} eksik', complete: 'hepsi var',
           clear: 'Listeyi boşalt', share: "WhatsApp'ta paylaş", copy: 'Liste bağlantısını kopyala', copied: 'Bağlantı kopyalandı', soon: 'Yakında bitiyor', shareText: 'Bu haftanın fırsatlarından listem:', count: { one: '1 ürün', many: '{n} ürün' }, qty: { one: '1 adet', many: '{n} adet' }, nudge: { one: 'Listenizdeki 1 ürünün fırsatı iki gün veya daha kısa sürede bitiyor.', many: 'Listenizdeki {n} ürünün fırsatı iki gün veya daha kısa sürede bitiyor.' }, noComplete: 'Bu listedeki her şeyi taşıyan tek bir market yok - aşağıdaki tutarlar her marketin taşıdığını kapsıyor.', each: 'adet',
           addedAt: '{day} tarihinde {price} ile eklendi', sameSince: 'fiyat aynı', upSince: '{amt} arttı (%{pct})', downSince: '{amt} düştü (%{pct})',
@@ -230,7 +230,14 @@
       var o = byId[x.id];
       return o ? { offer: o, qty: x.qty, at: x.at } : null;
     }).filter(Boolean);
-    if (!items.length) { root.innerHTML = '<p class="listempty">' + S.empty + '</p>'; return; }
+    // An empty list page had no button and no link on it at all: a visitor who arrived
+    // here with nothing saved had exactly one option, the back button. The empty state
+    // now carries the way out, to the page the list is filled from.
+    if (!items.length) {
+      root.innerHTML = '<p class="listempty">' + S.empty + '</p>'
+        + '<p class="listempty-act"><a class="btn" href="' + (LANG === 'ar' ? '/' : '/' + LANG + '/') + '">' + esc(S.browse) + '</a></p>';
+      return;
+    }
 
     var rows = items.map(function (it) {
       var o = it.offer;
