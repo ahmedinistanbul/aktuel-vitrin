@@ -130,7 +130,12 @@ const pathFor = (lang, kind) => {
   const base = lang === 'ar' ? '/' : `/${lang}/`;
   return kind === 'chat' ? `${base}chat/` : base;
 };
-const updated = new Date(data.generated_at).toLocaleDateString('en-GB', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'short', year: 'numeric' });
+// The date was written in English on all four pages: inside an Arabic sentence the
+// bidi algorithm then put the month before the day ("9466 منتج · Dec 2026 21"). Each
+// page gets the date in its own language, in Latin digits so the number stays readable.
+const updatedFor = (lang) => new Date(data.generated_at).toLocaleDateString(
+  lang === 'ar' ? 'ar' : lang === 'tr' ? 'tr-TR' : lang === 'ru' ? 'ru-RU' : 'en-GB',
+  { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'short', year: 'numeric', numberingSystem: 'latn' });
 
 for (const lang of LANGS) {
   const t = T[lang];
@@ -178,7 +183,7 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${pathFor
     <input id="ask-in" type="text" placeholder="${esc(t.askPh)}" aria-label="${esc(t.askPh)}">
     <button class="askbtn" type="submit" id="ask-send">${esc(t.askSend)}</button>
   </form>
-  <p class="small chat-note"><span class="num">${OFFER_COUNT}</span> ${t.items} · <bdi dir="ltr">${updated}</bdi></p>
+  <p class="small chat-note"><bdi dir="${t.dir}"><span class="num">${OFFER_COUNT}</span> ${t.items}</bdi> · <bdi dir="ltr">${updatedFor(lang)}</bdi></p>
 </main>
 <footer class="site-foot"><div class="wrap foot-in"><div><h2>Aktüel Vitrin</h2><p class="small">${STORES.map(([, n]) => esc(n)).join(' · ')}</p></div>${legalRow(lang)}</div></footer>
 <script id="ui" type="application/json">${JSON.stringify({ t, cats: Object.fromEntries(CATEGORIES.map((c) => [c.slug, c[lang]])), months: MONTHS[lang] })}</script>
