@@ -46,8 +46,13 @@ self.addEventListener('fetch', (e) => {
     // that window used to fail on the first try and fall straight to the offline page:
     // three visitors saw "this page is not saved on your device" in one minute while
     // the site was up. One retry covers the switch.
+    // Three attempts with a real gap between them. Two attempts back to back both hit
+    // the same edge while it was switching, so a visitor still got the offline page
+    // (measured again at 15:58 on 6c95374f). The waits give the edge time to answer.
+    const WAITS = [0, 350, 1100];
     const nav = async () => {
-      for (let attempt = 0; attempt < 2; attempt++) {
+      for (let attempt = 0; attempt < WAITS.length; attempt++) {
+        if (WAITS[attempt]) await new Promise((r) => setTimeout(r, WAITS[attempt]));
         try {
           const res = await fetch(req, { cache: 'no-store' });
           if (res && (res.ok || res.status < 500)) {
