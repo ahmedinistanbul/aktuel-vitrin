@@ -5,6 +5,8 @@
   --ink: #14181F;
   --muted: #52645A;   /* was #6B7280, 4.39:1 */
   --warn: #8A5A00;    /* on #FFF6E0, 5.51:1 - it was not defined at all */
+  --lime-ink: #103D2C; /* any text on the lime, 11.9:1 - the search page had no name for it */
+  --focus: #1F6B4A;    /* one focus colour, so a ring looks the same on every page */
   --line: #EBE2D6;
   --accent: #E11D48;
   --bim: #E30613;
@@ -566,8 +568,8 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 .casenote { display: inline-block; margin: .35rem 0 0; padding: 4px 10px; border-radius: 8px; background: #103d2c; color: #fff; font-size: 12px; font-weight: 700; }
 
 /* 10. Keyboard: a visible focus ring everywhere it matters, and a skip link. */
-:focus-visible { outline: 3px solid #1F6B4A; outline-offset: 2px; border-radius: 6px; }
-.search input:focus-visible, #q:focus-visible, .search404 input:focus-visible { outline: 3px solid #1F6B4A; outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+.search input:focus-visible, #q:focus-visible, .search404 input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .skip { position: absolute; inset-inline-start: -9999px; top: 8px; background: #103d2c; color: #fff; padding: 10px 16px; border-radius: 10px; z-index: 999; font-weight: 700; }
 .skip:focus { inset-inline-start: 8px; }
 
