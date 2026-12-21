@@ -3030,6 +3030,24 @@ const meta = {
   categories: data.offers.reduce((m, o) => { const k = o.category || 'other'; m[k] = (m[k] || 0) + 1; return m; }, {}),
 };
 writeFileSync('dist/data/meta.json', JSON.stringify(meta));
+// One number, one source, and a build that fails rather than publish two answers. These
+// two files are written from the same array a few lines apart, so a difference means
+// something changed one of them without the other - and a visitor who reads 9,419 on the
+// home page and 9,083 from the API stops believing both. The deploy stops here instead.
+{
+  const pageRows = slimAll.length;
+  const pageChains = new Set(slimAll.map((o) => o.store)).size;
+  const metaChains = Object.keys(byStore).length;
+  const problems = [];
+  if (pageRows !== meta.offers) problems.push(`page.json has ${pageRows} offers, meta.json says ${meta.offers}`);
+  if (pageChains !== metaChains) problems.push(`page.json has ${pageChains} chains, meta.json says ${metaChains}`);
+  for (const [st, n] of Object.entries(byStore)) {
+    const inPage = slimAll.reduce((c, o) => c + (o.store === st ? 1 : 0), 0);
+    if (inPage !== n) problems.push(`${st}: page.json ${inPage}, meta.json ${n}`);
+  }
+  if (problems.length) throw new Error('the two count files disagree: ' + problems.join('; '));
+  console.log(`counts agree: ${meta.offers} offers in ${metaChains} chains in page.json and meta.json`);
+}
 console.log(`chat meta: ${Math.round(Buffer.byteLength(JSON.stringify(meta)) / 1024)} KB, ${data.offers.length} offers in ${Object.keys(byStore).length} chains`);
 
 // The search page answers any word, so it cannot be a page per word: 7,771 words is
@@ -3363,6 +3381,16 @@ LBL.ru = {
 
 const offerPath2 = (lang, id) => '/offer/' + id + '/';
 
+// The line under the price: what the product is, in the visitor's language, built only
+// from fields the catalogue itself gave us. The model-written sentences that used to sit
+// here were free text with no check: one page said "500 g of minced beef" for a packet of
+// pasta. A missing sentence costs a sentence; a wrong one costs the trust in the price
+// next to it. Type, brand, size - nothing else.
+function offerLine(o, lang) {
+  const catLine = CAT_LINE[o.category];
+  const cat = (catLine && catLine[lang]) || (CAT_BY_SLUG[o.category] ? CAT_BY_SLUG[o.category][lang] : '') || '';
+  return [cat, o.brand || '', o.unit || ''].map((v) => String(v).trim()).filter(Boolean).join(' \u00b7 ');
+}
 function offerSentence(o, lang) {
   const t = T[lang], l = LBL[lang];
   // The label is what the sentence opens with, so a missing line here reads as
@@ -3639,7 +3667,7 @@ ${NAV_TOGGLE(lang)}</div></header>
       <button class="btn-add" type="button" data-add="${esc(o.id)}"><span aria-hidden="true">+</span> ${esc(t.addToList)}</button>
       ${(() => { const g = compareGroupOf(o); return g ? `<a class="btn-compare" href="${esc(pathFor({ kind: 'compare', slug: g.slug }, lang))}">${esc((COMPARE_T[lang] || COMPARE_T.en).title)} \u2066${g.stores.size}\u2069</a>` : ''; })()}
       <a class="btn-share" href="${esc('https://wa.me/?text=' + encodeURIComponent(`${o.title} · ${money(o.price, lang)} · ${storeName} · ${SITE}${offerPath2(lang, o.id)}`))}" target="_blank" rel="noopener nofollow">${esc(t.shareWhats)}</a>
-      <p class="offer-sentence">${esc(o.desc && o.desc[lang] ? o.desc[lang] : sentence)}</p>
+      <p class="offer-sentence">${esc(offerLine(o, lang) || sentence)}</p>
       <dl class="facts">
         ${o.brand ? `<div><dt>${esc(l.brand)}</dt><dd>${esc(o.brand)}</dd></div>` : ''}
         ${o.unit ? `<div><dt>${esc(l.size)}</dt><dd>\u2066${esc(o.unit)}\u2069</dd></div>` : ''}
