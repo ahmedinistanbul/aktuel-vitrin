@@ -80,7 +80,12 @@ const FOUND = {
 // per first letter instead of building 9,464 offer objects, which is over the free
 // plan's 10ms on its own.
 async function loadChatFor(env, question) {
-  const words = [...new Set(FOLD_W(question).split(' ').filter((w) => w.length >= 3))].slice(0, 5);
+  // Question words are not product words: "do you have coffee" answered on "you".
+  const STOP = new Set(['the', 'you', 'have', 'any', 'for', 'and', 'are', 'there', 'what', 'which', 'with',
+    'هل', 'فيه', 'عندك', 'عندكم', 'ايه', 'إيه', 'من', 'في', 'على', 'عن', 'ولا', 'او', 'أو', 'كل',
+    'var', 'mi', 'mı', 'mu', 'mü', 've', 'bir', 'icin', 'için', 'neler', 'hangi', 'fiyat', 'kac', 'kaç',
+    'est', 'les', 'des', 'une', 'der', 'die', 'das', 'und', 'ist', 'gibt', 'es', 'yest', 'yest', 'v', 'na']);
+  const words = [...new Set(FOLD_W(question).split(' ').filter((w) => w.length >= 3 && !STOP.has(w)))].slice(0, 5);
   if (!words.length) return null;
   // Same bucketing as the build: latin letters stand alone, Arabic and Cyrillic share
   // one file each.
