@@ -3408,6 +3408,15 @@ function pageOffer(lang, o, related) {
   // the switcher promised a translation the page does not have. The head alternates and
   // the canonical stay; every other page keeps its switcher.
   const langLinks = '';
+  // The offer page's picture is its LCP element and it lived on the chain's CDN: a
+  // 6.6s LCP measured on a phone. When the build already holds a local copy for this
+  // offer, that copy is served from our own origin, already sized for the page; when
+  // it does not, the remote host is preconnected so the first byte does not wait for
+  // DNS and TLS. The picture itself stays the chain's, unmodified.
+  const heroTh = THUMBS.get(o.id);
+  const heroWide = heroTh ? (heroTh.files[640] || heroTh.files[668]) : null;
+  const heroSrc = heroWide ? `/assets/thumbs/${heroWide}` : img;
+  const heroHost = !heroWide && /^https?:/.test(String(img)) ? new URL(img).origin : '';
   const valid = o.valid ? rangeLabel(o.valid, lang) : '';
   const readOn = new Date(data.generated_at).toLocaleDateString(lang === 'ar' ? 'ar' : lang === 'tr' ? 'tr-TR' : 'en-GB', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', numberingSystem: 'latn' });
   const jsonld = JSON.stringify({
@@ -3439,7 +3448,7 @@ function pageOffer(lang, o, related) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${esc(SITE + offerPath2(lang, o.id))}">
+<link rel="canonical" href="${esc(SITE + offerPath2(lang, o.id))}">${heroHost ? `<link rel="preconnect" href="${esc(heroHost)}" crossorigin>` : ''}
 ${alts}
 <link rel="alternate" hreflang="x-default" href="${esc(SITE + offerPath2('ar', o.id))}">
 <meta property="og:type" content="product"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
@@ -3463,7 +3472,7 @@ ${NAV_TOGGLE(lang)}</div></header>
   ${staleBar(o.store, lang)}
   <article class="offer">
     <div class="offer-media">
-      <div class="offer-img"><span class="store ${o.store}"${badgeStyle(o.store)}>${esc(storeName)}</span><img src="${esc(img)}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="600" height="600" fetchpriority="high" decoding="async"></div>
+      <div class="offer-img"><span class="store ${o.store}"${badgeStyle(o.store)}>${esc(storeName)}</span><img src="${esc(heroSrc)}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="600" height="600" fetchpriority="high" decoding="async"></div>
     </div>
     <div class="offer-body">
       <div class="row1"><span class="store ${o.store}"${badgeStyle(o.store)}>${esc(storeName)}</span><span class="cat">${esc(catName)}</span></div>
