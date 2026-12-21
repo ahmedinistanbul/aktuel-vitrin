@@ -3047,7 +3047,11 @@ for (const o of data.offers) {
     // The picture does not travel with the row any more: the image index (img-*.json)
     // carries one URL per offer and is fetched once per page, which keeps this file
     // - the one that has to arrive before the first result - inside its budget.
-    e.top.push([o.id, o.title, Math.round(o.price * 100) / 100, o.store, o.unit || '']);
+    // A local thumbnail is the exception: it is a file name, not a URL, and the search
+    // card already knows how to use it. Without it every result on the search page went
+    // back to the chain's own CDN (measured: 0 of 116 cards local) while the home page
+    // was fully local, so the fix only ever reached one page.
+    e.top.push([o.id, o.title, Math.round(o.price * 100) / 100, o.store, o.unit || '', thumbFileOf(o) || '']);
   }
 }
 for (const e of wordIndex.values()) e.top.sort((a, b) => a[2] - b[2]);
