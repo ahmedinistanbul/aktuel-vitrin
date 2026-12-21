@@ -3310,6 +3310,17 @@ redir.push('/ru/search/:word/ /ru/search/ 200');
 redir.push('/en/offer/* /offer/:splat?lang=en 301');
 redir.push('/tr/offer/* /offer/:splat?lang=tr 301');
 redir.push('/ru/offer/* /offer/:splat?lang=ru 301');
+// An offer that was republished under a new id keeps the address a visitor already has.
+// kimmarket and koctas renumbered every row on 21 December; these are those links.
+{
+  const map = (() => { try { return JSON.parse(readFileSync('data/id-redirects.json', 'utf8')); } catch { return {}; } })();
+  const pairs = Object.entries(map).filter(([from, to]) => from && to && from !== to);
+  for (const [from, to] of pairs) {
+    redir.push(`/offer/${from}/ /offer/${to}/ 301`);
+    for (const l of ['ar', 'tr', 'en', 'ru']) redir.push(`/${l}/offer/${from}/ /${l}/offer/${to}/ 301`);
+  }
+  if (pairs.length) console.log(`id redirects: ${pairs.length} old offer addresses keep working`);
+}
 writeFileSync('dist/_redirects', redir.join('\n') + '\n');
 console.log(`redirects: ${redir.length}`);
 
