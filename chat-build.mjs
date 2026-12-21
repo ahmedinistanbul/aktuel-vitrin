@@ -141,7 +141,7 @@ for (const lang of LANGS) {
   const t = T[lang];
   const langLinks = LANGS.map((l) => `<a href="${pathFor(l, 'chat')}" data-lang-link="1" hreflang="${l}" lang="${l}" ${l === lang ? 'aria-current="true"' : ''}>${T[l].name}</a>`).join('');
   const html = `<!doctype html>
-<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}">
+<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-build="${ASSET_V}" data-generated="${data.generated_at}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${t.title}</title>
