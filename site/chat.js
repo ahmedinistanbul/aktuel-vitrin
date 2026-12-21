@@ -113,7 +113,18 @@
     if (busy) return;
     var text = msg.value.trim();
     var b = Number(budget.value) || 0;
-    if (!text && !b) { msg.focus(); return; }
+    // A first-time visitor's first click used to do nothing at all: no message, no
+    // highlight, no focus. The sentence was already in the page and never rendered.
+    if (!text && !b) {
+      var hint = bubble('bot', '<p class="muted" id="need-budget">' + esc(t.needBudget) + '</p>');
+      budget.setAttribute('aria-invalid', 'true');
+      budget.setAttribute('aria-describedby', 'need-budget');
+      budget.focus();
+      void hint;
+      return;
+    }
+    budget.removeAttribute('aria-invalid');
+    budget.removeAttribute('aria-describedby');
     var line = text || (t.budgetWord + ' ' + b);
     bubble('user', esc(line));
     history.push({ role: 'user', content: line });
@@ -136,8 +147,23 @@
         persist(res);
       })
       .catch(function () {
+        // One sentence for every failure on the page, and a way to try again without
+        // retyping: the error used to be worded differently here and in the question
+        // box, carried no retry, and threw away what the visitor had written.
         wait.className = 'msg bot';
         wait.innerHTML = '<p class="muted">' + esc(t.err) + '</p>';
+        var again = document.createElement('button');
+        again.type = 'button';
+        again.className = 'chip';
+        again.textContent = t.retry || 'Retry';
+        again.addEventListener('click', function () {
+          wait.parentNode && wait.parentNode.removeChild(wait);
+          if (!text) budget.value = String(b);
+          else msg.value = line;
+          form.requestSubmit();
+        });
+        wait.appendChild(again);
+        if (text) msg.value = line;
       })
       .then(function () { busy = false; send.disabled = false; });
   });
