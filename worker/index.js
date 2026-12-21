@@ -122,7 +122,12 @@ async function loadChatFor(env, question) {
     'var', 'mi', 'mı', 'mu', 'mü', 've', 'bir', 'icin', 'için', 'neler', 'hangi', 'fiyat', 'kac', 'kaç',
     'est', 'les', 'des', 'une', 'der', 'die', 'das', 'und', 'ist', 'gibt', 'es', 'v', 'na',
     'عايز', 'عاوز', 'عايزة', 'محتاج', 'محتاجة', 'بكام', 'كام', 'حاجة', 'ازاي', 'فين', 'ليه', 'مين',
-    'عندكو', 'ممكن', 'بدي', 'اريد', 'أريد', 'سمحت', 'لو', 'بس', 'هو', 'هي', 'انا', 'أنا', 'مش']);
+    'عندكو', 'ممكن', 'بدي', 'اريد', 'أريد', 'سمحت', 'لو', 'بس', 'هو', 'هي', 'انا', 'أنا', 'مش',
+    // "عنده/عندها" and the verbs of wanting are not products either.
+    'عنده', 'عندها', 'عندهم', 'اشتري', 'أشتري', 'اشترى', 'أشترى', 'بتاع', 'بتاعة',
+    // Sorting and quality words are orders, not products: "ارخص" alone is a question
+    // about what to sort, and answering "no offers with ارخص" hides the catalogue.
+    'ارخص', 'أرخص', 'اغلى', 'أغلى', 'اكبر', 'أكبر', 'اصغر', 'أصغر', 'احسن', 'أحسن', 'اجمد', 'أجمد']);
   const words = [...new Set(FOLD_W(question).split(' ').filter((w) => w.length >= 3 && !STOP.has(w)))].slice(0, 5);
   if (!words.length) return null;
   // Same bucketing as the build: latin letters stand alone, Arabic and Cyrillic share
@@ -721,7 +726,11 @@ export default {
         const asked = (snap && snap.words && snap.words[0]) || words0(question);
         // No content word at all ("ايه ارخص؟"): the honest answer is a question back,
         // not "there are no offers with ايه".
-        if (!asked) {
+        // A sentence that matched nothing is a question we did not understand, and
+        // "no offers with X" for a word the shopper never meant as a product reads as
+        // "the shop has nothing". Ask for the product instead. A short bare word keeps
+        // the honest not-found: there really is no offer with it.
+        if (!asked || looksLikeQuestion(question)) {
           const t = ASK_WHAT[lang] || ASK_WHAT.en;
           return json({ ok: true, mode: 'answer', answer: t, items: [], model: false, generated_at: null });
         }
