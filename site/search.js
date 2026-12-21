@@ -7,6 +7,9 @@
 // page at a real URL, and the first result does not wait for the whole catalogue.
 // Without JavaScript the page still shows the box and the popular terms.
 (function () {
+  // The data files are cached for a year, so their URL has to change with the build.
+  var __V = (document.documentElement.getAttribute('data-build') || '');
+  var qv = __V ? ('?v=' + __V) : '';
   var root = document.getElementById('search-root');
   if (!root) return;
 
@@ -95,7 +98,7 @@
   function loadImages(rows) {
     var buckets = imgBuckets(rows);
     return Promise.all(buckets.map(function (b) {
-      return fetch('/data/idx/img-' + encodeURIComponent(b) + '.json', { credentials: 'omit' })
+      return fetch('/data/idx/img-' + encodeURIComponent(b) + '.json' + qv, { credentials: 'omit' })
         .then(function (r) { return r.ok ? r.json() : {}; })
         .catch(function () { return {}; });
     })).then(function (maps) {
@@ -120,14 +123,14 @@
       + '</div></a>';
   }
 
-  var file = '/data/idx/w-' + encodeURIComponent(bucketOf(fold(q).split(' ')[0] || '_')) + '.json';
+  var file = '/data/idx/w-' + encodeURIComponent(bucketOf(fold(q).split(' ')[0] || '_')) + '.json' + qv;
 
   // The rest of a word's offers live in a second file per letter, fetched only when
   // someone asks for them, so the first screen stays small.
   var lastWord = '';
   function appendMore() {
     var b = bucketOf(fold(lastWord).split(' ')[0] || '_');
-    fetch('/data/idx/w-' + encodeURIComponent(b) + '-more.json', { credentials: 'omit' })
+    fetch('/data/idx/w-' + encodeURIComponent(b) + '-more.json' + qv, { credentials: 'omit' })
       .then(function (r) { return r.ok ? r.json() : {}; })
       .then(function (idx) {
         var e = idx[lastWord];
