@@ -11,7 +11,7 @@
 
    A picture that cannot be downloaded, or a machine without sharp, is not an error:
    that card keeps the chain's own URL and the page is built exactly as before. */
-import { mkdirSync, existsSync } from 'node:fs';
+import { mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
 export const THUMB_WIDTHS = [320, 640];
@@ -25,6 +25,13 @@ export async function buildThumbs(items, outDir, widths = THUMB_WIDTHS, opts = {
   // was made, so the caller's file count read a directory that was never created and
   // the picture budget was computed from nothing.
   mkdirSync(outDir, { recursive: true });
+  // What a previous build already made, by offer id. The download is the expensive
+  // part of this step, not the resize: without this, every build fetched all 1,334
+  // pictures again - and every language pass fetched them again, five times a run.
+  // A file that is on disk is a file we do not fetch.
+  const manifestPath = `${outDir}/manifest.json`;
+  let prev = {};
+  try { prev = JSON.parse(readFileSync(manifestPath, 'utf8')) || {}; } catch { prev = {}; }
   let sharp;
   // AV_NO_SHARP forces the fallback on a machine that does have sharp, so the test
   // can prove the path a CI box without the image library would take.
@@ -46,6 +53,12 @@ export async function buildThumbs(items, outDir, widths = THUMB_WIDTHS, opts = {
   const one = async ({ id, url }) => {
     stats.attempted++;
     if (!id || !url || !/^https?:/.test(url)) { stats.failed++; return; }
+    const had = prev[id];
+    if (had && had.files && widths.every((w) => had.files[w] && existsSync(`${outDir}/${had.files[w]}`))) {
+      map.set(id, had);
+      stats.cached = (stats.cached || 0) + 1;
+      return;
+    }
     try {
       // Watsons and Vatan answer 403 to a plain fetch and 200 to a browser asking for
       // an image from their own page, so the request looks like that one.
@@ -89,5 +102,13 @@ export async function buildThumbs(items, outDir, widths = THUMB_WIDTHS, opts = {
     }
   };
   await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, lane));
+  // The manifest is the cache's index: it records which file belongs to which offer,
+  // so the next build (and the next language pass) can skip the fetch entirely.
+  try {
+    const out = {};
+    for (const [id, v] of map) out[id] = v;
+    for (const [id, v] of Object.entries(prev)) if (!out[id]) out[id] = v;
+    writeFileSync(manifestPath, JSON.stringify(out));
+  } catch { /* a cache that cannot be written costs time, never correctness */ }
   return { map, stats };
 }
