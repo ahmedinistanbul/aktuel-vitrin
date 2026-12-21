@@ -1,13 +1,13 @@
 /* Aktüel Vitrin — three-language supermarket deals site */
 :root {
-  --bg: #FAF6F0;
+  --bg: #F6F7F4;   /* the one page ground, the same value vitrin.css uses */
   --card: #FFFFFF;
-  --ink: #14181F;
+  --ink: #103D2C;  /* the one text colour */
   --muted: #52645A;   /* was #6B7280, 4.39:1 */
   --warn: #8A5A00;    /* on #FFF6E0, 5.51:1 - it was not defined at all */
   --lime-ink: #103D2C; /* any text on the lime, 11.9:1 - the search page had no name for it */
   --focus: #1F6B4A;    /* one focus colour, so a ring looks the same on every page */
-  --line: #EBE2D6;
+  --line: #DCE3DC;
   --accent: #E11D48;
   --bim: #E30613;
   --sok: #0A66B8;
@@ -35,7 +35,7 @@ img { max-width: 100%; display: block; }
   backdrop-filter: saturate(180%) blur(12px);
   border-bottom: 1px solid var(--line);
 }
-.head-in { display: flex; align-items: center; gap: 10px; min-height: 58px; height: auto; padding-block: 4px; }
+.head-in { display: flex; align-items: center; gap: 10px; min-height: 64px; height: 64px; padding-block: 0; }
 .brand { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 800; font-size: 17px; letter-spacing: -0.02em; }
 .brand .dot {
   width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center;
@@ -204,11 +204,11 @@ select.sortsel {
 
 /* ===== Direction 01 "Fresh Market" layer ===== */
 :root {
-  --bg: #F1F5F2;
+  --bg: #F6F7F4;   /* one ground for every page */
   --card: #FFFFFF;
-  --ink: #14251C;
+  --ink: #103D2C;  /* one ink for every page */
   --muted: #607067;
-  --line: #D9E3DC;
+  --line: #DCE3DC;
   --accent: #C52235;
   --bim: #C8102E;
   --sok: #FFD500;
@@ -216,7 +216,7 @@ select.sortsel {
   --lime: #D5F65B;
   --disc: #C52235;
   --disc-bg: #FCE9EC;
-  --img-bg: #F5F7F5;
+  --img-bg: #EFF2ED;
   --radius: 14px;
 }
 body { background: var(--bg); color: var(--ink); }
@@ -224,7 +224,7 @@ body { background: var(--bg); color: var(--ink); }
 
 /* header */
 .site-head { background: #fff; border-bottom: 1px solid var(--line); }
-.head-in { height: auto; min-height: 56px; }
+.head-in { height: 64px; min-height: 64px; }
 .brand { color: var(--brand); font-weight: 800; }
 .brand .dot { background: var(--brand); border-radius: 8px; color: var(--lime); }
 .lang { border-color: var(--line); background: #fff; }
