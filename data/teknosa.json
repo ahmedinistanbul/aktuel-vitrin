@@ -1,25 +1,25 @@
 {
  "chain": "teknosa",
  "source_url": "https://www.teknosa.com/tekno-firsat",
- "read_at": "2026-12-20T04:42:30.000Z",
+ "read_at": "2026-12-21T03:44:00.000Z",
  "read_by": "browser (our own session, five category pages, first page only, human pace)",
  "catalog": "Kategori sayfaları: Telefon & Aksesuar, Bilgisayar & Tablet, TV/Ses/Görüntü, Beyaz Eşya, Elektrikli Ev Aletleri",
  "cards": null,
  "unpriced": 0,
- "count": 118,
+ "count": 131,
  "items": [
   {
    "id": "100000053803",
    "title": "Samsung Galaxy Tab S10 FE 8/128 GB Gray Tablet - SM-X520",
    "brand": "Samsung",
    "unit": "",
-   "price": 24499,
-   "was": null,
+   "price": 24450,
+   "was": 24850,
    "category": "Tablet",
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000053803/100000053803_0_MC/104115746.jpg",
    "url": "https://www.teknosa.com/samsung-galaxy-tab-s10-fe-8128-gb-gray-tablet-sm-x520-p-100000053803",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000053813",
@@ -32,7 +32,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000053813/100000053813_0_MC/108559814.jpg",
    "url": "https://www.teknosa.com/samsung-galaxy-tab-s10-fe-8128-gb-navy-tablet-sm-x520-p-100000053813",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000053823",
@@ -40,25 +40,25 @@
    "brand": "Samsung",
    "unit": "",
    "price": 31799,
-   "was": 32349,
+   "was": null,
    "category": "Tablet",
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000053823/100000053823_0_MC/104115719.jpg",
    "url": "https://www.teknosa.com/samsung-galaxy-tab-s10-fe-12256-gb-navy-tablet-sm-x520-p-100000053823",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000054491",
    "title": "Roborock S8 Pro Beyaz Robot Süpürge",
    "brand": "Roborock",
    "unit": "",
-   "price": 15699,
-   "was": null,
+   "price": 15898,
+   "was": 16999,
    "category": "Elektrikli Süpürge",
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000054491/100000054491_3_MC/105461232.jpg",
    "url": "https://www.teknosa.com/roborock-s8-pro-beyaz-robot-supurge-p-100000054491",
    "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000054493",
@@ -71,20 +71,20 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000054493/100000054493_0_MC/f9480f1b.jpg",
    "url": "https://www.teknosa.com/roborock-q-revo-l-beyaz-robot-supurge-p-100000054493",
    "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000054500",
    "title": "Roborock Q8 Max Pro Beyaz",
    "brand": "Roborock",
    "unit": "",
-   "price": 18499,
-   "was": null,
+   "price": 17499,
+   "was": 18499,
    "category": "Elektrikli Süpürge",
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000054500/100000054500_0_MC/46656a18.jpg",
    "url": "https://www.teknosa.com/roborock-q8-max-pro-beyaz-p-100000054500",
    "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000054891",
@@ -97,7 +97,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000054891/100000054891_0_MC/113814706.jpg",
    "url": "https://www.teknosa.com/samsung-65q7f5-65-165-ekran-4k-uhd-qled-tv-p-100000054891",
    "page": "https://www.teknosa.com/televizyon-ses-goruntu-sistemleri-c-101",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000055023",
@@ -110,7 +110,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000055023/100000055023_0_MC/aa61905a.jpg",
    "url": "https://www.teknosa.com/tcl-65-c6k-premium-qd-mini-led-tv-p-100000055023",
    "page": "https://www.teknosa.com/televizyon-ses-goruntu-sistemleri-c-101",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000055054",
@@ -123,7 +123,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000055054/100000055054_0_MC/105329153.jpg",
    "url": "https://www.teknosa.com/philips-ambilight-tv-65oled76012-4k-uhd-oled-164cm-65-smart-tv-dolby-vision-dolby-atmos-titan-os-p-100000055054",
    "page": "https://www.teknosa.com/televizyon-ses-goruntu-sistemleri-c-101",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000055403",
@@ -136,7 +136,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000055403/100000055403_0_MC/3a412797.jpg",
    "url": "https://www.teknosa.com/dijitsu-db80rre-retro-47-l-tek-kapili-kirmizi-mini-buzdolabi-p-100000055403",
    "page": "https://www.teknosa.com/beyaz-esya-ankastre-c-103",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000055773",
@@ -149,7 +149,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000055773/100000055773_0_MC/122782782.jpg",
    "url": "https://www.teknosa.com/grundig-gpdh-9635-kurutma-makinesi-p-100000055773",
    "page": "https://www.teknosa.com/beyaz-esya-ankastre-c-103",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000056880",
@@ -162,7 +162,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000056880/100000056880_0_MC/109563086.jpg",
    "url": "https://www.teknosa.com/honor-pad-10-8gb-ram-256gb-121-gri-tablet-p-100000056880",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000058074",
@@ -175,7 +175,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000058074/100000058074_0_MC/114403998.jpg",
    "url": "https://www.teknosa.com/bosch-wqg25201tr-serie-4-10-kg-isi-pompali-kurutma-makinesi-p-100000058074",
    "page": "https://www.teknosa.com/beyaz-esya-ankastre-c-103",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000058759",
@@ -188,7 +188,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000058759/100000058759_0_MC/117160106.jpg",
    "url": "https://www.teknosa.com/apple-iphone-17-pro-256gb-abis-akilli-telefon-p-100000058759",
    "page": "https://www.teknosa.com/telefon-c-100",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000058764",
@@ -201,7 +201,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000058764/100000058764_0_MC/117160424.jpg",
    "url": "https://www.teknosa.com/apple-iphone-17-pro-256gb-gumus-akilli-telefon-p-100000058764",
    "page": "https://www.teknosa.com/telefon-c-100",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000058776",
@@ -214,7 +214,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000058776/100000058776_0_MC/117159602.jpg",
    "url": "https://www.teknosa.com/apple-iphone-17-pro-max-256gb-kozmik-turuncu-akilli-telefon-p-100000058776",
    "page": "https://www.teknosa.com/telefon-c-100",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000058785",
@@ -227,7 +227,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000058785/100000058785_0_MC/117160472.jpg",
    "url": "https://www.teknosa.com/apple-iphone-17-pro-256gb-kozmik-turuncu-akilli-telefon-p-100000058785",
    "page": "https://www.teknosa.com/telefon-c-100",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000058791",
@@ -240,20 +240,20 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000058791/100000058791_0_MC/117159905.jpg",
    "url": "https://www.teknosa.com/apple-iphone-17-pro-max-256gb-gumus-akilli-telefon-p-100000058791",
    "page": "https://www.teknosa.com/telefon-c-100",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000058886",
    "title": "Apple Airpods Pro 3. Nesil MFHP4TU/A Bluetooth Kulak İçi Kulaklık",
    "brand": "Apple",
    "unit": "",
-   "price": 13215,
+   "price": 13287,
    "was": null,
    "category": "Bluetooth Kulaklık",
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000058886/100000058886_0_MC/117190635.jpg",
    "url": "https://www.teknosa.com/apple-airpods-pro-3-nesil-mfhp4tua-bluetooth-kulak-ici-kulaklik-p-100000058886",
    "page": "https://www.teknosa.com/telefon-c-100",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000059041",
@@ -266,7 +266,20 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000059041/100000059041_0_MC/0a6dbcf2.jpg",
    "url": "https://www.teknosa.com/logitech-mx-master-4-kablosuz-performans-mouse-grafit-p-100000059041",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
+  },
+  {
+   "id": "100000059491",
+   "title": "Grundig Si 5050 2400 Watt Buharlı El Ütüsü",
+   "brand": "Grundig",
+   "unit": "",
+   "price": 2799,
+   "was": null,
+   "category": "Ütü, Ütü Masası",
+   "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000059491/100000059491_0_MC/121328727.jpg",
+   "url": "https://www.teknosa.com/grundig-si-5050-2400-watt-buharli-el-utusu-p-100000059491",
+   "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000059565",
@@ -279,7 +292,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000059565/100000059565_0_MC/113645927.jpg",
    "url": "https://www.teknosa.com/dyson-v16-piston-animal-kablosuz-supurge-mat-siyahbakir-p-100000059565",
    "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000059593",
@@ -292,7 +305,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000059593/100000059593_3_MC/121383413.jpg",
    "url": "https://www.teknosa.com/dyson-v16-piston-animal-submarine-islak-kuru-kablosuz-supurge-mat-siyahbakir-p-100000059593",
    "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000059687",
@@ -305,7 +318,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000059687/100000059687_5_MC/119948241.jpg",
    "url": "https://www.teknosa.com/jbl-partybox-720-bluetooth-hoparlor-siyah-p-100000059687",
    "page": "https://www.teknosa.com/televizyon-ses-goruntu-sistemleri-c-101",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000059778",
@@ -318,7 +331,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000059778/100000059778_1_MC/119776700.jpg",
    "url": "https://www.teknosa.com/logitech-mx-master-4-for-mac-kablosuz-performans-mouse-acik-gri-910-007563-p-100000059778",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000059823",
@@ -331,7 +344,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000059823/100000059823_0_MC/122872683.jpg",
    "url": "https://www.teknosa.com/grundig-50-gq-750a-50-127-ekran-4k-uhd-google-smart-qled-tv-p-100000059823",
    "page": "https://www.teknosa.com/televizyon-ses-goruntu-sistemleri-c-101",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000060343",
@@ -344,33 +357,33 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000060343/100000060343_0_MC/161072963.jpg",
    "url": "https://www.teknosa.com/philips-xv511301-one-up-elektrikli-mop-p-100000060343",
    "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
-   "read_at": "2026-12-20T04:42:30.000Z"
-  },
-  {
-   "id": "100000060370",
-   "title": "Philips EP8757/20 Tam Otomatik Espresso Makinesi",
-   "brand": "Philips",
-   "unit": "",
-   "price": 37399,
-   "was": null,
-   "category": "Kahve Makinesi",
-   "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000060370/100000060370_0_MC/152190928.jpg",
-   "url": "https://www.teknosa.com/philips-ep875720-tam-otomatik-espresso-makinesi-p-100000060370",
-   "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000060696",
    "title": "Samsung Galaxy Tab S10 Lite SM-X400 6GB RAM 128GB Gümüş Tablet",
    "brand": "Samsung",
    "unit": "",
-   "price": 17730,
+   "price": 17725,
    "was": null,
    "category": "Tablet",
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000060696/100000060696_0_MC/135885666.jpg",
    "url": "https://www.teknosa.com/samsung-galaxy-tab-s10-lite-sm-x400-6gb-ram-128gb-gumus-tablet-p-100000060696",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
+  },
+  {
+   "id": "100000060907",
+   "title": "Grundig TKM 1551 S Tekli Türk Kahve Makinesi Siyah",
+   "brand": "Grundig",
+   "unit": "",
+   "price": 1699,
+   "was": 1899,
+   "category": "Kahve Makinesi",
+   "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000060907/100000060907_0_MC/139392856.jpg",
+   "url": "https://www.teknosa.com/grundig-tkm-1551-s-tekli-turk-kahve-makinesi-siyah-p-100000060907",
+   "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000060969",
@@ -383,7 +396,33 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000060969/100000060969_0_MC/128347944.jpg",
    "url": "https://www.teknosa.com/dyson-spotscrub-ai-islakkuru-robot-supurge-p-100000060969",
    "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
+  },
+  {
+   "id": "100000061534",
+   "title": "Grundig TCM 7065 K İkili Çelik Türk Kahve Makinesi",
+   "brand": "Grundig",
+   "unit": "",
+   "price": 9499,
+   "was": null,
+   "category": "Kahve Makinesi",
+   "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000061534/100000061534_0_MC/138539763.jpg",
+   "url": "https://www.teknosa.com/grundig-tcm-7065-k-ikili-celik-turk-kahve-makinesi-p-100000061534",
+   "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
+   "read_at": "2026-12-21T03:44:00.000Z"
+  },
+  {
+   "id": "100000061535",
+   "title": "Grundig VCP 8331 HyperClean Dikey Şarjlı Süpürge",
+   "brand": "Grundig",
+   "unit": "",
+   "price": 12999,
+   "was": 13999,
+   "category": "Elektrikli Süpürge",
+   "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000061535/100000061535_0_MC/33d90e33.jpg",
+   "url": "https://www.teknosa.com/grundig-vcp-8331-hyperclean-dikey-sarjli-supurge-p-100000061535",
+   "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000061766",
@@ -396,7 +435,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000061766/100000061766_0_MC/136141935.jpg",
    "url": "https://www.teknosa.com/apple-13-inch-macbook-air-m5-chip-10-core-cpu-8-core-gpu-16gb-512gb-ssd-midnight-mdhe4tua-p-100000061766",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000061767",
@@ -409,7 +448,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000061767/100000061767_0_MC/136141923.jpg",
    "url": "https://www.teknosa.com/apple-13-inch-macbook-air-m5-chip-10-core-cpu-8-core-gpu-16gb-512gb-ssd-sky-blue-mdhh4tua-p-100000061767",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000062307",
@@ -422,7 +461,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000062307/100000062307_0_MC/154605517.jpg",
    "url": "https://www.teknosa.com/preo-pr32ec2000f-32-82-cm-ekran-uydulu-hd-led-tv-p-100000062307",
    "page": "https://www.teknosa.com/televizyon-ses-goruntu-sistemleri-c-101",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000062316",
@@ -435,7 +474,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000062316/100000062316_5_MC/140099874.jpg",
    "url": "https://www.teknosa.com/roborock-qrevo-l-pro-akilli-robot-supurge-p-100000062316",
    "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000062747",
@@ -448,7 +487,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000062747/100000062747_0_MC/141694474.jpg",
    "url": "https://www.teknosa.com/tcl-65p7lgtv-65-165-ekran-4k-uhd-google-qled-tv-p-100000062747",
    "page": "https://www.teknosa.com/televizyon-ses-goruntu-sistemleri-c-101",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000062748",
@@ -461,7 +500,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000062748/100000062748_0_MC/141694758.jpg",
    "url": "https://www.teknosa.com/tcl-55p8lgtv-55-139-ekran-4k-uhd-google-qled-tv-p-100000062748",
    "page": "https://www.teknosa.com/televizyon-ses-goruntu-sistemleri-c-101",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000062752",
@@ -474,7 +513,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000062752/100000062752_0_MC/141695090.jpg",
    "url": "https://www.teknosa.com/tcl-65p8lgtv-65-165-ekran-4k-uhd-google-qled-tv-p-100000062752",
    "page": "https://www.teknosa.com/televizyon-ses-goruntu-sistemleri-c-101",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000062883",
@@ -487,7 +526,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000062883/100000062883_0_MC/143482496.jpg",
    "url": "https://www.teknosa.com/tcl-75c8l-75-190-ekran-zeroborder-4k-google-sqd-miniled-tv-p-100000062883",
    "page": "https://www.teknosa.com/televizyon-ses-goruntu-sistemleri-c-101",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000062917",
@@ -500,7 +539,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000062917/100000062917_0_MC/150614546.jpg",
    "url": "https://www.teknosa.com/lg-oled65b65laapdz-65-165-ekran-4k-uhd-webos-smart-oled-tv-p-100000062917",
    "page": "https://www.teknosa.com/televizyon-ses-goruntu-sistemleri-c-101",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000062925",
@@ -513,7 +552,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000062925/100000062925_0_MC/147139667.jpg",
    "url": "https://www.teknosa.com/lg-55qned70b6capez-55-139-ekran-4k-uhd-webos-smart-miniled-tv-p-100000062925",
    "page": "https://www.teknosa.com/televizyon-ses-goruntu-sistemleri-c-101",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000062934",
@@ -526,7 +565,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000062934/100000062934_0_MC/270b7342.jpg",
    "url": "https://www.teknosa.com/lg-75qned7eb3aapez-75-190-ekran-4k-uhd-webos-smart-miniled-tv-p-100000062934",
    "page": "https://www.teknosa.com/televizyon-ses-goruntu-sistemleri-c-101",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000062935",
@@ -539,7 +578,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000062935/100000062935_0_MC/150614301.jpg",
    "url": "https://www.teknosa.com/lg-65qned70b6capez-65-165-ekran-4k-uhd-webos-smart-miniled-tv-p-100000062935",
    "page": "https://www.teknosa.com/televizyon-ses-goruntu-sistemleri-c-101",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000063075",
@@ -552,7 +591,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000063075/100000063075_0_MC/153449842.jpg",
    "url": "https://www.teknosa.com/acer-aspire-lite-al15-32-n4500-fhd-uma-4gb-ram-128-ssd-156-w11h-notebook-p-100000063075",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000063225",
@@ -565,20 +604,20 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000063225/100000063225_0_MC/161244846.jpg",
    "url": "https://www.teknosa.com/lg-oled65g64lwapdz-65-165-ekran-4k-uhd-webos-smart-oled-tv-p-100000063225",
    "page": "https://www.teknosa.com/televizyon-ses-goruntu-sistemleri-c-101",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
-   "id": "100000063228",
-   "title": "Logitech M850 L Signature Comfort Plus Beyaz Kablosuz Mouse 910-007716",
-   "brand": "Logitech",
+   "id": "100000063393",
+   "title": "Grundig KVA 9230 Delisia Coffee Tam Otomatik Süt Hazneli Espresso Makinesi",
+   "brand": "Grundig",
    "unit": "",
-   "price": 2959,
-   "was": null,
-   "category": "Mouse",
-   "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000063228/100000063228_0_MC/154465376.jpg",
-   "url": "https://www.teknosa.com/logitech-m850-l-signature-comfort-plus-beyaz-kablosuz-mouse-910-007716-p-100000063228",
-   "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "price": 28999,
+   "was": 34999,
+   "category": "Kahve Makinesi",
+   "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000063393/100000063393_0_MC/151442314.jpg",
+   "url": "https://www.teknosa.com/grundig-kva-9230-delisia-coffee-tam-otomatik-sut-hazneli-espresso-makinesi-p-100000063393",
+   "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000064227",
@@ -591,7 +630,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000064227/100000064227_0_MC/1199bb92.jpg",
    "url": "https://www.teknosa.com/acer-aspire-lite-al15-48-ryz7-5825-8gb-ram-512gb-ssd-156-fhd-uma-w11h-notebook-p-100000064227",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000065149",
@@ -604,7 +643,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000065149/100000065149_0_MC/157360315.jpg",
    "url": "https://www.teknosa.com/apple-iphone-18-pro-256gb-siyah-akilli-telefon-p-100000065149",
    "page": "https://www.teknosa.com/telefon-c-100",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000065168",
@@ -617,7 +656,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000065168/100000065168_0_MC/157361052.jpg",
    "url": "https://www.teknosa.com/apple-iphone-18-pro-max-256gb-siyah-akilli-telefon-p-100000065168",
    "page": "https://www.teknosa.com/telefon-c-100",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000065169",
@@ -630,7 +669,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000065169/100000065169_0_MC/157361144.jpg",
    "url": "https://www.teknosa.com/apple-iphone-18-pro-max-256gb-buzul-rengi-akilli-telefon-p-100000065169",
    "page": "https://www.teknosa.com/telefon-c-100",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000065177",
@@ -643,7 +682,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000065177/100000065177_0_MC/157361492.jpg",
    "url": "https://www.teknosa.com/apple-iphone-18-pro-max-512gb-burgonya-akilli-telefon-p-100000065177",
    "page": "https://www.teknosa.com/telefon-c-100",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000065179",
@@ -656,20 +695,20 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000065179/100000065179_0_MC/157360361.jpg",
    "url": "https://www.teknosa.com/apple-iphone-18-pro-256gb-burgonya-akilli-telefon-p-100000065179",
    "page": "https://www.teknosa.com/telefon-c-100",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000065182",
    "title": "Apple iPhone 18 Pro Max 256GB Burgonya Akıllı Telefon",
    "brand": "Apple",
    "unit": "",
-   "price": 155399,
+   "price": 157390,
    "was": null,
    "category": "iPhone 18 Pro Max",
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000065182/100000065182_0_MC/157361098.jpg",
    "url": "https://www.teknosa.com/apple-iphone-18-pro-max-256gb-burgonya-akilli-telefon-p-100000065182",
    "page": "https://www.teknosa.com/telefon-c-100",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000065192",
@@ -682,7 +721,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000065192/100000065192_0_MC/157361190.jpg",
    "url": "https://www.teknosa.com/apple-iphone-18-pro-max-256gb-gumus-akilli-telefon-p-100000065192",
    "page": "https://www.teknosa.com/telefon-c-100",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000065198",
@@ -695,7 +734,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000065198/100000065198_0_MC/157360408.jpg",
    "url": "https://www.teknosa.com/apple-iphone-18-pro-256gb-buzul-rengi-akilli-telefon-p-100000065198",
    "page": "https://www.teknosa.com/telefon-c-100",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000065223",
@@ -708,7 +747,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000065223/100000065223_0_MC/157360730.jpg",
    "url": "https://www.teknosa.com/apple-iphone-18-pro-512gb-burgonya-akilli-telefon-p-100000065223",
    "page": "https://www.teknosa.com/telefon-c-100",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000065541",
@@ -721,7 +760,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000065541/100000065541_0_MC/164274164.jpg",
    "url": "https://www.teknosa.com/logitech-mk880-signature-comfort-plus-siyah-kablosuz-klavye-mouse-seti-p-100000065541",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000065628",
@@ -734,7 +773,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000065628/100000065628_0_MC/122051623.jpg",
    "url": "https://www.teknosa.com/acer-nitro-anv15-52-intel-core-i9-13900h-156-fhd-165hz-32gb-ram-1tb-ssd-geforce-rtx-5060-8gb-windows-11-home-gaming-notebook-p-100000065628",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000065662",
@@ -747,7 +786,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000065662/100000065662_0_MC/161259038.jpg",
    "url": "https://www.teknosa.com/acer-aspire-lite-al16-54-c5120-16-fhd-16gb-ram-512gb-ssd-windows-11-notebook-p-100000065662",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000065977",
@@ -760,7 +799,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000065977/100000065977_0_MC/126993447.jpg",
    "url": "https://www.teknosa.com/acer-nitro-v-15-intel-core-i5-13420h16gb-ram-1tb-ssd-rtx-5050-8gb-156-fhd-w11h-gaming-notebook-p-100000065977",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "100000065981",
@@ -773,7 +812,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/100000065981/100000065981_1_MC/151901668.jpg",
    "url": "https://www.teknosa.com/philips-ac072010-pureprotect-lite-700-serisi-hava-temizleyici-p-100000065981",
    "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "110240515",
@@ -786,7 +825,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/110240515/110240515_0_MC/29707277.jpg",
    "url": "https://www.teknosa.com/goldmaster-mini-ranger-plus-fhd-pvr-uydu-alicisi-p-110240515",
    "page": "https://www.teknosa.com/televizyon-ses-goruntu-sistemleri-c-101",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "110240785",
@@ -799,7 +838,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/110240785/110240785_0_MC/35851083.jpg",
    "url": "https://www.teknosa.com/next-kanky-hd-uydu-alicisi-p-110240785",
    "page": "https://www.teknosa.com/televizyon-ses-goruntu-sistemleri-c-101",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "115019085",
@@ -812,20 +851,20 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/115019085/115019085_0_MC/33341657.jpg",
    "url": "https://www.teknosa.com/dijitsu-db50-45-lt-mini-buzdolabi-p-115019085",
    "page": "https://www.teknosa.com/beyaz-esya-ankastre-c-103",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "115019184",
    "title": "Dijitsu DBD200 Tmf Buzdolabı",
    "brand": "Dijitsu",
    "unit": "",
-   "price": 15799,
+   "price": 19599,
    "was": null,
    "category": "Buzdolabı",
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/115019184/115019184_0_MC/70548245.png",
    "url": "https://www.teknosa.com/dijitsu-dbd200-tmf-buzdolabi-p-115019184",
    "page": "https://www.teknosa.com/beyaz-esya-ankastre-c-103",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "115025678",
@@ -838,7 +877,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/115025678/115025678_0_MC/119662330.jpg",
    "url": "https://www.teknosa.com/lg-gc-v31ffchjaevpltk-gardirop-tipi-buzdolabi-p-115025678",
    "page": "https://www.teknosa.com/beyaz-esya-ankastre-c-103",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "115031120",
@@ -851,7 +890,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/115031120/115031120_0_MC/154833997.jpg",
    "url": "https://www.teknosa.com/bosch-sms26dw00t-serie-2-6-programli-bulasik-makinesi-beyaz-p-115031120",
    "page": "https://www.teknosa.com/beyaz-esya-ankastre-c-103",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "115037801",
@@ -864,7 +903,20 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/115037801/115037801_0_MC/72509247.jpg",
    "url": "https://www.teknosa.com/grundig-gpdf-5711-5-prg-e-enerji-14-kisilik-beyaz-bulasik-makinesi-p-115037801",
    "page": "https://www.teknosa.com/beyaz-esya-ankastre-c-103",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
+  },
+  {
+   "id": "115040868",
+   "title": "Philips PowerPro City FC9331/07 Toz Torbasız Elektrikli Süpürge",
+   "brand": "Philips",
+   "unit": "",
+   "price": 8799,
+   "was": null,
+   "category": "Elektrikli Süpürge",
+   "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/115040868/115040868_0_MC/e2d25305.jpg",
+   "url": "https://www.teknosa.com/philips-powerpro-city-fc933107-toz-torbasiz-elektrikli-supurge-p-115040868",
+   "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "115042004",
@@ -877,7 +929,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/115042004/115042004_0_MC/147042527.jpg",
    "url": "https://www.teknosa.com/dreame-r20-sarjli-supurge-p-115042004",
    "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "115042219",
@@ -890,7 +942,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/115042219/115042219_0_MC/145999881.jpg",
    "url": "https://www.teknosa.com/philips-xd311009-torbali-elektrikli-supurge-p-115042219",
    "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "115042225",
@@ -903,7 +955,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/115042225/115042225_0_MC/81898006.jpg",
    "url": "https://www.teknosa.com/dyson-v15-detect-absolute-sarjli-supurge-p-115042225",
    "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "115042229",
@@ -916,20 +968,46 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/115042229/115042229_0_MC/96501260.jpg",
    "url": "https://www.teknosa.com/dyson-v15s-detect-submarine-sarinikel-islak-kuru-sarjli-supurge-p-115042229",
    "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
+  },
+  {
+   "id": "115049120",
+   "title": "Grundig VCW 8430 Islak Kuru Dik Şarjlı Süpürge",
+   "brand": "Grundig",
+   "unit": "",
+   "price": 13997,
+   "was": null,
+   "category": "Elektrikli Süpürge",
+   "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/115049120/115049120_0_MC/102797704.jpg",
+   "url": "https://www.teknosa.com/grundig-vcw-8430-islak-kuru-dik-sarjli-supurge-p-115049120",
+   "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
+   "read_at": "2026-12-21T03:44:00.000Z"
+  },
+  {
+   "id": "115049121",
+   "title": "Grundig VCP 9431 Pro Otomatik Toz Hazneli Dik Şarjlı Süpürge",
+   "brand": "Grundig",
+   "unit": "",
+   "price": 22999,
+   "was": null,
+   "category": "Elektrikli Süpürge",
+   "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/115049121/115049121_0_MC/93218804.jpg",
+   "url": "https://www.teknosa.com/grundig-vcp-9431-pro-otomatik-toz-hazneli-dik-sarjli-supurge-p-115049121",
+   "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "115049240",
    "title": "Dyson Washg1 (Parlak Mavi / Mat Siyah) Islak Temizleme Özellikli Zemin Temizleyici",
    "brand": "Dyson",
    "unit": "",
-   "price": 17979,
+   "price": 17969,
    "was": null,
    "category": "Elektrikli Süpürge",
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/115049240/115049240_0_MC/93128301.jpg",
    "url": "https://www.teknosa.com/dyson-washg1-parlak-mavi-mat-siyah-islak-temizleme-ozellikli-zemin-temizleyici-p-115049240",
    "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "115049340",
@@ -942,7 +1020,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/115049340/115049340_0_MC/146072094.jpg",
    "url": "https://www.teknosa.com/philips-xw946311-aqua-trio-9000-sarjli-supurge-p-115049340",
    "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "115049453",
@@ -955,7 +1033,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/115049453/115049453_0_MC/146055461.jpg",
    "url": "https://www.teknosa.com/philips-xb918507-marathon-ultimate-toz-torbasiz-supurge-p-115049453",
    "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "115060150",
@@ -968,7 +1046,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/115060150/115060150_0_MC/85127477.jpg",
    "url": "https://www.teknosa.com/preo-home-prf150-midi-firin-p-115060150",
    "page": "https://www.teknosa.com/beyaz-esya-ankastre-c-103",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "115080009",
@@ -981,7 +1059,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/115080009/115080009_0_MC/164597597.jpg",
    "url": "https://www.teknosa.com/electrolux-elt9ve52u0-buzdolabi-p-115080009",
    "page": "https://www.teknosa.com/beyaz-esya-ankastre-c-103",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "115080213",
@@ -994,7 +1072,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/115080213/115080213_0_MC/67022187.jpg",
    "url": "https://www.teknosa.com/lg-gn-h702hlhu-506-l-e-enerji-sinifi-no-frost-ustten-donduruculu-inox-buzdolabi-p-115080213",
    "page": "https://www.teknosa.com/beyaz-esya-ankastre-c-103",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "115080378",
@@ -1007,7 +1085,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/115080378/115080378_0_MC/5fa0edab.png",
    "url": "https://www.teknosa.com/bosch-gsv33vwe0n-7-cekmeceli-derin-dondurucu-p-115080378",
    "page": "https://www.teknosa.com/beyaz-esya-ankastre-c-103",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "115083106",
@@ -1020,7 +1098,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/115083106/115083106_0_MC/e33a3c04.jpg",
    "url": "https://www.teknosa.com/bosch-kgn76cie0n-seri-6-alttan-donduruculu-inox-xl-buzdolabi-p-115083106",
    "page": "https://www.teknosa.com/beyaz-esya-ankastre-c-103",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "115085232",
@@ -1033,7 +1111,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/115085232/115085232_0_MC/3caded68e8b74a0783e4fd395d15a1ab.jpg",
    "url": "https://www.teknosa.com/lg-gc-b569blczapzpltk-499-lt-inox-70cm-buzdolabi-p-115085232",
    "page": "https://www.teknosa.com/beyaz-esya-ankastre-c-103",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "115088604",
@@ -1046,7 +1124,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/115088604/115088604_3_MC/66883103.png",
    "url": "https://www.teknosa.com/grundig-gprnd-47731-i-inox-duo-no-frost-buzdolabi-p-115088604",
    "page": "https://www.teknosa.com/beyaz-esya-ankastre-c-103",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "115131016",
@@ -1059,7 +1137,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/115131016/115131016_0_MC/86340994.jpg",
    "url": "https://www.teknosa.com/grundig-gmf2211alb-izgara-fonksiyonlu-mikrodalga-firin-p-115131016",
    "page": "https://www.teknosa.com/beyaz-esya-ankastre-c-103",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "115186990",
@@ -1072,20 +1150,72 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/115186990/115186990_0_MC/8a17547a.png",
    "url": "https://www.teknosa.com/samsung-nk24c5070usur-ankastre-davlumbaz-p-115186990",
    "page": "https://www.teknosa.com/beyaz-esya-ankastre-c-103",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "120075588",
    "title": "Philips Ep5547/90 Tam Otomatik Espresso Makinesi",
    "brand": "Philips",
    "unit": "",
-   "price": 23449,
+   "price": 24789,
    "was": null,
    "category": "Kahve Makinesi",
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/120075588/120075588_0_MC/146054832.jpg",
    "url": "https://www.teknosa.com/philips-ep554790-tam-otomatik-espresso-makinesi-p-120075588",
    "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
+  },
+  {
+   "id": "120131190",
+   "title": "Grundig Kva 7230 Delisia Coffee Entegre Süt Hazneli Tam Otomatik Espresso Makinesi",
+   "brand": "Grundig",
+   "unit": "",
+   "price": 19999,
+   "was": null,
+   "category": "Kahve Makinesi",
+   "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/120131190/120131190_0_MC/80547333.jpg",
+   "url": "https://www.teknosa.com/grundig-kva-7230-delisia-coffee-entegre-sut-hazneli-tam-otomatik-espresso-makinesi-p-120131190",
+   "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
+   "read_at": "2026-12-21T03:44:00.000Z"
+  },
+  {
+   "id": "120131459",
+   "title": "Grundig KVA 8230 Delisia Coffee Inox Tam Otomatik Espresso Makinesi",
+   "brand": "Grundig",
+   "unit": "",
+   "price": 19999,
+   "was": 21849,
+   "category": "Kahve Makinesi",
+   "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/120131459/120131459_0_MC/96235625.jpg",
+   "url": "https://www.teknosa.com/grundig-kva-8230-delisia-coffee-inox-tam-otomatik-espresso-makinesi-p-120131459",
+   "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
+   "read_at": "2026-12-21T03:44:00.000Z"
+  },
+  {
+   "id": "120133624",
+   "title": "Grundig CM 7460 Kahve Öğütücü",
+   "brand": "Grundig",
+   "unit": "",
+   "price": 949,
+   "was": null,
+   "category": "Kahve Makinesi",
+   "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/120133624/120133624_0_MC/88331373.jpg",
+   "url": "https://www.teknosa.com/grundig-cm-7460-kahve-ogutucu-p-120133624",
+   "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
+   "read_at": "2026-12-21T03:44:00.000Z"
+  },
+  {
+   "id": "120135633",
+   "title": "Grundig KSM 6430 Delisia Coffee Yarı Otomatik Kapsüllü Süt Hazneli Espresso Makinesi",
+   "brand": "Grundig",
+   "unit": "",
+   "price": 6999,
+   "was": null,
+   "category": "Kahve Makinesi",
+   "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/120135633/120135633_0_MC/94499004.jpg",
+   "url": "https://www.teknosa.com/grundig-ksm-6430-delisia-coffee-yari-otomatik-kapsullu-sut-hazneli-espresso-makinesi-p-120135633",
+   "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "120170770",
@@ -1098,7 +1228,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/120170770/120170770_0_MC/145999844.jpg",
    "url": "https://www.teknosa.com/philips-dst803070-buharli-utu-p-120170770",
    "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "120170771",
@@ -1111,59 +1241,72 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/120170771/120170771_0_MC/69414648.jpg",
    "url": "https://www.teknosa.com/philips-dst805020-buharli-utu-p-120170771",
    "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
+  },
+  {
+   "id": "120174758",
+   "title": "Grundig SI 8050 Siyah Kahverengi Buharlı Ütü",
+   "brand": "Grundig",
+   "unit": "",
+   "price": 3999,
+   "was": null,
+   "category": "Ütü, Ütü Masası",
+   "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/120174758/120174758_0_MC/80547522.jpg",
+   "url": "https://www.teknosa.com/grundig-si-8050-siyah-kahverengi-buharli-utu-p-120174758",
+   "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "125047701",
    "title": "Apple iPad A16 11-Inch Wi-Fi 128GB - Silver  MD3Y4TU/A",
    "brand": "Apple",
    "unit": "",
-   "price": 27895,
+   "price": 27750,
    "was": null,
    "category": "Tablet",
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/125047701/125047701_0_MC/102797417.jpg",
    "url": "https://www.teknosa.com/apple-ipad-a16-11-inch-wi-fi-128gb-silver-md3y4tua-p-125047701",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "125047702",
    "title": "Apple iPad A16 11-Inch Wi-Fi 128GB - Blue  MD4A4TU/A",
    "brand": "Apple",
    "unit": "",
-   "price": 27331,
+   "price": 27289,
    "was": null,
    "category": "Tablet",
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/125047702/125047702_0_MC/102797440.jpg",
    "url": "https://www.teknosa.com/apple-ipad-a16-11-inch-wi-fi-128gb-blue-md4a4tua-p-125047702",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "125047704",
    "title": "Apple iPad A16 11-Inch Wi-Fi 128GB - Pink  MD4E4TU/A",
    "brand": "Apple",
    "unit": "",
-   "price": 27439,
+   "price": 27438,
    "was": null,
    "category": "Tablet",
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/125047704/125047704_0_MC/102797460.jpg",
    "url": "https://www.teknosa.com/apple-ipad-a16-11-inch-wi-fi-128gb-pink-md4e4tua-p-125047704",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "125047705",
    "title": "Apple iPad A16 11-Inch Wi-Fi 256GB - Silver MD4G4TU/A",
    "brand": "Apple",
    "unit": "",
-   "price": 35250,
+   "price": 35199,
    "was": null,
    "category": "Tablet",
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/125047705/125047705_0_MC/102797476.jpg",
    "url": "https://www.teknosa.com/apple-ipad-a16-11-inch-wi-fi-256gb-silver-md4g4tua-p-125047705",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "125049110",
@@ -1176,7 +1319,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/125049110/125049110_0_MC/46429305.jpg",
    "url": "https://www.teknosa.com/logitech-mk295-kablosuz-q-klavye-mouse-seti-siyah-p-125049110",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "125049301",
@@ -1189,7 +1332,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/125049301/125049301_0_MC/102679893.jpg",
    "url": "https://www.teknosa.com/logitech-m650-signature-kablosuz-mouse-beyaz-p-125049301",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "125049302",
@@ -1202,7 +1345,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/125049302/125049302_0_MC/102680000.jpg",
    "url": "https://www.teknosa.com/logitech-m650-signature-kablosuz-mouse-gul-p-125049302",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "125049303",
@@ -1215,7 +1358,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/125049303/125049303_0_MC/58976475.jpg",
    "url": "https://www.teknosa.com/logitech-m650-l-signature-kablosuz-tam-boyutlu-mouse-siyah-p-125049303",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "125049304",
@@ -1228,7 +1371,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/125049304/125049304_0_MC/102680062.jpg",
    "url": "https://www.teknosa.com/logitech-m650-l-signature-kablosuz-tam-boyutlu-beyaz-mouse-p-125049304",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "125049916",
@@ -1241,7 +1384,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/125049916/125049916_0_MC/84038530.jpg",
    "url": "https://www.teknosa.com/apple-pencil-muwa3zea-usb-ipad-kalem-p-125049916",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "125076211",
@@ -1254,7 +1397,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/125076211/125076211_0_MC/101652802.jpg",
    "url": "https://www.teknosa.com/apple-iphone-16e-128gb-siyah-akilli-telefon-p-125076211",
    "page": "https://www.teknosa.com/telefon-c-100",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "125079197",
@@ -1267,7 +1410,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/125079197/125079197_0_MC/bb8148c459e6499da2935cc4cbc978bb.jpg",
    "url": "https://www.teknosa.com/apple-iphone-15-128gb-siyah-akilli-telefon-p-125079197",
    "page": "https://www.teknosa.com/telefon-c-100",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "125079200",
@@ -1280,7 +1423,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/125079200/125079200_0_MC/81112405.jpg",
    "url": "https://www.teknosa.com/apple-iphone-15-128gb-mavi-akilli-telefon-p-125079200",
    "page": "https://www.teknosa.com/telefon-c-100",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "125079202",
@@ -1293,7 +1436,20 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/125079202/125079202_0_MC/32352bedb6084f50b105d06cf2f0836b.jpg",
    "url": "https://www.teknosa.com/apple-iphone-15-256gb-siyah-akilli-telefon-p-125079202",
    "page": "https://www.teknosa.com/telefon-c-100",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
+  },
+  {
+   "id": "125200285",
+   "title": "Logitech MK330 Kablosuz Combo Tr Klavye Mouse Set (920-003988)",
+   "brand": "Logitech",
+   "unit": "",
+   "price": 1039,
+   "was": null,
+   "category": "Çevre Birimleri",
+   "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/125200285/125200285_0_MC/d9bede6d.jpg",
+   "url": "https://www.teknosa.com/logitech-mk330-kablosuz-combo-tr-klavye-mouse-set-920-003988-p-125200285",
+   "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "125200438",
@@ -1306,7 +1462,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/125200438/125200438_0_MC/105673959.jpg",
    "url": "https://www.teknosa.com/logitech-lift-kablosuz-ergonomik-dikey-beyaz-mouse-p-125200438",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "125200440",
@@ -1319,7 +1475,20 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/125200440/125200440_0_MC/102678782.jpg",
    "url": "https://www.teknosa.com/logitech-mx-master-3s-siyah-kablosuz-performans-mouse-p-125200440",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
+  },
+  {
+   "id": "125341013",
+   "title": "Logitech Z407 Bluetooth Hoparlör",
+   "brand": "Logitech",
+   "unit": "",
+   "price": 7339,
+   "was": 7509,
+   "category": "Bluetooth Hoparlör",
+   "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/125341013/125341013_0_MC/1234.jpg",
+   "url": "https://www.teknosa.com/logitech-z407-bluetooth-hoparlor-p-125341013",
+   "page": "https://www.teknosa.com/televizyon-ses-goruntu-sistemleri-c-101",
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "125349166",
@@ -1332,7 +1501,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/125349166/125349166_0_MC/2668147a.jpg",
    "url": "https://www.teknosa.com/logitech-mx-anywhere-3s-sessiz-kompakt-kablosuz-performans-grafit-mouse-p-125349166",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "125349169",
@@ -1345,7 +1514,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/125349169/125349169_0_MC/102674086.jpg",
    "url": "https://www.teknosa.com/logitech-m240-sessiz-kablosuz-grafit-mouse-p-125349169",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "125349170",
@@ -1358,7 +1527,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/125349170/125349170_0_MC/102674099.jpg",
    "url": "https://www.teknosa.com/logitech-m240-sessiz-kablosuz-beyaz-mouse-p-125349170",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "125349171",
@@ -1371,20 +1540,20 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/125349171/125349171_0_MC/102674126.jpg",
    "url": "https://www.teknosa.com/logitech-m240-sessiz-kablosuz-pudra-pembe-mouse-p-125349171",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "125349357",
    "title": "Logitech Pebble Mouse 2 M350s Bluetooth Pudra Pembe Mouse",
    "brand": "Logitech",
    "unit": "",
-   "price": 849,
-   "was": 1399,
+   "price": 1329,
+   "was": null,
    "category": "Mouse",
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/125349357/125349357_0_MC/147059791.jpg",
    "url": "https://www.teknosa.com/logitech-pebble-mouse-2-m350s-bluetooth-pudra-pembe-mouse-p-125349357",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "125349358",
@@ -1397,7 +1566,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/125349358/125349358_0_MC/147065457.jpg",
    "url": "https://www.teknosa.com/logitech-pebble-mouse-2-m350s-bluetooth-grafit-mouse-p-125349358",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "125349577",
@@ -1410,20 +1579,20 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/125349577/125349577_0_MC/111953297.jpg",
    "url": "https://www.teknosa.com/jbl-partybox-stage320-siyah-bluetooth-hoparlor-p-125349577",
    "page": "https://www.teknosa.com/televizyon-ses-goruntu-sistemleri-c-101",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "145079498",
    "title": "Apple Airpods MXP63TU/A 4. Nesil Bluetooth Kulak İçi Kulaklık Ve Şarj Kutusu",
    "brand": "Apple",
    "unit": "",
-   "price": 6998,
+   "price": 6999,
    "was": null,
    "category": "Bluetooth Kulaklık",
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/145079498/145079498_0_MC/95663697.jpg",
    "url": "https://www.teknosa.com/apple-airpods-mxp63tua-4-nesil-bluetooth-kulak-ici-kulaklik-sarj-kutusu-p-145079498",
    "page": "https://www.teknosa.com/telefon-c-100",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "780680703",
@@ -1436,7 +1605,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/780680703/780680703_0_MC/7c67aa60bb5d44f083f6fcfa68e70d47.jpg",
    "url": "https://www.teknosa.com/tcl-75c6k-75-190-ekran-4k-uhd-qd-mini-led-144-hz-google-tv-p-780680703",
    "page": "https://www.teknosa.com/televizyon-ses-goruntu-sistemleri-c-101",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "782030153",
@@ -1449,7 +1618,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/782030153/782030153_0_MC/99451811.jpg",
    "url": "https://www.teknosa.com/bosch-sms26di00t-serie-2-6-programli-inox-bulasik-makinesi-p-782030153",
    "page": "https://www.teknosa.com/beyaz-esya-ankastre-c-103",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "782190177",
@@ -1462,7 +1631,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/782190177/782190177_0_MC/5612770530c64e25a4228fbf42ed8909.jpg",
    "url": "https://www.teknosa.com/teka-rsf-73360-fi-8-cekmeceli-dikey-tek-kapili-220-l-no-frost-ankastre-derin-dondurucu-p-782190177",
    "page": "https://www.teknosa.com/beyaz-esya-ankastre-c-103",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "782310854",
@@ -1475,7 +1644,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/782310854/782310854_0_MC/929d4f3664994696b29556bbf027f233.jpg",
    "url": "https://www.teknosa.com/hafele-sirius-107-l-gri-kuzineli-5-gozu-gazli-1-gozu-elektrikli-ocakli-firin-p-782310854",
    "page": "https://www.teknosa.com/beyaz-esya-ankastre-c-103",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "783961106",
@@ -1488,7 +1657,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/783961106/783961106_0_MC/e89f5235023546c0ace03d818f3fdadb.png",
    "url": "https://www.teknosa.com/xiaomi-s-multimedya-4k-ultra-hd-3-nesil-akilli-tv-kutusu-p-783961106",
    "page": "https://www.teknosa.com/televizyon-ses-goruntu-sistemleri-c-101",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "786400157",
@@ -1501,7 +1670,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/786400157/786400157_0_MC/d56ad36aa2724f698e3bb6a90c0393b0.jpg",
    "url": "https://www.teknosa.com/doogee-t20-ultra-tablet-12-12-gb-ram-256-gb-hafiza-10800-mah-helio-g99-sekiz-cekirdekli-android-14-kilif-hediye-sim-kartli-p-786400157",
    "page": "https://www.teknosa.com/bilgisayar-tablet-c-116",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "787110247",
@@ -1514,7 +1683,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/787110247/787110247_0_MC/145a4a0e2ded424493aa67fddb48ce61.jpg",
    "url": "https://www.teknosa.com/dyson-cinetic-big-ball-absolute-2-elektrikli-toz-torbasiz-supurge-p-787110247",
    "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "787133731",
@@ -1527,7 +1696,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/787133731/787133731_0_MC/3da87fbe650f485cb465d745ace35529.jpg",
    "url": "https://www.teknosa.com/roborock-saros-20-akilli-robot-supurge-siyah-p-787133731",
    "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   },
   {
    "id": "787420076",
@@ -1540,7 +1709,7 @@
    "image": "https://reimg-teknosa-cloud-prod.mncdn.com/mnresize/300/300/productimage/787420076/787420076_0_MC/50187e4ae72d433384f79a23b9b1f50b.jpg",
    "url": "https://www.teknosa.com/beurer-lr-310-beyaz-hava-temizleyici-p-787420076",
    "page": "https://www.teknosa.com/elektrikli-ev-aletleri-c-117",
-   "read_at": "2026-12-20T04:42:30.000Z"
+   "read_at": "2026-12-21T03:44:00.000Z"
   }
  ],
  "sources": [
