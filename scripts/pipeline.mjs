@@ -189,7 +189,12 @@ const IST_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', 
 const istDate = (d = new Date()) => IST_DAY.format(d);
 const istDow = (d = new Date()) => new Date(`${IST_DAY.format(d)}T12:00:00Z`).getUTCDay();
 const now = new Date();
-const dueNow = Object.values(CHAINS).map((c) => ({ chain: c, due: dueToday(c, now) }));
+// A chain that reads a local file costs nothing to read: the file changes when the
+// browser reader writes it, and waiting for the chain's own publication day is how
+// IKEA's 144 rows sat unused while the site served nothing from that shop at all. The
+// schedule governs the browser read, not the publish, so a file-fed chain is always a
+// target and the unchanged-fingerprint check keeps the run cheap.
+const dueNow = Object.values(CHAINS).map((c) => ({ chain: c, due: dueToday(c, now) || c.file_fed === true }));
 const targets = ONLY ? [CHAINS[ONLY]].filter(Boolean) : dueNow.filter((x) => x.due).map((x) => x.chain);
 // A chain that is not due says why, every run, in the run log. Silence used to
 // mean "nothing to do", which is how a whole day of skipped vatan reads went
@@ -247,7 +252,10 @@ await step('fetch-parse-validate', async () => {
       }
       continue;
     }
-    const check = validate(chain.id, cat.offers, prev, minProductsFor(chain.id));
+    // A chain that publishes its own total is judged against that total, not against
+    // yesterday's count: Macrocenter's discounted list runs 943 one week and 683 the
+    // next, and the old count made a real catalogue look like a broken read.
+    const check = validate(chain.id, cat.offers, prev, minProductsFor(chain.id), { advertised: cat.advertised || null });
     // A chain that failed its own completeness check has already said why. Keep that
     // sentence instead of the generic "no products parsed" it would otherwise log.
     if (cat.error) check.problems = check.problems.map((p) => (p === 'no products parsed' ? cat.error : p));
