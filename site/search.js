@@ -179,7 +179,12 @@
           // twelve while the rest of the shelf was already on screen. It counts what is
           // actually rendered now, so the number and the cards agree.
           var n = grid.querySelectorAll('.card').length;
-          if (head && n) head.textContent = (strings.qTitle || '{q}').replace('{q}', q) + ' — ' + (strings.qCount || '{n}').replace('{n}', countNum(n));
+          if (head && n) {
+            var t2 = strings.qShown
+              ? strings.qShown.replace('{n}', countNum(n)).replace('{m}', countNum(Math.max(total, n)))
+              : (strings.qCount || '{n}').replace('{n}', countNum(n));
+            head.textContent = (strings.qTitle || '{q}').replace('{q}', q) + ' — ' + t2;
+          }
         });
       })
       .catch(function () { if (moreEl) moreEl.hidden = true; });
@@ -236,6 +241,11 @@
         btn.className = 'more-btn';
         btn.textContent = strings.qMoreBtn || 'Show more';
         btn.addEventListener('click', function () { btn.disabled = true; btn.textContent = '…'; appendMore(); });
+        // Nobody should have to find a button to see the rest of the shelf: the word
+        // file carries twelve ids and the index knows there are more, so the rest is
+        // fetched once the first screen is painted. The button stays for the case where
+        // the file still holds more than one fetch brings.
+        setTimeout(function () { if (!btn.disabled) { btn.disabled = true; btn.textContent = '…'; appendMore(); } }, 400);
         moreEl.appendChild(txt);
         moreEl.appendChild(btn);
       }
