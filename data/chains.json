@@ -190,17 +190,11 @@
  "ikea": {
   "name": "IKEA",
   "days": [
-   0,
-   1,
-   2,
-   3,
-   4,
-   5,
-   6
+   3
   ],
   "enabled": true,
   "source": "https://www.ikea.com.tr/sayfalar/kis-indirimi",
-  "scope": "the sale pages' own product cards (kış indirimi, yılbaşı fırsatı), read in our browser and kept in data/ikea.json; the listing is rendered client-side, a server fetch returns no products",
+  "scope": "the sale pages' own product cards (kış indirimi, yılbaşı fırsatı), read in our browser and kept in data/ikea.json; the listing is rendered client-side, a server fetch returns no products [weekly: read on Wednesday only until a readable text source exists]",
   "min_products": 10,
   "file_fed": true
  },
@@ -237,17 +231,11 @@
  "kimmarket": {
   "name": "Kim Market",
   "days": [
-   0,
-   1,
-   2,
-   3,
-   4,
-   5,
-   6
+   1
   ],
   "enabled": true,
   "source": "https://www.kimmarket.com/kurumsal/kim-insert.html",
-  "scope": "weekly insert PDF with a live text layer, read by two independent PDF text readers and kept in data/kimmarket.json",
+  "scope": "weekly insert PDF with a live text layer, read by two independent PDF text readers and kept in data/kimmarket.json [weekly: read on Monday only, the insert changes once a week]",
   "min_products": 40,
   "file_fed": true
  },
