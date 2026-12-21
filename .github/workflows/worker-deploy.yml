@@ -39,6 +39,23 @@ jobs:
           sed -i "s|__KV_NAMESPACE_ID__|$KV_NS|" wrangler.toml
           grep -q "$KV_NS" wrangler.toml
 
+      # The watchdog that mails when a scheduled run did not publish runs on this
+      # worker's own cron, so it needs the mail credentials here rather than in the
+      # workflow that keeps failing.
+      - name: Write the alert secrets
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_TO: ${{ secrets.ALERT_TO }}
+          ALERT_FROM: ${{ secrets.ALERT_FROM }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$RESEND_API_KEY" | npx --yes wrangler secret put RESEND_API_KEY
+          printf '%s' "$ALERT_TO" | npx --yes wrangler secret put ALERT_TO
+          printf '%s' "$ALERT_FROM" | npx --yes wrangler secret put ALERT_FROM
+
       - name: Deploy the Worker
         working-directory: worker
         env:
