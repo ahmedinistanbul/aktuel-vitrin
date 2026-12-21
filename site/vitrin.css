@@ -687,3 +687,12 @@ li+.brow,li+li .brow{margin-top:2px}
 @media (prefers-reduced-motion: reduce) {
   #search-grid:empty::before, #list-root:empty::before { animation: none; }
 }
+
+/* The best-deals row now carries the product's picture, so the row is a two-column
+   line: a square plate and the text. It was a text list with no image at all. */
+.brow{display:flex;align-items:center;gap:var(--s-3)}
+.bthumb{flex:none;width:56px;height:56px;border-radius:10px;background:var(--n-2);
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+.bthumb img{max-width:100%;max-height:100%;object-fit:contain;mix-blend-mode:multiply}
+.brow .bhead,.brow .bmeta{flex:1;min-width:0}
+@media (max-width:640px){.bthumb{width:48px;height:48px}}
