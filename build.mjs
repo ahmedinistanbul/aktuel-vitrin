@@ -1,5 +1,5 @@
 // Build the static site: node build.mjs
-import { moneyTR, countTR } from './pipeline/money.mjs';
+import { moneyTR, countTR, setCountLang } from './pipeline/money.mjs';
 import { createHash } from 'node:crypto';
 import { buildThumbs } from './scripts/thumbs.mjs';
 import { largeImage, chainMaxWidth } from './pipeline/images.mjs';
@@ -427,7 +427,7 @@ const T = {
     qTitle: 'نتائج البحث عن «{q}»',
     qCount: '{n} نتيجة',
     qShown: 'معروض {n} من {m}',
-    qNone: 'مفيش نتيجة لـ«{q}». جرّب كلمة أقصر، أو ابدأ من قسم.',
+    qNone: 'مفيش نتيجة لـ«{q}». جرّب كلمة أقصر، أو ابدأ من قسم.', qStartCat: 'الأقسام', qClear: 'امسح البحث',
     qMore: '{n} نتيجة كمان — ضيّق البحث بكلمة أوضح.',
     qMoreBtn: 'اعرض المزيد',
     addToList: 'أضف إلى القائمة',
@@ -510,7 +510,7 @@ const T = {
     qTitle: 'Results for “{q}”',
     qCount: '{n} results',
     qShown: 'showing {n} of {m}',
-    qNone: 'Nothing for “{q}”. Try a shorter word, or start from a category.',
+    qNone: 'Nothing for “{q}”. Try a shorter word, or start from a category.', qStartCat: 'Categories', qClear: 'Clear search',
     qMore: '{n} more results — narrow the search with a clearer word.',
     qMoreBtn: 'Show more',
     addToList: 'Add to list',
@@ -593,7 +593,7 @@ const T = {
     qTitle: '“{q}” için sonuçlar',
     qCount: '{n} sonuç',
     qShown: '{m} sonuçtan {n} tanesi gösteriliyor',
-    qNone: '“{q}” için sonuç yok. Daha kısa bir kelime deneyin ya da bir kategoriden başlayın.',
+    qNone: '“{q}” için sonuç yok. Daha kısa bir kelime deneyin ya da bir kategoriden başlayın.', qStartCat: 'Kategoriler', qClear: 'Aramayı temizle',
     qMore: '{n} sonuç daha var — daha belirgin bir kelimeyle daraltın.',
     qMoreBtn: 'Daha fazla göster',
     addToList: 'Listeye ekle',
@@ -693,7 +693,7 @@ T.ru = {
  "qTitle": "Результаты по «{q}»",
  "qCount": "{n} результатов",
  "qShown": "показано {n} из {m}",
- "qNone": "По «{q}» ничего нет. Попробуйте слово короче или начните с категории.",
+ "qNone": "По «{q}» ничего нет. Попробуйте слово короче или начните с категории.", "qStartCat": "Категории", "qClear": "Очистить поиск",
  "qMore": "Ещё {n} результатов — уточните запрос.",
  "qMoreBtn": "Показать ещё",
  "addToList": "Добавить в список",
@@ -1795,7 +1795,14 @@ function monthlyBlock(lang) {
 function searchIndexBlock(lang) {
   const t = T[lang];
   const stapleLinks = STAPLES.map((st) => `<a class="staple" href="${esc(staplePath(st, lang))}">${esc(st[lang] || st.tr)}</a>`);
-  const termLinks = SEARCH_TERMS.map((x) => `<a class="staple" href="${esc(pathFor({ kind: 'search', slug: termSlug(x.term), q: { tr: x.term }, lang: 'tr' }, 'tr'))}">${esc(x.term)}</a>`);
+  // The terms are read from the Turkish catalogues, so they are Turkish words. On an
+  // Arabic page they arrived as raw fragments - "sac", "kremi", "boyasi" - under a
+  // heading that says "what people search for" in Arabic. A page shows the pills it can
+  // read: the Turkish ones in Turkish, and the categories, which are translated, in the
+  // other three languages.
+  const termLinks = lang === 'tr'
+    ? SEARCH_TERMS.map((x) => `<a class="staple" href="${esc(pathFor({ kind: 'search', slug: termSlug(x.term), q: { tr: x.term }, lang: 'tr' }, 'tr'))}">${esc(x.term)}</a>`)
+    : CATEGORIES.slice(0, 24).map((c) => `<a class="staple" href="${esc(pathFor({ kind: 'cat', slug: c.slug }, lang))}">${esc(c[lang] || c.tr || c.slug)}</a>`);
   return `<section class="searchidx">
   <form action="${esc(pathFor({ kind: 'searchIndex' }, lang))}" method="get" role="search" id="search-form">
     <input type="search" name="q" id="search-q" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}" autocomplete="off">
@@ -2830,6 +2837,8 @@ const THUMBS = await (async () => {
 let pages = 0;
 for (const lang of LANGS) {
   const t = T[lang];
+  // Every count on a page is written in that page's language from here on.
+  setCountLang(lang);
   for (const route of routes) {
     IMG_SEQ = 0; CARD_SEQ = 0;
     if (route.lang && route.lang !== lang) continue;
