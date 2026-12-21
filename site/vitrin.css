@@ -666,3 +666,24 @@ li+.brow,li+li .brow{margin-top:2px}
 .sk-line.short{width:45%}
 @keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
 @media (prefers-reduced-motion: reduce){.sk-plate{animation:none}}
+
+/* ---------- skeleton -------------------------------------------------------
+   The search grid and the list page are drawn by the page's own script, so between
+   the HTML and the first render the screen showed nothing at all: a slow result read
+   as an empty page. One shimmering card-shaped block stands in while the container is
+   empty. It is pure CSS - :empty stops matching the moment the first card lands, so
+   no script has to take it away. */
+#search-grid:empty::before, #list-root:empty::before {
+  content: ""; display: block; grid-column: 1 / -1; height: 240px;
+  border-radius: var(--r-lg, 18px);
+  background: linear-gradient(100deg, #EFEAE2 30%, #F7F3EC 50%, #EFEAE2 70%);
+  background-size: 220% 100%; animation: skel 1.4s ease-in-out infinite;
+}
+#search-grid:empty::after, #list-root:empty::after {
+  content: ""; display: block; grid-column: 1 / -1; height: 14px; width: 45%;
+  border-radius: 7px; background: #EFEAE2;
+}
+@keyframes skel { 0% { background-position: 120% 0; } 100% { background-position: -40% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  #search-grid:empty::before, #list-root:empty::before { animation: none; }
+}
