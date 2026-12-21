@@ -6,5 +6,8 @@
   "pipeline": "node scripts/pipeline.mjs",
   "test": "node scripts/tests/parse.test.mjs && node scripts/tests/search.test.mjs && node scripts/tests/rowrules.test.mjs && node scripts/tests/nosharp.test.mjs",
   "seo": "node scripts/seo-check.mjs"
+ },
+ "dependencies": {
+  "sharp": "^0.33.5"
  }
 }
