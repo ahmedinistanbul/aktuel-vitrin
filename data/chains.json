@@ -223,10 +223,11 @@
     ],
     "enabled": true,
     "source": "https://kurumsal.onurmarket.com/tr/kampanyalar/insertlerimiz?region=istanbul",
-    "scope": "weekly insert PDF (page pictures), read by OCR: two independent reads must agree on the price and on the name, kept in data/onurmarket.json; rows that do not agree are dropped and logged in data/onur-rejects.jsonl",
+    "scope": "weekly insert PDF (page pictures), read by OCR: two independent reads must agree on the price and on the name, and the row is published only when they do; rows that do not agree are dropped and counted. A partial read is published and marked with the counts, because a small honest read beats no read",
     "file_fed": true,
-    "min_products": 8,
-    "ocr_note": "17 pages, 153 cards: 76 prices agreed, 38 names agreed, 18 rows survived both gates. The crossed-out old price is not published because it was read once."
+    "min_products": 1,
+    "ocr_note": "17 pages, 153 badges: 76 prices agreed, 38 names agreed, 18 offers published, 135 dropped as unreadable (photos pages where the name sits over the picture cannot be paired to the badge). Counts are stored in the chain file under stats and travel to the store page",
+    "partial_ok": true
   },
   "kimmarket": {
     "name": "Kim Market",
@@ -368,5 +369,23 @@
     "min_products": 10,
     "group": "diverse",
     "indirect": true
+  },
+  "yunus": {
+    "name": "Yunus Market",
+    "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "enabled": true,
+    "source": "https://www.yunusonline.com/",
+    "scope": "online store pages read in our browser at a human pace and kept in data/yunus.json; the corporate site publishes no prices [read every day: a browser-fed file goes stale in 48h]",
+    "min_products": 20,
+    "total_source": "rendered-cards",
+    "file_fed": true
   }
 }

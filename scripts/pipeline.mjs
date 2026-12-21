@@ -288,7 +288,7 @@ await step('fetch-parse-validate', async () => {
     for (const o of mergedOffers) counts[o.store] = (counts[o.store] || 0) + 1;
     const merged = { ...data, generated_at: new Date().toISOString(), offers: mergedOffers, counts };
     merged.sources = (data.sources || []).filter((s) => s.store !== chain.id)
-      .concat([{ store: chain.id, name: chain.name, url: chain.source, status: 'ok', offers: mergedOffers.filter((o) => o.store === chain.id).length, catalog: cat.catalogueId }]);
+      .concat([{ store: chain.id, name: chain.name, url: chain.source, status: 'ok', offers: mergedOffers.filter((o) => o.store === chain.id).length, catalog: cat.catalogueId, read_stats: cat.stats || null, partial: cat.partial === true }]);
     writeJson(PATHS.offers, merged);
     // A file-fed chain serving an old read is not a chain we read today: its state keeps
     // the date the rows were actually read, so the status page and the store page say

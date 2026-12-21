@@ -57,7 +57,21 @@ export const PRICE_CEILING = { teknosa: 500000, vatan: 500000, ikea: 150000 };
 export const DEFAULT_PRICE_CEILING = 100000;
 export const ceilingFor = (chain) => PRICE_CEILING[chain] || DEFAULT_PRICE_CEILING;
 
+// A chain that says partial_ok publishes whatever its read produced, even a short
+// one, and the counts travel with it. The floor and the against-last-read drop rule
+// are the two gates that turn a thin read into no read at all; for an OCR catalogue
+// a thin read is the honest result (most pages cannot be paired), so both stand down.
+// Every structural check still runs: an empty catalogue, a row without a name or a
+// price, a duplicate id and a price over the ceiling are refused as before.
+export function partialOkFor(chainId) {
+  try {
+    const cfg = JSON.parse(readFileSync('data/chains.json', 'utf8'))[chainId] || {};
+    return cfg.partial_ok === true;
+  } catch { return false; }
+}
+
 export function validate(chain, offers, prev, minProducts = 20, opts = {}) {
+  const partial = opts.partialOk !== undefined ? opts.partialOk : partialOkFor(chain);
   const problems = [];
   if (!Array.isArray(offers) || !offers.length) problems.push('no products parsed');
   const ids = new Set();
@@ -76,7 +90,7 @@ export function validate(chain, offers, prev, minProducts = 20, opts = {}) {
   if (badName) problems.push(`${badName} empty or too-short names`);
   if (badPrice) problems.push(`${badPrice} prices out of range`);
   if (badOld) problems.push(`${badOld} old prices below the new price`);
-  if ((offers || []).length < minProducts) problems.push(`only ${(offers || []).length} products, under the ${minProducts} minimum for this chain`);
+  if (!partial && (offers || []).length < minProducts) problems.push(`only ${(offers || []).length} products, under the ${minProducts} minimum for this chain`);
   // Compare like with like: parsed counts against parsed counts. Older state files
   // kept one count and it was the parsed number, so they still compare correctly.
   const prevParsed = prev ? (prev.parsed_count || prev.count || 0) : 0;
@@ -84,7 +98,7 @@ export function validate(chain, offers, prev, minProducts = 20, opts = {}) {
   // gate, not against yesterday's count: Macrocenter's seasonal list runs 943 one week
   // and 683 the next, and comparing to the old count rejected a read that was whole.
   // Without a stated total the old rule stands, at a 40% tolerance.
-  if (!opts.advertised && prevParsed && offers.length < prevParsed * 0.6) {
+  if (!partial && !opts.advertised && prevParsed && offers.length < prevParsed * 0.6) {
     problems.push(`product count dropped ${Math.round((1 - offers.length / prevParsed) * 100)}% (${prevParsed} -> ${offers.length})`);
   }
   return { ok: problems.length === 0, problems };

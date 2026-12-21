@@ -160,5 +160,9 @@ export function loadFileSource({ id, now = new Date(), maxAgeHours = maxAgeHours
   }
   if (suffixed) problems.push(`${suffixed} row(s) shared an id with an earlier row and were numbered to keep ids unique`);
   for (const r of rejected) console.log(`price rejected: ${r}`);
-  return { offers, items, rejected, read_at: readAt, problems, blocker: null, stale, age_hours: Math.round(age) };
+  return { offers, items, rejected, read_at: readAt, problems, blocker: null, stale, age_hours: Math.round(age),
+           // The read's own counts travel with the rows: how many offers the read produced,
+           // how many are published, how many were dropped as unreadable. An OCR catalogue
+           // publishes a partial read, and a partial read has to say so on the page.
+           stats: raw.stats || null, partial: raw.partial === true };
 }

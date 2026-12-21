@@ -480,6 +480,12 @@ def main():
                 dbg.save(os.path.join(args.debug_dir, f'p{pi:02d}.jpg'), quality=80)
 
     now = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace('+00:00', 'Z')
+    # The counts the chain page shows, in the words the site uses: how many offers the
+    # read produced, how many are published, how many were dropped because they could
+    # not be read twice the same way. Never one number standing in for three.
+    stats['offers_read'] = stats['kept'] + stats['price_disagree'] + stats['name_disagree'] + stats['no_price']
+    stats['published'] = stats['kept']
+    stats['dropped_unreadable'] = stats['price_disagree'] + stats['name_disagree'] + stats['no_price']
     out = dict(
         chain=args.chain,
         source_url=args.source_url,
@@ -487,6 +493,7 @@ def main():
         read_at=now,
         read_by='OCR (tesseract %s, two independent reads per badge)' % os.environ.get('TESS_VERSION', ''),
         method='ocr',
+        partial=stats['dropped_unreadable'] > 0,
         stats=stats,
         count=len(rows),
         items=[dict(title=r['title'], price=r['price'], page=r['page'],
@@ -495,6 +502,13 @@ def main():
     if args.dry:
         print(json.dumps({**stats, 'rows': rows[:15]}, indent=1, ensure_ascii=False))
         return
+    if not rows:
+        # A read that produced nothing does not overwrite a good file. The last good
+        # catalogue stays live and the chain shows as not updated, which is the truth;
+        # an empty file would say the chain has no offers at all.
+        print(json.dumps({**stats, 'written': False,
+                          'why': 'no rows survived the two-read guard; last good file left in place'}, indent=1))
+        raise SystemExit(3)
     path = args.out or f'data/{args.chain}.json'
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=1)

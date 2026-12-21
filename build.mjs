@@ -1048,7 +1048,37 @@ const checkedLabel = (store, lang) => {
     timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', numberingSystem: 'latn',
   }).format(d);
 };
-const PRICE_CHECK_T = { ar: 'آخر تحقق من السعر', en: 'Price last checked', tr: 'Fiyat son kontrol', ru: 'Цена проверена',
+const PRICE_CHECK_T = { ar: 'آخر تحقق من السعر', en: 'Price last checked', tr: 'Fiyat son kontrol', ru: 'Цена проверена' };
+
+// A chain read from a picture catalogue publishes a partial read, and the page says so
+// with the three numbers that describe it: how many offers the read produced, how many
+// are published, how many were dropped because they could not be read twice the same
+// way. Rule set by the owner on 21 December: a partial read is published, not hidden,
+// and never rounded into one number.
+const READ_STATS_T = {
+  ar: (r, p, d) => `قراءة جزئية من كتالوج الصور: ${r} عرضًا مقروءًا، ${p} منشورًا، ${d} استُبعد لأنه غير مقروء`,
+  en: (r, p, d) => `Partial read from the picture catalogue: ${r} offers read, ${p} published, ${d} dropped as unreadable`,
+  tr: (r, p, d) => `Resim kataloğundan kısmi okuma: ${r} teklif okundu, ${p} yayınlandı, ${d} okunamadığı için çıkarıldı`,
+  ru: (r, p, d) => `Частичное чтение каталога-картинки: прочитано ${r}, опубликовано ${p}, отброшено как нечитаемые ${d}`,
+};
+// Two shapes of counts reach this line: the reader's own (offers_read, published,
+// dropped_unreadable) and the earlier one Onur's first OCR read wrote (cards,
+// rows_kept, rows_rejected). Both describe the same three things, and the third is
+// always read minus published - derived, never carried over from a stale number.
+const readStatsOf = (store) => {
+  const s = (data.sources || []).find((x) => x && x.store === store);
+  const st = s && s.read_stats;
+  if (!st) return null;
+  const read = Number.isFinite(st.offers_read) ? st.offers_read : (Number.isFinite(st.cards) ? st.cards : (Number.isFinite(st.badges) ? st.badges : null));
+  const published = Number.isFinite(st.published) ? st.published : (Number.isFinite(st.rows_kept) ? st.rows_kept : (Number.isFinite(st.kept) ? st.kept : null));
+  const dropped = Number.isFinite(st.dropped_unreadable) ? st.dropped_unreadable : (read != null && published != null ? read - published : null);
+  if (read == null || published == null || dropped == null) return null;
+  return { offers_read: read, published, dropped_unreadable: dropped };
+};
+const readStatsLine = (store, lang) => {
+  const st = readStatsOf(store);
+  if (!st) return '';
+  return (READ_STATS_T[lang] || READ_STATS_T.en)(st.offers_read, st.published, st.dropped_unreadable);
 };
 
 // One row of links at the bottom of every page, and only for pages that exist. A
@@ -2124,7 +2154,7 @@ ${MODERN ? `<footer class="foot"><div class="wrap">
   <div class="foot__bar"><span>${esc(updatedLabel(lang))} · ${esc(t.footNote)}</span><span>\u00A9 2026 ${esc(BRAND[lang] || 'Aktüel Vitrin')}</span></div>
 </div></footer>` : `<footer class="site-foot"><div class="wrap foot-in">
   <div><h2>${esc(t.sources)}</h2><ul>${ACTIVE_STORES().map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener nofollow">${esc(s.name)} — ${esc(s.catalogNote[lang])}</a></li>`).join('')}</ul><p class="small">${esc(t.sourcesNote)}</p></div>
-  <div><h2>${esc(route.kind === 'store' ? PRICE_CHECK_T[lang] : t.updated)}</h2><p>${esc(route.kind === 'store' ? checkedLabel(route.store, lang) : updatedLabel(lang) + ' · ' + t.lastChecked)}</p><p class="small">${esc(t.disclaimer)}</p><p class="small">${esc(t.footNote)}</p></div>
+  <div><h2>${esc(route.kind === 'store' ? PRICE_CHECK_T[lang] : t.updated)}</h2><p>${esc(route.kind === 'store' ? checkedLabel(route.store, lang) : updatedLabel(lang) + ' · ' + t.lastChecked)}</p>${route.kind === 'store' && readStatsLine(route.store, lang) ? `<p class="small">${esc(readStatsLine(route.store, lang))}</p>` : ''}<p class="small">${esc(t.disclaimer)}</p><p class="small">${esc(t.footNote)}</p></div>
 ${legalLinks(lang)}
 </div></footer>`}
 ${isHome ? `<div class="sheet" id="rubi-sheet" hidden><div class="sheet-panel rubi-panel"><div class="sheet-head"><h2>Rubi</h2><button type="button" class="sheet-x" data-close>${esc(t.close)}</button></div><div class="sheet-body">${builderHTML(lang)}</div></div></div>` : ''}

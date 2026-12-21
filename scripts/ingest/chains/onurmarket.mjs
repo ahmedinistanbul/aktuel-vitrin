@@ -32,6 +32,8 @@ export default {
       offers: r.offers,
       cards: r.items.length,
       read_at: r.read_at,
+      stats: r.stats || null,
+      partial: r.partial === true,
     };
   },
 };
