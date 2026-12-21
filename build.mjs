@@ -1393,7 +1393,9 @@ function cardModern(o, lang, opts = {}) {
   // The first card's picture is the largest thing above the fold on the home page and
   // on every list page, so it is the LCP element: it loads eager and first. The audit
   // flagged lcp-lazy-loaded because this template asked for it lazily.
-  const cardSeq = CARD_SEQ++;
+  // Only a card that actually draws a picture can be the LCP element: a pictureless
+  // offer renders the named tile instead, and it must not take the eager slot.
+  const cardSeq = src ? CARD_SEQ++ : -1;
   return `<article class="card">
   <a class="card__plate"${link ? ` href="${esc(href)}" aria-label="${esc(plateName)}"` : ''} tabindex="-1">
     ${o.discount_pct ? `<span class="badge-off num">\u2212${esc(String(o.discount_pct))}%</span>` : ''}
