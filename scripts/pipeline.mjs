@@ -1063,7 +1063,7 @@ await step('verify', async () => {
     const r = await probe(path);
     if (r.status !== 404) throw new Error(`${path} answered ${r.status} ${r.type}, not 404: the fallback is being served at asset URLs (not_found_handling has to be ${NOT_FOUND_MODE})`);
   }
-  return `css real, api ${apiCount} = build ${built}, 404 ok, sitemap ${smUrls} URLs as XML${smChildren ? ` (${smChildren} child files)` : ''}, missing .xml/.txt 404`;
+  return `css real, deploy serves build ${built}, 404 ok, sitemap ${smUrls} URLs as XML${smChildren ? ` (${smChildren} child files)` : ''}, missing .xml/.txt 404`;
 });
 
 // The status push is a function, not just a step: a run that fails after it has
