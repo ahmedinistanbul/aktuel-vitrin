@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseCarrefoursa } from '../read/parse-carrefoursa.mjs';
-import { loadFileSource, ageHours } from '../ingest/fileSource.mjs';
+import { loadFileSource, ageHours, maxAgeHoursFor } from '../ingest/fileSource.mjs';
 
 let pass = 0;
 let fail = 0;
@@ -44,7 +44,10 @@ eq('file source: the id is namespaced to the chain', fresh.offers[0].id, 'carref
 eq('file source: the old price is kept only when it is higher', [fresh.offers[0].price, fresh.offers[0].old_price, fresh.offers[0].discount_pct], [34.5, 39.9, 14]);
 
 const old = loadFileSource({ id: 'carrefoursa', file: write('old.json', { read_at: '2026-12-17T07:40:00Z', items: [row] }), now });
-ok('file source: a read past 48h publishes nothing and says the age', old.offers.length === 0 && /past the 48h limit/.test(old.blocker) && old.withhold === true);
+// Rule set by the owner on 21 December: an old read is not a reason to take a shop off
+// the site. The rows publish with the date they were read, marked as an old read.
+ok('file source: a read past the limit still publishes, marked not updated', old.offers.length === 1 && old.stale === true && !old.withhold && old.blocker === null);
+ok('file source: the age limit follows the chain schedule', [maxAgeHoursFor('carrefoursa'), maxAgeHoursFor('ikea'), maxAgeHoursFor('macrocenter')], [48, 192, 108]);
 eq('file source: 49 hours is past the limit, 47 is not', [ageHours('2026-12-17T07:00:00Z', now) > 48, ageHours('2026-12-17T09:00:00Z', now) > 48], [true, false]);
 
 const undated = loadFileSource({ id: 'carrefoursa', file: write('undated.json', { items: [row] }), now });
