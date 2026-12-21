@@ -60,6 +60,27 @@ jobs:
             "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > /tmp/run-stamp.json
           cat /tmp/run-stamp.json
 
+
+      # A scheduled wake is a check, not a rebuild for its own sake: a build that
+      # finished within the last six hours already carries today's catalogue and today's
+      # code, and a second one costs forty minutes and republishes the same bytes. The
+      # deploy stamp comes from the API, so this asks the site, not the clock.
+      - name: Skip when a build already went out
+        id: guard
+        if: github.event_name == 'schedule'
+        run: |
+          at=$(curl -fsS https://aktuel-vitrin-api.ahmedinistanbul.workers.dev/api/ingest-status.json \
+            | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const j=JSON.parse(s);process.stdout.write(String((j.deploy&&j.deploy.at)||''))}catch(e){process.stdout.write('')}})")
+          echo "last deploy: ${at:-unknown}"
+          if [ -n "$at" ]; then
+            age=$(( ( $(date +%s) - $(date -d "$at" +%s) ) / 60 ))
+            echo "age: ${age} min"
+            if [ "$age" -lt 360 ]; then
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              echo "a build deployed ${age} minutes ago: this scheduled run has nothing to add"
+            fi
+          fi
+
       # The build makes its own small WebP copies of the first-row pictures (see
       # scripts/thumbs.mjs). Without sharp it simply skips them and every card keeps
       # the chain's own URL, so a registry hiccup must not fail the run.
@@ -120,6 +141,7 @@ jobs:
         run: node scripts/tests/assistant.test.mjs
 
       - name: Pipeline
+        if: steps.guard.outputs.skip != 'true'
         env:
           # Named, never filled in here. Set these in the repository settings:
           #   CLOUDFLARE_API_TOKEN  - Pages deploy + KV write
