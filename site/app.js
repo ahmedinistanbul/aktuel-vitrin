@@ -138,6 +138,15 @@
     });
   }
 
+  // Counts read like the prices: "9.466", not "9466". One formatter, used by every
+  // counter on the page.
+  var CNF = null;
+  function countNum(n) {
+    var v = Number(n);
+    if (!isFinite(v)) return '';
+    try { if (!CNF) CNF = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0, numberingSystem: 'latn' }); return CNF.format(v); }
+    catch (e) { return String(Math.round(v)); }
+  }
   function money(v) {
     var loc = 'tr-TR';
     try {
@@ -323,15 +332,15 @@
     // The apply button says how many offers it will show, not how many the page
     // holds: "show 12 offers" while twelve are on screen, never 869.
     var apply = document.getElementById('sheet-apply');
-    if (apply && T.showAll) apply.textContent = T.showAll.replace('{n}', String(list.length));
+    if (apply && T.showAll) apply.textContent = T.showAll.replace('{n}', countNum(list.length));
     if (reset) state.shown = PAGE;
     grid.innerHTML = list.slice(0, state.shown).map(card).join('');
     var cnt = document.getElementById('count');
-    if (cnt) cnt.textContent = T.shown.replace('{n}', Math.min(state.shown, list.length)).replace('{m}', list.length);
+    if (cnt) cnt.textContent = T.shown.replace('{n}', countNum(Math.min(state.shown, list.length))).replace('{m}', countNum(list.length));
     // The header says how many offers the reader is looking at, not how many the
     // page was built with: filtered to BİM it used to keep saying 869.
     var top = document.getElementById('topcount');
-    if (top) top.textContent = String(list.length);
+    if (top) top.textContent = countNum(list.length);
     var more = document.getElementById('more-btn');
     if (more) more.style.display = list.length > state.shown ? '' : 'none';
     var empty = document.getElementById('empty');
@@ -430,7 +439,7 @@
             if (!d || !d.offers || !d.offers.length) return;
             ALL = d.offers;
             var tot = document.getElementById('stat-total');
-            if (tot) tot.textContent = String(d.offers.length);
+            if (tot) tot.textContent = countNum(d.offers.length);
             var st = document.getElementById('stat-stores');
             if (st && d.counts) st.innerHTML = 'B\u0130M <b>' + d.counts.bim + '</b> \u00b7 \u015eok <b>' + d.counts.sok + '</b>';
             var up = document.getElementById('stat-updated');
