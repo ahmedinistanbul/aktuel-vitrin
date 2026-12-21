@@ -21,8 +21,7 @@ export const CATEGORIES = [
   { slug: 'home-living', ar: 'منزل ومعيشة', en: 'Home & Living', tr: 'Ev ve Yaşam' },
   { slug: 'ready-food', ar: 'وجبات جاهزة', en: 'Ready Food', tr: 'Hazır Yemek' },
   { slug: 'electronics', ar: 'إلكترونيات', en: 'Electronics', tr: 'Elektronik' },
-  { slug: 'toys', ar: 'ألعاب', en: 'Toys', tr: 'Oyuncak' },
-  { slug: 'stationery', ar: 'قرطاسية', en: 'Stationery', tr: 'Kırtasiye' },
+  { slug: 'stationery', ar: 'قرطاسية وألعاب', en: 'Stationery & Toys', tr: 'Kırtasiye ve Oyuncak' },
   { slug: 'other', ar: 'عروض أخرى', en: 'Other Offers', tr: 'Diğer' },
 ];
 
@@ -50,14 +49,6 @@ export const SOK_CATEGORY_IDS = {
 
 // Ordered keyword rules for BİM product names (Turkish, upper-case compare).
 const RULES = [
-  // Toys were falling into stationery (Lego, oyuncak) and into "other" (Hot Wheels,
-  // Barbie, Play-Doh) because no rule named them. The names below are the ones the
-  // catalogues actually print.
-  ['toys', ['LEGO', 'OYUNCAK', 'OYUNCAĞI', 'HOT WHEELS', 'HOTWHEELS', 'BARBIE', 'PLAY-DOH', 'PLAYDOH',
-    'PELÜŞ', 'PUZZLE', 'YAPIŞTIRICI', 'SÜPER KAHRAMAN', 'BEBEK EVİ', 'KUM HAVUZU', 'SU TABANCASI',
-    'ROBOT ', 'ARABA SETİ', 'MAKET', 'OYUN HAMURU', 'UZAKTAN KUMANDA', 'TRANSFORMER', 'MY LITTLE PONY',
-    'FISHER PRICE', 'NERF', 'MONOPOLY', 'JENGA', 'MATTEL', 'HASBRO', 'ZURU', 'POKEMON', 'POKÉMON',
-    'ACTION FIGURE', 'KAMYON OYUNCAK', 'BULTAK', 'EĞİTİCİ OYUNCAK', 'AHŞAP OYUNCAK', 'DİNOZOR']],
   ['pets', ['KEDI MAMASI', 'KÖPEK MAMASI', 'KEDİ', 'KÖPEK', 'KUŞ YEMİ', 'AKVARYUM', 'EVEL DOST']],
   ['baby-kids', ['BEBEK', 'ÇOCUK', 'MAMA', 'BEBEK BEZİ', 'EMZİK', 'BİBERON', 'ISLAK HAVLU']],
   ['personal-care', ['MASCARA', 'MASKARA', 'EYELINER', 'LIP BALM', 'LIP CARE', 'CONCEALER', 'ROLL ON', 'ROLL-ON', 'BODY MIST', 'DEO SPREY', 'PREZERVATİF', 'VAZELİN', 'BANYO LİFİ', 'YÜZ TAŞI', 'KAĞIT TÖRPÜ', 'TIRNAK MAKASI', 'CIMBIZ', 'SAÇ FIRÇA', 'SAÇ TARAĞI', 'KETEN TAÇ', 'YILBAŞI TACI', 'HİDROFİL PAMUK', 'AĞIZ BAKIM SUYU', 'MAKYAJ TEMİZLEME', 'ERİYEN MASKE', 'SAÇ KÖPÜĞÜ', 'SAÇ YAĞI', 'WAX', 'PUTTY', 'JÖLE',
@@ -108,16 +99,40 @@ const decodeEnt = (v) => String(v == null ? '' : v)
 // both sides the same way, or half the English-named cosmetics stay uncategorised.
 const foldTr = (v) => String(v == null ? '' : v).toLocaleUpperCase('tr-TR').replace(/\u0130/g, 'I');
 
+// A keyword has to be a word, not a piece of one. Matching "KOLA" inside "ÇİKOLATA"
+// filed 267 chocolate bars under drinks, and "SÜT" inside "SÜTLÜ ÇİKOLATA" kept them
+// there: every keyword below is now matched on a letter boundary. Turkish letters
+// count as letters, so "çikolata" can never answer to "kola" again.
+const WORD_RE = new Map();
+const wordRe = (w) => {
+  let r = WORD_RE.get(w);
+  if (!r) {
+    const esc = foldTr(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').trim();
+    r = new RegExp('(?<![A-ZÇĞİÖŞÜ])' + esc + '(?![A-ZÇĞİÖŞÜ])');
+    WORD_RE.set(w, r);
+  }
+  return r;
+};
+const hasWord = (t, w) => wordRe(w).test(t);
+// Turkish builds words by suffix: "maske" becomes "maskesi", "krem" becomes "kremi".
+// A category word therefore has to match its own suffixes, but never a word that only
+// ends with it: the letter before the word still has to be a boundary, which is what
+// keeps "kola" out of "çikolata".
+const hasWordStem = (t, w) => {
+  const esc = foldTr(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').trim();
+  return new RegExp('(?<![A-ZÇĞİÖŞÜ])' + esc + '[A-ZÇĞİÖŞÜ]{0,5}(?![A-ZÇĞİÖŞÜ])').test(t);
+};
+
 export function classifyBim(title, brand) {
   const t = ' ' + foldTr(decodeEnt(title)) + ' ' + foldTr(decodeEnt(brand)) + ' ';
   for (const [slug, words] of NON_FOOD) {
-    for (const w of words) if (t.includes(foldTr(w))) return slug;
+    for (const w of words) if (hasWord(t, w)) return slug;
   }
   for (const [slug, words] of STRONG_FOOD) {
-    for (const w of words) if (t.includes(foldTr(w))) return slug;
+    for (const w of words) if (hasWord(t, w)) return slug;
   }
   for (const [slug, words] of RULES) {
-    for (const w of words) if (t.includes(foldTr(w))) return slug;
+    for (const w of words) if (hasWord(t, w)) return slug;
   }
   return 'other';
 }
@@ -199,6 +214,18 @@ const TITLE_FIX = [
     'ÇİNKO', 'PROBİYOTİK', 'KAPSÜL', 'GIDA TAKVİYESİ']],
 ];
 
+
+// Order matters: a hair cream that lists collagen is a cosmetic, not a supplement,
+// and a protein powder that tastes of chocolate is a supplement, not a bar. The most
+// specific word wins first, and cleaning beats a generic "sabun" on a floor wipe.
+const STRICT_TITLE = [
+  ['cleaning', ['YÜZEY TEMİZLİK', 'ÇAMAŞIR SUYU', 'SIVI DETERJAN', 'BULAŞIK', 'TEMİZLİK HAVLUSU']],
+  ['supplements', ['PROTEİN', 'TAKVİYE', 'AMİNO', 'L-CARNITINE', 'CARNETIN', 'KAPSÜL']],
+  ['snacks', ['ÇİKOLATA', 'BİSKÜVİ', 'GOFRET', 'KEK', 'CİPS', 'KRAKER', 'DRAJE', 'WAFER', 'PRALİN', 'HELVA', 'LOKUM', 'BAR']],
+  ['personal-care', ['ŞAMPUAN', 'SAÇ KREMİ', 'KREM', 'RUJ', 'PARFÜM', 'MASKARA', 'FONDÖTEN', 'DEODORANT', 'DUŞ JELİ', 'LOSYON', 'SERUM', 'TONİK', 'MASKE', 'SAÇ BOYASI', 'OJE', 'ALLIK', 'KOLONYA', 'TÜY SARARTICI']],
+];
+const CLOTHING_WORDS = ['ÇORAP', 'SWEATSHIRT', 'TİŞÖRT', 'PANTOLON', 'KÜLOT', 'GÖMLEK', 'ELBİSE', 'MONT', 'KABAN', 'HIRKA', 'PİJAMA', 'EŞOFMAN'];
+
 export function normalizeCategory(raw, title, store) {
   const r = String(raw == null ? '' : raw).trim();
   const t = ' ' + foldTr(decodeEnt(title)) + ' ';
@@ -207,15 +234,29 @@ export function normalizeCategory(raw, title, store) {
   const mapped = KNOWN.has(r) ? r : (RAW_CATEGORY_MAP[r] || 'other');
   if (mapped === 'electronics' || mapped === 'stationery') return mapped;
   for (const [slug, words] of NEVER_FOOD) {
-    for (const w of words) if (t.includes(foldTr(w))) return slug;
+    for (const w of words) if (hasWord(t, w)) return slug;
   }
   // The title only overrides an aisle that would otherwise claim food.
   // A protein bar filed under personal care is a misfile too, so the title can also
   // correct that aisle: 123 supplements were sitting outside 'supplements'.
   const FOODISH = new Set(['fruits-vegetables', 'meat-deli', 'dairy-breakfast', 'bakery', 'pantry', 'snacks', 'drinks', 'other', 'personal-care']);
+  // A word inside a name can still lie about the aisle: "ÇİKOLATA" answered to the
+  // drink keyword "KOLA" and put 267 bars in drinks, and a hair cream filed under
+  // drinks stayed there. These overrides only fire when the title carries a strong
+  // word of one category and no word of the category the aisle claims, so a real
+  // "çikolatalı süt" stays a drink.
+  const DRINK_WORD = /(?<![A-ZÇĞİÖŞÜ])(SÜT|KAHVE|ÇAY|ÇAYI|SU|KOLA|GAZOZ|İÇECEK|AYRAN|LİMONATA|SODA|ŞALGAM|MEYVE SUYU)(?![A-ZÇĞİÖŞÜ])/;
+  if (mapped === 'drinks' && !DRINK_WORD.test(t)) {
+    for (const [slug, words] of STRICT_TITLE) {
+      for (const w of words) if (hasWordStem(t, w)) return slug;
+    }
+  }
+  if (mapped === 'home-living') {
+    for (const w of CLOTHING_WORDS) if (hasWordStem(t, w)) return 'clothing';
+  }
   if (FOODISH.has(mapped)) {
     for (const [slug, words] of TITLE_FIX) {
-      for (const w of words) if (t.includes(foldTr(w))) return slug;
+      for (const w of words) if (hasWord(t, w)) return slug;
     }
   }
   return mapped;
@@ -238,7 +279,6 @@ const CATEGORIES_RU = {
  "frozen": "Замороженное",
  "pet": "Товары для животных",
  "stationery": "Канцелярия",
- "toys": "Игрушки",
  "electronics": "Электроника",
  "cosmetics": "Косметика",
  "garden": "Сад и дача"
