@@ -917,3 +917,14 @@ html.cookie-open body{display:flex;flex-direction:column;min-height:100vh;min-he
 .chain{min-width:0}
 .chain-note{flex:0 0 auto}
 .chains,.chainrow,.rail__list,.rail{min-width:0}
+
+/* The same states as the home stylesheet: a card that opens, a button that presses, a
+   control that cannot act. Measured identical before and after hover on 21 December. */
+.card:hover{border-color:#103D2C;box-shadow:0 2px 8px rgba(16,61,44,.10)}
+.card:focus-within{border-color:#103D2C}
+.btn:hover{filter:brightness(.94)}
+.btn:disabled,[aria-disabled="true"]{opacity:.5;cursor:not-allowed;filter:none}
+.field input[aria-invalid="true"]{border-color:#B42318}
+.field input[aria-invalid="true"]:focus-visible{outline-color:#B42318}
+[dir="rtl"] .ic-int,[dir="rtl"] .icon-next{transform:scaleX(-1)}
+.site-head :focus-visible,.site-foot :focus-visible{outline-color:#D5F65B}
