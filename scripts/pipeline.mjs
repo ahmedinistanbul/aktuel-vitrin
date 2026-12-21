@@ -10,6 +10,7 @@
 
 import { readFileSync, writeFileSync, existsSync, appendFileSync, readdirSync, statSync, unlinkSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
+import { gunzipSync } from 'node:zlib';
 import { normalizeCategory, CATEGORIES } from '../pipeline/taxonomy.mjs';
 
 const CAT_SLUGS = new Set(CATEGORIES.map((c) => c.slug));
@@ -400,6 +401,36 @@ await step('cf-token-check', () => {
     const msg = String((e && (e.stderr ? e.stderr.toString() : e.message)) || e).replace(/\s+/g, ' ').slice(0, 400);
     throw new Error('the Cloudflare token cannot read KV: ' + msg);
   }
+});
+
+await step('apply-holds', () => {
+  // A held chain keeps the rows of its last good read in the site data, not only in the
+  // pages the build draws. Without this the build published 943 macrocenter rows while
+  // the gates compared against the 468 the latest read produced, and the invariant
+  // refused the deploy: "built pages and on-sale offers disagree". One place decides
+  // what a held chain serves, and every gate reads that place.
+  if (DRY) return 'skipped';
+  let files = [];
+  try { files = readdirSync('data/hold').filter((f) => /\.json(\.gz)?(\.b64)?$/.test(f)); } catch { return 'no holds'; }
+  if (!files.length) return 'no holds';
+  const data = readJson(PATHS.offers, { offers: [], sources: [] });
+  const done = [];
+  for (const f of files) {
+    let buf = readFileSync('data/hold/' + f);
+    if (f.endsWith('.b64')) buf = Buffer.from(buf.toString('utf8').replace(/\s+/g, ''), 'base64');
+    const hold = JSON.parse((f.includes('.gz') ? gunzipSync(buf) : buf).toString('utf8'));
+    if (!hold || !hold.store || !Array.isArray(hold.offers) || !hold.offers.length) continue;
+    const kept = hold.offers.map((o) => ({ ...o, store: hold.store, read_at: o.read_at || hold.last_ok_at, stale: true }));
+    const had = (data.offers || []).filter((o) => o.store === hold.store).length;
+    if (had === kept.length) { done.push(`${hold.store} already ${kept.length}`); continue; }
+    data.offers = (data.offers || []).filter((o) => o.store !== hold.store).concat(kept);
+    done.push(`${hold.store} ${had} -> ${kept.length} held`);
+  }
+  if (!done.length) return 'nothing to hold';
+  const counts = { total: data.offers.length };
+  for (const o of data.offers) counts[o.store] = (counts[o.store] || 0) + 1;
+  writeJson(PATHS.offers, { ...data, counts });
+  return done.join(', ');
 });
 
 await step('normalize-categories', () => {
