@@ -64,6 +64,29 @@ function cardOffer(b) {
   };
 }
 
+
+// The listing card carries no brand, which left 606 offers with no brand and no way to
+// match them against another chain. The same search the listing walks answers JSON as
+// well, and that answer carries `brandName` (Mopaş for its own and fresh lines, the real
+// maker otherwise). One extra request per 24 cards, no per-product page fetches.
+const JSON_LIST = BASE + '/search/results?q=%3Arelevance%3AdiscountFlag%3Atrue&pageSize=24&fields=brandName,code,name';
+async function brandMap() {
+  const map = new Map();
+  for (let page = 0; page < MAX_PAGES; page++) {
+    let body;
+    try {
+      const res = await fetch(`${JSON_LIST}&page=${page}`, { headers: { 'User-Agent': UA, 'Accept': 'application/json', 'Accept-Language': 'tr' }, signal: AbortSignal.timeout(25000) });
+      if (!res.ok) break;
+      body = await res.json();
+    } catch { break; }
+    const results = (body && body.results) || [];
+    if (!results.length) break;
+    for (const r of results) if (r && r.code) map.set('mopas-' + r.code, String(r.brandName || '').trim());
+    if (results.length < 24) break;
+  }
+  return map;
+}
+
 export default {
   id: 'mopas',
   name: 'Mopaş',
@@ -89,6 +112,13 @@ export default {
       }
     }
     if (!offers.length) throw new Error('no product cards matched on ' + LIST);
+    // A brand we cannot read stays empty: the site shows the product without one
+    // rather than a guess, and the matcher simply skips it.
+    const brands = await brandMap();
+    for (const o of offers) {
+      const b = brands.get(o.id);
+      if (b) o.brand = b;
+    }
     return {
       catalogueId: 'mopas-indirimli-urunler',
       offers,
