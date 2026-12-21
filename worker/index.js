@@ -56,7 +56,10 @@ const FOLD_W = (x) => String(x || '').toLowerCase()
   .replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/â/g, 'a')
   // Arabic marks go with the Latin ones: NFD splits "أ" into alef + U+0654, and a
   // query typed precomposed would never match an index key written that way.
-  .replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, '')
+  // NFD first: a precomposed "أ" is one codepoint and no mark strip touches it, which
+  // is why "أرز" answered nothing while "ارز" found 44 offers.
+  .normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, '')
+  .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627').replace(/\u0629/g, '\u0647').replace(/\u0649/g, '\u064a')
   .replace(/[\u060c\u061b\u061f\u0640]/g, ' ')
   .replace(/[^a-z0-9\u0600-\u06FF]+/g, ' ').trim();
 const SITE_ORIGIN = 'https://aktuel-vitrin.pages.dev';
