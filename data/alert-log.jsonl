@@ -35,3 +35,5 @@
 {"at":"2026-12-21T03:27:03.678Z","key":"fail:verify","subject":"Aktüel Vitrin: run failed at verify","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-21T03:27:03.805Z","key":"stale:ikea:2026-12-19","subject":"Aktüel Vitrin: ikea prices are stale (2026-12-19 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-21T03:27:03.923Z","key":"stale:kimmarket:2026-12-19","subject":"Aktüel Vitrin: kimmarket prices are stale (2026-12-19 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-21T07:11:42.749Z","key":"stale:ikea:2026-12-19","subject":"Aktüel Vitrin: ikea prices are stale (2026-12-19 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-21T07:11:42.857Z","key":"stale:kimmarket:2026-12-19","subject":"Aktüel Vitrin: kimmarket prices are stale (2026-12-19 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
