@@ -45,6 +45,21 @@
   var LIMIT = 60;
 
   var head = document.getElementById('search-head');
+  // The number in the heading is written by one function, from the cards that are on
+  // screen and the total the index carries. It used to be written in two places, and the
+  // second batch of cards arrived without the heading being rewritten: "showing 12 of 64"
+  // stayed on screen over a grid of 64 cards.
+  var TOTAL = 0;
+  function updateHeading() {
+    if (!head) return;
+    var n = grid ? grid.querySelectorAll('.card').length : 0;
+    if (!n) return;
+    var t = (strings.qTitle || '{q}').replace('{q}', q);
+    var txt = strings.qShown
+      ? strings.qShown.replace('{n}', countNum(n)).replace('{m}', countNum(Math.max(TOTAL, n)))
+      : (strings.qCount || '{n}').replace('{n}', countNum(n));
+    head.textContent = t + ' \u2014 ' + txt;
+  }
   var grid = document.getElementById('search-grid');
   var moreEl = document.getElementById('search-more');
   var input = document.getElementById('search-q');
@@ -214,13 +229,7 @@
           // The heading was written from the word file alone (twelve) and stayed at
           // twelve while the rest of the shelf was already on screen. It counts what is
           // actually rendered now, so the number and the cards agree.
-          var n = grid.querySelectorAll('.card').length;
-          if (head && n) {
-            var t2 = strings.qShown
-              ? strings.qShown.replace('{n}', countNum(n)).replace('{m}', countNum(Math.max(total, n)))
-              : (strings.qCount || '{n}').replace('{n}', countNum(n));
-            head.textContent = (strings.qTitle || '{q}').replace('{q}', q) + ' — ' + t2;
-          }
+          updateHeading();
         });
       })
       .catch(function () { if (moreEl) moreEl.hidden = true; });
@@ -260,6 +269,7 @@
           ? strings.qShown.replace('{n}', countNum(rows.length)).replace('{m}', countNum(total))
           : (strings.qCount || '{n}').replace('{n}', countNum(total)))
       : (strings.qNone || '').replace('{q}', q);
+    TOTAL = total;
     head.textContent = rows.length ? title + ' — ' + shownTxt : shownTxt;
     // The word file keeps the cheapest ten; a word with twenty-seven offers says so
     // instead of quietly looking like it has ten.
@@ -286,6 +296,7 @@
     moreStarted = false;
     loadImages(shown).then(function (pics) {
       grid.innerHTML = shown.map(function (r) { return card(r, pics); }).join('');
+      updateHeading();
       // The rest of the shelf is fetched once the first screen is painted: appending
       // before that let the first screen's innerHTML wipe the appended cards, which is
       // how a page ended up with the counter at twelve and no second batch at all.
