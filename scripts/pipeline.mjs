@@ -262,6 +262,20 @@ await step('fetch-parse-validate', async () => {
     if (cat.error) check.problems = check.problems.map((p) => (p === 'no products parsed' ? cat.error : p));
     if (!check.ok) { failures.push(`${chain.id}: validation failed - ${check.problems.join('; ')}`); results.push(`${chain.id}: FAILED validation - ${check.problems.join('; ')}`); continue; }
     const live = stillOnSale(cat.offers);
+    // A re-read that mints a new id for a row we already published breaks a link a
+    // visitor already has and makes the publish guard count a loss that never happened:
+    // kimmarket (109) and koctas (48) changed every id on 21 December with the same rows.
+    // Before a new id is used the row is matched to the one it already carried - the
+    // chain's own product code where we have one, otherwise the normalised name and size.
+    // Measured on that day's data: 153 of the 157 regenerated ids matched a published row.
+    const prevPublished = (readJson(PATHS.offers, { offers: [] }).offers || []).filter((o) => o.store === chain.id);
+    const stableIds = keepIds(live, prevPublished);
+    if (stableIds.length) {
+      const map = readJson('data/id-redirects.json', {});
+      for (const [from, to] of stableIds) map[from] = to;
+      writeJson('data/id-redirects.json', map);
+      results.push(`${chain.id}: kept ${stableIds.length} ids from the previous read instead of minting new ones`);
+    }
     const advertised = cat.advertised || prev.advertised || null;
     const duplicateLinks = cat.duplicates != null ? cat.duplicates : (prev.duplicate_links || 0);
     const cards = cat.cards != null ? cat.cards : (prev.cards || null);
@@ -1169,6 +1183,30 @@ async function pushStatus() {
 // likely to fail (a KV quota, an expired token), and a red run whose own alert never
 // ran is a run nobody hears about. There is exactly one alert call site: alert.mjs
 // has no cross-run dedupe, so a second one would send the same failure twice.
+
+// The id a row keeps. A chain that renumbers its catalogue must not renumber ours.
+const idKey = (v) => String(v == null ? '' : v).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const rowKeyOf = (o) => `${idKey(o.code || o.product_code || '')}|${idKey(o.title)}|${idKey(o.unit)}`;
+function keepIds(rows, prevRows) {
+  if (!rows.length || !prevRows.length) return [];
+  const byId = new Set(prevRows.map((o) => o.id));
+  const byKey = new Map();
+  for (const o of prevRows) {
+    const k = rowKeyOf(o);
+    if (k !== '||' && !byKey.has(k)) byKey.set(k, o.id);
+  }
+  const used = new Set();
+  const renamed = [];
+  for (const o of rows) {
+    if (byId.has(o.id)) { used.add(o.id); continue; }
+    const old = byKey.get(rowKeyOf(o));
+    if (!old || used.has(old)) continue;
+    used.add(old);
+    renamed.push([o.id, old]);
+    o.id = old;
+  }
+  return renamed;
+}
 async function runTail() {
   if (tailRan) return;
   tailRan = true;
