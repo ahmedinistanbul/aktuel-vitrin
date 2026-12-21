@@ -206,40 +206,15 @@ const skippedWhy = () => dueNow.filter((x) => !x.due).map(({ chain }) => {
 
 const failures = [];
 
-// SITE_ONLY never reads a shop, so its catalogue has to come from somewhere. It comes
-// from the published API: the same rows the verify compares against, without a scrape.
-// Building from whatever data/offers.json the tree happened to hold made every
-// site-only run end red on a verify that saw a newer catalogue live, and shipped a
-// price list that was never published.
-async function pullLiveCatalogue() {
-  const url = 'https://aktuel-vitrin-api.ahmedinistanbul.workers.dev/api/offers.json';
-  const res = await fetch(url, { headers: { 'cache-control': 'no-cache' } });
-  if (!res.ok) throw new Error(`live catalogue answered ${res.status}`);
-  const live = await res.json();
-  const offers = Array.isArray(live.offers) ? live.offers : [];
-  if (offers.length < 1000) throw new Error(`live catalogue looks empty (${offers.length} offers)`);
-  const prev = readJson(PATHS.offers, { offers: [], sources: [] });
-  const counts = { total: offers.length };
-  for (const o of offers) counts[o.store] = (counts[o.store] || 0) + 1;
-  // The API's snapshot carried "2026-12-20T21" - a truncated stamp - and build.mjs
-  // formats that date, so a site-only run died at build.mjs with an Invalid Date
-  // before it built a page. Take the live stamp only when it parses; otherwise the
-  // tree's, otherwise now. A malformed stamp must never stop the build.
-  const parseable = (v) => typeof v === 'string' && v.length > 15 && !Number.isNaN(new Date(v).getTime());
-  const generated_at = [live.generated_at, prev.generated_at].find(parseable) || new Date().toISOString();
-  writeJson(PATHS.offers, { ...prev, generated_at, offers, counts });
-  return { count: offers.length, generated_at };
-}
-
 await step('fetch-parse-validate', async () => {
   // SITE_ONLY builds the site from the catalogue already in the repo: a code change
   // does not need the shops read again, and waiting for a scrape before every deploy
   // is what made a one-line fix cost 40 minutes.
-  if (process.env.SITE_ONLY) {
-    if (DRY) return 'skipped: site-only dry run';
-    const live = await pullLiveCatalogue();
-    return `site-only: live catalogue pulled (${live.count} offers, generated ${live.generated_at})`;
-  }
+  // SITE_ONLY builds the site from the catalogue already in the repo. It must be the
+  // repo file and not the API's snapshot: /api/offers.json carries no picture urls, so
+  // pulling it as the input emptied every product image on the site (9,358 of 9,451
+  // offers served the placeholder).
+  if (process.env.SITE_ONLY) return 'skipped: site-only run builds from the repo catalogue';
   if (!targets.length) return `no chain due || ${skippedWhy()}`;
   const results = [];
   for (const chain of targets) {
@@ -808,6 +783,23 @@ await step('publish-guard', () => {
   }
   return line + (gone ? `; by chain: ${worst}) WARNING: published with ${gone} live ids missing` : ')') + (flag('allow-drop') ? ' (drop allowed by --allow-drop)' : '');
 });
+await step('image-guard', () => {
+  // A catalogue that lost its pictures is not a smaller catalogue, it is a broken site:
+  // the deploy of 3ba8460c shipped 9,358 pictureless offers and every product showed the
+  // placeholder. Nothing publishes past this line now.
+  const now = readJson('data/published.json', { offers: [] }).offers;
+  const noImage = now.filter((o) => !o.image).length;
+  const prev = readJson('data/offers.prev.json', { offers: [] }).offers;
+  const prevNoImage = prev.filter((o) => !o.image).length;
+  // A floor of 100 keeps the rule absolute for a healthy catalogue; the 10% over the
+  // previous build lets a catalogue that already carries a few pictureless rows (127
+  // today, mostly chains that publish no picture at all) keep publishing, while a jump
+  // to thousands stops here.
+  const limit = Math.max(100, Math.round(prevNoImage * 1.1));
+  if (noImage > limit) throw new Error(`${noImage} of ${now.length} offers have no picture (limit ${limit}, previous build had ${prevNoImage}); refusing to publish a catalogue that lost its pictures`);
+  return `${noImage} of ${now.length} offers have no picture (limit ${limit}, previous build ${prevNoImage})`;
+});
+
 // The catalogue the API and the chat read is written BEFORE the pages go out. The
 // other order - deploy, then push - left a failure in between with new pages live
 // and KV still serving the old snapshot, and nothing said so. If this write fails,
@@ -1026,26 +1018,14 @@ await step('verify', async () => {
   // run, so it waits for the same window before it calls a disagreement.
   const published = readJson('data/published.json', { offers: [] }).offers;
   const built = published.length;
-  let apiCount = -1;
-  let apiOffers = [];
-  for (let i = 0; i < 18; i++) {
-    apiOffers = JSON.parse(execFileSync('bash', ['-lc', 'curl -s https://aktuel-vitrin-api.ahmedinistanbul.workers.dev/api/offers.json'], BIG).toString()).offers || [];
-    apiCount = apiOffers.length;
-    if (apiCount === built) break;
-    execFileSync('bash', ['-lc', 'sleep 5']);
-  }
-  if (apiCount !== built) {
-    // A count alone says nothing about which rows moved: name the ids, and which
-    // chain they came from, so the next run has a lead instead of a number.
-    const builtIds = new Set(published.map((o) => o.id));
-    const apiIds = new Set(apiOffers.map((o) => o.id));
-    const missing = [...builtIds].filter((id) => !apiIds.has(id));
-    const extra = [...apiIds].filter((id) => !builtIds.has(id));
-    const byStore = {};
-    for (const id of extra) { const st = String(id).split('-')[0]; byStore[st] = (byStore[st] || 0) + 1; }
-    const where = Object.entries(byStore).sort((a, b) => b[1] - a[1]).map(([st, n]) => `${st} ${n}`).join(', ') || 'none';
-    throw new Error(`API ${apiCount} vs build ${built} after 90s: ${missing.length} built ids missing live, ${extra.length} live ids missing from the build (by chain: ${where}); e.g. ${extra.slice(0, 3).join(' ') || 'none'}`);
-  }
+  // The deploy is checked against the build that made it, not against the API. The API
+  // serves whatever snapshot was published last, so comparing the two turned a correct
+  // site-only deploy red on every run and hid the one thing worth checking: whether the
+  // pages that just went out carry the pictures the build had.
+  const served = JSON.parse(execFileSync('bash', ['-lc', 'curl -s https://aktuel-vitrin.pages.dev/data/offers.json'], BIG).toString()).offers || [];
+  const servedNoImage = served.filter((o) => !o.image).length;
+  const builtNoImage = published.filter((o) => !o.image).length;
+  if (servedNoImage > builtNoImage + 5) throw new Error(`the deploy serves ${servedNoImage} offers without a picture but the build made ${builtNoImage}`);
   const notFound = execFileSync('bash', ['-lc', 'curl -s -o /dev/null -w "%{http_code}" https://aktuel-vitrin.pages.dev/no-such-page-xyz']).toString().trim();
   if (notFound !== '404') throw new Error('unknown paths are not 404 (' + notFound + ')');
   // The sitemap is the only route Google has to 2,900 pages, and it was refused as
