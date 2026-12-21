@@ -151,8 +151,13 @@
     // then the placeholder the site ships (ph.svg; ph.webp does not exist).
     var src = thumb ? '/assets/thumbs/' + thumb : ((pics && pics[id]) || '/assets/ph.svg');
     var img = '<img src="' + esc(src) + '" alt="" width="240" height="240" loading="lazy" decoding="async">';
+    // The home page draws a "+" on every card and the search page drew none: 74 results,
+    // zero buttons, so the only way to keep something was to open it and come back. The
+    // list handler already listens for [data-add] anywhere on the page, so the search
+    // card only had to carry the same control.
+    var add = '<span class="addbtn" role="button" tabindex="0" data-add="' + esc(id) + '" aria-label="' + esc(strings.addToList || 'Add to list') + '">+</span>';
     return '<a class="card" href="' + esc(href) + '">'
-      + '<div class="thumb">' + img + '<span class="store ' + esc(store) + '">' + esc(BADGE[store] || store) + '</span></div>'
+      + '<div class="thumb">' + img + add + '<span class="store ' + esc(store) + '">' + esc(BADGE[store] || store) + '</span></div>'
       + '<div class="body"><h3 class="title">' + esc(title) + '</h3>'
       + (unit ? '<div class="unitp">' + esc(unit) + '</div>' : '')
       + '<div class="prices"><span class="price"><span class="num">' + esc(money(price)) + '</span><span class="cur"> ₺</span></span></div>'
