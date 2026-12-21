@@ -72,7 +72,11 @@
     return String(v == null ? '' : v).toLowerCase()
       .replace(/ı/g, 'i').replace(/İ/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g')
       .replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/â/g, 'a')
-      .replace(/[\u0300-\u036f]/g, '')
+      // Arabic marks too: NFD turns "أ" into alef + U+0654, which is not in 0300-036F.
+      .replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, '')
+      // Arabic punctuation lives inside 0600-06FF, so the class below kept it and a
+      // typed "زيت؟" asked the index for a word that does not exist. The marks go first.
+      .replace(/[\u060c\u061b\u061f\u0640\u064b-\u065f\u0670]/g, ' ')
       .replace(/[^a-z0-9\u0600-\u06FF\u0400-\u04FF]+/g, ' ').trim();
   }
 
