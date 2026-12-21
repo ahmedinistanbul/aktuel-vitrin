@@ -844,7 +844,7 @@ function chainsHTML(lang) {
   const ct = CHAIN_T[lang];
   const mine = ACTIVE_STORES().map((st) => {
     const n = data.offers.filter((o) => o.store === st.id).length;
-    return `<a class="chain chain-ours" href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}"><span class="chain-mark">${esc(st.name)}</span><span class="chain-meta"><b>${n}</b> ${esc(ct.offer)}</span><span class="chain-note">${esc(ct.ours)}<svg class="ic-int" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span></a>`;
+    return `<a class="chain chain-ours" href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}"><span class="chain-mark">${esc(st.name)}</span><span class="chain-meta"><b>${countTR(n)}</b> ${esc(ct.offer)}</span><span class="chain-note">${esc(ct.ours)}<svg class="ic-int" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span></a>`;
   }).join('');
   // A chain with no offers of ours is not a card. A card that leaves our site for the
   // chain's own catalogue sits under our branding and sends a visitor to another shop;
@@ -1731,7 +1731,7 @@ function monthlyBlock(lang) {
       const sign = pct > 0 ? '+' : pct < 0 ? '\u2212' : '';
       delta = `<span class="mchg ${pct < 0 ? 'down' : pct > 0 ? 'up' : 'flat'}">\u2066${sign}${Math.abs(pct)}%\u2069</span>`;
     }
-    return `<li><div class="mname">${esc(nameOf(k))}</div><div class="mrow"><b>${esc(money(a2.avg, lang))}</b>${delta}</div><div class="msmall">${esc(t.basketOf.replace('{n}', a2.n))}</div></li>`;
+    return `<li><div class="mname">${esc(nameOf(k))}</div><div class="mrow"><b>${esc(money(a2.avg, lang))}</b>${delta}</div><div class="msmall">${esc(t.basketOf.replace('{n}', countTR(a2.n)))}</div></li>`;
   }).join('');
   const based = t.basedOnWeeks.replace('{n}', `\u2066${weeks.length}\u2069`);
   const from = weekLabel(...(isoWeekRange(weeks[0]) || [weeks[0], weeks[0]]), lang);
