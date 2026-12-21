@@ -25,6 +25,7 @@ import { createHash } from 'node:crypto';
 import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validate, minProductsFor, stillOnSale, lastRuns, runForStatus, isDue, completeness, dropCheck } from './ingest/lib.mjs';
 import { freshnessFromDisk } from './ingest/freshness.mjs';
 import { dedupeOffers } from './ingest/dedupe.mjs';
+import { maxAgeHoursFor } from './ingest/fileSource.mjs';
 import { parseSize } from '../pipeline/size.mjs';
 
 // The KV namespace id is not in the repo: it arrives as KV_NAMESPACE_ID from the
@@ -234,17 +235,15 @@ await step('fetch-parse-validate', async () => {
       // nobody has looked at for two days. Only a chain that says so with
       // withhold:true does this, so a live chain's bad day still keeps the last
       // good catalogue up, which is the rule everywhere else.
+      // A chain is never taken off the site by a bad read. The offers already published
+      // stay, carrying the date they were read, and the store page marks them not
+      // updated: a shop that vanishes costs the visitor more than a price with a date
+      // beside it. Only an explicit stop decision removes a chain (owner, 21 Dec).
       if (cat.withhold && !DRY) {
         const data = readJson(PATHS.offers, { offers: [], sources: [] });
-        const kept = (data.offers || []).filter((o) => o.store !== chain.id);
-        const removed = (data.offers || []).length - kept.length;
-        if (removed) {
-          const counts = { total: kept.length };
-          for (const o of kept) counts[o.store] = (counts[o.store] || 0) + 1;
-          const sources = (data.sources || []).filter((s) => s.store !== chain.id);
-          writeJson(PATHS.offers, { ...data, generated_at: new Date().toISOString(), offers: kept, counts, sources });
-          results.push(`${chain.id}: withheld, ${removed} offers removed from the site`);
-        }
+        const kept = (data.offers || []).filter((o) => o.store === chain.id);
+        if (kept.length) results.push(`${chain.id}: kept the ${kept.length} offers already published, marked not updated`);
+        else results.push(`${chain.id}: no offers to keep - the site has none for this chain`);
       }
       continue;
     }
@@ -282,8 +281,16 @@ await step('fetch-parse-validate', async () => {
     merged.sources = (data.sources || []).filter((s) => s.store !== chain.id)
       .concat([{ store: chain.id, name: chain.name, url: chain.source, status: 'ok', offers: mergedOffers.filter((o) => o.store === chain.id).length, catalog: cat.catalogueId }]);
     writeJson(PATHS.offers, merged);
-    writeState(chain.id, { ...prev, fingerprint: fp, catalogue_id: cat.catalogueId, catalogue_date: cat.catalogueDate || null, last_ok_at: new Date().toISOString(), count: live.length, parsed_count: cat.offers.length, expired_count: cat.offers.length - live.length, advertised: advertised, duplicate_links: duplicateLinks, cards: cards, last_result: 'ok' });
-    results.push(`${chain.id}: ${live.length} published (${cat.offers.length} parsed)`);
+    // A file-fed chain serving an old read is not a chain we read today: its state keeps
+    // the date the rows were actually read, so the status page and the store page say
+    // "not updated" instead of resetting the clock on a catalogue nobody re-read.
+    const staleRead = (() => {
+      if (!cat.read_at) return null;
+      const ageH = (Date.now() - new Date(cat.read_at).getTime()) / 3600000;
+      return Number.isFinite(ageH) && ageH > maxAgeHoursFor(chain.id) ? new Date(cat.read_at).toISOString() : null;
+    })();
+    writeState(chain.id, { ...prev, fingerprint: fp, catalogue_id: cat.catalogueId, catalogue_date: cat.catalogueDate || null, last_ok_at: staleRead || new Date().toISOString(), count: live.length, parsed_count: cat.offers.length, expired_count: cat.offers.length - live.length, advertised: advertised, duplicate_links: duplicateLinks, cards: cards, last_result: staleRead ? 'stale' : 'ok' });
+    results.push(`${chain.id}: ${live.length} published (${cat.offers.length} parsed)${staleRead ? `, not updated - last read ${staleRead.slice(0, 10)}` : ''}`);
   }
   const skipped = skippedWhy();
   return results.join(' | ') + (skipped ? `  ||  ${skipped}` : '') + (failures.length ? `  ||  ${failures.length} chain(s) failed` : '');
