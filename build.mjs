@@ -404,7 +404,7 @@ const T = {
     search: 'ابحث عن منتج…', sortSmart: 'الأنسب أولاً', sortDisc: 'أعلى خصم', sortAsc: 'الأرخص أولاً', sortDesc: 'الأغلى أولاً',
     loadMore: 'عرض المزيد', shown: 'عرض {n} من {m}', noResults: 'لا توجد عروض مطابقة.',
     disc: 'خصم', price: 'السعر', any: 'الكل', activeFilters: 'فلاتر مفعّلة', clearAll: 'مسح الكل',
-    emptyWhy: 'لا توجد عروض تطابق {f}. جرّب تخفيف الفلاتر أو مسحها.',
+    emptyWhy: 'لا توجد عروض تطابق {f}. جرّب تخفيف الفلاتر أو مسحها.', noOffersHere: 'لا توجد عروض هنا هذا الأسبوع.', noOffersHint: 'الفئات والمتاجر تحت، وفيها كل ما هو معروض الآن.',
     noSize: 'الحجم غير مذكور',
     archiveLink: 'أرشيف كتالوجات هذا المتجر',
     calendar: 'مواعيد الكتالوجات',
@@ -487,7 +487,7 @@ const T = {
     search: 'Search a product…', sortSmart: 'Best matches first', sortDisc: 'Biggest discount', sortAsc: 'Price: low to high', sortDesc: 'Price: high to low',
     loadMore: 'Show more', shown: 'Showing {n} of {m}', noResults: 'No offers match.',
     disc: 'Discount', price: 'Price', any: 'Any', activeFilters: 'Active filters', clearAll: 'Clear all',
-    emptyWhy: 'No offers match {f}. Try loosening or clearing the filters.',
+    emptyWhy: 'No offers match {f}. Try loosening or clearing the filters.', noOffersHere: 'Nothing here this week.', noOffersHint: 'The categories and stores below hold everything on offer right now.',
     noSize: 'Size not stated',
     archiveLink: "This store's catalogue archive",
     calendar: 'Catalogue calendar',
@@ -570,7 +570,7 @@ const T = {
     search: 'Ürün ara…', sortSmart: 'Öne çıkanlar', sortDisc: 'En yüksek indirim', sortAsc: 'Fiyat: artan', sortDesc: 'Fiyat: azalan',
     loadMore: 'Daha fazla', shown: '{n} / {m} gösteriliyor', noResults: 'Eşleşen fırsat yok.',
     disc: 'İndirim', price: 'Fiyat', any: 'Tümü', activeFilters: 'Aktif filtreler', clearAll: 'Tümünü temizle',
-    emptyWhy: '{f} için fırsat yok. Filtreleri gevşetmeyi veya temizlemeyi deneyin.',
+    emptyWhy: '{f} için fırsat yok. Filtreleri gevşetmeyi veya temizlemeyi deneyin.', noOffersHere: 'Bu hafta burada fırsat yok.', noOffersHint: 'Aşağıdaki kategoriler ve marketler şu anda satışta olan her şeyi taşıyor.',
     noSize: 'Boyut belirtilmemiş',
     archiveLink: 'Bu marketin katalog arşivi',
     calendar: 'Katalog takvimi',
@@ -669,7 +669,7 @@ T.ru = {
  "any": "Любая",
  "activeFilters": "Выбранные фильтры",
  "clearAll": "Сбросить всё",
- "emptyWhy": "Нет акций по условию {f}. Попробуйте ослабить или сбросить фильтры.",
+ "emptyWhy": "Нет акций по условию {f}. Попробуйте ослабить или сбросить фильтры.", "noOffersHere": "На этой неделе здесь пусто.", "noOffersHint": "Ниже категории и магазины, в них всё, что сейчас в продаже.",
  "noSize": "Объём не указан",
  "archiveLink": "Архив каталогов этого магазина",
  "calendar": "Календарь каталогов",
@@ -2128,7 +2128,7 @@ ${NAV_TOGGLE(lang)}</div></header>`}
   ${MODERN || !isHome ? '' : `<div class="chips dealrow">${[30, 40, 50].map((b) => `<a class="chip" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `خصم \u2066${b}%\u2069 وأكثر` : lang === 'tr' ? `%${b} ve üzeri` : lang === 'ru' ? `скидка ${b}% и больше` : `${b}% off and more`)}</a>`).join('')}</div>`}
   ${MODERN || !isHome ? '' : `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi"${isHome ? ' aria-controls="rubi-sheet"' : ''}><span class="rubi-badge" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>`}
   ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') || scope === 'catalog' ? '' : `<div class="${MODERN ? 'shead' : 'sectrow'}"><h2 class="${MODERN ? 'h2' : ''}">${esc(t.allOffers)}${MODERN ? ` <span class="shead__count num">${countTR((allOffers || offers).length)}</span>` : ''}</h2>${MODERN ? `<button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet">${esc(t.filter)}</button><div class="sorts" role="group" aria-label="${esc(t.sortBy)}">${[['smart', t.sortSmart], ['disc', t.sortDisc], ['asc', t.sortAsc], ['desc', t.sortDesc]].map(([k, lab], i) => `<button type="button" data-sort="${k}"${i === 0 ? ' aria-current="true"' : ''}>${esc(lab)}</button>`).join('')}</div>` : `<span class="sortnote">${esc(t.sortSmart)}</span>`}</div>`}
-  ${NO_GRID ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => (MODERN ? cardModern : cardHTML)(o, lang, { link: scope === 'catalog' ? OFFER_BY_ID.has(o.id) : true })).join('\n')}</div>`}
+  ${NO_GRID ? '' : (first.length ? `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => (MODERN ? cardModern : cardHTML)(o, lang, { link: scope === 'catalog' ? OFFER_BY_ID.has(o.id) : true })).join('\n')}</div>` : `<div class="empty empty-page"><p><b>${esc(t.noOffersHere || t.empty)}</b></p><p>${esc(t.noOffersHint || '')}</p><p><a class="chip" href="${esc((lang === 'ar' ? '' : '/' + lang) + '/category/')}">${esc(t.categories)}</a> <a class="chip" href="${esc(pathFor({ kind: 'home' }, lang))}">${esc(t.allOffers)}</a></p></div>`)}
   ${NO_GRID ? '' : `<div id="empty" class="empty" style="display:none"><p id="empty-msg">${esc(t.noResults)}</p><button class="chip" type="button" data-clear="all">${esc(t.clearAll)}</button></div>`}
   ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') || scope === 'catalog' ? '' : `<div class="count" id="count">${esc(t.shown.replace('{n}', countTR(Math.min(40, offers.length))).replace('{m}', countTR((allOffers || offers).length)))}</div>
   <div class="more"><button id="more-btn" type="button">${esc(t.loadMore)}</button>${moreRoute ? `<noscript><style>.morelink{display:inline-block}</style></noscript><a class="morelink" href="${esc(pathFor(moreRoute, lang))}" rel="next">${esc(t.loadMore)}</a>` : ''}</div>`}
@@ -2282,9 +2282,11 @@ const BRANDS = (() => {
 const BRAND_BY_SLUG = new Map(BRANDS.map((b) => [b.slug, b]));
 for (const b of BRANDS) routes.push({ kind: 'brand', slug: b.slug });
 // Discount bands as pages, so the chips have a link behind them: 30%+, 40%+, 50%+.
-for (const band of [30, 40, 50]) {
-  if (data.offers.filter((o) => (o.discount_pct || 0) >= band).length >= 10) routes.push({ kind: 'deals', band });
-}
+// A discount threshold is a page a visitor can legitimately ask for, so every step
+// exists whether or not this week's catalogue reaches it: /deals/60/ with "nothing at
+// this discount this week, here is what is close" is a page, and a 404 is not. An
+// out-of-range page number stays a 404 - an endless 200 lets a crawler walk forever.
+for (const band of [10, 20, 30, 40, 50, 60, 70, 80, 90]) routes.push({ kind: 'deals', band });
 for (const s of STORES) if (data.offers.some((o) => o.store === s.id)) routes.push({ kind: 'store', store: s.id });
 // Real pages behind the "more" control, so the list is walkable with JavaScript off
 // and every offer is reachable by a link from the page before it.
@@ -2469,7 +2471,9 @@ ${HEAD_NAV(lang, t)}${NAV_TOGGLE(lang)}</div></header>
 <main class="wrap" id="main">
 <h1>${esc(t.notFoundTitle)}</h1>
 <p class="lead">${esc(t.notFoundLead)}</p>
-<form class="search404" action="${esc(home)}" method="get" role="search"><input type="search" name="q" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}"><button type="submit">${esc(t.searchWord)}</button></form>
+<form class="search404" action="${esc(pathFor({ kind: 'searchIndex' }, lang))}" method="get" role="search"><input type="search" name="q" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}"><button type="submit">${esc(t.searchWord)}</button></form>
+<h2 class="lh2">${esc(t.categories)}</h2>
+<ul class="chains404">${CATEGORIES.slice(0, 16).map((c) => `<li><a href="${esc(pathFor({ kind: 'cat', slug: c.slug }, lang))}">${esc(c[lang] || c.tr || c.slug)}</a></li>`).join('')}</ul>
 <h2 class="lh2">${esc(t.allStores)}</h2>
 <ul class="chains404">${ACTIVE_STORES().map((s) => `<li><a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a></li>`).join('')}</ul>
 <p><a class="btn-primary" style="display:inline-block;padding:12px 18px;border-radius:12px;background:#103D2C;color:#fff;text-decoration:none;font-weight:700" href="${esc(home)}">${esc(t.allOffers)}</a></p>
