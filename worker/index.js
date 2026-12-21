@@ -587,6 +587,16 @@ export default {
       const { handleAdmin } = await import('./admin.js');
       return handleAdmin(req, env, u, env.RUN_KEY);
     }
+    if (u.pathname === '/api/ai-check') {
+      // The model never answers through /api/ask and the dashboard will not render its
+      // bindings page, so the worker asks its own binding and reports what it says.
+      try {
+        const r = await env.AI.run(MODEL_FOR_DEBUG, { messages: [{ role: 'user', content: 'reply with the word ok' }], max_tokens: 8 });
+        return json({ ok: true, model: MODEL_FOR_DEBUG, out: textOf(r).slice(0, 120) });
+      } catch (e) {
+        return json({ ok: false, model: MODEL_FOR_DEBUG, name: String((e && e.name) || ''), error: String((e && e.message) || e).slice(0, 300) });
+      }
+    }
     if (u.pathname === '/api/ingest-status.json') {
       const st = await env.DEALS.get('ingest:status', 'json');
       if (!st) return json({ ok: false, error: 'no runs recorded yet' }, 404);
