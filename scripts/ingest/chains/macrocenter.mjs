@@ -119,6 +119,10 @@ export default {
     if (!offers.length) throw new Error('no discounted products parsed from ' + SOURCE);
     return {
       catalogueId: 'macrocenter-tum-indirimli',
+      // The store's own total for this screen. It is the number the completeness gate
+      // compares against, because this list is seasonal and its size moves by hundreds
+      // between reads; yesterday's count is not evidence about today's catalogue.
+      advertised: Number(first.hitCount) || null,
       offers,
       cards: rows.length,
       note: `${rows.length} rows read over ${pageCount} of ${reported} pages`,
