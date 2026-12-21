@@ -47,10 +47,15 @@ function withDescs(snap, descs) {
 // file already holds the five cheapest offers for that word. So a question reads one
 // or two small files and scores a few dozen rows, instead of building 9,424 offer
 // objects (which is over the free plan's 10ms on its own, before any matching).
+// Arabic punctuation and diacritics sit inside the same block as the letters, so a
+// class of "anything in 0600-06FF" kept them: "زيت؟" was searched for as "زيت؟", a word
+// no index holds, and every question typed with an Arabic question mark answered "no
+// offers with زيت؟". The marks are removed before the word split.
 const FOLD_W = (x) => String(x || '').toLowerCase()
   .replace(/ı/g, 'i').replace(/İ/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g')
   .replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/â/g, 'a')
   .replace(/[\u0300-\u036f]/g, '')
+  .replace(/[\u060c\u061b\u061f\u0640\u064b-\u065f\u0670]/g, ' ')
   .replace(/[^a-z0-9\u0600-\u06FF]+/g, ' ').trim();
 const SITE_ORIGIN = 'https://aktuel-vitrin.pages.dev';
 
@@ -85,6 +90,12 @@ const FOUND_OF = {
 };
 // The index is there and the word is simply not in it: that is not "the catalogue is
 // being refreshed", which the chat said while the next question answered normally.
+const ASK_WHAT = {
+  ar: 'عايز أرخص إيه؟ اكتب اسم المنتج (زيت، أرز، حليب…) وأنا أجيبلك أرخص عروضه.',
+  en: 'What should I find for you? Type the product (oil, rice, milk…) and I will list its cheapest offers.',
+  tr: 'Ne aramamı istersin? Ürünü yaz (yağ, pirinç, süt…), en ucuz fırsatları listeleyeyim.',
+  ru: 'Что найти? Напишите продукт (масло, рис, молоко…) — покажу самые дешёвые предложения.',
+};
 const NOT_FOUND = {
   ar: 'مفيش عروض فيها «{w}» الأسبوع ده.',
   en: 'No offers with “{w}” this week.',
@@ -97,7 +108,10 @@ const NOT_FOUND = {
 // per first letter instead of building 9,464 offer objects, which is over the free
 // plan's 10ms on its own.
 // The first content word of the question, for a message that has nothing to report.
-const words0 = (q) => (FOLD_W(q).split(' ').find((w) => w.length >= 3) || String(q).trim().slice(0, 24));
+const QUESTION_WORDS = new Set(['ايه', 'إيه', 'فين', 'كام', 'مين', 'هو', 'هي', 'يا', 'هل', 'ازاي', 'إزاي',
+  'ليه', 'امتى', 'إمتى', 'انهي', 'أنهي', 'عايز', 'عاوز', 'عايزة', 'محتاج', 'محتاجة', 'ممكن', 'عندك', 'عندكم',
+  'فيه', 'بقولك', 'لو', 'سمحت', 'what', 'which', 'where', 'how', 'much', 'many', 'the', 'any', 'have']);
+const words0 = (q) => (FOLD_W(q).split(' ').find((w) => w.length >= 3 && !QUESTION_WORDS.has(w)) || '');
 // Four words or a question mark is a sentence, not a search word.
 const looksLikeQuestion = (q) => /[?؟]/.test(q) || String(q).trim().split(/\s+/).length >= 4;
 
@@ -158,7 +172,9 @@ async function loadChatFor(env, question) {
   // not be read at all (refreshing), or it was read and this word is not in it (not
   // found). The caller used to see null for both and said "refreshing" every time.
   if (!rows.length) return { generated_at: null, offers: [], words: hitWords, total: 0, indexSeen: sawIndex };
-  rows.sort((a, b) => a.price - b.price);
+  // "أغلى/أغلي" asks for the other end of the same list; the default is cheapest first.
+  const dearer = /(اغلى|أغلى|اغلي|أغلي|dearest|expensive)/.test(FOLD_W(question));
+  rows.sort((a, b) => (dearer ? b.price - a.price : a.price - b.price));
   return { generated_at: null, offers: rows.slice(0, 40), words: hitWords, total: Math.max(total, rows.length), indexSeen: true };
 }
 
@@ -703,6 +719,12 @@ export default {
       // 5.5MB load: answer that there is nothing to match against right now.
       if (!snap || !snap.offers || !snap.offers.length) {
         const asked = (snap && snap.words && snap.words[0]) || words0(question);
+        // No content word at all ("ايه ارخص؟"): the honest answer is a question back,
+        // not "there are no offers with ايه".
+        if (!asked) {
+          const t = ASK_WHAT[lang] || ASK_WHAT.en;
+          return json({ ok: true, mode: 'answer', answer: t, items: [], model: false, generated_at: null });
+        }
         const text = snap && snap.indexSeen
           ? (NOT_FOUND[lang] || NOT_FOUND.en).replace('{w}', asked)
           : (REFRESHING[lang] || REFRESHING.en);
