@@ -1,5 +1,8 @@
 /* chat page */
-.chat-main { padding-bottom: 30px; }
+/* The builder was stretched across the whole wrap: on a 1265px screen the budget field
+   sat at one edge and "build the basket" at the other, 600px of empty between them.
+   One column, centred, keeps the field and its button in the same glance. */
+.chat-main { padding-bottom: 30px; max-width: 720px; margin-inline: auto; }
 .chat-main h1 { font-size: clamp(21px, 5.2vw, 30px); line-height: 1.2; margin: 18px 0 8px; letter-spacing: -0.02em; }
 .builder { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 14px; display: grid; gap: 10px; }
 .builder-row { display: grid; gap: 10px; }
