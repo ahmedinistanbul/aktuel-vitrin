@@ -1289,8 +1289,11 @@ function cardHTML(o, lang, opts = {}) {
   // that one source, so a card can't say "-40%" on the badge and "-21%" underneath it.
   const dm = opts.drops === true;
   const phD = dm ? priceDeltaOf(o) : null;
+  // The badge prints the same number the delta line prints, to the same decimal: a
+  // badge that rounds 28,7 to 29 while the line under it says 28,7 is two numbers for
+  // one fact, which is the defect this whole row was fixed for.
   const discNum = dm
-    ? (phD && phD.pct !== null && phD.pct < 0 ? Math.round(Math.abs(phD.pct)) : null)
+    ? (phD && phD.pct !== null && phD.pct < 0 ? String(Math.abs(phD.pct)).replace('.', ',') : null)
     : (o.discount_pct || null);
   const oldNum = dm ? (phD && phD.prev && Number(phD.prev.price) > 0 ? Number(phD.prev.price) : null) : (o.old_price || null);
   const isLive = o.source === 'marketfiyati';
