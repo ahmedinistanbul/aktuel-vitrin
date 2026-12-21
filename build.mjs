@@ -2950,6 +2950,12 @@ const bucketOf = (w) => {
   if (cp >= 0x400 && cp <= 0x4ff) return 'ru';
   return 'xx';
 };
+// How many of a word's offers the index can carry at all. The first file ships twelve,
+// the shard carries the rest up to this cap. It has to be the same number for a word
+// the catalogue spells and for a word an alias points at: an Arabic name reaches the
+// shelf through an alias, and a cap of 24 there made every Arabic search look like a
+// 24-item shelf while the index said sixty-four.
+const MORE_CAP = 200;
 const wordIndex = new Map();
 for (const o of data.offers) {
   const words = new Set(FOLD([o.title, o.brand, o.category].filter(Boolean).join(' ')).split(' ').filter((w) => w.length >= 3));
@@ -2995,7 +3001,7 @@ try {
     if (!rows.size) continue;
     // Twenty-four, not five: an Arabic word reaches the catalogue through an alias, and
     // a five-row alias made every such word look like a five-item shelf.
-    const top = [...rows.values()].sort((a, b) => a[2] - b[2]).slice(0, 24);
+    const top = [...rows.values()].sort((a, b) => a[2] - b[2]).slice(0, MORE_CAP);
     const n = rows.size;
     for (const k of [...(g.tr || []), ...(g.ar || []), ...(g.en || []), ...(g.ru || [])]) {
       for (const w of FOLD(k).split(' ').filter(Boolean)) {
@@ -3022,7 +3028,6 @@ const byMore = new Map();
 // not load it and a shopper saw twelve results out of sixty-four. A shard is fetched
 // only when someone searches a word in it, and a shard can hold a long tail: the cap is
 // two hundred, not twenty-four.
-const MORE_CAP = 200;
 const shardOf = (w) => {
   const c = w[0] || '_';
   if (/[a-z0-9]/.test(c)) return c;
