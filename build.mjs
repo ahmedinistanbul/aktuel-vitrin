@@ -1284,6 +1284,15 @@ let CARD_SEQ = 0;
 function cardHTML(o, lang, opts = {}) {
   const t = T[lang];
   const pr = moneyParts(o.price, lang);
+  // On the drops page the row's headline number is our own last-read delta, never the
+  // store's crossed-out discount. Badge, crossed price and delta line all come from
+  // that one source, so a card can't say "-40%" on the badge and "-21%" underneath it.
+  const dm = opts.drops === true;
+  const phD = dm ? priceDeltaOf(o) : null;
+  const discNum = dm
+    ? (phD && phD.pct !== null && phD.pct < 0 ? Math.round(Math.abs(phD.pct)) : null)
+    : (o.discount_pct || null);
+  const oldNum = dm ? (phD && phD.prev && Number(phD.prev.price) > 0 ? Number(phD.prev.price) : null) : (o.old_price || null);
   const isLive = o.source === 'marketfiyati';
   const stampIso = isLive && o.price_stamped ? trStampToIso(o.price_stamped) : null;
   // No catalogue end date means no end date is shown: a fallback week end would
@@ -1328,11 +1337,11 @@ function cardHTML(o, lang, opts = {}) {
       : `<img src="${esc(imgOf(o))}" alt="${alt}" width="400" height="320"${prio} decoding="async" onerror="this.classList.add('broken')">`)
     : '';
   return `${open}
-<div class="thumb${img ? '' : ' noimg'}">${o.discount_pct ? `<span class="disc">\u2212${o.discount_pct}%</span>` : ''}<span class="addbtn" role="button" tabindex="0" data-add="${esc(o.id)}" aria-label="${esc(t.addToList)}">+</span><span class="store ${o.store}"${badgeStyle(o.store)}>${esc(badgeName(o))}</span>${o.store === 'bizimtoptan' ? `<span class="caselab">${esc(t.casePrice)}</span>` : ''}${img}${ph}</div>
+<div class="thumb${img ? '' : ' noimg'}">${discNum ? `<span class="disc">\u2212${discNum}%</span>` : ''}<span class="addbtn" role="button" tabindex="0" data-add="${esc(o.id)}" aria-label="${esc(t.addToList)}">+</span><span class="store ${o.store}"${badgeStyle(o.store)}>${esc(badgeName(o))}</span>${o.store === 'bizimtoptan' ? `<span class="caselab">${esc(t.casePrice)}</span>` : ''}${img}${ph}</div>
 <div class="body">${o.brand ? `<div class="brandline">${esc(o.brand)}</div>` : ''}<h2 class="title">${esc(o.title)}</h2>${o.unit ? `<div class="unit">\u2066${esc(o.unit)}\u2069</div>` : ''}
-<div class="prices"><span class="price"><span class="num">${esc(pr.num)}</span><span class="cur">${pr.cur}</span></span>${o.old_price ? `<span class="old">${money(o.old_price, lang)}</span>` : ''}</div>
+<div class="prices"><span class="price"><span class="num">${esc(pr.num)}</span><span class="cur">${pr.cur}</span></span>${oldNum ? `<span class="old">${money(oldNum, lang)}</span>` : ''}</div>
 ${(() => {
-  const ph = priceDeltaOf(o);
+  const ph = dm ? phD : priceDeltaOf(o);
   if (!ph || ph.delta === null) return '';
   const t2 = PD_T[lang];
   const sign = ph.delta > 0 ? '\u2191' : ph.delta < 0 ? '\u2193' : '';
@@ -1340,7 +1349,8 @@ ${(() => {
   if (ph.delta === 0) return `<div class="pd same">${esc(t2.same)}</div>`;
   const amt = money(Math.abs(ph.delta), lang);
   const pct = ph.pct === null ? '' : ` (%${esc(String(Math.abs(ph.pct)).replace('.', ','))})`;
-  return `<div class="pd ${cls}"><bdi>${sign} ${esc(amt)}${pct} ${esc(ph.delta > 0 ? t2.up : t2.down)}</bdi>${ph.lowest ? ` <span class="pdlow">${esc(t2.low)}</span>` : ''}</div>`;
+  const since = dm && ph.prev && ph.prev.day ? ` <span class="pdsince">${esc(t2.since.replace('{d}', fmtDate(ph.prev.day, lang)))}</span>` : '';
+  return `<div class="pd ${cls}"><bdi>${sign} ${esc(amt)}${pct} ${esc(ph.delta > 0 ? t2.up : t2.down)}</bdi>${since}${ph.lowest ? ` <span class="pdlow">${esc(t2.low)}</span>` : ''}</div>`;
 })()}
 ${perUnitOf(o) ? `<div class="unitp">${esc(unitLine(perUnitOf(o), lang))}</div>` : ''}
 ${(() => {
@@ -1683,7 +1693,7 @@ function dropsBlock(lang) {
   // date and time, from the build's own stamp, not a relative "today".
   const readAt = `${fmtDate(istDayOf(data.generated_at) || '', lang)} ${new Date(data.generated_at).toLocaleTimeString('en-GB', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' })}`;
   return `<section class="drops"><p class="small drops-read">${esc((t2.read || '{d}').replace('{d}', readAt))}</p><p class="small">${esc(t2.note.replace('{n}', String(rows.length)))}</p>`
-    + `<div class="grid">${rows.map((x) => cardHTML(x.o, lang)).join('\n')}</div></section>`;
+    + `<div class="grid">${rows.map((x) => cardHTML(x.o, lang, { drops: true })).join('\n')}</div></section>`;
 }
 
 function monthlyBlock(lang) {
