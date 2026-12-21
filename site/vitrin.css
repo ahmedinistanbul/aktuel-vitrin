@@ -501,6 +501,11 @@ html.cookie-open body{padding-bottom:calc(var(--cookiebar-h, 64px) + 10px)}
    and the price still sits at the bottom of its own card. */
 .grid{align-items:stretch}
 .grid>.card{height:100%}
+/* Cards stretch inside their row, but each row used to size itself: a card carrying the
+   optional "cheaper at X" line made its whole row 21px taller than the one above it, and
+   the page read as ragged. Every row now takes the height of the tallest, so all cards
+   on a page are one number. */
+.grid{grid-auto-rows:1fr}
 .sorts{display:flex;border:1px solid var(--n-3);border-radius:var(--r-sm);overflow:hidden;background:var(--n-0)}
 .sorts button{padding:6px 11px;font-size:var(--t-xs);color:var(--n-4);border-inline-start:1px solid var(--n-3);background:var(--n-0);cursor:pointer}
 .sorts button:first-child{border-inline-start:0}
