@@ -518,11 +518,19 @@ html.cookie-open body{padding-bottom:calc(var(--cookiebar-h, 64px) + 10px)}
 .cookiebar-txt{min-width:0;overflow-wrap:anywhere}
 .cookiebar-btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-self:end;min-width:0}
 @media (max-width:700px){
+  /* Every visitor sees this bar before anything else, and on a phone its text was
+     arriving clipped: the heading sat on the sentence's line and the "what we store"
+     link ran off the bottom. One column, the heading on its own line, the link on its
+     own full-width row under the buttons, and the bar itself capped so it can never be
+     taller than the screen it is fixed to. */
+  .cookiebar{max-height:60vh;overflow-y:auto}
   .cookiebar-in{grid-template-columns:minmax(0,1fr);gap:8px;padding-inline:0}
-  .cookiebar-txt{grid-column:1}
+  .cookiebar-txt{grid-column:1;min-width:0}
+  .cookiebar-txt b{display:block;margin-bottom:2px}
+  .cookiebar-txt p{overflow-wrap:anywhere;hyphens:auto}
   .cookiebar.slim .cookiebar-txt{display:none}
-  .cookiebar-btns{grid-column:1;width:100%;justify-self:stretch;justify-content:space-between}
-  .cookiebar-link{flex:1 1 100%;order:3}
+  .cookiebar-btns{grid-column:1;width:100%;justify-self:stretch;justify-content:space-between;row-gap:8px}
+  .cookiebar-link{flex:1 1 100%;order:3;display:block;margin-top:4px;white-space:normal}
 }
 .linklike{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 /* the floating list bar and the chat button keep their behaviour */
