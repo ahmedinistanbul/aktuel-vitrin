@@ -283,8 +283,12 @@ html[dir="rtl"] .card .title { line-height: 23px; min-height: 46px; }
 html[dir="rtl"] .card .price { line-height: 36px; }
 
 /* ===== Direction 01 layout: offers first, one search row, sheets ===== */
-body { font-family: Manrope, "Noto Sans Cyrillic", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
-html[dir="rtl"] body { font-family: "Noto Sans Arabic", Manrope, Tahoma, Arial, sans-serif; }
+/* One stack for every direction and every page. There were two - Manrope for Latin and
+   a different list for Arabic - so the same site drew two different typefaces depending
+   on the language, which is half of what made it read as two systems. The Arabic face
+   still leads for Arabic text because the browser falls through the list per glyph. */
+body { font-family: Manrope, "Noto Sans Arabic", "Noto Sans Cyrillic", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Tahoma, Arial, sans-serif; }
+html[dir="rtl"] body { font-family: Manrope, "Noto Sans Arabic", "Noto Sans Cyrillic", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Tahoma, Arial, sans-serif; }
 
 .topbar { padding-block: 10px 4px; display: flex; flex-direction: column; gap: 4px; }
 .weekline { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--muted); }
@@ -741,6 +745,8 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
   /* Same bar, same defects on the pages that load this file: the heading shares the
      sentence's line and the link runs off the bottom. One column, heading on its own
      line, link on its own row, and a cap so the bar never outgrows the screen. */
+  .head-end { min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .head-end::-webkit-scrollbar { display: none; }
   .cookiebar{max-height:60vh;overflow-y:auto}
   .cookiebar-in{gap:8px}
   .cookiebar-txt{min-width:0}
