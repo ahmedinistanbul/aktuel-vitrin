@@ -318,5 +318,12 @@
   "scope": "Fırsat Ürünleri listing; cash price only, installment and basket prices ignored; a row is published only when two independent reads agree on name and price",
   "group": "diverse",
   "note": "Home-improvement chain, shown in the site under the non-grocery group."
+ },
+ "tarimkredi": {
+  "name": "Tarım Kredi",
+  "enabled": true,
+  "source": "https://www.tkkoop.com.tr/haftalik-kampanyalar",
+  "scope": "prices come from the marketfiyati feed (pipeline/marketfiyati.mjs), not from a chain scraper; this entry carries the name and the source so every page prints Tarım Kredi instead of the id",
+  "min_products": 20
  }
 }
