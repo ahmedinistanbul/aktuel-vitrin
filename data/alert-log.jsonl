@@ -37,3 +37,6 @@
 {"at":"2026-12-21T03:27:03.923Z","key":"stale:kimmarket:2026-12-19","subject":"Aktüel Vitrin: kimmarket prices are stale (2026-12-19 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-21T07:11:42.749Z","key":"stale:ikea:2026-12-19","subject":"Aktüel Vitrin: ikea prices are stale (2026-12-19 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-21T07:11:42.857Z","key":"stale:kimmarket:2026-12-19","subject":"Aktüel Vitrin: kimmarket prices are stale (2026-12-19 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-21T07:19:15.101Z","key":"missing:macrocenter:2026-12-21","subject":"Aktüel Vitrin: macrocenter has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-21T07:19:15.246Z","key":"missing:ikea:2026-12-21","subject":"Aktüel Vitrin: ikea has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-21T07:19:15.372Z","key":"missing:kimmarket:2026-12-21","subject":"Aktüel Vitrin: kimmarket has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
