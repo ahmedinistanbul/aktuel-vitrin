@@ -42,7 +42,23 @@ self.addEventListener('fetch', (e) => {
   if (req.mode === 'navigate') {
     // cache: 'no-store' - without it the browser answers this fetch from its own
     // HTTP cache, and a visitor kept a build from before the last deploy.
-    e.respondWith(fetch(req, { cache: 'no-store' }).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; }).catch(async () => {
+    // A deploy replaces the edge in a few seconds, and a navigation that lands inside
+    // that window used to fail on the first try and fall straight to the offline page:
+    // three visitors saw "this page is not saved on your device" in one minute while
+    // the site was up. One retry covers the switch.
+    const nav = async () => {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const res = await fetch(req, { cache: 'no-store' });
+          if (res && (res.ok || res.status < 500)) {
+            if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+            return res;
+          }
+        } catch { /* try again, then fall back */ }
+      }
+      return null;
+    };
+    e.respondWith(nav().then((res) => res || (async () => {
       // A failed navigation used to fall back to caches.match('/') - the home page
       // served at whatever URL was asked for. That is how a returning visitor saw
       // the home page under /store/sok/ once, right after a deploy, while the edge
@@ -51,7 +67,7 @@ self.addEventListener('fetch', (e) => {
       const hit = await caches.match(req, { ignoreSearch: true });
       if (hit) return hit;
       return new Response(OFFLINE, { status: 503, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
-    }));
+    })()));
     return;
   }
   // Assets are cache-first: the URL carries the build hash, so a hit cannot be
