@@ -35,6 +35,15 @@
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function img(o) { var u = o && o.image ? String(o.image) : ''; return o.store === 'sok' ? u.replace('width=216,height=216', 'width=400,height=400') : u; }
+  // The chat's items come from the packed index, which carries no picture, so every
+  // row used to render <img src=""> and the browser drew a broken-image icon for each
+  // one. No picture means no <img>: the row shows the chain's badge on a neutral tile
+  // instead, the same rule the product cards follow.
+  function thumb(o) {
+    var u = img(o);
+    if (!u) return '<span class="chat-ph" aria-hidden="true">' + esc(BADGE[o.store] || '') + '</span>';
+    return '<img src="' + esc(u) + '" alt="" loading="lazy">';
+  }
   function label(l) { return l && (l[LANG] || l.en) || ''; }
 
   document.querySelectorAll('[data-period]').forEach(function (b) {
@@ -69,7 +78,7 @@
       return '<div class="bgroup"><h4>' + esc(gl) + '</h4>' + groups[g].map(function (i) {
         var cmp = '';
         return '<a class="bitem" href="' + esc(OFFER_BASE + i.id + '/') + '">' +
-          '<img src="' + esc(img(i)) + '" alt="" loading="lazy">' +
+          thumb(i) +
           '<span class="bmeta"><span class="bstore ' + i.store + '">' + (BADGE[i.store] || i.store) + '</span>' +
           (i.brand ? '<span class="bunit">' + esc(i.brand) + '</span>' : '') + '<span class="btitle">' + esc(i.title) + '</span>' +
           (i.unit ? '<span class="bunit">' + esc(i.unit) + '</span>' : '') +
@@ -144,7 +153,7 @@
     if (!items || !items.length) return '';
     return '<div class="askitems">' + items.map(function (o) {
       return '<a class="askitem" href="' + offerPath(o.id) + '">' +
-        '<img src="' + esc(o.image || '') + '" alt="" loading="lazy">' +
+        thumb(o) +
         '<span class="ameta"><b>' + esc(o.title) + '</b><span class="astore">' + esc(o.store_name || o.store) + (o.brand ? ' \u00b7 ' + esc(o.brand) : '') + '</span></span>' +
         '<span class="aprice">' + money(o.price) + '</span></a>';
     }).join('') + '</div>';
