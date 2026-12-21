@@ -32,7 +32,18 @@ const CHAT_SRC = '/assets/chat.js' + (CHAT_V ? '?v=' + CHAT_V : '');
 // The chat page carried only Home and Chat, so a visitor who landed on it could not
 // reach a store, a category or the deals at all. It now carries the same store and
 // summary links as every other page.
-const STORES = [['bim', 'BİM'], ['sok', 'Şok'], ['bizimtoptan', 'Bizim Toptan'], ['happy', 'Happy Center']];
+// The nav listed four chains by hand while the catalogue carries twenty, so A101,
+// Migros, CarrefourSA and Tarım Kredi were unreachable from this page. The chain table
+// is the site's own order and its own names; this takes the first eight chains that
+// actually have offers today.
+const CHAINS = (() => { try { return JSON.parse(readFileSync('data/chains.json', 'utf8')); } catch { return {}; } })();
+const STORES = (() => {
+  const counts = {};
+  for (const o of data.offers) counts[o.store] = (counts[o.store] || 0) + 1;
+  return Object.keys(counts).filter((id) => CHAINS[id] && CHAINS[id].name)
+    .sort((a, b) => counts[b] - counts[a]).slice(0, 10)
+    .map((id) => [id, CHAINS[id].name]);
+})();
 const NAV_WORDS = {
   ar: { best: 'أقوى الخصومات', monthly: 'مؤشر الأسعار' },
   en: { best: 'Biggest discounts', monthly: 'Price index' },
@@ -138,7 +149,7 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${pathFor
 <body data-api="${API}" data-lang="${lang}">
 <header class="site-head"><div class="wrap head-in">
   <a class="brand" href="${pathFor(lang, 'home')}"><span class="dot">₺</span>${esc(BRAND[lang] || BRAND.tr)}</a>
-  <nav class="head-nav">${STORES.map(([id, name]) => `<a href="${lang === 'ar' ? '' : '/' + lang}/store/${id}/">${name}</a>`).join('')}<a href="${lang === 'ar' ? '' : '/' + lang}/best/">${NAV_WORDS[lang].best}</a><a href="${lang === 'ar' ? '' : '/' + lang}/prices/">${NAV_WORDS[lang].monthly}</a><a href="${pathFor(lang, 'home')}">${t.home}</a><a href="${pathFor(lang, 'chat')}">${t.chat}</a></nav>
+  <nav class="head-nav">${STORES.map(([id, name]) => `<a href="${lang === 'ar' ? '' : '/' + lang}/store/${id}/">${name}</a>`).join('')}<a href="${lang === 'ar' ? '' : '/' + lang}/best/">${NAV_WORDS[lang].best}</a><a href="${lang === 'ar' ? '' : '/' + lang}/prices/">${NAV_WORDS[lang].monthly}</a><a href="${pathFor(lang, 'home')}">${t.home}</a><a href="${pathFor(lang, 'home')}baskets/">${t.chat}</a></nav>
   <div class="lang">${langLinks}</div>
 </div></header>
 <main class="wrap chat-main">
@@ -164,9 +175,9 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${pathFor
     <input id="ask-in" type="text" placeholder="${esc(t.askPh)}" aria-label="${esc(t.askPh)}">
     <button class="askbtn" type="submit" id="ask-send">${esc(t.askSend)}</button>
   </form>
-  <p class="small chat-note">${updated} · ${OFFER_COUNT} ${t.items}</p>
+  <p class="small chat-note"><span class="num">${OFFER_COUNT}</span> ${t.items} · <bdi dir="ltr">${updated}</bdi></p>
 </main>
-<footer class="site-foot"><div class="wrap foot-in"><div><h2>Aktüel Vitrin</h2><p class="small">BİM · Şok · Bizim Toptan · Happy Center</p></div>${legalRow(lang)}</div></footer>
+<footer class="site-foot"><div class="wrap foot-in"><div><h2>Aktüel Vitrin</h2><p class="small">${STORES.map(([, n]) => esc(n)).join(' · ')}</p></div>${legalRow(lang)}</div></footer>
 <script id="ui" type="application/json">${JSON.stringify({ t, cats: Object.fromEntries(CATEGORIES.map((c) => [c.slug, c[lang]])), months: MONTHS[lang] })}</script>
 <script src="${CHAT_SRC}" defer></script>
 </body></html>`;
