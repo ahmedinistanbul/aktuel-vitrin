@@ -11,3 +11,7 @@ data/snapshots/
 # local wrangler cache (account ids, temp builds)
 .wrangler/
 worker/.wrangler/
+
+# The picture cache: filled by actions/cache between runs, never committed. It holds
+# resized copies of the chains' own pictures, which the build can always remake.
+.cache/
