@@ -54,6 +54,27 @@ const FOLD_W = (x) => String(x || '').toLowerCase()
   .replace(/[^a-z0-9\u0600-\u06FF]+/g, ' ').trim();
 const SITE_ORIGIN = 'https://aktuel-vitrin.pages.dev';
 
+// A question about a basket is answered by the basket builder, not by the catalogue.
+const BASKET_WORDS = ['sepet', 'basket', 'سلة', 'سلت', 'корзин', 'bütçe', 'butce', 'budget', 'ميزانية', 'бюджет'];
+const BASKET_ASK = {
+  ar: 'ابعتلي ميزانيتك والمدة (يوم، أسبوع، شهر) وأنا أبنيلك السلة من عروض الأسبوع.',
+  en: 'Tell me your budget and the period (day, week, month) and I will build the basket from this week\'s offers.',
+  tr: 'Bütçeni ve süreyi yaz (gün, hafta, ay), sepeti bu haftanın fırsatlarından kurayım.',
+  ru: 'Укажите бюджет и срок (день, неделя, месяц) — соберу корзину из акций этой недели.',
+};
+const REFRESHING = {
+  ar: 'الكتالوج بيتحدّث دلوقتي. جرّب تاني بعد دقيقة.',
+  en: 'The catalogue is being refreshed. Try again in a minute.',
+  tr: 'Katalog şu anda güncelleniyor. Bir dakika sonra tekrar deneyin.',
+  ru: 'Каталог обновляется. Попробуйте через минуту.',
+};
+const FOUND = {
+  ar: 'أرخص {n} عرض لـ«{w}»:',
+  en: 'The {n} cheapest offers for “{w}”:',
+  tr: '“{w}” için en ucuz {n} fırsat:',
+  ru: 'Самые дешёвые предложения по «{w}» ({n}):',
+};
+
 // A question already names the slice of the catalogue it needs: the word index holds,
 // per word, the five cheapest offers that carry it. So answering reads one small file
 // per first letter instead of building 9,464 offer objects, which is over the free
@@ -74,6 +95,8 @@ async function loadChatFor(env, question) {
   const letters = [...new Set(words.map(bucketOf))];
   const rows = [];
   const seen = new Set();
+  const hitWords = [];
+  let total = 0;
   for (const l of letters) {
     let idx = null;
     try {
@@ -84,6 +107,8 @@ async function loadChatFor(env, question) {
     for (const w of words) {
       const e = idx[w];
       if (!e || !e[1]) continue;
+      if (!hitWords.includes(w)) hitWords.push(w);
+      total += Number(e[0]) || 0;
       for (const row of e[1]) {
         if (seen.has(row[0])) continue;
         seen.add(row[0]);
@@ -95,7 +120,7 @@ async function loadChatFor(env, question) {
   }
   if (!rows.length) return null;
   rows.sort((a, b) => a.price - b.price);
-  return { generated_at: null, offers: rows.slice(0, 40) };
+  return { generated_at: null, offers: rows.slice(0, 40), words: hitWords, total: Math.max(total, rows.length) };
 }
 
 let CHAT_MEMO = null;
@@ -593,16 +618,34 @@ export default {
       // The question decides the slice: a few dozen rows from the letter files, never
       // the whole catalogue. This is the path that has to fit inside 10ms.
       const q0 = String(body.message || '');
+      const lang = ['ar', 'en', 'tr', 'ru'].includes(body.lang) ? body.lang : 'en';
+      const question = q0.slice(0, 300);
+      if (!question.trim()) return json({ ok: false, error: 'empty question' }, 400);
+      // "build me a breakfast basket for 200 lira" used to be answered as a product
+      // search, and "sepet" found a toy called Basket. A basket question is a basket
+      // question: it goes to the builder, which needs the budget, not the catalogue.
+      if (BASKET_WORDS.some((w) => FOLD_W(question).includes(w))) {
+        return json({ ok: true, mode: 'basket', answer: BASKET_ASK[lang] || BASKET_ASK.en, items: [], model: false, generated_at: null });
+      }
       const snap = await loadChatFor(env, q0);
       // No index yet is not an error the visitor can act on, and it must not become a
       // 5.5MB load: answer that there is nothing to match against right now.
       if (!snap || !snap.offers || !snap.offers.length) {
-        return json({ ok: true, mode: 'answer', answer: 'The catalogue is being refreshed. Try again in a minute.', items: [], model: false, generated_at: null });
+        return json({ ok: true, mode: 'answer', answer: REFRESHING[lang] || REFRESHING.en, items: [], model: false, generated_at: null });
       }
       snap.offers = liveOffers(snap);
-      const lang = ['ar', 'en', 'tr'].includes(body.lang) ? body.lang : 'en';
-      const question = q0.slice(0, 300);
-      if (!question) return json({ ok: false, error: 'empty question' }, 400);
+      // The rows already are the answer to the word that was asked: they are the
+      // cheapest offers that carry it, in whatever language the question used. Asking
+      // ask() to match them again against their Turkish titles is what turned "milk"
+      // (15 offers in the index) into "nothing found".
+      if (snap.words && snap.words.length) {
+        const items = snap.offers.slice(0, 8).map((o) => ({
+          id: o.id, title: o.title, price: o.price, store: o.store, unit: o.unit || '',
+          url: '/offer/' + encodeURIComponent(o.id) + '/' + (lang === 'ar' ? '' : '?lang=' + lang),
+        }));
+        const w = snap.words[0];
+        return json({ ok: true, mode: 'list', answer: (FOUND[lang] || FOUND.en).replace('{w}', w).replace('{n}', String(snap.total || items.length)), items, model: false, generated_at: null });
+      }
       try {
         const res = await ask(env, snap, question, lang, body.history, Array.isArray(body.prev_ids) ? body.prev_ids.slice(0, 12) : [], ctx);
         logRubi(env, { at: new Date().toISOString(), lang, q: question.slice(0, 120), items: res.items.length, model: Boolean(res.model), error: res.modelError || null }, ctx);
