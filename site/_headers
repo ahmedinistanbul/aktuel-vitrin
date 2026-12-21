@@ -13,16 +13,27 @@
 # block would repeat whatever it sets. Pages already sends nosniff and a referrer
 # policy; these add the rest. The site has a login form on the Worker's /admin, so
 # it must not be framable, and the Pages copy carries no HSTS at all.
+# Cache-Control is set per path below, never here: Pages concatenates every rule that
+# matches, so a value on /* would be glued onto the immutable one and produce the
+# duplicate that broke caching before. HTML keeps revalidating; the index files and
+# the versioned assets are immutable for a year. The index files carry the build's own
+# stamp in their name at fetch time (?v=), so a deploy cannot leave a stale copy in a
+# browser: the URL changes with the build.
 /*
-  Cache-Control: public, max-age=0, must-revalidate
   X-Frame-Options: DENY
   Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; form-action 'self'
   Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
 
+/data/idx/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/.well-known/assetlinks.json
+  Cache-Control: public, max-age=0, must-revalidate
+
 # The app-link files are JSON with no extension on the Apple one: Pages would guess
 # the type from the path and iOS refuses an association file it cannot read as JSON.
-/.well-known/assetlinks.json
   Content-Type: application/json
 /.well-known/apple-app-site-association
   Content-Type: application/json
