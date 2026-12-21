@@ -707,9 +707,9 @@ li+.brow,li+li .brow{margin-top:2px}
    chip, a sort button, a language link, a header link - is at least 44x44. The design
    review measured 36-40px on the phone, which is under the size a thumb can hit. */
 @media (pointer: coarse) {
-  .chip, .sorts button, .head-nav a, .lang a, .navmore-btn, .rail__link,
+  .chip, .sorts button, .head-nav a, .lang a, .langs a, .brand, .navmore-btn, .rail__link,
   .pager a, .pager button, .storechip, .brow { min-height: 44px; }
-  .chip, .sorts button, .head-nav a, .lang a, .navmore-btn { display: inline-flex; align-items: center; }
+  .chip, .sorts button, .head-nav a, .lang a, .langs a, .brand, .navmore-btn { display: inline-flex; align-items: center; }
   .chip, .sorts button { padding-inline: 14px; }
 }
 
