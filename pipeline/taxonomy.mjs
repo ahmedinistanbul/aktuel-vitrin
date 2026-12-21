@@ -228,22 +228,9 @@ const STRICT_TITLE = [
 const CLOTHING_WORDS = ['ÇORAP', 'SWEATSHIRT', 'TİŞÖRT', 'PANTOLON', 'KÜLOT', 'GÖMLEK', 'ELBİSE', 'MONT', 'KABAN', 'HIRKA', 'PİJAMA', 'EŞOFMAN'];
 
 // A toy is named by what it is, not by the aisle the chain put it in.
-const TOY_WORDS = ['OYUNCAK', 'LEGO', 'DUPLO', 'PUZZLE', 'PELUŞ', 'PELUS', 'BOYAMA KITABI', 'SU HAMURU',
+const TOY_WORDS = ['OYUNCAK', 'LEGO', 'PUZZLE', 'PELUŞ', 'PELUS', 'BOYAMA KITABI', 'SU HAMURU',
   'OYUN HAMURU', 'BARBIE', 'MATTEL', 'FIGÜR', 'FIGUR', 'OYUN SETI', 'ZEKA OYUNU', 'YAPI KARTI',
-  'OYUNCAK ARABA', 'BEBEK OYUNCAK', 'EĞITICI OYUNCAK', 'PUZZLE SETI', 'MTOYS', 'RAVENSBURGER',
-  'REDKA', 'NINJAGO', 'TECHNIC', 'PLAYMOBIL', 'FISHER PRICE', 'HOT WHEELS', 'HASBRO', 'NERF',
-  'PLAY DOH', 'DISNEY', 'MARVEL', 'STAR WARS', 'SQUISH', 'KULE OYUNU', 'YAPI SETI', 'MAKET',
-  'FISHERPRICE', 'HOTWHEELS', 'HOT WHEEL', 'BARBIE SETI'];
-// A cream in the supplements aisle is a cosmetic, and a face cream in "other" is a
-// cosmetic too: 400+ of them were filed by the aisle label alone.
-const COSMETIC_WORDS = ['MAKYAJ', 'RUJ', 'MASKARA', 'FONDÖTEN', 'FONDOTEN', 'ALLIK', 'OJE', 'EYELINER',
-  'PARFÜM', 'PARFUM', 'KREM', 'KREMI', 'LOSYON', 'SERUM', 'NEMLENDIRICI', 'PDRN', 'MASKESI', 'SAMPUAN',
-  'ŞAMPUAN', 'SABUN', 'DEODORANT', 'KOLESTON', 'BOYA', 'MAYBELLINE', 'LOREAL', 'OREAL', 'GARNIER',
-  'FLORMAR', 'NIVEA', 'GOLDEN ROSE', 'NYX', 'ESSENCE', 'ISANA', 'BEAUTY'];
-// Nuts and seeds are snacks, not produce: they were sitting in fruit & veg because the
-// chain's aisle said so.
-const NUT_WORDS = ['KURUYEMIŞ', 'FINDIK', 'FISTIK', 'FISTIGI', 'CEVIZ', 'BADEM', 'LEBLEBI', 'ÇEKIRDEK',
-  'CEKIRDEK', 'AYÇEKIRDEĞI', 'AYCEKIRDEGI', 'KAJU', 'ANTEP FISTIGI', 'YER FISTIGI', 'KESTANE'];
+  'OYUNCAK ARABA', 'BEBEK OYUNCAK', 'EĞITICI OYUNCAK', 'PUZZLE SETI'];
 
 export function normalizeCategory(raw, title, store) {
   const r = String(raw == null ? '' : raw).trim();
@@ -259,12 +246,6 @@ export function normalizeCategory(raw, title, store) {
     for (const w of TOY_WORDS) if (hasWordStem(t, w)) return 'toys';
     if (mapped === 'stationery') return mapped;
   }
-  if (mapped === 'supplements' || mapped === 'other') {
-    for (const w of COSMETIC_WORDS) if (hasWordStem(t, w)) return 'personal-care';
-  }
-  if (mapped === 'fruits-vegetables') {
-    for (const w of NUT_WORDS) if (hasWordStem(t, w)) return 'snacks';
-  }
   for (const [slug, words] of NEVER_FOOD) {
     for (const w of words) if (hasWord(t, w)) return slug;
   }
@@ -272,6 +253,21 @@ export function normalizeCategory(raw, title, store) {
   // A protein bar filed under personal care is a misfile too, so the title can also
   // correct that aisle: 123 supplements were sitting outside 'supplements'.
   const FOODISH = new Set(['fruits-vegetables', 'meat-deli', 'dairy-breakfast', 'bakery', 'pantry', 'snacks', 'drinks', 'other', 'personal-care']);
+  // Three aisles keep collecting things that are not theirs, measured on the live
+  // catalogue: nuts and seeds filed under fruit and veg, cosmetics filed under
+  // supplements, cosmetics dumped in "other". Each correction needs a strong word of
+  // the right aisle, so an apple stays an apple and a protein bar stays a supplement.
+  const NUT_WORD = ['FINDIK', 'BADEM', 'CEVİZ', 'AYÇEKİRDEĞİ', 'KABAK ÇEKİRDEĞİ', 'LEBLEBİ', 'KURUYEMİŞ', 'ANTEP FISTIĞI', 'YER FISTIĞI', 'KARIŞIK ÇEREZ'];
+  const COSMETIC_WORD = ['ŞAMPUAN', 'SAÇ KREMİ', 'SAÇ MASKESİ', 'RUJ', 'MASKARA', 'FONDÖTEN', 'PARFÜM', 'DEODORANT', 'DUŞ JELİ', 'GÜNEŞ KREMİ', 'YÜZ KREMİ', 'EL KREMİ', 'LOSYON', 'SERUM', 'KOLONYA', 'TIRAŞ KÖPÜĞÜ', 'MASKESİ'];
+  if (mapped === 'fruits-vegetables') {
+    for (const w of NUT_WORD) if (hasWordStem(t, w)) return 'snacks';
+  }
+  if (mapped === 'supplements' || mapped === 'other') {
+    for (const w of COSMETIC_WORD) if (hasWordStem(t, w)) return 'personal-care';
+  }
+  if (mapped === 'supplements') {
+    for (const w of ['PEYNİR', 'MAKARNA']) if (hasWordStem(t, w)) return w === 'PEYNİR' ? 'dairy-breakfast' : 'pantry';
+  }
   // A word inside a name can still lie about the aisle: "ÇİKOLATA" answered to the
   // drink keyword "KOLA" and put 267 bars in drinks, and a hair cream filed under
   // drinks stayed there. These overrides only fire when the title carries a strong
