@@ -569,6 +569,21 @@ async function watchdog(env) {
   }
 
   // 2) the site is serving data older than twelve hours
+  // A missing published_at made ageH Infinity and mailed "prices are Infinity hours old".
+  // A watchdog that sends that line is a watchdog people stop reading, so the case is
+  // named: no publish on record at all.
+  if (!published) {
+    const k = 'alert:never:' + t.day;
+    if (!(await env.DEALS.get(k).catch(() => null))) {
+      const res = await mailAlert(env,
+        'Aktüel Vitrin: no publish on record',
+        'The status has no published_at at all, so the site is serving whatever the last deploy left.\n'
+        + 'Now ' + t.day + ' ' + t.h + ':' + String(t.m).padStart(2, '0') + ' Istanbul.\n'
+        + 'Last deploy: ' + ((st.deploy && st.deploy.at) || 'unknown'));
+      await env.DEALS.put(k, res, { expirationTtl: 86400 }).catch(() => {});
+    }
+    return;
+  }
   if (ageH > STALE_HOURS) {
     const bucket = Math.floor(now.getTime() / (6 * 3600000));
     const k = 'alert:stale:' + bucket;
