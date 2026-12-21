@@ -1732,9 +1732,13 @@ function searchIndexBlock(lang) {
     <input type="search" name="q" id="search-q" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}" autocomplete="off">
     <button type="submit">${esc(lang === 'ar' ? 'ابحث' : lang === 'tr' ? 'Ara' : 'Search')}</button>
   </form>
+  <!-- The skeleton sits outside #search-root on purpose: that section is hidden until
+       the first result arrives, so a skeleton inside it was never on screen. This one is
+       visible from the first paint and the page's own script removes it. -->
+  <div class="grid" id="search-skel">${Array.from({ length: 6 }, () => '<div class="sk-card" aria-hidden="true"><div class="sk-plate"></div><div class="sk-line"></div><div class="sk-line short"></div></div>').join('')}</div>
   <section class="searchres" id="search-root" hidden>
     <h2 id="search-head"></h2>
-    <div class="grid" id="search-grid">${Array.from({ length: 6 }, () => '<div class="sk-card" aria-hidden="true"><div class="sk-plate"></div><div class="sk-line"></div><div class="sk-line short"></div></div>').join('')}</div>
+    <div class="grid" id="search-grid"></div>
     <p class="search-more" id="search-more" hidden></p>
   </section>
   <h2 class="idxhead">${esc(t.popularSearches)}</h2>
@@ -2897,6 +2901,10 @@ const FOLD = (x) => String(x || '').toLowerCase()
   // types the precomposed "أرز", so 46 offers of rice were unreachable by their name.
   // Arabic marks go with the Latin ones.
   .normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, '')
+  // A shopper types "أرز" and the catalogue says "ارز": the hamza is a spelling
+  // variant, not a different word. Fold the letter shapes, never the display text.
+  .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+  .replace(/\u0629/g, '\u0647').replace(/\u0649/g, '\u064a')
   .replace(/[^a-z0-9\u0600-\u06FF\u0400-\u04FF]+/g, ' ').trim();
 // One file per first letter, but Arabic and Cyrillic keys cannot be file names worth
 // trusting on every host, so those words share one bucket each.
@@ -2951,7 +2959,9 @@ try {
       }
     }
     if (!rows.size) continue;
-    const top = [...rows.values()].sort((a, b) => a[2] - b[2]).slice(0, 5);
+    // Twenty-four, not five: an Arabic word reaches the catalogue through an alias, and
+    // a five-row alias made every such word look like a five-item shelf.
+    const top = [...rows.values()].sort((a, b) => a[2] - b[2]).slice(0, 24);
     const n = rows.size;
     for (const k of [...(g.tr || []), ...(g.ar || []), ...(g.en || []), ...(g.ru || [])]) {
       for (const w of FOLD(k).split(' ').filter(Boolean)) {
@@ -2976,10 +2986,10 @@ const byMore = new Map();
 for (const [w, e] of wordIndex) {
   const b = bucketOf(w);
   if (!byLetter.has(b)) byLetter.set(b, {});
-  byLetter.get(b)[w] = [e.n, e.top.slice(0, 10)];
+  byLetter.get(b)[w] = [e.n, e.top.slice(0, 12)];
   if (e.top.length > 10) {
     if (!byMore.has(b)) byMore.set(b, {});
-    byMore.get(b)[w] = [e.n, e.top.slice(10, 40)];
+    byMore.get(b)[w] = [e.n, e.top.slice(12, 36)];
   }
 }
 let idxBytes = 0, idxMax = 0;
