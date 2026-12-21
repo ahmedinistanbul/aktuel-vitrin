@@ -865,3 +865,20 @@ html.cookie-open body { padding-bottom: calc(var(--cookiebar-h, 64px) + 10px); }
   .sheet-panel.rubi-panel{max-width:760px;border-radius:var(--r-lg)}
 }
 .rubi-panel .builder{max-width:720px;margin-inline:auto}
+
+/* ---------- type and controls the review measured ---------------------------
+   Two facts from the audit, fixed here rather than spread across the site:
+   - the product name, which is how a shopper recognises the item, was 14px while the
+     price was 22-26px. The name goes to 16px, the price keeps one size on a card and
+     one on the offer page (22 / 34), and the chain name stays quiet at 12px.
+   - the sort row did not wrap: on a 390px phone "Цена: по убыванию" ran 138px past the
+     edge and pushed the whole page sideways. It wraps now, and scrolls if it must. */
+.card__title{font-size:16px;line-height:1.35}
+.card .title{font-size:16px;line-height:1.35}
+.price__now{font-size:22px}
+.card .price .num{font-size:22px}
+.sorts{flex-wrap:wrap;max-width:100%}
+.sorts button,.sorts a{white-space:nowrap}
+@media (max-width:700px){
+  .sorts{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
+}
