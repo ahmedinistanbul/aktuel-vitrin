@@ -2839,6 +2839,14 @@ const slimAll = data.offers.map((o) => {
   return out;
 });
 writeFileSync('dist/data/page.json', JSON.stringify(slimAll).replace(/</g, '\\u003c'));
+
+// The offers that expire today, by id. The build already leaves out anything that
+// expired before today, so these are the only rows that can go dead between two
+// builds: a build that runs late would keep showing them as live. The page reads this
+// once and hides them before it paints, which keeps its counts honest too.
+const expiresToday = data.offers.filter((o) => o.valid && o.valid.end === TODAY).map((o) => o.id);
+writeFileSync('dist/data/expires.json', JSON.stringify({ day: TODAY, ids: expiresToday }).replace(/</g, '\\u003c'));
+console.log(`expiring today: ${expiresToday.length} offers (${TODAY})`);
 console.log(`offers file: ${Math.round(Buffer.byteLength(JSON.stringify(slimAll)) / 1024)} KB for ${slimAll.length} offers`);
 
 // The chat Worker reads this catalogue on every question, and on the free plan it has
@@ -2848,7 +2856,9 @@ console.log(`offers file: ${Math.round(Buffer.byteLength(JSON.stringify(slimAll)
 const byStore = {};
 for (const o of data.offers) byStore[o.store] = (byStore[o.store] || 0) + 1;
 const meta = {
-  generated_at: data.generated_at,
+  // The build stamp: /api/meta.json is the freshness figure a visitor sees, and it was
+  // reporting the catalogue's stamp two hours behind the pages it described.
+  generated_at: BUILT_AT,
   offers: data.offers.length,
   stores: byStore,
   categories: data.offers.reduce((m, o) => { const k = o.category || 'other'; m[k] = (m[k] || 0) + 1; return m; }, {}),
