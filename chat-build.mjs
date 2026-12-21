@@ -1,4 +1,5 @@
 // Builds the basket-chat pages (3 languages) into dist/. Run: node chat-build.mjs
+import { countTR } from './pipeline/money.mjs';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { CATEGORIES } from './pipeline/taxonomy.mjs';
@@ -183,7 +184,7 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${pathFor
     <input id="ask-in" type="text" placeholder="${esc(t.askPh)}" aria-label="${esc(t.askPh)}">
     <button class="askbtn" type="submit" id="ask-send">${esc(t.askSend)}</button>
   </form>
-  <p class="small chat-note"><bdi dir="${t.dir}"><span class="num">${OFFER_COUNT}</span> ${t.items}</bdi> · <bdi dir="ltr">${updatedFor(lang)}</bdi></p>
+  <p class="small chat-note"><bdi dir="${t.dir}"><span class="num">${countTR(OFFER_COUNT)}</span> ${t.items}</bdi> · <bdi dir="ltr">${updatedFor(lang)}</bdi></p>
 </main>
 <footer class="site-foot"><div class="wrap foot-in"><div><h2>Aktüel Vitrin</h2><p class="small">${STORES.map(([, n]) => esc(n)).join(' · ')}</p></div>${legalRow(lang)}</div></footer>
 <script id="ui" type="application/json">${JSON.stringify({ t, cats: Object.fromEntries(CATEGORIES.map((c) => [c.slug, c[lang]])), months: MONTHS[lang] })}</script>
