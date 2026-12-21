@@ -95,7 +95,7 @@ export function renderLang(html, lang, origin) {
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
-  const m = url.pathname.match(/^\/(en|tr|ru)\/offer\/([^/]+)\/?$/);
+  const m = url.pathname.match(/^\/(ar|en|tr|ru)\/offer\/([^/]+)\/?$/);
   if (!m) return context.next();
   const lang = m[1];
   const assetUrl = new URL(`/offer/${m[2]}/`, url);
