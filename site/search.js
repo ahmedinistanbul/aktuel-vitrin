@@ -73,7 +73,8 @@
       .replace(/ı/g, 'i').replace(/İ/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g')
       .replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/â/g, 'a')
       // Arabic marks too: NFD turns "أ" into alef + U+0654, which is not in 0300-036F.
-      .replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, '')
+      .normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, '')
+      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627').replace(/\u0629/g, '\u0647').replace(/\u0649/g, '\u064a')
       // Arabic punctuation lives inside 0600-06FF, so the class below kept it and a
       // typed "زيت؟" asked the index for a word that does not exist. The marks go first.
       .replace(/[\u060c\u061b\u061f\u0640\u064b-\u065f\u0670]/g, ' ')
@@ -173,6 +174,10 @@
   }
 
   function render(words, note, word) {
+    // The placeholder cards stand in until the first result exists; the real grid takes
+    // over from here.
+    var skel = document.getElementById('search-skel');
+    if (skel && skel.parentNode) skel.parentNode.removeChild(skel);
     var seen = {}, rows = [], total = 0;
     // An offer that expired before today is not a result, whatever the index still
     // says: the index is as old as the last build. Filtering here, before the count and
@@ -218,6 +223,10 @@
     loadImages(shown).then(function (pics) {
       grid.innerHTML = shown.map(function (r) { return card(r, pics); }).join('');
     });
+    // The word file carries the cheapest twelve; the rest of the shelf is one more small
+    // immutable file. It is fetched straight away rather than waiting for a tap: five
+    // results for a word with seventy offers read as "the shop has five of these".
+    if (total > rows.length) appendMore();
     if (note) head.textContent = note;
     root.hidden = false;
     document.title = title + ' · ' + document.title.split('·').pop().trim();
