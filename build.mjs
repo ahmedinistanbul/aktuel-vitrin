@@ -1,4 +1,5 @@
 // Build the static site: node build.mjs
+import { moneyTR, countTR } from './pipeline/money.mjs';
 import { createHash } from 'node:crypto';
 import { buildThumbs } from './scripts/thumbs.mjs';
 import { largeImage, chainMaxWidth } from './pipeline/images.mjs';
@@ -990,11 +991,7 @@ const badgeStyle = (id) => {
 };
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const money = (v, lang) => {
-  const loc = 'tr-TR';
-  try { return new Intl.NumberFormat(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2, numberingSystem: 'latn' }).format(v) + ' ₺'; }
-  catch { return v.toFixed(2) + ' ₺'; }
-};
+const money = (v, lang) => moneyTR(v);
 const fmtDate = (iso, lang, withYear) => {
   const d = new Date(iso + 'T12:00:00Z');
   return `${d.getUTCDate()} ${MONTHS[lang][d.getUTCMonth()]}${withYear ? ' ' + d.getUTCFullYear() : ''}`;
@@ -1315,7 +1312,8 @@ function cardHTML(o, lang, opts = {}) {
   const thWide = th ? (th.files[640] || th.files[668]) : null;
   const thSmall = th ? (th.files[320] || thWide) : null;
   const thSet = th && thSmall !== thWide ? ` srcset="/assets/thumbs/${thSmall} 320w, /assets/thumbs/${thWide} 640w" sizes="(max-width: 640px) 46vw, 210px"` : '';
-  const img = imgOf(o)
+  const hasReal = !!(o.image && !isPlaceholderPic(o.image));
+  const img = hasReal
     ? (th && thWide
       ? `<img src="/assets/thumbs/${thWide}"${thSet} alt="${alt}" width="400" height="320"${prio} decoding="async" onerror="this.classList.add('broken')">`
       : `<img src="${esc(imgOf(o))}" alt="${alt}" width="400" height="320"${prio} decoding="async" onerror="this.classList.add('broken')">`)
@@ -1373,7 +1371,12 @@ function cardModern(o, lang, opts = {}) {
   const alt = esc((o.brand ? o.brand + ' ' : '') + o.title);
   const thWide = th ? (th.files[640] || th.files[668]) : null;
   const thSmall = th ? (th.files[320] || thWide) : null;
-  const src = thWide ? `/assets/thumbs/${thWide}` : imgOf(o);
+  // An offer with no picture of its own gets no <img> at all. It used to point at the
+  // grey icon file, which then hid the .thumb-ph tile underneath and left the card as an
+  // empty grey rectangle with a picture icon in it: the one thing a shopper reads as
+  // "this site is unfinished". Without the <img>, the tile shows the product's own name.
+  const realPic = o.image && !isPlaceholderPic(o.image);
+  const src = thWide ? `/assets/thumbs/${thWide}` : (realPic ? imgOf(o) : '');
   const srcset = thWide && thSmall !== thWide ? ` srcset="/assets/thumbs/${thSmall} 320w, /assets/thumbs/${thWide} 640w" sizes="(max-width: 640px) 46vw, 240px"` : '';
   const save = o.old_price && Number(o.old_price) > Number(o.price) ? Number(o.old_price) - Number(o.price) : 0;
   const per = perUnitOf(o);
@@ -1389,7 +1392,7 @@ function cardModern(o, lang, opts = {}) {
   return `<article class="card">
   <a class="card__plate"${link ? ` href="${esc(href)}" aria-label="${esc(plateName)}"` : ''} tabindex="-1">
     ${o.discount_pct ? `<span class="badge-off num">\u2212${esc(String(o.discount_pct))}%</span>` : ''}
-    ${src ? `<img src="${esc(src)}"${srcset} alt="" width="400" height="300" loading="lazy" decoding="async" onerror="this.onerror=function(){this.classList.add('broken')};${th ? `this.src='${esc(imgOf(o))}'` : "this.classList.add('broken')"}">` : ''}
+    ${src ? `<img src="${esc(src)}"${srcset} alt="" width="400" height="300" loading="lazy" decoding="async" onerror="this.onerror=null;this.classList.add('broken')">` : ''}
     <span class="thumb-ph"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21 3 16.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg><b>${esc(o.title)}</b></span>
   </a>
   <div class="card__body">
@@ -2004,7 +2007,7 @@ ${NAV_TOGGLE(lang)}</div></header>`}
     <div>
       <div class="kicker">${esc(t.readLine.replace('{d}', readDate))}</div>
       <h1 class="h1">${esc(h1)}</h1>
-      <div class="meta"><span><b class="num">${scope === 'best' ? bestRowCount() : (allOffers || offers).length}</b> ${esc(t.offers)}</span>${scope === 'store' ? `<span><b class="num">${topCats.length}</b> ${esc(t.categories)}</span>` : scope === 'cat' || scope === 'search' ? '' : `<span><b class="num">${ACTIVE_STORES().length}</b> ${esc(t.stores)}</span>`}<span class="week-m">${esc(updatedLabel(lang))}</span><i class="dot"></i></div>
+      <div class="meta"><span><b class="num">${countTR(scope === 'best' ? bestRowCount() : (allOffers || offers).length)}</b> ${esc(t.offers)}</span>${scope === 'store' ? `<span><b class="num">${countTR(topCats.length)}</b> ${esc(t.categories)}</span>` : scope === 'cat' || scope === 'search' ? '' : `<span><b class="num">${countTR(ACTIVE_STORES().length)}</b> ${esc(t.stores)}</span>`}<span class="week-m">${esc(updatedLabel(lang))}</span><i class="dot"></i></div>
     </div>
     <form class="search" role="search" action="${esc(pathFor({ kind: 'searchIndex' }, lang))}" method="get">
       <span class="search__ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
@@ -2031,19 +2034,19 @@ ${NAV_TOGGLE(lang)}</div></header>`}
 `}
   ${MODERN ? `<aside class="rail">
     ${scope === 'store' ? `
-    <div class="rail__h">${esc(t.categories)} <span>${topCats.length}</span></div>
-    <div class="chk" role="checkbox" aria-checked="true" data-f-cat=""><span class="chk__box"></span>${esc(t.allCats)}<span class="chk__n num">${offers.length}</span></div>
-    ${topCats.map((c) => `<div class="chk" role="checkbox" aria-checked="false" data-f-cat="${esc(c.slug)}"><span class="chk__box"></span><a class="chk__link" href="${esc(pathFor({ kind: 'cat', slug: c.slug }, lang))}">${esc(c[lang])}</a><span class="chk__n num">${catCounts[c.slug]}</span></div>`).join('')}` : `
-    <div class="rail__h">${esc(t.stores)} <span>${ACTIVE_STORES().length}</span></div>
-    <div class="chk" role="checkbox" aria-checked="true" data-f-store=""><span class="chk__box"></span>${esc(t.allOffers)}<span class="chk__n num">${data.offers.length}</span></div>
-    ${ACTIVE_STORES().map((st) => `<div class="chk" role="checkbox" aria-checked="false" data-f-store="${esc(st.id)}"><span class="chk__box"></span>${esc(st.name)}<span class="chk__n num">${data.offers.filter((o) => o.store === st.id).length}</span></div>`).join('')}
+    <div class="rail__h">${esc(t.categories)} <span>${countTR(topCats.length)}</span></div>
+    <div class="chk" role="checkbox" aria-checked="true" data-f-cat=""><span class="chk__box"></span>${esc(t.allCats)}<span class="chk__n num">${countTR(offers.length)}</span></div>
+    ${topCats.map((c) => `<div class="chk" role="checkbox" aria-checked="false" data-f-cat="${esc(c.slug)}"><span class="chk__box"></span><a class="chk__link" href="${esc(pathFor({ kind: 'cat', slug: c.slug }, lang))}">${esc(c[lang])}</a><span class="chk__n num">${countTR(catCounts[c.slug])}</span></div>`).join('')}` : `
+    <div class="rail__h">${esc(t.stores)} <span>${countTR(ACTIVE_STORES().length)}</span></div>
+    <div class="chk" role="checkbox" aria-checked="true" data-f-store=""><span class="chk__box"></span>${esc(t.allOffers)}<span class="chk__n num">${countTR(data.offers.length)}</span></div>
+    ${ACTIVE_STORES().map((st) => `<div class="chk" role="checkbox" aria-checked="false" data-f-store="${esc(st.id)}"><span class="chk__box"></span>${esc(st.name)}<span class="chk__n num">${countTR(data.offers.filter((o) => o.store === st.id).length)}</span></div>`).join('')}
     <div class="rail__block">
-      <div class="rail__h">${esc(t.categories)} <span>${topCats.length}</span></div>
-      ${topCats.map((c) => `<div class="chk" role="checkbox" aria-checked="false" data-f-cat="${esc(c.slug)}"><span class="chk__box"></span><a class="chk__link" href="${esc(pathFor({ kind: 'cat', slug: c.slug }, lang))}">${esc(c[lang])}</a><span class="chk__n num">${catCounts[c.slug]}</span></div>`).join('')}
+      <div class="rail__h">${esc(t.categories)} <span>${countTR(topCats.length)}</span></div>
+      ${topCats.map((c) => `<div class="chk" role="checkbox" aria-checked="false" data-f-cat="${esc(c.slug)}"><span class="chk__box"></span><a class="chk__link" href="${esc(pathFor({ kind: 'cat', slug: c.slug }, lang))}">${esc(c[lang])}</a><span class="chk__n num">${countTR(catCounts[c.slug])}</span></div>`).join('')}
     </div>`}
     <div class="rail__block">
       <div class="rail__h">${esc(DISC_T[lang] || DISC_T.en)}</div>
-      ${[30, 40, 50].map((b) => `<a class="rail__link" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `\u2066${b}%\u2069+` : `%${b}+`)}<span class="num">${data.offers.filter((o) => Number(o.discount_pct) >= b).length}</span></a>`).join('')}
+      ${[30, 40, 50].map((b) => `<a class="rail__link" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `\u2066${b}%\u2069+` : `%${b}+`)}<span class="num">${countTR(data.offers.filter((o) => Number(o.discount_pct) >= b).length)}</span></a>`).join('')}
     </div>
     <div class="rubi">
       <div class="rubi__t"><span class="rubi__av"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span>${esc(t.rubiStrip)}</div>
@@ -2058,10 +2061,10 @@ ${NAV_TOGGLE(lang)}</div></header>`}
   ${MODERN || (scope === 'store' || scope === 'catalog' || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<div class="chips storerow">${storeChips}</div>`}
   ${MODERN || !isHome ? '' : `<div class="chips dealrow">${[30, 40, 50].map((b) => `<a class="chip" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `خصم \u2066${b}%\u2069 وأكثر` : lang === 'tr' ? `%${b} ve üzeri` : lang === 'ru' ? `скидка ${b}% и больше` : `${b}% off and more`)}</a>`).join('')}</div>`}
   ${MODERN || !isHome ? '' : `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi"${isHome ? ' aria-controls="rubi-sheet"' : ''}><span class="rubi-badge" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>`}
-  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') || scope === 'catalog' ? '' : `<div class="${MODERN ? 'shead' : 'sectrow'}"><h2 class="${MODERN ? 'h2' : ''}">${esc(t.allOffers)}${MODERN ? ` <span class="shead__count num">${(allOffers || offers).length}</span>` : ''}</h2>${MODERN ? `<button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet">${esc(t.filter)}</button><div class="sorts" role="group" aria-label="${esc(t.sortBy)}">${[['smart', t.sortSmart], ['disc', t.sortDisc], ['asc', t.sortAsc], ['desc', t.sortDesc]].map(([k, lab], i) => `<button type="button" data-sort="${k}"${i === 0 ? ' aria-current="true"' : ''}>${esc(lab)}</button>`).join('')}</div>` : `<span class="sortnote">${esc(t.sortSmart)}</span>`}</div>`}
+  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') || scope === 'catalog' ? '' : `<div class="${MODERN ? 'shead' : 'sectrow'}"><h2 class="${MODERN ? 'h2' : ''}">${esc(t.allOffers)}${MODERN ? ` <span class="shead__count num">${countTR((allOffers || offers).length)}</span>` : ''}</h2>${MODERN ? `<button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet">${esc(t.filter)}</button><div class="sorts" role="group" aria-label="${esc(t.sortBy)}">${[['smart', t.sortSmart], ['disc', t.sortDisc], ['asc', t.sortAsc], ['desc', t.sortDesc]].map(([k, lab], i) => `<button type="button" data-sort="${k}"${i === 0 ? ' aria-current="true"' : ''}>${esc(lab)}</button>`).join('')}</div>` : `<span class="sortnote">${esc(t.sortSmart)}</span>`}</div>`}
   ${NO_GRID ? '' : `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => (MODERN ? cardModern : cardHTML)(o, lang, { link: scope === 'catalog' ? OFFER_BY_ID.has(o.id) : true })).join('\n')}</div>`}
   ${NO_GRID ? '' : `<div id="empty" class="empty" style="display:none"><p id="empty-msg">${esc(t.noResults)}</p><button class="chip" type="button" data-clear="all">${esc(t.clearAll)}</button></div>`}
-  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') || scope === 'catalog' ? '' : `<div class="count" id="count">${esc(t.shown.replace('{n}', String(Math.min(40, offers.length))).replace('{m}', String((allOffers || offers).length)))}</div>
+  ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') || scope === 'catalog' ? '' : `<div class="count" id="count">${esc(t.shown.replace('{n}', countTR(Math.min(40, offers.length))).replace('{m}', countTR((allOffers || offers).length)))}</div>
   <div class="more"><button id="more-btn" type="button">${esc(t.loadMore)}</button>${moreRoute ? `<noscript><style>.morelink{display:inline-block}</style></noscript><a class="morelink" href="${esc(pathFor(moreRoute, lang))}" rel="next">${esc(t.loadMore)}</a>` : ''}</div>`}
   ${isHome ? chainsHTML(lang) : ''}
 ${MODERN ? '</div>' : ''}</main>
@@ -2496,6 +2499,8 @@ for (const lang of LANGS.filter((l) => ONLY.includes(l))) {
 }
 
 copyFileSync('site/_headers', 'dist/_headers');
+  // Same short path for the two read-only API endpoints the health checks name.
+  copyFileSync('site/_redirects', 'dist/_redirects');
 // Deep links: a link shared from the site should open the app when it is installed.
 // Android reads /.well-known/assetlinks.json and iOS reads
 // /.well-known/apple-app-site-association; both were 404, which is why neither
