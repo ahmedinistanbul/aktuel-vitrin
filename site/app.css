@@ -673,6 +673,7 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 .pd.same { color: var(--muted, #6b7280); }
 .pdlow { font-size: 11px; padding: 1px 6px; border-radius: 999px; background: #ecfdf3; color: #067647; border: 1px solid #abefc6; }
 .pd.up .pdlow { background: #fef3f2; color: #b42318; border-color: #fecdca; }
+.pd .pdsince { color: var(--muted, #6b7280); font-size: 11.5px; }
 .phist { margin: 18px 0 6px; }
 .phist ul { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
 .phist li { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; padding: 6px 10px; border: 1px solid var(--line, #e5e7eb); border-radius: 8px; }
