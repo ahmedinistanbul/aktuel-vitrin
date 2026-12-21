@@ -2621,19 +2621,43 @@ for (const f of readdirSync('site/fonts')) if (f.endsWith('.woff2')) copyFileSyn
 // cache held nothing and every run started with an empty manifest.
 const THUMB_CACHE = '.cache/thumbs';
 const THUMB_OUT = 'dist/assets/thumbs';
+// One width is built now (480), and the cache still holds the 320/640 files from
+// before that change: copying them in spends files on pictures nothing asks for, and
+// the deployment is 749 files from its stop line. They are skipped on the way in, and
+// their width keys are dropped from the manifest too, because a manifest that still
+// names a 640 file makes a card ask for a picture nobody writes.
+const OLD_WIDTHS = /-(320|640)\.webp$/;
 const thumbCacheIn = () => {
   try {
     mkdirSync(THUMB_OUT, { recursive: true });
     for (const f of readdirSync(THUMB_CACHE)) {
+      if (OLD_WIDTHS.test(f)) continue;
       try { copyFileSync(THUMB_CACHE + '/' + f, THUMB_OUT + '/' + f); } catch { /* one bad file */ }
     }
   } catch { /* no cache yet */ }
+  try {
+    const mp = THUMB_OUT + '/manifest.json';
+    const man = JSON.parse(readFileSync(mp, 'utf8'));
+    let dropped = 0;
+    for (const v of Object.values(man)) {
+      if (!v || !v.files) continue;
+      for (const w of ['320', '640']) {
+        if (v.files[w] && OLD_WIDTHS.test(v.files[w])) { delete v.files[w]; dropped++; }
+      }
+    }
+    if (dropped) writeFileSync(mp, JSON.stringify(man));
+  } catch { /* no manifest yet */ }
 };
 const thumbCacheOut = () => {
   try {
     mkdirSync(THUMB_CACHE, { recursive: true });
     for (const f of readdirSync(THUMB_OUT)) {
       try { copyFileSync(THUMB_OUT + '/' + f, THUMB_CACHE + '/' + f); } catch { /* one bad file */ }
+    }
+    // The superseded widths leave the cache here, so the next run does not read them
+    // again: 320 and 640 are files the site no longer asks for.
+    for (const f of readdirSync(THUMB_CACHE)) {
+      if (OLD_WIDTHS.test(f)) { try { rmSync(THUMB_CACHE + '/' + f, { force: true }); } catch { /* one file */ } }
     }
   } catch { /* a cache that cannot be written costs time, never correctness */ }
 };
