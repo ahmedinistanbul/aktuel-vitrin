@@ -26,6 +26,7 @@ import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validat
 import { freshnessFromDisk } from './ingest/freshness.mjs';
 import { dedupeOffers } from './ingest/dedupe.mjs';
 import { maxAgeHoursFor } from './ingest/fileSource.mjs';
+import { readSize, unitPrice, brandFromTitle } from './ingest/packsize.mjs';
 import { parseSize } from '../pipeline/size.mjs';
 
 // The KV namespace id is not in the repo: it arrives as KV_NAMESPACE_ID from the
@@ -523,27 +524,39 @@ const unitText = (r) => {
   if (r.litres) return r.litres < 1 ? `${Math.round(r.litres * 1000)} ml` : `${r.litres} l`;
   return null;
 };
-await step('fill-units', () => {
+// Size, unit price and brand, read out of the catalogue title itself, for every offer
+// on every run. The old step filled a unit only when the title held exactly one size
+// token; this one reads size and unit price from the same rule for the whole catalogue,
+// so next week's catalogues get the same treatment without anyone touching them. A size
+// that is not in the title stays missing: nothing here invents one.
+await step('packsize', () => {
   if (DRY) return 'skipped (dry run)';
   const data = readJson(PATHS.offers, { offers: [], sources: [] });
-  const byStore = {};
-  let filled = 0;
-  for (const o of data.offers || []) {
-    if (String(o.unit || '').trim()) continue;
-    const title = String(o.title || '');
-    const hits = [...title.matchAll(SIZE_TOKEN)];
-    if (hits.length !== 1) continue;
-    const unit = unitText(parseSize(title, ''));
-    if (!unit) continue;
-    o.unit = unit;
-    o.unit_from = 'title';
-    filled++;
-    byStore[o.store] = (byStore[o.store] || 0) + 1;
+  const offers = data.offers || [];
+  const vocab = new Set();
+  for (const o of offers) {
+    const b = String(o.brand || '').trim().toLowerCase();
+    if (b) vocab.add(b);
   }
-  if (!filled) return 'no unit could be filled from a title';
+  let sized = 0, priced = 0, branded = 0, filledUnit = 0;
+  for (const o of offers) {
+    const size = readSize(o.title, o.unit);
+    if (size) {
+      o.size = { qty: size.qty, unit: size.unit, base: size.base };
+      sized++;
+      if (!String(o.unit || '').trim() && size.text) { o.unit = size.text; o.unit_from = 'title'; filledUnit++; }
+    }
+    if (!o.unit_price) {
+      const up = unitPrice(o.price, size);
+      if (up) { o.unit_price = up; priced++; }
+    }
+    if (!String(o.brand || '').trim()) {
+      const b = brandFromTitle(o.title, vocab);
+      if (b) { o.brand = b; o.brand_from = 'title'; branded++; }
+    }
+  }
   writeJson(PATHS.offers, data);
-  const perStore = Object.entries(byStore).sort((a, b) => b[1] - a[1]).map(([st, n]) => `${st} ${n}`).join(', ');
-  return `${filled} unit(s) filled from the title (${perStore})`;
+  return `${sized} offers carry a size, ${priced} gained a unit price, ${filledUnit} units and ${branded} brands read from the title`;
 });
 
 await step('build', buildStep);
