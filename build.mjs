@@ -3006,13 +3006,29 @@ const byMore = new Map();
 // that the first result lands fast), and the rest - up to forty - sit in a second file
 // the page asks for only when someone presses "show more". A word with 856 offers
 // used to answer with five and no way to reach the other 851.
+// The rest of a word's shelf, in its own small file per first letter of the word.
+// One file per language held every word and grew to half a megabyte, so the page could
+// not load it and a shopper saw twelve results out of sixty-four. A shard is fetched
+// only when someone searches a word in it, and a shard can hold a long tail: the cap is
+// two hundred, not twenty-four.
+const MORE_CAP = 200;
+const shardOf = (w) => {
+  const c = w[0] || '_';
+  if (/[a-z0-9]/.test(c)) return c;
+  // Arabic and Cyrillic letters are not safe as file names on every host, so the shard
+  // is named by its code point instead: u062d for ح.
+  const cp = c.codePointAt(0);
+  if ((cp >= 0x600 && cp <= 0x6ff) || (cp >= 0x400 && cp <= 0x4ff)) return 'u' + cp.toString(16);
+  return 'xx';
+};
 for (const [w, e] of wordIndex) {
   const b = bucketOf(w);
   if (!byLetter.has(b)) byLetter.set(b, {});
   byLetter.get(b)[w] = [e.n, e.top.slice(0, 12)];
-  if (e.top.length > 10) {
-    if (!byMore.has(b)) byMore.set(b, {});
-    byMore.get(b)[w] = [e.n, e.top.slice(12, 36)];
+  if (e.top.length > 12) {
+    const k = bucketOf(w) + '/' + shardOf(w);
+    if (!byMore.has(k)) byMore.set(k, {});
+    byMore.get(k)[w] = [e.n, e.top.slice(12, MORE_CAP)];
   }
 }
 let idxBytes = 0, idxMax = 0;
@@ -3026,7 +3042,8 @@ console.log(`search index: ${byLetter.size} files, ${Math.round(idxBytes / 1024)
 let moreBytes = 0, moreMax = 0;
 for (const [b, obj] of [...byMore.entries()].sort()) {
   const body = JSON.stringify(obj);
-  writeFileSync(`dist/data/idx/w-${b}-more.json`, body);
+  mkdirSync(`dist/data/idx/more/${b.split('/')[0]}`, { recursive: true });
+  writeFileSync(`dist/data/idx/more/${b}.json`, body);
   moreBytes += Buffer.byteLength(body);
   moreMax = Math.max(moreMax, Buffer.byteLength(body));
 }
