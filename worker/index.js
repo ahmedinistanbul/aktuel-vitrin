@@ -74,11 +74,33 @@ const FOUND = {
   tr: '“{w}” için en ucuz {n} fırsat:',
   ru: 'Самые дешёвые предложения по «{w}» ({n}):',
 };
+// The number in the sentence has to be the number of cards under it: the reply said
+// "the cheapest 62 offers" above five cards. When the index knows more than the reply
+// can carry, it says how many of how many.
+const FOUND_OF = {
+  ar: 'أرخص {n} من {t} عرض لـ«{w}»:',
+  en: '{n} of the {t} cheapest offers for “{w}”:',
+  tr: '“{w}” için en ucuz {t} fırsattan {n} tanesi:',
+  ru: '{n} из {t} самых дешёвых предложений по «{w}»:',
+};
+// The index is there and the word is simply not in it: that is not "the catalogue is
+// being refreshed", which the chat said while the next question answered normally.
+const NOT_FOUND = {
+  ar: 'مفيش عروض فيها «{w}» الأسبوع ده.',
+  en: 'No offers with “{w}” this week.',
+  tr: 'Bu hafta “{w}” içeren fırsat yok.',
+  ru: 'На этой неделе нет предложений с «{w}».',
+};
 
 // A question already names the slice of the catalogue it needs: the word index holds,
 // per word, the five cheapest offers that carry it. So answering reads one small file
 // per first letter instead of building 9,464 offer objects, which is over the free
 // plan's 10ms on its own.
+// The first content word of the question, for a message that has nothing to report.
+const words0 = (q) => (FOLD_W(q).split(' ').find((w) => w.length >= 3) || String(q).trim().slice(0, 24));
+// Four words or a question mark is a sentence, not a search word.
+const looksLikeQuestion = (q) => /[?؟]/.test(q) || String(q).trim().split(/\s+/).length >= 4;
+
 async function loadChatFor(env, question) {
   // Question words are not product words: "do you have coffee" answered on "you".
   const STOP = new Set(['the', 'you', 'have', 'any', 'for', 'and', 'are', 'there', 'what', 'which', 'with',
@@ -102,11 +124,12 @@ async function loadChatFor(env, question) {
   const seen = new Set();
   const hitWords = [];
   let total = 0;
+  let sawIndex = false;
   for (const l of letters) {
     let idx = null;
     try {
       const r = await fetch(SITE_ORIGIN + '/data/idx/w-' + encodeURIComponent(l) + '.json', { cf: { cacheTtl: 600 } });
-      if (r.ok) idx = await r.json();
+      if (r.ok) { idx = await r.json(); sawIndex = true; }
     } catch (e) { idx = null; }
     if (!idx) continue;
     for (const w of words) {
@@ -123,9 +146,12 @@ async function loadChatFor(env, question) {
       }
     }
   }
-  if (!rows.length) return null;
+  // An empty answer has two causes and they are not the same message: the index could
+  // not be read at all (refreshing), or it was read and this word is not in it (not
+  // found). The caller used to see null for both and said "refreshing" every time.
+  if (!rows.length) return { generated_at: null, offers: [], words: hitWords, total: 0, indexSeen: sawIndex };
   rows.sort((a, b) => a.price - b.price);
-  return { generated_at: null, offers: rows.slice(0, 40), words: hitWords, total: Math.max(total, rows.length) };
+  return { generated_at: null, offers: rows.slice(0, 40), words: hitWords, total: Math.max(total, rows.length), indexSeen: true };
 }
 
 let CHAT_MEMO = null;
@@ -630,13 +656,39 @@ export default {
       // search, and "sepet" found a toy called Basket. A basket question is a basket
       // question: it goes to the builder, which needs the budget, not the catalogue.
       if (BASKET_WORDS.some((w) => FOLD_W(question).includes(w))) {
-        return json({ ok: true, mode: 'basket', answer: BASKET_ASK[lang] || BASKET_ASK.en, items: [], model: false, generated_at: null });
+        // A basket question that already carries a budget is a basket to build, not a
+        // request to repeat the budget: "breakfast basket for 300 lira" answered "send
+        // me your budget" while the payload held both fields.
+        const intent = parseIntentLocal(question);
+        const budget = Number(body.budget) || Number(intent.budget) || 0;
+        const period = body.period || intent.period || 'week';
+        if (!budget) {
+          return json({ ok: true, mode: 'basket', answer: BASKET_ASK[lang] || BASKET_ASK.en, items: [], model: false, generated_at: null, need_budget: true });
+        }
+        const full = await loadChat(env);
+        if (!full || !full.offers || !full.offers.length) {
+          return json({ ok: true, mode: 'basket', answer: REFRESHING[lang] || REFRESHING.en, items: [], model: false, generated_at: null });
+        }
+        const basket = buildBasket(liveOffers(full), {
+          budget, period, avoid: intent.avoid, cheaper: intent.cheaper, only_store: intent.only_store,
+          add_groups: intent.add_groups, drop_groups: intent.drop_groups,
+          prev_ids: Array.isArray(body.prev_ids) ? body.prev_ids : [],
+        });
+        const basketItems = (basket.items || []).filter((o) => o && o.id && o.price).map((o) => ({
+          id: o.id, title: o.title, price: o.price, store: o.store, unit: o.unit || '',
+          url: '/offer/' + encodeURIComponent(o.id) + '/' + (lang === 'ar' ? '' : '?lang=' + lang),
+        }));
+        return json({ ok: true, mode: 'basket', answer: fallbackSummary(basket, lang), items: basketItems, budget: basket.budget, period: basket.period, total: basket.total, model: false, generated_at: null });
       }
       const snap = await loadChatFor(env, q0);
       // No index yet is not an error the visitor can act on, and it must not become a
       // 5.5MB load: answer that there is nothing to match against right now.
       if (!snap || !snap.offers || !snap.offers.length) {
-        return json({ ok: true, mode: 'answer', answer: REFRESHING[lang] || REFRESHING.en, items: [], model: false, generated_at: null });
+        const asked = (snap && snap.words && snap.words[0]) || words0(question);
+        const text = snap && snap.indexSeen
+          ? (NOT_FOUND[lang] || NOT_FOUND.en).replace('{w}', asked)
+          : (REFRESHING[lang] || REFRESHING.en);
+        return json({ ok: true, mode: 'answer', answer: text, items: [], model: false, generated_at: null });
       }
       snap.offers = liveOffers(snap);
       // The rows already are the answer to the word that was asked: they are the
@@ -649,7 +701,27 @@ export default {
           url: '/offer/' + encodeURIComponent(o.id) + '/' + (lang === 'ar' ? '' : '?lang=' + lang),
         }));
         const w = snap.words[0];
-        return json({ ok: true, mode: 'list', answer: (FOUND[lang] || FOUND.en).replace('{w}', w).replace('{n}', String(snap.total || items.length)), items, model: false, generated_at: null });
+        const shown = items.length;
+        const totalN = Math.max(Number(snap.total) || shown, shown);
+        const answer = totalN > shown
+          ? (FOUND_OF[lang] || FOUND_OF.en).replace('{n}', String(shown)).replace('{t}', String(totalN)).replace('{w}', w)
+          : (FOUND[lang] || FOUND.en).replace('{n}', String(shown)).replace('{w}', w);
+        // A sentence is a question, and a question deserves an answer written for it:
+        // every reply used to be this template, so the model was never called at all.
+        // A bare word stays on the index path, which is the fast one.
+        if (looksLikeQuestion(question)) {
+          try {
+            const res = await ask(env, snap, question, lang, body.history, Array.isArray(body.prev_ids) ? body.prev_ids.slice(0, 12) : [], ctx);
+            if (res && res.answer) {
+              logRubi(env, { at: new Date().toISOString(), lang, q: question.slice(0, 120), items: (res.items || []).length, model: Boolean(res.model), error: res.modelError || null }, ctx);
+              return json({ ok: true, mode: 'answer', answer: res.answer, items: (res.items && res.items.length) ? res.items : items, model: Boolean(res.model), generated_at: snap.generated_at });
+            }
+          } catch (e) {
+            // The index answer is already correct; a model that is down must not turn
+            // a working search into an error.
+          }
+        }
+        return json({ ok: true, mode: 'list', answer, items, model: false, generated_at: null });
       }
       try {
         const res = await ask(env, snap, question, lang, body.history, Array.isArray(body.prev_ids) ? body.prev_ids.slice(0, 12) : [], ctx);
