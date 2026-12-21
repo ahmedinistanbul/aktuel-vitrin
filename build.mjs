@@ -392,6 +392,7 @@ const T = {
     priceHistory: 'سعر هذا المنتج في الأسابيع السابقة',
     priceSince: 'التغير منذ أول أسبوع سجّلناه: {p}',
     myList: 'قائمتي',
+    rubiCta: 'اسأل Rubi',
     searchWord: 'بحث',
     popularSearches: 'أكثر ما يُبحث عنه',
     qTitle: 'نتائج البحث عن «{q}»',
@@ -473,6 +474,7 @@ const T = {
     priceHistory: 'This product in earlier weeks',
     priceSince: 'Change since the first week we recorded: {p}',
     myList: 'My list',
+    rubiCta: 'Ask Rubi',
     searchWord: 'Search',
     popularSearches: 'What people search for',
     qTitle: 'Results for “{q}”',
@@ -554,6 +556,7 @@ const T = {
     priceHistory: 'Bu ürünün önceki haftalardaki fiyatı',
     priceSince: 'Kaydettiğimiz ilk haftadan bu yana değişim: {p}',
     myList: 'Listem',
+    rubiCta: "Rubi'ye sor",
     searchWord: 'Arama',
     popularSearches: 'En çok arananlar',
     qTitle: '“{q}” için sonuçlar',
@@ -652,6 +655,7 @@ T.ru = {
  "priceHistory": "Этот товар в прошлые недели",
  "priceSince": "Изменение с первой записанной нами недели: {p}",
  "myList": "Мой список",
+ "rubiCta": "Спросить Rubi",
  "searchWord": "Поиск",
  "popularSearches": "Что чаще всего ищут",
  "qTitle": "Результаты по «{q}»",
@@ -2033,7 +2037,7 @@ ${NAV_TOGGLE(lang)}</div></header>`}
     <div class="rubi">
       <div class="rubi__t"><span class="rubi__av"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span>${esc(t.rubiStrip)}</div>
       <p>${esc(RUBI_T[lang] || RUBI_T.en)}</p>
-      <a class="btn btn--lime btn--sm btn--block" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi"${isHome ? ' aria-controls="rubi-sheet"' : ''}>${esc(t.myList)}</a>
+      <a class="btn btn--lime btn--sm btn--block" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi"${isHome ? ' aria-controls="rubi-sheet"' : ''}>${esc(t.rubiCta)}</a>
     </div>
   </aside><div class="main-col">` : ''}
   ${scope === 'searchIndex' ? searchIndexBlock(lang) : scope === 'baskets' ? basketsBlock(lang) : scope === 'brand' ? brandBlock(lang, route) : scope === 'best' ? bestBlock(lang) : scope === 'compare' ? compareBlock(lang, route) : scope === 'drops' ? dropsBlock(lang) : scope === 'monthly' ? monthlyBlock(lang) : scope === 'calendar' ? calendarTable(lang) : scope === 'list' ? `<section id="list-root" class="listpage"></section>` : scope === 'catalog' || MODERN ? '' : `<section class="controls">
