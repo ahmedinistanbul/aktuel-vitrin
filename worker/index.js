@@ -7,6 +7,7 @@ import { SOK_CATEGORY_IDS, classifyBim } from '../pipeline/taxonomy.mjs';
 import { buildBasket, readIntent, writeSummary, fallbackSummary, parseIntentLocal } from './basket.js';
 import { describeBatch, ask, offersFromPacked, IDX_POINTER } from './assistant.js';
 import { MODEL as MODEL_FOR_DEBUG, textOf } from './basket.js';
+import { moneyTR } from '../pipeline/money.mjs';
 
 const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: contact@aktuel-vitrin.pages.dev)';
 const BIM_URL = 'https://www.bim.com.tr/Categories/100/aktuel-urunler.aspx';
@@ -774,7 +775,7 @@ export default {
         const shown = items.length;
         if (dearer) {
           const top = items[0] ? items[0].price : null;
-          const line = (DEARER[lang] || DEARER.en).replace('{w}', w).replace('{p}', top == null ? '—' : String(top));
+          const line = (DEARER[lang] || DEARER.en).replace('{w}', w).replace('{p}', top == null ? '—' : moneyTR(top));
           return json({ ok: true, mode: 'list', answer: line, items, model: false, generated_at: null, dearer: true });
         }
         const totalN = Math.max(Number(snap.total) || shown, shown);
