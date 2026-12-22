@@ -10,17 +10,24 @@ name: preview
 #
 # It never touches production: --branch=proto deploys to the preview alias of that
 # branch, and production stays on main.
+# A push that changes the prototype is the trigger: the commit that changes the
+# function is the same commit that measures it, and nobody has to press a button in
+# a UI that may not render. The deploy line below is the only deploy in this file and
+# it names --branch=proto, so production (branch main) is never touched.
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'functions/**'
+      - 'scripts/shards.mjs'
+      - 'data/offers.json'
+      - '.github/workflows/preview.yml'
   workflow_dispatch:
     inputs:
       ref:
         description: 'branch or sha to deploy as a preview'
-        required: true
-        default: 'main'
-      note:
-        description: 'what this preview is for (goes in the log)'
         required: false
-        default: ''
+        default: 'main'
 
 jobs:
   preview:
@@ -29,7 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ inputs.ref || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
