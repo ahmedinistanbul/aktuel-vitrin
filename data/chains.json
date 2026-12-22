@@ -93,17 +93,11 @@
   "carrefoursa": {
     "name": "CarrefourSA",
     "days": [
-      0,
-      1,
-      2,
-      3,
-      4,
-      5,
-      6
+      4
     ],
     "enabled": true,
-    "source": "https://www.carrefoursa.com/firsatlar/c/9002",
-    "scope": "campaign offers from the one catalogue page its robots.txt allows, read in our browser and kept in data/carrefoursa.json; a server fetch is refused (403, measured 2026-12-18)",
+    "source": "https://www.carrefoursa.com/firsatlar/indirimli-urunlerr",
+    "scope": "all discounted products from the İndirimli Ürünler listing (713 rows read 22 Dec 2026), read in our browser with a full scroll to the end and kept in data/carrefoursa.json; a server fetch is refused (403, measured 2026-12-18). Weekly: the listing changes once a week, and the dated catalogue https://www.carrefoursa.com/firsatlar/17-aralik-4-ocak-katalog-urunleri is the fallback if the listing path moves. Prices are the shelf price: a row whose store-card price is lower keeps that number in card_price and is never published as a discount until the site can say 'with the store card' beside it.",
     "min_products": 10,
     "file_fed": true
   },
