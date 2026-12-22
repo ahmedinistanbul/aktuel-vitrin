@@ -41,6 +41,7 @@ async function jsonFrom(env, origin, path) {
 }
 
 export async function protoOffer(request, env, id, lang) {
+  const started = Date.now();
   const origin = new URL(request.url).origin;
   const index = await jsonFrom(env, origin, '/proto-data/index.json');
   if (!index) return null;
@@ -102,8 +103,16 @@ ${o.image ? `<img src="${esc(o.image)}" alt="${esc(o.title)}" width="320" height
 </ul>
 </body>
 </html>`;
+  // The function reports how long its own work took, so the measurement does not
+  // depend on a dashboard that may not render in the session reading it. This is wall
+  // time inside the invocation (asset fetches included), not the CPU figure the plan
+  // is billed on; the two are reported side by side, never as the same number.
   return new Response(html, {
     status: 200,
-    headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' },
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'public, max-age=300',
+      'x-proto-render-ms': String(Date.now() - started),
+    },
   });
 }
