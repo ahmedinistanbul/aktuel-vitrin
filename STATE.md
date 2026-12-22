@@ -41,3 +41,28 @@ presenting a fortieth of the catalogue as the whole selection.
 **Why it is not read in full yet:** 4,184 products as one page each is 4,184 files
 against a 20,000-file Pages limit, and the build is at 18,776 files (824 of headroom).
 Reading every page needs offer pages rendered from data, which is the prototype above.
+
+## The file budget is the ceiling on any new chain (22 Dec 2026)
+
+Cloudflare Pages refuses a deployment above 20,000 files, and the build stops itself at
+`FILE_CAP = 19,600` (`scripts/pipeline.mjs`). Measured on the 06:04Z build:
+
+- **18,776 files** in `dist` (2,884 pictures), 15,569 pages, 9,598 offers.
+- **824 files of headroom** to the stop line, 1,224 to the Pages limit.
+- Each offer page costs about **1.3 files**: one HTML document (all four languages in
+  one file, served per language by `functions/_middleware.js`) plus roughly 0.3 of a
+  picture.
+
+So a chain of about **800 offers is the most that can be added as files**. Anything
+larger needs offer pages rendered from data rather than written as files - which is what
+the prototype above is for. This is the reason karaca (4,184 products) is blocked, and
+it applies to any large chain added before that work lands.
+
+## Karaca is BLOCKED on the file budget (22 Dec 2026)
+
+Its listing is server-paginated (page one = 40 cards, `?page=2` returns 40 different
+ids, the header states 4,184 products). Reading all of it would add 4,184 offer pages
+to a build that has 824 files of headroom, so the build would fail on `FILE_CAP` rather
+than make a judgement call. The reader keeps page one and reports `advertised: 4184`,
+and the completeness gate names it a partial read. Full karaca waits on rendered offer
+pages.
