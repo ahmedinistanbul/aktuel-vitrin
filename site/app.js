@@ -1,0 +1,461 @@
+/* Aktüel Vitrin — filters, sort, load-more over the page's own offers.
+   Filter state lives in the URL (?store=&cat=&disc=&price=&sort=&q=) so it
+   survives a language switch, and is mirrored in localStorage. */
+(function () {
+  // A role="checkbox" element says whether it is checked with aria-checked; aria-pressed
+  // is the button state and on a checkbox it is a second, conflicting answer.
+  function setSel(x, on) {
+    if (x.getAttribute('role') === 'checkbox') x.setAttribute('aria-checked', String(on));
+    else x.setAttribute('aria-pressed', String(on));
+  }
+
+  var grid = document.getElementById('grid');
+  if (!grid) return;
+  // The offers arrive as a separate cacheable file rather than inline in every page.
+  // The cards on the first screen are already in the HTML, so nothing waits on this
+  // fetch to paint; it is pulled at idle, and any search, filter or sort that lands
+  // first simply waits for the same request.
+  var dataEl = document.getElementById('page-data');
+  var ALL = [];
+  var loaded = false;
+  var loading = null;
+  // The service worker keeps the shell and the last offers payload for a weak
+  // connection. It never caches /api: a stale price is worse than no price.
+  try {
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      var hadWorker = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.register('/sw.js').catch(function () {});
+      // Chrome checks for a new worker at most about once a day on its own, so a
+      // fixed worker could sit unused for a day while the old one kept serving the
+      // home page at a store URL whenever a navigation failed. Ask on every load.
+      navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update().catch(function () {}); }).catch(function () {});
+      // A visitor who already had a worker keeps the old one's pages until it is
+      // replaced. Once the new worker takes over, reload once so the deploy is what
+      // they see - guarded so a worker that keeps changing cannot loop the page.
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!hadWorker) return;
+        try { if (sessionStorage.getItem('av:sw-reloaded') === '1') return; sessionStorage.setItem('av:sw-reloaded', '1'); } catch (e) {}
+        location.reload();
+      });
+    }
+  } catch (e) {}
+
+  var SRC = document.documentElement.getAttribute('data-offers-src') || '/data/page.json';
+  function loadAll() {
+    if (loaded) return Promise.resolve(ALL);
+    if (loading) return loading;
+    loading = fetch(SRC, { credentials: 'omit' })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (j) { ALL = Array.isArray(j) ? j : (j && j.offers) || []; loaded = ALL.length > 0; return ALL; })
+      .catch(function () { return ALL; });
+    return loading;
+  }
+  if (dataEl) {
+    try { var inline = JSON.parse(dataEl.textContent); if (Array.isArray(inline) && inline.length) { ALL = inline; loaded = true; } } catch (e) {}
+  }
+  var LANG = document.documentElement.getAttribute('data-lang') || 'tr';
+  var T = JSON.parse(document.getElementById('ui-strings').textContent);
+  var PAGE = 40;
+  var BADGE = { bim: 'B\u0130M', sok: '\u015eok', bizimtoptan: 'Bizim Toptan', migros: 'Migros', gratis: 'Gratis' };
+  var OFFER_BASE = document.documentElement.getAttribute('data-offer-base') || '/offer/';
+  var API = 'https://aktuel-vitrin-api.ahmedinistanbul.workers.dev';
+  var GEN = document.documentElement.getAttribute('data-generated') || '';
+  var scopeStore = grid.getAttribute('data-scope-store') || '';
+  var scopeCat = grid.getAttribute('data-scope-cat') || '';
+
+  var PRICE_BANDS = {
+    'u50': function (p) { return p < 50; },
+    '50-100': function (p) { return p >= 50 && p < 100; },
+    '100-200': function (p) { return p >= 100 && p < 200; },
+    '200p': function (p) { return p >= 200; },
+  };
+
+  // The first screen decides whether a visitor stays: staples first, ending soonest
+  // inside that, and at most two of the same product side by side. Discount stays
+  // an option in the sort menu, not the default.
+  var STAPLE = { pantry: 1, 'dairy-breakfast': 1, 'meat-deli': 1, 'fruits-vegetables': 1, bakery: 1, frozen: 1, drinks: 1 };
+  function smartOrder(list) {
+    var endKey = function (o) { return (o.valid && o.valid.end) ? o.valid.end : '9999-12-31'; };
+    var ordered = list.slice().sort(function (a, b) {
+      var d = (STAPLE[b.category] ? 1 : 0) - (STAPLE[a.category] ? 1 : 0);
+      if (d) return d;
+      var ea = endKey(a), eb = endKey(b);
+      if (ea < eb) return -1; if (ea > eb) return 1;
+      return a.price - b.price;
+    });
+    var seen = {}, kept = [];
+    for (var i = 0; i < ordered.length; i++) {
+      var o = ordered[i];
+      var k = (o.brand || '') + '|' + String(o.title || '').slice(0, 18).toLowerCase();
+      var n = seen[k] || 0;
+      if (n >= 2 && kept.length < 40) continue;
+      seen[k] = n + 1; kept.push(o);
+    }
+    // Dealt out chain by chain, the same order the server renders, so the first
+    // screen shows more than one shop and the page does not reshuffle on load.
+    var q = {}, order2 = [];
+    for (var j = 0; j < kept.length; j++) {
+      var st = kept[j].store;
+      if (!q[st]) { q[st] = []; order2.push(st); }
+      q[st].push(kept[j]);
+    }
+    var out = [], more = true;
+    while (more) {
+      more = false;
+      for (var m = 0; m < order2.length; m++) {
+        var next = q[order2[m]].shift();
+        if (next) { out.push(next); more = true; }
+      }
+    }
+    return out;
+  }
+  var state = { store: scopeStore || '', cat: scopeCat || '', disc: '', price: '', q: '', sort: 'smart', shown: PAGE };
+
+  function readUrl() {
+    var u = new URLSearchParams(location.search);
+    if (!scopeStore && u.get('store')) state.store = u.get('store');
+    if (!scopeCat && u.get('cat')) state.cat = u.get('cat');
+    if (u.get('disc')) state.disc = u.get('disc');
+    if (u.get('price')) state.price = u.get('price');
+    if (u.get('sort')) state.sort = u.get('sort');
+    if (u.get('q')) state.q = u.get('q');
+  }
+  function writeUrl() {
+    var u = new URLSearchParams();
+    if (state.store && !scopeStore) u.set('store', state.store);
+    if (state.cat && !scopeCat) u.set('cat', state.cat);
+    if (state.disc) u.set('disc', state.disc);
+    if (state.price) u.set('price', state.price);
+    if (state.sort && state.sort !== 'disc') u.set('sort', state.sort);
+    if (state.q) u.set('q', state.q);
+    var qs = u.toString();
+    try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '')); } catch (e) {}
+    try { localStorage.setItem('av:filters', qs); } catch (e) {}
+    document.querySelectorAll('[data-lang-link]').forEach(function (a) {
+      var base = a.getAttribute('data-href') || a.getAttribute('href');
+      if (!a.getAttribute('data-href')) a.setAttribute('data-href', base);
+      a.setAttribute('href', base + (qs ? '?' + qs : ''));
+    });
+  }
+
+  // Counts read like the prices: "9.466", not "9466". One formatter, used by every
+  // counter on the page.
+  var CNF = null;
+  function countNum(n) {
+    var v = Number(n);
+    if (!isFinite(v)) return '';
+    try { if (!CNF) CNF = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0, numberingSystem: 'latn' }); return CNF.format(v); }
+    catch (e) { return String(Math.round(v)); }
+  }
+  function money(v) {
+    var loc = 'tr-TR';
+    try {
+      return new Intl.NumberFormat(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2, numberingSystem: 'latn' }).format(v) + ' \u20BA';
+    } catch (e) { return v.toFixed(2) + ' \u20BA'; }
+  }
+  function catName(slug) { return T.cats[slug] || ''; }
+  function catLabel(o) {
+    if (o.store === 'bim') {
+      var v = o.valid;
+      if (!v) return T.catalogue;
+      var d = new Date(v.start + 'T12:00:00Z'), d2 = new Date(v.end + 'T12:00:00Z');
+      var f = function (x) { return x.getUTCDate() + ' ' + T.months[x.getUTCMonth()]; };
+      var s = v.start === v.end ? f(d) : (d.getUTCMonth() === d2.getUTCMonth() ? d.getUTCDate() + '\u2013' + f(d2) : f(d) + ' \u2013 ' + f(d2));
+      return T.catalogue + ' ' + s;
+    }
+    return T.weekDeals;
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function img(o) { return o.store === 'sok' ? o.image.replace('width=216,height=216', 'width=400,height=400') : o.image; }
+  function moneyNum(v) {
+    var loc = 'tr-TR';
+    try {
+      return new Intl.NumberFormat(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2, numberingSystem: 'latn' }).format(v);
+    } catch (e) { return v.toFixed(2); }
+  }
+  function stampIso(s) {
+    var m = String(s || '').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+    return m ? m[3] + '-' + m[2] + '-' + m[1] : '';
+  }
+  function endLabel(o) {
+    // A live shelf price carries the date we read it, not a catalogue end date.
+    if (o.source === 'marketfiyati') {
+      var stamp = stampIso(o.price_stamped);
+      if (!stamp) return '';
+      var sd = new Date(stamp + 'T12:00:00Z');
+      return (T.priceReadOn || T.endsOn).replace('{d}', sd.getUTCDate() + ' ' + T.months[sd.getUTCMonth()]);
+    }
+    var iso = (o.valid && o.valid.end) || '';
+    if (!iso) return '';
+    var d = new Date(iso + 'T12:00:00Z');
+    var label = d.getUTCDate() + ' ' + T.months[d.getUTCMonth()];
+    return T.endsOn.replace('{d}', label);
+  }
+  // The card from the design system, built here exactly as build.mjs builds it in
+  // the HTML: filtering and sorting replace the grid, and a filter that turned the
+  // new cards back into the old ones would be a visible regression. Same fields,
+  // same link, same data-add hook for the list.
+  var V2 = (document.body.getAttribute('data-design') === 'v2');
+  var SAVE_L = { ar: '\u062a\u0648\u0641\u064a\u0631', tr: 'Tasarruf', en: 'Save', ru: '\u042d\u043a\u043e\u043d\u043e\u043c\u0438\u044f' };
+  var DOT = { bim: '#E4002B', sok: '#F5A623', a101: '#0E7BC4', migros: '#EE4023', carrefoursa: '#004E9F',
+    hakmar: '#E30613', hakmarexpress: '#E30613', bizimtoptan: '#E4002B', tarimkredi: '#00843D',
+    happy: '#D6001C', gratis: '#B01C7A', watsons: '#00A3A1', teknosa: '#0057A0', vatan: '#E30613',
+    rossmann: '#0B5EA8', kimmarket: '#E30613', yunus: '#E30613', mopas: '#E4002B',
+    macrocenter: '#00539B', ikea: '#0058A3', gurmar: '#00843D' };
+  function cardV2(o) {
+    var lang = document.documentElement.lang || 'ar';
+    var save = (o.old_price && Number(o.old_price) > Number(o.price)) ? Number(o.old_price) - Number(o.price) : 0;
+    var href = OFFER_BASE + o.id + '/';
+    var src = img(o);
+    var up = o.unit_price ? '\u2066' + esc(moneyNum(o.unit_price.value)) + ' \u20BA/' + esc(o.unit_price.unit) + '\u2069' : '';
+    return '<article class="card">' +
+      '<a class="card__plate" href="' + esc(href) + '" tabindex="-1">' +
+      (o.discount_pct ? '<span class="badge-off num">\u2212' + esc(String(o.discount_pct)) + '%</span>' : '') +
+      (src ? '<img src="' + esc(src) + '" alt="' + esc((o.brand ? o.brand + ' ' : '') + o.title) + '" width="400" height="300" loading="lazy" decoding="async" onerror="this.classList.add(&quot;broken&quot;)">' : '') +
+      '</a>' +
+      '<div class="card__body">' +
+      '<div class="store"><span class="store__dot" style="background:' + (DOT[o.store] || '#103D2C') + '"></span><b>' + esc(BADGE[o.store] || o.store) + '</b></div>' +
+      (o.brand ? '<div class="brandline">' + esc(o.brand) + '</div>' : '<div class="brandline"></div>') +
+      '<h3 class="card__title"><a href="' + esc(href) + '">' + esc(o.title) + '</a></h3>' +
+      '<div class="card__sub num">' + (o.unit ? '\u2066' + esc(o.unit) + '\u2069' : '') + '</div>' +
+      '<div class="price"><div class="price__l">' +
+      (save > 0 ? '<div class="saving num">' + esc((SAVE_L[lang] || SAVE_L.en) + ' ' + money(save)) + '</div>' : '') +
+      '<div class="price__row"><span class="price__now num">' + esc(moneyNum(o.price)) + '</span><span class="price__cur">\u20BA</span>' +
+      (o.old_price ? '<span class="price__was num">' + esc(moneyNum(o.old_price)) + ' \u20BA</span>' : '') + '</div>' +
+      (up ? '<div class="price__unit num">' + up + '</div>' : '') +
+      '</div><button class="add" type="button" data-add="' + esc(o.id) + '" aria-label="' + esc(T.addToList || '') + '">+</button></div>' +
+      '</div></article>';
+  }
+  function card(o) {
+    if (V2) return cardV2(o);
+    var end = endLabel(o);
+    return '<a class="card" href="' + esc(OFFER_BASE + o.id + '/') + '">' +
+      '<div class="thumb">' + (o.discount_pct ? '<span class="disc">\u2212' + o.discount_pct + '%</span>' : '') + '<button class="addbtn" type="button" data-add="' + esc(o.id) + '" aria-label="' + esc(T.addToList || '') + '">+</button>' +
+      '<span class="store ' + o.store + '">' + (BADGE[o.store] || o.store) + '</span>' +
+      '<img src="' + esc(img(o)) + '" alt="' + esc((o.brand ? o.brand + ' ' : '') + o.title) + '" width="400" height="320" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'"></div>' +
+      '<div class="body"><h3 class="title">' + esc(o.title) + '</h3>' +
+      (o.unit ? '<div class="unit">' + '\u2066' + esc(o.unit) + '\u2069' + '</div>' : '') +
+      '<div class="prices"><span class="price"><span class="num">' + esc(moneyNum(o.price)) + '</span><span class="cur">\u20BA</span></span>' +
+      (o.old_price ? '<span class="old">' + money(o.old_price) + '</span>' : '') + '</div>' +
+      (o.unit_price ? '<div class="unitp">' + '\u2066' + esc(moneyNum(o.unit_price.value)) + ' \u20BA/' + esc(o.unit_price.unit) + '\u2069' + '</div>'
+        : (o.unit ? '' : '<div class="unitp muted">' + esc(T.noSize || '') + '</div>')) +
+      (end ? '<div class="meta endline"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>' + esc(end) + '</div>' : '') +
+      '</div></a>';
+  }
+
+  function filtered() {
+    var q = state.q.trim().toLowerCase();
+    var band = PRICE_BANDS[state.price];
+    var out = ALL.filter(function (o) {
+      if (state.store && o.store !== state.store) return false;
+      if (state.cat && o.category !== state.cat) return false;
+      if (state.disc && !((o.discount_pct || 0) >= Number(state.disc))) return false;
+      if (band && !band(o.price)) return false;
+      if (q) {
+        var L = window.AVLEX;
+        var hay = (o.title + ' ' + (o.brand || '') + ' ' + catName(o.category)).toLowerCase();
+        var score = 0;
+        if (L) {
+          score = L.scoreOffer(state.q, o, catName(o.category));
+          if (!score) return false;
+        } else if (hay.indexOf(q) === -1) return false;
+        o._rank = score;
+      }
+      return true;
+    });
+    // A search ranks by relevance first; the chosen sort only breaks ties. Otherwise
+    // a 50%-off bra beats a litre of milk for the query "süt".
+    // An offer with no picture still answers the query; it just never outranks one
+    // with a picture at the same relevance. One chain's whole bulletin is page scans,
+    // so its 109 offers would otherwise take the top of every search they match.
+    var pic = function (o) { return o && o.image && String(o.image).trim() ? 1 : 0; };
+    if (q) out.sort(function (a, b) { return pic(b) - pic(a) || (b._rank || 0) - (a._rank || 0); });
+    else if (state.sort === 'smart') out = smartOrder(out);
+    else if (state.sort === 'disc') out.sort(function (a, b) { return (b.discount_pct || 0) - (a.discount_pct || 0) || a.price - b.price; });
+    else if (state.sort === 'asc') out.sort(function (a, b) { return a.price - b.price; });
+    else if (state.sort === 'desc') out.sort(function (a, b) { return b.price - a.price; });
+    return out;
+  }
+
+  function renderActive() {
+    var box = document.getElementById('active-filters');
+    if (!box) return;
+    var pills = [];
+    function pill(kind, value, label) {
+      pills.push('<button class="pill" data-clear="' + kind + '" data-value="' + esc(value) + '">' + esc(label) + ' <span aria-hidden="true">\u00d7</span></button>');
+    }
+    if (state.store) pill('store', state.store, (BADGE[state.store] || state.store));
+    if (state.cat) pill('cat', state.cat, catName(state.cat));
+    if (state.disc) pill('disc', state.disc, T.disc + ' ' + state.disc + '%+');
+    if (state.price) pill('price', state.price, T.price + ' ' + T.priceBands[state.price]);
+    if (state.q) pill('q', state.q, '\u201c' + state.q + '\u201d');
+    box.innerHTML = pills.length
+      ? '<span class="active-label">' + esc(T.activeFilters) + '</span>' + pills.join('') + '<button class="pill clear" data-clear="all">' + esc(T.clearAll) + '</button>'
+      : '';
+    document.querySelectorAll('[data-clear]').forEach(function (b) {
+      if (b._bound) return;
+      b._bound = true;
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-clear');
+        if (k === 'all') { state.store = scopeStore || ''; state.cat = scopeCat || ''; state.disc = ''; state.price = ''; state.q = ''; if (q) q.value = ''; syncChips(); }
+        else { state[k] = (k === 'store' ? (scopeStore || '') : k === 'cat' ? (scopeCat || '') : ''); if (k === 'q' && q) q.value = ''; syncChips(); }
+        render(true);
+      });
+    });
+  }
+
+  function syncChips() {
+    document.querySelectorAll('[data-f-store]').forEach(function (x) { setSel(x, x.getAttribute('data-f-store') === state.store); });
+    document.querySelectorAll('[data-f-cat]').forEach(function (x) { setSel(x, x.getAttribute('data-f-cat') === state.cat); });
+    document.querySelectorAll('[data-f-disc]').forEach(function (x) { setSel(x, x.getAttribute('data-f-disc') === state.disc); });
+    document.querySelectorAll('[data-f-price]').forEach(function (x) { setSel(x, x.getAttribute('data-f-price') === state.price); });
+    var sel = document.getElementById('sort');
+    if (sel) sel.value = state.sort;
+    document.querySelectorAll('.sorts [data-sort]').forEach(function (b) {
+      if (b.getAttribute('data-sort') === state.sort) b.setAttribute('aria-current', 'true');
+      else b.removeAttribute('aria-current');
+    });
+  }
+
+  function render(reset) {
+    if (!loaded) {
+      // Nothing to filter yet: keep the server-rendered cards on screen and render
+      // once the file arrives, so a fast tap never blanks the grid.
+      loadAll().then(function () { if (loaded) render(reset); });
+      return;
+    }
+    var list = filtered();
+    // The apply button says how many offers it will show, not how many the page
+    // holds: "show 12 offers" while twelve are on screen, never 869.
+    var apply = document.getElementById('sheet-apply');
+    if (apply && T.showAll) apply.textContent = T.showAll.replace('{n}', countNum(list.length));
+    if (reset) state.shown = PAGE;
+    grid.innerHTML = list.slice(0, state.shown).map(card).join('');
+    var cnt = document.getElementById('count');
+    if (cnt) cnt.textContent = T.shown.replace('{n}', countNum(Math.min(state.shown, list.length))).replace('{m}', countNum(list.length));
+    // The header says how many offers the reader is looking at, not how many the
+    // page was built with: filtered to BİM it used to keep saying 869.
+    var top = document.getElementById('topcount');
+    if (top) top.textContent = countNum(list.length);
+    var more = document.getElementById('more-btn');
+    if (more) more.style.display = list.length > state.shown ? '' : 'none';
+    var empty = document.getElementById('empty');
+    if (empty) {
+      empty.style.display = list.length ? 'none' : '';
+      var msg = document.getElementById('empty-msg');
+      if (msg) {
+        var bits = [];
+        if (state.store) bits.push(BADGE[state.store] || state.store);
+        if (state.cat) bits.push(catName(state.cat));
+        if (state.disc) bits.push(T.disc + ' ' + state.disc + '%+');
+        if (state.price) bits.push(T.price + ' ' + T.priceBands[state.price]);
+        if (state.q) bits.push('\u201c' + state.q + '\u201d');
+        msg.textContent = bits.length ? T.emptyWhy.replace('{f}', bits.join(' + ')) : T.noResults;
+      }
+    }
+    renderActive();
+    writeUrl();
+  }
+
+  var q = document.getElementById('q');
+  document.querySelectorAll('[data-f-store]').forEach(function (b) {
+    b.addEventListener('click', function () { state.store = b.getAttribute('data-f-store'); syncChips(); render(true); });
+  });
+  document.querySelectorAll('[data-f-cat]').forEach(function (b) {
+    // The category name is a real link to that category's page, so a visitor without
+    // JavaScript still has a route to it. The checkbox still filters in place, so a
+    // click on the link must not also flip the filter under the reader.
+    b.addEventListener('click', function (e) {
+      if (e.target && e.target.closest && e.target.closest('a')) return;
+      state.cat = b.getAttribute('data-f-cat'); syncChips(); render(true);
+    });
+  });
+  document.querySelectorAll('[data-f-disc]').forEach(function (b) {
+    b.addEventListener('click', function () { state.disc = b.getAttribute('data-f-disc'); syncChips(); render(true); });
+  });
+  document.querySelectorAll('[data-f-price]').forEach(function (b) {
+    b.addEventListener('click', function () { state.price = b.getAttribute('data-f-price'); syncChips(); render(true); });
+  });
+  if (q) {
+    var t;
+    q.addEventListener('input', function () {
+      clearTimeout(t);
+      t = setTimeout(function () { state.q = q.value; render(true); }, 140);
+    });
+  }
+  var sort = document.getElementById('sort');
+  if (sort) sort.addEventListener('change', function () { state.sort = sort.value; render(true); });
+  // The design's sort control is a row of buttons, not a select. Same state, same
+  // render: the select stays for the phone filter sheet and the two stay in step.
+  var sortRow = document.querySelector('.sorts');
+  if (sortRow) sortRow.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-sort]');
+    if (!b) return;
+    state.sort = b.getAttribute('data-sort');
+    render(true);
+  });
+  var more = document.getElementById('more-btn');
+  if (more) more.addEventListener('click', function () { state.shown += PAGE; render(false); });
+
+  readUrl();
+  if (q && state.q) q.value = state.q;
+  syncChips();
+  var wantsView = !!(state.q || state.store !== (scopeStore || '') || state.cat !== (scopeCat || '') || state.disc || state.price || state.sort !== 'smart');
+  if (loaded) render(true);
+  else if (wantsView) render(true);          // a filtered URL renders once the file lands
+  // The offers file is the whole catalogue: about 3 MB of JSON, 527 KB over the wire,
+  // and a second of parsing on a phone. Pulling it while the first screen was still
+  // painting took bandwidth from the product image that is the LCP and showed up in
+  // TBT (measured 1,020 ms on a throttled phone). Nothing above the fold needs it -
+  // the first cards are already in the HTML - so the first real interaction starts
+  // it, and a visitor who only reads gets it once the page has settled. "Show more"
+  // and every filter wait for the same request, so nothing changes for them.
+  function warm() {
+    if (loaded || loading) return;
+    // A product page carries its own offer in the HTML and shows nothing that comes
+    // from the catalogue file: 527 KB of other offers would be downloaded for a page
+    // that cannot use it, and it competes with that page's picture for the connection.
+    if (document.body && document.body.hasAttribute('data-offer')) return;
+    loadAll();
+  }
+  document.addEventListener('pointerdown', warm, { once: true, passive: true });
+  document.addEventListener('keydown', warm, { once: true });
+  window.addEventListener('load', function () { setTimeout(warm, 4000); });
+
+  function refreshFromApi() {
+    if (!API || !window.fetch) return;
+    fetch(API + '/api/meta.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (m) {
+        if (!m || !m.generated_at) return null;
+        if (GEN && new Date(m.generated_at) <= new Date(GEN)) return null;
+        return fetch(API + '/api/offers.json', { cache: 'no-store' })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (!d || !d.offers || !d.offers.length) return;
+            ALL = d.offers;
+            var tot = document.getElementById('stat-total');
+            if (tot) tot.textContent = countNum(d.offers.length);
+            var st = document.getElementById('stat-stores');
+            if (st && d.counts) st.innerHTML = 'B\u0130M <b>' + d.counts.bim + '</b> \u00b7 \u015eok <b>' + d.counts.sok + '</b>';
+            var up = document.getElementById('stat-updated');
+            if (up) {
+              try {
+                up.textContent = new Intl.DateTimeFormat(LANG === 'tr' ? 'tr-TR' : LANG === 'ar' ? 'ar' : 'en-GB', {
+                  timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', numberingSystem: 'latn'
+                }).format(new Date(d.generated_at));
+              } catch (e) {}
+            }
+            render(true);
+          });
+      })
+      .catch(function () {});
+  }
+  // grid pages show exactly the snapshot they were built from; no live swap
+})();
+
+
