@@ -456,6 +456,33 @@
       .catch(function () {});
   }
   // grid pages show exactly the snapshot they were built from; no live swap
+  // The header's store menu had no handler at all: the button carried
+  // aria-expanded="false" and nothing ever changed it, so the chains behind it were
+  // unreachable from any page. One delegated handler opens it, closes it on a second
+  // press, on a click outside and on Escape, and keeps aria-expanded honest.
+  function closeNavMore() {
+    var open = document.querySelectorAll('.navmore.open');
+    for (var i = 0; i < open.length; i++) {
+      open[i].classList.remove('open');
+      var b = open[i].querySelector('.navmore-btn');
+      if (b) b.setAttribute('aria-expanded', 'false');
+    }
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var btn = t.closest ? t.closest('.navmore-btn') : null;
+    if (btn) {
+      var box = btn.parentElement;
+      var on = box.classList.toggle('open');
+      btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+      e.preventDefault();
+      return;
+    }
+    if (!(t.closest && t.closest('.navmore'))) closeNavMore();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' || e.key === 'Esc') closeNavMore();
+  });
 })();
 
 
