@@ -14,6 +14,13 @@ const BASE = 'https://www.flormar.com.tr';
 const LIST = BASE + '/tum-urunler/';
 const MAX_PAGES = 120;
 const GAP_MS = 200;
+// Pictures are not in the listing block, and the CDN path (date + product id + hash) is
+// not derivable from a barcode. The product page carries the picture in og:image and the
+// sitemap gives each barcode its page URL, so pictures cost one small request per product
+// we publish. A picture that cannot be read stays empty; it never fails the run.
+const SITEMAP = BASE + '/sitemaps/sitemap-products-1.xml.gz';
+const IMG_CONCURRENCY = 3;
+const IMG_GAP_MS = 120;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 class Throttled extends Error {}
@@ -54,6 +61,7 @@ function offerOf(p) {
   const discount = oldPrice ? Math.round((1 - price / oldPrice) * 100) : null;
   return {
     id: 'flormar-' + (p.item_group_id || p.id),
+    barcode: String(p.id || ''),
     store: 'flormar',
     title,
     brand: decode(String(p.brand || '').trim()),
@@ -68,6 +76,26 @@ function offerOf(p) {
     valid: null,
     catalog: 'Tüm Ürünler',
   };
+}
+
+async function barcodeUrls() {
+  const buf = await (await fetch(SITEMAP, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) })).arrayBuffer();
+  const text = new TextDecoder('utf-8').decode(buf);
+  const map = new Map();
+  for (const m of text.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    const url = m[1];
+    const b = url.match(/-(\d{13})\/?$/);
+    if (b) map.set(b[1], url);
+  }
+  return map;
+}
+
+async function picture(url) {
+  try {
+    const html = await get(url);
+    const m = html.match(/<meta property="og:image" content="([^"]+)"/);
+    return m ? m[1] : '';
+  } catch { return ''; }
 }
 
 export default {
@@ -107,6 +135,17 @@ export default {
       await sleep(GAP_MS);
     }
     if (!offers.length) throw new Error('no priced products read from ' + LIST);
+    // Pictures, one product page at a time, bounded and forgiving.
+    try {
+      const urls = await barcodeUrls();
+      const need = offers.filter((o) => !o.image && urls.has(o.barcode));
+      for (let i = 0; i < need.length; i += IMG_CONCURRENCY) {
+        const batch = need.slice(i, i + IMG_CONCURRENCY);
+        const pics = await Promise.all(batch.map((o) => picture(urls.get(o.barcode))));
+        batch.forEach((o, k) => { if (pics[k]) o.image = pics[k]; });
+        await sleep(IMG_GAP_MS);
+      }
+    } catch { /* pictures are optional; the catalogue is not */ }
     return {
       catalogueId: 'flormar-tum-urunler',
       offers,
