@@ -905,20 +905,33 @@ await step('publish-guard', () => {
     else if (Number(hit.price) === Number(o.price)) regenerated += 1;
     else repriced += 1;
   }
+  // A guard that stops a publish must not stop it for something we chose ourselves.
+  // Rows from a chain we disabled, paused or retired are the consequence of a decision,
+  // not an unexpected loss, so they do not count against the limit. Only untraced rows
+  // from chains we still run do, and both numbers are printed side by side.
+  const offChains = new Set();
+  try {
+    const cfg = readJson('data/chains.json', {}) || {};
+    for (const [id, c] of Object.entries(cfg)) if (c && (c.paused === true || c.enabled === false)) offChains.add(id);
+  } catch (e) { /* a missing chain list leaves every chain counted */ }
+  try { for (const id of Object.keys(readJson('data/retired-chains.json', {}) || {})) offChains.add(id); } catch (e) { /* none retired */ }
+  const untracedActive = noTrace.filter((o) => !offChains.has(o.store));
+  const untracedOff = noTrace.filter((o) => offChains.has(o.store));
   const gone = goneOffers.length;
-  const pct = liveIds.size ? noTrace.length / liveIds.size : 0;
-  const goneByChain = perChain(noTrace);
+  const pct = liveIds.size ? untracedActive.length / liveIds.size : 0;
+  const goneByChain = perChain(untracedActive);
   const liveCounts = perChain(live.offers);
   const line = Object.keys({ ...liveCounts, ...built }).map((s2) => `${s2} ${liveCounts[s2] || 0}->${built[s2] || 0}`).join(' | ')
-    + ` (${gone} of ${liveIds.size} live ids absent from this build: ${regenerated} same product under a new id, ${repriced} same title at a new price, ${noTrace.length} with no trace, ${(pct * 100).toFixed(1)}%`;
+    + ` (${gone} of ${liveIds.size} live ids absent from this build: ${regenerated} same product under a new id, ${repriced} same title at a new price, ${untracedActive.length} untraced from active chains, ${untracedOff.length} dropped from paused chains, ${(pct * 100).toFixed(1)}%`;
   const worst = Object.entries(goneByChain).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} ${v}`).join(', ');
   // Two percent of live ids with no trace is the line between a catalogue moving on and
   // a chain that broke. Regenerated and repriced ids are reported on their own line and
-  // do not count: they are the same products, not losses.
+  // do not count: they are the same products, not losses. Neither do rows from a chain
+  // we turned off ourselves.
   if (pct > 0.02 && !flag('allow-drop')) {
-    throw new Error(`refusing to publish: ${noTrace.length} of ${liveIds.size} live products (${(pct * 100).toFixed(1)}%) have no trace in this build [${line}; by chain: ${worst})]`);
+    throw new Error(`refusing to publish: ${untracedActive.length} of ${liveIds.size} live products (${(pct * 100).toFixed(1)}%) have no trace in this build [${line}; by chain: ${worst})]`);
   }
-  return line + (noTrace.length ? `; by chain: ${worst}) WARNING: published with ${noTrace.length} live ids untraced` : ')') + (flag('allow-drop') ? ' (drop allowed by --allow-drop)' : '');
+  return line + (untracedActive.length ? `; by chain: ${worst}) WARNING: published with ${untracedActive.length} live ids untraced` : ')') + (flag('allow-drop') ? ' (drop allowed by --allow-drop)' : '');
 });
 await step('image-guard', () => {
   // A catalogue that lost its pictures is not a smaller catalogue, it is a broken site:
