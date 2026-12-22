@@ -93,8 +93,19 @@ export function renderLang(html, lang, origin) {
   return out;
 }
 
+import { protoOffer } from './_proto.js';
+
 export async function onRequest(context) {
   const url = new URL(context.request.url);
+  // A prototype route, off unless a /proto-data/ shard set is deployed beside it: the
+  // page is rendered from the catalogue instead of read from a built file. It answers
+  // nothing on production, where no shards exist, and falls through to the static site.
+  const proto = url.pathname.match(/^\/proto\/(ar|en|tr|ru)\/offer\/([^/]+)\/?$/);
+  if (proto) {
+    const res = await protoOffer(context.request, context.env, proto[2], proto[1]);
+    if (res) return res;
+    return context.next();
+  }
   const m = url.pathname.match(/^\/(ar|en|tr|ru)\/offer\/([^/]+)\/?$/);
   if (!m) return context.next();
   const lang = m[1];
