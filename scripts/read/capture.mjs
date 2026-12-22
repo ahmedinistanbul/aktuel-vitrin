@@ -23,14 +23,14 @@ if (!chain || (!htmlPath && !rowsPath)) {
 
 const PARSERS = { carrefoursa: parseCarrefoursa };
 const SOURCES = {
-  carrefoursa: 'https://www.carrefoursa.com/firsatlar/c/9002',
+  carrefoursa: 'https://www.carrefoursa.com/firsatlar/indirimli-urunlerr',
   teknosa: 'https://www.teknosa.com/tekno-firsat',
   vatan: 'https://www.vatanbilgisayar.com/kampanya',
 };
 // The label the site groups a chain's rows under. A chain that is not named here
 // gets an empty label, which is the honest answer for a read nobody has made yet.
 const CATALOGS = {
-  carrefoursa: 'Fırsatlar',
+  carrefoursa: 'İndirimli Ürünler',
   teknosa: 'Tekno Fırsat',
   vatan: 'Kampanyalar',
 };
@@ -48,12 +48,30 @@ if (rowsPath) {
   cards = out.cards;
   unpriced = out.unpriced || items.filter((i) => !i.price).length;
 }
+// CarrefourSA prints two prices on most cards: the price with its own store card, and
+// the shelf price struck through above it. The card price is not what a shopper pays,
+// so a row is published at the shelf price and the card number is kept in card_price
+// for the day the site can say "with the store card" beside it. Publishing the card
+// number as the price would promise a price the shop will not honour at the till.
+if (chain === 'carrefoursa') {
+  let cardRows = 0;
+  items = items.map((i) => {
+    const price = Number(i.price);
+    const shelf = Number(i.was);
+    if (i.cardPrice && shelf > price) {
+      cardRows++;
+      return { ...i, price: shelf, was: null, card_price: price };
+    }
+    return { ...i, was: null };
+  });
+  console.log(`carrefoursa: ${cardRows} rows priced with the store card, published at the shelf price`);
+}
 const priced = items.filter((i) => Number(i.price) > 0);
 const doc = {
   chain,
   source_url: SOURCES[chain] || arg('source-url', ''),
   read_at: readAt,
-  read_by: 'browser (our own session, one page, human pace)',
+  read_by: 'browser (our own session, the listing scrolled to the end, human pace)',
   catalog: CATALOGS[chain] || '',
   cards,
   unpriced,
