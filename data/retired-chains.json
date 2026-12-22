@@ -1,0 +1,11 @@
+{
+  "filemarket": {
+    "name": "File Market",
+    "removed": "2026-12-22",
+    "decision": "removed from data/chains.json by the owner on 22 Dec 2026: a chain with no price source cannot be fixed by reading harder, so it is out of the list rather than sitting closed",
+    "source": "https://www.file.com.tr/",
+    "reason": "the chain publishes no product prices on its own site: its aisle and brand pages are text and photographs, and the only place it sells with prices is the File Market Online mobile app. The weekly brochure that circulates is republished by third-party brochure sites as page images - not the chain's own pages and not readable text.",
+    "evidence": "scripts/ingest/chains/filemarket.mjs (kept in the repo as the record of what was checked) and the aggregator run of 21 Dec 2026, where its Akakce brochure pages carried brochures but no product rows",
+    "do_not_readd": "unless the chain starts publishing prices on its own site; a third-party scan is not its price list"
+  }
+}

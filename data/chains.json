@@ -235,16 +235,6 @@
     "min_products": 40,
     "file_fed": true
   },
-  "filemarket": {
-    "name": "File Market",
-    "days": [
-      3
-    ],
-    "enabled": false,
-    "source": "https://www.file.com.tr/",
-    "scope": "no product prices on its own site",
-    "blocker": "the chain's own site publishes no product prices; its only selling route is the File Market Online app, and its brochure is republished by third-party sites as page images"
-  },
   "a101": {
     "name": "A101",
     "days": [

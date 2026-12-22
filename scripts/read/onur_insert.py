@@ -52,6 +52,19 @@ def tesseract(img, psm, scale=1, whitelist=None):
     return re.sub(r'\s+', ' ', out.stdout).strip()
 
 
+def tidy_name(s):
+    """Space out what the OCR ran together. Formatting only: no letter is changed.
+
+    The reader returns a name as one token when the card sets the words tight -
+    "SenlikKarisik Kuruyemis180g". Three rules put the spaces back where a reader
+    would expect them, and nothing else is touched, so the words stay exactly what
+    the OCR read.
+    """
+    s = re.sub(r'([A-Za-zÇĞİÖŞÜçğıöşü])(\d)', r'\1 \2', s)
+    s = re.sub(r'([a-zçğıöşü])([A-ZÇĞİÖŞÜ])', r'\1 \2', s)
+    return re.sub(r'\s+', ' ', s).strip()
+
+
 def norm(s):
     s = unicodedata.normalize('NFKD', s)
     s = ''.join(c for c in s if not unicodedata.combining(c))
@@ -229,7 +242,7 @@ def main():
                 if len(na.split()) < 2 or len(nb.split()) < 2 or len(na) < 8 or len(nb) < 8 or similar(na, nb) < 0.6:
                     stats['no_name'] += 1
                     continue
-                title = na if len(na) >= len(nb) else nb
+                title = tidy_name(na if len(na) >= len(nb) else nb)
                 stats['kept'] += 1
                 pic = card.copy()
                 if pic.width > MAX_WIDTH:
