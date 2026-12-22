@@ -116,3 +116,6 @@ ${o.image ? `<img src="${esc(o.image)}" alt="${esc(o.title)}" width="320" height
     },
   });
 }
+
+// Trigger note: a change under functions/ deploys the preview branch so the
+// measurement rides on the commit that changed the function.
