@@ -6,6 +6,8 @@
 // honest fix is four documents per offer, and that is 28,257 files against a 20,000-file
 // Pages limit. So the language is resolved here, at the edge: the same file is read, only
 // the requested language is sent, and the head says what the page actually is.
+import { handleProto } from './_proto.js';
+
 const LANGS = ['ar', 'tr', 'en', 'ru'];
 const DIR = { ar: 'rtl', tr: 'ltr', en: 'ltr', ru: 'ltr' };
 
@@ -95,24 +97,17 @@ export function renderLang(html, lang, origin) {
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
-  // A prototype route, off unless a /proto-data/ shard set is deployed beside it: the
+  // A prototype route, off unless a /data/ shard set is deployed beside it: the
   // page is rendered from the catalogue instead of read from a built file. It answers
   // nothing on production, where no shards exist, and falls through to the static site.
-  const proto = url.pathname.match(/^\/proto\/(ar|en|tr|ru)\/offer\/([^/]+)\/?$/);
-  if (proto) {
-    // Fail open, always. This file serves the live site, and the prototype it can call
-    // is experimental code that may not exist in a given deployment or may throw. A
-    // missing or broken prototype must cost a reader nothing: the import is dynamic and
-    // wrapped, and every failure falls through to the static site as if the route were
-    // never there.
-    try {
-      const { protoOffer } = await import('./_proto.js');
-      const res = await protoOffer(context.request, context.env, proto[2], proto[1]);
-      if (res) return res;
-    } catch (e) {
-      console.log('proto route unavailable:', String((e && e.message) || e).slice(0, 200));
-    }
-    return context.next();
+  // A static import is what esbuild can resolve at build time; a dynamic import of a
+  // computed path is left as-is and throws at run time. The try/catch sits around the
+  // call, not the import, so a broken prototype still costs a reader nothing.
+  try {
+    const res = await handleProto(context);
+    if (res) return res;
+  } catch (e) {
+    console.log('proto failed:', (e && e.stack) || e);
   }
   const m = url.pathname.match(/^\/(ar|en|tr|ru)\/offer\/([^/]+)\/?$/);
   if (!m) return context.next();

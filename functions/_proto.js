@@ -124,3 +124,13 @@ ${o.image ? `<img src="${esc(o.image)}" alt="${esc(o.title)}" width="320" height
     },
   });
 }
+
+// The entry point the middleware calls. It claims only the prototype's own path and
+// returns null for everything else, so the middleware can call it unconditionally and
+// fall through to the static site when it answers nothing.
+export async function handleProto(context) {
+  const url = new URL(context.request.url);
+  const m = url.pathname.match(/^\/proto\/(ar|en|tr|ru)\/offer\/([^/]+)\/?$/);
+  if (!m) return null;
+  return protoOffer(context.request, context.env, m[2], m[1]);
+}
