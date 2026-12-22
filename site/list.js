@@ -77,6 +77,19 @@
         a.push({ id: String(id), qty: 1, at: o && Number(o.price) > 0 ? { price: Number(o.price), day: today() } : null });
       }
       write(a); render(); syncBar(); loadCompare(); remember(id);
+      // An item added before the catalogue arrived used to be stored with no price at
+      // all, because byId was empty. Ask for the catalogue now and fill the record in
+      // when it lands: the item is never held back, and it never keeps a blank price.
+      if (!Object.keys(byId).length) {
+        loadCatalogue().then(function () {
+          var o2 = byId[id];
+          if (!o2 || !(Number(o2.price) > 0)) return;
+          var a2 = read();
+          for (var k = 0; k < a2.length; k++) {
+            if (a2[k].id === String(id) && !a2[k].at) { a2[k].at = { price: Number(o2.price), day: today() }; write(a2); render(); }
+          }
+        });
+      }
     },
     setQty: function (id, qty) {
       var a = read().map(function (x) { return x.id === id ? { id: x.id, qty: Math.max(1, Math.min(99, qty)), at: x.at } : x; });
@@ -119,12 +132,20 @@
   // visitor downloaded and parsed it at 219 ms - inside the window where the first
   // picture is trying to paint. It is fetched when the browser is idle instead: the
   // data still arrives, just not ahead of the paint.
+  var catPromise = null;
+  function loadCatalogue() {
+    if (catPromise) return catPromise;
+
+      .then(function (j) { if (!Object.keys(byId).length) index(j); computeCompare(); render(); return byId; })
+      .catch(function () { return byId; });
+    return catPromise;
+  }
   var whenIdle = window.requestIdleCallback || function (f) { return setTimeout(f, 1500); };
-  whenIdle(function () {
+  whenIdle(loadCatalogue, { timeout: 3000 });
     fetch(SRC, { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : []; })
-    .then(function (j) { if (!Object.keys(byId).length) index(j); computeCompare(); render(); })
-      .catch(function () {});
-  }, { timeout: 3000 });
+
+
+
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
 
