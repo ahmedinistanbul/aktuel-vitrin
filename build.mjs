@@ -1976,7 +1976,7 @@ const HEAD_NAV = (lang, t) => {
   // header says how many there are, so the row above it is not mistaken for the whole
   // list - 23 names do not fit in a 600px row, they measure about 1,700px.
   const restSorted = rest.slice().sort((a, b) => storeCount(b.id) - storeCount(a.id));
-  const more = `<div class="navmore"><button class="navmore-btn" type="button" aria-expanded="false" aria-haspopup="true">${esc(t.more)}</button><div class="navmore-list">
+  const more = `<div class="navmore"><button class="navmore-btn" type="button" aria-expanded="false" aria-haspopup="true">${esc(t.more)}</button><div class="navmore-list">`
     + (rest.length ? `<span class="navmore-h">${esc(t.stores)} (${stores.length})</span>${restSorted.map(link).join('')}` : '')
     + `<span class="navmore-h">${esc(t.pages)}</span>${pageLinks}</div></div>`;
   return `<nav class="head-nav" id="head-nav">${top.map(link).join('')}${more}</nav>`;
