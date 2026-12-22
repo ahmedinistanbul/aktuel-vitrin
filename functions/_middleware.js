@@ -93,8 +93,6 @@ export function renderLang(html, lang, origin) {
   return out;
 }
 
-import { protoOffer } from './_proto.js';
-
 export async function onRequest(context) {
   const url = new URL(context.request.url);
   // A prototype route, off unless a /proto-data/ shard set is deployed beside it: the
@@ -102,8 +100,18 @@ export async function onRequest(context) {
   // nothing on production, where no shards exist, and falls through to the static site.
   const proto = url.pathname.match(/^\/proto\/(ar|en|tr|ru)\/offer\/([^/]+)\/?$/);
   if (proto) {
-    const res = await protoOffer(context.request, context.env, proto[2], proto[1]);
-    if (res) return res;
+    // Fail open, always. This file serves the live site, and the prototype it can call
+    // is experimental code that may not exist in a given deployment or may throw. A
+    // missing or broken prototype must cost a reader nothing: the import is dynamic and
+    // wrapped, and every failure falls through to the static site as if the route were
+    // never there.
+    try {
+      const { protoOffer } = await import('./_proto.js');
+      const res = await protoOffer(context.request, context.env, proto[2], proto[1]);
+      if (res) return res;
+    } catch (e) {
+      console.log('proto route unavailable:', String((e && e.message) || e).slice(0, 200));
+    }
     return context.next();
   }
   const m = url.pathname.match(/^\/(ar|en|tr|ru)\/offer\/([^/]+)\/?$/);
