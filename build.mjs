@@ -2105,7 +2105,7 @@ ${scope === 'searchIndex' || scope === 'search' ? `<script>(function(){var q='';
 if(!q)return;var f=function(v){return String(v==null?'':v).toLowerCase().replace(/\u0131/g,'i').replace(/\u0130/g,'i').replace(/\u015f/g,'s').replace(/\u011f/g,'g').replace(/\u00fc/g,'u').replace(/\u00f6/g,'o').replace(/\u00e7/g,'c').replace(/\u00e2/g,'a').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\u0600-\u06FF\u0400-\u04FF]+/g,' ').trim();};
 var t=f(q).split(' ')[0]||'_';var c=t.charAt(0)||'_';var cp=c.codePointAt(0);var b=/[a-z0-9]/.test(c)?c:(cp>=0x600&&cp<=0x6ff?'ar':(cp>=0x400&&cp<=0x4ff?'ru':'_'));
 var url='/data/idx/w-'+encodeURIComponent(b)+'.json?v=${ASSET_V}';
-window.__idxFetch=window.__idxFetch||{};window.__idxFetch[url]=fetch(url,{credentials:'omit'});
+window.__idxFetch=window.__idxFetch||{};window.__idxFetch[url]=fetch(url,{credentials:'omit'}).then(function(r){return r.ok?r.json():{};});
 // The pictures are not preloaded here on purpose: an offer's picture sits in the file
 // for the first letter of the offer's id (img-<letter><0-3>.json), not of the word that
 // was typed, so the head has no way to know which one a result needs. This line used to
