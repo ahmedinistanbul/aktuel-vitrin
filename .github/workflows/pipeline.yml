@@ -45,6 +45,19 @@ jobs:
       KV_NAMESPACE_ID: ${{ secrets.KV_NAMESPACE_ID }}
     steps:
       - uses: actions/checkout@v5
+      # Same guard as site-only: a dispatched run builds the ref the dispatch names, so a
+      # stale ref silently rebuilds what is already live and still reports success.
+      - name: Refuse to build a commit that is not main
+        run: |
+          git fetch --quiet --no-tags origin main
+          HEAD_SHA="$(git rev-parse HEAD)"
+          MAIN_SHA="$(git rev-parse origin/main)"
+          echo "HEAD $HEAD_SHA / main $MAIN_SHA"
+          if [ "$HEAD_SHA" != "$MAIN_SHA" ]; then
+            echo "::error::refusing to build: HEAD $HEAD_SHA is not main $MAIN_SHA"
+            exit 1
+          fi
+
 
       - uses: actions/setup-node@v5
         with:
