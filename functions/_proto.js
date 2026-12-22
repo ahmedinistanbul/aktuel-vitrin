@@ -42,12 +42,13 @@ async function jsonFrom(env, origin, path) {
 
 export async function protoOffer(request, env, id, lang) {
   const started = Date.now();
+  try {
   const origin = new URL(request.url).origin;
-  const index = await jsonFrom(env, origin, '/proto-data/index.json');
+  const index = await jsonFrom(env, origin, '/data/index.json');
   if (!index) return null;
   const shardNo = index[String(id)];
   if (shardNo == null) return null;
-  const shard = await jsonFrom(env, origin, `/proto-data/shard-${shardNo}.json`);
+  const shard = await jsonFrom(env, origin, `/data/shard-${shardNo}.json`);
   if (!Array.isArray(shard)) return null;
   const o = shard.find((x) => String(x.id) === String(id));
   if (!o) return null;
@@ -107,6 +108,13 @@ ${o.image ? `<img src="${esc(o.image)}" alt="${esc(o.title)}" width="320" height
   // depend on a dashboard that may not render in the session reading it. This is wall
   // time inside the invocation (asset fetches included), not the CPU figure the plan
   // is billed on; the two are reported side by side, never as the same number.
+  } catch (e) {
+    // A prototype that throws turns into a 500 on a URL a crawler may already hold.
+    // Falling through to the static site is the honest failure: the reader gets a
+    // page, and the log line says the render did not happen.
+    console.log('proto render failed', id, String((e && e.message) || e));
+    return null;
+  }
   return new Response(html, {
     status: 200,
     headers: {
@@ -116,6 +124,3 @@ ${o.image ? `<img src="${esc(o.image)}" alt="${esc(o.title)}" width="320" height
     },
   });
 }
-
-// Trigger note: a change under functions/ deploys the preview branch so the
-// measurement rides on the commit that changed the function.
