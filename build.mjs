@@ -2654,23 +2654,6 @@ if (VATAN_IMAGES && VATAN_IMAGES.images) {
   }
   console.log(`vatan pictures: ${n} written from data/vatan-images.json`);
 }
-// Flyer chains whose pictures are cropped locally by their readers: the file names
-// the picture on each offer (/assets/<chain>/<name>.jpg) and data/<chain>-images.json
-// carries the bytes. Written here so a picture and the offer that points at it are
-// always published together.
-for (const chain of ['metro', 'hakmarexpress', 'onurmarket']) {
-  let pack = null;
-  try { pack = JSON.parse(readFileSync(`data/${chain}-images.json`, 'utf8')); } catch { pack = null; }
-  if (!pack || !pack.images) continue;
-  mkdirSync(`dist/assets/${chain}`, { recursive: true });
-  let n = 0;
-  for (const [name, rec] of Object.entries(pack.images)) {
-    if (!rec || !rec.b64) continue;
-    writeFileSync(`dist/assets/${chain}/${name}.jpg`, Buffer.from(rec.b64, 'base64'));
-    n++;
-  }
-  console.log(`${chain} pictures: ${n} written from data/${chain}-images.json`);
-}
 if (KIM_IMAGES && KIM_IMAGES.images) {
   mkdirSync('dist/assets/kim', { recursive: true });
   let n = 0;
@@ -3870,8 +3853,19 @@ const jobs = [];
 // win. Every other page stays per language, which is what PAGES means.
 const OFFER_LANGS = LANGS;
 if (ONLY.includes('ar')) {
+  // Selecting a related strip used to filter the whole catalogue four times for every
+  // offer, which is O(N²) over ~9,600 offers and was most of what this pass spent its
+  // time on. The same four rules are now answered from per-kind, per-category and
+  // per-store indexes and stop at six rows: same rows, same order, one pass of setup.
+  const relOrd = new Map(data.offers.map((x, i) => [x.id, i]));
+  const relByStore = new Map(); const relByCat = new Map(); const relByKind = new Map();
+  const relPush = (m, k, v) => { const a = m.get(k); if (a) a.push(v); else m.set(k, [v]); };
+  for (const x of data.offers) {
+    relPush(relByStore, x.store, x);
+    relPush(relByCat, x.category, x);
+    for (const w of kindOf(x.title)) relPush(relByKind, w, x);
+  }
   for (const o of data.offers) {
-    const pool = data.offers.filter((x) => x.id !== o.id && x.store !== o.store);
     const mineTokens = new Set(String(o.title || '').toLowerCase().split(/[^a-zçğıöşü0-9]+/).filter((w) => w.length >= 4));
     const shares = (x) => String(x.title || '').toLowerCase().split(/[^a-zçğıöşü0-9]+/).some((w) => w.length >= 4 && mineTokens.has(w));
     const mine = new Set(kindOf(o.title));
@@ -3886,13 +3880,23 @@ if (ONLY.includes('ar')) {
       const mine2 = Number(o.price); const theirs = Number(x.price);
       return mine2 > 0 && theirs > 0 && theirs <= mine2 * 4 && theirs >= mine2 * 0.25;
     };
-    const sameThing = mine.size ? pool.filter((x) => kindOf(x.title).some((w) => mine.has(w)) && league(x)) : [];
-    const sameKind = pool.filter((x) => x.category === o.category && shares(x) && league(x));
-    const sameCat = pool.filter((x) => x.category === o.category && league(x));
-    const sameChain = data.offers.filter((x) => x.id !== o.id && x.store === o.store && x.category === o.category && league(x));
-    const related = [...sameThing, ...sameKind, ...sameCat, ...sameChain]
-      .filter((x, i, arr) => arr.findIndex((y) => y.id === x.id) === i)
-      .slice(0, 6);
+    const related = []; const relSeen = new Set();
+    const relTake = (x) => { if (!relSeen.has(x.id)) { relSeen.add(x.id); related.push(x); } return related.length >= 6; };
+    const otherStore = (x) => x.id !== o.id && x.store !== o.store;
+    // 1. same thing (a shared kind word, in the same price league)
+    if (mine.size) {
+      const candIds = new Set(); const cand = [];
+      for (const w of mine) for (const x of (relByKind.get(w) || [])) { if (!candIds.has(x.id)) { candIds.add(x.id); cand.push(x); } }
+      cand.sort((a, b) => relOrd.get(a.id) - relOrd.get(b.id));
+      for (const x of cand) {
+        if (otherStore(x) && kindOf(x.title).some((w) => mine.has(w)) && league(x) && relTake(x)) break;
+      }
+    }
+    // 2. same kind, 3. same aisle, 4. same chain, each only if the strip is still short
+    const relCat = relByCat.get(o.category) || [];
+    if (related.length < 6) for (const x of relCat) { if (otherStore(x) && shares(x) && league(x) && relTake(x)) break; }
+    if (related.length < 6) for (const x of relCat) { if (otherStore(x) && league(x) && relTake(x)) break; }
+    if (related.length < 6) for (const x of (relByStore.get(o.store) || [])) { if (x.id !== o.id && x.category === o.category && league(x) && relTake(x)) break; }
     const dir = 'dist/offer/' + o.id + '/';
     const html = pageOfferAll(o, related, OFFER_LANGS);
     jobs.push({ dir, html });
