@@ -1220,8 +1220,11 @@ async function pushStatus() {
 // has no cross-run dedupe, so a second one would send the same failure twice.
 
 // The id a row keeps. A chain that renumbers its catalogue must not renumber ours.
-const idKey = (v) => String(v == null ? '' : v).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-const rowKeyOf = (o) => `${idKey(o.code || o.product_code || '')}|${idKey(o.title)}|${idKey(o.unit)}`;
+// Declarations, not const arrows: keepIds is called from the run body above these lines,
+// and a const arrow is in its temporal dead zone until the module reaches it - the first
+// pipeline run after this landed died with "Cannot access 'rowKeyOf' before initialization".
+function idKey(v) { return String(v == null ? '' : v).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+function rowKeyOf(o) { return `${idKey(o.code || o.product_code || '')}|${idKey(o.title)}|${idKey(o.unit)}`; }
 function keepIds(rows, prevRows) {
   if (!rows.length || !prevRows.length) return [];
   const byId = new Set(prevRows.map((o) => o.id));
