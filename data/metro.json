@@ -2,7 +2,7 @@
  "chain": "metro",
  "source_url": "https://brosurler.metro-tr.com/yilbasi-ikramliklari-2027/",
  "catalog": "Yılbaşı İkramlıkları 17-31 Aralık 2026 (Metro cash&carry)",
- "read_at": "2026-12-22T07:43:36Z",
+ "read_at": "2026-12-22T07:47:06Z",
  "read_by": "PDF text layer, unit price stated on the card and proven by arithmetic",
  "method": "pdf-text",
  "partial": false,
@@ -10,7 +10,8 @@
   "pages": 10,
   "offers_read": 21,
   "published": 10,
-  "dropped_unreadable": 11
+  "dropped_unreadable": 11,
+  "pictures": 10
  },
  "count": 10,
  "items": [
@@ -19,70 +20,80 @@
    "price": 115.63,
    "unit": "100 g",
    "page": 2,
-   "read_at": "2026-12-22T07:43:36Z"
+   "image": "/assets/metro/metro-p02-01.jpg",
+   "read_at": "2026-12-22T07:47:06Z"
   },
   {
    "title": "Kare Çikolata Çeşitleri Sütlü / %60 Bitter / %80 Bitter",
    "price": 74.83,
    "unit": "100 g",
    "page": 2,
-   "read_at": "2026-12-22T07:43:36Z"
+   "image": "/assets/metro/metro-p02-02.jpg",
+   "read_at": "2026-12-22T07:47:06Z"
   },
   {
    "title": "GODIVA Tablet Çikolata Çeşitleri",
    "price": 166.5,
    "unit": "100 g",
    "page": 2,
-   "read_at": "2026-12-22T07:43:36Z"
+   "image": "/assets/metro/metro-p02-03.jpg",
+   "read_at": "2026-12-22T07:47:06Z"
   },
   {
    "title": "NESTLE Damak Kare Çikolata",
    "price": 145.83,
    "unit": "100 g",
    "page": 3,
-   "read_at": "2026-12-22T07:43:36Z"
+   "image": "/assets/metro/metro-p03-04.jpg",
+   "read_at": "2026-12-22T07:47:06Z"
   },
   {
    "title": "NESTLE Classic Kare Çikolata Bol Sütlü / Bitter / Beyaz",
    "price": 94.83,
    "unit": "100 g",
    "page": 3,
-   "read_at": "2026-12-22T07:43:36Z"
+   "image": "/assets/metro/metro-p03-05.jpg",
+   "read_at": "2026-12-22T07:47:06Z"
   },
   {
    "title": "NESTLE 1927 Çikolata Extra Sütlü / %82 Kakao",
    "price": 141.5,
    "unit": "100 g",
    "page": 3,
-   "read_at": "2026-12-22T07:43:36Z"
+   "image": "/assets/metro/metro-p03-06.jpg",
+   "read_at": "2026-12-22T07:47:06Z"
   },
   {
    "title": "Çeşitleri %54 Kakao / %70 Kakao",
    "price": 92.5,
    "unit": "100 g",
    "page": 4,
-   "read_at": "2026-12-22T07:43:36Z"
+   "image": "/assets/metro/metro-p04-07.jpg",
+   "read_at": "2026-12-22T07:47:06Z"
   },
   {
    "title": "BOUNTY Çikolata* Menşei: Hollanda",
    "price": 72.32,
    "unit": "100 g",
    "page": 5,
-   "read_at": "2026-12-22T07:43:36Z"
+   "image": "/assets/metro/metro-p05-08.jpg",
+   "read_at": "2026-12-22T07:47:06Z"
   },
   {
    "title": "TWIX Çikolata* Menşei: Hollanda",
    "price": 63.75,
    "unit": "100 g",
    "page": 5,
-   "read_at": "2026-12-22T07:43:36Z"
+   "image": "/assets/metro/metro-p05-09.jpg",
+   "read_at": "2026-12-22T07:47:06Z"
   },
   {
    "title": "ZÜBER Çikolata Çeşitleri",
    "price": 213.8,
    "unit": "100 g",
    "page": 6,
-   "read_at": "2026-12-22T07:43:36Z"
+   "image": "/assets/metro/metro-p06-10.jpg",
+   "read_at": "2026-12-22T07:47:06Z"
   }
  ]
 }

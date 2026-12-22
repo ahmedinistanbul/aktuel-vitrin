@@ -2654,6 +2654,23 @@ if (VATAN_IMAGES && VATAN_IMAGES.images) {
   }
   console.log(`vatan pictures: ${n} written from data/vatan-images.json`);
 }
+// Flyer chains whose pictures are cropped locally by their readers: the file names
+// the picture on each offer (/assets/<chain>/<name>.jpg) and data/<chain>-images.json
+// carries the bytes. Written here so a picture and the offer that points at it are
+// always published together.
+for (const chain of ['metro', 'hakmarexpress', 'onurmarket']) {
+  let pack = null;
+  try { pack = JSON.parse(readFileSync(`data/${chain}-images.json`, 'utf8')); } catch { pack = null; }
+  if (!pack || !pack.images) continue;
+  mkdirSync(`dist/assets/${chain}`, { recursive: true });
+  let n = 0;
+  for (const [name, rec] of Object.entries(pack.images)) {
+    if (!rec || !rec.b64) continue;
+    writeFileSync(`dist/assets/${chain}/${name}.jpg`, Buffer.from(rec.b64, 'base64'));
+    n++;
+  }
+  console.log(`${chain} pictures: ${n} written from data/${chain}-images.json`);
+}
 if (KIM_IMAGES && KIM_IMAGES.images) {
   mkdirSync('dist/assets/kim', { recursive: true });
   let n = 0;

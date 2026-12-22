@@ -23,7 +23,11 @@ import json
 import re
 from datetime import datetime, timezone
 
+import base64
+import io
+
 import pymupdf
+from PIL import Image
 
 UNIT = re.compile(r'^(\d{1,3}(?:\.\d{3})*,\d{2})\s*TL$')
 UNTLINE = re.compile(r'100 g fiyat[ıi]\s*:\s*([\d.,]+)\s*TL', re.I)
@@ -33,6 +37,37 @@ GRAMS = re.compile(r'^(\d{1,2})\s*x\s*(\d{1,4})\s*g$|^(\d{1,4})\s*g$', re.I)
 
 def num(s):
     return float(s.replace('.', '').replace(',', '.'))
+
+
+MIN_AREA, MIN_SIDE, MAX_WIDTH = 12000, 60, 420
+
+
+def product_images(page):
+    out = []
+    for im in page.get_images(full=True):
+        try:
+            bb = page.get_image_bbox(im)
+        except Exception:
+            continue
+        if bb.width < MIN_SIDE or bb.height < MIN_SIDE or bb.width * bb.height < MIN_AREA:
+            continue
+        out.append((im[0], bb))
+    return out
+
+
+def jpeg_b64(doc, xref):
+    try:
+        pix = pymupdf.Pixmap(doc, xref)
+        if pix.n - pix.alpha >= 4:
+            pix = pymupdf.Pixmap(pymupdf.csRGB, pix)
+        img = Image.open(io.BytesIO(pix.tobytes('png'))).convert('RGB')
+    except Exception:
+        return None
+    if img.width > MAX_WIDTH:
+        img = img.resize((MAX_WIDTH, round(img.height * MAX_WIDTH / img.width)), Image.LANCZOS)
+    buf = io.BytesIO()
+    img.save(buf, 'JPEG', quality=82)
+    return base64.b64encode(buf.getvalue()).decode()
 
 
 def page_rows(page, page_no):
@@ -107,7 +142,8 @@ def page_rows(page, page_no):
                 continue
             if abs(pack * 100 / g['grams'] - stated) <= 0.01 * stated:
                 rows.append(dict(title=g['title'], price=stated, unit='100 g',
-                                 pack_price=pack, grams=g['grams'], page=page_no))
+                                 pack_price=pack, grams=g['grams'], page=page_no,
+                                 box=[round(v) for v in bb]))
                 break
     return rows, len(units)
 
@@ -137,15 +173,34 @@ def main():
         seen.add(key)
         unique.append(r)
 
+    # Attach the card's own photo: the embedded image nearest the price block on the
+    # same page. A row with no photo stays without one rather than borrowing another
+    # card's picture.
+    images = {}
+    for n, r in enumerate(unique, 1):
+        page = doc[r['page'] - 1]
+        photos = product_images(page)
+        if not photos or not r.get('box'):
+            continue
+        cx, cy = (r['box'][0] + r['box'][2]) / 2, (r['box'][1] + r['box'][3]) / 2
+        xref, bb = min(photos, key=lambda p: abs((p[1].x0 + p[1].x1) / 2 - cx) + abs((p[1].y0 + p[1].y1) / 2 - cy))
+        b64 = jpeg_b64(doc, xref)
+        if not b64:
+            continue
+        name = f'metro-p{r["page"]:02d}-{n:02d}'
+        images[name] = dict(b64=b64, page=r['page'])
+        r['image'] = f'/assets/metro/{name}.jpg'
+
     now = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace('+00:00', 'Z')
     stats = dict(pages=pages_read, offers_read=read_total, published=len(unique),
-                 dropped_unreadable=max(0, read_total - len(unique)))
+                 dropped_unreadable=max(0, read_total - len(unique)),
+                 pictures=len(images))
     out = dict(chain='metro', source_url=args.source_url, catalog=args.catalog,
                read_at=now,
                read_by='PDF text layer, unit price stated on the card and proven by arithmetic',
                method='pdf-text', partial=False, stats=stats, count=len(unique),
                items=[dict(title=r['title'], price=r['price'], unit=r['unit'],
-                           page=r['page'], read_at=now) for r in unique])
+                           page=r['page'], image=r.get('image'), read_at=now) for r in unique])
     if args.dry:
         print(json.dumps({**stats, 'rows': unique[:10]}, indent=1, ensure_ascii=False))
         return
@@ -156,6 +211,9 @@ def main():
         raise SystemExit(3)
     with open(args.out, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
+    if images:
+        with open('data/metro-images.json', 'w', encoding='utf-8') as f:
+            json.dump(dict(chain='metro', images=images), f)
     print(json.dumps({**stats, 'out': args.out}, indent=1, ensure_ascii=False))
 
 

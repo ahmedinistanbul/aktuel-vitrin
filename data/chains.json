@@ -203,13 +203,12 @@
       5,
       6
     ],
-    "enabled": false,
+    "enabled": true,
     "file_fed": true,
     "min_products": 8,
     "source": "https://brosurler.metro-tr.com/",
     "scope": "only rows whose flyer card states an explicit unit price (\"100 g fiyatı: X TL\"), published as the price per 100 g; the arithmetic pack_price x 100 / grams = unit price must hold within 1%",
-    "note": "Metro is a cash&carry and prices the case. Case-price rows (\"Adet fiyatı\" beside a case price) are excluded on purpose; what is published is the unit price per 100 g.",
-    "paused_reason": "paused 22 Dec 2026: the flyer read gives text only, so all 12 offers published with no picture. Off the site until the flyer pages are cropped per row."
+    "note": "Metro is a cash&carry and prices the case. Case-price rows (\"Adet fiyatı\" beside a case price) are excluded on purpose; what is published is the unit price per 100 g. | back on the site 22 Dec 2026: each row carries its own cropped picture from the flyer PDF (scripts/read/metro_unit.py, data/metro-images.json)."
   },
   "onurmarket": {
     "name": "Onur Market",
@@ -286,14 +285,14 @@
       5,
       6
     ],
-    "enabled": false,
+    "enabled": true,
     "source": "https://hakmarexpress.com.tr/kataloglar",
     "scope": "flyer catalogue read from the chain's own catalogue index: the catalogues running today are downloaded as PDFs and read with two independent text readers (PyMuPDF, pdftotext -raw); a row is published only when both agree on the price and the name, and the counts travel with the file",
     "min_products": 1,
     "file_fed": true,
     "partial_ok": true,
     "ocr_note": "21 Dec 2026 first read: 9 catalogues running, 276 offers read, 256 published, 20 dropped as unreadable. Three layouts handled: name/price/old price, old price/%/price/name, and single price with the name below",
-    "paused_reason": "paused 22 Dec 2026: the flyer read gives text only, so all 210 offers published with no picture. A store with no pictures is a broken store: it stays off the site until the flyer pages are cropped per row (the route Kim Market uses for its local pictures)."
+    "note": "back on the site 22 Dec 2026 with cropped pictures: each offer points at its card photo cropped from the flyer PDF (data/hakmarexpress-images.json). 152 of 210 offers carry a picture; a card whose photo could not be matched stays without one rather than borrowing another card's."
   },
   "koctas": {
     "name": "Koçtaş",
