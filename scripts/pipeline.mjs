@@ -28,6 +28,7 @@ import { freshnessFromDisk } from './ingest/freshness.mjs';
 import { dedupeOffers } from './ingest/dedupe.mjs';
 import { maxAgeHoursFor } from './ingest/fileSource.mjs';
 import { readSize, unitPrice, brandFromTitle } from './ingest/packsize.mjs';
+import { enrichOffers } from './ingest/enrich.mjs';
 import { parseSize } from '../pipeline/size.mjs';
 
 // The KV namespace id is not in the repo: it arrives as KV_NAMESPACE_ID from the
@@ -431,6 +432,24 @@ await step('apply-holds', () => {
   for (const o of data.offers) counts[o.store] = (counts[o.store] || 0) + 1;
   writeJson(PATHS.offers, { ...data, counts });
   return done.join(', ');
+});
+
+await step('enrich-fields', () => {
+  // Size, unit price and brand in one pass over the merged catalogue, so a chain added
+  // this week gets the same treatment without anyone editing today's data by hand.
+  // Fill only: a value the chain stated is kept, and a size keeps the shape
+  // {grams, litres, pieces} that build.mjs and pipeline/match.mjs read. The offer count
+  // is the guard - this step must never lose a row, so a changed count fails the run
+  // instead of publishing less.
+  const data = readJson(PATHS.offers, { offers: [] });
+  const brands = readJson('data/brands.json', { brands: [] }).brands || [];
+  const before = (data.offers || []).length;
+  enrichOffers(data.offers || [], { reviewedBrands: brands });
+  const after = (data.offers || []).length;
+  if (after !== before) throw new Error('enrich changed the offer count: ' + before + ' -> ' + after);
+  writeJson(PATHS.offers, data);
+  const s = (data.offers && data.offers.enrichStats) || {};
+  return (s.sized || 0) + ' unit, ' + (s.priced || 0) + ' unit price, ' + (s.branded || 0) + ' brand filled, ' + before + ' offers in, ' + after + ' out';
 });
 
 await step('normalize-categories', () => {
