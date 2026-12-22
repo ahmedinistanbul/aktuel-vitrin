@@ -920,10 +920,21 @@ await step('publish-guard', () => {
   const gone = goneOffers.length;
   const pct = liveIds.size ? untracedActive.length / liveIds.size : 0;
   const goneByChain = perChain(untracedActive);
+  // A chain does not have to reach the limit to be worth saying out loud: half a percent of
+  // the live catalogue from one chain is a chain that lost a visible slice of its own read,
+  // and naming it in the run line is what makes that visible before it becomes a stopped
+  // publish. The full split is kept per run so the evening report can show a trend.
+  const bigChains = Object.entries(goneByChain).filter(([, n]) => liveIds.size && n / liveIds.size >= 0.005);
+  const bigLine = bigChains.length
+    ? ` | UNTRACED OVER 0.5% OF LIVE: ${bigChains.map(([k, n]) => `${k} ${n} (${((n / liveIds.size) * 100).toFixed(2)}%)`).join(', ')}`
+    : '';
+  try {
+    appendFileSync('data/untraced.jsonl', JSON.stringify({ at: new Date().toISOString(), live: liveIds.size, untraced_active: untracedActive.length, untraced_paused: untracedOff.length, by_chain: goneByChain }) + '\n');
+  } catch (e) { /* the history is a convenience, never a reason to fail a publish */ }
   const liveCounts = perChain(live.offers);
   const line = Object.keys({ ...liveCounts, ...built }).map((s2) => `${s2} ${liveCounts[s2] || 0}->${built[s2] || 0}`).join(' | ')
     + ` (${gone} of ${liveIds.size} live ids absent from this build: ${regenerated} same product under a new id, ${repriced} same title at a new price, ${untracedActive.length} untraced from active chains, ${untracedOff.length} dropped from paused chains, ${(pct * 100).toFixed(1)}%`;
-  const worst = Object.entries(goneByChain).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} ${v}`).join(', ');
+  const worst = Object.entries(goneByChain).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v} (${((v / liveIds.size) * 100).toFixed(2)}%)`).join(', ');
   // Two percent of live ids with no trace is the line between a catalogue moving on and
   // a chain that broke. Regenerated and repriced ids are reported on their own line and
   // do not count: they are the same products, not losses. Neither do rows from a chain
@@ -931,7 +942,7 @@ await step('publish-guard', () => {
   if (pct > 0.02 && !flag('allow-drop')) {
     throw new Error(`refusing to publish: ${untracedActive.length} of ${liveIds.size} live products (${(pct * 100).toFixed(1)}%) have no trace in this build [${line}; by chain: ${worst})]`);
   }
-  return line + (untracedActive.length ? `; by chain: ${worst}) WARNING: published with ${untracedActive.length} live ids untraced` : ')') + (flag('allow-drop') ? ' (drop allowed by --allow-drop)' : '');
+  return line + (untracedActive.length ? `; by chain: ${worst}) WARNING: published with ${untracedActive.length} live ids untraced` : ')') + bigLine + (flag('allow-drop') ? ' (drop allowed by --allow-drop)' : '');
 });
 await step('image-guard', () => {
   // A catalogue that lost its pictures is not a smaller catalogue, it is a broken site:
