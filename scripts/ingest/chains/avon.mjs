@@ -16,6 +16,12 @@
 const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: contact@aktuel-vitrin.pages.dev)';
 const BASE = 'https://kozmetik.avon.com.tr/Api/SearchApi/SearchProducts';
 const SITE = 'https://kozmetik.avon.com.tr';
+// The search response carries ProfileNumber, and that number is the picture's own
+// name on the site's image host - the same file the product page shows. So a picture
+// costs no extra request: the catalogue response already holds the key to it.
+const imageOf = (p) => (p.ProfileNumber
+  ? `${SITE}/assets/tr-tr/images/product/prod_${p.ProfileNumber}_1_613x613.jpg`
+  : '');
 const PAGE_SIZE = 25;   // 808 products is 33 requests, not 41
 const DELAY = 400;      // between pages, so the store sees a person, not a burst
 
@@ -55,7 +61,7 @@ function toOffer(p) {
     price,
     old_price: list && list > price ? list : null,
     discount_pct: list && list > price ? Math.round((1 - price / list) * 100) : null,
-    image: '',            // the search API carries no picture; the card shows the name
+    image: imageOf(p),
     url: `${SITE}/urun/${p.Id}/${p.Slug || ''}`,
     source_url: BASE,
     // Avon is a cosmetics house: every product it lists is personal care, and the
