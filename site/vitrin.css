@@ -513,7 +513,7 @@ table{border-collapse:collapse;width:100%}
 [dir="rtl"] .icon-back{transform:scaleX(-1)}
 
 /* cookie bar */
-.cookiebar{position:sticky;bottom:0;z-index:60;margin-top:auto;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;box-shadow:0 -6px 24px rgba(0,0,0,.2)}
+.cookiebar{position:static;z-index:60;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;box-shadow:0 -6px 24px rgba(0,0,0,.2)}
 .cookiebar[hidden]{display:none}
 .cookiebar-in{max-width:1080px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
 .cookiebar-txt{flex:1 1 320px;min-width:0}
@@ -527,7 +527,7 @@ table{border-collapse:collapse;width:100%}
 /* The bar takes its own space in the flow, pinned to the bottom of the screen while the
    page is shorter than it: a fixed bar sat on top of the first row of prices at 390x864,
    covering 64px of every card. In flow it can cover nothing. */
-html.cookie-open body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+
 /* The bar sits at the bottom of every page for every new visitor, so its layout is the
    first thing anyone sees. It was a wrapping flex row: the Arabic sentence ran under
    the buttons on a desktop and was cut off at the right edge on a phone. Two columns on
