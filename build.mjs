@@ -853,6 +853,16 @@ const STORE_BADGE = { mopas: 'Mopaş', bim: 'BİM', sok: 'Şok', bizimtoptan: 'B
 // data rather than to the string "undefined".
 const badgeName = (o) => STORE_BADGE[o.store] || (STORE_BY_ID[o.store] && STORE_BY_ID[o.store].name) || o.store;
 const ACTIVE_STORES = () => STORES.filter((st) => data.offers.some((o) => o.store === st.id));
+// How many offers each chain has right now. Built once and reused: HEAD_NAV runs for
+// every page, and counting 9,600 offers per page would cost more than the pages.
+let __storeCounts = null;
+const storeCount = (id) => {
+  if (!__storeCounts) {
+    __storeCounts = new Map();
+    for (const o of data.offers) __storeCounts.set(o.store, (__storeCounts.get(o.store) || 0) + 1);
+  }
+  return __storeCounts.get(id) || 0;
+};
 
 // Chains we present but do not read at product level. Each URL is the chain's
 // own catalogue page where one exists and its official site otherwise; every
@@ -874,7 +884,8 @@ const CHAINS = [
   { id: 'file', name: 'File Market', acc: '#F5A200', url: 'https://www.file.com.tr/' },
   { id: 'mopas', name: 'Mopaş', acc: '#C4122F', url: 'https://www.mopas.com.tr/kataloglar' },
   { id: 'sec', name: 'Seç Market', acc: '#004A99', url: 'https://www.secmarket.com.tr/' },
-  { id: 'happy', name: 'Happy Center', acc: '#E4002B', url: 'https://www.happycenter.com.tr/aktuel' },
+  { id: 'happy', name: 'Happy Center', acc: '#D22630', url: 'https://www.happycenter.com.tr/aktuel' },
+  { id: 'cagri', name: 'Çağrı Market', url: 'https://www.cagri.com/', acc: '#B0202E', catalogNote: { ar: 'الكتالوج الأونلاين كامل عبر API الموقع نفسه؛ السعر سعر العلبة، وسعر الوحدة زي ما الموقع بيسميه.', en: "The whole online catalogue through the site's own API; the price is the pack price, and the unit price as the site names it.", tr: "Kataloğun tamamı sitenin kendi API'si üzerinden; fiyat paket fiyatı, birim fiyat sitenin adlandırdığı gibi." } },
   { id: 'yunus', name: 'Yunus Market', acc: '#1B5FA8', url: 'https://www.yunusonline.com/' },
 ];
 
@@ -1960,8 +1971,13 @@ const HEAD_NAV = (lang, t) => {
   }
   const link = (st) => `<a href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}">${esc(st.name)}</a>`;
   const pageLinks = pages.map((pg) => `<a href="${esc(pg.href)}">${esc(pg.label)}</a>`).join('');
-  const more = `<div class="navmore"><button class="navmore-btn" type="button" aria-expanded="false">${esc(t.more)}</button><div class="navmore-list">`
-    + (rest.length ? `<span class="navmore-h">${esc(t.stores)}</span>${rest.map(link).join('')}` : '')
+  // The menu carries every chain the row could not hold, most offers first: the chains a
+  // reader is most likely to look for come before the ones with a handful of items. The
+  // header says how many there are, so the row above it is not mistaken for the whole
+  // list - 23 names do not fit in a 600px row, they measure about 1,700px.
+  const restSorted = rest.slice().sort((a, b) => storeCount(b.id) - storeCount(a.id));
+  const more = `<div class="navmore"><button class="navmore-btn" type="button" aria-expanded="false" aria-haspopup="true">${esc(t.more)}</button><div class="navmore-list">
+    + (rest.length ? `<span class="navmore-h">${esc(t.stores)} (${stores.length})</span>${restSorted.map(link).join('')}` : '')
     + `<span class="navmore-h">${esc(t.pages)}</span>${pageLinks}</div></div>`;
   return `<nav class="head-nav" id="head-nav">${top.map(link).join('')}${more}</nav>`;
 };
