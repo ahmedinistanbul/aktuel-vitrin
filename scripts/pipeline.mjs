@@ -835,6 +835,25 @@ await step('completeness-gate', () => {
       lines.push(`${store} total unknown`);
     }
   }
+  // A chain that publishes a fraction of its own catalogue is not publishing its
+  // catalogue. Sixty per cent is the line: below it the store page says the read is
+  // partial instead of presenting 25 of Karaca's 4,184 discounted products as the
+  // whole selection (measured 22 Dec 2026: karaca published 25 against its own
+  // "(4.184 ürün)" counter, and the gate had nothing to compare because the chain
+  // declared no total_source).
+  const partial = [];
+  try {
+    for (const [store, n] of Object.entries(published)) {
+      const st = readState(store);
+      const adv = st && Number(st.advertised);
+      if (!Number.isFinite(adv) || adv <= 0) continue;
+      if (n < adv * 0.6) {
+        partial.push(`${store} ${n} of ${adv} (${Math.round((n / adv) * 100)}%)`);
+        writeState(store, { ...st, partial_read: true });
+      } else if (st.partial_read) writeState(store, { ...st, partial_read: false });
+    }
+  } catch (e) { lines.push('partial-read check failed: ' + String(e && e.message || e).slice(0, 80)); }
+  if (partial.length) lines.push('PARTIAL READ: ' + partial.join(', '));
   if (bad.length) throw new Error('catalogue incomplete - ' + bad.join('; '));
   return lines.join(' | ');
 });
