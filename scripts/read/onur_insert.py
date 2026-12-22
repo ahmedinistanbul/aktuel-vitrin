@@ -61,7 +61,10 @@ def tidy_name(s):
     the OCR read.
     """
     s = re.sub(r'([A-Za-zÇĞİÖŞÜçğıöşü])(\d)', r'\1 \2', s)
-    s = re.sub(r'([a-zçğıöşü])([A-ZÇĞİÖŞÜ])', r'\1 \2', s)
+    # Only a capital that starts a word is split off: a capital followed by a
+    # lower-case letter. A run of capitals ("TUBE", "KETCHUP") stays as the card
+    # set it, and so does a word that begins lower-case then capitals.
+    s = re.sub(r'([a-zçğıöşü])([A-ZÇĞİÖŞÜ][a-zçğıöşü])', r'\1 \2', s)
     return re.sub(r'\s+', ' ', s).strip()
 
 
