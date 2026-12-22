@@ -382,5 +382,21 @@
     "min_products": 20,
     "total_source": "rendered-cards",
     "file_fed": true
+  },
+  "avon": {
+    "name": "Avon",
+    "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "enabled": true,
+    "source": "https://kozmetik.avon.com.tr/",
+    "scope": "the store's own product search API (/Api/SearchApi/SearchProducts), read as a script: 25 products a request with 400 ms between pages, and the run stops on the first 405 or 429 instead of retrying. A product with no price is counted and not published",
+    "min_products": 50
   }
 }
