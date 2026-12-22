@@ -716,8 +716,12 @@ if (!NO_BUILD && !DRY) await step('seo-gate', () => {
   const out = execFileSync('node', ['scripts/seo-check.mjs'], BIG).toString();
   const fatal = (out.match(/(\d+) fatal/) || [])[1] || '0';
   const sitemap = (out.match(/sitemap: (\d+) URLs, (\d+) without a page/) || []);
+  // How many pages a crawler can actually walk to, measured from the links the pages
+  // carry. A page nothing links to is still in the sitemap, and this is the number
+  // that says whether that is 10 pages or 10,000.
+  const walk = (out.match(/links: (\d+) pages, (\d+) reachable from the home page, (\d+) never linked/) || []);
   if (fatal !== '0') throw new Error(out.split('\n').slice(0, 6).join(' '));
-  return `0 fatal, sitemap ${sitemap[1] || '?'} URLs, ${sitemap[2] || '?'} orphaned`;
+  return `0 fatal, sitemap ${sitemap[1] || '?'} URLs, ${sitemap[2] || '?'} without a page, links ${walk[3] || '?'} never linked of ${walk[1] || '?'} pages`;
 });
 
 // ---------- deploy + verify ----------

@@ -24,8 +24,23 @@ const problems = [];
 const seenTitles = new Map();
 const LANGS = ['ar', 'en', 'tr'];
 
+// A language-prefixed offer URL has no file of its own: functions/_middleware.js reads
+// /offer/<id>/ and sends only the requested language, which is how one document serves
+// four URLs inside the 20,000-file Pages limit. So a sitemap URL in any language is
+// served by the unprefixed file, and a check that looks for dist/<lang>/offer/<id>/
+// reports every offer page in the sitemap as missing. Measured 22 Dec 2026: that
+// reported 38,452 "without a page" against a sitemap whose 24 sampled URLs all
+// answered 200 on the live site.
+const LANG_OFFER = /^\/(ar|en|tr|ru)\/offer\/([^/]+)\/?$/;
+const fileFor = (p) => {
+  const m = String(p).match(LANG_OFFER);
+  const q = m ? `/offer/${m[2]}/` : String(p);
+  return 'dist' + (q.endsWith('/') ? q + 'index.html' : q);
+};
+
 const attr = (html, re) => (html.match(re) || [])[1] || '';
 
+const links = new Map();
 let checked = 0;
 for (const f of files) {
   if (limit && checked >= limit) break;
@@ -34,6 +49,26 @@ for (const f of files) {
   const html = readFileSync(f, 'utf8');
   const url = '/' + f.replace(/^dist\//, '').replace(/index\.html$/, '');
 
+  // The links this page carries, kept so the run can say whether a crawler can walk
+  // to it. Only <a href> counts: a canonical or an hreflang is a statement about a
+  // page, not a way in.
+  {
+    const targets = new Set();
+    for (const a of html.matchAll(/<a\b[^>]*\shref="([^"]+)"/g)) {
+      let h = a[1];
+      if (!h || h.startsWith('#') || /^(mailto:|tel:|javascript:|data:)/i.test(h)) continue;
+      if (/^https?:\/\//i.test(h)) {
+        if (!h.startsWith('https://aktuel-vitrin.pages.dev')) continue;
+        h = h.slice('https://aktuel-vitrin.pages.dev'.length) || '/';
+      }
+      if (!h.startsWith('/')) continue;
+      h = h.split('#')[0].replace(/\?.*$/, '');
+      if (!h) h = '/';
+      if (!h.endsWith('/') && !/\.[a-z0-9]+$/i.test(h)) h += '/';
+      targets.add(h);
+    }
+    links.set(url, targets);
+  }
   const title = attr(html, /<title>([^<]*)<\/title>/i).trim();
   if (!title) problems.push({ url, problem: 'no <title>' });
   const desc = attr(html, /<meta name="description" content="([^"]*)"/i).trim();
@@ -88,6 +123,29 @@ for (const f of files) {
   if (title) seenTitles.set(key, (seenTitles.get(key) || 0) + 1);
 }
 
+// Can a crawler walk to every page? A page nothing links to is only found through the
+// sitemap, and a page in neither is invisible. This follows the links the built pages
+// actually carry, starting at the home page, and counts what is never reached.
+{
+  const reached = new Set();
+  const queue = ['/'];
+  while (queue.length) {
+    const p = queue.pop();
+    if (reached.has(p)) continue;
+    reached.add(p);
+    for (const t of links.get(p) || []) if (!reached.has(t)) queue.push(t);
+  }
+  const pages = [...links.keys()];
+  const unreached = pages.filter((p) => !reached.has(p));
+  const kind = {};
+  for (const p of unreached) {
+    const k = '/' + (p.split('/').filter(Boolean)[0] || '(home)');
+    kind[k] = (kind[k] || 0) + 1;
+  }
+  const top = Object.entries(kind).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => `${k} ${n}`).join(', ');
+  console.log(`links: ${pages.length} pages, ${reached.size} reachable from the home page, ${unreached.length} never linked${top ? ` (${top})` : ''}`);
+}
+
 // A page that returns 404 must not be in the sitemap, and every sitemap URL must
 // exist as a file in this build.
 try {
@@ -108,7 +166,7 @@ try {
   const missing = [];
   for (const u of urls) {
     const path = u.replace('https://aktuel-vitrin.pages.dev', '').replace(/\?.*$/, '');
-    const file = 'dist' + (path.endsWith('/') ? path + 'index.html' : path);
+    const file = fileFor(path);
     try { statSync(file); } catch { missing.push(path); }
   }
   if (missing.length) problems.push({ url: '/sitemap.xml', problem: `${missing.length} sitemap URLs have no page (e.g. ${missing.slice(0, 3).join(', ')})` });
