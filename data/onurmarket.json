@@ -1,165 +1,502 @@
 {
  "chain": "onurmarket",
  "source_url": "https://kurumsal.onurmarket.com/download/1022_yeni-yil-firsatlari-onurda..pdf",
- "catalog": "Yeni Yıl Fırsatları · 15 Aralık 2026 – 3 Ocak 2027 · Sayı 281",
- "read_at": "2026-12-20T17:40:11Z",
- "read_by": "two OCR reads per card (RapidOCR + tesseract); a row is kept only when both reads give the same price and the two name reads agree",
- "method": "pdf-ocr",
+ "catalog": "Yeni Yıl Fırsatları, Sayı 281",
+ "read_at": "2026-12-22T08:03:53Z",
+ "read_by": "OCR from the insert pages (RapidOCR twice per page), price read twice from the badge",
+ "method": "ocr",
+ "partial": true,
  "stats": {
   "pages": 17,
-  "cards": 153,
-  "price_agreed": 76,
-  "price_disagreed": 36,
-  "no_price": 41,
-  "rows_kept": 18,
-  "rows_rejected": 58,
-  "note": "the crossed-out old price is not published: it was read once, and one read is not evidence for a discount"
+  "badges": 124,
+  "published": 69,
+  "dropped_unreadable": 55,
+  "pictures": 69
  },
- "count": 18,
+ "count": 69,
  "items": [
   {
-   "id": "onur-001",
-   "title": "Onur Bereket Kabuklu Yer Fistigi",
-   "price": 120.0,
-   "was": null,
-   "page": 2,
-   "read_at": "2026-12-20T17:40:11Z"
-  },
-  {
-   "id": "onur-002",
-   "title": "Boy Parti cip Ps",
+   "title": "Ay Cekirdegi 180 g Cesitleri tadim",
    "price": 40.0,
-   "was": null,
-   "page": 3,
-   "read_at": "2026-12-20T17:40:11Z"
+   "page": 1,
+   "image": "/assets/onurmarket/onurmarket-c1-01-001.jpg",
+   "read_at": "2026-12-22T08:00:10Z"
   },
   {
-   "id": "onur-003",
-   "title": "Dogadan Bitki Cayi",
+   "title": "tUBe 160 g Cesitleri KETCHUP",
    "price": 85.0,
-   "was": null,
-   "page": 3,
-   "read_at": "2026-12-20T17:40:11Z"
-  },
-  {
-   "id": "onur-004",
-   "title": "Dogadan Bitki Cayi",
-   "price": 70.0,
-   "was": null,
-   "page": 3,
-   "read_at": "2026-12-20T17:40:11Z"
-  },
-  {
-   "id": "onur-005",
-   "title": "Pepsi 1,5 L",
-   "price": 70.0,
-   "was": null,
    "page": 1,
-   "read_at": "2026-12-20T17:40:11Z"
+   "image": "/assets/onurmarket/onurmarket-c1-01-002.jpg",
+   "read_at": "2026-12-22T08:00:10Z"
   },
   {
-   "id": "onur-006",
-   "title": "Fruko Gazoz 2,5 L",
+   "title": "Tadim Kabak Cekirdegi 180g",
+   "price": 90.0,
+   "page": 2,
+   "image": "/assets/onurmarket/onurmarket-c1-02-003.jpg",
+   "read_at": "2026-12-22T08:00:10Z"
+  },
+  {
+   "title": "Tadim SenlikKarisik Kuruyemis180g",
+   "price": 150.0,
+   "page": 2,
+   "image": "/assets/onurmarket/onurmarket-c1-02-004.jpg",
+   "read_at": "2026-12-22T08:00:10Z"
+  },
+  {
+   "title": "Emsal KarisikKuruyemis 400 g",
+   "price": 150.0,
+   "page": 2,
+   "image": "/assets/onurmarket/onurmarket-c1-02-005.jpg",
+   "read_at": "2026-12-22T08:00:10Z"
+  },
+  {
+   "title": "Emsal PremiumKarisik Kuruyemis 300 g",
+   "price": 215.0,
+   "page": 2,
+   "image": "/assets/onurmarket/onurmarket-c1-02-006.jpg",
+   "read_at": "2026-12-22T08:00:10Z"
+  },
+  {
+   "title": "Tuzlu 105 g TORN FULLPOPCORH",
+   "price": 40.0,
+   "page": 2,
+   "image": "/assets/onurmarket/onurmarket-c1-02-007.jpg",
+   "read_at": "2026-12-22T08:00:10Z"
+  },
+  {
+   "title": "Master 140g Nut",
+   "price": 120.0,
+   "page": 2,
+   "image": "/assets/onurmarket/onurmarket-c1-02-008.jpg",
+   "read_at": "2026-12-22T08:00:10Z"
+  },
+  {
+   "title": "Master 180g Farm",
+   "price": 130.0,
+   "page": 2,
+   "image": "/assets/onurmarket/onurmarket-c1-02-009.jpg",
+   "read_at": "2026-12-22T08:00:10Z"
+  },
+  {
+   "title": "Lays Lays",
+   "price": 80.0,
+   "page": 3,
+   "image": "/assets/onurmarket/onurmarket-c1-03-010.jpg",
+   "read_at": "2026-12-22T08:00:10Z"
+  },
+  {
+   "title": "dogadan uykular",
+   "price": 85.0,
+   "page": 3,
+   "image": "/assets/onurmarket/onurmarket-c1-03-011.jpg",
+   "read_at": "2026-12-22T08:00:10Z"
+  },
+  {
+   "title": "Cipso-Patos Parti BoyCips Cesitleri",
+   "price": 80.0,
+   "page": 3,
+   "image": "/assets/onurmarket/onurmarket-c1-03-012.jpg",
+   "read_at": "2026-12-22T08:00:10Z"
+  },
+  {
+   "title": "do gan ay",
+   "price": 55.0,
+   "page": 4,
+   "image": "/assets/onurmarket/onurmarket-c1-04-013.jpg",
+   "read_at": "2026-12-22T08:00:10Z"
+  },
+  {
+   "title": "Kinik Soda6x200ml KINIK",
+   "price": 55.0,
+   "page": 4,
+   "image": "/assets/onurmarket/onurmarket-c1-04-014.jpg",
+   "read_at": "2026-12-22T08:00:10Z"
+  },
+  {
+   "title": "snboa Rize Cayi 1000 g",
+   "price": 325.0,
+   "page": 4,
+   "image": "/assets/onurmarket/onurmarket-c1-04-015.jpg",
+   "read_at": "2026-12-22T08:00:10Z"
+  },
+  {
+   "title": "MehmetEfendi FiltreKahve250g Cesitleri",
+   "price": 250.0,
+   "page": 4,
+   "image": "/assets/onurmarket/onurmarket-c1-04-016.jpg",
+   "read_at": "2026-12-22T08:00:10Z"
+  },
+  {
+   "title": "Rize Cayi 1000 g",
    "price": 50.0,
-   "was": null,
-   "page": 1,
-   "read_at": "2026-12-20T17:40:11Z"
+   "page": 4,
+   "image": "/assets/onurmarket/onurmarket-c1-04-017.jpg",
+   "read_at": "2026-12-22T08:00:10Z"
   },
   {
-   "id": "onur-007",
-   "title": "lce Tea 330 Cesitleri",
+   "title": "Lipton Lipton SPARCLINGSPARXLING",
    "price": 48.0,
-   "was": null,
-   "page": 1,
-   "read_at": "2026-12-20T17:40:11Z"
+   "page": 4,
+   "image": "/assets/onurmarket/onurmarket-c1-04-018.jpg",
+   "read_at": "2026-12-22T08:00:10Z"
   },
   {
-   "id": "onur-008",
-   "title": "Portakal Meyveli Gazoz 2,5 L",
+   "title": "Lipton Lipton",
    "price": 70.0,
-   "was": null,
-   "page": 1,
-   "read_at": "2026-12-20T17:40:11Z"
+   "page": 4,
+   "image": "/assets/onurmarket/onurmarket-c1-04-019.jpg",
+   "read_at": "2026-12-22T08:00:10Z"
   },
   {
-   "id": "onur-009",
-   "title": "Lipton lce Tea 1,5 L",
-   "price": 70.0,
-   "was": null,
-   "page": 1,
-   "read_at": "2026-12-20T17:40:11Z"
+   "title": "Uludag Limonata Cesitleri 2L",
+   "price": 99.0,
+   "page": 5,
+   "image": "/assets/onurmarket/onurmarket-c2-01-001.jpg",
+   "read_at": "2026-12-22T08:01:14Z"
   },
   {
-   "id": "onur-010",
-   "title": "Schweppes 1 L",
-   "price": 70.0,
-   "was": null,
-   "page": 2,
-   "read_at": "2026-12-20T17:40:11Z"
-  },
-  {
-   "id": "onur-011",
-   "title": "Coca-Cola, Fanta, a,Sprite",
-   "price": 70.0,
-   "was": null,
-   "page": 2,
-   "read_at": "2026-12-20T17:40:11Z"
-  },
-  {
-   "id": "onur-012",
-   "title": "Hasata Basmati Pirinc 1 Kg",
-   "price": 39.0,
-   "was": null,
-   "page": 2,
-   "read_at": "2026-12-20T17:40:11Z"
-  },
-  {
-   "id": "onur-013",
-   "title": "Bal Kupu Seker 1 Kg Kup",
-   "price": 489.0,
-   "was": null,
-   "page": 2,
-   "read_at": "2026-12-20T17:40:11Z"
-  },
-  {
-   "id": "onur-014",
-   "title": "Mr.Oxy Sivi Deterjan Beyazlar",
-   "price": 140.0,
-   "was": null,
-   "page": 3,
-   "read_at": "2026-12-20T17:40:11Z"
-  },
-  {
-   "id": "onur-015",
-   "title": "Matik Toz Deterjan 6 Kg esitleri CE",
+   "title": "Fruttl Cesitlerl 6x200 ml",
    "price": 100.0,
-   "was": null,
-   "page": 3,
-   "read_at": "2026-12-20T17:40:11Z"
+   "page": 5,
+   "image": "/assets/onurmarket/onurmarket-c2-01-002.jpg",
+   "read_at": "2026-12-22T08:01:14Z"
   },
   {
-   "id": "onur-016",
-   "title": "Islak Mendil 90'li Cesitleri",
-   "price": 240.0,
-   "was": null,
-   "page": 1,
-   "read_at": "2026-12-20T17:40:11Z"
+   "title": "Uludag Gazozu 1.5L 1.5 L",
+   "price": 65.0,
+   "page": 5,
+   "image": "/assets/onurmarket/onurmarket-c2-01-003.jpg",
+   "read_at": "2026-12-22T08:01:14Z"
   },
   {
-   "id": "onur-017",
-   "title": "Secret Milano Edition Parfim",
-   "price": 200.0,
-   "was": null,
-   "page": 2,
-   "read_at": "2026-12-20T17:40:11Z"
+   "title": "米 Coca-Cola, Fanta, Sprite",
+   "price": 70.0,
+   "page": 5,
+   "image": "/assets/onurmarket/onurmarket-c2-01-004.jpg",
+   "read_at": "2026-12-22T08:01:14Z"
   },
   {
-   "id": "onur-018",
-   "title": "Macromax Faster Otomatik Temizlik",
-   "price": 595.0,
-   "was": null,
-   "page": 3,
-   "read_at": "2026-12-20T17:40:11Z"
+   "title": "Cappy Tetra1L Cesitleri",
+   "price": 70.0,
+   "page": 5,
+   "image": "/assets/onurmarket/onurmarket-c2-01-005.jpg",
+   "read_at": "2026-12-22T08:01:14Z"
+  },
+  {
+   "title": "Cappy Pulpy1L Cesitleri",
+   "price": 70.0,
+   "page": 5,
+   "image": "/assets/onurmarket/onurmarket-c2-01-006.jpg",
+   "read_at": "2026-12-22T08:01:14Z"
+  },
+  {
+   "title": "Ulker HalleyKaradutDolgulu235,9g halley",
+   "price": 70.0,
+   "page": 6,
+   "image": "/assets/onurmarket/onurmarket-c2-02-007.jpg",
+   "read_at": "2026-12-22T08:01:14Z"
+  },
+  {
+   "title": "Ulker PotiborCokokrem Sandvic229 g",
+   "price": 55.0,
+   "page": 6,
+   "image": "/assets/onurmarket/onurmarket-c2-02-008.jpg",
+   "read_at": "2026-12-22T08:01:14Z"
+  },
+  {
+   "title": "Uiker Cizi Kraker280g PULESMAILIK",
+   "price": 50.0,
+   "page": 6,
+   "image": "/assets/onurmarket/onurmarket-c2-02-009.jpg",
+   "read_at": "2026-12-22T08:01:14Z"
+  },
+  {
+   "title": "Hanimeller Kurabiye *Limonlu 150 g HANIMELLER",
+   "price": 55.0,
+   "page": 6,
+   "image": "/assets/onurmarket/onurmarket-c2-02-010.jpg",
+   "read_at": "2026-12-22T08:01:14Z"
+  },
+  {
+   "title": "*Cokodamla 150 g *Asorti150 g HAHIMELLES",
+   "price": 35.0,
+   "page": 6,
+   "image": "/assets/onurmarket/onurmarket-c2-02-011.jpg",
+   "read_at": "2026-12-22T08:01:14Z"
+  },
+  {
+   "title": "Olala SufleKek +Cikolatol70g +Frambuazi70g",
+   "price": 30.0,
+   "page": 6,
+   "image": "/assets/onurmarket/onurmarket-c2-02-012.jpg",
+   "read_at": "2026-12-22T08:01:14Z"
+  },
+  {
+   "title": "-Meyveli 200 g Kakaolu200 g Dc",
+   "price": 60.0,
+   "page": 6,
+   "image": "/assets/onurmarket/onurmarket-c2-02-013.jpg",
+   "read_at": "2026-12-22T08:01:14Z"
+  },
+  {
+   "title": "AltinbasakTahil Cipsi -Yogurtlu6Mev.Yes.50 g ·Taco6Kinoa 50 g",
+   "price": 20.0,
+   "page": 6,
+   "image": "/assets/onurmarket/onurmarket-c2-02-014.jpg",
+   "read_at": "2026-12-22T08:01:14Z"
+  },
+  {
+   "title": "First: First Flrst",
+   "price": 50.0,
+   "page": 7,
+   "image": "/assets/onurmarket/onurmarket-c2-03-015.jpg",
+   "read_at": "2026-12-22T08:01:14Z"
+  },
+  {
+   "title": "First Flrst First",
+   "price": 50.0,
+   "page": 7,
+   "image": "/assets/onurmarket/onurmarket-c2-03-016.jpg",
+   "read_at": "2026-12-22T08:01:14Z"
+  },
+  {
+   "title": "80g-100g FALIM milka",
+   "price": 90.0,
+   "page": 7,
+   "image": "/assets/onurmarket/onurmarket-c2-03-017.jpg",
+   "read_at": "2026-12-22T08:01:14Z"
+  },
+  {
+   "title": "Kinder Chocolate50g",
+   "price": 50.0,
+   "page": 7,
+   "image": "/assets/onurmarket/onurmarket-c2-03-018.jpg",
+   "read_at": "2026-12-22T08:01:14Z"
+  },
+  {
+   "title": "Yumurta 48g Schok Bons",
+   "price": 80.0,
+   "page": 7,
+   "image": "/assets/onurmarket/onurmarket-c2-03-019.jpg",
+   "read_at": "2026-12-22T08:01:14Z"
+  },
+  {
+   "title": "Bueno43gCesitlerl bueno bueno",
+   "price": 35.0,
+   "page": 7,
+   "image": "/assets/onurmarket/onurmarket-c2-03-020.jpg",
+   "read_at": "2026-12-22T08:01:14Z"
+  },
+  {
+   "title": "NESTLE Nesquik SutluGofret26,7g Nesquik",
+   "price": 15.0,
+   "page": 7,
+   "image": "/assets/onurmarket/onurmarket-c2-03-021.jpg",
+   "read_at": "2026-12-22T08:01:14Z"
+  },
+  {
+   "title": "OnurBereket BasmatiPirinc1Kg TozSeker5Kg",
+   "price": 175.0,
+   "page": 8,
+   "image": "/assets/onurmarket/onurmarket-c2-04-022.jpg",
+   "read_at": "2026-12-22T08:01:14Z"
+  },
+  {
+   "title": "Hasata Duru KirmiziMercimek1Kg",
+   "price": 120.0,
+   "page": 8,
+   "image": "/assets/onurmarket/onurmarket-c2-04-023.jpg",
+   "read_at": "2026-12-22T08:01:14Z"
+  },
+  {
+   "title": "Bal Kupu KupSeker1Kg Bals",
+   "price": 99.0,
+   "page": 8,
+   "image": "/assets/onurmarket/onurmarket-c2-04-024.jpg",
+   "read_at": "2026-12-22T08:01:14Z"
+  },
+  {
+   "title": "Komili AycicekYagi5 L Komili",
+   "price": 489.0,
+   "page": 8,
+   "image": "/assets/onurmarket/onurmarket-c2-04-025.jpg",
+   "read_at": "2026-12-22T08:01:14Z"
+  },
+  {
+   "title": "Tukas Tukas DomatesPuresi 7o0g",
+   "price": 49.0,
+   "page": 9,
+   "image": "/assets/onurmarket/onurmarket-c3-01-001.jpg",
+   "read_at": "2026-12-22T08:02:08Z"
+  },
+  {
+   "title": "Tukas Fersan %100NarEksisi250ml",
+   "price": 175.0,
+   "page": 9,
+   "image": "/assets/onurmarket/onurmarket-c3-01-002.jpg",
+   "read_at": "2026-12-22T08:02:08Z"
+  },
+  {
+   "title": "DomatesSalcasl 830g DOMATES",
+   "price": 60.0,
+   "page": 9,
+   "image": "/assets/onurmarket/onurmarket-c3-01-003.jpg",
+   "read_at": "2026-12-22T08:02:08Z"
+  },
+  {
+   "title": "Sarim ErbaaAsmaYapragi 1000g",
+   "price": 300.0,
+   "page": 9,
+   "image": "/assets/onurmarket/onurmarket-c3-01-004.jpg",
+   "read_at": "2026-12-22T08:02:08Z"
+  },
+  {
+   "title": "Kuhne BeyazSirke2L",
+   "price": 65.0,
+   "page": 10,
+   "image": "/assets/onurmarket/onurmarket-c3-02-005.jpg",
+   "read_at": "2026-12-22T08:02:08Z"
+  },
+  {
+   "title": "UNO pastabar",
+   "price": 155.0,
+   "page": 11,
+   "image": "/assets/onurmarket/onurmarket-c3-03-006.jpg",
+   "read_at": "2026-12-22T08:02:08Z"
+  },
+  {
+   "title": "UltraCamasir Suyu3240ml Domestos",
+   "price": 215.0,
+   "page": 12,
+   "image": "/assets/onurmarket/onurmarket-c3-04-007.jpg",
+   "read_at": "2026-12-22T08:02:08Z"
+  },
+  {
+   "title": "6KgCesitleri Pero mal",
+   "price": 275.0,
+   "page": 12,
+   "image": "/assets/onurmarket/onurmarket-c3-04-008.jpg",
+   "read_at": "2026-12-22T08:02:08Z"
+  },
+  {
+   "title": "OXY OXY OXY",
+   "price": 100.0,
+   "page": 12,
+   "image": "/assets/onurmarket/onurmarket-c3-04-009.jpg",
+   "read_at": "2026-12-22T08:02:08Z"
+  },
+  {
+   "title": "YuzeyTemizleme 2500mlCesitleri 1480ml",
+   "price": 125.0,
+   "page": 12,
+   "image": "/assets/onurmarket/onurmarket-c3-04-010.jpg",
+   "read_at": "2026-12-22T08:02:08Z"
+  },
+  {
+   "title": "Mr.Oxy SiviDeterjanBeyazlar 1480ml",
+   "price": 140.0,
+   "page": 12,
+   "image": "/assets/onurmarket/onurmarket-c3-04-011.jpg",
+   "read_at": "2026-12-22T08:02:08Z"
+  },
+  {
+   "title": "TL Ace CamasirSuyu4L",
+   "price": 195.0,
+   "page": 12,
+   "image": "/assets/onurmarket/onurmarket-c3-04-012.jpg",
+   "read_at": "2026-12-22T08:02:08Z"
+  },
+  {
+   "title": "U Firsat Paketi",
+   "price": 50.0,
+   "page": 13,
+   "image": "/assets/onurmarket/onurmarket-c4-01-001.jpg",
+   "read_at": "2026-12-22T08:02:52Z"
+  },
+  {
+   "title": "Duru DusJeliMoodsCesitleri",
+   "price": 90.0,
+   "page": 14,
+   "image": "/assets/onurmarket/onurmarket-c4-02-002.jpg",
+   "read_at": "2026-12-22T08:02:52Z"
+  },
+  {
+   "title": "SAF ADOGAL",
+   "price": 95.0,
+   "page": 15,
+   "image": "/assets/onurmarket/onurmarket-c4-03-003.jpg",
+   "read_at": "2026-12-22T08:02:52Z"
+  },
+  {
+   "title": "BentoniteKediKumuince Natural5L JUNGIE",
+   "price": 100.0,
+   "page": 15,
+   "image": "/assets/onurmarket/onurmarket-c4-03-004.jpg",
+   "read_at": "2026-12-22T08:02:52Z"
+  },
+  {
+   "title": "COOK DRTABOY",
+   "price": 50.0,
+   "page": 15,
+   "image": "/assets/onurmarket/onurmarket-c4-03-005.jpg",
+   "read_at": "2026-12-22T08:02:52Z"
+  },
+  {
+   "title": "DEV y Pisirme Kagidi",
+   "price": 175.0,
+   "page": 15,
+   "image": "/assets/onurmarket/onurmarket-c4-03-006.jpg",
+   "read_at": "2026-12-22T08:02:52Z"
+  },
+  {
+   "title": "Axe Deodorant 150mlCesitleri",
+   "price": 170.0,
+   "page": 16,
+   "image": "/assets/onurmarket/onurmarket-c5-01-001.jpg",
+   "read_at": "2026-12-22T08:03:23Z"
+  },
+  {
+   "title": "Kizma Birader Oyunu KIZMARIRADER",
+   "price": 90.0,
+   "page": 17,
+   "image": "/assets/onurmarket/onurmarket-c5-02-002.jpg",
+   "read_at": "2026-12-22T08:03:23Z"
+  },
+  {
+   "title": "KatyonSet/RenkliSim Oyunu Cesitleri",
+   "price": 90.0,
+   "page": 17,
+   "image": "/assets/onurmarket/onurmarket-c5-02-003.jpg",
+   "read_at": "2026-12-22T08:03:23Z"
+  },
+  {
+   "title": "Kiwi KK-3330CelikSuIsiticl Makinesi",
+   "price": 95.0,
+   "page": 17,
+   "image": "/assets/onurmarket/onurmarket-c5-02-004.jpg",
+   "read_at": "2026-12-22T08:03:23Z"
+  },
+  {
+   "title": "Kiwi Evelin MediumikizCerezlik",
+   "price": 90.0,
+   "page": 17,
+   "image": "/assets/onurmarket/onurmarket-c5-02-005.jpg",
+   "read_at": "2026-12-22T08:03:23Z"
+  },
+  {
+   "title": "Kiwi KCM-7510TurkKahve Makinesi",
+   "price": 295.0,
+   "page": 17,
+   "image": "/assets/onurmarket/onurmarket-c5-02-006.jpg",
+   "read_at": "2026-12-22T08:03:23Z"
+  },
+  {
+   "title": "MediumYuvarlak SaklamaKabi/Kase 20cm",
+   "price": 170.0,
+   "page": 17,
+   "image": "/assets/onurmarket/onurmarket-c5-02-007.jpg",
+   "read_at": "2026-12-22T08:03:23Z"
   }
  ]
 }

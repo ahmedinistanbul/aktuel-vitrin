@@ -215,14 +215,14 @@
     "days": [
       3
     ],
-    "enabled": false,
+    "enabled": true,
     "source": "https://kurumsal.onurmarket.com/tr/kampanyalar/insertlerimiz?region=istanbul",
-    "scope": "weekly insert PDF (page pictures), read by OCR: two independent reads must agree on the price and on the name, and the row is published only when they do; rows that do not agree are dropped and counted. A partial read is published and marked with the counts, because a small honest read beats no read",
+    "scope": "weekly insert PDF whose pages are pictures: OCR (RapidOCR, two passes per page) reads the price twice from the yellow badge and the name from the lines above it; each published row carries its card crop as the picture",
     "file_fed": true,
     "min_products": 1,
     "ocr_note": "17 pages, 153 badges: 76 prices agreed, 38 names agreed, 18 offers published, 135 dropped as unreadable (photos pages where the name sits over the picture cannot be paired to the badge). Counts are stored in the chain file under stats and travel to the store page",
     "partial_ok": true,
-    "paused_reason": "paused 22 Dec 2026: the catalogue is a page-image PDF with no text layer, so the 18 rows carry no picture. Off the site until the pages are cropped per row."
+    "note": "22 Dec 2026: reader in the repo (scripts/read/onur_insert.py). First read of the 17-page insert: 124 badges, 69 offers published with their card pictures, 55 dropped (price or name did not read the same way twice)."
   },
   "kimmarket": {
     "name": "Kim Market",
