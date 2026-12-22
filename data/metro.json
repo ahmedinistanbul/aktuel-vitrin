@@ -1,150 +1,88 @@
 {
  "chain": "metro",
- "source_url": "https://brosurler.metro-tr.com/",
+ "source_url": "https://brosurler.metro-tr.com/yilbasi-ikramliklari-2027/",
  "catalog": "Yılbaşı İkramlıkları 17-31 Aralık 2026 (Metro cash&carry)",
- "read_at": "2026-12-20T23:37:03Z",
- "read_by": "PDF text layer, one reader; each row kept only when the flyer states an explicit per-100 g price and pack_price x 100 / grams equals it within 1%",
+ "read_at": "2026-12-22T07:43:36Z",
+ "read_by": "PDF text layer, unit price stated on the card and proven by arithmetic",
  "method": "pdf-text",
- "note": "Metro prices a case, not a shelf. Only rows whose flyer card states an explicit unit price (\"100 g fiyatı: X TL\") are here, and the price shown is that unit price per 100 g, not a pack price. Rows priced per case (\"Adet fiyatı\" with a case price) are excluded.",
+ "partial": false,
  "stats": {
   "pages": 10,
-  "unit_price_rows_found": 27,
-  "verified": 12,
-  "excluded_case_rows": true
+  "offers_read": 21,
+  "published": 10,
+  "dropped_unreadable": 11
  },
- "count": 12,
+ "count": 10,
  "items": [
   {
-   "id": "001",
-   "title": "GODIVA Tablet Çikolata Çeşitleri 60 g Bol Sütlü / %72 Bitter / %90 Bitter",
-   "price": 166.5,
-   "unit": "100 g",
-   "was": null,
-   "page": 2,
-   "pack_price": 99.9,
-   "size": "60 g",
-   "read_at": "2026-12-20T23:37:03Z"
-  },
-  {
-   "id": "002",
-   "title": "ÜLKER Dolu Tablet Çikolata 80 g Karışık Kuruyemişli",
+   "title": "ÜLKER Dolu Tablet Çikolata",
    "price": 115.63,
    "unit": "100 g",
-   "was": null,
    "page": 2,
-   "pack_price": 92.5,
-   "size": "80 g",
-   "read_at": "2026-12-20T23:37:03Z"
+   "read_at": "2026-12-22T07:43:36Z"
   },
   {
-   "id": "003",
-   "title": "ÜLKER Kare Çikolata Çeşitleri Sütlü / %60 Bitter / %80 Bitter 60 g",
+   "title": "Kare Çikolata Çeşitleri Sütlü / %60 Bitter / %80 Bitter",
    "price": 74.83,
    "unit": "100 g",
-   "was": null,
    "page": 2,
-   "pack_price": 44.9,
-   "size": "60 g",
-   "read_at": "2026-12-20T23:37:03Z"
+   "read_at": "2026-12-22T07:43:36Z"
   },
   {
-   "id": "004",
-   "title": "NESTLE 1927 Çikolata Extra Sütlü / %82 Kakao 60 g",
-   "price": 141.5,
+   "title": "GODIVA Tablet Çikolata Çeşitleri",
+   "price": 166.5,
    "unit": "100 g",
-   "was": null,
-   "page": 3,
-   "pack_price": 84.9,
-   "size": "60 g",
-   "read_at": "2026-12-20T23:37:03Z"
+   "page": 2,
+   "read_at": "2026-12-22T07:43:36Z"
   },
   {
-   "id": "005",
-   "title": "NESTLE Classic Kare Çikolata Bol Sütlü / Bitter / Beyaz 60 g",
-   "price": 94.83,
-   "unit": "100 g",
-   "was": null,
-   "page": 3,
-   "pack_price": 56.9,
-   "size": "60 g",
-   "read_at": "2026-12-20T23:37:03Z"
-  },
-  {
-   "id": "006",
-   "title": "NESTLE Damak Kare Çikolata 60 g",
+   "title": "NESTLE Damak Kare Çikolata",
    "price": 145.83,
    "unit": "100 g",
-   "was": null,
    "page": 3,
-   "pack_price": 87.5,
-   "size": "60 g",
-   "read_at": "2026-12-20T23:37:03Z"
+   "read_at": "2026-12-22T07:43:36Z"
   },
   {
-   "id": "007",
-   "title": "ETİ Karam Çikolata Çeşitleri %54 Kakao / %70 Kakao 60 g",
-   "price": 92.5,
+   "title": "NESTLE Classic Kare Çikolata Bol Sütlü / Bitter / Beyaz",
+   "price": 94.83,
    "unit": "100 g",
-   "was": null,
-   "page": 4,
-   "pack_price": 55.5,
-   "size": "60 g",
-   "read_at": "2026-12-20T23:37:03Z"
+   "page": 3,
+   "read_at": "2026-12-22T07:43:36Z"
   },
   {
-   "id": "008",
-   "title": "ETİ Kare / Karam Çikolata %54 Antep Fıstıklı / %54 Portakallı Bademli 60 g",
+   "title": "NESTLE 1927 Çikolata Extra Sütlü / %82 Kakao",
    "price": 141.5,
    "unit": "100 g",
-   "was": null,
-   "page": 4,
-   "pack_price": 84.9,
-   "size": "60 g",
-   "read_at": "2026-12-20T23:37:03Z"
+   "page": 3,
+   "read_at": "2026-12-22T07:43:36Z"
   },
   {
-   "id": "009",
-   "title": "ETİ Kare Çikolata Sütlü / Fındıklı 60 g",
+   "title": "Çeşitleri %54 Kakao / %70 Kakao",
    "price": 92.5,
    "unit": "100 g",
-   "was": null,
    "page": 4,
-   "pack_price": 55.5,
-   "size": "60 g",
-   "read_at": "2026-12-20T23:37:03Z"
+   "read_at": "2026-12-22T07:43:36Z"
   },
   {
-   "id": "010",
-   "title": "MENTOS CleanBreath Şeker Çeşitleri 21 g Yoğun Naneli / Orman Meyveli",
+   "title": "BOUNTY Çikolata* Menşei: Hollanda",
+   "price": 72.32,
+   "unit": "100 g",
+   "page": 5,
+   "read_at": "2026-12-22T07:43:36Z"
+  },
+  {
+   "title": "TWIX Çikolata* Menşei: Hollanda",
+   "price": 63.75,
+   "unit": "100 g",
+   "page": 5,
+   "read_at": "2026-12-22T07:43:36Z"
+  },
+  {
+   "title": "ZÜBER Çikolata Çeşitleri",
    "price": 213.8,
    "unit": "100 g",
-   "was": null,
    "page": 6,
-   "pack_price": 44.9,
-   "size": "21 g",
-   "read_at": "2026-12-20T23:37:03Z"
-  },
-  {
-   "id": "011",
-   "title": "MENTOS Sours Şeker Çeşitleri 49 g Çilekli / Limonlu / Portakallı",
-   "price": 183.46,
-   "unit": "100 g",
-   "was": null,
-   "page": 6,
-   "pack_price": 89.9,
-   "size": "49 g",
-   "read_at": "2026-12-20T23:37:03Z"
-  },
-  {
-   "id": "012",
-   "title": "ZÜBER Çikolata Çeşitleri 42 g Sütlü / Bitter",
-   "price": 214.04,
-   "unit": "100 g",
-   "was": null,
-   "page": 6,
-   "pack_price": 89.9,
-   "size": "42 g",
-   "read_at": "2026-12-20T23:37:03Z"
+   "read_at": "2026-12-22T07:43:36Z"
   }
  ]
 }
