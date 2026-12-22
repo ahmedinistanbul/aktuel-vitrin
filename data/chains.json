@@ -399,5 +399,17 @@
   "source": "https://www.cagri.com/",
   "scope": "the chain's whole online catalogue through its own JSON API (POST /product/product/all/WEB, 25 per page, 7307 products on 2026-12-22): pack price from selling_price, unit price from purchase_price exactly as the site labels it in unit_price_info",
   "note": "Online grocery. Pages are walked one at a time because parallel requests return overlapping pages."
+ },
+ "flormar": {
+  "name": "Flormar",
+  "days": [
+   0,
+   3
+  ],
+  "enabled": true,
+  "min_products": 50,
+  "source": "https://www.flormar.com.tr/tum-urunler/",
+  "scope": "the whole catalogue from the listing's own analytics block (productListViewed): 1245 catalogue rows, published as one row per product group so shade variants are collapsed; price is the listed price and the pre-discount price comes from the same block",
+  "note": "Cosmetics chain. Shade variants carry the same name and price, so they are published once."
  }
 }
