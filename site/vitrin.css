@@ -110,7 +110,7 @@
 
   /* One stack, the same one app.css uses: the two files drew different letters and
      that alone made the site read as two sites. */
-  --font:'Manrope',-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans Arabic","Noto Sans Cyrillic",Roboto,Tahoma,Arial,sans-serif;
+  --font:'Manrope','Manrope fallback',-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans Arabic","Noto Sans Cyrillic",Roboto,Tahoma,Arial,sans-serif;
 }
 
 /* ---------- 2. Base ------------------------------------------------------ */
@@ -874,3 +874,15 @@ li+.brow,li+li .brow{margin-top:2px}
    of nowrap inside a 390px card, and the page scrolled 33px sideways (measured on
    /ru/best/ 22 Dec: docW 423, 28 elements past the edge). It wraps below 480px now. */
 @media (max-width:480px){.bunit{white-space:normal;overflow-wrap:anywhere}}
+
+/* Manrope's line box is 1.37em against Arial's 1.15em, so every line re-lays-out when
+   the web font swaps in - the CLS seen under throttling. This face carries Manrope's
+   metrics, so the swap moves nothing. Latin only: the Arabic face already matched. */
+@font-face {
+  font-family: 'Manrope fallback';
+  src: local('Arial'), local('Helvetica'), local('Liberation Sans');
+  size-adjust: 101.34%;
+  ascent-override: 105%;
+  descent-override: 32%;
+  line-gap-override: 0%;
+}
