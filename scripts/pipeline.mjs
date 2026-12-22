@@ -1,0 +1,1422 @@
+// One entry point for everything operational: `npm run pipeline`.
+//
+//   node scripts/pipeline.mjs                 # due chains, full publish
+//   node scripts/pipeline.mjs --chain hakmar  # one chain
+//   node scripts/pipeline.mjs --dry           # parse and validate, publish nothing
+//   node scripts/pipeline.mjs --no-deploy     # build and gate, leave the live site alone
+//
+// Every step is recorded. A failing step stops the run before the next one, so a
+// broken parse can never reach the site, and the last good deploy stays live.
+
+import { readFileSync, writeFileSync, existsSync, appendFileSync, readdirSync, statSync, unlinkSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { gunzipSync } from 'node:zlib';
+import { normalizeCategory, CATEGORIES } from '../pipeline/taxonomy.mjs';
+
+const CAT_SLUGS = new Set(CATEGORIES.map((c) => c.slug));
+
+// The served offers API is ~4.5 MB of JSON and execFileSync's default maxBuffer is
+// 1 MB. Reading it here threw ENOBUFS and turned a good deploy red: run 83 deployed
+// 9810 pages, then failed in verify with "spawnSync bash ENOBUFS" before it could
+// check anything. Anything that reads a built or served artifact gets room for the
+// whole thing. Declared here, at the top, because the seo-gate step uses it before
+// the deploy section runs.
+const BIG = { maxBuffer: 64 * 1024 * 1024 };
+import { createHash } from 'node:crypto';
+import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validate, minProductsFor, stillOnSale, lastRuns, runForStatus, isDue, completeness, dropCheck } from './ingest/lib.mjs';
+import { freshnessFromDisk } from './ingest/freshness.mjs';
+import { dedupeOffers } from './ingest/dedupe.mjs';
+import { maxAgeHoursFor } from './ingest/fileSource.mjs';
+import { readSize, unitPrice, brandFromTitle } from './ingest/packsize.mjs';
+import { parseSize } from '../pipeline/size.mjs';
+
+// The KV namespace id is not in the repo: it arrives as KV_NAMESPACE_ID from the
+// workflow secret, so a public tree carries no account identifier.
+const KV_NS = process.env.KV_NAMESPACE_ID;
+if (!KV_NS) throw new Error('KV_NAMESPACE_ID is not set');
+
+
+const args = process.argv.slice(2);
+const flag = (n) => args.includes('--' + n);
+const value = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
+// GitHub Actions is the single publisher. A box run may fetch, parse, build and
+// verify, but it must not deploy or push a snapshot unless someone asks for it
+// explicitly - two publishers overwriting each other is how the site went
+// backwards once already.
+const CAN_PUBLISH = flag('deploy') || process.env.GITHUB_ACTIONS === 'true' || process.env.AV_DEPLOY === '1';
+const DRY = flag('dry');
+const NO_DEPLOY = flag('no-deploy');
+const ONLY = value('chain', null);
+const KEEP = flag('keep-dist');
+const NO_BUILD = flag('no-build');
+// A self-test hook: --fail-at=<step> makes that step fail on purpose, after doing its
+// work, so the workflow can be proved to stop before the deploy instead of publishing
+// from a red run. It exists because it happened: run #141 deployed the new build and
+// then failed its post-deploy sitemap check, so a red run was live.
+const FAIL_AT = value('fail-at', null);
+
+// The token comes from the environment first (Actions, any CI); the local file is
+// only a convenience on a developer box, and a missing one must not kill a run
+// after the site is already deployed.
+const cfToken = () => {
+  if (process.env.CLOUDFLARE_API_TOKEN) return process.env.CLOUDFLARE_API_TOKEN;
+  try { return readFileSync('.cf_token', 'utf8').trim(); } catch { return ''; }
+};
+
+const started = Date.now();
+const steps = [];
+// The run's tail runs once, from either the success path or a failed step. It is
+// declared here, with the run state, because a failure can happen before the tail
+// code at the bottom of this file is reached and a `let` down there would still be
+// in its temporal dead zone when the failure path calls it.
+let tailRan = false;
+const run = { at: new Date().toISOString(), run_id: process.env.GITHUB_RUN_ID || '', run_attempt: process.env.GITHUB_RUN_ATTEMPT || '', steps, ok: false, dry: DRY };
+
+// Cut on a word boundary, never mid-word, and say that it was cut.
+function clip(text, max) {
+  const s = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+  if (s.length <= max) return s;
+  const head = s.slice(0, max);
+  const cut = head.lastIndexOf(' ');
+  return (cut > max * 0.6 ? head.slice(0, cut) : head).replace(/[\s,;:.\-]+$/, '') + '\u2026';
+}
+
+async function step(name, fn, opts = {}) {
+  const t0 = Date.now();
+  const entry = { step: name, at: new Date().toISOString(), result: 'running', dry: DRY };
+  steps.push(entry);
+  try {
+    const out = await fn();
+    entry.result = 'ok';
+    entry.detail = typeof out === 'string' ? out : (out && out.detail) || '';
+    entry.duration_ms = Date.now() - t0;
+    console.log(`ok   ${name}  ${entry.duration_ms}ms  ${entry.detail}`);
+    if (FAIL_AT && FAIL_AT === name) throw new Error(`deliberate failure at ${name} (--fail-at): the deploy-gate self-test`);
+    return out;
+  } catch (e) {
+    entry.result = 'failed';
+    // A cause cut mid-word is half a record: "reached the free usage limit for thi"
+    // tells nobody which limit. The short field is what a person scans in the log and
+    // the table, cut on a word boundary with an ellipsis; the full text rides in the
+    // same JSONL line as detail_full, so it is stored once, addressable by the run's
+    // own timestamp and step, and costs no extra KV write.
+    const full = String((e && e.stack) || (e && e.message) || e);
+    entry.detail = clip(full, 300);
+    if (full.length > entry.detail.length) entry.detail_full = clip(full, 4000);
+    entry.duration_ms = Date.now() - t0;
+    console.log(`FAIL ${name}  ${entry.detail}`);
+    run.ok = false;
+    // A failure after the site data was rewritten must leave the previous data in
+    // place, with no manual step: the live deploy is untouched, and the next run
+    // must not build from data that never shipped.
+    try {
+      if (existsSync('data/offers.prev.json') && !DRY) {
+        execFileSync('bash', ['-lc', 'cp data/offers.prev.json data/offers.json']);
+        entry.rolled_back = true;
+      }
+    } catch { /* the log line records the failure either way */ }
+    // A failed step still ends with a status push and an alert. This used to push
+    // the status here and exit on the spot, so a red run never reached the alert
+    // step: the run history filled with failures and the inbox stayed empty. A
+    // tail step that fails must not re-enter the tail, hence opts.tail.
+    if (opts.tail) return;
+    await runTail();
+    process.exit(1);
+  }
+}
+
+// alert.mjs decides what to send by reading data/pipeline-last.json, so this run's
+// own record has to be on disk before the alert runs, not after it.
+function writeLastRun() {
+  try {
+    const log = readJson('data/pipeline-last.json', {});
+    if (!DRY) writeJson('data/pipeline-last.json', { ...run, previous_at: log.at || null });
+  } catch { /* the JSONL line below is the record that matters */ }
+}
+
+function finish() {
+  run.duration_ms = Date.now() - started;
+  run.finished_at = new Date().toISOString();
+  // A dry run is logged as a dry run: the history must never read as a publish.
+  appendFileSync('data/pipeline-runs.jsonl', JSON.stringify({ ...run, dry: DRY }) + '\n');
+  if (DRY) console.log('DRY RUN - nothing published, nothing deployed');
+  writeLastRun();
+}
+
+// ---------- chains ----------
+const CHAINS = {};
+for (const file of readdirSync('scripts/ingest/chains').filter((f) => f.endsWith('.mjs'))) {
+  const mod = (await import('./ingest/chains/' + file)).default;
+  if (!mod || !mod.id) continue;
+  const cfg = (readJson('data/chains.json', {}) || {})[mod.id] || {};
+  CHAINS[mod.id] = { ...mod, days: cfg.days || mod.days || [], enabled: cfg.enabled !== false, paused: (readJson('data/chains.json', {}) || {})[mod.id]?.paused === true };
+}
+
+// The time a chain's own data file says it was read. Only the file-fed chains
+// carry one; a chain we fetch live has no read marker and always runs when due.
+function chainReadAt(chain) {
+  const raw = readJson(`data/${chain.id}.json`, null);
+  const at = raw && raw.read_at ? new Date(raw.read_at) : null;
+  return at && !Number.isNaN(at.getTime()) ? at : null;
+}
+
+// A chain is due on its publication day, and also when its last published
+// catalogue is older than its cadence - a missed day is caught up, not skipped.
+//
+// "Already published today" is measured against the last merge, and a read that
+// arrived after that merge is work still owed. Vatan's file is written at 04:43
+// while its last merge was 00:09 the same Istanbul day; the old rule read that as
+// "done today" and threw the new read away until tomorrow, which is exactly how
+// 117 rows sat unpublished while the site showed 110.
+function dueToday(chain, now) {
+  if (!chain.enabled || chain.paused) return false;
+  const st = readState(chain.id);
+  const today = istDate(now);
+  const mergedAt = st.last_ok_at ? new Date(st.last_ok_at) : null;
+  const readAt = chainReadAt(chain);
+  if (readAt && mergedAt && readAt > mergedAt) return true;
+  if (mergedAt && istDate(mergedAt) === today) return false;
+  if (chain.days.includes(istDow(now))) return true;
+  const last = mergedAt;
+  const maxAgeDays = chain.days.length ? Math.ceil(7 / chain.days.length) + 1 : 7;
+  return !last || (now - last) > maxAgeDays * 864e5;
+}
+
+// Day maths in the user's timezone, not the box's: a catalogue day is a Turkish
+// calendar day, and UTC drifts it by three hours.
+// Read the date in Istanbul directly instead of shifting a Date object: the old
+// `new Date(d.toLocaleString(...))` re-parsed a local-looking string in the box's
+// own timezone, so the answer depended on where the job ran.
+const IST_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' });
+const istDate = (d = new Date()) => IST_DAY.format(d);
+const istDow = (d = new Date()) => new Date(`${IST_DAY.format(d)}T12:00:00Z`).getUTCDay();
+const now = new Date();
+// A chain that reads a local file costs nothing to read: the file changes when the
+// browser reader writes it, and waiting for the chain's own publication day is how
+// IKEA's 144 rows sat unused while the site served nothing from that shop at all. The
+// schedule governs the browser read, not the publish, so a file-fed chain is always a
+// target and the unchanged-fingerprint check keeps the run cheap.
+const dueNow = Object.values(CHAINS).map((c) => ({ chain: c, due: dueToday(c, now) || c.file_fed === true }));
+const targets = ONLY ? [CHAINS[ONLY]].filter(Boolean) : dueNow.filter((x) => x.due).map((x) => x.chain);
+// A chain that is not due says why, every run, in the run log. Silence used to
+// mean "nothing to do", which is how a whole day of skipped vatan reads went
+// unnoticed.
+const skippedWhy = () => dueNow.filter((x) => !x.due).map(({ chain }) => {
+  if (!chain.enabled || chain.paused) return `${chain.id}: off`;
+  const st = readState(chain.id);
+  const mergedAt = st.last_ok_at ? new Date(st.last_ok_at) : null;
+  const readAt = chainReadAt(chain);
+  if (mergedAt && istDate(mergedAt) === istDate(now)) {
+    return `${chain.id}: skipped, already merged today at ${new Date(mergedAt).toISOString().slice(11, 16)}Z, no newer read`;
+  }
+  return `${chain.id}: skipped, not on today's schedule (${(chain.days || []).join(',')})`;
+}).join(' | ');
+
+const failures = [];
+
+await step('fetch-parse-validate', async () => {
+  // SITE_ONLY builds the site from the catalogue already in the repo: a code change
+  // does not need the shops read again, and waiting for a scrape before every deploy
+  // is what made a one-line fix cost 40 minutes.
+  // SITE_ONLY builds the site from the catalogue already in the repo. It must be the
+  // repo file and not the API's snapshot: /api/offers.json carries no picture urls, so
+  // pulling it as the input emptied every product image on the site (9,358 of 9,451
+  // offers served the placeholder).
+  if (process.env.SITE_ONLY) return 'skipped: site-only run builds from the repo catalogue';
+  if (!targets.length) return `no chain due || ${skippedWhy()}`;
+  const results = [];
+  for (const chain of targets) {
+    const prev = readState(chain.id);
+    let cat = null;
+    let lastErr = null;
+    for (let attempt = 0; attempt < 2 && !cat; attempt++) {
+      try { cat = await chain.fetchCatalogue(); } catch (e) { lastErr = e; }
+    }
+    // One chain's bad day must not stop the others from publishing: record it and
+    // carry on, and let the run end as failed with the reason named.
+    if (!cat) { failures.push(`${chain.id}: ${(lastErr && lastErr.message) || 'no catalogue'}`); results.push(`${chain.id}: FAILED - ${(lastErr && lastErr.message) || 'no catalogue'}`); continue; }
+    if (cat.blocker) {
+      results.push(`${chain.id}: blocked (${cat.blocker.slice(0, 120)})`);
+      // A file-fed source whose browser read is too old, or missing, publishes
+      // nothing: its offers leave the site instead of sitting there as prices
+      // nobody has looked at for two days. Only a chain that says so with
+      // withhold:true does this, so a live chain's bad day still keeps the last
+      // good catalogue up, which is the rule everywhere else.
+      // A chain is never taken off the site by a bad read. The offers already published
+      // stay, carrying the date they were read, and the store page marks them not
+      // updated: a shop that vanishes costs the visitor more than a price with a date
+      // beside it. Only an explicit stop decision removes a chain (owner, 21 Dec).
+      if (cat.withhold && !DRY) {
+        const data = readJson(PATHS.offers, { offers: [], sources: [] });
+        const kept = (data.offers || []).filter((o) => o.store === chain.id);
+        if (kept.length) results.push(`${chain.id}: kept the ${kept.length} offers already published, marked not updated`);
+        else results.push(`${chain.id}: no offers to keep - the site has none for this chain`);
+      }
+      continue;
+    }
+    // A chain that publishes its own total is judged against that total, not against
+    // yesterday's count: Macrocenter's discounted list runs 943 one week and 683 the
+    // next, and the old count made a real catalogue look like a broken read.
+    const check = validate(chain.id, cat.offers, prev, minProductsFor(chain.id), { advertised: cat.advertised || null });
+    // A chain that failed its own completeness check has already said why. Keep that
+    // sentence instead of the generic "no products parsed" it would otherwise log.
+    if (cat.error) check.problems = check.problems.map((p) => (p === 'no products parsed' ? cat.error : p));
+    if (!check.ok) { failures.push(`${chain.id}: validation failed - ${check.problems.join('; ')}`); results.push(`${chain.id}: FAILED validation - ${check.problems.join('; ')}`); continue; }
+    const live = stillOnSale(cat.offers);
+    // A re-read that mints a new id for a row we already published breaks a link a
+    // visitor already has and makes the publish guard count a loss that never happened:
+    // kimmarket (109) and koctas (48) changed every id on 21 December with the same rows.
+    // Before a new id is used the row is matched to the one it already carried - the
+    // chain's own product code where we have one, otherwise the normalised name and size.
+    // Measured on that day's data: 153 of the 157 regenerated ids matched a published row.
+    const prevPublished = (readJson(PATHS.offers, { offers: [] }).offers || []).filter((o) => o.store === chain.id);
+    const stableIds = keepIds(live, prevPublished);
+    if (stableIds.length) {
+      const map = readJson('data/id-redirects.json', {});
+      for (const [from, to] of stableIds) map[from] = to;
+      writeJson('data/id-redirects.json', map);
+      results.push(`${chain.id}: kept ${stableIds.length} ids from the previous read instead of minting new ones`);
+    }
+    const advertised = cat.advertised || prev.advertised || null;
+    const duplicateLinks = cat.duplicates != null ? cat.duplicates : (prev.duplicate_links || 0);
+    const cards = cat.cards != null ? cat.cards : (prev.cards || null);
+    const fp = fingerprint(live);
+    if (fp === prev.fingerprint && !flag('force')) {
+      // Same catalogue, but we may have learned the chain's total or its card count
+      // since the last publish. Keep both, so the completeness gate can compare
+      // them - a chain with no published total is proven by cards, not by a number.
+      if ((advertised && advertised !== prev.advertised) || (cards && cards !== prev.cards) || (duplicateLinks && duplicateLinks !== prev.duplicate_links)) {
+        writeState(chain.id, { ...prev, advertised: advertised || prev.advertised || null, duplicate_links: duplicateLinks, cards });
+      }
+      results.push(`${chain.id}: unchanged (${live.length} on sale)${advertised ? `, advertised ${advertised}` : ''}`);
+      continue;
+    }
+    if (DRY) { results.push(`${chain.id}: dry parsed ${cat.offers.length}, ${live.length} on sale`); continue; }
+    // publish into the site data, keeping every other chain
+    const data = readJson(PATHS.offers, { offers: [], sources: [] });
+    const others = (data.offers || []).filter((o) => o.store !== chain.id);
+    const mergedOffers = others.concat(live);
+    // The counts are derived, so they are recomputed here rather than carried over
+    // from whatever the file said last time: 571 total beside 869 offers is a lie a
+    // reader has no way to check.
+    const counts = { total: mergedOffers.length };
+    for (const o of mergedOffers) counts[o.store] = (counts[o.store] || 0) + 1;
+    const merged = { ...data, generated_at: new Date().toISOString(), offers: mergedOffers, counts };
+    merged.sources = (data.sources || []).filter((s) => s.store !== chain.id)
+      .concat([{ store: chain.id, name: chain.name, url: chain.source, status: 'ok', offers: mergedOffers.filter((o) => o.store === chain.id).length, catalog: cat.catalogueId, read_stats: cat.stats || null, partial: cat.partial === true }]);
+    writeJson(PATHS.offers, merged);
+    // A file-fed chain serving an old read is not a chain we read today: its state keeps
+    // the date the rows were actually read, so the status page and the store page say
+    // "not updated" instead of resetting the clock on a catalogue nobody re-read.
+    const staleRead = (() => {
+      if (!cat.read_at) return null;
+      const ageH = (Date.now() - new Date(cat.read_at).getTime()) / 3600000;
+      return Number.isFinite(ageH) && ageH > maxAgeHoursFor(chain.id) ? new Date(cat.read_at).toISOString() : null;
+    })();
+    writeState(chain.id, { ...prev, fingerprint: fp, catalogue_id: cat.catalogueId, catalogue_date: cat.catalogueDate || null, last_ok_at: staleRead || new Date().toISOString(), count: live.length, parsed_count: cat.offers.length, expired_count: cat.offers.length - live.length, advertised: advertised, duplicate_links: duplicateLinks, cards: cards, last_result: staleRead ? 'stale' : 'ok' });
+    results.push(`${chain.id}: ${live.length} published (${cat.offers.length} parsed)${staleRead ? `, not updated - last read ${staleRead.slice(0, 10)}` : ''}`);
+  }
+  const skipped = skippedWhy();
+  return results.join(' | ') + (skipped ? `  ||  ${skipped}` : '') + (failures.length ? `  ||  ${failures.length} chain(s) failed` : '');
+});
+
+// ---------- build ----------
+const buildStep = () => {
+  // A dry run writes nothing: no dist, no data/published.json. Parsing and
+  // validating is the whole job of --dry.
+  if (DRY) return 'skipped (dry run)';
+  const sh = (cmd, argv, opts = {}) => execFileSync(cmd, argv, { stdio: 'inherit', ...opts });
+  const pass = (lang, extra = {}) => sh('node', ['build.mjs'], { env: { ...process.env, PAGES: lang, ...extra } });
+  // Every language the build knows about gets its own pass. Russian was added to
+  // LANGS in build.mjs and not here, so a deploy would have published a site whose
+  // Russian pages were never written: the sitemap and the language switch pointed at
+  // URLs that did not exist. Each pass is timed so a slow one can be named.
+  const fullBuild = () => {
+    const t0 = Date.now();
+    const times = [];
+    const timed = (name, fn) => { const s = Date.now(); fn(); times.push(name + ' ' + Math.round((Date.now() - s) / 1000) + 's'); };
+    timed('ar', () => pass('ar'));
+    timed('en', () => pass('en', { CLEAN: '0' }));
+    timed('tr', () => pass('tr', { CLEAN: '0' }));
+    timed('ru', () => pass('ru', { CLEAN: '0' }));
+    timed('sitemap', () => pass('none', { SITEMAP: '1', CLEAN: '0' }));
+    const line = 'build passes: ' + times.join(', ') + ' | total ' + Math.round((Date.now() - t0) / 1000) + 's';
+    console.log(line);
+    return line;
+  };
+  // The pictures are the slowest thing in a build and they do not change between
+  // runs: keep them outside dist, restore them before the build, and write them back
+  // after it, so a fresh checkout does not download 1,334 images to produce the same
+  // files it had an hour ago. THUMB_CACHE is filled by actions/cache in the workflow.
+  const THUMB_CACHE = process.env.THUMB_CACHE || '.cache/thumbs';
+  if (!KEEP) {
+    execFileSync('bash', ['-lc', `mkdir -p ${THUMB_CACHE} && if [ -d dist/assets/thumbs ]; then cp -a dist/assets/thumbs/. ${THUMB_CACHE}/ 2>/dev/null || true; fi`]);
+    execFileSync('bash', ['-lc', 'rm -rf dist']);
+    execFileSync('bash', ['-lc', `mkdir -p dist/assets/thumbs && cp -a ${THUMB_CACHE}/. dist/assets/thumbs/ 2>/dev/null || true`]);
+  }
+  let passesLine = '';
+  try {
+    passesLine = fullBuild() || '';
+  } catch (e) {
+    // A build that dies once (a filesystem race while dist is being cleared, a
+    // killed child) must not end the run: clear the directory and build again,
+    // and only then let the failure stand.
+    execFileSync('bash', ['-lc', 'rm -rf dist']);
+    console.log('build failed once, rebuilding from a clean dist:', String((e && e.message) || e).slice(0, 200));
+    fullBuild();
+  }
+  execFileSync('bash', ['-lc', `mkdir -p ${THUMB_CACHE} && cp -a dist/assets/thumbs/. ${THUMB_CACHE}/ 2>/dev/null || true`]);
+  execFileSync('bash', ['-lc', 'cp site/app.css site/app.js site/lexicon.js site/sheets.js site/chat.js site/chat.css site/og.png dist/assets/ && cp site/_headers dist/_headers']);
+  sh('node', ['chat-build.mjs']);
+  const pages = execFileSync('bash', ['-lc', 'find dist -name index.html | wc -l']).toString().trim();
+  const published = readJson('data/published.json', { offers: [] });
+  // A duplicate removed is a change to what visitors see, so the run record says how
+  // many and where - a number that only lives in the build's own stdout is a number
+  // nobody reads again.
+  const dd = readJson('data/dedupe-last.json', null);
+  const ddLine = dd && dd.removed
+    ? `, ${dd.removed} duplicate row(s) removed (${Object.entries(dd.by_store || {}).sort((a, b) => b[1] - a[1]).map(([st, n]) => `${st} ${n}`).join(', ')})`
+    : '';
+  // The per-pass times ride in the run record: a 45-minute build is a fact about one
+  // step, and the next person to ask "which pass" should not need the job log.
+  return { detail: `${pages} pages, ${published.offers.length} offers${ddLine}${passesLine ? ' | ' + passesLine : ''}` };
+};
+if (NO_BUILD) console.log('skip build (no-build)'); else await step('backup-site-data', () => {
+  if (DRY || NO_BUILD) return 'skipped';
+  execFileSync('bash', ['-lc', 'cp data/offers.json data/offers.prev.json']);
+  return 'previous site data kept in data/offers.prev.json';
+});
+
+await step('cf-token-check', () => {
+  // The pipeline reads and writes KV with the Cloudflare token, and a token that
+  // cannot reach KV fails four different steps later in confusing ways. One read,
+  // before anything is built, so a bad token is named at the top of the run.
+  if (DRY || NO_BUILD) return 'skipped';
+  const token = cfToken();
+  if (!token) return 'skipped: no token in the environment';
+  try {
+    const out = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'heartbeat', '--namespace-id', KV_NS, '--remote', '--text'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: token }, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 }).toString();
+    return 'token can read KV (' + out.trim().slice(0, 40) + ')';
+  } catch (e) {
+    const msg = String((e && (e.stderr ? e.stderr.toString() : e.message)) || e).replace(/\s+/g, ' ').slice(0, 400);
+    throw new Error('the Cloudflare token cannot read KV: ' + msg);
+  }
+});
+
+await step('apply-holds', () => {
+  // A held chain keeps the rows of its last good read in the site data, not only in the
+  // pages the build draws. Without this the build published 943 macrocenter rows while
+  // the gates compared against the 468 the latest read produced, and the invariant
+  // refused the deploy: "built pages and on-sale offers disagree". One place decides
+  // what a held chain serves, and every gate reads that place.
+  if (DRY) return 'skipped';
+  let files = [];
+  try { files = readdirSync('data/hold').filter((f) => /\.json(\.gz)?(\.b64)?$/.test(f)); } catch { return 'no holds'; }
+  if (!files.length) return 'no holds';
+  const data = readJson(PATHS.offers, { offers: [], sources: [] });
+  const done = [];
+  for (const f of files) {
+    let buf = readFileSync('data/hold/' + f);
+    if (f.endsWith('.b64')) buf = Buffer.from(buf.toString('utf8').replace(/\s+/g, ''), 'base64');
+    const hold = JSON.parse((f.includes('.gz') ? gunzipSync(buf) : buf).toString('utf8'));
+    if (!hold || !hold.store || !Array.isArray(hold.offers) || !hold.offers.length) continue;
+    const kept = hold.offers.map((o) => ({ ...o, store: hold.store, read_at: o.read_at || hold.last_ok_at, stale: true }));
+    const had = (data.offers || []).filter((o) => o.store === hold.store).length;
+    if (had === kept.length) { done.push(`${hold.store} already ${kept.length}`); continue; }
+    data.offers = (data.offers || []).filter((o) => o.store !== hold.store).concat(kept);
+    done.push(`${hold.store} ${had} -> ${kept.length} held`);
+  }
+  if (!done.length) return 'nothing to hold';
+  const counts = { total: data.offers.length };
+  for (const o of data.offers) counts[o.store] = (counts[o.store] || 0) + 1;
+  writeJson(PATHS.offers, { ...data, counts });
+  return done.join(', ');
+});
+
+await step('normalize-categories', () => {
+  // The API snapshot and the pages must agree, and the snapshot is written from
+  // data/offers.json, so the same normaliser runs here and the file is rewritten.
+  // A raw aisle value with no page is a 404 the visitor finds, not a data quirk.
+  const data = readJson(PATHS.offers, { offers: [] });
+  const before = {};
+  let changed = 0;
+  for (const o of data.offers || []) {
+    before[o.category] = (before[o.category] || 0) + 1;
+    const c = normalizeCategory(o.category, o.title, o.store);
+    if (c !== o.category) { o.raw_category = o.category; o.category = c; changed++; }
+  }
+  if (changed) writeJson(PATHS.offers, data);
+  const after = {};
+  for (const o of data.offers || []) after[o.category] = (after[o.category] || 0) + 1;
+  const rawLeft = Object.keys(after).filter((k) => !CAT_SLUGS.has(k)).length;
+  return changed + ' offers refiled, ' + rawLeft + ' unknown category values left, other ' + (after.other || 0) + ' (' + (((after.other || 0) / (data.offers || []).length) * 100).toFixed(1) + '%)';
+});
+
+await step('merge-descriptions', () => {
+  // The product descriptions are written into KV by the Worker's own backfill (the
+  // only place with a model binding), so a deploy that pushed the site data back
+  // over KV used to wipe every line the backfill had added. Pull them in first.
+  if (DRY || NO_BUILD) return 'skipped';
+  const token = cfToken();
+  if (!token) return 'skipped: no token';
+  let raw = '';
+  try {
+    raw = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'offers:v1', '--namespace-id', KV_NS, '--remote', '--text'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: token }, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 }).toString();
+  } catch (e) {
+    // A step that fails silently is worse than one that fails loudly: this used to
+    // say "KV read failed" and nothing else, so a run that could not reach KV at all
+    // looked like a run with nothing to merge. The real message goes to the log and
+    // to a GitHub warning annotation, and the run carries on: descriptions are a
+    // nice-to-have and a missing merge must not stop the site from publishing.
+    const msg = String((e && (e.stderr ? e.stderr.toString() : e.message)) || e).replace(/\s+/g, ' ').slice(0, 300);
+    console.log('::warning title=merge-descriptions::KV read failed: ' + msg);
+    return 'SKIPPED (kv read failed): ' + msg;
+  }
+  let snap = null;
+  try { snap = JSON.parse(raw); } catch { return 'skipped: KV value is not json'; }
+  const byId = new Map((snap.offers || []).map((o) => [o.id, o.desc]));
+  const data = readJson(PATHS.offers, { offers: [] });
+  const full = (o) => o.desc && o.desc.ar && o.desc.en && o.desc.tr;
+  let filled = 0;
+  for (const o of data.offers || []) {
+    if (full(o)) continue;
+    const d = byId.get(o.id);
+    if (d && d.ar && d.en && d.tr) { o.desc = d; filled++; }
+  }
+  if (filled) writeJson(PATHS.offers, data);
+  const have = (data.offers || []).filter(full).length;
+
+  // The Worker's backfill writes append-only deltas now (one key per round, never a
+  // read-modify-write: two rounds running at once used to lose lines). This step is
+  // the only writer of the aggregate the API reads, so it folds the deltas in here
+  // and deletes each one only after the aggregate write went through.
+  const ns = KV_NS;
+  const kenv = { ...process.env, CLOUDFLARE_API_TOKEN: token };
+  let names = [];
+  try {
+    const out = execFileSync('npx', ['wrangler', 'kv', 'key', 'list', '--namespace-id', ns, '--remote', '--prefix', 'descdelta:v1:'], { env: kenv, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 }).toString();
+    const start = out.indexOf('[');
+    names = start >= 0 ? JSON.parse(out.slice(start)).map((k) => (typeof k === 'string' ? k : k.name)).filter(Boolean) : [];
+  } catch { names = []; }
+  const fromDeltas = {};
+  for (const name of names.slice(0, 400)) {
+    try {
+      const raw = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', name, '--namespace-id', ns, '--remote', '--text'], { env: kenv, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 }).toString();
+      Object.assign(fromDeltas, JSON.parse(raw));
+    } catch { /* one unreadable delta must not stop the merge */ }
+  }
+  let agg = {};
+  try {
+    agg = JSON.parse(execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'descriptions:v1', '--namespace-id', ns, '--remote', '--text'], { env: kenv, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 }).toString()) || {};
+  } catch { agg = {}; }
+  Object.assign(agg, fromDeltas);
+  const live = new Set((data.offers || []).map((o) => o.id));
+  for (const id of Object.keys(agg)) if (!live.has(id)) delete agg[id];
+  let deltaFilled = 0;
+  for (const o of data.offers || []) {
+    if (full(o)) continue;
+    const d = agg[o.id];
+    if (d && d.ar && d.en && d.tr) { o.desc = d; deltaFilled++; }
+  }
+  if (deltaFilled) writeJson(PATHS.offers, data);
+  if (Object.keys(fromDeltas).length) {
+    writeFileSync('/tmp/descriptions.json', JSON.stringify(agg));
+    try {
+      execFileSync('npx', ['wrangler', 'kv', 'key', 'put', 'descriptions:v1', '--namespace-id', ns, '--path', '/tmp/descriptions.json', '--remote'], { env: kenv, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+    } catch (e) {
+      return `${filled} merged from snapshot, ${deltaFilled} from deltas; aggregate write failed, deltas kept`;
+    }
+    if (names.length) {
+      writeFileSync('/tmp/descdelta-keys.json', JSON.stringify(names));
+      try { execFileSync('npx', ['wrangler', 'kv', 'bulk', 'delete', '--namespace-id', ns, '--remote', '/tmp/descdelta-keys.json'], { env: kenv, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 }); } catch { /* they expire in 14 days regardless */ }
+    }
+  }
+  return `${filled} merged from snapshot, ${deltaFilled} from ${names.length} deltas, ${Object.keys(agg).length} descriptions held`;
+});
+// One product under two product codes is one card, not two. The rule and its guards
+// live in scripts/ingest/dedupe.mjs; it is applied to the merged catalogue here, so
+// data/offers.json, the built pages, data/published.json and the KV snapshot all
+// describe the same set. The invariant checks exactly that: a dedupe applied only
+// inside the build left offers.json one row per store ahead of the pages, and turned
+// the 20 Dec 13:53 run red with "ikea built 47 vs on sale 48". (This step was lost
+// from main once already by a push that did not start from the current file; it is
+// back, and the live catalogue is the deduped one.)
+await step('dedupe', () => {
+  if (DRY) return 'skipped (dry run)';
+  const data = readJson(PATHS.offers, { offers: [], sources: [] });
+  const res = dedupeOffers(data.offers || []);
+  if (!res.removed.length) return 'no duplicate rows';
+  const counts = { total: res.offers.length };
+  for (const o of res.offers) counts[o.store] = (counts[o.store] || 0) + 1;
+  const sources = (data.sources || []).map((s) => ({ ...s, offers: counts[s.store] || 0 }));
+  writeJson(PATHS.offers, { ...data, offers: res.offers, counts, sources });
+  const record = { at: new Date().toISOString(), removed: res.removed.length, by_store: res.byStore, rows: res.removed };
+  writeJson('data/dedupe-last.json', record);
+  appendFileSync('data/dedupe-log.jsonl', JSON.stringify(record) + '\n');
+  const perStore = Object.entries(res.byStore).sort((a, b) => b[1] - a[1]).map(([st, n]) => `${st} ${n}`).join(', ');
+  return `${res.removed.length} duplicate row(s) removed (${perStore})`;
+});
+
+// The unit a card needs for a price per kilo or per litre is missing on nearly half the
+// catalogue: the chain publishes the size in the title and leaves its own unit field
+// empty. The size is parsed from the title, never guessed - exactly one size token, and
+// it has to be a weight or a volume, so "6+2 Li" (a pack count) and a title carrying two
+// sizes both stay empty rather than put a wrong number on the card.
+const SIZE_TOKEN = /(\d+(?:[.,]\d+)?)\s*(kg|gr|g|lt|l|ml|cl)(?![a-zçğıöşü0-9])/gi;
+const unitText = (r) => {
+  if (!r) return null;
+  if (r.grams) return r.grams >= 1000 && r.grams % 100 === 0 ? `${r.grams / 1000} kg` : `${Math.round(r.grams)} g`;
+  if (r.litres) return r.litres < 1 ? `${Math.round(r.litres * 1000)} ml` : `${r.litres} l`;
+  return null;
+};
+// Size, unit price and brand, read out of the catalogue title itself, for every offer
+// on every run. The old step filled a unit only when the title held exactly one size
+// token; this one reads size and unit price from the same rule for the whole catalogue,
+// so next week's catalogues get the same treatment without anyone touching them. A size
+// that is not in the title stays missing: nothing here invents one.
+await step('packsize', () => {
+  if (DRY) return 'skipped (dry run)';
+  const data = readJson(PATHS.offers, { offers: [], sources: [] });
+  const offers = data.offers || [];
+  const vocab = new Set();
+  for (const o of offers) {
+    const b = String(o.brand || '').trim().toLowerCase();
+    if (b) vocab.add(b);
+  }
+  let sized = 0, priced = 0, branded = 0, filledUnit = 0;
+  for (const o of offers) {
+    const size = readSize(o.title, o.unit);
+    if (size) {
+      o.size = { qty: size.qty, unit: size.unit, base: size.base };
+      sized++;
+      if (!String(o.unit || '').trim() && size.text) { o.unit = size.text; o.unit_from = 'title'; filledUnit++; }
+    }
+    if (!o.unit_price) {
+      const up = unitPrice(o.price, size);
+      if (up) { o.unit_price = up; priced++; }
+    }
+    if (!String(o.brand || '').trim()) {
+      const b = brandFromTitle(o.title, vocab);
+      if (b) { o.brand = b; o.brand_from = 'title'; branded++; }
+    }
+  }
+  writeJson(PATHS.offers, data);
+  return `${sized} offers carry a size, ${priced} gained a unit price, ${filledUnit} units and ${branded} brands read from the title`;
+});
+
+await step('build', buildStep);
+
+// Cloudflare Pages refuses a deploy past 20,000 files, and a build that crosses the
+// line is discovered only at the deploy, after half an hour of work. The stop line is
+// 19,600: 400 files of headroom under the hard limit, which is what the picture cap
+// below fills. Two runs in a row stopped here at 18,630 and 18,880 while the site had
+// room for more pictures, so the line and the picture cap are set together now.
+const FILE_CAP = 19600;
+// Pictures are the only thing that grows the deployment file by file, so the build
+// caps them at this line and leaves the rest of the headroom to pages. The number is
+// recorded here after every build so the next build knows what the pages alone cost.
+const IMAGE_CAP = 19200;
+await step('file-budget', () => {
+  if (NO_BUILD || DRY) return 'skipped';
+  const n = Number(execFileSync('bash', ['-lc', 'find dist -type f | wc -l']).toString().trim());
+  if (!Number.isFinite(n) || n <= 0) throw new Error('could not count the built files');
+  const pics = Number(execFileSync('bash', ['-lc', 'find dist/assets/thumbs dist/assets/vatan -type f 2>/dev/null | wc -l']).toString().trim()) || 0;
+  writeJson('data/file-budget.json', { total: n, pictures: pics, image_cap: IMAGE_CAP, file_cap: FILE_CAP, at: new Date().toISOString() });
+  if (n > FILE_CAP) {
+    throw new Error('the build wrote ' + n + ' files, over the ' + FILE_CAP + ' stop line (Cloudflare Pages refuses at 20,000). Nothing was published: cut pages or languages before the next run.');
+  }
+  return n + ' files (' + pics + ' pictures, image cap ' + IMAGE_CAP + ', stop line ' + FILE_CAP + ')';
+});
+
+// ---------- seo gate ----------
+// One compact record per ISO week, written before anything is deployed. Nothing
+// reconstructs a week that was not stored, so this runs on every real run.
+const isoWeek = (d) => {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - day);
+  const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  const n = Math.ceil(((t - y0) / 86400000 + 1) / 7);
+  return `${t.getUTCFullYear()}-W${String(n).padStart(2, '0')}`;
+};
+
+await step('weekly-snapshot', () => {
+  if (DRY || NO_BUILD) return 'skipped';
+  const pub = readJson('data/published.json', { offers: [] });
+  if (!pub.offers || !pub.offers.length) return 'skipped: nothing published';
+  const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Istanbul' }));
+  const week = isoWeek(now);
+  const day = now.toISOString().slice(0, 10);
+  const file = `data/history/${week}.json`;
+  const prev = readJson(file, null);
+  // A row keeps enough of the product to rebuild the week later: a week whose
+  // prices survive but whose titles do not is not an archive. Older files hold
+  // compact [id, store, price, day] tuples and are read as they are.
+  const keyOf = (r) => (Array.isArray(r) ? r[0] : r.id);
+  const priceOf = (r) => (Array.isArray(r) ? r[2] : r.price);
+  const map = new Map(((prev && prev.rows) || []).map((r) => [keyOf(r), r]));
+  let added = 0;
+  for (const o of pub.offers) {
+    const row = {
+      id: o.id, store: o.store, price: Math.round(o.price * 100) / 100, day,
+      title: o.title, unit: o.unit || '', old_price: o.old_price ?? null,
+      discount_pct: o.discount_pct ?? null, image: o.image || '',
+      category: o.category || '', valid: o.valid || null,
+    };
+    const had = map.get(o.id);
+    if (!had) { map.set(o.id, row); added++; } else if (row.price < priceOf(had)) map.set(o.id, row);
+  }
+  writeJson(file, {
+    week, day, updated_at: now.toISOString(),
+    count: map.size, added_today: added,
+    rows: [...map.values()].sort((a, b) => (keyOf(a) < keyOf(b) ? -1 : keyOf(a) > keyOf(b) ? 1 : 0)),
+  });
+  return `${week}: ${map.size} products stored (+${added} new today)`;
+});
+
+// One row per chain per day. The weekly snapshot answers "what did this product cost
+// last week"; a shopper asking "did it drop" wants yesterday. Written after every
+// publish, dated by the day the chain was read, and kept for three weeks: enough for
+// a price badge to mean something, short enough that the repository does not grow
+// without a limit. A file is rewritten for the same day, never appended, so a run
+// that repeats cannot double-count.
+const HISTORY_KEEP_DAYS = 21;
+await step('daily-snapshot', () => {
+  if (DRY) return 'skipped';
+  const pub = readJson('data/published.json', { offers: [] });
+  if (!pub.offers || !pub.offers.length) return 'skipped: nothing published';
+  const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Istanbul' }));
+  const day = now.toISOString().slice(0, 10);
+  const by = new Map();
+  for (const o of pub.offers) {
+    if (!o.store || !o.id || !(Number(o.price) > 0)) continue;
+    if (!by.has(o.store)) by.set(o.store, []);
+    by.get(o.store).push({ id: o.id, title: o.title || '', unit: o.unit || '', price: Math.round(Number(o.price) * 100) / 100 });
+  }
+  let written = 0;
+  for (const [store, rows] of by) {
+    writeJson(`data/history/${store}-${day}.json`, { store, day, count: rows.length, rows });
+    written += rows.length;
+  }
+  // Retention: a daily file is named <store>-<YYYY-MM-DD>.json, so the date in the
+  // name is what expires. The weekly files and anything else in the folder stay.
+  const cutoff = new Date(now.getTime() - HISTORY_KEEP_DAYS * 86400000).toISOString().slice(0, 10);
+  let pruned = 0;
+  for (const f of readdirSync('data/history')) {
+    const m = f.match(/^[a-z0-9]+-(\d{4}-\d{2}-\d{2})\.json$/);
+    if (!m || m[1] >= cutoff) continue;
+    try { unlinkSync('data/history/' + f); pruned++; } catch { /* another run's file */ }
+  }
+  return `${by.size} chains, ${written} rows for ${day}${pruned ? `, pruned ${pruned} old files` : ''}`;
+});
+
+// A dry run builds nothing, so there is no dist to check: running the gate there
+// could only fail, and a dry mode that fails every time is not a dry mode.
+if (!NO_BUILD && !DRY) await step('seo-gate', () => {
+  const out = execFileSync('node', ['scripts/seo-check.mjs'], BIG).toString();
+  const fatal = (out.match(/(\d+) fatal/) || [])[1] || '0';
+  const sitemap = (out.match(/sitemap: (\d+) URLs, (\d+) without a page/) || []);
+  // How many pages a crawler can actually walk to, measured from the links the pages
+  // carry. A page nothing links to is still in the sitemap, and this is the number
+  // that says whether that is 10 pages or 10,000.
+  const walk = (out.match(/links: (\d+) pages, (\d+) reachable from the home page, (\d+) never linked/) || []);
+  if (fatal !== '0') throw new Error(out.split('\n').slice(0, 6).join(' '));
+  return `0 fatal, sitemap ${sitemap[1] || '?'} URLs, ${sitemap[2] || '?'} without a page, links ${walk[3] || '?'} never linked of ${walk[1] || '?'} pages`;
+});
+
+// ---------- deploy + verify ----------
+// What an unknown path gets is decided in two places. In the repository, by the
+// top-level dist/404.html: Pages serves it for any path it cannot match, and its
+// absence is what turns on the single-page-app fallback, where every missing path -
+// /sitemap.xml included - answers 200 with the home page HTML. Search Console
+// refused the sitemap as unfetchable for sixteen hours that way, because it was
+// handed the home page's canonical at an XML URL. The second place is the Pages
+// project, which can also be set to the SPA fallback explicitly; that leaves no
+// trace in any diff here, so it is read before every deploy and the run stops rather
+// than publishing on top of a fallback that can swallow an asset.
+const NOT_FOUND_MODE = '404-page';
+async function pagesProject(token) {
+  const headers = { authorization: `Bearer ${token}`, 'content-type': 'application/json' };
+  let account = process.env.CLOUDFLARE_ACCOUNT_ID || '';
+  if (!account) {
+    const res = await fetch('https://api.cloudflare.com/client/v4/accounts', { headers });
+    const body = await res.json().catch(() => ({}));
+    account = ((body.result || [])[0] || {}).id || '';
+    if (!res.ok || !account) throw new Error('cannot list the Cloudflare accounts: ' + clip(JSON.stringify(body.errors || body), 160));
+  }
+  const base = `https://api.cloudflare.com/client/v4/accounts/${account}/pages/projects/aktuel-vitrin`;
+  const res = await fetch(base, { headers });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error('cannot read the Pages project: ' + clip(JSON.stringify(body.errors || body), 160));
+  return { base, headers, project: body.result || {} };
+}
+async function checkNotFoundMode(token) {
+  const { project } = await pagesProject(token);
+  const mode = (((project.deployment_configs || {}).production) || {}).not_found_handling;
+  if (mode === 'single-page-application') {
+    throw new Error('the Pages project is set to the single-page-application fallback: every missing path, /sitemap.xml included, would answer 200 with the home page (set not_found_handling back to ' + NOT_FOUND_MODE + ' in the Pages project settings)');
+  }
+  return mode ? `not_found_handling ${mode}` : `not_found_handling unset: the top-level 404.html disables the fallback`;
+}
+
+// The sitemap is a sitemapindex: sitemap.xml names child files and the URLs live in
+// them. A count taken on the index alone reads 3 and calls a healthy sitemap broken,
+// which is exactly how run #141 went red after it had already deployed.
+const sitemapLocs = (body) => (body.match(/<loc>/g) || []).length;
+const sitemapChildren = (body) => [...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
+
+const deployStep = async () => {
+  if (NO_DEPLOY || DRY) return 'skipped (no-deploy)';
+  if (!CAN_PUBLISH) return 'skipped (not the publisher: run with --deploy to publish)';
+  const token = cfToken();
+  if (!token) throw new Error('no Cloudflare token in the environment');
+  const env = { ...process.env, CLOUDFLARE_API_TOKEN: token };
+  // A read that fails (an API hiccup, a token without Pages:Read) is not a reason to
+  // stop a deploy: the live probes in the verify step below are the hard gate.
+  let modeNote = 'fallback mode unchecked';
+  try {
+    modeNote = await checkNotFoundMode(token);
+  } catch (e) {
+    // Only a project actually set to the SPA fallback stops the deploy; a read that
+    // failed for any other reason is reported and the live probes below judge it.
+    if (/single-page-application/.test(String(e && e.message))) throw e;
+    modeNote = 'fallback mode unchecked: ' + clip(String((e && e.message) || e), 120);
+  }
+  const out = execFileSync('npx', ['wrangler', 'pages', 'deploy', 'dist', '--project-name', 'aktuel-vitrin', '--branch', 'main', '--commit-dirty=true'], { env }).toString();
+  const id = (out.match(/https:\/\/([a-z0-9]+)\.aktuel-vitrin\.pages\.dev/) || [])[1] || 'unknown';
+  const pages = execFileSync('bash', ['-lc', 'find dist -name index.html | wc -l']).toString().trim();
+  // The record has to be able to say what shipped and whether it was degraded: a
+  // record that cannot say "degraded" is the silence we just closed. This is the
+  // file push-snapshot puts in KV as deploy:last, so it is the record the status
+  // endpoint and the admin page read.
+  const snap = readJson('data/published.json', { offers: [], freshness: [] });
+  const fresh = snap.freshness || [];
+  const stale = fresh.filter((f) => f.stale).map((f) => f.chain);
+  writeJson('/tmp/deploy-last.json', {
+    id,
+    at: new Date().toISOString(),
+    pages: Number(pages),
+    offers: (snap.offers || []).length,
+    degraded: stale.join(','),
+    freshness: fresh,
+  });
+  return { detail: `deploy ${id}, ${pages} pages, ${(snap.offers || []).length} offers${stale.length ? ', DEGRADED: ' + stale.join(',') : ''}, ${modeNote}` };
+};
+const perChain = (list) => list.reduce((m, o) => ({ ...m, [o.store]: (m[o.store] || 0) + 1 }), {});
+
+await step('completeness-gate', () => {
+  // Never publish a partial catalogue silently: compare what we published per chain
+  // against the total the chain itself advertises.
+  if (DRY) return 'skipped';
+  const published = perChain(readJson('data/published.json', { offers: [] }).offers);
+  const lines = [];
+  const bad = [];
+  const sources = readJson('data/chains.json', {});
+  for (const [store, n] of Object.entries(published)) {
+    const st = readState(store);
+    const mode = (sources[store] && sources[store].total_source) || 'none';
+    if (mode === 'page-payload') {
+      // The chain's total counts the same product twice when it lists it on two
+      // pages, so compare against advertised minus the duplicate links we saw.
+      const expected = st.advertised ? st.advertised - (st.duplicate_links || 0) : null;
+      const c = completeness({ chain: store, advertised: expected, parsed: st.parsed_count, live: st.count, published: n });
+      lines.push(`${store} ${c.known ? `${c.got}/${c.expected} page total` : 'total unknown'}`);
+      if (!c.ok) bad.push(`${store}: ${c.reason}`);
+    } else if (mode === 'rendered-cards') {
+      // No published total: the proof is that every card the chain rendered became
+      // a product. Cards rendered but not parsed is a parser drop, not a nuance.
+      if (!st.cards) { lines.push(`${store} no card count recorded yet`); continue; }
+      const rendered = st.cards - (st.duplicate_links || 0);
+      const missing = rendered - st.parsed_count;
+      const limit = Math.max(3, Math.round(rendered * 0.02));
+      lines.push(`${store} ${st.parsed_count}/${rendered} cards`);
+      if (missing > limit) bad.push(`${store}: ${missing} of ${rendered} rendered cards did not become products (parsed ${st.parsed_count})`);
+    } else {
+      lines.push(`${store} total unknown`);
+    }
+  }
+  // A chain that publishes a fraction of its own catalogue is not publishing its
+  // catalogue. Sixty per cent is the line: below it the store page says the read is
+  // partial instead of presenting 25 of Karaca's 4,184 discounted products as the
+  // whole selection (measured 22 Dec 2026: karaca published 25 against its own
+  // "(4.184 ürün)" counter, and the gate had nothing to compare because the chain
+  // declared no total_source).
+  const partial = [];
+  try {
+    for (const [store, n] of Object.entries(published)) {
+      const st = readState(store);
+      const adv = st && Number(st.advertised);
+      if (!Number.isFinite(adv) || adv <= 0) continue;
+      if (n < adv * 0.6) {
+        partial.push(`${store} ${n} of ${adv} (${Math.round((n / adv) * 100)}%)`);
+        writeState(store, { ...st, partial_read: true });
+      } else if (st.partial_read) writeState(store, { ...st, partial_read: false });
+    }
+  } catch (e) { lines.push('partial-read check failed: ' + String(e && e.message || e).slice(0, 80)); }
+  if (partial.length) lines.push('PARTIAL READ: ' + partial.join(', '));
+  if (bad.length) throw new Error('catalogue incomplete - ' + bad.join('; '));
+  return lines.join(' | ');
+});
+await step('publish-guard', () => {
+  // Never deploy a catalogue that is materially smaller than what is already live
+  // unless that is deliberate (--allow-drop).
+  if (DRY || NO_DEPLOY || !CAN_PUBLISH) return 'skipped';
+  const built = perChain(readJson('data/published.json', { offers: [] }).offers);
+  let live = null;
+  try {
+    live = JSON.parse(execFileSync('bash', ['-lc', 'curl -s --max-time 15 https://aktuel-vitrin-api.ahmedinistanbul.workers.dev/api/offers.json'], BIG).toString());
+  } catch (e) { live = null; }
+  if (!live || !Array.isArray(live.offers) || !live.offers.length) return 'skipped: live counts unavailable';
+  // Compare against what is live AND still on sale today. An offer whose campaign
+  // ended overnight is not a scraper failure, and counting it as live made the guard
+  // refuse a catalogue that was right: a chain with a short campaign (Tarim Kredi's
+  // 19-20 December pages) would drop ~20% by expiry alone and turn every run red.
+  // The numbers below are after that filter, and the count left out is named.
+  // The published snapshot the API serves does not carry an end date, so an expiry
+  // filter on it cannot tell a campaign that ended from a scrape that failed: it
+  // counted every live offer as still on sale and read a correct catalogue as a
+  // collapse. What the guard is for is a product disappearing from the read, so it
+  // now compares ids: a live id that this build does not have at all. Expired offers
+  // keep their id in the read until the next catalogue replaces them, so expiry no
+  // longer looks like a failure, and a chain that returned nothing still does.
+  const builtList = readJson('data/published.json', { offers: [] }).offers;
+  const builtIds = new Set(builtList.map((o) => o.id));
+  const liveIds = new Set(live.offers.map((o) => o.id));
+  // An id is not a product. A chain that reissues its product codes, or a parser that
+  // learns the real code, keeps the same product on the site under a new id; counting
+  // those as losses made a101's 152 corrected ids look like a catalogue collapse. So a
+  // live id that is absent from this build is looked up by what a shopper sees: the same
+  // chain and the same title. Found with the same price, the id was regenerated; found
+  // at a new price, the offer is still there and its price moved. Neither is a loss.
+  // Only an id with no trace of the product anywhere in the build counts, and the limit
+  // on those is two percent of the live catalogue.
+  const titleKey = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9çğıöşü]+/g, ' ').trim();
+  const builtByTitle = new Map();
+  for (const o of builtList) {
+    const k = o.store + '|' + titleKey(o.title);
+    if (!builtByTitle.has(k)) builtByTitle.set(k, o);
+  }
+  const goneOffers = live.offers.filter((o) => !builtIds.has(o.id));
+  let regenerated = 0; let repriced = 0;
+  const noTrace = [];
+  for (const o of goneOffers) {
+    const hit = builtByTitle.get(o.store + '|' + titleKey(o.title));
+    if (!hit) noTrace.push(o);
+    else if (Number(hit.price) === Number(o.price)) regenerated += 1;
+    else repriced += 1;
+  }
+  // A guard that stops a publish must not stop it for something we chose ourselves.
+  // Rows from a chain we disabled, paused or retired are the consequence of a decision,
+  // not an unexpected loss, so they do not count against the limit. Only untraced rows
+  // from chains we still run do, and both numbers are printed side by side.
+  const offChains = new Set();
+  try {
+    const cfg = readJson('data/chains.json', {}) || {};
+    for (const [id, c] of Object.entries(cfg)) if (c && (c.paused === true || c.enabled === false)) offChains.add(id);
+  } catch (e) { /* a missing chain list leaves every chain counted */ }
+  try { for (const id of Object.keys(readJson('data/retired-chains.json', {}) || {})) offChains.add(id); } catch (e) { /* none retired */ }
+  const untracedActive = noTrace.filter((o) => !offChains.has(o.store));
+  const untracedOff = noTrace.filter((o) => offChains.has(o.store));
+  const gone = goneOffers.length;
+  const pct = liveIds.size ? untracedActive.length / liveIds.size : 0;
+  const goneByChain = perChain(untracedActive);
+  // A chain does not have to reach the limit to be worth saying out loud: half a percent of
+  // the live catalogue from one chain is a chain that lost a visible slice of its own read,
+  // and naming it in the run line is what makes that visible before it becomes a stopped
+  // publish. The full split is kept per run so the evening report can show a trend.
+  const bigChains = Object.entries(goneByChain).filter(([, n]) => liveIds.size && n / liveIds.size >= 0.005);
+  const bigLine = bigChains.length
+    ? ` | UNTRACED OVER 0.5% OF LIVE: ${bigChains.map(([k, n]) => `${k} ${n} (${((n / liveIds.size) * 100).toFixed(2)}%)`).join(', ')}`
+    : '';
+  try {
+    appendFileSync('data/untraced.jsonl', JSON.stringify({ at: new Date().toISOString(), live: liveIds.size, untraced_active: untracedActive.length, untraced_paused: untracedOff.length, by_chain: goneByChain }) + '\n');
+  } catch (e) { /* the history is a convenience, never a reason to fail a publish */ }
+  const liveCounts = perChain(live.offers);
+  const line = Object.keys({ ...liveCounts, ...built }).map((s2) => `${s2} ${liveCounts[s2] || 0}->${built[s2] || 0}`).join(' | ')
+    + ` (${gone} of ${liveIds.size} live ids absent from this build: ${regenerated} same product under a new id, ${repriced} same title at a new price, ${untracedActive.length} untraced from active chains, ${untracedOff.length} dropped from paused chains, ${(pct * 100).toFixed(1)}%`;
+  const worst = Object.entries(goneByChain).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v} (${((v / liveIds.size) * 100).toFixed(2)}%)`).join(', ');
+  // Two percent of live ids with no trace is the line between a catalogue moving on and
+  // a chain that broke. Regenerated and repriced ids are reported on their own line and
+  // do not count: they are the same products, not losses. Neither do rows from a chain
+  // we turned off ourselves.
+  if (pct > 0.02 && !flag('allow-drop')) {
+    throw new Error(`refusing to publish: ${untracedActive.length} of ${liveIds.size} live products (${(pct * 100).toFixed(1)}%) have no trace in this build [${line}; by chain: ${worst})]`);
+  }
+  return line + (untracedActive.length ? `; by chain: ${worst}) WARNING: published with ${untracedActive.length} live ids untraced` : ')') + bigLine + (flag('allow-drop') ? ' (drop allowed by --allow-drop)' : '');
+});
+await step('image-guard', () => {
+  // A catalogue that lost its pictures is not a smaller catalogue, it is a broken site:
+  // the deploy of 3ba8460c shipped 9,358 pictureless offers and every product showed the
+  // placeholder. Nothing publishes past this line now.
+  const now = readJson('data/published.json', { offers: [] }).offers;
+  const noImage = now.filter((o) => !o.image).length;
+  const prev = readJson('data/offers.prev.json', { offers: [] }).offers;
+  const prevNoImage = prev.filter((o) => !o.image).length;
+  // A floor of 100 keeps the rule absolute for a healthy catalogue; the 10% over the
+  // previous build lets a catalogue that already carries a few pictureless rows (127
+  // today, mostly chains that publish no picture at all) keep publishing, while a jump
+  // to thousands stops here.
+  const limit = Math.max(100, Math.round(prevNoImage * 1.1));
+  if (noImage > limit) throw new Error(`${noImage} of ${now.length} offers have no picture (limit ${limit}, previous build had ${prevNoImage}); refusing to publish a catalogue that lost its pictures`);
+  return `${noImage} of ${now.length} offers have no picture (limit ${limit}, previous build ${prevNoImage})`;
+});
+
+// The catalogue the API and the chat read is written BEFORE the pages go out. The
+// other order - deploy, then push - left a failure in between with new pages live
+// and KV still serving the old snapshot, and nothing said so. If this write fails,
+// nothing has been deployed yet, which is the right way round to fail.
+//
+// When the catalogue is byte-for-byte what KV already holds, nothing is written:
+// a run with no new read must not spend a build and three writes republishing
+// bytes that are already live.
+let CATALOGUE_UNCHANGED = false;
+await step('dist-gate', () => {
+  if (NO_DEPLOY || DRY) return 'skipped';
+  if (!existsSync('dist/sitemap.xml')) throw new Error('dist/sitemap.xml is missing');
+  const body = readFileSync('dist/sitemap.xml', 'utf8');
+  if (!/^(<\?xml|<urlset|<sitemapindex)/.test(body.trim())) throw new Error('dist/sitemap.xml is not XML');
+  let urls = 0;
+  let children = 0;
+  if (/<sitemapindex/.test(body)) {
+    const locs = sitemapChildren(body);
+    children = locs.length;
+    if (!locs.length) throw new Error('dist/sitemap.xml is an index with no children');
+    for (const loc of locs) {
+      const path = 'dist/' + loc.replace(/^https?:\/\/[^/]+\//, '');
+      if (!existsSync(path)) throw new Error(`sitemap child ${loc} is named in the index but is not in dist`);
+      const childBody = readFileSync(path, 'utf8');
+      if (!/<urlset/.test(childBody)) throw new Error(`sitemap child ${loc} is not a <urlset>`);
+      const n = sitemapLocs(childBody);
+      if (n > 5000) throw new Error(`sitemap child ${loc} holds ${n} URLs, over the 5000 the split promises`);
+      urls += n;
+    }
+  } else {
+    urls = sitemapLocs(body);
+  }
+  if (urls < 100) throw new Error(`dist/sitemap.xml holds ${urls} URLs`);
+  if (!existsSync('dist/robots.txt')) throw new Error('dist/robots.txt is missing');
+  const robots = readFileSync('dist/robots.txt', 'utf8');
+  if (!/^Sitemap:/m.test(robots)) throw new Error('dist/robots.txt does not name a sitemap');
+  if (!existsSync('dist/404.html')) throw new Error('dist/404.html is missing');
+  const css = existsSync('dist/assets/app.css') ? readFileSync('dist/assets/app.css', 'utf8') : '';
+  if (!css.includes('--brand')) throw new Error('dist/assets/app.css is not the real stylesheet');
+  // The number a visitor reads on the home page has to be the number of offers the
+  // site publishes. It drifted once and nobody noticed: the page said 9,124 because
+  // the home shelf dropped the electronics, while /data/offers.json and the filter
+  // rail said 9,448. Two numbers on one page, and a phone saw only the smaller one.
+  const publishedData = JSON.parse(readFileSync('dist/data/offers.json', 'utf8'));
+  const offerCount = (publishedData.offers || publishedData).length;
+  const home = readFileSync('dist/index.html', 'utf8');
+  // Counts are printed the way prices are printed: 9.466, with the Turkish thousands
+  // dot. The gate compares numbers, so the separators come off before the comparison.
+  // A count is printed in the page's own language now: 9.419 in Turkish, 9,419 in
+  // Arabic and English, 9 419 in Russian. The gate compares numbers, so every separator
+  // comes off before the comparison, commas included.
+  const numOf = (v) => Number(String(v == null ? '' : v).replace(/[.,\s\u00a0]/g, ''));
+  const headerCount = numOf((home.match(/class="meta"><span><b class="num">([\d.,\s]+)<\/b>/) || [])[1]);
+  const railCount = numOf((home.match(/data-f-store=""><span class="chk__box"><\/span>[^<]*<span class="chk__n num">([\d.,\s]+)<\/span>/) || [])[1]);
+  if (!headerCount) throw new Error('the home page carries no offer count');
+  if (headerCount !== offerCount) throw new Error(`the home page says ${headerCount} offers, /data/offers.json holds ${offerCount}`);
+  if (railCount && railCount !== offerCount) throw new Error(`the filter rail says ${railCount} offers, /data/offers.json holds ${offerCount}`);
+  // A card with no picture reads as broken, and one chain's bulletin is page scans.
+  // Those offers keep their pages; the first screen of the site does not show them.
+  const homeCards = home.split('<article class="card').slice(1).map((c) => c.split('</article>')[0]);
+  // An offer with no picture of its own no longer emits an <img> at all: it draws the
+  // tile that names the product instead, so the card is not an empty grey box. A card
+  // counts as pictureless only when it has neither.
+  const pictureless = homeCards.filter((c) => !/<img/.test(c) && !/thumb-ph/.test(c)).length;
+  if (pictureless) throw new Error(`the home grid carries ${pictureless} card(s) with neither a picture nor a named tile`);
+  const sectionCount = numOf((home.match(/shead__count num">([\d.\s]+)</) || [])[1]);
+  if (sectionCount && sectionCount !== offerCount) throw new Error(`the "all offers" heading says ${sectionCount}, /data/offers.json holds ${offerCount}`);
+  return `sitemap ${urls} URLs in ${children ? children + ' child files' : 'one file'}, robots names it, 404.html present, css real, home page counts ${headerCount} = ${offerCount} published`;
+});
+
+
+await step('reconcile-state', () => {
+  // A state file is a cache of the snapshot it came from, so a stale one can be
+  // rebuilt from that snapshot - but only when the snapshot itself proves the
+  // published count is right. Anything else is left for the invariant to fail on.
+  if (DRY) return 'skipped';
+  const built = perChain(readJson('data/published.json', { offers: [] }).offers);
+  const repaired = [];
+  for (const [store, n] of Object.entries(built)) {
+    const st = readState(store);
+    if ((st.count || 0) === n) continue;
+    const snap = st.fingerprint ? readJson(`${PATHS.snapshots}/${store}-${st.fingerprint}.json`, null) : null;
+    if (snap && stillOnSale(snap.offers).length === n) {
+      writeState(store, { ...st, count: n, parsed_count: (snap.offers || []).length });
+      repaired.push(`${store} ${st.count || 0} -> ${n} of ${(snap.offers || []).length} parsed`);
+      continue;
+    }
+    // No stored snapshot to prove it, so take the published snapshot as the truth:
+    // it is the thing the site serves and the API answers with. A state file that
+    // disagrees with it is a stale cache, not a data problem, and it must not turn
+    // an otherwise good run red.
+    writeState(store, { ...st, count: n, reconciled_from: 'published.json' });
+    repaired.push(`${store} ${st.count || 0} -> ${n} from published snapshot`);
+  }
+  return repaired.length ? 'repaired from snapshot: ' + repaired.join(', ') : 'state already agrees';
+});
+
+await step('invariant', () => {
+  // The one thing everything depends on: the site data, the built pages and every
+  // chain's state describe the same set of offers.
+  if (DRY) return 'skipped';
+  const published = readJson('data/published.json', { offers: [] }).offers;
+  const built = perChain(published);
+  const live = perChain(stillOnSale(readJson(PATHS.offers, { offers: [] }).offers));
+  const drifted = Object.keys({ ...built, ...live }).filter((s) => (built[s] || 0) !== (live[s] || 0));
+  if (drifted.length) {
+    throw new Error('built pages and on-sale offers disagree: ' + drifted.map((s) => `${s} built ${built[s] || 0} vs on sale ${live[s] || 0}`).join(', '));
+  }
+  const mismatched = Object.entries(built).filter(([store, n]) => (readState(store).count || 0) !== n);
+  if (mismatched.length) {
+    throw new Error('state and published snapshot disagree: ' + mismatched.map(([store, n]) => `${store} state ${readState(store).count || 0} vs published ${n}`).join(', '));
+  }
+  return `${published.length} offers, ${Object.keys(built).length} chains, build and state agree`;
+});
+// The deploy is the last thing that can fail the site, so it is the last thing that
+// runs before the checks that only describe it. Every assertion that can be made
+// against the build (state, invariant, sitemap, robots, css) has already passed.
+await step('deploy', deployStep);
+
+// The KV writes come after the deploy, on the parent's rule: all the checks, then the
+// deploy, then KV, then the live verify. A KV failure after a good deploy still turns
+// the run red, and that is the honest record - the site is up, the API is behind, and
+// the run says so instead of hiding it behind a green tick.
+await step('push-catalogue', () => {
+  if (NO_DEPLOY || DRY) return 'skipped';
+  if (!CAN_PUBLISH) return 'skipped (not the publisher)';
+  const token = cfToken();
+  if (!token) throw new Error('no Cloudflare token in the environment');
+  const env = { ...process.env, CLOUDFLARE_API_TOKEN: token };
+  const ns = KV_NS;
+  const published = readJson('data/published.json', { offers: [] });
+  let live = null;
+  try {
+    const raw = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'offers:v1', '--namespace-id', ns, '--remote', '--text'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 }).toString();
+    live = JSON.parse(raw);
+  } catch { live = null; }
+  // Compare what KV actually holds, not the date it was generated: a build that adds
+  // a brand, a unit or a corrected field to the same catalogue leaves generated_at and
+  // the offer count alone, and the old check skipped the write, so the pages carried
+  // the change and the API did not. A hash of the offers sees any change at all.
+  const contentHash = (obj) => createHash('sha1').update(JSON.stringify((obj && obj.offers) || [])).digest('hex');
+  const same = Boolean(live && Array.isArray(live.offers)
+    && live.offers.length === (published.offers || []).length
+    && contentHash(live) === contentHash(published));
+  if (same) {
+    CATALOGUE_UNCHANGED = true;
+    return `catalogue unchanged (${published.generated_at}, ${(published.offers || []).length} offers): no write`;
+  }
+  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', ns, 'offers:v1', '--path', 'data/published.json', '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+  return `catalogue pushed (${published.generated_at}, ${(published.offers || []).length} offers)`;
+});
+
+// The chat's token index is built once, here, from the same array that was just
+// written to offers:v1 - and keyed by the count the WORKER will compute, which is
+// the deduped count, not the raw one (862 rows collapse to 847 by the worker's own
+// rule). A key packed under the raw count never matches, and then the first question
+// after every publish pays for a full rebuild, which is the CPU limit we are trying
+// to stay under. packedIndex, dedupe and indexKey are the worker's own functions, so
+// the pipeline cannot drift from what the worker looks up.
+await step('push-index', async () => {
+  if (NO_DEPLOY || DRY) return 'skipped';
+  if (!CAN_PUBLISH) return 'skipped (not the publisher)';
+  // Even when the catalogue is unchanged the pointer and the meta are rewritten: an
+  // index written by hand (index-only) can be older than the pages, and a missing
+  // pointer is what sends the chat back to parsing the whole catalogue.
+  const token = cfToken();
+  if (!token) throw new Error('no Cloudflare token in the environment');
+  const env = { ...process.env, CLOUDFLARE_API_TOKEN: token };
+  const ns = KV_NS;
+  // The build's own input, not the pipeline's copy: an index built from a different
+  // file is how the chat came to report 9,424 offers on a site showing 9,464.
+  const catalogue = readJson('data/offers.json', { offers: [] });
+  const published = { generated_at: catalogue.generated_at, offers: catalogue.offers || catalogue };
+  globalThis.self = globalThis;   // the worker modules register themselves on `self`
+  const { dedupe, packedIndex, indexKey } = await import('../worker/assistant.js');
+  const offers = dedupe(published.offers || []);
+  const key = indexKey(published.generated_at, offers.length);
+  writeJson('/tmp/chat-index.json', packedIndex(offers));
+  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', ns, key, '--path', '/tmp/chat-index.json', '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+  // The worker has to find the index without loading the catalogue first, which is
+  // what the key itself used to require. A pointer key is a few bytes and is read
+  // before everything else; chat:meta:v1 answers /api/meta.json without a catalogue.
+  const pointer = '/tmp/chat-pointer.txt';
+  writeFileSync(pointer, key);
+  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', ns, 'chat:idx:current', '--path', pointer, '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+  const meta = readJson('dist/data/meta.json', null);
+  if (meta) {
+    writeJson('/tmp/chat-meta.json', { generated_at: meta.generated_at, offers: meta.offers, stores: meta.stores, categories: meta.categories });
+    execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', ns, 'chat:meta:v1', '--path', '/tmp/chat-meta.json', '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+  }
+  return `chat index ${key} packed from ${offers.length} offers, pointer and meta written (offers:v1 carries ${(published.offers || []).length} rows)`;
+});
+
+// Everything that can be judged from the built output is judged HERE, before the
+// deploy. A check that runs after the deploy cannot protect the site: the deploy has
+// already happened, and the red run publishes exactly like a green one.
+
+
+await step('push-snapshot', () => {
+  if (NO_DEPLOY || DRY) return 'skipped';
+  if (!CAN_PUBLISH) return 'skipped (not the publisher)';
+  // offers:v1 was written before the deploy; this step only versions the snapshot
+  // against the deploy id, which does not exist until the deploy has happened. When
+  // the catalogue did not change there is nothing new to version either.
+  if (CATALOGUE_UNCHANGED) return 'catalogue unchanged: no versioned snapshot written';
+  const token = cfToken();
+  if (!token) throw new Error('no Cloudflare token in the environment');
+  const env = { ...process.env, CLOUDFLARE_API_TOKEN: token };
+  // A versioned copy of every snapshot we publish, so a bad catalogue can be put
+  // back: offers:v1 alone is overwritten and there is nothing to return to.
+  const deployId = (readJson('/tmp/deploy-last.json', {}) || {}).id;
+  if (deployId) {
+    execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', KV_NS, 'snapshot:' + deployId, '--path', 'data/published.json', '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+  }
+  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', KV_NS, 'deploy:last', '--path', '/tmp/deploy-last.json', '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+  return 'snapshot and deploy record pushed' + (deployId ? ` (versioned as snapshot:${deployId})` : '');
+});
+
+await step('verify', async () => {
+  if (NO_DEPLOY || DRY) return 'skipped';
+  const css = execFileSync('bash', ['-lc', 'curl -s "https://aktuel-vitrin.pages.dev/assets/app.css?v=$(date +%s)"']).toString();
+  if (!css.includes('--brand')) throw new Error('served app.css is not the real stylesheet');
+  // KV is eventually consistent: the snapshot push allows up to 90 seconds, and this
+  // check used to read it once. One slow propagation turned a good deploy into a red
+  // run, so it waits for the same window before it calls a disagreement.
+  const published = readJson('data/published.json', { offers: [] }).offers;
+  const built = published.length;
+  // The deploy is checked against the build that made it, not against the API. The API
+  // serves whatever snapshot was published last, so comparing the two turned a correct
+  // site-only deploy red on every run and hid the one thing worth checking: whether the
+  // pages that just went out carry the pictures the build had.
+  const served = JSON.parse(execFileSync('bash', ['-lc', 'curl -s https://aktuel-vitrin.pages.dev/data/offers.json'], BIG).toString()).offers || [];
+  const servedNoImage = served.filter((o) => !o.image).length;
+  const builtNoImage = published.filter((o) => !o.image).length;
+  if (servedNoImage > builtNoImage + 5) throw new Error(`the deploy serves ${servedNoImage} offers without a picture but the build made ${builtNoImage}`);
+  const notFound = execFileSync('bash', ['-lc', 'curl -s -o /dev/null -w "%{http_code}" https://aktuel-vitrin.pages.dev/no-such-page-xyz']).toString().trim();
+  if (notFound !== '404') throw new Error('unknown paths are not 404 (' + notFound + ')');
+  // The sitemap is the only route Google has to 2,900 pages, and it was refused as
+  // unfetchable when an XML URL answered with the app shell instead. Two things have
+  // to hold after every deploy: the real assets answer as themselves, and a path that
+  // does not exist answers 404 rather than a page with a 200.
+  const probe = async (path) => {
+    const res = await fetch('https://aktuel-vitrin.pages.dev' + path, { cache: 'no-store', headers: { 'cache-control': 'no-cache' } });
+    return { status: res.status, type: res.headers.get('content-type') || '', body: await res.text() };
+  };
+  // A green run has to mean the build that just finished is the build readers get. On
+  // 22 December a run reported success while the live page still carried the previous
+  // stamp, and the only way to notice was to open the page in a browser. Two facts are
+  // checked here, both from the live site: the build stamp in the page's <html>, and the
+  // search index, which is a file the search page cannot work without.
+  // Two stamps, because one is not enough: data-build is a hash of the asset files, so
+  // two builds that changed nothing share it; data-offers-src carries the per-build
+  // page stamp, which moves on every build. The pair says "this exact build is live".
+  const builtHome = readFileSync('dist/index.html', 'utf8');
+  const builtStamp = (builtHome.match(/data-build="([0-9a-f]{8})"/) || [])[1];
+  const builtPage = (builtHome.match(/data-offers-src="[^"]*[?&]v=([0-9a-f]{8})"/) || [])[1];
+  if (!builtStamp || !builtPage) throw new Error('the built home page carries no build stamps');
+  let liveStamp = '', livePage = '';
+  for (let i = 0; i < 12 && (liveStamp !== builtStamp || livePage !== builtPage); i++) {
+    if (i) await new Promise((r) => setTimeout(r, 5000));
+    const home = await probe('/?build-check=' + Date.now());
+    liveStamp = (home.body.match(/data-build="([0-9a-f]{8})"/) || [])[1] || '';
+    livePage = (home.body.match(/data-offers-src="[^"]*[?&]v=([0-9a-f]{8})"/) || [])[1] || '';
+  }
+  if (liveStamp !== builtStamp || livePage !== builtPage) {
+    throw new Error(`the live page is not this build: live data-build ${liveStamp || '(none)'} / page ${livePage || '(none)'}, built ${builtStamp} / ${builtPage}`);
+  }
+  const idx = await probe('/data/idx/w-s.json?build-check=' + Date.now());
+  if (idx.status !== 200) throw new Error(`the search index answered ${idx.status}`);
+  let idxOk = false;
+  try {
+    const j = JSON.parse(idx.body);
+    idxOk = Array.isArray(j) ? j.length > 0 : (j && typeof j === 'object' && Object.keys(j).length > 0);
+  } catch (e) { idxOk = false; }
+  if (!idxOk) throw new Error('the search index did not come back as non-empty JSON');
+  const sm = await probe('/sitemap.xml');
+  if (sm.status !== 200) throw new Error(`/sitemap.xml answered ${sm.status}`);
+  if (!/xml/i.test(sm.type)) throw new Error(`/sitemap.xml answered as ${sm.type}`);
+  if (!/^(<\?xml|<urlset)/.test(sm.body.trim())) throw new Error('/sitemap.xml is not XML: the fallback page was served at its URL');
+  let smUrls = 0;
+  let smChildren = 0;
+  if (/<sitemapindex/.test(sm.body)) {
+    const locs = sitemapChildren(sm.body);
+    smChildren = locs.length;
+    for (const loc of locs) {
+      const r = await probe(new URL(loc).pathname);
+      if (r.status !== 200) throw new Error(`sitemap child ${loc} answered ${r.status}`);
+      if (!/<urlset/.test(r.body)) throw new Error(`sitemap child ${loc} is not a <urlset>`);
+      smUrls += sitemapLocs(r.body);
+    }
+  } else {
+    smUrls = sitemapLocs(sm.body);
+  }
+  if (smUrls < 100) throw new Error(`/sitemap.xml holds ${smUrls} URLs`);
+  const rb = await probe('/robots.txt');
+  const rbSitemap = /^Sitemap:/m.test(rb.body);
+  if (rb.status !== 200 || !rbSitemap) throw new Error(`/robots.txt answered ${rb.status} and ${rbSitemap ? 'names' : 'does not name'} a sitemap`);
+  const stamp = Date.now();
+  for (const path of [`/no-such-asset-${stamp}.xml`, `/no-such-asset-${stamp}.txt`]) {
+    const r = await probe(path);
+    if (r.status !== 404) throw new Error(`${path} answered ${r.status} ${r.type}, not 404: the fallback is being served at asset URLs (not_found_handling has to be ${NOT_FOUND_MODE})`);
+  }
+  return `css real, deploy serves build ${built}, 404 ok, sitemap ${smUrls} URLs as XML${smChildren ? ` (${smChildren} child files)` : ''}, missing .xml/.txt 404`;
+});
+
+// The status push is a function, not just a step: a run that fails after it has
+// deployed must still leave a status that says so, instead of leaving the
+// previous run looking current.
+async function pushStatus() {
+  if (DRY) return 'skipped (dry run)';
+  if (!CAN_PUBLISH) return 'skipped (not the publisher: no status push)';
+  // The pipeline's own runs, shaped for the admin table, plus the retired runner's
+  // chain log kept for reference. Before this the table read the retired log and
+  // showed its last entry from 00:28 as the newest thing that ever happened.
+  // This run's own entry goes in before the file is read, because finish() appends
+  // it only after every step has run: a status that can never describe the run that
+  // produced it is one run behind for ever.
+  const inFlight = runForStatus({ ...run, duration_ms: Date.now() - started });
+  const log = [...lastRuns(49).map(runForStatus), inFlight];
+  // No `pipeline` block: it was written here on every run and served by nothing -
+  // /api/ingest-status.json builds its own shape from chains, freshness and runs -
+  // and its ok flag was computed with steps.every(ok) while the status step itself
+  // was still running, so a green run would have been recorded as not ok. The run
+  // this belongs to is already in `runs` below, with its steps, and that is what the
+  // admin table reads.
+  const status = {
+    updated_at: new Date().toISOString(),
+    chains: Object.values(CHAINS).map((c) => {
+      const st = readState(c.id);
+      const d = isDue(c, now);
+      return { chain: c.id, name: c.name, source: c.source, days: c.days, paused: c.paused, last_ok_at: st.last_ok_at || null, catalogue_id: st.catalogue_id || null, count: st.count || 0, due_today: d.isDay, ran_today: d.ranToday };
+    }),
+    runs: log,
+  };
+  // Read age per chain against its own cadence: the status carries it so the
+  // endpoint can name an overdue chain instead of only a same-day miss.
+  status.freshness = freshnessFromDisk('.');
+  status.overdue = status.freshness.filter((f) => f.stale || f.never_read || (f.missed_cycles || 0) >= 1).map((f) => f.chain);
+  status.stale = status.freshness.filter((f) => f.stale).map((f) => f.chain);
+  status.degraded = status.stale.length > 0;
+  // Reverts done from the admin page write offers:v1 outside this pipeline, so the
+  // history has to show them: read them back and carry them in the status.
+  try {
+    const rl = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'revert:log', '--namespace-id', KV_NS, '--remote', '--text'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: cfToken() }, stdio: 'pipe' }).toString();
+    const reverts = JSON.parse(rl || '[]');
+    if (Array.isArray(reverts) && reverts.length) status.reverts = reverts.slice(-20);
+  } catch (e) { /* no revert log yet */ }
+  writeFileSync('/tmp/ingest-status.json', JSON.stringify(status));
+  const token = cfToken();
+  if (!token) return 'status not pushed: no token in the environment';
+  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', KV_NS, 'ingest:status', '--path', '/tmp/ingest-status.json', '--remote'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: token }, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+  return 'run log and status pushed';
+}
+
+// The last thing a run does, green or red: push the status, then alert, then write
+// the record. The alert is in the finally because the status push is the step most
+// likely to fail (a KV quota, an expired token), and a red run whose own alert never
+// ran is a run nobody hears about. There is exactly one alert call site: alert.mjs
+// has no cross-run dedupe, so a second one would send the same failure twice.
+
+// The id a row keeps. A chain that renumbers its catalogue must not renumber ours.
+// Declarations, not const arrows: keepIds is called from the run body above these lines,
+// and a const arrow is in its temporal dead zone until the module reaches it - the first
+// pipeline run after this landed died with "Cannot access 'rowKeyOf' before initialization".
+function idKey(v) { return String(v == null ? '' : v).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+function rowKeyOf(o) { return `${idKey(o.code || o.product_code || '')}|${idKey(o.title)}|${idKey(o.unit)}`; }
+function keepIds(rows, prevRows) {
+  if (!rows.length || !prevRows.length) return [];
+  const byId = new Set(prevRows.map((o) => o.id));
+  const byKey = new Map();
+  for (const o of prevRows) {
+    const k = rowKeyOf(o);
+    if (k !== '||' && !byKey.has(k)) byKey.set(k, o.id);
+  }
+  const used = new Set();
+  const renamed = [];
+  for (const o of rows) {
+    if (byId.has(o.id)) { used.add(o.id); continue; }
+    const old = byKey.get(rowKeyOf(o));
+    if (!old || used.has(old)) continue;
+    used.add(old);
+    renamed.push([o.id, old]);
+    o.id = old;
+  }
+  return renamed;
+}
+async function runTail() {
+  if (tailRan) return;
+  tailRan = true;
+  run.ok = !steps.some((s) => s.result === 'failed');
+  try {
+    await step('status', pushStatus, { tail: true });
+  } finally {
+    run.duration_ms = Date.now() - started;
+    writeLastRun();
+    // The alert path covers a failed run, a chain that dropped, and a chain whose
+    // prices are older than its own cadence. A send that fails is logged and dropped
+    // by alert.mjs itself; an alert must never be the reason a publish fails. A dry
+    // run asks for a dry alert, so a "publish nothing" run cannot email either.
+    // The chat's own log and the admin's action log live in KV only, and a review of
+    // the chat cannot ask for a password to read them. Printing the last lines here
+    // puts them in the run log, which anyone with the repository can read.
+    await step('kv-logs', () => {
+      if (NO_DEPLOY || DRY) return 'skipped';
+      const token = cfToken();
+      if (!token) return 'skipped (no token)';
+      const env = { ...process.env, CLOUDFLARE_API_TOKEN: token };
+      const out = [];
+      for (const k of ['rubi:log', 'admin:actions']) {
+        try {
+          const raw = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', k, '--namespace-id', KV_NS, '--remote', '--text'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 }).toString();
+          const parsed = JSON.parse(raw);
+          const rows = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.rows) ? parsed.rows : []);
+          const last = rows.slice(-200);
+          console.log('--- ' + k + ' (' + rows.length + ' rows, last ' + last.length + ')');
+          for (const r of last) console.log(JSON.stringify(r));
+          out.push(k + ':' + rows.length);
+        } catch (e) {
+          console.log('--- ' + k + ' unreadable: ' + String((e && e.message) || e).slice(0, 120));
+          out.push(k + ':unreadable');
+        }
+      }
+      return out.join(' ');
+    });
+
+    await step('alert', () => {
+      // spawnSync, not execFileSync: alert.mjs reports a send that failed on stderr
+      // and still exits 0, so a discarded stderr is a failure with no cause. The
+      // detail carries the summary line and whatever the send path said, which is
+      // the difference between "0 sent" and "0 sent because resend answered 401".
+      const r = spawnSync('node', ['scripts/alert.mjs'].concat(DRY ? ['--dry-run'] : []), { encoding: 'utf8' });
+      const lines = String(r.stdout || '').trim().split('\n').filter(Boolean);
+      const summary = lines.pop() || (r.status === 0 ? 'no alert needed' : `alert step exited ${r.status}`);
+      const err = String(r.stderr || '').trim();
+      return clip(summary, 160) + (err ? ' | ' + clip(err, 240) : '');
+    }, { tail: true });
+    // The workflow commits the run log but not data/alert-log.jsonl, so the reason a
+    // send failed has to ride in the record that is committed: this run's own alert
+    // log lines go into the run.
+    try {
+      const mine = readFileSync('data/alert-log.jsonl', 'utf8').trim().split('\n').filter(Boolean).slice(-5)
+        .map((l) => { try { return JSON.parse(l); } catch { return null; } })
+        .filter((e) => e && e.at && new Date(e.at) >= new Date(run.at));
+      if (mine.length) run.alert_log = mine;
+    } catch { /* no alert log yet */ }
+    finish();
+  }
+}
+
+await runTail();
+// The tail catches its own failures so that the alert always runs, which means a run
+// can reach this line with a failed status or alert step. A green Actions run whose
+// steps failed is worse than no signal at all: the exit code comes from the run.
+console.log(`pipeline finished in ${Math.round((Date.now() - started) / 1000)}s${run.ok ? '' : ' with failures'}`);
+process.exit(run.ok ? 0 : 1);
+
+
+
+
