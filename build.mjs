@@ -310,7 +310,27 @@ const dropExpired = (list) => list.filter((o) => !(o.valid && o.valid.end && o.v
 const KIM_IMAGES = (() => {
   try { return JSON.parse(readFileSync('data/kim-images.json', 'utf8')); } catch { return null; }
 })();
-const KIM_FILE = (id) => (KIM_IMAGES && KIM_IMAGES.images && KIM_IMAGES.images[id] ? '/assets/kim/' + id + '.jpg' : null);
+// A chain that renumbers its catalogue mints new ids for the same rows, and the picture
+// collected for a row stays filed under the id it had when it was collected. kimmarket
+// changed every id on 21 December and its 93 pictures stopped being found: the build
+// wrote the files and the cards still showed the placeholder. The redirect map already
+// records old id -> new id, so the picture follows the row to its new address.
+const KIM_BY_CURRENT_ID = (() => {
+  const out = {};
+  if (!KIM_IMAGES || !KIM_IMAGES.images) return out;
+  let redirects = {};
+  try { redirects = JSON.parse(readFileSync('data/id-redirects.json', 'utf8')) || {}; } catch { redirects = {}; }
+  for (const id of Object.keys(KIM_IMAGES.images)) {
+    if (KIM_IMAGES.images[id] && !out[id]) out[id] = id;
+    const now = redirects[id];
+    if (now && KIM_IMAGES.images[id] && !out[now]) out[now] = id;
+  }
+  return out;
+})();
+const KIM_FILE = (id) => {
+  const file = KIM_BY_CURRENT_ID[id];
+  return file ? '/assets/kim/' + file + '.jpg' : null;
+};
 
 // A Kim card with a collected picture points at it; a card that already carries an
 // image of its own keeps that one.
