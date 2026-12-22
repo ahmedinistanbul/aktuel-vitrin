@@ -54,7 +54,12 @@ export const ageHours = (readAt, now = new Date()) => {
 // A stable, unique-per-row part of an offer id. See the note where it is used.
 const codeInUrl = (u) => {
   const s = String(u || '');
-  const m = s.match(/-p-(\d+)(?:[/?#]|$)/) || s.match(/-(\d+)\.html(?:[?#]|$)/) || s.match(/(?:^|\/)(\d{4,})(?:[/?#]|$)/);
+  // A101 writes its product id as `_p-17003905`, not `-p-`, so the hyphen-only pattern
+  // missed every one of its rows and the id fell back to a slug of the whole URL: any
+  // change in that URL minted a new id for the same product. Measured 22 Dec 2026: 0 of
+  // a101's 152 rows matched the old pattern, 152 of 152 match `[-_]p-`, and 118 a101
+  // ids had been regenerated in a single day.
+  const m = s.match(/[-_]p-(\d+)(?:[/?#]|$)/) || s.match(/-(\d+)\.html(?:[?#]|$)/) || s.match(/(?:^|\/)(\d{4,})(?:[/?#]|$)/);
   return m ? m[1] : null;
 };
 const slug = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
