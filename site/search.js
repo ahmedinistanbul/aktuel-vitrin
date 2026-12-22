@@ -358,6 +358,10 @@
   // The page starts this fetch in <head>, before this script is parsed, so the letter
   // file is already travelling while the rest of the page loads.
   var early = (window.__idxFetch && window.__idxFetch[file]) || null;
+  // The head preloads this file, but it may hand over the Response rather than the
+  // parsed body: a build that stored the fetch promise directly made every search say
+  // "nothing found" while the index was fine. Accept either shape.
+  if (early) early = Promise.resolve(early).then(function (v) { return (v && typeof v.json === 'function') ? v.json() : v; });
   var loads = files.map(function (f, i) {
     if (i === 0 && early) return Promise.resolve(early);
     return fetch(f, { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
