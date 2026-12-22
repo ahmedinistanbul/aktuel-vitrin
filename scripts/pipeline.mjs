@@ -879,21 +879,46 @@ await step('publish-guard', () => {
   // now compares ids: a live id that this build does not have at all. Expired offers
   // keep their id in the read until the next catalogue replaces them, so expiry no
   // longer looks like a failure, and a chain that returned nothing still does.
-  const builtIds = new Set(readJson('data/published.json', { offers: [] }).offers.map((o) => o.id));
+  const builtList = readJson('data/published.json', { offers: [] }).offers;
+  const builtIds = new Set(builtList.map((o) => o.id));
   const liveIds = new Set(live.offers.map((o) => o.id));
+  // An id is not a product. A chain that reissues its product codes, or a parser that
+  // learns the real code, keeps the same product on the site under a new id; counting
+  // those as losses made a101's 152 corrected ids look like a catalogue collapse. So a
+  // live id that is absent from this build is looked up by what a shopper sees: the same
+  // chain and the same title. Found with the same price, the id was regenerated; found
+  // at a new price, the offer is still there and its price moved. Neither is a loss.
+  // Only an id with no trace of the product anywhere in the build counts, and the limit
+  // on those is two percent of the live catalogue.
+  const titleKey = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9çğıöşü]+/g, ' ').trim();
+  const builtByTitle = new Map();
+  for (const o of builtList) {
+    const k = o.store + '|' + titleKey(o.title);
+    if (!builtByTitle.has(k)) builtByTitle.set(k, o);
+  }
   const goneOffers = live.offers.filter((o) => !builtIds.has(o.id));
+  let regenerated = 0; let repriced = 0;
+  const noTrace = [];
+  for (const o of goneOffers) {
+    const hit = builtByTitle.get(o.store + '|' + titleKey(o.title));
+    if (!hit) noTrace.push(o);
+    else if (Number(hit.price) === Number(o.price)) regenerated += 1;
+    else repriced += 1;
+  }
   const gone = goneOffers.length;
-  const pct = liveIds.size ? gone / liveIds.size : 0;
-  const goneByChain = perChain(goneOffers);
+  const pct = liveIds.size ? noTrace.length / liveIds.size : 0;
+  const goneByChain = perChain(noTrace);
   const liveCounts = perChain(live.offers);
   const line = Object.keys({ ...liveCounts, ...built }).map((s2) => `${s2} ${liveCounts[s2] || 0}->${built[s2] || 0}`).join(' | ')
-    + ` (${gone} of ${liveIds.size} live ids absent from this build, ${(pct * 100).toFixed(1)}%`;
+    + ` (${gone} of ${liveIds.size} live ids absent from this build: ${regenerated} same product under a new id, ${repriced} same title at a new price, ${noTrace.length} with no trace, ${(pct * 100).toFixed(1)}%`;
   const worst = Object.entries(goneByChain).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} ${v}`).join(', ');
-  // Ten percent is the line between a catalogue moving on and a chain that broke.
-  if (pct > 0.10 && !flag('allow-drop')) {
-    throw new Error(`refusing to publish: ${gone} of ${liveIds.size} live products (${(pct * 100).toFixed(1)}%) are not in this build [${line}; by chain: ${worst})]`);
+  // Two percent of live ids with no trace is the line between a catalogue moving on and
+  // a chain that broke. Regenerated and repriced ids are reported on their own line and
+  // do not count: they are the same products, not losses.
+  if (pct > 0.02 && !flag('allow-drop')) {
+    throw new Error(`refusing to publish: ${noTrace.length} of ${liveIds.size} live products (${(pct * 100).toFixed(1)}%) have no trace in this build [${line}; by chain: ${worst})]`);
   }
-  return line + (gone ? `; by chain: ${worst}) WARNING: published with ${gone} live ids missing` : ')') + (flag('allow-drop') ? ' (drop allowed by --allow-drop)' : '');
+  return line + (noTrace.length ? `; by chain: ${worst}) WARNING: published with ${noTrace.length} live ids untraced` : ')') + (flag('allow-drop') ? ' (drop allowed by --allow-drop)' : '');
 });
 await step('image-guard', () => {
   // A catalogue that lost its pictures is not a smaller catalogue, it is a broken site:
