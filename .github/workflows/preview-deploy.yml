@@ -45,6 +45,11 @@ jobs:
       - name: A root page so the deployment is not empty
         run: |
           printf '%s' '<!doctype html><meta charset="utf-8"><title>proto</title><p>offer page prototype /proto/ar/offer/&lt;id&gt;/' > proto-dist/index.html
+      # wrangler only picks up functions/ from inside the directory it deploys, so the
+      # middleware and the prototype have to travel with the shards. Without this the
+      # preview deploys static files only and the route answers with the root page.
+      - name: Carry the functions with the deployment
+        run: cp -r functions proto-dist/functions
       - name: Deploy the preview branch
         run: npx wrangler pages deploy proto-dist --project-name=aktuel-vitrin --branch=proto --commit-dirty=true
         env:
