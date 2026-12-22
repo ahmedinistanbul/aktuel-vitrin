@@ -937,9 +937,12 @@ await step('dist-gate', () => {
   const home = readFileSync('dist/index.html', 'utf8');
   // Counts are printed the way prices are printed: 9.466, with the Turkish thousands
   // dot. The gate compares numbers, so the separators come off before the comparison.
-  const numOf = (v) => Number(String(v == null ? '' : v).replace(/[.\s\u00a0]/g, ''));
-  const headerCount = numOf((home.match(/class="meta"><span><b class="num">([\d.\s]+)<\/b>/) || [])[1]);
-  const railCount = numOf((home.match(/data-f-store=""><span class="chk__box"><\/span>[^<]*<span class="chk__n num">([\d.\s]+)<\/span>/) || [])[1]);
+  // A count is printed in the page's own language now: 9.419 in Turkish, 9,419 in
+  // Arabic and English, 9 419 in Russian. The gate compares numbers, so every separator
+  // comes off before the comparison, commas included.
+  const numOf = (v) => Number(String(v == null ? '' : v).replace(/[.,\s\u00a0]/g, ''));
+  const headerCount = numOf((home.match(/class="meta"><span><b class="num">([\d.,\s]+)<\/b>/) || [])[1]);
+  const railCount = numOf((home.match(/data-f-store=""><span class="chk__box"><\/span>[^<]*<span class="chk__n num">([\d.,\s]+)<\/span>/) || [])[1]);
   if (!headerCount) throw new Error('the home page carries no offer count');
   if (headerCount !== offerCount) throw new Error(`the home page says ${headerCount} offers, /data/offers.json holds ${offerCount}`);
   if (railCount && railCount !== offerCount) throw new Error(`the filter rail says ${railCount} offers, /data/offers.json holds ${offerCount}`);
