@@ -36,6 +36,21 @@ jobs:
           key: thumbs-${{ hashFiles('data/offers.json') }}
           restore-keys: |
             thumbs-
+      # A dispatched run builds the ref the dispatch names, and checkout@v4 has no ref of
+      # its own: run 51060600115 was dispatched against 4d6e417, four commits behind main,
+      # and rebuilt exactly what the previous run had already published. It reported
+      # success, the data moved, and the HTML did not - which read as a deploy failure for
+      # an hour. A run that is not building main must stop here and say so.
+      - name: Refuse to build a commit that is not main
+        run: |
+          git fetch --quiet --no-tags origin main
+          HEAD_SHA="$(git rev-parse HEAD)"
+          MAIN_SHA="$(git rev-parse origin/main)"
+          echo "HEAD $HEAD_SHA / main $MAIN_SHA"
+          if [ "$HEAD_SHA" != "$MAIN_SHA" ]; then
+            echo "::error::refusing to build: HEAD $HEAD_SHA is not main $MAIN_SHA"
+            exit 1
+          fi
       - name: build, gate, deploy and publish the index
         env:
           SITE_ONLY: '1'
