@@ -129,8 +129,16 @@ function eventsFromWatch() {
   const chains = read('data/chains.json', {});
   const today = istDate();
   const dow = istDow();
+  // A paused chain is not a missing run: it is a chain we took off the site on
+  // purpose, with the reason written next to it. Alerting on it every morning
+  // chases a ghost, and saying nothing hides a decision. So it is skipped here and
+  // listed once, with its reason, in the run log.
+  const paused = [];
   for (const [id, cfg] of Object.entries(chains)) {
-    if (cfg.enabled === false || cfg.paused === true) continue;
+    if (cfg.enabled === false || cfg.paused === true) {
+      paused.push(`${id} - ${cfg.paused_reason || cfg.blocker || 'no reason recorded'}`);
+      continue;
+    }
     const days = cfg.days || [];
     if (!days.includes(dow)) continue;
     const st = read(`data/state/${id}.json`, {});
@@ -147,6 +155,10 @@ function eventsFromWatch() {
         `Run: ${RUN_URL || 'scheduled watch, no link'}`,
       ].join('\n'),
     });
+  }
+  if (paused.length) {
+    console.log('PAUSED (not alerted):');
+    for (const line of paused) console.log('  ' + line);
   }
   return out;
 }
