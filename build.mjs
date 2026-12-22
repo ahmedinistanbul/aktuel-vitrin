@@ -2078,6 +2078,7 @@ window.__idxFetch=window.__idxFetch||{};window.__idxFetch[url]=fetch(url,{creden
 </script>` : ''}
 </head>
 <body data-api="${CHAT_API}" data-lang="${lang}" data-design="${MODERN ? 'v2' : 'v1'}">
+${cookieBar(lang)}
 <a class="skip" href="#main">${esc(lang === 'ar' ? 'تخطَّ إلى المحتوى' : lang === 'tr' ? 'İçeriğe geç' : lang === 'ru' ? 'Перейти к содержимому' : 'Skip to content')}</a>
 ${MODERN ? `<header class="site-head"><div class="wrap site-head__in">
   <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="brand__mark">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
@@ -2199,7 +2200,6 @@ ${scope === 'cat' ? '' : `<div class="chips">${catChips}</div>`}
 <div class="listbar" id="listbar" hidden><a href="${esc(pathFor({ kind: 'list' }, lang))}"><span class="listbar-n">0</span></a></div>
 ${isHome ? `<script id="ui" type="application/json">${chatUi(lang)}</script><script src="/assets/chat.js" defer></script>` : ''}
 <script src="${asset('consent.js')}" defer></script>
-${cookieBar(lang)}
 </body>
 </html>`;
 }
