@@ -1,0 +1,114 @@
+// Çağrı Market (cagri.com) is an online grocery whose shop is a Next.js app: the pages
+// carry no products, but the app talks to its own JSON API, which answers without a
+// login. One POST per 25 products walks the whole catalogue (7306 products on
+// 2026-12-22), so the read is ~293 small requests instead of one per product page.
+//
+// Two prices come back and they are not the same thing:
+//   selling_price   the pack price the shopper pays  -> price
+//   purchase_price  the price per Kg / per Adet, which the site labels in unit_price_info
+//                   -> unit_price, used as published (no arithmetic of our own)
+// A row with no pack price is skipped and counted; nothing is published with a guess.
+import { classifyBim } from '../../../pipeline/taxonomy.mjs';
+import { decode } from '../../../pipeline/parse.mjs';
+
+const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: contact@aktuel-vitrin.pages.dev)';
+const API = 'https://api.cagri.com/product/product/all/WEB';
+const IMAGE_BASE = 'https://images.cagri.com/';
+// Pages are 1-based: page=0 and page=1 both answer the first page, and the last page is
+// the only short one. Walking from 0 therefore repeats the first page and misses the end.
+const PAGE = 25;          // the API's fixed page size
+// Pages are walked one at a time: parallel requests against this API return overlapping
+// pages (measured 2026-12-22: 4 at a time gave 1903 duplicates and ~1900 products that
+// never appeared), while a sequential walk gives every product exactly once.
+const GAP_MS = 60;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+class Throttled extends Error {}
+
+async function page(n, tries = 3) {
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch(`${API}?page=${n}`, {
+      method: 'POST',
+      headers: { 'User-Agent': UA, 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: '{}',
+      signal: AbortSignal.timeout(25000),
+    });
+    if (res.status === 403 || res.status === 405 || res.status === 429) throw new Throttled(`HTTP ${res.status} on page ${n}`);
+    if (res.ok) return res.json();
+    if (attempt >= tries) throw new Error(`HTTP ${res.status} on page ${n}`);
+    await sleep(600 * attempt);
+  }
+}
+
+function offerOf(p) {
+  const price = Number(p.selling_price);
+  const title = decode(String(p.name || '').trim());
+  if (!title || !(price > 0)) return null;
+  const img = (p.images && p.images[0] && p.images[0].path) || '';
+  const per = String(p.unit_price_info || '').trim();
+  const unitPrice = per && Number(p.purchase_price) > 0
+    ? { value: Math.round(Number(p.purchase_price) * 100) / 100, unit: per === 'Kg' ? 'kg' : per === 'Lt' || per === 'L' ? 'L' : 'adet' }
+    : null;
+  return {
+    id: 'cagri-' + p.id,
+    store: 'cagri',
+    title,
+    brand: '',
+    unit: '',
+    price,
+    old_price: null,
+    discount_pct: null,
+    unit_price: unitPrice,
+    image: img ? IMAGE_BASE + img : '',
+    url: p.seo && p.seo.slug ? 'https://www.cagri.com/' + p.seo.slug : 'https://www.cagri.com/',
+    source_url: API,
+    category: classifyBim(title, ''),
+    valid: null,
+    catalog: 'Çağrı Online Market',
+  };
+}
+
+export default {
+  id: 'cagri',
+  name: 'Çağrı Market',
+  source: 'https://www.cagri.com/',
+  days: [0, 1, 2, 3, 4, 5, 6],
+  async fetchCatalogue() {
+    let first;
+    try { first = await page(1); }
+    catch (e) { if (e instanceof Throttled) return { offers: [], blocker: 'cagri is throttling the reader: ' + e.message }; throw e; }
+    const count = Number(first.count) || 0;
+    const offers = [];
+    const seen = new Set();
+    let skipped = 0, duplicates = 0;
+    const take = (p) => {
+      const o = offerOf(p);
+      if (!o) { skipped++; return; }
+      // The catalogue can shift between pages while we walk it, so a product seen twice
+      // is dropped by id and counted rather than published twice.
+      if (seen.has(o.id)) { duplicates++; return; }
+      seen.add(o.id);
+      offers.push(o);
+    };
+    for (const p of first.data || []) take(p);
+    const pages = Math.ceil(count / PAGE);
+    for (let n = 2; n <= pages; n++) {
+      let r = null;
+      try { r = await page(n); }
+      catch (e) {
+        if (e instanceof Throttled) return { offers: [], blocker: 'cagri throttled the reader mid-crawl: ' + e.message };
+        throw e;
+      }
+      for (const p of (r && r.data) || []) take(p);
+      await sleep(GAP_MS);
+    }
+    if (!offers.length) throw new Error('no priced products read from ' + API);
+    return {
+      catalogueId: 'cagri-online-market',
+      offers,
+      cards: count,
+      skipped,
+      duplicates,
+    };
+  },
+};
