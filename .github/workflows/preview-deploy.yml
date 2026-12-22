@@ -1,0 +1,52 @@
+name: preview
+
+# Deploy a prototype to a preview URL, not to the site.
+#
+# The offer pages are one HTML file each (9,598 today) against a 20,000-file Pages
+# limit, so a chain with a 4,184-product catalogue cannot be published as pages. The
+# prototype renders an offer page from a sharded catalogue in functions/_proto.js, and
+# this workflow is how it gets somewhere it can be measured: a preview deployment with
+# only the shards and the function, no full build, in about a minute.
+#
+# It never touches production: --branch=proto deploys to the preview alias of that
+# branch, and production stays on main.
+# A push that changes the prototype is the trigger: the commit that changes the
+# function is the same commit that measures it, and nobody has to press a button in
+# a UI that may not render. The deploy line below is the only deploy in this file and
+# it names --branch=proto, so production (branch main) is never touched.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'functions/**'
+      - 'scripts/shards.mjs'
+      - 'data/offers.json'
+      - '.github/workflows/preview.yml'
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'branch or sha to deploy as a preview'
+        required: false
+        default: 'main'
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Shard the catalogue
+        run: node scripts/shards.mjs proto-dist/data
+      - name: A root page so the deployment is not empty
+        run: |
+          printf '%s' '<!doctype html><meta charset="utf-8"><title>proto</title><p>offer page prototype /proto/ar/offer/&lt;id&gt;/' > proto-dist/index.html
+      - name: Deploy the preview branch
+        run: npx wrangler pages deploy proto-dist --project-name=aktuel-vitrin --branch=proto --commit-dirty=true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
