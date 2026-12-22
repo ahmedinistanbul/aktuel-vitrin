@@ -115,9 +115,16 @@
   }
   try { var inline = JSON.parse((document.getElementById('page-data') || {}).textContent || '[]'); if (inline && inline.length) index(inline); } catch (e) {}
   var SRC = document.documentElement.getAttribute('data-offers-src') || '/data/page.json';
-  fetch(SRC, { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : []; })
+  // The catalogue is 3.1 MB (554 KB brotli) and only the list bar needs it, yet every
+  // visitor downloaded and parsed it at 219 ms - inside the window where the first
+  // picture is trying to paint. It is fetched when the browser is idle instead: the
+  // data still arrives, just not ahead of the paint.
+  var whenIdle = window.requestIdleCallback || function (f) { return setTimeout(f, 1500); };
+  whenIdle(function () {
+    fetch(SRC, { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : []; })
     .then(function (j) { if (!Object.keys(byId).length) index(j); computeCompare(); render(); })
-    .catch(function () {});
+      .catch(function () {});
+  }, { timeout: 3000 });
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
 
