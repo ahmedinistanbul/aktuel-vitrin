@@ -1,28 +1,20 @@
 {
  "chain": "hakmarexpress",
  "source_url": "https://hakmarexpress.com.tr/kataloglar",
- "catalog": "Kırtasiye Kataloğu; 15-28 Aralık 2026; 22 Aralık 2026-4 Ocak 2027; Perşembe Aktüel Ürünler; 10 Aralık 2026; 17 Aralık 2026; 24 Aralık 2026; Haftanın Fırsatları; 22-28 Aralık 2026",
+ "catalog": "Kırtasiye Kataloğu; 22 Aralık 2026-4 Ocak 2027; Perşembe Aktüel Ürünler; 10 Aralık 2026; 17 Aralık 2026; 24 Aralık 2026; Haftanın Fırsatları",
  "valid_until": "2027-01-07",
- "read_at": "2026-12-21T20:20:12Z",
+ "read_at": "2026-12-22T04:56:13Z",
  "read_by": "PDF text layer, two independent readers (PyMuPDF, pdftotext -raw)",
  "method": "pdf-text",
  "partial": true,
  "stats": {
-  "offers_read": 276,
-  "published": 256,
-  "dropped_unreadable": 20,
+  "offers_read": 228,
+  "published": 210,
+  "dropped_unreadable": 18,
   "catalogues": [
    {
     "header": "Kırtasiye Kataloğu",
     "group": "Mağazadan Teslim",
-    "read": 32,
-    "published": 31,
-    "ended": "2026-12-22T00:00:00+03:00",
-    "pdf": "https://eticaret.s3.us-east-1.amazonaws.com/content/catalog/27ddff5d-142d-43b9-9560-4de9fcd94ad5.pdf"
-   },
-   {
-    "header": "15-28 Aralık 2026",
-    "group": "Salı Aktüel Ürünler",
     "read": 29,
     "published": 29,
     "ended": "2026-12-29T00:00:00+03:00",
@@ -71,14 +63,6 @@
    {
     "header": "Haftanın Fırsatları",
     "group": "Perşembe Aktüel Ürünler",
-    "read": 16,
-    "published": 15,
-    "ended": "2026-12-22T00:00:00+03:00",
-    "pdf": "https://eticaret.s3.us-east-1.amazonaws.com/content/catalog/33ab4ef4-d5ec-43da-8e10-db7afe2999a5.pdf"
-   },
-   {
-    "header": "22-28 Aralık 2026",
-    "group": "Haftanın Fırsatları",
     "read": 20,
     "published": 20,
     "ended": "2026-12-29T00:00:00+03:00",
@@ -86,1799 +70,1477 @@
    }
   ]
  },
- "count": 256,
+ "count": 210,
  "items": [
-  {
-   "title": "Ayran 6x195 ml Tombul Eker",
-   "price": 89.5,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Kek Karamel Vanilya 35 g Ole Today",
-   "price": 11.5,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Yoğurt Az Yağlı Kova 3000 g İçim",
-   "price": 149.0,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Glutensiz Karabuğday Patlağı 100 g Muni",
-   "price": 45.0,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Süzme Peynir Yarım Yağlı Laktozsuz 500 g Bahçıvan",
-   "price": 139.0,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Labne Laktozsuz 180 g Bahçıvan",
-   "price": 69.5,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Puding Çikolatalı 500 g Eker",
-   "price": 69.5,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Yoğurt Süprix 90 g Danone",
-   "price": 52.5,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Sucuk Kangal Dana 250 g Cumhuriyet",
-   "price": 329.0,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Pastırma Çemeni Sıyrılmış 90 g Cumhuriyet",
-   "price": 229.0,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Hazır Piliç Döner İskender Soslu 500 g Lezita",
-   "price": 149.0,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Sos Acı 270 g Elmas Hanım",
-   "price": 69.5,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Meyve Püresi 100 g Yaban Mersinli Goodies Hero Baby",
-   "price": 75.0,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Cevizli Sucuk 400 g Gaffaroğlu",
-   "price": 119.0,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Cevizli Muska 400 g Gaffaroğlu",
-   "price": 109.0,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Çerez Kabuklu Ceviz 1 kg Halis  499,00 Toz Deterjan",
-   "price": 249.0,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Bar Protein Çikolatalı 50 g Trio Move",
-   "price": 59.0,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Bar Hindistan Cevizli 32 g Pike Tempo",
-   "price": 24.5,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Bar Krokan Antep Fıstıklı 40 g Tempo",
-   "price": 99.0,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Çikolata Tablet Bitter %85 80 g Doruk",
-   "price": 69.5,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Tahin Çifte Kavrulmuş 1000 g Torku",
-   "price": 199.0,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Bisküvi Kakaolu 184 g Biskrem Extra Ülker",
-   "price": 44.5,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Çikolata Bademli Sütlü 80 g Grandis",
-   "price": 49.0,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Sos Çemen",
-   "price": 59.5,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Yumuşak Şeker Figürlü 20 g Origin ADET",
-   "price": 15.0,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Ceviz+Tahin Kreması 320 g Friggy",
-   "price": 119.0,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Leblebi Kreması 320 g Friggy",
-   "price": 119.0,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Hijyenik Ped Mega Gece 30’lu Molped",
-   "price": 279.0,
-   "old_price": null,
-   "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Kek Mini Çilekli 34’lü 510 g Kekstra Ülker",
-   "price": 195.0,
-   "old_price": null,
-   "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Şampuan 600 ml Clear Orman Meyveli",
-   "price": 349.0,
-   "old_price": null,
-   "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Bar Çikolatalı Sütlü 10’lu 250 g Cino",
-   "price": 89.0,
-   "old_price": null,
-   "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
   {
    "title": "Tıraş Bıçağı 3 Bıçak 10’lu Samurai Derby",
    "price": 149.0,
    "old_price": 285.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Parfüm Kadın Edp 50 ml Prize ADET",
    "price": 119.0,
    "old_price": 165.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Parfüm Erkek Edp 50 ml Prize",
    "price": 119.0,
    "old_price": 165.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Parfüm Erkek 50 ml +Deodorant 100 ml Jagler Hunca",
    "price": 239.0,
    "old_price": 279.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Deodorant Erkek 150 ml Nivea",
    "price": 129.0,
    "old_price": 289.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Roll-On Erkek 50 ml Nivea",
    "price": 129.0,
    "old_price": 289.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Deodorant Kadın 150 ml Emotion",
    "price": 129.0,
    "old_price": 245.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Deodorant Erkek-Kadın 150 ml Rexona",
    "price": 179.0,
    "old_price": 289.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Saç Bakım Yağı 100 ml Bioblas",
    "price": 179.0,
    "old_price": 249.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Sıvı Saç Kremi Kolajen 200 ml Bioblas",
    "price": 149.0,
    "old_price": 179.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Saç Spreyi Turuncu 250 ml Morfose",
    "price": 149.0,
    "old_price": 189.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Saç Boyası Çeşitleri 2x50 g Sea Color",
    "price": 129.0,
    "old_price": 162.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Tıraş Köpüğü 200 ml Arko",
    "price": 119.0,
    "old_price": 155.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oda Kokusu Bambu 100 ml Prize",
    "price": 69.5,
    "old_price": 89.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oda Spreyi 500 ml Pereja",
    "price": 199.0,
    "old_price": 269.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Tıraş Bıçağı 2 Bıçak Lady 5’li Derby",
    "price": 59.5,
    "old_price": 105.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Duş Jeli",
    "price": 69.5,
    "old_price": 99.9,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oje Çeşitleri Breathing Color Flormar",
    "price": 39.5,
    "old_price": 49.9,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oje Çeşitleri 13 ml Pastel",
    "price": 39.5,
    "old_price": 49.9,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Aseton Çeşitleri 130 ml Gabrini",
    "price": 29.5,
    "old_price": 45.9,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Cımbız Lionesse",
    "price": 39.5,
    "old_price": 49.5,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Tüy Dökücü Krem 100 ml Classic Veet",
    "price": 169.0,
    "old_price": 249.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Ağda Bandı",
    "price": 169.0,
    "old_price": 249.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Sabun Güzellik 90 g Dove ADET",
    "price": 59.5,
    "old_price": 79.5,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Hijyenik Ped Platinum Orkid",
    "price": 89.9,
    "old_price": 160.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Prezervatif 12’li Okey",
    "price": 149.0,
    "old_price": 249.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Deodorant Erkek 150 ml Axe ADET",
    "price": 199.0,
    "old_price": 319.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Saç Boyası Yoğun Renkler /Doğal Renkler",
    "price": 119.0,
    "old_price": 199.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Deodorant Kadın 150 ml Nivea",
    "price": 129.0,
    "old_price": 289.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Bar Protein Tiramisu Aromalı 50 g Proteinocean",
    "price": 69.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Protein Tozu Whey 200 g",
    "price": 599.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Fıstık Ezmesi",
    "price": 139.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Hazır Yemek Aşure 200 g Burcu",
    "price": 59.5,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Yumuşak Şeker 120 g Ice Cream Bebeto",
    "price": 45.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kruvasan Fındık/Vanilya 6’lı 240 g Today",
    "price": 89.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Eski Kaşar Trakya 300 g Sancak",
    "price": 199.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Sucuk Dana Kangal 700 g Çapanoğlu",
    "price": 525.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Et Kuru Dana Füme 60 g Çapanoğlu",
    "price": 199.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Et Dana Füme 60 g Çapanoğlu",
    "price": 99.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Konserve Madımak",
    "price": 159.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Marmelat Kuşburnu 370 g Kazova",
    "price": 69.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Jalapeno Biber-Kiraz 200 g Ziyafe",
    "price": 79.5,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Hazır Meze Humus 200 g Mezzet",
    "price": 55.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Hazır Meze Çeşitleri 200 g Mezzet",
    "price": 59.5,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Sos Makarna 310 g Burcu ADET",
    "price": 39.5,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Zeytin Salatası 180 g Ziyafe",
    "price": 55.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Fındık Kreması Bitter Çikolata 400 g Gürsoy",
    "price": 149.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Çikolata Bitter Kaplamalı Sticks 80 g Doruk",
    "price": 59.5,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Bisküvi Cookie Sade&Çikolata 180 g Onefis",
    "price": 99.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Gofret Çikolatalı Veni 110 g Biscolata Şölen",
    "price": 39.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Bar Meyveli Fındıklı Çikolatalı 35 g Choco Fellas",
    "price": 45.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Bar Protein Hindistan Cevizi Çikolata 50 g High Pro Fellas",
    "price": 79.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Bar Tahıl Kırmızı Meyve 25 g Corny",
    "price": 29.5,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Bar Protein Bitter Çikolata Portakal 45 g Corny",
    "price": 49.5,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Çikolata Sütlü Takvim 140 g Elit",
    "price": 199.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Tereyağ Tava 750 g Çamlıbel",
    "price": 499.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Draje Şeker 75 g Moodi ADET",
    "price": 29.5,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Maden Suyu Sade 6x200 ml Avşar",
    "price": 55.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Tahin 1000 g Seyidoğlu",
    "price": 349.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Pekmez Üzüm/Dut 1300 g Seyidoğlu",
    "price": 349.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Gofret Sütlü 8’li 224 g 1927 Nestle",
    "price": 208.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Çamaşır Suyu Ultra 750 ml Ace",
    "price": 89.9,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Çok Amaçlı Organizer",
    "price": 149.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Sütlaç Kase • 4’Lü Geleneksel Dokusuyla Sofralarınıza Doğallık Katan Bu",
    "price": 89.9,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Granit Wok Tava • 3 Mm Kalınlık • Isıya Duyarlı Taban",
    "price": 499.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Paslanmaz Süzgeç • Kullanım: Pirinç Ve Makarna Gibi",
    "price": 129.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Nakış Desenli Kutu • Çok amaçlı kutu, ev ve kişisel eşyaları düzenlemenin yanı sıra hava alma",
    "price": 149.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Echo 6’lı Çay Bardağı",
    "price": 199.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Mini Ütü Masası • Buhar Geçirici Perfore Sac Tabla",
    "price": 449.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Uyku Tulumu • 190 x75 cm",
    "price": 499.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Yazı Tahtası",
    "price": 39.95,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Otopark Super Garaj • 42 Parça",
    "price": 499.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Ahşap Metal Araba Rafı",
    "price": 299.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Canavarlı Araba",
    "price": 99.9,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Sürtmeli Kamyon",
    "price": 129.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Blok Parça Çeşitleri",
    "price": 299.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Borcam Kapaklı",
    "price": 249.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Premium Borcam Tepsi",
    "price": 399.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kestane Çizici",
    "price": 79.9,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kışlık Yetişkin Tüylü Eldiven • Standart Beden",
    "price": 79.9,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Erkek Kışlık Gömlek • M-L-XL Bedenler",
    "price": 459.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Yazı Tahtası",
    "price": 199.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Pelüş Dokunmatik Piyano Çalan",
    "price": 399.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Triggle Akıl Zeka Oyunu • 2- 4 Oyuncu • Şekilleri Keşfet,",
    "price": 179.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Altını Islatan Bebek Mila • Sesli",
    "price": 499.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Bebek Deniz Kızı",
    "price": 399.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Satranç Mıknatıslı Katlanabilir • 25,5x13x4 Cm",
    "price": 299.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kadın Tüylü Kazak",
    "price": 429.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Yetişkin Tüylü Bere",
    "price": 145.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kışlık Kadın Terlik • 36-39 Numaralar",
    "price": 299.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Yetişkin Tüylü Atkı ADET",
    "price": 219.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Visko Ortopedik Yastık • 60x40x13 Cm",
    "price": 699.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Laura Battaniye • 130x170 Cm",
    "price": 529.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kadın Alt Pijama • M-L-XL-2XL",
    "price": 139.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kadın Boğazlı Kazak • M-L Bedenler",
    "price": 529.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kadın-Erkek Termal Çorap",
    "price": 55.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Termal Kar Maskesi",
    "price": 59.9,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kadın Yumoş Çorap",
    "price": 199.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Ekose Düz Şal",
    "price": 219.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Super Soft Çift Kişilik Battaniye • 180x220 Cm",
    "price": 389.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Patiklik Yumak İp",
    "price": 105.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kadın-Erkek Bere Çeşitleri •  Standart Beden",
    "price": 85.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Siperli Bere",
    "price": 129.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kadın-Erkek-Çocuk Eldiven Çeşitleri •  Standart Beden",
    "price": 45.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Polar Boyunluk • Standart Beden",
    "price": 49.95,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Metal Çerezlik",
    "price": 19.95,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Ampul Led Rgb • Türkiyede Üretilmiştir • DIM Edilebilir  • Uzaktan Kumandalı",
    "price": 129.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Meyve Sebze Bıçak • Günlük Kullanım İçin İdeal • Paslanmaz",
    "price": 99.9,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kapaklı Servis Sunumluk",
    "price": 99.9,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Çay Bardağı Kulplu",
    "price": 179.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Generation Tabak 6’lı",
    "price": 229.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Luzia Meşrubat Bardağı",
    "price": 179.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Venedik Kayık Tabak",
    "price": 279.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Venedik Kayık Tabak",
    "price": 199.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Venedik Kayık Tabak FARKLI DESENLERDE",
    "price": 169.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Yastık Çeşitleri ADET",
    "price": 249.0,
    "old_price": null,
    "page": 3,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Yastık Çeşitleri ADET",
    "price": 299.0,
    "old_price": null,
    "page": 3,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Metal Jeep",
    "price": 999.0,
    "old_price": null,
    "page": 3,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Bebek Elbiseli Drape",
    "price": 379.0,
    "old_price": null,
    "page": 3,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Bebek Et Altını Islatan • 1 Adet Biberon • 1 Adet",
    "price": 649.0,
    "old_price": null,
    "page": 3,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Ahşap Denge Oyunu • 54 Parça",
    "price": 179.0,
    "old_price": null,
    "page": 3,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Ağaç Tepe Yıldızı Kırmızı",
    "price": 79.9,
    "old_price": null,
    "page": 3,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Ağaç Süsü 6’lı Top",
    "price": 149.0,
    "old_price": null,
    "page": 3,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Ağaç Süsü Davul 12’li",
    "price": 79.9,
    "old_price": null,
    "page": 3,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kızma Birader Premium",
    "price": 279.0,
    "old_price": null,
    "page": 3,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kukina Demet",
    "price": 109.0,
    "old_price": null,
    "page": 3,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kalın Sim Süs 6,5 Cm",
    "price": 29.95,
    "old_price": null,
    "page": 3,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Konfeti Karnaval",
    "price": 49.95,
    "old_price": null,
    "page": 3,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Süslü Gözlük Kombini",
    "price": 159.0,
    "old_price": null,
    "page": 3,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kürdan Çatal Kokteyl 9 Cm 100’lü",
    "price": 29.95,
    "old_price": null,
    "page": 3,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Yılbaşı Kaligrafi Mutlu Yıllar",
    "price": 39.95,
    "old_price": null,
    "page": 3,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kar Spreyi",
    "price": 79.9,
    "old_price": null,
    "page": 3,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kozalak Natürel Süs 12’li",
    "price": 79.9,
    "old_price": null,
    "page": 3,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Yılbaşı Seti 3’lü",
    "price": 149.0,
    "old_price": null,
    "page": 3,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Kelime Üretme Oyunu",
    "price": 129.0,
    "old_price": null,
    "page": 3,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Katyon Şapka 3’lü Set ADET",
    "price": 29.95,
    "old_price": null,
    "page": 3,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Bilgi Çarkı • Ürün Ölçüsü:",
    "price": 249.0,
    "old_price": null,
    "page": 3,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Ağaç Süsü Beyaz Yıldız",
    "price": 79.9,
    "old_price": null,
    "page": 3,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Mum 10’lu El Yapımı ADET",
    "price": 119.0,
    "old_price": null,
    "page": 3,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "El Yapımı Dekoratif Sabun",
    "price": 119.0,
    "old_price": null,
    "page": 3,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Pelüş Çeşitleri ADET",
    "price": 349.0,
    "old_price": null,
    "page": 3,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Yılbaşı Mum Set ADET • MNY157",
    "price": 399.0,
    "old_price": null,
    "page": 3,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Pelüş Top Zıplayan",
    "price": 149.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Lisanslı Metal Araba Çeşitleri Çek Bırak ADET • Ölçek 1:38",
    "price": 299.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Kart Oyunları",
    "price": 99.9,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Çek-Bırak Mini Arabalar",
    "price": 49.95,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Bebek Renkli Saçlı",
    "price": 379.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Erkek Sweat • Bisiklet Yaka",
    "price": 549.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Erkek Termal Fanila • Isıyı İçerde Tutar • Bakteri Barındırmaz • Alerji Yapmaz",
    "price": 249.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Erkek Termal Tayt • Isıyı İçerde Tutar • Bakteri Barındırmaz • Alerji Yapmaz",
    "price": 229.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kadın Termal Tayt • Isıyı İçerde Tutar • Bakteri Barındırmaz • Alerji Yapmaz",
    "price": 209.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kadın Örme Patik",
    "price": 95.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Nano Soft Microfiber Yorgan",
    "price": 1199.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Bebek Patik",
    "price": 49.95,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Dinozorlu Beyblade",
    "price": 229.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Evcil Hayvanlar &Taşıma Bavulu",
    "price": 199.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Araba Mini",
    "price": 99.9,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Çantalı Güzelik Set",
    "price": 129.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Erkek Alt Eşofman • M-L-XL-XXL Bedenlerde",
    "price": 549.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kadın Kışlık Pantolon • Standart Beden",
    "price": 299.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kadın Alt Eşofman Düz -Lastikli Paça",
    "price": 549.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Saklama Kabı • Pratik Kapaklı • Tazelik,",
    "price": 99.9,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Bardak Set Gaia • 18 Parça • 110 Cc",
    "price": 349.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Milano Döküm Sahan Set • Ürün Ölçüleri: Büyük: 22 Cm",
    "price": 999.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Karaoke Speaker",
    "price": 599.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kilitli Saklama Kabı",
    "price": 129.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kulplu Kare Tepsi Borcam",
    "price": 149.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kapaklı Askılı Kova • Dolap Kapağına Asılabilen Yapısı Sayesinde Yerden",
    "price": 99.9,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Pedallı Çöp Kovası • 8 Litre Kapasite • Pedallı, El Değmeden Açılabilen Kapak",
    "price": 199.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Çelik Servis Gereçleri • Materyal: Bambu, 304 Çelik",
    "price": 149.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Top Soft Yumuşak ADET",
    "price": 149.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Direksiyon • Müzikli Ses • Motor Sesi,",
    "price": 149.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Yapı Kale Seti",
    "price": 499.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Raket Set Fileli",
    "price": 169.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Piyano • 22 Tuş • Hayvan Sesleri, Nota Sesi,",
    "price": 249.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Duo Tuvalet Fırçası • Dayanıklı Ve",
    "price": 129.0,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Figürlü Silgi Deniz Kızı- Sevimli Araçlar",
    "price": 99.9,
    "old_price": null,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Sıcak Su Torbası • Polarlı",
    "price": 105.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kadın Tüylü Patik Çorap • 36-40 Numaralar Arası",
    "price": 69.9,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Şönil Kadın Soket Çorap • 36-40 Numaralar Arası",
    "price": 55.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Sürtmeli Savunma Araçları",
    "price": 149.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kadın Süet Tek Alt • M-L-XL-2XL Bedenler",
    "price": 189.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Kadın Battal Süet Alt • Standart Beden",
    "price": 189.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Hayalet Sütyen • Lazer Kesim",
    "price": 399.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Tezgah Bezi 3’lü FARKLI RENKLERDE",
    "price": 99.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Jakarlı Havlu • 30x40 Cm",
    "price": 35.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Yetişkin Kapüşonlu Sweat Şardonlu",
    "price": 699.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Erkek Boxer • Penye Kumaş",
    "price": 95.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Baston Puset • 50 cm Yükseklik,",
    "price": 299.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Oyuncak Goo Jit Zu Spider-Man Mini",
    "price": 249.0,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Çamaşır Suyu Ultra 3240 ml Domestos",
-   "price": 189.0,
-   "old_price": 295.0,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Fındık Kreması %13,5 700 g Banada Torku",
-   "price": 199.0,
-   "old_price": 259.0,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Ayçiçek Yağı 5 L Orkide",
-   "price": 459.0,
-   "old_price": 515.0,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Pirinç Osmancık 2,5 kg Rençber",
-   "price": 179.0,
-   "old_price": 189.75,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Soğuk Çay Şeftali 2,5 L Didi",
-   "price": 59.0,
-   "old_price": 75.0,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Şampuan 500 ml Blendax",
-   "price": 89.9,
-   "old_price": 175.0,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Makarna 500 g Nuh’un Ankara",
-   "price": 29.5,
-   "old_price": 36.5,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Sucuk Dana Parmak 500 g Çapanoğlu",
-   "price": 309.0,
-   "old_price": 389.0,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Zeytin Siyah Jumbo 600 g Haktat 261-290 Kalibre",
-   "price": 109.0,
-   "old_price": 139.0,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Bitki Çayı 20’li 22-36 g Doğadan",
-   "price": 79.0,
-   "old_price": 125.0,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Bulaşık Makine Kapsülü 30’lu Sparx",
-   "price": 199.0,
-   "old_price": 259.0,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Yumuşatıcı Extra Konsantre 1440 ml Yumoş",
-   "price": 189.0,
-   "old_price": 299.0,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Yüzey Temizlik Havlusu 100’lü Sleepy",
-   "price": 99.9,
-   "old_price": 119.0,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Yüzey Temizlik Havlusu Beyaz Sabun 100’lü Sleepy",
-   "price": 99.9,
-   "old_price": 129.0,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
-  },
-  {
-   "title": "Siyah Çay 1000 g Doğuş",
-   "price": 329.0,
-   "old_price": 399.0,
-   "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Zeytinyağı Riviera Yemeklik 1 L Komili",
    "price": 219.0,
    "old_price": 279.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Ayçiçek Yağı 5 L Olin",
    "price": 489.0,
    "old_price": 512.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Ayçiçek Yağı 5 L Biryağ",
    "price": 489.0,
    "old_price": 520.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Şampuan 1000 ml Bioblas",
    "price": 199.0,
    "old_price": 269.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Zeytinyağı Sızma Yumuşak 1 L Komili/ Natürel Sızma 1 L Kristal",
    "price": 259.0,
    "old_price": 359.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Bisküvi Kremalı 8’li 488 g Ülker",
    "price": 79.5,
    "old_price": 127.5,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Bisküvi Bebe 4’lü 800 g Ülker",
    "price": 119.0,
    "old_price": 199.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Çikolata 33 g Napoliten Ülker",
    "price": 32.5,
    "old_price": 44.5,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Zeytin Siyah Seçme 1,3 kg Haktat 321-350 Kalibre",
    "price": 159.0,
    "old_price": 219.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Toz Deterjan Ultra Beyaz 4 kg Bingo",
    "price": 269.0,
    "old_price": 324.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Bulaşık Makine Kapsülü 40’lı Pro Max Bingo",
    "price": 269.0,
    "old_price": 345.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Olgunlaştırılmış Peynir Trakya 600 g Ünal",
    "price": 319.0,
    "old_price": 419.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Gazlı Içecek 3 L Cola Turka",
    "price": 75.0,
    "old_price": 90.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Gazlı İçecek Gazoz 1,5 L Çamlıca",
    "price": 49.0,
    "old_price": 65.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Gazlı İç ecek 1,5 L Fanta",
    "price": 65.0,
    "old_price": 79.5,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Sucuk Dana 400 g Kasap Fermente Beşler",
    "price": 299.0,
    "old_price": 379.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Közlenmiş Biber 560 g Burcu",
    "price": 75.0,
    "old_price": 95.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Közlenmiş Patlıcan 540 g Burcu",
    "price": 45.0,
    "old_price": 65.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Soğuk Çay Şeftali 2 L Lipton",
    "price": 69.0,
    "old_price": 85.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   },
   {
    "title": "Turşu Biberiye 325 g Ev",
    "price": 42.0,
    "old_price": 62.0,
    "page": 1,
-   "read_at": "2026-12-21T20:20:12Z"
+   "read_at": "2026-12-22T04:56:13Z"
   }
  ]
 }
