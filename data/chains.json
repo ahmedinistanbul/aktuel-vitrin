@@ -203,25 +203,27 @@
       5,
       6
     ],
-    "enabled": true,
+    "enabled": false,
     "file_fed": true,
     "min_products": 8,
     "source": "https://brosurler.metro-tr.com/",
     "scope": "only rows whose flyer card states an explicit unit price (\"100 g fiyatı: X TL\"), published as the price per 100 g; the arithmetic pack_price x 100 / grams = unit price must hold within 1%",
-    "note": "Metro is a cash&carry and prices the case. Case-price rows (\"Adet fiyatı\" beside a case price) are excluded on purpose; what is published is the unit price per 100 g."
+    "note": "Metro is a cash&carry and prices the case. Case-price rows (\"Adet fiyatı\" beside a case price) are excluded on purpose; what is published is the unit price per 100 g.",
+    "paused_reason": "paused 22 Dec 2026: the flyer read gives text only, so all 12 offers published with no picture. Off the site until the flyer pages are cropped per row."
   },
   "onurmarket": {
     "name": "Onur Market",
     "days": [
       3
     ],
-    "enabled": true,
+    "enabled": false,
     "source": "https://kurumsal.onurmarket.com/tr/kampanyalar/insertlerimiz?region=istanbul",
     "scope": "weekly insert PDF (page pictures), read by OCR: two independent reads must agree on the price and on the name, and the row is published only when they do; rows that do not agree are dropped and counted. A partial read is published and marked with the counts, because a small honest read beats no read",
     "file_fed": true,
     "min_products": 1,
     "ocr_note": "17 pages, 153 badges: 76 prices agreed, 38 names agreed, 18 offers published, 135 dropped as unreadable (photos pages where the name sits over the picture cannot be paired to the badge). Counts are stored in the chain file under stats and travel to the store page",
-    "partial_ok": true
+    "partial_ok": true,
+    "paused_reason": "paused 22 Dec 2026: the catalogue is a page-image PDF with no text layer, so the 18 rows carry no picture. Off the site until the pages are cropped per row."
   },
   "kimmarket": {
     "name": "Kim Market",
@@ -284,13 +286,14 @@
       5,
       6
     ],
-    "enabled": true,
+    "enabled": false,
     "source": "https://hakmarexpress.com.tr/kataloglar",
     "scope": "flyer catalogue read from the chain's own catalogue index: the catalogues running today are downloaded as PDFs and read with two independent text readers (PyMuPDF, pdftotext -raw); a row is published only when both agree on the price and the name, and the counts travel with the file",
     "min_products": 1,
     "file_fed": true,
     "partial_ok": true,
-    "ocr_note": "21 Dec 2026 first read: 9 catalogues running, 276 offers read, 256 published, 20 dropped as unreadable. Three layouts handled: name/price/old price, old price/%/price/name, and single price with the name below"
+    "ocr_note": "21 Dec 2026 first read: 9 catalogues running, 276 offers read, 256 published, 20 dropped as unreadable. Three layouts handled: name/price/old price, old price/%/price/name, and single price with the name below",
+    "paused_reason": "paused 22 Dec 2026: the flyer read gives text only, so all 210 offers published with no picture. A store with no pictures is a broken store: it stays off the site until the flyer pages are cropped per row (the route Kim Market uses for its local pictures)."
   },
   "koctas": {
     "name": "Koçtaş",
@@ -303,13 +306,14 @@
       5,
       6
     ],
-    "enabled": true,
+    "enabled": false,
     "file_fed": true,
     "min_products": 10,
     "source": "https://www.koctas.com.tr/firsat-urunleri",
     "scope": "Fırsat Ürünleri listing; cash price only, installment and basket prices ignored; a row is published only when two independent reads agree on name and price",
     "group": "diverse",
-    "note": "Home-improvement chain, shown in the site under the non-grocery group."
+    "note": "Home-improvement chain, shown in the site under the non-grocery group.",
+    "paused_reason": "paused 22 Dec 2026: the listing refuses a plain fetch (403) and our browser is refused too (Akamai Access Denied, measured 22 Dec 2026), so the file read carries no pictures. Off the site until a read that captures images exists."
   },
   "tarimkredi": {
     "name": "Tarım Kredi",
