@@ -1,13 +1,13 @@
-// One pass that gives every offer the three fields the product-comparison page needs:
-// a pack size, a unit price, and a brand. It runs on the merged catalogue inside the
-// pipeline, so a new chain gets the same treatment the week it is added and nobody has
-// to correct today's data by hand.
+// One pass that gives every offer what the product-comparison page needs: a pack size,
+// a unit price and a brand. It runs on the merged catalogue inside the pipeline, so a
+// new chain gets the same treatment the week it is added.
 //
-// Nothing is invented. A size comes only from a number and a unit the catalogue wrote
-// (the unit field first, then the title). A unit price comes only from price / size. A
-// brand comes only from a name the catalogue itself records as a brand somewhere. When
-// none of those exist the field stays empty and the site prints "unknown".
-import { readSize, unitPrice, brandFromTitle } from './packsize.mjs';
+// The rule that matters: NOTHING EXISTING IS OVERWRITTEN. A size the chain or the
+// pipeline already wrote keeps its exact shape (pipeline/size.mjs and pipeline/match.mjs
+// read {grams, litres, pieces}, and build.mjs drops any size without them), so this pass
+// only fills a field that is missing and never replaces one that is there.
+// Nothing is invented either: missing stays missing and the site prints "unknown".
+import { readSize, unitPrice, sizeText, brandFromTitle } from './packsize.mjs';
 
 const fold = (v) => String(v == null ? '' : v)
   .replace(/[’‘`´]/g, "'")
@@ -25,18 +25,30 @@ export function brandVocabulary(offers, reviewed = []) {
   return v;
 }
 
+const hasSize = (o) => {
+  const s = o.size;
+  if (!s || typeof s !== 'object') return false;
+  return s.grams > 0 || s.litres > 0 || s.pieces > 0 || s.qty > 0;
+};
+
 /**
  * Fill size, unit price and brand in place and return the same array.
- * Existing values are never overwritten: a chain that states a unit keeps it.
+ * A field that already holds a value is left exactly as it is.
  */
 export function enrichOffers(offers, { reviewedBrands = [] } = {}) {
   const vocab = brandVocabulary(offers, reviewedBrands);
-  let sized = 0, priced = 0, branded = 0;
+  let sized = 0, priced = 0, branded = 0, kept = 0;
   for (const o of offers) {
     const size = readSize(o.title, o.unit);
     if (size) {
-      o.size = { qty: size.qty, unit: size.base };
-      if (!o.unit) { o.unit = size.qty + ' ' + (size.base === 'adet' ? 'Adet' : size.base); sized++; }
+      if (hasSize(o)) {
+        kept++;
+      } else {
+        // The pipeline's own shape, so build.mjs and match.mjs can read it.
+        o.size = { grams: size.grams || null, litres: size.litres || null, pieces: size.pieces || null };
+        sized++;
+      }
+      if (!o.unit) o.unit = sizeText(size);
       if (!o.unit_price) {
         const up = unitPrice(o.price, size);
         if (up) { o.unit_price = up; priced++; }
@@ -47,5 +59,5 @@ export function enrichOffers(offers, { reviewedBrands = [] } = {}) {
       if (b) { o.brand = b; branded++; }
     }
   }
-  return Object.assign(offers, { enrichStats: { sized, priced, branded } });
+  return Object.assign(offers, { enrichStats: { sized, priced, branded, kept } });
 }
