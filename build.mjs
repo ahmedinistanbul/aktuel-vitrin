@@ -797,6 +797,7 @@ const STORES = [
   { id: 'happy', name: 'Happy Center', url: 'https://www.happycenter.com.tr/aktuel', catalogNote: { ar: 'عروض الأسبوع', en: "Week's offers", tr: 'Haftanın fırsatları' } },
   { id: 'rossmann', name: 'Rossmann', url: 'https://www.rossmann.com.tr/indirimli-urunler', catalogNote: { ar: 'أسعار روسمان', en: 'Rossmann prices', tr: 'Rossmann fiyatları' } },
   { id: 'hakmarexpress', name: 'Hakmar Express', url: 'https://www.hakmarexpress.com.tr/', catalogNote: { ar: 'أسعار أونلاين من Hakmar Express', en: 'Hakmar Express online prices', tr: 'Hakmar Express online fiyatları' } },
+  { id: 'yvesrocher', name: 'Yves Rocher', url: 'https://www.yvesrocher.com.tr/', acc: '#7A9A01', catalogNote: { ar: 'أسعار إيف روشيه', en: 'Yves Rocher prices', tr: 'Yves Rocher fiyatları' } },
   { id: 'avon', name: 'Avon', url: 'https://www.avon.com.tr/', acc: '#CE0058', catalogNote: { ar: 'أسعار أفون', en: 'Avon prices', tr: 'Avon fiyatları' } },
   { id: 'gratis', name: 'Gratis', url: 'https://www.gratis.com/kampanyalar', catalogNote: { ar: 'أسعار Gratis', en: 'Gratis prices', tr: 'Gratis fiyatları' } },
   { id: 'mopas', name: 'Mopaş', url: 'https://www.mopas.com.tr/kataloglar', catalogNote: { ar: 'كتالوج موباش', en: 'Mopaş catalogue', tr: 'Mopaş katalog' } },
