@@ -135,6 +135,7 @@
   var catPromise = null;
   function loadCatalogue() {
     if (catPromise) return catPromise;
+
     catPromise = fetch(SRC, { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : []; })
       .then(function (j) { if (!Object.keys(byId).length) index(j); computeCompare(); render(); return byId; })
       .catch(function () { return byId; });
