@@ -1,0 +1,44 @@
+name: preview
+
+# Deploy a prototype to a preview URL, not to the site.
+#
+# The offer pages are one HTML file each (9,598 today) against a 20,000-file Pages
+# limit, so a chain with a 4,184-product catalogue cannot be published as pages. The
+# prototype renders an offer page from a sharded catalogue in functions/_proto.js, and
+# this workflow is how it gets somewhere it can be measured: a preview deployment with
+# only the shards and the function, no full build, in about a minute.
+#
+# It never touches production: --branch=proto deploys to the preview alias of that
+# branch, and production stays on main.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'branch or sha to deploy as a preview'
+        required: true
+        default: 'main'
+      note:
+        description: 'what this preview is for (goes in the log)'
+        required: false
+        default: ''
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Shard the catalogue
+        run: node scripts/shards.mjs proto-dist/data
+      - name: A root page so the deployment is not empty
+        run: printf '<!doctype html><meta charset="utf-8"><title>proto</title><p>offer page prototype: /proto/ar/offer/&lt;id&gt;/' > proto-dist/index.html
+      - name: Deploy the preview branch
+        run: npx wrangler pages deploy proto-dist --project-name=aktuel-vitrin --branch=proto --commit-dirty=true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
