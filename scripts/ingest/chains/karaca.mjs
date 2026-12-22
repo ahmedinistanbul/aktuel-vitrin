@@ -64,6 +64,15 @@ export default {
   days: [0, 1, 2, 3, 4, 5, 6],
   async fetchCatalogue() {
     const html = await get(SOURCE);
+    // The listing states its own size in the header ("(4.184 ürün)") and is paginated
+    // on the server: page one carries 40 cards, and ?page=2 answers with 40 different
+    // ids (measured 22 Dec 2026). This read takes page one only, because publishing
+    // 4,184 products means 4,184 offer pages against a 20,000-file Pages limit - the
+    // build is at 18,776. So the number the page states travels with the result: the
+    // completeness gate sees 25 of 4,184 and marks the chain a partial read instead of
+    // presenting a fortieth of Karaca's catalogue as the whole selection.
+    const advMatch = html.match(/\(([\d.]+)\s*ürün\)/i);
+    const advertised = advMatch ? Number(advMatch[1].replace(/\./g, '')) : null;
     const cards = parseListing(html);
     const seen = new Set();
     const offers = [];
@@ -94,7 +103,8 @@ export default {
       catalogueId: 'karaca-indirimli-' + new Date().toISOString().slice(0, 10),
       offers,
       cards: cards.length,
-      note: `${cards.length} cards on the listing, ${offers.length} priced offers`,
+      advertised,
+      note: `${cards.length} cards on page one of the listing, ${offers.length} priced offers${advertised ? `, the page states ${advertised} in the whole listing` : ''}`,
     };
   },
 };
