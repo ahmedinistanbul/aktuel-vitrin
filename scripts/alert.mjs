@@ -144,6 +144,17 @@ function eventsFromWatch() {
     const st = read(`data/state/${id}.json`, {});
     const okToday = st.last_ok_at && istDate(new Date(st.last_ok_at)) === today;
     if (okToday) continue;
+    // Why a chain missed its day matters as much as the fact. A file-fed chain is
+    // read by a reader outside the pipeline: if that reader never ran, the run log
+    // says "unchanged" and the day passes silently. The age of the chain's own file
+    // is the fact that tells the two apart, so it travels in the alert.
+    const fileRead = (() => {
+      try {
+        const d = JSON.parse(readFileSync(`data/${id}.json`, 'utf8'));
+        return d && d.read_at ? d.read_at : null;
+      } catch { return null; }
+    })();
+    const fileAgeH = fileRead ? (Date.now() - new Date(fileRead).getTime()) / 3600000 : null;
     out.push({
       key: 'missing:' + id + ':' + today,
       subject: `Aktüel Vitrin: ${name(id)} has no successful run today`,
@@ -152,6 +163,9 @@ function eventsFromWatch() {
         st.last_ok_at
           ? `Last good run: ${ist(st.last_ok_at).toISOString().slice(0, 16).replace('T', ' ')} Istanbul, ${st.count || 0} offers.`
           : 'It has never had a successful run.',
+        fileRead
+          ? `Its own catalogue file was last read ${Number.isFinite(fileAgeH) ? Math.round(fileAgeH) + ' hours ago' : 'at an unreadable time'} (${String(fileRead).slice(0, 16).replace('T', ' ')} UTC)${cfg.file_fed ? ': the reader that writes it did not run, the pipeline only publishes what it finds' : ''}.`
+          : 'It keeps no catalogue file: the pipeline reads this chain itself.',
         `Run: ${RUN_URL || 'scheduled watch, no link'}`,
       ].join('\n'),
     });
