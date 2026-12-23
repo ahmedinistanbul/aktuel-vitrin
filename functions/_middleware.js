@@ -8,6 +8,23 @@
 // the requested language is sent, and the head says what the page actually is.
 import { handleProto } from './_proto.js';
 
+// The price-alert button on a product page. The page itself is /alerts/
+// (functions/alerts.js) and the button is a script served by
+// functions/assets/alert-button.js; this is the one line that puts it on the page, for
+// both the built offer page and the one the prototype renders, because both leave
+// through here. The alert page needs no build, so the only thing this costs is a tag.
+const ALERT_TAG = '<script src="/assets/alert-button.js" defer></script>';
+async function withAlertButton(res, url) {
+  if (!res || !/^\/(?:[a-z]{2}\/)?offer\/[^/]+\/?$/.test(url.pathname)) return res;
+  const type = res.headers.get('content-type') || '';
+  if (!type.includes('text/html')) return res;
+  const html = await res.text();
+  if (html.includes('alert-button.js')) return new Response(html, { status: res.status, headers: res.headers });
+  const headers = new Headers(res.headers);
+  headers.delete('content-length');
+  return new Response(html.replace(/<\/body>/i, ALERT_TAG + '</body>'), { status: res.status, headers });
+}
+
 const LANGS = ['ar', 'tr', 'en', 'ru', 'fa', 'de', 'fr', 'es', 'ur'];
 const DIR = { ar: 'rtl', tr: 'ltr', en: 'ltr', ru: 'ltr', fa: 'rtl', de: 'ltr', fr: 'ltr', es: 'ltr', ur: 'rtl' };
 
@@ -105,7 +122,7 @@ export async function onRequest(context) {
   // call, not the import, so a broken prototype still costs a reader nothing.
   try {
     const res = await handleProto(context);
-    if (res) return res;
+    if (res) return await withAlertButton(res, url);
   } catch (e) {
     console.log('proto failed:', (e && e.stack) || e);
   }
@@ -120,8 +137,8 @@ export async function onRequest(context) {
   const html = await res.text();
   const out = renderLang(html, lang, url.origin);
   if (!out) return context.next();
-  return new Response(out, {
+  return withAlertButton(new Response(out, {
     status: 200,
     headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' },
-  });
+  }), url);
 }

@@ -8,6 +8,8 @@ import { buildBasket, readIntent, writeSummary, fallbackSummary, parseIntentLoca
 import { describeBatch, ask, offersFromPacked, IDX_POINTER, STORE_NAME } from './assistant.js';
 import { LEX, norm, isStop, tokens } from './lexicon.js';
 import { MODEL as MODEL_FOR_DEBUG, textOf } from './basket.js';
+// Price alerts: the store/confirm/stop/send routes and the outbox the pipeline fills.
+import { handleAlerts, handleAdminAlerts, sendOutbox } from './alerts.js';
 import { moneyTR } from '../pipeline/money.mjs';
 
 const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: contact@aktuel-vitrin.pages.dev)';
@@ -1392,6 +1394,9 @@ export default {
       try { await flushRubi(env); } catch (e) { /* the buffer is best effort */ }
       try { await env.DEALS.put('heartbeat', JSON.stringify({ at: new Date().toISOString() })); } catch (e) { /* KV hiccup */ }
       try { await watchdog(env); } catch (e) { /* a watchdog must never break the cron */ }
+      // Alerts the pipeline queued (scripts/alerts.mjs) go out here, on the same tick:
+      // the worker holds the mail key and runs whether or not GitHub did.
+      try { await sendOutbox(env); } catch (e) { /* a mail must never break the cron */ }
     })());
   },
   async fetch(req, env, ctx) {
@@ -1401,6 +1406,12 @@ export default {
     const u = rawUrl;
     try { u.pathname = decodeURIComponent(rawUrl.pathname); } catch { /* a malformed escape answers as typed */ }
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+    // Price alerts: /api/alerts, /api/alerts/confirm, /api/alerts/stop, /api/alerts/one.
+    // Matched before everything else because they are the only routes that write to KV
+    // on behalf of a visitor.
+    if (u.pathname === '/api/alerts' || u.pathname.startsWith('/api/alerts/')) return handleAlerts(req, env, u);
+    // The admin's own view of them sits in front of the /admin catch-all below.
+    if (u.pathname === '/admin/alerts') return handleAdminAlerts(req, env, u);
     if (u.pathname === '/api/offers.json' || u.pathname === '/data/offers.json') {
       // The same packed catalogue the chat reads: this route answered 503 to every
       // request because it parsed the whole snapshot first.

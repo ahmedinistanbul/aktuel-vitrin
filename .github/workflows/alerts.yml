@@ -1,0 +1,50 @@
+name: alerts
+
+# Queues the price alerts that have fired. It runs after the morning publish, because an
+# alert is a claim about a price the site is actually showing: it reads
+# data/published.json, compares each stored alert against the catalogue, and writes the
+# ones that fired to one KV key. The worker sends them on its own five-minute tick
+# (worker/alerts.js), so nothing here waits on a mail API and a failed run here means
+# "no alert queued today", not "no alert sent ever".
+#
+# It needs no Pages deploy and writes no site file: the only key it touches is
+# `pa:outbox`. The send itself is the worker's job, and the switch for it is the
+# worker's own ALERTS_SEND variable.
+
+on:
+  schedule:
+    # 08:20 Istanbul (UTC+3, no daylight saving), after the 07:30 run has published.
+    - cron: '20 5 * * *'
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: 'Decide and print, write nothing'
+        type: boolean
+        default: false
+
+concurrency:
+  group: alerts
+  cancel-in-progress: false
+
+jobs:
+  queue:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Queue the alerts that fired
+        env:
+          KV_NAMESPACE_ID: ${{ secrets.KV_NAMESPACE_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          DRY: ${{ inputs.dry }}
+        run: |
+          if [ "$DRY" = "true" ]; then
+            node scripts/alerts.mjs --dry
+          else
+            node scripts/alerts.mjs
+          fi

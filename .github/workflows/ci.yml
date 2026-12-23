@@ -87,6 +87,12 @@ jobs:
       - name: Stylesheet structure tests
         run: node scripts/tests/css.test.mjs
 
+      # A price alert is created, confirmed, stopped and sent by the worker. This runs
+      # every one of those paths against a fake KV and a fake Resend: no network, no
+      # secrets, and a failure here is a real bug in the alert flow.
+      - name: Price alert tests
+        run: node scripts/tests/alerts.test.mjs
+
       # One language, from the committed data, with no network and no secrets.
       - name: Build one language
         run: PAGES=ar node build.mjs

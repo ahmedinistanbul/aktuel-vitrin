@@ -76,7 +76,7 @@ const cookieOf = (req, name) => {
   return m ? decodeURIComponent(m[1]) : null;
 };
 
-async function authed(req, env) {
+export async function authed(req, env) {
   const c = cookieOf(req, 'av_admin');
   if (!c) return false;
   const [exp, mac] = c.split('.');
