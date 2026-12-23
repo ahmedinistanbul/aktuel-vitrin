@@ -64,6 +64,11 @@ jobs:
       - name: Chat answer tests
         run: node scripts/tests/assistant.test.mjs
 
+      # A two-word product name keeps its second word, and a single word answers as
+      # it always did. No network: the test serves its own tiny index.
+      - name: Chat compound tests
+        run: node scripts/tests/chatcompound.test.mjs
+
       # One language, from the committed data, with no network and no secrets.
       - name: Build one language
         run: PAGES=ar node build.mjs

@@ -6,6 +6,7 @@ import { bimTabGroups, parseBimCatalog, parseSokList, sokProductLinks, parseTrDa
 import { SOK_CATEGORY_IDS, classifyBim } from '../pipeline/taxonomy.mjs';
 import { buildBasket, readIntent, writeSummary, fallbackSummary, parseIntentLocal } from './basket.js';
 import { describeBatch, ask, offersFromPacked, IDX_POINTER } from './assistant.js';
+import { LEX, norm } from './lexicon.js';
 import { MODEL as MODEL_FOR_DEBUG, textOf } from './basket.js';
 import { moneyTR } from '../pipeline/money.mjs';
 
@@ -145,6 +146,75 @@ const STOP = new Set(['the', 'you', 'have', 'any', 'for', 'and', 'are', 'there',
     // about what to sort, and answering "no offers with ارخص" hides the catalogue.
     'ارخص', 'أرخص', 'اغلى', 'أغلى', 'اكبر', 'أكبر', 'اصغر', 'أصغر', 'احسن', 'أحسن', 'اجمد', 'أجمد']);
 
+const rowOf = (row) => ({ id: row[0], title: row[1], price: row[2], store: row[3], unit: row[4] || '',
+  brand: '', category: '', old_price: null, discount_pct: null, valid: null,
+  image: null, url: '', desc: null });
+
+// The Turkish words a phrase means, from the same dictionary the site search and
+// the index build read. "زيت زيتون" is one entry with two targets; the first is the
+// product, the ones after it are what it is made of.
+function lexiconTargets(phrase) {
+  const want = norm(phrase);
+  const out = [];
+  for (const e of LEX) {
+    if (!(e.q || []).some((q) => norm(q) === want)) continue;
+    for (const t of e.tr || []) for (const w of norm(t).split(' ')) if (w && !out.includes(w)) out.push(w);
+  }
+  return out;
+}
+
+// Turkish names the same product with a possessive suffix - "peynir" on a shelf
+// label, "peyniri" in a product name - and the index holds both as separate keys.
+// A shelf that read only the first form answered a cheese question with the
+// cheese-flavoured crackers that sit on the cheaper of the two keys.
+async function shelfForTargets(entryOf, targets) {
+  const lists = [];
+  let n = 0;
+  for (const t of targets) {
+    for (const k of [t, t + 'i']) {
+      const s = await entryOf(k);
+      if (!s) continue;
+      if (!n) n = s.n;
+      lists.push(s.rows);
+    }
+  }
+  return lists.length ? { n, rows: lists.flat() } : null;
+}
+
+const SHELF_UNITS = new Set(['l', 'lt', 'ml', 'cl', 'kg', 'g', 'gr', 'adet', 'li', 'x', 'pk', 'paket', 'kutu', 'sise', 'teneke', 'koli', 'demet', 'top', 'rulo', 'm', 'cm', 'mm']);
+// A flavour or a format of the product is not the product: "Çizi Çıtır Peynir" is
+// a cracker and "Sıvı Sabun Zeytinyağı" is soap, and both carry the word the
+// question named.
+const SHELF_NOISE = new Set(['aromali', 'cesnili', 'soslu', 'kraker', 'cips', 'cerezi', 'biskuvi', 'corba', 'patlayan', 'sabun', 'sabunu', 'havlu', 'mendil', 'deterjan', 'sampuan', 'maskara', 'kolonya']);
+function shelfHead(title) {
+  const t = norm(title).split(' ').filter((w) => w && !SHELF_UNITS.has(w) && !/^\d+([.,]\d+)?$/.test(w) && !/^%/.test(w));
+  return t.length ? t[t.length - 1] : '';
+}
+// A compound answer is ordered by the product the phrase names, not by price: the
+// cheapest row on a shelf can be a soap or a cracker that happens to carry the
+// word. Ties fall back to the cheapest, which is what the shelf was before.
+function rankShelf(rows, targets, dearer) {
+  const byPrice = (a, b) => (dearer ? b[2] - a[2] : a[2] - b[2]);
+  if (!targets.length) return rows.slice().sort(byPrice);
+  const want = targets.map((t) => norm(t));
+  const rankOf = (row) => {
+    const t = norm(row[1]).split(' ');
+    const head = shelfHead(row[1]);
+    const noise = t.some((w) => SHELF_NOISE.has(w)) ? 1 : 0;
+    let rank = 9;
+    want.forEach((w, i) => {
+      // A Turkish product name carries the suffix: "peynir" on the shelf and
+      // "peyniri" in the name still name the same product, and the index holds
+      // them as two keys with different rows behind them.
+      const is = (x) => x === w || x.startsWith(w);
+      if (is(head)) rank = Math.min(rank, i * 2);
+      else if (t.some(is)) rank = Math.min(rank, i * 2 + 1);
+    });
+    return noise * 10 + rank;
+  };
+  return rows.slice().sort((a, b) => rankOf(a) - rankOf(b) || byPrice(a, b));
+}
+
 async function loadChatFor(env, question) {
   const words = [...new Set(FOLD_W(question).split(' ').filter((w) => !STOP.has(w) && (w.length >= 3 || (w.length === 2 && /[\u0600-\u06FF]/.test(w)))))].slice(0, 5);
   // Nothing but question words ("ازاي اشتري"): that is not a missing index, and the
@@ -160,46 +230,98 @@ async function loadChatFor(env, question) {
     if (cp >= 0x400 && cp <= 0x4ff) return 'ru';
     return 'xx';
   };
-  const letters = [...new Set(words.map(bucketOf))];
-  const rows = [];
-  const seen = new Set();
-  const hitWords = [];
-  let total = 0;
   let sawIndex = false;
-  for (const l of letters) {
+  // One read per letter file, however many words ask for it.
+  const files = new Map();
+  const fileOf = async (l) => {
+    if (files.has(l)) return files.get(l);
     let idx = null;
     try {
       const r = await fetch(SITE_ORIGIN + '/data/idx/w-' + encodeURIComponent(l) + '.json', { cf: { cacheTtl: 600 } });
       if (r.ok) { idx = await r.json(); sawIndex = true; }
     } catch (e) { idx = null; }
-    if (!idx) continue;
-    for (const raw of words) {
-      // Arabic writes the article and the preposition onto the word: "للفطار" and
-      // "الفطار" are "فطار". Without this the chat answered "no offers with عايز".
-      const variants = [raw];
-      const bare = raw.replace(/^(وال|بال|كال|فال|لل|ال)/, '');
-      if (bare !== raw && bare.length >= 3) variants.push(bare);
-      const w = variants.find((v) => idx[v] && idx[v][1]) || raw;
-      const e = idx[w];
-      if (!e || !e[1]) continue;
-      if (!hitWords.includes(w)) hitWords.push(w);
-      total += Number(e[0]) || 0;
-      for (const row of e[1]) {
-        if (seen.has(row[0])) continue;
-        seen.add(row[0]);
-        rows.push({ id: row[0], title: row[1], price: row[2], store: row[3], unit: row[4] || '',
-          brand: '', category: '', old_price: null, discount_pct: null, valid: null,
-          image: null, url: '', desc: null });
-      }
+    files.set(l, idx);
+    return idx;
+  };
+  const entryOf = async (raw) => {
+    const idx = await fileOf(bucketOf(raw));
+    if (!idx) return null;
+    // Arabic writes the article and the preposition onto the word: "للفطار" and
+    // "الفطار" are "فطار". Without this the chat answered "no offers with عايز".
+    const bare = raw.replace(/^(وال|بال|كال|فال|لل|ال)/, '');
+    const variants = bare !== raw && bare.length >= 3 ? [raw, bare] : [raw];
+    const k = variants.find((v) => idx[v] && idx[v][1]);
+    return k ? { key: k, n: Number(idx[k][0]) || 0, rows: idx[k][1] } : null;
+  };
+  const rows = [];
+  const seen = new Set();
+  const hitWords = [];
+  let total = 0;
+  const perWord = [];
+  for (const w of words) {
+    const e = await entryOf(w);
+    if (!e) continue;
+    if (!hitWords.includes(e.key)) hitWords.push(e.key);
+    total += e.n;
+    perWord.push({ w, key: e.key, n: e.n, rows: e.rows });
+    for (const row of e.rows) { if (seen.has(row[0])) continue; seen.add(row[0]); rows.push(rowOf(row)); }
+  }
+  // "أغلى/أغلي" asks for the other end of the same list; the default is cheapest first.
+  const dearer = /(اغلى|أغلى|اغلي|أغلي|dearest|expensive)/.test(FOLD_W(question));
+  // A two-word product name must not lose its second word. Every word used to be
+  // looked up on its own and the lists merged by price, so "جبنة رومي" answered with
+  // the cheese shelf and "زيت زيتون" with the oil shelf, both of them mixed with the
+  // other word's shelf: "رومي" alone means turkey, so a cheese question came back
+  // with turkey cold cuts. A question of two words is a product name, so it is
+  // resolved as a phrase first, and only when the catalogue carries nothing for the
+  // whole phrase does the answer fall back to the first word alone - which is the
+  // single-word answer.
+  let rankedShelf = false;
+  if (words.length >= 2 && perWord.length) {
+    rankedShelf = true;
+    const phrase = words.join(' ');
+    let shelf = await entryOf(phrase);
+    let targets = [];
+    if (!shelf) {
+      targets = lexiconTargets(phrase);
+      if (targets.length) shelf = await shelfForTargets(entryOf, targets);
     }
+    if (!shelf) {
+      // No phrase in the dictionary either: the offers that carry every word.
+      const sets = perWord.map((p) => new Set(p.rows.map((r) => r[0])));
+      let shared = sets[0];
+      for (const s of sets.slice(1)) shared = new Set([...shared].filter((id) => s.has(id)));
+      if (shared.size) shelf = { n: shared.size, rows: perWord.flatMap((p) => p.rows.filter((r) => shared.has(r[0]))) };
+    }
+    const fallback = !shelf;
+    if (fallback) {
+      // The phrase is not in this week's catalogue. The answer is the first word's
+      // shelf, ranked the same way, and never a merge with a shelf that is a
+      // different product.
+      const first = perWord[0];
+      shelf = await shelfForTargets(entryOf, lexiconTargets(first.w)) || { n: first.n, rows: first.rows };
+      targets = lexiconTargets(first.w);
+      total = first.n;
+    }
+    rows.length = 0;
+    seen.clear();
+    for (const row of rankShelf(shelf.rows, targets, dearer)) {
+      if (seen.has(row[0])) continue;
+      seen.add(row[0]);
+      rows.push(rowOf(row));
+    }
+    hitWords.length = 0;
+    hitWords.push(fallback ? perWord[0].key : phrase);
+    if (!fallback) total = Math.max(shelf.n, rows.length);
   }
   // An empty answer has two causes and they are not the same message: the index could
   // not be read at all (refreshing), or it was read and this word is not in it (not
   // found). The caller used to see null for both and said "refreshing" every time.
   if (!rows.length) return { generated_at: null, offers: [], words: hitWords, total: 0, indexSeen: sawIndex };
-  // "أغلى/أغلي" asks for the other end of the same list; the default is cheapest first.
-  const dearer = /(اغلى|أغلى|اغلي|أغلي|dearest|expensive)/.test(FOLD_W(question));
-  rows.sort((a, b) => (dearer ? b.price - a.price : a.price - b.price));
+  // A compound shelf is ordered by the product the phrase names, and a price sort
+  // here would put the cheapest soap back on top of the oil. A single word keeps
+  // the plain price order it always had.
+  if (!rankedShelf) rows.sort((a, b) => (dearer ? b.price - a.price : a.price - b.price));
   return { generated_at: null, offers: rows.slice(0, 40), words: hitWords, total: Math.max(total, rows.length), indexSeen: true };
 }
 
