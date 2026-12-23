@@ -931,3 +931,35 @@ li+.brow,li+li .brow{margin-top:2px}
 .store-list a{display:flex;justify-content:space-between;align-items:baseline;gap:10px;text-decoration:none;color:var(--ink);font-weight:700}
 .store-list a .n{font-weight:600;color:var(--n-5);font-size: var(--t-sm);font-variant-numeric:tabular-nums}
 .store-list p{margin:6px 0 0;font-size:var(--t-sm);color:var(--n-5);line-height:1.45}
+
+/* ---- phone header, four defects measured on the live deployment ---- */
+
+/* 3. Backdrop under the drawer, and the header bar stays above it. */
+@media (max-width:900px){
+  .site-head:has(.nav.open)::after{content:'';position:fixed;inset:0;background:rgba(15,23,20,.45);z-index:1}
+  .site-head__in .brand,.site-head__in .navtoggle,.site-head__in .langs{position:relative;z-index:2}
+  .site-head__in .nav.open{z-index:3}
+  /* 4. The button shows its state: the bars become a cross when the drawer is open. */
+  .site-head__in .navtoggle{position:relative}
+  .site-head__in .navtoggle[aria-expanded="true"] svg{opacity:0}
+  .site-head__in .navtoggle[aria-expanded="true"]::before,
+  .site-head__in .navtoggle[aria-expanded="true"]::after{content:'';position:absolute;left:50%;top:50%;width:18px;height:2px;margin:-1px 0 0 -9px;background:currentColor;border-radius:2px}
+  .site-head__in .navtoggle[aria-expanded="true"]::before{transform:rotate(45deg)}
+  .site-head__in .navtoggle[aria-expanded="true"]::after{transform:rotate(-45deg)}
+}
+
+/* 1 and 2: the logo gets its own row at phone width, and the language strip runs the full
+   width under it with a soft trailing edge, so it ends on a boundary instead of slicing a
+   pill in half. Nine 44px pills still do not fit 358px, so the strip scrolls; the fade is
+   what says there is more. */
+@media (max-width:430px){
+  .site-head__in{flex-wrap:wrap;height:auto;min-height:0;padding-block:6px 2px;row-gap:2px;column-gap:6px}
+  .site-head__in .head-end{display:contents}
+  .site-head__in .brand{order:1;flex:1 1 auto;min-width:0}
+  .site-head__in .navtoggle{order:2;flex:0 0 auto}
+  .site-head__in .langs{order:3;flex:1 1 100%;width:100%;max-width:100%;overflow-x:auto;direction:ltr;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent);
+    mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent)}
+  .site-head__in .langs::-webkit-scrollbar{display:none}
+  .site-head__in .langs a{flex:0 0 auto}
+}
