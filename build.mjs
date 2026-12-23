@@ -1,6 +1,7 @@
 // Build the static site: node build.mjs
 import { moneyTR, countTR, setCountLang } from './pipeline/money.mjs';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import vm from 'node:vm';
 import { buildThumbs } from './scripts/thumbs.mjs';
 import { plannedBaseFiles } from './scripts/budget.mjs';
@@ -3143,6 +3144,23 @@ for (const lang of LANGS) {
 
 // data + robots + sitemap
 writeFileSync('dist/data/offers.json', JSON.stringify(data));
+// The offer pages are what make this deployment too big: one document per offer is
+// 9,598 files today and 14,648 with the chains waiting, against a ceiling of 20,000.
+// They are served from data instead - functions/_proto.js reads one shard per request -
+// so the build writes the shards and stops writing the documents. The guard is the
+// shard index on disk, not a flag: a build that cannot write its shards writes the
+// documents as before, because a deployment with neither is a site with no offers.
+writeFileSync('dist/data/thumbs.json', JSON.stringify((() => {
+  const out = {};
+  for (const [id, v] of THUMBS) {
+    const f = v && v.files ? (v.files[480] || v.files[640]) : null;
+    if (f) out[id] = f;
+  }
+  return out;
+})()));
+execFileSync('node', ['scripts/shards.mjs', 'dist/data/shards', 'dist/data/offers.json'], { stdio: 'inherit' });
+const SHARDS_READY = existsSync('dist/data/shards/index.json');
+if (!SHARDS_READY) console.log('offer pages: no shard set was written, writing the documents as before');
 
 // The offers the pages filter over, as one cacheable file instead of inline in every
 // page. Same fields the inline payload used to carry, so nothing downstream changes.
@@ -3961,7 +3979,7 @@ const jobs = [];
 // pass overwrite the same file with a single-language copy, and the last pass would
 // win. Every other page stays per language, which is what PAGES means.
 const OFFER_LANGS = LANGS;
-if (ONLY.includes('ar')) {
+if (ONLY.includes('ar') && !SHARDS_READY) {
   // Selecting a related strip used to filter the whole catalogue four times for every
   // offer, which is O(N²) over ~9,600 offers and was most of what this pass spent its
   // time on. The same four rules are now answered from per-kind, per-category and
