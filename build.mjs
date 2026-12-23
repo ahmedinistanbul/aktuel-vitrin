@@ -3533,6 +3533,29 @@ writeFileSync('dist/data/offer-ui.json', JSON.stringify({
   cats: Object.fromEntries(CATEGORIES.map((c) => [c.slug, { ar: c.ar, en: c.en, tr: c.tr }])),
   catLines: CAT_LINE,
 }).replace(/</g, '\\u003c'));
+// The shell every built page carries, for the one page that is no longer built. The
+// offer page is rendered at the edge now (functions/_proto.js), so the header, its
+// store menu, the language switcher's labels and the build stamp have to reach the
+// function as data. Written from the same tables the built pages use, so a store added
+// to the menu is on the generated page without a second list to keep in step. The
+// language links stay a placeholder: they point at the offer in each language, and only
+// the function knows which offer it is rendering.
+const SHELL_HEADS = {};
+for (const lang of LANGS) {
+  SHELL_HEADS[lang] = `<header class="site-head"><div class="wrap site-head__in">
+  <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="brand__mark">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
+  <div class="nav">${HEAD_NAV(lang, T[lang])}</div>
+  <div class="head-end"><div class="langs">__LANGS__</div>${NAV_TOGGLE(lang)}</div>
+</div></header>`;
+}
+writeFileSync('dist/data/shell.json', JSON.stringify({
+  build: ASSET_V,
+  generated: BUILT_AT,
+  css: asset('vitrin.css'),
+  switchNames: Object.fromEntries(LANGS.map((l) => [l, T[l].switchName])),
+  heads: SHELL_HEADS,
+}).replace(/</g, '\\u003c'));
+
 ;
 
 const CTA = { ar: 'اذهب إلى صفحة المنتج عند المتجر', en: "Open the product page at the store", tr: 'Ürün sayfasını mağazada aç' }
