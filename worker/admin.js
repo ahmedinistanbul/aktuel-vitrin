@@ -316,6 +316,25 @@ export async function handleAdmin(req, env, url, RUN_KEY) {
     return Response.redirect(url.origin + '/admin/login', 302);
   }
 
+  // Changing the password was possible only through /admin/setup, which is guarded by
+  // RUN_KEY - a Worker secret that lives in Cloudflare and nowhere else, so a wrong
+  // stored password left the dashboard unreachable with no way back in. A signed-in
+  // admin who knows the current password can change it from their own session.
+  // /admin/setup is untouched, so the first setup still needs RUN_KEY.
+  if (path === '/admin/password' && req.method === 'POST') {
+    if (!sameOrigin(req, url)) return json({ ok: false, error: 'cross-origin request refused' }, 403);
+    const body = await req.json().catch(() => ({}));
+    const cur = String(body.current || '');
+    const next = String(body.next || '');
+    if (next.length < 12) return json({ ok: false, error: 'password too short' }, 400);
+    const stored = await env.DEALS.get('admin:hash');
+    if (!stored) return json({ ok: false, error: 'no password set yet' }, 409);
+    if (!(await verifyPassword(cur, stored))) return json({ ok: false, error: 'wrong password' }, 401);
+    await env.DEALS.put('admin:hash', await hashPassword(next));
+    await env.DEALS.put('admin:password_changed_at', new Date().toISOString());
+    return json({ ok: true, message: 'password changed' });
+  }
+
   if (path === '/admin/data') return json(await adminData(env));
 
   if (path === '/admin/action' && req.method === 'POST') {
