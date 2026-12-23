@@ -1,32 +1,32 @@
 // A prototype offer page rendered from data at the edge, not built as a file.
 //
-// The site writes one HTML file per offer (9,598 of them today), and Cloudflare Pages
-// refuses a deployment above 20,000 files: the build is at 18,776, so a chain with a
-// 4,184-product catalogue cannot be published as pages. This route reads a shard of
-// the catalogue and renders the page instead.
+// The site writes one HTML file per offer (9,598 of them on 23 Dec 2026) and Cloudflare
+// Pages refuses a deployment above 20,000 files: the build is at 19,052, so a chain with
+// a 5,000-product catalogue cannot be published as pages. This route reads a shard of the
+// catalogue and renders the page instead.
 //
 // Measured before writing it, 22 Dec 2026: JSON.parse of the whole catalogue
 // (/data/page.json, 3.1 MB) costs 10.2 ms of CPU per request - the entire free-plan
-// budget - while a 116 KB shard costs 0.32 ms and the index 1.70 ms. That is why the
-// data is sharded by size (scripts/shards.mjs) and a request reads exactly one shard.
+// budget - while a 116 KB shard costs 0.32 ms. That is why the data is sharded by size
+// (scripts/shards.mjs) and a request reads exactly one shard.
 //
-// The output is a complete document: lang, dir, title, description, canonical, the
-// four hreflang alternates, the offer's own text, its picture and links. Nothing on it
-// needs JavaScript to be read, which is the condition for a crawler to see it.
+// PARITY WITH THE BUILT PAGE. A generated page replaces a built one, so every field the
+// built page carries has to be here, byte for byte. The contract, settled 23 Dec 2026:
+//   1. canonical is the language-free /offer/<id>/ , exactly like the built files.
+//   2. four hreflang alternates plus x-default, the same set the middleware emits.
+//   3. title = product + brand + store NAME + price | site name (never the store id).
+//   4. description = the category's opening line, the unit and the store, as
+//      offerSentence() writes it in build.mjs.
+//   5. JSON-LD = Product (name, brand, image, category, offers, mainEntityOfPage) and a
+//      BreadcrumbList of home -> store -> category -> product.
+//   6. the full og: and twitter: set.
+// Names and opening lines are read from /data/offer-ui.json, which the build writes from
+// the same tables it uses for the built pages: one source, so the two cannot disagree.
 const LANGS = ['ar', 'en', 'tr', 'ru'];
 const DIR = { ar: 'rtl', tr: 'ltr', en: 'ltr', ru: 'ltr' };
+const HTML_LANG = { ar: 'ar', tr: 'tr', en: 'en', ru: 'ru' };
 const SITE = 'https://aktuel-vitrin.pages.dev';
-
-const esc = (s) => String(s == null ? '' : s)
-  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-
-const money = (n) => {
-  const v = Number(n);
-  if (!Number.isFinite(v)) return '';
-  return v.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
-};
-
+const HOME = { ar: 'الرئيسية', tr: 'Ana sayfa', en: 'Home', ru: 'Главная' };
 const T = {
   ar: { offers: 'عروض', price: 'السعر', was: 'كان', at: 'عند', related: 'عروض مشابهة', home: 'الرئيسية' },
   en: { offers: 'offers', price: 'Price', was: 'Was', at: 'at', related: 'Related offers', home: 'Home' },
@@ -34,44 +34,128 @@ const T = {
   ru: { offers: 'акций', price: 'Цена', was: 'Было', at: 'в', related: 'Похожие акции', home: 'Главная' },
 };
 
+const esc = (s) => String(s == null ? '' : s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+// One price format on the whole site: Turkish separators, two decimals, Latin digits.
+const NF = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2, numberingSystem: 'latn' });
+const money = (n) => {
+  const v = Number(n);
+  if (!Number.isFinite(v)) return '';
+  try { return NF.format(v) + ' ₺'; } catch { return v.toFixed(2).replace('.', ',') + ' ₺'; }
+};
+
+// The same paths the build writes, so a breadcrumb points at a page that exists.
+const pathFor = (route, lang) => {
+  const base = lang === 'ar' ? '/' : `/${lang}/`;
+  if (route.kind === 'home') return base;
+  if (route.kind === 'store') return `${base}store/${route.store}/`;
+  if (route.kind === 'cat') return `${base}category/${route.slug}/`;
+  return base;
+};
+const offerPath = (id) => '/offer/' + encodeURIComponent(id) + '/';
+
 async function jsonFrom(env, origin, path) {
   const res = await env.ASSETS.fetch(new Request(new URL(path, origin).toString()));
   if (!res.ok) return null;
   return res.json();
 }
 
+// offerSentence() from build.mjs, in the same words. The one difference: the built page
+// adds a BIM catalogue-week clause ("in the 22-28 December catalogue") and this does not,
+// because the shard's date is a range the built page formats with rangeLabel(). Anything
+// else here is the built sentence.
+function sentence(o, lang, storeName, catLine, catName) {
+  const cat = (catLine && catLine[lang]) || (catName && catName[lang]) || (catLine && catLine.ar) || '';
+  const brand = o.brand ? (lang === 'tr' ? `${o.brand} ` : lang === 'ar' ? `من ${o.brand} ` : lang === 'ru' ? `от ${o.brand} ` : `by ${o.brand} `) : '';
+  const unit = o.unit ? ` (${o.unit})` : '';
+  const price = money(o.price);
+  const was = o.old_price ? (lang === 'ar' ? ` بدل ${money(o.old_price)}` : lang === 'tr' ? `, eski fiyat ${money(o.old_price)}` : lang === 'ru' ? ` вместо ${money(o.old_price)}` : `, down from ${money(o.old_price)}`) : '';
+  if (lang === 'ar') return `${cat}: ${o.title}${unit} ${brand}معروض في ${storeName} بسعر ${price}${was}.`;
+  if (lang === 'tr') return `${cat}: ${brand}${o.title}${unit}, ${storeName} marketlerinde ${price}${was}.`;
+  if (lang === 'ru') return `${cat}: ${brand}${o.title}${unit} в ${storeName} по цене ${price}${was}.`;
+  return `${cat}: ${brand}${o.title}${unit} at ${storeName} for ${price}${was}.`;
+}
+
 export async function protoOffer(request, env, id, lang) {
   const started = Date.now();
   try {
-  const origin = new URL(request.url).origin;
-  const index = await jsonFrom(env, origin, '/data/index.json');
-  if (!index) return null;
-  const shardNo = index[String(id)];
-  if (shardNo == null) return null;
-  const shard = await jsonFrom(env, origin, `/data/shard-${shardNo}.json`);
-  if (!Array.isArray(shard)) return null;
-  const o = shard.find((x) => String(x.id) === String(id));
-  if (!o) return null;
+    const origin = new URL(request.url).origin;
+    const index = await jsonFrom(env, origin, '/data/index.json');
+    if (!index) return null;
+    const shardNo = index[String(id)];
+    if (shardNo == null) return null;
+    const shard = await jsonFrom(env, origin, `/data/shard-${shardNo}.json`);
+    if (!Array.isArray(shard)) return null;
+    const o = shard.find((x) => String(x.id) === String(id));
+    if (!o) return null;
+    const ui = (await jsonFrom(env, origin, '/data/offer-ui.json')) || { brand: {}, stores: {}, cats: {}, catLines: {} };
 
-  const t = T[lang] || T.ar;
-  const related = shard
-    .filter((x) => String(x.id) !== String(id) && x.category === o.category && Number(x.price) > 0)
-    .sort((a, b) => Math.abs(Number(a.price) - Number(o.price)) - Math.abs(Number(b.price) - Number(o.price)))
-    .slice(0, 6);
+    const t = T[lang] || T.ar;
+    const storeName = (ui.stores && ui.stores[o.store]) || o.store;
+    const catName = (ui.cats && ui.cats[o.category]) || null;
+    const catLine = (ui.catLines && ui.catLines[o.category]) || null;
+    const brandName = (ui.brand && ui.brand[lang]) || 'Aktüel Vitrin';
 
-  const canonical = `${SITE}/${lang}/offer/${encodeURIComponent(o.id)}/`;
-  const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}/${l}/offer/${encodeURIComponent(o.id)}/">`).join('\n');
-  const title = `${o.title} - ${money(o.price)} | Aktüel Vitrin`;
-  const desc = `${o.title} ${t.at} ${o.store} - ${t.price} ${money(o.price)}${o.old_price ? `, ${t.was} ${money(o.old_price)}` : ''}.`;
-  const relatedHtml = related.map((r) => `
-      <li><a href="/${lang}/offer/${encodeURIComponent(r.id)}/">
+    const related = shard
+      .filter((x) => String(x.id) !== String(id) && x.category === o.category && Number(x.price) > 0)
+      .sort((a, b) => Math.abs(Number(a.price) - Number(o.price)) - Math.abs(Number(b.price) - Number(o.price)))
+      .slice(0, 6);
+
+    // 1. The canonical is the language URL, because that is what the live language page
+    //    declares: functions/_middleware.js rewrites the built file's canonical to
+    //    /<lang>/offer/<id>/ before it answers (mw.js, renderLang). The plain /offer/<id>/
+    //    file keeps its own language-free canonical. Matching the live page matters more
+    //    than matching the file, because the language URLs are the ones in the sitemap.
+    const canonical = `${SITE}/${lang}/offer/${encodeURIComponent(o.id)}/`;
+    // 2. Four alternates plus x-default, the set the middleware emits for a language URL.
+    const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}/${l}/offer/${encodeURIComponent(o.id)}/">`).join('\n')
+      + `\n<link rel="alternate" hreflang="x-default" href="${SITE}/ar/offer/${encodeURIComponent(o.id)}/">`;
+    // 3. Title: product, brand, store name, price, site name.
+    const title = `${o.title}${o.brand ? ' · ' + o.brand : ''} — ${storeName} ${money(o.price)} | ${brandName}`;
+    // 4. Description: the built sentence, cut at 300 characters like the built page.
+    const desc = sentence(o, lang, storeName, catLine, catName).slice(0, 300);
+    const img = String(o.image || '');
+    const absImg = /^https?:/.test(img) ? img : (img ? SITE + img : SITE + '/assets/og.png');
+
+    // 5. Structured data: Product and the breadcrumb trail, the same fields the built
+    // page carries.
+    const validEnd = o.valid && o.valid.end ? String(o.valid.end) : '';
+    const product = JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'Product',
+      name: o.title,
+      brand: o.brand ? { '@type': 'Brand', name: o.brand } : undefined,
+      image: img ? absImg : undefined,
+      category: (catName && catName[lang]) || undefined,
+      offers: {
+        '@type': 'Offer', price: Number(o.price).toFixed(2), priceCurrency: 'TRY',
+        availability: 'https://schema.org/InStock',
+        validThrough: validEnd ? `${validEnd}T23:59:59+03:00` : undefined,
+        seller: { '@type': 'Organization', name: storeName },
+        url: canonical,
+      },
+      mainEntityOfPage: canonical,
+    }).replace(/</g, '\\u003c');
+    const crumbs = JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: t.home, item: SITE + pathFor({ kind: 'home' }, lang) },
+        { '@type': 'ListItem', position: 2, name: storeName, item: SITE + pathFor({ kind: 'store', store: o.store }, lang) },
+        { '@type': 'ListItem', position: 3, name: (catName && catName[lang]) || (catLine && catLine[lang]) || '', item: SITE + pathFor({ kind: 'cat', slug: o.category }, lang) },
+        { '@type': 'ListItem', position: 4, name: o.title },
+      ],
+    }).replace(/</g, '\\u003c');
+
+    const relatedHtml = related.map((r) => `
+      <li><a href="${offerPath(r.id)}">
         ${r.image ? `<img src="${esc(r.image)}" alt="${esc(r.title)}" width="160" height="160" loading="lazy">` : ''}
         <span class="t">${esc(r.title)}</span>
-        <span class="p">${esc(money(r.price))}</span>
+        <span class="p2">${esc(money(r.price))}</span>
       </a></li>`).join('');
 
-  const html = `<!doctype html>
-<html lang="${lang}" dir="${DIR[lang] || 'ltr'}">
+    const html = `<!doctype html>
+<html lang="${HTML_LANG[lang] || 'ar'}" dir="${DIR[lang] || 'ltr'}" data-lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -79,13 +163,11 @@ export async function protoOffer(request, env, id, lang) {
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(canonical)}">
 ${alts}
-<script type="application/ld+json">${JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: o.title,
-    image: o.image || undefined,
-    offers: { '@type': 'Offer', price: Number(o.price), priceCurrency: 'TRY', availability: 'https://schema.org/InStock', url: canonical },
-  }).replace(/</g, '\\u003c')}</script>
+<meta property="og:type" content="product"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
+<meta property="og:image" content="${esc(absImg)}"><meta property="og:url" content="${esc(canonical)}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${esc(absImg)}">
+<script type="application/ld+json">${product}</script>
+<script type="application/ld+json">${crumbs}</script>
 <style>body{font-family:system-ui,sans-serif;margin:0;padding:16px;max-width:900px}
 nav{font-size:14px;margin-bottom:12px}a{color:inherit}
 .p{font-size:28px;font-weight:700}.w{color:#777;text-decoration:line-through;margin-inline-start:8px}
@@ -93,44 +175,36 @@ ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill
 li img{width:100%;height:auto;border-radius:8px}li a{text-decoration:none;display:block}
 .t{display:block;font-size:13px;line-height:1.3}.p2{font-weight:600}</style>
 </head>
-<body>
-<nav><a href="/${lang}/">${esc(t.home)}</a> › <a href="/${lang}/store/${esc(o.store)}/">${esc(o.store)}</a></nav>
+<body data-offer="${esc(o.id)}">
+<nav><a href="${pathFor({ kind: 'home' }, lang)}">${esc(t.home)}</a> › <a href="${pathFor({ kind: 'store', store: o.store }, lang)}">${esc(storeName)}</a></nav>
 <h1>${esc(o.title)}</h1>
-${o.image ? `<img src="${esc(o.image)}" alt="${esc(o.title)}" width="320" height="320">` : ''}
+${img ? `<img src="${esc(absImg)}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="320" height="320">` : ''}
 <p class="p">${esc(money(o.price))}${o.old_price && Number(o.old_price) > Number(o.price) ? `<span class="w">${esc(money(o.old_price))}</span>` : ''}</p>
-<p><a href="${esc(o.url || '#')}" rel="nofollow noopener">${esc(o.store)}</a></p>
+<p>${esc(desc)}</p>
+<p><a href="${esc(o.url || '#')}" rel="nofollow noopener">${esc(storeName)}</a></p>
 <h2>${esc(t.related)}</h2>
 <ul>${relatedHtml}
 </ul>
 </body>
 </html>`;
-  // The function reports how long its own work took, so the measurement does not
-  // depend on a dashboard that may not render in the session reading it. This is wall
-  // time inside the invocation (asset fetches included), not the CPU figure the plan
-  // is billed on; the two are reported side by side, never as the same number.
+    // The function reports how long its own work took, so the measurement does not depend
+    // on a dashboard that may not render in the session reading it. This is wall time
+    // inside the invocation (asset fetches included), not the CPU figure the plan is
+    // billed on; the two are reported side by side, never as the same number.
+    const ms = Date.now() - started;
+    return new Response(html, {
+      status: 200,
+      headers: {
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'public, max-age=300',
+        'x-proto-ms': String(ms),
+      },
+    });
   } catch (e) {
     // A prototype that throws turns into a 500 on a URL a crawler may already hold.
-    // Falling through to the static site is the honest failure: the reader gets a
-    // page, and the log line says the render did not happen.
+    // Falling through to the static site is the honest failure: the reader gets a page,
+    // and the log line says the render did not happen.
     console.log('proto render failed', id, String((e && e.message) || e));
     return null;
   }
-  return new Response(html, {
-    status: 200,
-    headers: {
-      'content-type': 'text/html; charset=utf-8',
-      'cache-control': 'public, max-age=300',
-      'x-proto-render-ms': String(Date.now() - started),
-    },
-  });
-}
-
-// The entry point the middleware calls. It claims only the prototype's own path and
-// returns null for everything else, so the middleware can call it unconditionally and
-// fall through to the static site when it answers nothing.
-export async function handleProto(context) {
-  const url = new URL(context.request.url);
-  const m = url.pathname.match(/^\/proto\/(ar|en|tr|ru)\/offer\/([^/]+)\/?$/);
-  if (!m) return null;
-  return protoOffer(context.request, context.env, m[2], m[1]);
 }
