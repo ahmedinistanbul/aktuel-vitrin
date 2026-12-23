@@ -959,7 +959,7 @@ await step('publish-guard', () => {
   // ended on 21 December while the other 329 rows of the same read were published). So an
   // id this run's read still holds, with an end date before today, is expired and does not
   // count. An id with no end date, or one still running, counts exactly as it did.
-  const todayISO = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Istanbul' })).toISOString().slice(0, 10);
+  const todayISO = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   const readById = new Map();
   try {
     const cat = readJson(PATHS.offers, { offers: [] });
