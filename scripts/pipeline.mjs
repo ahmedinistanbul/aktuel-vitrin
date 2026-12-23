@@ -1378,9 +1378,23 @@ await step('verify', async () => {
   // serves whatever snapshot was published last, so comparing the two turned a correct
   // site-only deploy red on every run and hid the one thing worth checking: whether the
   // pages that just went out carry the pictures the build had.
-  const served = JSON.parse(execFileSync('bash', ['-lc', 'curl -s https://aktuel-vitrin.pages.dev/data/offers.json'], BIG).toString()).offers || [];
-  const servedNoImage = served.filter((o) => !o.image).length;
+  // The edge keeps handing back the previous deployment's copy of a file for a few
+  // seconds after an upload finishes, and this read used to happen once, immediately,
+  // with no cache-buster. On 23 Dec 2026 that failed run #182 on a correct deploy: the
+  // file it read belonged to deployment 1613fe2d (17,598 rows, 215 without a picture)
+  // while the run's own deployment aa854423 served 17,597 rows and 107, which is exactly
+  // what the build had counted. Every earlier run passed because the count happened not
+  // to move between two deployments, so a stale read gave the right answer by accident.
+  // A verdict that depends on which copy the edge hands back is a race, not a check: wait
+  // for the deployment the way the build-stamp check below waits, then judge it.
   const builtNoImage = published.filter((o) => !o.image).length;
+  let servedNoImage = -1;
+  for (let i = 0; i < 12; i++) {
+    if (i) await new Promise((r) => setTimeout(r, 5000));
+    const served = JSON.parse(execFileSync('bash', ['-lc', `curl -s "https://aktuel-vitrin.pages.dev/data/offers.json?cb=${Date.now()}"`], BIG).toString()).offers || [];
+    servedNoImage = served.filter((o) => !o.image).length;
+    if (servedNoImage <= builtNoImage + 5) break;
+  }
   if (servedNoImage > builtNoImage + 5) throw new Error(`the deploy serves ${servedNoImage} offers without a picture but the build made ${builtNoImage}`);
   const notFound = execFileSync('bash', ['-lc', 'curl -s -o /dev/null -w "%{http_code}" https://aktuel-vitrin.pages.dev/no-such-page-xyz']).toString().trim();
   if (notFound !== '404') throw new Error('unknown paths are not 404 (' + notFound + ')');

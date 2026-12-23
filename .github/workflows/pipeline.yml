@@ -371,20 +371,29 @@ jobs:
 
       # The run log is the record that it ran at all: commit it so the next run,
       # and anyone reading the repo, can see what happened without the dashboard.
+      #
+      # The catalogue is deliberately NOT in this commit. This step runs on always(),
+      # so run #182 (23 Dec 2026) pushed a catalogue to main that its own verify step
+      # had just refused: the run was red and main carried the data anyway, one
+      # site-only build away from being published. A record is worth keeping from a
+      # failed run; a catalogue is not, because the next build reads main's catalogue
+      # as something that was published.
       - name: Commit the run log
         if: always() && steps.guard.outputs.skip != 'true'
         run: |
           git config user.name "aktuel-vitrin-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add releases.jsonl data/ingest-log.jsonl data/pipeline-runs.jsonl data/state data/published.json data/offers.json data/history || true
           # A rebase refuses to start when an untracked file under data/ would be
           # overwritten by the incoming commit. That is how run 86 (2026-12-19 07:47)
           # lost its whole record: data/alert-log.jsonl is written by the Alerts step
           # and was untracked, so the rebase stopped before anything was pushed.
           # Stage everything this run wrote, untracked files included, so the commit
-          # carries it and the rebase has nothing to collide with.
+          # carries it and the rebase has nothing to collide with - then take the
+          # catalogue back out of the index. Those files stay modified in the working
+          # tree, which is what the next step judges.
           git add -A data releases.jsonl || true
-          git diff --cached --quiet || git commit -m "pipeline run $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git reset -q -- data/offers.json data/published.json data/offers.prev.json || true
+          git diff --cached --quiet || git commit -m "pipeline run $(date -u +%Y-%m-%dT%H:%M:%SZ): run log"
           # Rebase onto anything a human pushed while the pipeline was running,
           # so a run never fights a person's commit. One retry, never a force push.
           # -X theirs: in a rebase, "theirs" is the commit being replayed - this run's
@@ -398,6 +407,40 @@ jobs:
           else
             git rebase --abort 2>/dev/null || true
             echo "::error::run log push failed after a rebase and one retry - the state, the snapshot and this run's history are NOT on main"
+            exit 1
+          fi
+
+      # The catalogue reaches main only when a deploy actually happened, and the
+      # message says which run and which deployment, so a data commit can be traced to
+      # a live site instead of assumed to be one. /tmp/deploy-last.json is written by
+      # scripts/pipeline.mjs the moment wrangler reports a deployment, which is the
+      # deploy's own word rather than the job's exit code: run #182 deployed aa854423
+      # and then failed its verify step, and that site was live and correct.
+      - name: Commit the catalogue
+        if: always() && steps.guard.outputs.skip != 'true'
+        run: |
+          git config user.name "aktuel-vitrin-bot"
+          git config user.email "bot@users.noreply.github.com"
+          if [ ! -s /tmp/deploy-last.json ]; then
+            echo "::notice title=catalogue not committed::this run made no deployment, so main keeps the last published catalogue"
+            git status --short data/offers.json data/published.json || true
+            exit 0
+          fi
+          DEPLOY_ID=$(node -e 'try{process.stdout.write(String(require("/tmp/deploy-last.json").id||"unknown"))}catch(e){process.stdout.write("unknown")}')
+          DEPLOY_AT=$(node -e 'try{process.stdout.write(String(require("/tmp/deploy-last.json").at||""))}catch(e){process.stdout.write("")}')
+          OFFERS=$(node -e 'try{process.stdout.write(String(require("/tmp/deploy-last.json").offers||""))}catch(e){process.stdout.write("")}')
+          PAGES=$(node -e 'try{process.stdout.write(String(require("/tmp/deploy-last.json").pages||""))}catch(e){process.stdout.write("")}')
+          git add data/offers.json data/published.json data/offers.prev.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "catalogue unchanged since the last commit"
+            exit 0
+          fi
+          git commit -m "catalogue: run ${GITHUB_RUN_ID} deploy ${DEPLOY_ID} succeeded (${OFFERS} offers, ${PAGES} pages, ${DEPLOY_AT})"
+          if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && git push; then
+            echo "catalogue pushed for deploy ${DEPLOY_ID}"
+          else
+            git rebase --abort 2>/dev/null || true
+            echo "::error::catalogue push failed after a rebase and one retry - main keeps the previous catalogue while deploy ${DEPLOY_ID} is live"
             exit 1
           fi
 
