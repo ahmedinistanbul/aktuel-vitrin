@@ -827,6 +827,18 @@ const STORES = [
   { id: 'koctas', name: 'Koçtaş', url: 'https://www.koctas.com.tr/firsat-urunleri', group: 'diverse', catalogNote: { ar: 'عروض Koçtaş', en: 'Koçtaş deals', tr: 'Koçtaş fırsatları' } },
 ];
 
+// A chain that is read but not curated above is still a store. data/chains.json carries
+// its name and its source URL, and the catalogue carries its offers, so nothing has to be
+// remembered in two places. This is the third time the count drifted: the page counted
+// this list while meta.json counted the catalogue, and cagri and flormar - read since
+// 22 Dec, 5,407 and 1,988 offers between them on 23 Dec - were in one and not the other.
+// Measured 23 Dec 2026: the home page said 26 stores, meta.json held 28.
+const CHAINS_CFG = (() => { try { return readJson('data/chains.json', {}) || {}; } catch { return {}; } })();
+const GENERIC_NOTE = { ar: '\u0643\u062a\u0627\u0644\u0648\u062c \u0627\u0644\u0645\u062a\u062c\u0631', en: 'Store catalogue', tr: 'Ma\u011faza katalo\u011fu', ru: '\u041a\u0430\u0442\u0430\u043b\u043e\u0433 \u043c\u0430\u0433\u0430\u0437\u0438\u043d\u0430' };
+for (const [id, c] of Object.entries(CHAINS_CFG)) {
+  if (STORES.some((x) => x.id === id)) continue;
+  STORES.push({ id, name: (c && c.name) || id, url: (c && c.source) || '', catalogNote: { ...GENERIC_NOTE } });
+}
 // Russian names for the same catalogue lines. Added here, beside the stores, so a
 // new chain needs its Russian note in the same edit as the others.
 const RU_STORE_NOTES = {
@@ -854,7 +866,20 @@ const STORE_BADGE = { mopas: 'Mopaş', bim: 'BİM', sok: 'Şok', bizimtoptan: 'B
 // A badge is never blank: an unknown id falls back to the store's own name from the
 // data rather than to the string "undefined".
 const badgeName = (o) => STORE_BADGE[o.store] || (STORE_BY_ID[o.store] && STORE_BY_ID[o.store].name) || o.store;
-const ACTIVE_STORES = () => STORES.filter((st) => data.offers.some((o) => o.store === st.id));
+// The count comes from the catalogue, never from the list above: a chain that is read but
+// missing from STORES was counted in meta.json and not on the page, and the two drifted
+// every time a chain was added. Deriving the set from the offers means a new chain is
+// counted the day its first offer is read, whatever this file says about it.
+const ACTIVE_STORES = () => {
+  const seen = new Set();
+  const out = [];
+  for (const o of data.offers) {
+    if (seen.has(o.store)) continue;
+    seen.add(o.store);
+    out.push(STORE_BY_ID[o.store] || { id: o.store, name: o.store, url: '', catalogNote: { ...GENERIC_NOTE } });
+  }
+  return out;
+};
 // How many offers each chain has right now. Built once and reused: HEAD_NAV runs for
 // every page, and counting 9,600 offers per page would cost more than the pages.
 let __storeCounts = null;
