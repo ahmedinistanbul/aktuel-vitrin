@@ -660,7 +660,6 @@ await step('file-budget', () => {
   // not be read as room for more pictures.
   const pages = Number(execFileSync('bash', ['-lc', "find dist -path '*/offer/*' -name index.html | wc -l"]).toString().trim()) || 0;
   writeJson('data/file-budget.json', { total: n, pictures: pics, pages, image_cap: IMAGE_CAP, file_cap: FILE_CAP, at: new Date().toISOString() });
-  writeJson('data/file-budget.json', { total: n, pictures: pics, image_cap: IMAGE_CAP, file_cap: FILE_CAP, at: new Date().toISOString() });
   if (n > FILE_CAP) {
     throw new Error('the build wrote ' + n + ' files, over the ' + FILE_CAP + ' stop line (Cloudflare Pages refuses at 20,000). Nothing was published: cut pages or languages before the next run.');
   }
