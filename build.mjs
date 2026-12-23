@@ -403,6 +403,8 @@ const LANGS = ['ar', 'en', 'tr', 'ru', 'fa', 'de', 'fr', 'es', 'ur'];
 const TOP_ONLY = ['fa', 'de', 'fr', 'es', 'ur'];
 const TOP_KINDS = new Set(['home', 'stores', 'compareHub', 'legal', 'calendar', 'list', 'monthly', 'best', 'drops', 'baskets', 'searchIndex', 'chat']);
 const DEEP_KINDS = 'store|brand|page|catalog|deals|search|compare|category';
+// A store page and its pagination, the two kinds the top-only languages do build.
+const STORE_KIND = (route) => route.kind === 'store' || (route.kind === 'page' && route.base === 'store');
 
 // The legal pages are the approved text and nothing else: the manifest carries the
 // wording for each page in each language, and an empty manifest means no legal page
@@ -2559,12 +2561,13 @@ const HEAD_NAV = (lang, t) => {
 };
 
 function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead, scope }) {
-  // A top-only language has no store, brand, paginated, catalogue, deals-band or search
-  // page. Its links to those point at the English page, which exists: a German homepage
-  // whose every store card is a 404 is worse than one that sends you to the English
-  // store page. Offer links are untouched - the edge serves those.
+  // A top-only language has no brand, catalogue, deals-band, compare or search page. Its
+  // links to those point at the English page, which exists: a German homepage whose
+  // brand card is a 404 is worse than one that sends you to the English brand page.
+  // Store pages and their pagination now exist in these languages too, so they are left
+  // alone; offer links are untouched because the edge serves those in every language.
   if (TOP_ONLY.includes(lang)) {
-    const deep = new RegExp(`href="/${lang}/(?:${DEEP_KINDS})/`, 'g');
+    const deep = new RegExp(`href="/${lang}/(?:brand|page|catalog|deals|search|compare|category)/`, 'g');
     body = String(body || '').replace(deep, 'href="/en/');
   }
   const t = T[lang];
@@ -4172,11 +4175,17 @@ for (const lang of LANGS) {
     IMG_SEQ = 0; CARD_SEQ = 0;
     if (route.lang && route.lang !== lang) continue;
     if (route.kind === 'legal') continue;
-    // fa, de, fr, es and ur carry the pages a visitor lands on and nothing deeper: a
-    // page per store, per brand, per paginated list and per catalogue is about 1,381
-    // files a language, and five of those do not fit in the deployment. Links to the
-    // pages they do not have are written to the English page in pageShell.
-    if (TOP_ONLY.includes(lang) && !TOP_KINDS.has(route.kind)) continue;
+    // Category pages are rendered at the edge (functions/_proto.js, protoCategory) from
+    // data/idx/cat-<slug>-<n>.json for every language, so the files are not written any
+    // more. The routes stay in the list: the sitemap and the internal links read them.
+    if (route.kind === 'cat' || (route.kind === 'page' && route.base === 'cat')) continue;
+    // fa, de, fr, es and ur carry the pages a visitor lands on, plus one page per store
+    // and its pagination: an offer page in those languages exists, so a store breadcrumb
+    // that 404s is a dead link on every product. Everything deeper (brand, catalogue,
+    // deals band, compare, search) still goes to English in pageShell, because a page
+    // per brand and per band in five more languages is 1,381 files a language and that
+    // does not fit.
+    if (TOP_ONLY.includes(lang) && !TOP_KINDS.has(route.kind) && !STORE_KIND(route)) continue;
     const offers = route.kind === 'search' ? offersFor(route, lang) : sortOffers(offersFor(route));
     let h1 = t.h1, lead = t.lead, title, desc, scope = 'all', body;
     if (route.kind === 'deals') {
@@ -5499,7 +5508,7 @@ for (const route of routes) {
   const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${sitemapLink(l)}"/>`).join('\n');
   for (const l of LANGS) {
     if (route.kind === 'search' && route.lang !== l) continue;
-    if (TOP_ONLY.includes(l) && !TOP_KINDS.has(route.kind)) continue;
+    if (TOP_ONLY.includes(l) && !TOP_KINDS.has(route.kind) && !STORE_KIND(route)) continue;
     allUrls.push(`  <url>\n    <loc>${sitemapLink(l)}</loc>\n    <lastmod>${lastmodOf(route)}</lastmod>\n${alts}\n  </url>`);
   }
 }
