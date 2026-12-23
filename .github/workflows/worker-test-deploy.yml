@@ -1,0 +1,61 @@
+name: worker-test-deploy
+
+# Builds the site the way scripts/publish.sh does and deploys it to a Worker with a name
+# of its own (worker-test/wrangler.toml: aktuel-vitrin-worker-test). It does not touch
+# the Pages project: the only Cloudflare call here is `wrangler deploy` from worker-test/,
+# the job holds contents: read, and no Pages step exists in this file.
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: worker-test-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # sharp resizes a picture; without it every card falls back to the chain's own
+      # full-size image and the local picture copies are never made.
+      - name: Install image tooling
+        run: npm install --no-audit --no-fund
+
+      # A build that finds a file on disk does not download it again, so the same cache
+      # site-only.yml keeps turns thousands of image downloads into none.
+      - name: Restore the picture cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/thumbs
+          key: thumbs-${{ hashFiles('data/offers.json') }}
+          restore-keys: |
+            thumbs-
+
+      # The four passes scripts/publish.sh runs, in the same order: the first cleans
+      # dist, the rest add to it, and the last writes the sitemap.
+      - name: Build the site
+        run: |
+          set -euo pipefail
+          PAGES=ar node build.mjs
+          PAGES=en CLEAN=0 node build.mjs
+          PAGES=tr CLEAN=0 node build.mjs
+          PAGES=ru CLEAN=0 node build.mjs
+          SITEMAP=1 CLEAN=0 PAGES=none node build.mjs
+          echo "dist files: $(find dist -type f | wc -l)"
+
+      - name: Deploy to the test Worker
+        working-directory: worker-test
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4.177.0 deploy

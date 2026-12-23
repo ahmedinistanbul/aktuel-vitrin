@@ -1,0 +1,25 @@
+# The site as a Worker with static assets, on a name of its own. The live site stays on
+# Pages until someone decides otherwise; this file cannot deploy it.
+name = "aktuel-vitrin-worker-test"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "../dist"
+binding = "ASSETS"
+not_found_handling = "none"
+# Only the paths that need the middleware pay for the Worker. Everything else is a
+# static asset served for free.
+run_worker_first = [
+  "/offer/*",
+  "/ar/offer/*", "/en/offer/*", "/tr/offer/*", "/ru/offer/*",
+  "/fa/offer/*", "/de/offer/*", "/fr/offer/*", "/es/offer/*", "/ur/offer/*",
+  "/api/*",
+  "/admin/*",
+]
+
+# The API Worker is called through a binding, not fetch(): a Worker may not fetch another
+# Worker on the same zone (error 1042).
+[[services]]
+binding = "API"
+service = "aktuel-vitrin-api"
