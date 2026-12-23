@@ -20,6 +20,7 @@ on:
     paths:
       - 'functions/**'
       - 'scripts/shards.mjs'
+      - 'scripts/offerextras.mjs'
       - 'data/offers.json'
       - '.github/workflows/preview.yml'
   workflow_dispatch:
@@ -40,6 +41,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: What the offer page needs from the build
+        # The price history and the cheaper-in-the-same-aisle line are computed once, not
+        # per request: the history index is built from every file in data/history and the
+        # aisle check scans the catalogue. This is the same module the build calls, so a
+        # preview is the page production will publish, not a similar one.
+        run: |
+          mkdir -p proto-dist/data
+          node scripts/offerextras.mjs data/offers.json proto-dist/data/shard-rows.json data/history
       - name: Shard the catalogue
         # Into data/shards, because that is where the function looks: functions/_proto.js
         # reads /data/shards/index.json. This step used to write the shards one directory
@@ -47,7 +56,7 @@ jobs:
         # Pages answered with the placeholder root page. That is why the preview looked
         # like a working deployment while never invoking the function: measured 23 Dec
         # 2026, every path on the preview host returned the same 108-byte root page.
-        run: node scripts/shards.mjs proto-dist/data/shards
+        run: node scripts/shards.mjs proto-dist/data/shards proto-dist/data/shard-rows.json
       - name: Take the site data the function reads
         # A preview has no build, so the three files the offer page needs from the build
         # are taken from the live site instead: the store and category names, the shell

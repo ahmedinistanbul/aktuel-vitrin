@@ -60,6 +60,16 @@ const rangeLabel = (v, lang) => {
   return '\u2066' + core + '\u2069';
 };
 const HOME = { ar: 'الرئيسية', tr: 'Ana sayfa', en: 'Home', ru: 'Главная' };
+// The blocks the static page had and the function lost: what the price did, what the
+// same aisle offers cheaper, and the pack. Same wording the static page used, so the
+// page does not change voice when it changes renderer.
+const H = {
+  ar: { history: 'تاريخ السعر', today: 'اليوم', same: 'السعر ثابت', up: 'ارتفع', down: 'انخفض', low: 'أدنى سعر سجّلناه', since: 'منذ {d}', none: 'أول مرة نسجّل سعر هذا المنتج.', altSame: 'أرخص عند {store}: {price}', altCat: 'أرخص في نفس القسم عند {store}: {price}', altUnit: 'لنفس الوحدة', pack: 'الحجم', packNone: 'الحجم غير مذكور', fromStore: 'الحجم من المتجر', perKg: 'سعر الكيلو' },
+  en: { history: 'Price history', today: 'Today', same: 'Price unchanged', up: 'Up', down: 'Down', low: 'lowest we have seen', since: 'since {d}', none: 'First time we record this product.', altSame: 'Cheaper at {store}: {price}', altCat: 'Cheaper in the same aisle at {store}: {price}', altUnit: 'for the same unit', pack: 'Size', packNone: 'Size not stated', fromStore: 'size from the store', perKg: 'Price per kilo' },
+  tr: { history: 'Fiyat geçmişi', today: 'Bugün', same: 'Fiyatı değişmedi', up: 'zamlandı', down: 'ucuzladı', low: 'en düşük', since: '{d} tarihinden beri', none: 'Bu ürünün fiyatını ilk kez kaydediyoruz.', altSame: '{store} daha ucuz: {price}', altCat: 'Aynı reyonda daha ucuz, {store}: {price}', altUnit: 'aynı birim için', pack: 'Boyut', packNone: 'Boyut belirtilmemiş', fromStore: 'boyut mağazadan', perKg: 'Kilo fiyatı' },
+  ru: { history: 'История цены', today: 'Сегодня', same: 'Цена не изменилась', up: 'выросла', down: 'снизилась', low: 'минимум, что мы видели', since: 'с {d}', none: 'Первая запись цены этого товара.', altSame: 'Дешевле в {store}: {price}', altCat: 'Дешевле в той же категории в {store}: {price}', altUnit: 'за ту же единицу', pack: 'Размер', packNone: 'Размер не указан', fromStore: 'размер от магазина', perKg: 'Цена за кило' },
+};
+
 const T = {
   ar: { offers: 'عروض', price: 'السعر', was: 'كان', at: 'عند', related: 'عروض مشابهة', home: 'الرئيسية' },
   en: { offers: 'offers', price: 'Price', was: 'Was', at: 'at', related: 'Related offers', home: 'Home' },
@@ -288,6 +298,19 @@ export async function protoOffer(request, env, id, lang, plain) {
     const L = LABELS[lang] || LABELS.ar;
     const catLabel = (catName && catName[lang]) || (catLine && catLine[lang]) || '';
     const catLineLabel = (catLine && catLine[lang]) || '';
+    const HH = H[lang] || H.ar;
+    // The pack as a reader should see it: the size the pipeline parsed from the title
+    // wins, because a store field that says "1 Adet" for a 300 g sausage is not the pack.
+    // Where the size did come from the store's own field, the page says so in a small
+    // line instead of passing it off as the product's stated size.
+    const sizeText = String(o.size_text || '').trim()
+      || (o.size && Number(o.size.qty) > 0 ? `${o.size.qty} ${o.size.base || ''}`.trim() : '')
+      || (String(o.unit || '').toLowerCase() === 'kg' ? '' : String(o.unit || '').trim());
+    const normS = (v) => String(v || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    const sizeFromStore = !!sizeText && o.unit_from !== 'title' && normS(sizeText) === normS(o.unit);
+    // A chain that sells by weight publishes "kg" and no pack: there the price IS the
+    // kilo price, and saying "size not stated" would hide that.
+    const soldByWeight = !sizeText && String(o.unit || '').toLowerCase() === 'kg';
 
     const html = `<!doctype html>
 <html lang="${HTML_LANG[lang] || 'ar'}" dir="${DIR[lang] || 'ltr'}" data-lang="${lang}" data-build="${esc(buildId)}" data-design="v2">
@@ -344,6 +367,19 @@ ${alts}
 .facts>div{display:flex;justify-content:flex-start;direction:inherit;gap:10px;font-size:13.5px;line-height:1.45;border-bottom:1px dashed var(--line);padding:0 0 7px}
 .facts dt{color:var(--muted);min-width:92px;font-weight:600;text-align:start}
 .facts dd{margin:0;color:#1F2937;font-weight:600;text-align:start}
+.facts dd .sizenote{display:block;font-size:11.5px;font-weight:500;color:var(--muted);margin-top:2px}
+.phist{margin:18px 0 0}
+.phist h2{font-size:14px;margin:0 0 6px;color:#111827}
+.phist ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.phist li{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;font-variant-numeric:tabular-nums}
+.phist li b{direction:ltr;unicode-bidi:isolate;font-weight:700}
+.phist li.today{border-color:var(--brand);background:#f6faf7}
+.phist-note{font-size:12.5px;margin:6px 0 0;color:var(--muted)}
+.phist-note.down{color:#0b6b4f}
+.phist-note.up{color:#b42318}
+.altline{font-size:13.5px;margin:14px 0 0;line-height:1.55}
+.altline a{color:var(--brand);font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.altline .muted{color:var(--muted);font-size:12.5px;white-space:nowrap}
 .cta-note{font-size:11.5px;color:var(--muted);margin:8px 0 0}
 .pv-main{max-width:1200px;margin-inline:auto;padding:0 24px;text-align:start}
 .pv-crumbs{font-size:14px;margin-block:4px 14px;text-align:start}.pv-crumbs a{color:inherit}
@@ -371,13 +407,41 @@ ${head}
     <p class="offer-sentence">${esc(desc)}</p>
     <dl class="facts">
       ${o.brand ? `<div><dt>${esc(L.brand)}</dt><dd>${esc(o.brand)}</dd></div>` : ''}
-      ${o.unit ? `<div><dt>${esc(L.pack)}</dt><dd>${esc(o.unit)}</dd></div>` : ''}
+      ${sizeText ? `<div><dt>${esc(L.pack)}</dt><dd>${esc(sizeText)}${sizeFromStore ? `<span class="sizenote">${esc(HH.fromStore)}</span>` : ''}</dd></div>` : ''}
+      ${soldByWeight ? `<div><dt>${esc(HH.perKg)}</dt><dd>${esc(money(o.price))}</dd></div>` : ''}
+      ${!sizeText && !soldByWeight ? `<div><dt>${esc(L.pack)}</dt><dd>${esc(HH.packNone)}</dd></div>` : ''}
       ${o.unit_price && o.unit_price.value ? `<div><dt>${esc(L.unit)}</dt><dd>${esc(money(o.unit_price.value))}/${esc(o.unit_price.unit || '')}</dd></div>` : ''}
       <div><dt>${esc(L.store)}</dt><dd>${esc(storeName)}</dd></div>
       ${o.url ? `<div><dt>${esc(L.source)}</dt><dd><a href="${esc(o.url)}" target="_blank" rel="noopener nofollow">${esc(storeName)} \u2197</a></dd></div>` : ''}
       ${catLabel ? `<div><dt>${esc(L.cat)}</dt><dd><a href="${esc(pathFor({ kind: 'cat', slug: o.category }, lang))}">${esc(catLabel)}</a></dd></div>` : ''}
       ${catLineLabel ? `<div><dt>${esc(L.catalog)}</dt><dd>${esc(catLineLabel)}</dd></div>` : ''}
     </dl>
+    ${(() => {
+      const h = o.hist;
+      if (!h || !Array.isArray(h.points) || !h.points.length) return '';
+      const pts = h.points.map((pt) => ({ day: pt[0], price: Number(pt[1]), today: false }));
+      pts.push({ day: '', price: Number(o.price), today: true });
+      const rows = pts.map((pt) => `<li${pt.today ? ' class="today"' : ''}><span>${esc(pt.today ? HH.today : fmtDate(pt.day, lang))}</span><b>${esc(money(pt.price))}</b></li>`).join('');
+      const when = h.prev ? HH.since.replace('{d}', fmtDate(h.prev, lang)) : '';
+      let note; let cls = '';
+      if (h.delta === null || h.delta === undefined) { note = HH.none; }
+      else if (Number(h.delta) === 0) { note = `${HH.same} ${when}`.trim(); cls = 'flat'; }
+      else {
+        const amt = money(Math.abs(Number(h.delta)));
+        const pct = h.pct === null || h.pct === undefined ? '' : ` (%${String(Math.abs(Number(h.pct))).replace('.', ',')})`;
+        note = `${amt}${pct} ${Number(h.delta) > 0 ? HH.up : HH.down} ${when}`.trim();
+        cls = Number(h.delta) > 0 ? 'up' : 'down';
+      }
+      return `<section class="phist"><h2>${esc(HH.history)}</h2><ul>${rows}</ul><p class="phist-note ${cls}">${esc(note)}${h.lowest ? ` \u00b7 ${esc(HH.low)}` : ''}</p></section>`;
+    })()}
+    ${o.alt ? (() => {
+      const st = (ui.stores && ui.stores[o.alt.store]) || o.alt.store;
+      const label = (o.alt.same ? HH.altSame : HH.altCat).replace('{store}', st).replace('{price}', money(o.alt.price));
+      const href = lang === 'ar' ? offerPath(o.alt.id) : `/${lang}/offer/${encodeURIComponent(o.alt.id)}/`;
+      const up = o.alt.unit_price && Number(o.alt.unit_price.value) > 0
+        ? ` <span class="muted">\u00b7 ${esc(HH.altUnit)} ${esc(money(o.alt.unit_price.value))}/${esc(o.alt.unit_price.unit || '')}</span>` : '';
+      return `<p class="altline"><a href="${esc(href)}">${esc(label)}</a>${up}</p>`;
+    })() : ''}
     <p class="cta-note">${esc(L.note)}</p>
   </div>
 </article>

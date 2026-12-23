@@ -13,6 +13,7 @@ import { freshnessFromDisk } from './scripts/ingest/freshness.mjs';
 import { dedupeOffers } from './scripts/ingest/dedupe.mjs';
 import { lastReadAt } from './scripts/storepage.mjs';
 import { buildPriceHistory, deltaFor } from './scripts/pricehistory.mjs';
+import { enrich as enrichOfferRows } from './scripts/offerextras.mjs';
 import { perUnitOf, sameProductElsewhere as sameProductIn } from './scripts/unitprice.mjs';
 import { topTerms, termSlug } from './scripts/searchterms.mjs';
 import { CATEGORIES, CAT_BY_SLUG, normalizeCategory } from './pipeline/taxonomy.mjs';
@@ -1473,6 +1474,22 @@ const RUBI_T = {
   ru: 'Назовите бюджет — соберём корзину из акций этой недели.',
 };
 
+// The pack a card shows. The size parsed from the title wins, because a store field
+// that says "1 Adet" for a 300 g sausage is not the pack; the store's own field is the
+// fallback. Where the value did come from that field, the card says so in a small line
+// rather than passing it off as the product's stated size. A chain that sells by weight
+// publishes "kg" and no pack: there the price IS the kilo price.
+const SIZE_NOTE = { ar: 'الحجم من المتجر', en: 'size from the store', tr: 'boyut mağazadan', ru: 'размер от магазина' };
+const PER_KG = { ar: 'سعر الكيلو', en: 'per kilo', tr: 'kilo fiyatı', ru: 'за кило' };
+const sizeOf = (o) => {
+  const text = String(o.size_text || '').trim()
+    || (o.size && Number(o.size.qty) > 0 ? `${o.size.qty} ${o.size.base || ''}`.trim() : '')
+    || (String(o.unit || '').toLowerCase() === 'kg' ? '' : String(o.unit || '').trim());
+  const n = (v) => String(v || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const fromStore = !!text && o.unit_from !== 'title' && n(text) === n(o.unit);
+  return { text, fromStore, byWeight: !text && String(o.unit || '').toLowerCase() === 'kg' };
+};
+
 // The card from the design system: the picture is the plate, the price block is one
 // shape everywhere, and the name is clamped to two lines so the price never moves
 // down a row. Same fields, same links, same list button as before.
@@ -1523,7 +1540,12 @@ function cardModern(o, lang, opts = {}) {
     <div class="store"><span class="store__dot" style="background:${esc(chainColor(o.store))}"></span><b>${esc(badgeName(o))}</b></div>
     ${o.brand ? `<div class="brandline">${esc(o.brand)}</div>` : '<div class="brandline"></div>'}
     <h2 class="card__title">${link ? `<a href="${esc(href)}">${esc(o.title)}</a>` : esc(o.title)}</h2>
-    <div class="card__sub num">${o.unit ? `\u2066${esc(o.unit)}\u2069` : ''}</div>
+    ${(() => {
+      const sz = sizeOf(o);
+      if (sz.text) return `<div class="card__sub num">\u2066${esc(sz.text)}\u2069</div>${sz.fromStore ? `<div class="card__sizenote">${esc(SIZE_NOTE[lang] || SIZE_NOTE.en)}</div>` : ''}`;
+      if (sz.byWeight) return `<div class="card__sub num">\u2066${esc(PER_KG[lang] || PER_KG.en)}\u2069</div>`;
+      return '<div class="card__sub num"></div>';
+    })()}
     ${cheaper ? `<div class="cheaper">${esc((CHEAP_T[lang] || CHEAP_T.en) + ' ' + (cheaperSt ? cheaperSt.name : cheaper.store) + ' · ' + money(cheaper.price, lang))}</div>` : ''}
     <div class="price">
       <div class="price__l">
@@ -3170,7 +3192,15 @@ writeFileSync('dist/data/thumbs.json', JSON.stringify((() => {
   }
   return out;
 })()));
-execFileSync('node', ['scripts/shards.mjs', 'dist/data/shards', 'dist/data/offers.json'], { stdio: 'inherit' });
+// The shard row is what the offer page renders from, so it carries the two blocks a
+// Pages Function cannot compute per request: what the price did (built from every file
+// in data/history) and the cheaper offer in the same aisle (scans the catalogue).
+// scripts/offerextras.mjs is the only copy of that work; the preview workflow calls it
+// too, so the preview shows what production will publish.
+const shardRows = enrichOfferRows(data.offers, { history: PRICE_FILES, today: PRICE_TODAY() });
+writeFileSync('dist/data/shard-rows.json', JSON.stringify(shardRows.rows));
+console.log(`offer extras: ${shardRows.withHist} rows with price history, ${shardRows.withAlt} with a cheaper alternative`);
+execFileSync('node', ['scripts/shards.mjs', 'dist/data/shards', 'dist/data/shard-rows.json'], { stdio: 'inherit' });
 const SHARDS_READY = existsSync('dist/data/shards/index.json');
 if (!SHARDS_READY) console.log('offer pages: no shard set was written, writing the documents as before');
 
