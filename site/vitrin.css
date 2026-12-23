@@ -931,15 +931,14 @@ li+.brow,li+li .brow{margin-top:2px}
 .store-list a{display:flex;justify-content:space-between;align-items:baseline;gap:10px;text-decoration:none;color:var(--ink);font-weight:700}
 .store-list a .n{font-weight:600;color:var(--n-5);font-size: var(--t-sm);font-variant-numeric:tabular-nums}
 .store-list p{margin:6px 0 0;font-size:var(--t-sm);color:var(--n-5);line-height:1.45}
+/* ---- header, revision: one language control, backdrop, button state ---- */
 
-/* ---- phone header, four defects measured on the live deployment ---- */
-
-/* 3. Backdrop under the drawer, and the header bar stays above it. */
+/* Backdrop under the drawer, header bar above it. */
 @media (max-width:900px){
   .site-head:has(.nav.open)::after{content:'';position:fixed;inset:0;background:rgba(15,23,20,.45);z-index:1}
   .site-head__in .brand,.site-head__in .navtoggle,.site-head__in .langs{position:relative;z-index:2}
   .site-head__in .nav.open{z-index:3}
-  /* 4. The button shows its state: the bars become a cross when the drawer is open. */
+  /* The button shows its state: the bars become a cross when the drawer is open. */
   .site-head__in .navtoggle{position:relative}
   .site-head__in .navtoggle[aria-expanded="true"] svg{opacity:0}
   .site-head__in .navtoggle[aria-expanded="true"]::before,
@@ -948,18 +947,73 @@ li+.brow,li+li .brow{margin-top:2px}
   .site-head__in .navtoggle[aria-expanded="true"]::after{transform:rotate(-45deg)}
 }
 
-/* 1 and 2: the logo gets its own row at phone width, and the language strip runs the full
-   width under it with a soft trailing edge, so it ends on a boundary instead of slicing a
-   pill in half. Nine 44px pills still do not fit 358px, so the strip scrolls; the fade is
-   what says there is more. */
+/* Two-letter codes everywhere, not just on phones. */
+.langs .lg-f{display:none}
+.langs .lg-s{display:inline}
+
+/* One control: the current language, and the other eight stacked behind it. Nine pills
+   could not fit beside the logo on a phone and showed the tail of the list; one control
+   fits at every width, and the header goes back to a single row at 390. */
+.langs.has-langpick{border:0;overflow:visible;padding:0}
+.langs.has-langpick > a{display:none}
+.langpick{position:relative}
+.langpick-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;min-width:44px;padding:0 10px;
+  border:1px solid var(--n-3);border-radius:var(--r-sm);background:var(--n-0);color:var(--ink);
+  font:inherit;font-size:var(--t-sm);font-weight:700;cursor:pointer}
+.langpick-btn:hover{background:var(--n-2)}
+.langpick-btn svg{transition:transform .15s ease}
+.langpick.open .langpick-btn svg{transform:rotate(180deg)}
+.langpick-list{position:absolute;top:calc(100% + 6px);inset-inline-end:0;margin:0;padding:4px;list-style:none;min-width:104px;
+  background:var(--n-0);border:1px solid var(--n-3);border-radius:var(--r-sm);box-shadow:var(--sh-2);z-index:40;max-height:60vh;overflow:auto}
+.langpick-list[hidden]{display:none}
+.langpick-list li{margin:0}
+.langpick-list a{display:flex;align-items:center;justify-content:center;min-height:40px;padding:0 10px;border-radius:var(--r-sm);
+  font-size:var(--t-sm);font-weight:700;color:var(--n-4);text-decoration:none}
+.langpick-list a[aria-current]{background:var(--ink);color:#fff}
+.langpick-list a:hover{background:var(--n-2);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.langpick-btn svg{transition:none}}
+
+/* Build 3 wrapped the header to two rows to give the nine-pill strip its own line. With
+   one small control there is nothing to wrap for: the header goes back to a single row. */
 @media (max-width:430px){
-  .site-head__in{flex-wrap:wrap;height:auto;min-height:0;padding-block:6px 2px;row-gap:2px;column-gap:6px}
-  .site-head__in .head-end{display:contents}
-  .site-head__in .brand{order:1;flex:1 1 auto;min-width:0}
-  .site-head__in .navtoggle{order:2;flex:0 0 auto}
-  .site-head__in .langs{order:3;flex:1 1 100%;width:100%;max-width:100%;overflow-x:auto;direction:ltr;scrollbar-width:none;-webkit-overflow-scrolling:touch;
-    -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent);
-    mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent)}
-  .site-head__in .langs::-webkit-scrollbar{display:none}
-  .site-head__in .langs a{flex:0 0 auto}
+  .site-head__in{flex-wrap:nowrap;height:var(--head-h);min-height:var(--head-h);padding-block:0;row-gap:0;column-gap:8px}
+  .site-head__in .head-end{display:flex;flex:0 0 auto;overflow:visible;justify-content:flex-end;gap:8px}
+  .site-head__in .brand{order:0;flex:1 1 auto;min-width:0}
+  .site-head__in .navtoggle{order:0;flex:0 0 auto}
+  .site-head__in .langs{order:0;flex:0 0 auto;width:auto;max-width:none;overflow:visible;direction:inherit;
+    -webkit-mask-image:none;mask-image:none;border:0}
 }
+/* ---- the control area: search, then one row carrying count, filter and sort ---- */
+.shead{display:grid;grid-template-columns:1fr auto auto;grid-template-areas:"count filter sort";align-items:center;gap:8px;margin-bottom:10px}
+.shead .h2{grid-area:count;margin:0;font-size:var(--t-md);font-weight:var(--w-b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shead .filterbtn{grid-area:filter;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 12px;
+  border:1px solid var(--n-3);border-radius:var(--r-sm);background:var(--n-0);color:var(--ink);font:inherit;font-size:var(--t-sm);font-weight:700;cursor:pointer}
+.shead .filterbtn::before{content:'';width:12px;height:12px;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 5h18l-7 8v6l-4 2v-8z'/></svg>") center/12px no-repeat;
+  mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 5h18l-7 8v6l-4 2v-8z'/></svg>") center/12px no-repeat}
+.shead .filterbtn:hover{background:var(--n-2)}
+
+/* The four sort boxes become one control that looks like a control. */
+.sorts.has-sortmenu{border:0;background:none;overflow:visible;display:block;position:relative;grid-area:sort}
+.sortmenu{position:relative}
+.sortmenu-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 12px;
+  border:1px solid var(--n-3);border-radius:var(--r-sm);background:var(--n-0);color:var(--ink);
+  font:inherit;font-size:var(--t-sm);font-weight:700;cursor:pointer;white-space:nowrap}
+.sortmenu-btn:hover{background:var(--n-2)}
+.sortmenu-btn svg{transition:transform .15s ease}
+.sortmenu.open .sortmenu-btn svg{transform:rotate(180deg)}
+.sortmenu-list{position:absolute;top:calc(100% + 6px);inset-inline-end:0;margin:0;padding:4px;list-style:none;min-width:160px;
+  background:var(--n-0);border:1px solid var(--n-3);border-radius:var(--r-sm);box-shadow:var(--sh-2);z-index:40}
+.sortmenu-list[hidden]{display:none}
+.sortmenu-list li{margin:0}
+.sortmenu-list button{display:flex;align-items:center;width:100%;min-height:40px;padding:0 10px;border:0;border-radius:var(--r-sm);
+  background:none;color:var(--n-4);font:inherit;font-size:var(--t-sm);font-weight:700;cursor:pointer;text-align:start}
+.sortmenu-list button[aria-current="true"]{background:var(--ink);color:#fff}
+.sortmenu-list button:hover{background:var(--n-2);color:var(--ink)}
+
+/* Drawer: a close control inside it. */
+.drawer-close{display:none;align-items:center;justify-content:center;width:44px;height:44px;margin-inline-start:auto;margin-bottom:4px;
+  border:1px solid var(--n-3);border-radius:var(--r-sm);background:var(--n-0);color:var(--ink);cursor:pointer}
+.drawer-close svg{width:18px;height:18px}
+.nav.open .drawer-close{display:flex}
+@media (prefers-reduced-motion:reduce){.sortmenu-btn svg{transition:none}}
