@@ -307,6 +307,29 @@ function rankShelf(rows, targets, dearer, noise = SHELF_NOISE) {
 // are, and the rest keep the price order inside each group.
 function orderShelfRows(rows, primary, noise, dearer, require) {
   const byPrice = (a, b) => (dearer ? b[2] - a[2] : a[2] - b[2]);
+  // One word can stand for several ("زيت" is ayçiçek and yağ): the row that ends on the
+  // first word wins, then the row that ends on the second, then the ones that only
+  // carry it. This is the order the single-word shelf had before the list learned the
+  // comparison's rules, and it is what the chatcompound test pins: the oil, then the
+  // degreaser, then the hair mask.
+  if (Array.isArray(primary)) {
+    const wants = primary.map((w) => norm(w)).filter(Boolean);
+    if (!wants.length) return rows.slice().sort(byPrice);
+    const rankOf = (r) => {
+      const head = cmpHead(r[1] || '');
+      const t = tokens(r[1] || '');
+      let rank = 9;
+      wants.forEach((w, i) => {
+        if (possSame(head, w)) rank = Math.min(rank, i * 2);
+        else if (t.some((x) => possSame(x, w) || x === w)) rank = Math.min(rank, i * 2 + 1);
+      });
+      // A word that never belongs to this product (a chocolate under "egg") ranks
+      // below everything that does, whatever its price.
+      const noisy = t.some((w) => noise.has(w)) ? 1 : 0;
+      return noisy * 10 + rank;
+    };
+    return rows.slice().sort((a, b) => rankOf(a) - rankOf(b) || byPrice(a, b));
+  }
   if (!primary) return rows.slice().sort(byPrice);
   // The other half of a compound is not decoration: "bebek bezi" is a nappy and
   // "ağda bezi" is a waxing strip, and both end in "bezi". A row has to carry the
@@ -548,34 +571,43 @@ async function loadChatFor(env, question) {
   // the product type at the end of the title - "pirinç", "süt", "peynir" - with the
   // price order kept inside each group.
   if (words.length === 1 && perWord.length) {
+    // Two things at once: the dictionary's words for the shelf ("زيت" is ayçiçek and
+    // yağ) and, when the dictionary names the product with two words, that name
+    // ("diapers" is bebek bezi). The shelf is ordered by the words, the catalogue pass
+    // by the name.
+    const shelfT = lexiconTargets(perWord[0].w);
     const nmOne = lexiconName(perWord[0].w);
-    const targets = nmOne && nmOne.includes(' ') ? [nmOne] : lexiconTargets(perWord[0].w);
+    const targets = nmOne && nmOne.includes(' ') ? [nmOne] : shelfT;
     if (targets.length) {
       const full = await loadChat(env);
       if (full && full.offers && full.offers.length) {
         const m = matchProductRows(full, targets, []);
         const hits = bySize(m.rows, question);
-        if (hits.length >= 2 || (m.kind !== 'head' && hits.length >= 1)) {
+        // Two rows or none: one row is not a list, and the shelf that keeps the
+        // neighbours in price order is the better answer for a bare word.
+        if (hits.length >= 2) {
           hits.sort((a, b) => a.price - b.price);
           return { generated_at: full.generated_at, offers: hits.slice(0, 40), words: [perWord[0].w], total: hits.length, indexSeen: true };
         }
       }
-      const own = perWord[0].rows;
-      const noise = noiseFor(targets);
-      const shelf = await shelfForTargets(entryOf, moreOf, targets, false, noise);
-      // "milk" matched the 23 rows filed under the word "milk" and reported "8 of
-      // the 24" while the Turkish word for milk holds 119: the count now comes from
-      // the shelf the answer is ranked on.
-      if (shelf && shelf.n) total = Math.max(total, shelf.n);
-      const all = shelf && shelf.rows.length ? own.concat(shelf.rows) : own;
-      rows.length = 0;
-      seen.clear();
-      for (const row of orderShelfRows(all, norm(targets[0]), noise, dearer)) {
-        if (seen.has(row[0])) continue;
-        seen.add(row[0]);
-        rows.push(rowOf(row));
+      if (shelfT.length) {
+        const own = perWord[0].rows;
+        const noise = noiseFor(shelfT);
+        const shelf = await shelfForTargets(entryOf, moreOf, shelfT, false, noise);
+        // "milk" matched the 23 rows filed under the word "milk" and reported "8 of
+        // the 24" while the Turkish word for milk holds 119: the count now comes from
+        // the shelf the answer is ranked on.
+        if (shelf && shelf.n) total = Math.max(total, shelf.n);
+        const all = shelf && shelf.rows.length ? own.concat(shelf.rows) : own;
+        rows.length = 0;
+        seen.clear();
+        for (const row of orderShelfRows(all, shelfT, noise, dearer)) {
+          if (seen.has(row[0])) continue;
+          seen.add(row[0]);
+          rows.push(rowOf(row));
+        }
+        rankedShelf = true;
       }
-      rankedShelf = true;
     }
   }
   // An empty answer has two causes and they are not the same message: the index could

@@ -381,6 +381,12 @@ const FILLER = new Set([
   'هؤلاء', 'هذولا', 'تاني', 'كمان', 'برضه', 'بس', 'يعني', 'طيب', 'لو', 'سمحت', 'بعد',
   'those', 'these', 'them', 'ones', 'that', 'same', 'again', 'also', 'too', 'please',
   'bunlar', 'şunlar', 'onlar', 'aynı', 'tekrar', 'tane', 'adetli',
+  // A discount is not a product. "deterjan indirimi var mı" answered "Sorunuza tam uyan
+  // bir ürün bu hafta yok" and then listed three detergents: a sentence that denies
+  // what the next line does, which is the same fault as the cat food under "dana".
+  'indirim', 'indirimi', 'indirimli', 'indirimde', 'kampanya', 'kampanyali', 'kampanyası',
+  'discount', 'discounts', 'deal', 'deals', 'cheap', 'cheapest', 'price', 'prices',
+  'خصم', 'خصومات', 'تخفيض', 'تخفيضات',
 ]);
 
 // A number and a unit are a quantity, not a product name.
