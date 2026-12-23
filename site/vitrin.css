@@ -1083,3 +1083,37 @@ li+.brow,li+li .brow{margin-top:2px}
 .nav.open .d-item .d-ico{width:18px;height:18px;flex:0 0 auto;color:var(--n-4)}
 .nav.open .d-item.d-all{margin-top:2px;color:var(--ink)}
 .nav.open .head-nav{display:flex;flex-direction:column;align-items:stretch}
+
+/* ===== Rubi: the control, the ask line, the search strip ===== */
+/* These rules were written into app.css, and the modern pages do not load app.css at all
+   - they load this sheet. So on the home page the control fell out of its fixed box and
+   rendered as a static full-width block at the foot of the document, and the spark mark
+   had no box and filled a third of the desktop hero. The rules live here now, in this
+   sheet's own token names; app.css keeps its copy for the pages that still load it, and
+   no page loads both, so the two cannot fight. */
+.rubi-fab{position:fixed;right:16px;bottom:calc(var(--cookiebar-h,0px) + 16px);z-index:54;
+  display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 16px 0 13px;
+  border-radius:var(--r-pill);background:var(--ink);color:#fff;font-size:15px;font-weight:var(--w-b);
+  line-height:1;text-decoration:none;box-shadow:0 8px 22px rgba(16,61,44,.28)}
+.rubi-fab:hover{background:#0B2E21}
+.rubi-fab .rubi-mark{width:20px;height:20px;flex:0 0 auto;color:var(--lime)}
+html[dir="ltr"]:not(.cookie-open) body:has(#listbar:not([hidden])) .rubi-fab{bottom:calc(var(--cookiebar-h,0px) + 78px)}
+body:has(.nav.open) .rubi-fab{opacity:0;pointer-events:none}
+@media (max-width:420px){.rubi-fab{right:12px}}
+.rubi-ask{margin:10px 0 0;font-size:var(--t-sm);color:var(--n-4)}
+.rubi-ask a{display:inline-flex;align-items:center;gap:6px;text-decoration:underline;
+  text-underline-offset:2px;color:var(--ink)}
+.rubi-ask .rubi-mark{width:14px;height:14px;flex:0 0 auto;color:var(--ink)}
+/* The search strip that opens the same panel from the search area. */
+.rubi-strip{margin-top:12px;width:100%;display:flex;align-items:center;gap:10px;
+  background:var(--ink);color:#fff;border:0;border-radius:12px;padding:10px 12px;
+  text-align:start;font:inherit}
+.rubi-badge{width:26px;height:26px;border-radius:8px;background:var(--lime);color:var(--ink);
+  display:grid;place-items:center;font-size:var(--t-md);font-weight:var(--w-b);flex:0 0 auto}
+.rubi-copy{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.rubi-copy b{font-size:var(--t-sm);font-weight:var(--w-b)}
+.rubi-copy span{font-size:var(--t-sm);color:var(--n-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rubi-go{margin-inline-start:auto;font-size:var(--t-lg);color:var(--lime)}
+/* A mark gets its box from the stylesheet, not from a width attribute it may not carry. */
+.d-ico{width:18px;height:18px;flex:0 0 auto;color:var(--n-4)}
+.site-head .navtoggle .icon{width:24px;height:24px}
