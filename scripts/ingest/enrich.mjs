@@ -49,16 +49,26 @@ export function enrichOffers(offers, { reviewedBrands = [] } = {}) {
         sized++;
       }
       if (!o.unit) o.unit = sizeText(size);
-      // What the page prints as the size. When the title states a size, that is the size
-      // the shopper reads on the card ("400 gr"), even if the chain's own unit field says
-      // "1 Adet": 1509 rows disagree this way and the title is the one the shopper sees.
-      // `unit` is left exactly as the chain wrote it.
-      const fromTitle = readSize(o.title, '');
-      o.size_text = fromTitle ? sizeText(fromTitle) : (o.unit || '');
       if (!o.unit_price) {
         const up = unitPrice(o.price, size);
         if (up) { o.unit_price = up; priced++; }
       }
+    }
+    // What the page prints as the size. When the title states a size, that is the size
+    // the shopper reads on the card ("400 gr"), even if the chain's own unit field says
+    // "1 Adet": 1509 rows disagree this way and the title is the one the shopper sees.
+    // `unit` is left exactly as the chain wrote it.
+    const fromTitle = readSize(o.title, '');
+    // A bare weight unit ("kg" with no number) is how the chains mark goods sold by
+    // weight: "Patates Taze Kg" at 62.45 is 62.45 for a kilo, so the size is known
+    // (1 kg) and the unit price is the price itself. 45 rows, all loose produce/meat.
+    const bare = String(o.unit || '').trim().toLowerCase();
+    const bareSize = !fromTitle && /^(kg|kilo)$/.test(bare) ? '1 kg'
+      : !fromTitle && /^(lt|l|litre)$/.test(bare) ? '1 L' : '';
+    o.size_text = fromTitle ? sizeText(fromTitle) : (bareSize || o.unit || '');
+    if (bareSize && !o.unit_price) {
+      o.unit_price = { value: Math.round(o.price * 100) / 100, unit: bareSize === '1 kg' ? 'kg' : 'L' };
+      priced++;
     }
     if (!o.brand) {
       const b = brandFromTitle(o.title, vocab);
