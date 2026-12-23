@@ -65,4 +65,4 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           ALERT_TO: ${{ secrets.ALERT_TO }}
           ALERT_FROM: ${{ secrets.ALERT_FROM }}
-run: node scripts/pipeline.mjs ${{ inputs.allow_drop && '--allow-drop' || '' }}
+        run: node scripts/pipeline.mjs ${{ inputs.allow_drop && '--allow-drop' || '' }}
