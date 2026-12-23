@@ -49,3 +49,4 @@
 {"at":"2026-12-23T06:58:35.012Z","key":"missing:metro:2026-12-23","subject":"Aktüel Vitrin: metro has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-23T06:58:35.100Z","key":"missing:onurmarket:2026-12-23","subject":"Aktüel Vitrin: onurmarket has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-23T06:58:35.168Z","key":"missing:flormar:2026-12-23","subject":"Aktüel Vitrin: flormar has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-23T16:55:50.746Z","key":"fail:verify","subject":"Aktüel Vitrin: run failed at verify","to":"ahmedinistanbul@gmail.com","result":"sent"}
