@@ -49,7 +49,7 @@ const data = JSON.parse(readFileSync('data/offers.json', 'utf8'));
 // The rows are gzipped because the file is data, not code, and it costs one blob.
 {
   let holds = [];
-  try { holds = readdirSync('data/hold').filter((f) => /\.json(\.gz)?(\.b64)?$/.test(f)); } catch { holds = []; }
+  try { holds = readdirSync('data/hold').filter((f) => /\.json(\.gz)?(\.b64)?$/.test(f)); } catch (e) { console.error('data/hold could not be listed (' + e.message + '): no chain is held'); holds = []; }
   for (const f of holds) {
     try {
       let buf = readFileSync('data/hold/' + f);
@@ -278,7 +278,7 @@ const MF_CAT = {
 };
 const MF_MARKET = readFileSyncSafe('data/market.json');
 function readFileSyncSafe(f) {
-  try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return null; }
+  try { return JSON.parse(readFileSync(f, 'utf8')); } catch (e) { console.error(f + ' could not be read: ' + e.message); return null; }
 }
 if (MF_MARKET && Array.isArray(MF_MARKET.offers) && MF_MARKET.offers.length) {
   const seen = new Set(data.offers.map((o) => o.id));
@@ -312,7 +312,7 @@ const dropExpired = (list) => list.filter((o) => !(o.valid && o.valid.end && o.v
 // picture of its own takes the path. A missing or malformed file leaves every Kim
 // card on the placeholder instead of failing the build.
 const KIM_IMAGES = (() => {
-  try { return JSON.parse(readFileSync('data/kim-images.json', 'utf8')); } catch { return null; }
+  try { return JSON.parse(readFileSync('data/kim-images.json', 'utf8')); } catch (e) { console.error('data/kim-images.json could not be read (' + e.message + '): kim pictures are missing'); return null; }
 })();
 // A chain that renumbers its catalogue mints new ids for the same rows, and the picture
 // collected for a row stays filed under the id it had when it was collected. kimmarket
@@ -323,7 +323,7 @@ const KIM_BY_CURRENT_ID = (() => {
   const out = {};
   if (!KIM_IMAGES || !KIM_IMAGES.images) return out;
   let redirects = {};
-  try { redirects = JSON.parse(readFileSync('data/id-redirects.json', 'utf8')) || {}; } catch { redirects = {}; }
+  try { redirects = JSON.parse(readFileSync('data/id-redirects.json', 'utf8')) || {}; } catch (e) { console.error('data/id-redirects.json could not be read (' + e.message + '): old offer ids will 404 instead of redirecting'); redirects = {}; }
   for (const id of Object.keys(KIM_IMAGES.images)) {
     if (KIM_IMAGES.images[id] && !out[id]) out[id] = id;
     const now = redirects[id];
@@ -410,7 +410,7 @@ const STORE_KIND = (route) => route.kind === 'store' || (route.kind === 'page' &
 // wording for each page in each language, and an empty manifest means no legal page
 // exists and no footer link points at one. Nothing here invents a sentence.
 const LEGAL = (() => {
-  try { return JSON.parse(readFileSync('data/legal.json', 'utf8')); } catch { return { pages: [] }; }
+  try { return JSON.parse(readFileSync('data/legal.json', 'utf8')); } catch (e) { console.error('data/legal.json could not be read (' + e.message + '): the legal pages will be empty'); return { pages: [] }; }
 })();
 const LEGAL_PAGES = Array.isArray(LEGAL.pages) ? LEGAL.pages.filter((p) => p && p.slug) : [];
 const ONLY = (process.env.PAGES || 'ar,en,tr').split(',');
@@ -1468,7 +1468,7 @@ const CHAINS = [
   { id: 'yunus', name: 'Yunus Market', acc: '#1B5FA8', url: 'https://www.yunusonline.com/' },
 ];
 
-const BRAND = (() => { try { return JSON.parse(readFileSync('data/brand.json', 'utf8')); } catch { return { ar: 'Aktüel Vitrin', en: 'Aktüel Vitrin', tr: 'Aktüel Vitrin' }; } })();
+const BRAND = (() => { try { return JSON.parse(readFileSync('data/brand.json', 'utf8')); } catch (e) { console.error('data/brand.json could not be read (' + e.message + '): falling back to the default site name'); return { ar: 'Aktüel Vitrin', en: 'Aktüel Vitrin', tr: 'Aktüel Vitrin' }; } })();
 
 const CHAIN_T = {
   ar: { h: 'كل المتاجر', note: 'كل متاجر تركيا في مكان واحد. البطاقات المعلّمة بـ«صفحاتنا» تفتح صفحات العروض عندنا. بقية المتاجر قادمة قريبًا.', coming: 'قادمة قريبًا', open: 'كتالوج المتجر', ours: 'صفحاتنا', offer: 'عرضًا', all: 'كل المتاجر' },
@@ -1847,7 +1847,7 @@ const BRAND_LIST = (() => {
   try {
     const j = JSON.parse(readFileSync('data/brands.json', 'utf8'));
     return (j.brands || []).map((b) => (typeof b === 'string' ? b : (b && b.name) || '')).filter(Boolean);
-  } catch { return []; }
+  } catch (e) { console.error('data/brands.json could not be read (' + e.message + '): no reviewed brand will be matched'); return []; }
 })();
 for (const name of BRAND_LIST) { const k = brandKey(name); if (k && !BRAND_KEYS.has(k)) BRAND_KEYS.set(k, name); }
 let BRAND_FILLED = 0;
@@ -1883,7 +1883,7 @@ const offerPath = (lang, id) => (lang === 'ar' ? '/offer/' + id + '/' : '/' + la
 // own origin, and the page depends on nobody's CDN. Source and capture time are in
 // the file itself.
 const VATAN_IMAGES = (() => {
-  try { return JSON.parse(readFileSync('data/vatan-images.json', 'utf8')); } catch { return null; }
+  try { return JSON.parse(readFileSync('data/vatan-images.json', 'utf8')); } catch (e) { console.error('data/vatan-images.json could not be read (' + e.message + '): vatan pictures are missing'); return null; }
 })();
 const VATAN_FILE = (url) => {
   if (!VATAN_IMAGES || !url) return null;
@@ -2496,7 +2496,7 @@ function calendarTable(lang) {
     const delta = Math.min(...deltas);
     const next = new Date(new Date(todayIso + 'T12:00:00Z').getTime() + delta * 86400000);
     let st = {};
-    try { st = JSON.parse(readFileSync(`data/state/${id}.json`, 'utf8')); } catch { st = {}; }
+    try { st = JSON.parse(readFileSync(`data/state/${id}.json`, 'utf8')); } catch (e) { console.error(`data/state/${id}.json could not be read (${e.message}): this chain's last read is unknown`); st = {}; }
     const lastIso = st.last_ok_at ? String(st.last_ok_at).slice(0, 10) : null;
     // The configured days are the chain's publishing days; the read date is what we
     // actually did. When a read landed on another weekday, that weekday is named
@@ -3941,7 +3941,7 @@ if (VATAN_IMAGES && VATAN_IMAGES.images) {
 // always published together.
 for (const chain of ['metro', 'hakmarexpress', 'onurmarket']) {
   let pack = null;
-  try { pack = JSON.parse(readFileSync(`data/${chain}-images.json`, 'utf8')); } catch { pack = null; }
+  try { pack = JSON.parse(readFileSync(`data/${chain}-images.json`, 'utf8')); } catch (e) { console.error(`data/${chain}-images.json could not be read (${e.message}): ${chain} pictures are missing`); pack = null; }
   if (!pack || !pack.images) continue;
   mkdirSync(`dist/assets/${chain}`, { recursive: true });
   let n = 0;
@@ -4134,9 +4134,9 @@ const THUMBS = await (async () => {
   // Cloudflare Pages refuses a deploy past 20,000 files. The last build recorded what
   // the pages alone cost (data/file-budget.json), so the pictures stop at 18,000 and
   // the run says how many were left out rather than discovering the wall at deploy.
-  const budget = (() => { try { return JSON.parse(readFileSync('data/file-budget.json', 'utf8')); } catch { return null; } })();
+  const budget = (() => { try { return JSON.parse(readFileSync('data/file-budget.json', 'utf8')); } catch (e) { console.error('data/file-budget.json could not be read (' + e.message + '): the file stop line is not being checked this run'); return null; } })();
   const IMAGE_CAP = (budget && budget.image_cap) || 18000;
-  const countFiles = (dir) => { try { return readdirSync(dir, { withFileTypes: true }).reduce((n, d) => n + (d.isDirectory() ? countFiles(dir + '/' + d.name) : 1), 0); } catch { return 0; } };
+  const countFiles = (dir) => { try { return readdirSync(dir, { withFileTypes: true }).reduce((n, d) => n + (d.isDirectory() ? countFiles(dir + '/' + d.name) : 1), 0); } catch (e) { console.error(dir + ' could not be counted (' + e.message + '): the deployment is planned from a short count'); return 0; } };
   const alreadyPics = countFiles('dist/assets/thumbs') + countFiles('dist/assets/vatan') + countFiles('dist/assets/kim');
   // The pages, not the last build's total: a chain that arrives with 5,050 more offers
   // makes today's base bigger than the one on record, and the pictures have to fit in
@@ -4795,7 +4795,7 @@ redir.push('/ru/offer/* /offer/:splat?lang=ru 301');
 // An offer that was republished under a new id keeps the address a visitor already has.
 // kimmarket and koctas renumbered every row on 21 December; these are those links.
 {
-  const map = (() => { try { return JSON.parse(readFileSync('data/id-redirects.json', 'utf8')); } catch { return {}; } })();
+  const map = (() => { try { return JSON.parse(readFileSync('data/id-redirects.json', 'utf8')); } catch (e) { console.error('data/id-redirects.json could not be read (' + e.message + '): no redirect will be written'); return {}; } })();
   const pairs = Object.entries(map).filter(([from, to]) => from && to && from !== to);
   for (const [from, to] of pairs) {
     redir.push(`/offer/${from}/ /offer/${to}/ 301`);
