@@ -89,6 +89,22 @@ async function thumbsMap(env, origin) {
   return THUMBS_JSON;
 }
 
+// The shell the built pages carry: header, store menu, language switcher labels and
+// the build stamp, written by build.mjs into /data/shell.json. Read from the same
+// deployment as the shard, so a generated page cannot wear last week's header. Held
+// for five minutes per isolate: long enough to skip the read on a busy minute, short
+// enough that a new deployment's shell shows up without waiting for an eviction.
+let SHELL = null;
+let SHELL_AT = 0;
+async function shellFor(env, origin) {
+  if (SHELL_AT && Date.now() - SHELL_AT < 300000) return SHELL;
+  try {
+    const j = await jsonFrom(env, origin, '/data/shell.json');
+    if (j && j.heads) { SHELL = j; SHELL_AT = Date.now(); }
+  } catch (e) { /* keep the last good shell */ }
+  return SHELL;
+}
+
 async function jsonFrom(env, origin, path) {
   const res = await env.ASSETS.fetch(new Request(new URL(path, origin).toString()));
   if (!res.ok) return null;
@@ -153,6 +169,22 @@ export async function protoOffer(request, env, id, lang, plain) {
       .sort((a, b) => Math.abs(Number(a.price) - Number(o.price)) - Math.abs(Number(b.price) - Number(o.price)))
       .slice(0, 6);
 
+    // The page is a shell plus an offer: without the shell it is a bare document with
+    // no brand, no way to another store and no language switch, which is what shipped
+    // on 23 Dec and what the UI audit scored down. The header comes from the build, so
+    // its links are the site's own links, not a second copy that can drift.
+    const shell = await shellFor(env, origin);
+    const langLinks = LANGS.map((l) => {
+      const href = l === 'ar' ? offerPath(o.id) : `/${l}/offer/${encodeURIComponent(o.id)}/`;
+      const label = (shell && shell.switchNames && shell.switchNames[l]) || l.toUpperCase();
+      return `<a href="${esc(href)}" data-lang-link="1" lang="${l}"${l === lang ? ' aria-current="true"' : ''}><span class="lg-f">${esc(label)}</span><span class="lg-s">${l.toUpperCase()}</span></a>`;
+    }).join('');
+    const head = shell && shell.heads && shell.heads[lang]
+      ? shell.heads[lang].replace('__LANGS__', langLinks)
+      : `<header class="site-head"><div class="wrap site-head__in"><a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="brand__mark">\u20ba</span>${esc((ui.brand && ui.brand[lang]) || 'Akt\u00fcel Vitrin')}</a><div class="head-end"><div class="langs">${langLinks}</div></div></div></header>`;
+    const cssHref = (shell && shell.css) || '/assets/vitrin.css';
+    const buildId = (shell && shell.build) || '';
+
     // 1. The canonical is the language URL, because that is what the live language page
     //    declares: functions/_middleware.js rewrites the built file's canonical to
     //    /<lang>/offer/<id>/ before it answers (mw.js, renderLang). The plain /offer/<id>/
@@ -207,12 +239,12 @@ export async function protoOffer(request, env, id, lang, plain) {
     const relatedHtml = related.map((r) => `
       <li><a href="${offerPath(r.id)}">
         ${r.image ? `<img src="${esc(r.image)}" alt="${esc(r.title)}" width="160" height="160" loading="lazy">` : ''}
-        <span class="t">${esc(r.title)}</span>
-        <span class="p2">${esc(money(r.price))}</span>
+        <span class="pv-t">${esc(r.title)}</span>
+        <span class="pv-p2">${esc(money(r.price))}</span>
       </a></li>`).join('');
 
     const html = `<!doctype html>
-<html lang="${HTML_LANG[lang] || 'ar'}" dir="${DIR[lang] || 'ltr'}" data-lang="${lang}">
+<html lang="${HTML_LANG[lang] || 'ar'}" dir="${DIR[lang] || 'ltr'}" data-lang="${lang}" data-build="${esc(buildId)}" data-design="v2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -225,23 +257,30 @@ ${alts}
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${esc(absImg)}">
 <script type="application/ld+json">${product}</script>
 <script type="application/ld+json">${crumbs}</script>
-<style>body{font-family:system-ui,sans-serif;margin:0;padding:16px;max-width:900px}
-nav{font-size:14px;margin-bottom:12px}a{color:inherit}
-.p{font-size:28px;font-weight:700}.w{color:#777;text-decoration:line-through;margin-inline-start:8px}
-ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
-li img{width:100%;height:auto;border-radius:8px}li a{text-decoration:none;display:block}
-.t{display:block;font-size:13px;line-height:1.3}.p2{font-weight:600}</style>
+<link rel="stylesheet" href="${esc(cssHref)}">
+<!-- The site stylesheet carries the header, the type scale and the colours; these few
+     rules only lay out the prototype's own block, and every class is pv-* so nothing
+     here can override a site rule. -->
+<style>.pv-main{max-width:900px;margin-inline:auto;padding:16px}
+.pv-crumbs{font-size:14px;margin-bottom:12px}.pv-crumbs a{color:inherit}
+.pv-price{font-size:28px;font-weight:700}.pv-was{color:#777;text-decoration:line-through;margin-inline-start:8px}
+.pv-rel{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.pv-rel img{width:100%;height:auto;border-radius:8px}.pv-rel a{text-decoration:none;display:block}
+.pv-t{display:block;font-size:13px;line-height:1.3}.pv-p2{font-weight:600}</style>
 </head>
-<body data-offer="${esc(o.id)}">
-<nav><a href="${pathFor({ kind: 'home' }, lang)}">${esc(t.home)}</a> › <a href="${pathFor({ kind: 'store', store: o.store }, lang)}">${esc(storeName)}</a></nav>
+<body data-offer="${esc(o.id)}" data-lang="${lang}">
+${head}
+<main class="pv-main" id="main">
+<nav class="pv-crumbs" aria-label="${esc(t.home)}"><a href="${pathFor({ kind: 'home' }, lang)}">${esc(t.home)}</a> › <a href="${pathFor({ kind: 'store', store: o.store }, lang)}">${esc(storeName)}</a> › <span aria-current="page">${esc(o.title)}</span></nav>
 <h1>${esc(o.title)}</h1>
 ${img ? `<img src="${esc(absImg)}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="320" height="320">` : ''}
-<p class="p">${esc(money(o.price))}${o.old_price && Number(o.old_price) > Number(o.price) ? `<span class="w">${esc(money(o.old_price))}</span>` : ''}</p>
+<p class="pv-price">${esc(money(o.price))}${o.old_price && Number(o.old_price) > Number(o.price) ? `<span class="pv-was">${esc(money(o.old_price))}</span>` : ''}</p>
 <p>${esc(desc)}</p>
 <p><a href="${esc(o.url || '#')}" rel="nofollow noopener">${esc(storeName)}</a></p>
 <h2>${esc(t.related)}</h2>
-<ul>${relatedHtml}
+<ul class="pv-rel">${relatedHtml}
 </ul>
+</main>
 </body>
 </html>`;
     // The function reports how long its own work took, so the measurement does not depend
