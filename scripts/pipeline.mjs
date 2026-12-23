@@ -67,6 +67,68 @@ const cfToken = () => {
 
 const started = Date.now();
 const steps = [];
+
+// ---- phase timers ----------------------------------------------------------
+// The job is killed at its own timeout and a killed run prints nothing more, so the
+// log has to say which phase it was in and how long each phase took. Run #181 was
+// killed at 60 minutes on 23 Dec 2026 inside the Pipeline step and the log ended
+// mid-step with no line saying where it had got to or what had grown.
+// A phase closes when a step belonging to the next phase starts, so the last phase
+// that printed is the one before the kill: the missing one is the one that ate the
+// clock.
+const PHASE_OF_STEP = {
+  'fetch-parse-validate': 'crawl',
+  'build': 'build', 'backup-site-data': 'build', 'file-budget': 'build',
+  'seo-gate': 'build', 'completeness-gate': 'build', 'publish-guard': 'build',
+  'image-guard': 'build', 'dist-gate': 'build', 'weekly-snapshot': 'build',
+  'daily-snapshot': 'build', 'reconcile-state': 'build', 'invariant': 'build',
+  'deploy': 'deploy', 'push-catalogue': 'deploy', 'push-index': 'deploy',
+};
+const phaseOf = (name) => PHASE_OF_STEP[name] || 'ingest';
+const phaseTotals = { crawl: 0, ingest: 0, build: 0, deploy: 0 };
+let openPhase = null;
+let openPhaseAt = 0;
+function closePhase() {
+  if (!openPhase) return;
+  phaseTotals[openPhase] += Date.now() - openPhaseAt;
+  const s2 = Math.round(phaseTotals[openPhase] / 1000);
+  console.log(`phase ${openPhase}  ${s2}s`);
+  openPhase = null;
+}
+function enterPhase(name) {
+  if (openPhase === name) return;
+  closePhase();
+  openPhase = name;
+  openPhaseAt = Date.now();
+}
+const phaseSummary = () => {
+  const parts = Object.entries(phaseTotals).filter(([, ms]) => ms > 0).map(([k, ms]) => `${k} ${Math.round(ms / 1000)}s`);
+  const open = openPhase ? `, ${openPhase} ${Math.round((Date.now() - openPhaseAt) / 1000)}s so far` : '';
+  return parts.join(', ') + open;
+};
+// A heartbeat every five minutes: the last line in a killed run's log then names the
+// phase and how long it had been there. Unref'd, so it never keeps the process alive.
+const HEARTBEAT_MS = 300000;
+const CEILING_MIN = 85;   // the workflow's shell timeout is 85 minutes; the job's is 90
+const heartbeat = setInterval(() => {
+  const totalMin = Math.round((Date.now() - started) / 60000);
+  console.log(`still running ${totalMin}min: ${phaseSummary()}`);
+  if (totalMin >= CEILING_MIN - 5) {
+    console.log(`::warning::${totalMin} minutes in, the ceiling is ${CEILING_MIN}: ${phaseSummary()}`);
+  }
+}, HEARTBEAT_MS);
+if (heartbeat.unref) heartbeat.unref();
+// The shell in the workflow sends SIGTERM five minutes before the job's own timeout,
+// so the run can say what it was doing and exit non-zero instead of vanishing. Without
+// this the job dies at the job timeout and the Alerts step never runs.
+for (const sig of ['SIGTERM', 'SIGINT']) {
+  process.on(sig, () => {
+    closePhase();
+    console.log(`::error::killed at the run ceiling (${sig}) after ${Math.round((Date.now() - started) / 60000)} minutes; phases: ${phaseSummary()}`);
+    console.log(`ceiling: ${phaseSummary()}`);
+    try { process.exit(1); } catch { /* nothing left to do */ }
+  });
+}
 // The run's tail runs once, from either the success path or a failed step. It is
 // declared here, with the run state, because a failure can happen before the tail
 // code at the bottom of this file is reached and a `let` down there would still be
@@ -84,6 +146,7 @@ function clip(text, max) {
 }
 
 async function step(name, fn, opts = {}) {
+  enterPhase(phaseOf(name));
   const t0 = Date.now();
   const entry = { step: name, at: new Date().toISOString(), result: 'running', dry: DRY };
   steps.push(entry);
@@ -137,6 +200,9 @@ function writeLastRun() {
 }
 
 function finish() {
+  closePhase();
+  console.log(`phases: ${phaseSummary()}`);
+  run.phases = { ...phaseTotals };
   run.duration_ms = Date.now() - started;
   run.finished_at = new Date().toISOString();
   // A dry run is logged as a dry run: the history must never read as a publish.
