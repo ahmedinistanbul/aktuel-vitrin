@@ -2219,26 +2219,7 @@ ${NAV_TOGGLE(lang)}</div></header>`}
   <div class="more"><button id="more-btn" type="button">${esc(t.loadMore)}</button>${moreRoute ? `<noscript><style>.morelink{display:inline-block}</style></noscript><a class="morelink" href="${esc(pathFor(moreRoute, lang))}" rel="next">${esc(t.loadMore)}</a>` : ''}</div>`}
   ${isHome ? chainsHTML(lang) : ''}
 ${MODERN ? '</div>' : ''}</main>
-${MODERN ? `<footer class="foot"><div class="wrap">
-  <div class="foot__in">
-    <div>
-      <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="brand__mark">\u20BA</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
-      <p class="note mt-3">${esc(t.sourcesNote)}</p>
-      <p class="note mt-3">${esc(t.disclaimer)}</p>
-    </div>
-    <div><h2>${esc(t.stores)}</h2><ul>${ACTIVE_STORES().filter((st) => st.group !== 'diverse').slice(0, 7).map((st) => `<li><a href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}">${esc(st.name)}</a></li>`).join('')}</ul>
-      ${ACTIVE_STORES().some((st) => st.group === 'diverse') ? `<h2 class="foot__sub">${esc(lang === 'ar' ? 'متاجر متنوعة' : lang === 'tr' ? 'Diğer mağazalar' : lang === 'ru' ? 'Другие магазины' : 'Other shops')}</h2><ul>${ACTIVE_STORES().filter((st) => st.group === 'diverse').map((st) => `<li><a href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}">${esc(st.name)}</a></li>`).join('')}</ul>` : ''}</div>
-    <div><h2>${esc(t.pages)}</h2><ul>
-      <li><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a></li>
-      <li><a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a></li>
-      <li><a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a></li>
-      <li><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a></li>
-      <li><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a></li>
-    </ul></div>
-    <div><h2>${esc(t.sources)}</h2><ul>${LEGAL_PAGES.slice(0, 5).map((lp) => `<li><a href="${esc(pathFor({ kind: 'legal', slug: lp.slug }, lang))}">${esc((lp.nav && (lp.nav[lang] || lp.nav.en)) || lp.slug)}</a></li>`).join('')}<li><button type="button" class="linklike" data-consent-open>${esc((CT[lang] || CT.en).settings)}</button></li></ul></div>
-  </div>
-  <div class="foot__bar"><span>${esc(updatedLabel(lang))} · ${esc(t.footNote)}</span><span>\u00A9 2026 ${esc(BRAND[lang] || 'Aktüel Vitrin')}</span></div>
-</div></footer>` : `<footer class="site-foot"><div class="wrap foot-in">
+${MODERN ? FOOT_HTML(lang) : `<footer class="site-foot"><div class="wrap foot-in">
   <div><h2>${esc(t.sources)}</h2><ul>${ACTIVE_STORES().map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener nofollow">${esc(s.name)} — ${esc(s.catalogNote[lang])}</a></li>`).join('')}</ul><p class="small">${esc(t.sourcesNote)}</p></div>
   <div><h2>${esc(route.kind === 'store' ? PRICE_CHECK_T[lang] : t.updated)}</h2><p>${esc(route.kind === 'store' ? checkedLabel(route.store, lang) : updatedLabel(lang) + ' · ' + t.lastChecked)}</p><p class="small">${esc(t.disclaimer)}</p><p class="small">${esc(t.footNote)}</p></div>
 ${legalLinks(lang)}
@@ -3571,6 +3552,35 @@ writeFileSync('dist/data/offer-ui.json', JSON.stringify({
 // to the menu is on the generated page without a second list to keep in step. The
 // language links stay a placeholder: they point at the offer in each language, and only
 // the function knows which offer it is rendering.
+// The site footer, in one place, because two pages now need it: every built page, and
+// the offer page the edge renders. The generated page had no footer at all - 9,598 pages
+// with no way to a store, a legal page or the site itself - because shell.json carried the
+// header and nothing else. The markup is the built pages' own, unchanged, so the two
+// cannot drift: build.mjs writes it into shell.json from this one function.
+function FOOT_HTML(lang) {
+  const t = T[lang] || T.en;
+  return `<footer class="foot"><div class="wrap">
+  <div class="foot__in">
+    <div>
+      <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="brand__mark">\u20BA</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
+      <p class="note mt-3">${esc(t.sourcesNote)}</p>
+      <p class="note mt-3">${esc(t.disclaimer)}</p>
+    </div>
+    <div><h2>${esc(t.stores)}</h2><ul>${ACTIVE_STORES().filter((st) => st.group !== 'diverse').slice(0, 7).map((st) => `<li><a href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}">${esc(st.name)}</a></li>`).join('')}</ul>
+      ${ACTIVE_STORES().some((st) => st.group === 'diverse') ? `<h2 class="foot__sub">${esc(lang === 'ar' ? 'متاجر متنوعة' : lang === 'tr' ? 'Diğer mağazalar' : lang === 'ru' ? 'Другие магазины' : 'Other shops')}</h2><ul>${ACTIVE_STORES().filter((st) => st.group === 'diverse').map((st) => `<li><a href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}">${esc(st.name)}</a></li>`).join('')}</ul>` : ''}</div>
+    <div><h2>${esc(t.pages)}</h2><ul>
+      <li><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a></li>
+      <li><a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a></li>
+      <li><a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a></li>
+      <li><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a></li>
+      <li><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a></li>
+    </ul></div>
+    <div><h2>${esc(t.sources)}</h2><ul>${LEGAL_PAGES.slice(0, 5).map((lp) => `<li><a href="${esc(pathFor({ kind: 'legal', slug: lp.slug }, lang))}">${esc((lp.nav && (lp.nav[lang] || lp.nav.en)) || lp.slug)}</a></li>`).join('')}<li><button type="button" class="linklike" data-consent-open>${esc((CT[lang] || CT.en).settings)}</button></li></ul></div>
+  </div>
+  <div class="foot__bar"><span>${esc(updatedLabel(lang))} · ${esc(t.footNote)}</span><span>\u00A9 2026 ${esc(BRAND[lang] || 'Aktüel Vitrin')}</span></div>
+</div></footer>`;
+}
+
 const SHELL_HEADS = {};
 for (const lang of LANGS) {
   SHELL_HEADS[lang] = `<header class="site-head"><div class="wrap site-head__in">
@@ -3585,6 +3595,9 @@ writeFileSync('dist/data/shell.json', JSON.stringify({
   css: asset('vitrin.css'),
   switchNames: Object.fromEntries(LANGS.map((l) => [l, T[l].switchName])),
   heads: SHELL_HEADS,
+  // The footer, same markup as the built pages. A generated offer page without it was a
+  // dead end: no store link, no legal link, nothing.
+  foots: Object.fromEntries(LANGS.map((l) => [l, FOOT_HTML(l)])),
 }).replace(/</g, '\\u003c'));
 
 ;
