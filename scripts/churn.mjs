@@ -67,6 +67,16 @@ const chains = new Set();
 for (const rows of snaps.values()) for (const o of rows) chains.add(o.store);
 
 // Per chain: count per day, and the ids/titles it carried.
+// A chain is only expected on the days it publishes: migros is read Tuesday and Friday,
+// sok Wednesday, bim Sunday, Tuesday and Friday. A zero on any other day is the calendar,
+// not a failure, so the floor has to come from the days the chain actually returned rows.
+let cadence = {};
+try {
+  const status = curlJson('https://aktuel-vitrin-api.ahmedinistanbul.workers.dev/api/ingest-status.json');
+  for (const f of status.freshness || []) cadence[f.chain] = f.days || [];
+} catch { cadence = {}; }
+const DOW = (d) => new Date(d + 'T12:00:00Z').getUTCDay();
+
 const stats = {};
 for (const chain of [...chains].sort()) {
   stats[chain] = { counts: {}, gone: {}, cls: { e1a: 0, e1b: 0, e2: 0 } };
@@ -97,6 +107,22 @@ for (const chain of [...chains].sort()) {
     }
     stats[chain].gone[days[i]] = gone;
   }
+  // Working days only: the days this chain returned rows, and the days it was due and
+  // returned none.
+  const cds = cadence[chain] || [];
+  const worked = days.map((d) => s2count(snaps, d, chain)).filter((n) => n > 0);
+  stats[chain].workedMin = worked.length ? Math.min(...worked) : 0;
+  stats[chain].workedDays = worked.length;
+  // Only from the chain's first appearance: a chain added on 23 Dec was not "missing"
+  // on the six days before it existed, and counting those made every new chain look
+  // broken.
+  const firstIdx = days.findIndex((d) => s2count(snaps, d, chain) > 0);
+  const since = firstIdx < 0 ? days : days.slice(firstIdx);
+  stats[chain].missedDue = since.filter((d) => cds.includes(DOW(d)) && s2count(snaps, d, chain) === 0).length;
+  stats[chain].dueDays = since.filter((d) => cds.includes(DOW(d))).length;
+}
+function s2count(snaps, d, chain) {
+  return (snaps.get(d) || []).filter((o) => o.store === chain).length;
 }
 
 // The table. A chain with a steady count and a large daily turnover is the shape that
@@ -104,7 +130,7 @@ for (const chain of [...chains].sort()) {
 const pad = (s, n) => String(s).padEnd(n);
 const num = (n) => String(n).padStart(6);
 console.log(`snapshots: ${days.join(', ')}`);
-console.log(pad('chain', 14) + num('min') + num('max') + num('live') + '  ' + pad('gone/day', 20) + pad('1a', 6) + pad('1b', 6) + pad('2', 5) + 'share');
+console.log(pad('chain', 14) + num('min') + num('max') + num('work') + num('live') + '  ' + pad('gone/day', 20) + pad('1a', 6) + pad('1b', 6) + pad('2', 5) + pad('share', 7) + 'missed due days');
 let tot = { live: 0, e1a: 0, e1b: 0, e2: 0, gone: 0 };
 for (const chain of Object.keys(stats)) {
   const s = stats[chain];
@@ -116,10 +142,30 @@ for (const chain of Object.keys(stats)) {
   tot.live += live; tot.e1a += c.e1a; tot.e1b += c.e1b; tot.e2 += c.e2; tot.gone += goneSum;
   if (!live && !goneSum) continue;
   console.log(
-    pad(chain, 14) + num(Math.min(...counts)) + num(Math.max(...counts)) + num(live) + '  ' +
+    pad(chain, 14) + num(Math.min(...counts)) + num(Math.max(...counts)) + num(s.workedMin || 0) + num(live) + '  ' +
     pad(gonePerDay.join(' '), 20) + pad(c.e1a, 6) + pad(c.e1b, 6) + pad(c.e2, 5) +
-    (goneSum ? ((100 * c.e2) / Math.max(1, goneSum)).toFixed(1) + '%' : '-')
+    (goneSum ? ((100 * c.e2) / Math.max(1, goneSum)).toFixed(1) + '%' : '-') +
+    `  due ${s.missedDue}/${s.dueDays}`
   );
+}
+// --detail chain,chain prints every day's count and what left that day, with the valid
+// window of each leaver, which is what explains a chain whose count grew while ids went.
+const detail = arg('detail', '');
+if (detail) {
+  for (const chain of detail.split(',')) {
+    console.log('');
+    console.log(`== ${chain}`);
+    for (let i = 0; i < days.length; i++) {
+      const rows = (snaps.get(days[i]) || []).filter((o) => o.store === chain);
+      const prev = i ? (snaps.get(days[i - 1]) || []).filter((o) => o.store === chain) : [];
+      const nowIds = new Set(rows.map((o) => o.id));
+      const left = prev.filter((o) => !nowIds.has(o.id));
+      const ends = left.map((o) => (o.valid && o.valid.end) || 'none');
+      const tally = {};
+      for (const e of ends) tally[e] = (tally[e] || 0) + 1;
+      console.log(`  ${days[i]}  rows ${String(rows.length).padStart(5)}  left ${String(left.length).padStart(4)}  valid.end ${JSON.stringify(tally)}`);
+    }
+  }
 }
 console.log('');
 console.log(`totals over ${days.length} snapshots: ${tot.gone} ids left the catalogue, ` +
