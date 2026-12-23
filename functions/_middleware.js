@@ -8,8 +8,8 @@
 // the requested language is sent, and the head says what the page actually is.
 import { handleProto } from './_proto.js';
 
-const LANGS = ['ar', 'tr', 'en', 'ru', 'fa'];
-const DIR = { ar: 'rtl', tr: 'ltr', en: 'ltr', ru: 'ltr', fa: 'rtl' };
+const LANGS = ['ar', 'tr', 'en', 'ru', 'fa', 'de', 'fr', 'es', 'ur'];
+const DIR = { ar: 'rtl', tr: 'ltr', en: 'ltr', ru: 'ltr', fa: 'rtl', de: 'ltr', fr: 'ltr', es: 'ltr', ur: 'rtl' };
 
 // Every <div class="langsec" data-sec="xx"> in the document, with the offset just past
 // its closing tag. Depth-counted rather than a lazy regex: the sections nest divs.
@@ -109,7 +109,7 @@ export async function onRequest(context) {
   } catch (e) {
     console.log('proto failed:', (e && e.stack) || e);
   }
-  const m = url.pathname.match(/^\/(ar|en|tr|ru|fa)\/offer\/([^/]+)\/?$/);
+  const m = url.pathname.match(/^\/(ar|en|tr|ru|fa|de|fr|es|ur)\/offer\/([^/]+)\/?$/);
   if (!m) return context.next();
   const lang = m[1];
   const assetUrl = new URL(`/offer/${m[2]}/`, url);
