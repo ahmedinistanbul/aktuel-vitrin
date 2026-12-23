@@ -3503,6 +3503,18 @@ const CAT_LINE_RU = {
  "stationery": "Из отдела канцелярии"
 };
 for (const [slug, line] of Object.entries(CAT_LINE_RU)) CAT_LINE[slug] = { ...(CAT_LINE[slug] || {}), ru: line };
+// What a generated offer page needs beyond the offer itself: the site name, the store
+// names, the category names and each category's opening line, in every language. The
+// edge renderer (functions/_proto.js) reads this file instead of carrying a copy: a
+// store or a category added here is on the generated page the same day, and the two
+// can never disagree about a name. Written after CAT_LINE_RU is merged, so every line
+// carries all four languages.
+writeFileSync('dist/data/offer-ui.json', JSON.stringify({
+  brand: BRAND,
+  stores: Object.fromEntries(STORES.map((x) => [x.id, x.name])),
+  cats: Object.fromEntries(CATEGORIES.map((c) => [c.slug, { ar: c.ar, en: c.en, tr: c.tr }])),
+  catLines: CAT_LINE,
+}).replace(/</g, '\\u003c'));
 ;
 
 const CTA = { ar: 'اذهب إلى صفحة المنتج عند المتجر', en: "Open the product page at the store", tr: 'Ürün sayfasını mağazada aç' }
