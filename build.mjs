@@ -3,6 +3,7 @@ import { moneyTR, countTR, setCountLang } from './pipeline/money.mjs';
 import { createHash } from 'node:crypto';
 import vm from 'node:vm';
 import { buildThumbs } from './scripts/thumbs.mjs';
+import { plannedBaseFiles } from './scripts/budget.mjs';
 import { largeImage, chainMaxWidth } from './pipeline/images.mjs';
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, rmSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
 import { fixBrandUnit, fixDiscount, brandFromTitle, brandKey } from './scripts/ingest/rowrules.mjs';
@@ -2894,7 +2895,22 @@ const THUMBS = await (async () => {
   const IMAGE_CAP = (budget && budget.image_cap) || 18000;
   const countFiles = (dir) => { try { return readdirSync(dir, { withFileTypes: true }).reduce((n, d) => n + (d.isDirectory() ? countFiles(dir + '/' + d.name) : 1), 0); } catch { return 0; } };
   const alreadyPics = countFiles('dist/assets/thumbs') + countFiles('dist/assets/vatan') + countFiles('dist/assets/kim');
-  const baseFiles = budget && Number.isFinite(budget.total) ? budget.total - (Number(budget.pictures) || 0) : 0;
+  // The pages, not the last build's total: a chain that arrives with 5,050 more offers
+  // makes today's base bigger than the one on record, and the pictures have to fit in
+  // what today's pages leave. plannedBaseFiles keeps the recorded non-page files and
+  // swaps in today's offer count.
+  const baseFiles = plannedBaseFiles(budget, data.offers.length);
+  // Say the number before refusing. A run that dies at the deploy wall after twenty
+  // minutes of pictures costs an hour of diagnosis; the projected total on one line
+  // says whether the catalogue fits before anything is written.
+  const FILE_STOP = (budget && Number(budget.file_cap)) || 19600;
+  if (baseFiles) {
+    console.log(`file budget: projected ${baseFiles} page files + up to ${Math.max(0, IMAGE_CAP - baseFiles)} pictures, stop line ${FILE_STOP}`);
+    if (baseFiles > FILE_STOP) {
+      console.log(`file budget: projected ${baseFiles} > ${FILE_STOP}, refusing to build (Cloudflare Pages refuses a deployment past 20,000 files)`);
+      process.exit(1);
+    }
+  }
   const room = baseFiles ? Math.max(0, IMAGE_CAP - baseFiles - alreadyPics) : wide.length;
   if (wide.length > room) {
     console.log(`wide pictures: ${wide.length - room} left out, the deployment is at its ${IMAGE_CAP}-file picture line (base ${baseFiles} files + ${alreadyPics} pictures)`);
