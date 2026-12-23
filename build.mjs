@@ -2347,7 +2347,7 @@ function compareBlock(lang, route) {
 <td class="cmp-price">${priceCell}</td>
 <td>${o.unit_price ? esc(moneyParts(o.unit_price.value, lang).num) + ' ₺/' + esc(o.unit_price.unit) : '—'}</td>
 <td>${o.discount_pct ? '−' + esc(o.discount_pct) + '%' : '—'}</td>
-<td class="cmp-read">${esc(String(o.read_at || '').slice(0, 10))}</td>
+<td class="cmp-read">${esc(String(o.read_at || lastReadAtOf(o.store) || '').slice(0, 10))}</td>
 <td><a class="cmp-add" href="${esc(offerPath(lang, o.id))}">${esc(t.add)}</a></td>
 </tr>`;
   }).join('');
@@ -2967,10 +2967,10 @@ for (const c of CLUSTERS) {
 }
 console.log(`compare: ${COMPARE_BY_SLUG.size} groups sold by two or more chains (${fromMatcher} added by the matcher)`);
 const COMPARE_T = {
-  ar: { title: 'مقارنة بين المتاجر', store: 'المتجر', price: 'السعر', unit: 'سعر الوحدة', disc: 'الخصم', read: 'آخر قراءة', cheapest: 'الأرخص', save: 'أغلى من {s} بـ {d}', add: 'أضف للسلة', unitOnly: 'سعر الوحدة فقط (حجم مختلف)', none: 'مفيش منتج متطابق في أكتر من متجر دلوقتي.' },
-  en: { title: 'Compare the shops', store: 'Shop', price: 'Price', unit: 'Unit price', disc: 'Discount', read: 'Last read', cheapest: 'Cheapest', save: 'More than {s} by {d}', add: 'Add to basket', unitOnly: 'Unit price only (different size)', none: 'No product is sold by more than one shop right now.' },
-  tr: { title: 'Marketleri karşılaştır', store: 'Market', price: 'Fiyat', unit: 'Birim fiyat', disc: 'İndirim', read: 'Son okuma', cheapest: 'En ucuz', save: '{s} mağazasından {d} daha pahalı', add: 'Sepete ekle', unitOnly: 'Yalnızca birim fiyat (farklı boy)', none: 'Şu anda birden fazla markette satılan ürün yok.' },
-  ru: { title: 'Сравнить магазины', store: 'Магазин', price: 'Цена', unit: 'Цена за единицу', disc: 'Скидка', read: 'Последнее чтение', cheapest: 'Дешевле всего', save: 'Дороже, чем в {s}, на {d}', add: 'В корзину', unitOnly: 'Только цена за единицу (другой размер)', none: 'Сейчас нет товара, который продают больше одного магазина.' },
+  ar: { title: 'مقارنة بين المتاجر', store: 'المتجر', price: 'السعر', unit: 'سعر الوحدة', disc: 'الخصم', read: 'آخر تحقق', cheapest: 'الأرخص', save: 'أغلى من {s} بـ {d}', add: 'أضف للسلة', unitOnly: 'سعر الوحدة فقط (حجم مختلف)', none: 'مفيش منتج متطابق في أكتر من متجر دلوقتي.' },
+  en: { title: 'Compare the shops', store: 'Shop', price: 'Price', unit: 'Unit price', disc: 'Discount', read: 'Last checked', cheapest: 'Cheapest', save: 'More than {s} by {d}', add: 'Add to basket', unitOnly: 'Unit price only (different size)', none: 'No product is sold by more than one shop right now.' },
+  tr: { title: 'Marketleri karşılaştır', store: 'Market', price: 'Fiyat', unit: 'Birim fiyat', disc: 'İndirim', read: 'Son kontrol', cheapest: 'En ucuz', save: '{s} mağazasından {d} daha pahalı', add: 'Sepete ekle', unitOnly: 'Yalnızca birim fiyat (farklı boy)', none: 'Şu anda birden fazla markette satılan ürün yok.' },
+  ru: { title: 'Сравнить магазины', store: 'Магазин', price: 'Цена', unit: 'Цена за единицу', disc: 'Скидка', read: 'Проверено', cheapest: 'Дешевле всего', save: 'Дороже, чем в {s}, на {d}', add: 'В корзину', unitOnly: 'Только цена за единицу (другой размер)', none: 'Сейчас нет товара, который продают больше одного магазина.' },
 };
 const compareGroupOf = (offer) => {
   const k = compareKeyOf(offer);
