@@ -101,6 +101,11 @@ export function loadFileSource({ id, now = new Date(), maxAgeHours = maxAgeHours
   // withheld. (Rule set by the owner on 21 December: a chain disappears on an explicit
   // stop decision, never because a read came back old or empty.)
   const stale = age > maxAgeHours;
+  // A file that knows it is short says so every run: a chain that read 384 of 1716 must
+  // not pass as a whole catalogue in the log.
+  if (raw.partial === true && Number.isFinite(raw.stated_total)) {
+    console.log(`${id}: PARTIAL read - ${items.length} of ${raw.stated_total} the page states, ${raw.stated_total - items.length} not read`);
+  }
   if (stale) console.log(`${id}: last read ${readAt} is ${Math.round(age)}h old, past the ${maxAgeHours}h limit for its schedule - serving it marked not updated`);
   const items = Array.isArray(raw.items) ? raw.items : [];
   const offers = [];

@@ -67,6 +67,12 @@ if (chain === 'carrefoursa') {
   console.log(`carrefoursa: ${cardRows} rows priced with the store card, published at the shelf price`);
 }
 const priced = items.filter((i) => Number(i.price) > 0);
+// The page's own product count, when the reader could see one. A read that comes back
+// short of it is a partial read, and it says so in the file and in the log instead of
+// looking like the whole catalogue. Rule set by the owner on 23 Dec 2026 after an IKEA
+// read returned 384 of 1716 and nothing flagged it.
+const stated = Number(arg('stated', '0')) || null;
+const partial = stated !== null && priced.length < stated;
 const doc = {
   chain,
   source_url: SOURCES[chain] || arg('source-url', ''),
@@ -76,8 +82,11 @@ const doc = {
   cards,
   unpriced,
   count: priced.length,
+  stated_total: stated,
+  partial,
   items: priced.map((i) => ({ ...i, read_at: readAt })),
 };
 mkdirSync('data', { recursive: true });
 writeFileSync(`data/${chain}.json`, JSON.stringify(doc, null, 1) + '\n');
 console.log(`${chain}: ${priced.length} priced of ${items.length} rows, read ${readAt}`);
+if (partial) console.log(`${chain}: PARTIAL READ - ${priced.length} of the ${stated} products the page states; the missing ${stated - priced.length} were not read`);
