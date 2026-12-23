@@ -863,7 +863,92 @@ T.fa = {
   sources: 'منابع', sourcesNote: 'صفحه‌های کاتالوگ رسمی هر فروشگاه را در روزهایی که کاتالوگش منتشر می‌شود و با رعایت قواعد خزش می‌خوانیم و پیوند محصول و تاریخ کاتالوگ را با هر پیشنهاد نگه می‌داریم.',
   home: 'خانه', stores: 'فروشگاه‌ها', categories: 'دسته‌ها', footNote: 'قیمت‌ها به لیر ترکیه (₺)',
   lastChecked: 'خوانده‌شده از سایت خود فروشگاه‌ها',
-};T.fr = {
+};// Spanish (Spain). Written against the English map, key by key, and checked against
+// the Turkish page beside it; placeholders are kept exactly as they are.
+T.es = {
+  htmlLang: 'es', dir: 'ltr', switchName: 'Español', menu: 'Menú', more: 'Más', pages: 'Páginas',
+  tagline: 'Todas las ofertas de los supermercados de Turquía en un solo lugar',
+  h1: 'Las ofertas de los supermercados de Turquía esta semana',
+  h1store: (n) => `${n}: ofertas de esta semana`,
+  h1cat: (n) => `${n}: ofertas de esta semana`,
+  lead: 'Leemos los catálogos semanales de los supermercados en las webs de las propias cadenas y los mostramos aquí en español, árabe, inglés y turco: cada oferta con su precio y la fecha en que la leímos.',
+  weekOf: (s) => `Semana del ${s}`,
+  readLine: 'Leído el {d}',
+  updated: 'Actualizado',
+  offers: 'ofertas',
+  allStores: 'Todas las tiendas', allCats: 'Todas las categorías',
+  notFoundTitle: 'Página no encontrada', notFoundLead: 'El enlace que abrió ya no existe, o nunca existió. Busque el producto o empiece por una de las tiendas.',
+  search: 'Buscar un producto…', sortSmart: 'Mejor coincidencia', sortDisc: 'Mayor descuento', sortAsc: 'Precio: de menor a mayor', sortDesc: 'Precio: de mayor a menor',
+  loadMore: 'Ver más', shown: 'Mostrando {n} de {m}', noResults: 'Ninguna oferta coincide.',
+  disc: 'Descuento', price: 'Precio', any: 'Todas', activeFilters: 'Filtros activos', clearAll: 'Borrar todo',
+  emptyWhy: 'Ninguna oferta coincide con {f}. Pruebe a aflojar o borrar los filtros.', noOffersHere: 'Aquí no hay nada esta semana.', noOffersHint: 'Las categorías y tiendas de abajo tienen todo lo que está en oferta ahora mismo.',
+  noSize: 'Tamaño no indicado',
+  archiveLink: 'Archivo de catálogos de esta tienda',
+  calendar: 'Calendario de catálogos',
+  priceIndex: 'Índice de precios',
+  priceIndexScope: 'El índice cubre solo supermercados, farmacias y tiendas de droguería. Las tiendas de electrónica y muebles venden otras cosas, y su media no es comparable con la media del precio de un producto de supermercado.',
+  priceIndexLead: 'El precio medio de un producto: los productos que aparecen en todas las semanas que hemos registrado, por cadena y al precio de la última semana registrada. Sin estimaciones y sin una base inventada por nosotros. La última semana sigue en curso, así que su comparación se completa cuando acabe.',
+  basedOnWeeks: 'Sobre {n}',
+  weekOne: 'semana registrada',
+  weeksMany: 'semanas registradas',
+  weekCol: 'Semana',
+  basketOf: 'media de {n} productos', priceCountNote: 'Cada tarjeta muestra el precio medio de un producto en esa cadena: los productos que tuvo en todas las semanas registradas, al precio de la última semana registrada. No es el total de una cesta.',
+  needTwo: 'la comparación necesita una segunda semana',
+  changeCol: 'Cambio',
+  priceHistory: 'Este producto en semanas anteriores',
+  priceSince: 'Cambio desde la primera semana que registramos: {p}',
+  myList: 'Mi lista',
+  rubiCta: 'Pregunta a Rubi',
+  searchWord: 'Buscar',
+  popularSearches: 'Lo más buscado',
+  qTitle: 'Resultados para «{q}»',
+  qCount: '{n} resultados',
+  qShown: 'mostrando {n} de {m}',
+  qNone: 'Nada para «{q}». Pruebe una palabra más corta o empiece por una categoría.', qStartCat: 'Categorías', qClear: 'Borrar la búsqueda',
+  qMore: '{n} resultados más — acote la búsqueda con una palabra más clara.',
+  qMoreBtn: 'Ver más',
+  addToList: 'Añadir a la lista',
+  casePrice: 'Precio por caja',
+  noEndDate: 'Fecha de fin no anunciada',
+  shareWhats: 'Compartir en WhatsApp',
+  baskets: 'Cestas por ocasión',
+  basketsLead: 'Cestas listas con las ofertas de esta semana: tomamos la oferta más barata de cada artículo de la cesta y mostramos el total. Un toque y la cesta pasa a su lista.',
+  basketAdd: 'Añadir la cesta a mi lista',
+  basketTotal: 'Total',
+  basketMissing: 'falta: {n}',
+  basketMissingNamed: 'falta {n}: {w} — ninguna oferta coincide esta semana.',
+  bestDeals: 'Mayores descuentos',
+  bestLead: 'Los mayores descuentos en porcentaje de los catálogos de esta semana, cada uno con su precio por unidad, porque un porcentaje grande en un paquete pequeño no siempre es la compra más barata.',
+  bestRule: 'Ordenado por porcentaje de descuento. Una oferta aparece cuando tiene precio por unidad conocido o un descuento del 40% o más.',
+  bestUnit: 'Precio por unidad',
+  altSame: 'Más barato en {store}: {price}',
+  altCat: 'Más barato en la misma sección en {store}: {price}',
+  altUnitNote: 'por la misma unidad',
+  altNone: 'Esta semana no hay nada más barato',
+  xTitle: 'El mismo producto en otras cadenas',
+  xNote: 'El mismo producto con el mismo envase, comparado por precio por unidad: por kilo o por litro.',
+  xEqual: 'mismo precio',
+  xChip: 'El mismo producto más barato en {store}: {price}',
+  listTitle: 'Su lista de la compra',
+  listLead: 'Añada lo que necesite desde cualquier oferta y ponemos precio a esa misma lista en cada tienda, y le decimos qué tienda no tiene un artículo en vez de inventar su precio.',
+  storeWord: 'Tienda',
+  publishesOn: 'Días en que comprobamos un catálogo nuevo',
+  lastRead: 'Última lectura',
+  nextExpected: 'Próximo catálogo previsto',
+  offersWord: 'ofertas',
+  today: 'hoy',
+  calNote: 'Estos son nuestros días de comprobación, no fechas anunciadas por la tienda: una tienda puede adelantar o retrasar su catálogo, y nosotros volvemos a mirar el día previsto.',
+  storeNow: 'Las ofertas de esta tienda hoy',
+  priceBands: { u50: 'menos de 50 ₺', '50-100': '50–100 ₺', '100-200': '100–200 ₺', '200p': '200 ₺ o más' },
+  catalogue: 'Catálogo', weekDeals: 'Ofertas de la semana', storeDeals: 'Ofertas de la tienda',
+  endsOn: 'Termina el {d}', priceReadOn: 'Precio del {d}', filter: 'Filtrar', allOffers: 'Todas las ofertas', sortBy: 'Ordenar', showAll: 'Ver {n} ofertas', close: 'Cerrar',
+  rubiStrip: 'arma una cesta según tu presupuesto', rubiKicker: 'Asistente de presupuesto',
+  disclaimer: 'Los precios y las imágenes son los que las tiendas publicaron en sus propios catálogos. Los precios pueden cambiar o agotarse en tienda, así que compruebe el precio en caja. Este sitio no está afiliado ni respaldado por ninguna tienda.',
+  sources: 'Fuentes', sourcesNote: 'Leemos las páginas de catálogo oficiales de cada tienda los días en que publica su catálogo, respetando sus normas de rastreo, y guardamos el enlace del producto y la fecha del catálogo con cada oferta.',
+  home: 'Inicio', stores: 'Tiendas', categories: 'Categorías', footNote: 'Precios en liras turcas (₺)',
+  lastChecked: 'Leído de las webs de las propias tiendas',
+};
+T.fr = {
   htmlLang: 'fr',
   dir: 'ltr',
   switchName: 'Français',
@@ -1158,6 +1243,7 @@ const STORES = [
 const CHAINS_CFG = (() => { try { return readJson('data/chains.json', {}) || {}; } catch { return {}; } })();
 const GENERIC_NOTE = { ar: '\u0643\u062a\u0627\u0644\u0648\u062c \u0627\u0644\u0645\u062a\u062c\u0631', en: 'Store catalogue', tr: 'Ma\u011faza katalo\u011fu', ru: '\u041a\u0430\u0442\u0430\u043b\u043e\u0433 \u043c\u0430\u0433\u0430\u0437\u0438\u043d\u0430' };
 GENERIC_NOTE.fa = 'کاتالوگ فروشگاه';
+GENERIC_NOTE.es = 'Catálogo de la tienda';
 GENERIC_NOTE.fr = 'Catalogue du magasin';
 GENERIC_NOTE.de = 'Katalog des Markts';
 for (const [id, c] of Object.entries(CHAINS_CFG)) {
@@ -1440,7 +1526,7 @@ const weekRange = (lang) => {
   return `${lang === 'ar' ? '\u2067' : lang === 'fa' ? '\u2067' : '\u2066'}${core} ${sun.getUTCFullYear()}\u2069`;
 };
 const updatedLabel = (lang) => {
-  const d = new Intl.DateTimeFormat(lang === 'ar' ? 'ar' : lang === 'tr' ? 'tr-TR' : lang === 'ru' ? 'ru-RU' : lang === 'fa' ? 'fa-IR' : lang === 'de' ? 'de-DE' : lang === 'fr' ? 'fr-FR' : 'en-GB', {
+  const d = new Intl.DateTimeFormat(lang === 'ar' ? 'ar' : lang === 'tr' ? 'tr-TR' : lang === 'ru' ? 'ru-RU' : lang === 'es' ? 'es-ES' : lang === 'fa' ? 'fa-IR' : lang === 'de' ? 'de-DE' : lang === 'fr' ? 'fr-FR' : 'en-GB', {
     timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', numberingSystem: 'latn',
   }).format(gen);
   return d;
@@ -1460,7 +1546,7 @@ const lastReadAtOf = (store) => lastReadAt({ store, offers: data.offers, fresh: 
 const checkedLabel = (store, lang) => {
   const d = new Date(lastReadAtOf(store));
   if (Number.isNaN(d.getTime())) return updatedLabel(lang);
-  return new Intl.DateTimeFormat(lang === 'ar' ? 'ar' : lang === 'tr' ? 'tr-TR' : lang === 'fa' ? 'fa-IR' : lang === 'de' ? 'de-DE' : lang === 'fr' ? 'fr-FR' : 'en-GB', {
+  return new Intl.DateTimeFormat(lang === 'ar' ? 'ar' : lang === 'tr' ? 'tr-TR' : lang === 'es' ? 'es-ES' : lang === 'fa' ? 'fa-IR' : lang === 'de' ? 'de-DE' : lang === 'fr' ? 'fr-FR' : 'en-GB', {
     timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', numberingSystem: 'latn',
   }).format(d);
 };
@@ -1567,7 +1653,7 @@ const isoWeekRange = (week) => {
 const liveStamp = (lang) => {
   const iso = MF_MARKET && MF_MARKET.generated_at ? (istDayOf(MF_MARKET.generated_at) || String(MF_MARKET.generated_at).slice(0, 10)) : null;
   if (!iso) return '';
-  return new Date(iso + 'T12:00:00Z').toLocaleDateString(lang === 'ar' ? 'ar' : lang === 'tr' ? 'tr-TR' : lang === 'fa' ? 'fa-IR' : lang === 'de' ? 'de-DE' : lang === 'fr' ? 'fr-FR' : 'en-GB', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', numberingSystem: 'latn' });
+  return new Date(iso + 'T12:00:00Z').toLocaleDateString(lang === 'ar' ? 'ar' : lang === 'tr' ? 'tr-TR' : lang === 'es' ? 'es-ES' : lang === 'fa' ? 'fa-IR' : lang === 'de' ? 'de-DE' : lang === 'fr' ? 'fr-FR' : 'en-GB', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', numberingSystem: 'latn' });
 };
 const TR_MONTHS = { Ocak: 1, 'Şubat': 2, Mart: 3, Nisan: 4, 'Mayıs': 5, Haziran: 6, Temmuz: 7, 'Ağustos': 8, 'Eylül': 9, Ekim: 10, 'Kasım': 11, 'Aralık': 12 };
 const WEEK_END = (() => {
@@ -2083,7 +2169,7 @@ function compareBlock(lang, route) {
 function bestBlock(lang) {
   const t = T[lang];
   const rows = bestRows();
-  if (!rows.length) return `<section class="bestlist"><p class="muted">${esc(lang === 'ar' ? 'لا توجد خصومات مسجّلة هذا الأسبوع.' : lang === 'tr' ? 'Bu hafta kayıtlı indirim yok.' : lang === 'de' ? 'Diese Woche sind keine Rabatte erfasst.' : lang === 'fr' ? 'Aucune remise enregistrée cette semaine.' : lang === 'fa' ? 'این هفته تخفیفی ثبت نشده است.' : 'No discounts recorded this week.')}</p></section>`;
+  if (!rows.length) return `<section class="bestlist"><p class="muted">${esc(lang === 'ar' ? 'لا توجد خصومات مسجّلة هذا الأسبوع.' : lang === 'tr' ? 'Bu hafta kayıtlı indirim yok.' : lang === 'de' ? 'Diese Woche sind keine Rabatte erfasst.' : lang === 'fr' ? 'Aucune remise enregistrée cette semaine.' : lang === 'es' ? 'No hay descuentos registrados esta semana.' : lang === 'fa' ? 'این هفته تخفیفی ثبت نشده است.' : 'No discounts recorded this week.')}</p></section>`;
   const li = rows.map((o, i) => {
     const st4 = STORES.find((s4) => s4.id === o.store);
     // The best-deals page was the one page on the site with no picture on it: forty rows
@@ -2153,7 +2239,7 @@ function monthlyBlock(lang) {
     const r = isoWeekRange(w);
     return !r || String(r[1]).slice(0, 10) < TODAY;
   });
-  if (!weeks.length) return `<section class="monidx"><p>${esc(lang === 'ar' ? 'لا يوجد أسبوع مسجّل بعد.' : lang === 'tr' ? 'Henüz kayıtlı hafta yok.' : lang === 'de' ? 'Noch keine Woche erfasst.' : lang === 'fr' ? 'Aucune semaine enregistrée pour l’instant.' : lang === 'fa' ? 'هنوز هفته‌ای ثبت نشده است.' : 'No week recorded yet.')}</p></section>`;
+  if (!weeks.length) return `<section class="monidx"><p>${esc(lang === 'ar' ? 'لا يوجد أسبوع مسجّل بعد.' : lang === 'tr' ? 'Henüz kayıtlı hafta yok.' : lang === 'de' ? 'Noch keine Woche erfasst.' : lang === 'fr' ? 'Aucune semaine enregistrée pour l’instant.' : lang === 'es' ? 'Todavía no hay ninguna semana registrada.' : lang === 'fa' ? 'هنوز هفته‌ای ثبت نشده است.' : 'No week recorded yet.')}</p></section>`;
   const priceAt = (h) => {
     const m = new Map();
     for (const r of (h.rows || [])) {
@@ -2196,7 +2282,7 @@ function monthlyBlock(lang) {
   const first = {};
   for (const k of keys) first[k] = avgOf(k, weeks[0]);
   const last = weeks[weeks.length - 1];
-  const nameOf = (k) => (k === 'all' ? (lang === 'ar' ? 'كل المتاجر' : lang === 'tr' ? 'Tüm marketler' : lang === 'fa' ? 'همه فروشگاه‌ها' : 'All stores') : (STORE_BY_ID[k] || { name: k }).name);
+  const nameOf = (k) => (k === 'all' ? (lang === 'ar' ? 'كل المتاجر' : lang === 'tr' ? 'Tüm marketler' : lang === 'es' ? 'Todas las tiendas' : lang === 'fa' ? 'همه فروشگاه‌ها' : 'All stores') : (STORE_BY_ID[k] || { name: k }).name);
   const cards = keys.map((k) => {
     const a2 = avgOf(k, last);
     if (!a2) return '';
@@ -2272,7 +2358,7 @@ function calendarTable(lang) {
     const shownDays = readDow !== null && !days.includes(readDow) ? [...days, readDow].sort((a, b) => a - b) : days;
     rows.push({
       id, name: c.name, days,
-      dayNames: shownDays.map((d) => WD[lang][d]).join(lang === 'ar' ? ' و' : lang === 'fa' ? ' و' : ', '),
+      dayNames: shownDays.map((d) => WD[lang][d]).join(lang === 'ar' ? ' و' : lang === 'es' ? ', ' : lang === 'fa' ? ' و' : ', '),
       nextIso: next.toISOString().slice(0, 10),
       nextLabel: delta === 0 ? t.today : `${WD[lang][next.getUTCDay()]} ${fmtDate(next.toISOString().slice(0, 10), lang)}`,
       delta,
@@ -2440,7 +2526,7 @@ ${alts}
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(url(route, lang))}">
-<meta property="og:locale" content="${lang === 'ar' ? 'ar_TR' : lang === 'tr' ? 'tr_TR' : lang === 'fa' ? 'fa_IR' : 'en_GB'}">
+<meta property="og:locale" content="${lang === 'ar' ? 'ar_TR' : lang === 'tr' ? 'tr_TR' : lang === 'es' ? 'es_ES' : lang === 'fa' ? 'fa_IR' : 'en_GB'}">
 <meta property="og:site_name" content="${esc(BRAND[lang])}">
 <meta property="og:image" content="${SITE}/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -2548,7 +2634,7 @@ ${NAV_TOGGLE(lang)}</div></header>`}
     </div>`}
     <div class="rail__block">
       <div class="rail__h">${esc(DISC_T[lang] || DISC_T.en)}</div>
-      ${[30, 40, 50].map((b) => `<a class="rail__link" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `\u2066${b}%\u2069+` : lang === 'de' ? `ab ${b} %` : lang === 'fr' ? `dès ${b} %` : lang === 'fa' ? `\u2066${b}%\u2069+` : `%${b}+`)}<span class="num">${countTR(data.offers.filter((o) => Number(o.discount_pct) >= b).length)}</span></a>`).join('')}
+      ${[30, 40, 50].map((b) => `<a class="rail__link" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `\u2066${b}%\u2069+` : lang === 'de' ? `ab ${b} %` : lang === 'fr' ? `dès ${b} %` : lang === 'es' ? `${b}%+` : lang === 'fa' ? `\u2066${b}%\u2069+` : `%${b}+`)}<span class="num">${countTR(data.offers.filter((o) => Number(o.discount_pct) >= b).length)}</span></a>`).join('')}
     </div>
     <div class="rubi">
       <div class="rubi__t"><span class="rubi__av"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span>${esc(t.rubiStrip)}</div>
@@ -2562,7 +2648,7 @@ ${NAV_TOGGLE(lang)}</div></header>`}
     ${NO_GRID ? '' : `<button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>${esc(t.filter)}</span><span class="fcount" id="fcount" hidden>0</span></button>`}
   </section>`}
   ${MODERN || (scope === 'store' || scope === 'catalog' || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<div class="chips storerow">${storeChips}</div>`}
-  ${MODERN || !isHome ? '' : `<div class="chips dealrow">${[30, 40, 50].map((b) => `<a class="chip" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `خصم \u2066${b}%\u2069 وأكثر` : lang === 'tr' ? `%${b} ve üzeri` : lang === 'ru' ? `скидка ${b}% и больше` : lang === 'de' ? `${b} % Rabatt und mehr` : lang === 'fr' ? `à partir de ${b} % de remise` : lang === 'fa' ? `تخفیف \u2066${b}%\u2069 و بیشتر` : `${b}% off and more`)}</a>`).join('')}</div>`}
+  ${MODERN || !isHome ? '' : `<div class="chips dealrow">${[30, 40, 50].map((b) => `<a class="chip" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `خصم \u2066${b}%\u2069 وأكثر` : lang === 'tr' ? `%${b} ve üzeri` : lang === 'ru' ? `скидка ${b}% и больше` : lang === 'de' ? `${b} % Rabatt und mehr` : lang === 'fr' ? `à partir de ${b} % de remise` : lang === 'es' ? `${b}% de descuento o más` : lang === 'fa' ? `تخفیف \u2066${b}%\u2069 و بیشتر` : `${b}% off and more`)}</a>`).join('')}</div>`}
   ${MODERN || !isHome ? '' : `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi"${isHome ? ' aria-controls="rubi-sheet"' : ''}><span class="rubi-badge" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>`}
   ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') || scope === 'catalog' ? '' : `<div class="${MODERN ? 'shead' : 'sectrow'}"><h2 class="${MODERN ? 'h2' : ''}">${esc(t.allOffers)}${MODERN ? ` <span class="shead__count num">${countTR((allOffers || offers).length)}</span>` : ''}</h2>${MODERN ? `<button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet">${esc(t.filter)}</button><div class="sorts" role="group" aria-label="${esc(t.sortBy)}">${[['smart', t.sortSmart], ['disc', t.sortDisc], ['asc', t.sortAsc], ['desc', t.sortDesc]].map(([k, lab], i) => `<button type="button" data-sort="${k}"${i === 0 ? ' aria-current="true"' : ''}>${esc(lab)}</button>`).join('')}</div>` : `<span class="sortnote">${esc(t.sortSmart)}</span>`}</div>`}
   ${NO_GRID ? '' : (first.length ? `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => (MODERN ? cardModern : cardHTML)(o, lang, { link: scope === 'catalog' ? OFFER_BY_ID.has(o.id) : true })).join('\n')}</div>` : `<div class="empty empty-page"><p><b>${esc(t.noOffersHere || t.empty)}</b></p><p>${esc(t.noOffersHint || '')}</p><p><a class="chip" href="${esc((lang === 'ar' ? '' : '/' + lang) + '/category/')}">${esc(t.categories)}</a> <a class="chip" href="${esc(pathFor({ kind: 'home' }, lang))}">${esc(t.allOffers)}</a></p></div>`)}
@@ -2943,7 +3029,7 @@ ${(sec.body || []).map(block).join('\n')}
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(here)}">
 <meta property="og:site_name" content="${esc(BRAND[lang])}">
-<meta property="og:locale" content="${lang === 'ar' ? 'ar_TR' : lang === 'tr' ? 'tr_TR' : lang === 'ru' ? 'ru_RU' : lang === 'fa' ? 'fa_IR' : 'en_GB'}">
+<meta property="og:locale" content="${lang === 'ar' ? 'ar_TR' : lang === 'tr' ? 'tr_TR' : lang === 'ru' ? 'ru_RU' : lang === 'es' ? 'es_ES' : lang === 'fa' ? 'fa_IR' : 'en_GB'}">
 <meta property="og:image" content="${SITE}/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -2965,7 +3051,7 @@ ${HEAD_NAV(lang, t)}${NAV_TOGGLE(lang)}</div></header>
 <h1>${esc(title)}</h1>
 ${updated}
 ${body}
-<p class="backlink"><a href="${esc(pathFor({ kind: 'home' }, lang))}"><svg class="icon-back" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg> ${esc(lang === 'ar' ? 'العودة إلى العروض' : lang === 'tr' ? 'Fırsatlara dön' : lang === 'de' ? 'Zurück zu den Angeboten' : lang === 'fr' ? 'Retour aux offres' : lang === 'fa' ? 'بازگشت به پیشنهادها' : 'Back to the deals')}</a></p>
+<p class="backlink"><a href="${esc(pathFor({ kind: 'home' }, lang))}"><svg class="icon-back" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg> ${esc(lang === 'ar' ? 'العودة إلى العروض' : lang === 'tr' ? 'Fırsatlara dön' : lang === 'de' ? 'Zurück zu den Angeboten' : lang === 'fr' ? 'Retour aux offres' : lang === 'es' ? 'Volver a las ofertas' : lang === 'fa' ? 'بازگشت به پیشنهادها' : 'Back to the deals')}</a></p>
 </main>
 <footer class="site-foot"><div class="wrap foot-in">
   <div><h2>${esc(t.sources)}</h2><ul>${ACTIVE_STORES().map((st) => `<li><a href="${esc(st.url)}" target="_blank" rel="noopener nofollow">${esc(st.name)}</a></li>`).join('')}</ul></div>
@@ -3329,33 +3415,33 @@ for (const lang of LANGS) {
     let h1 = t.h1, lead = t.lead, title, desc, scope = 'all', body;
     if (route.kind === 'deals') {
       scope = 'deals';
-      h1 = lang === 'ar' ? `خصومات \u2066${route.band}%\u2069 وأكثر` : lang === 'tr' ? `%${route.band} ve üzeri indirimler` : lang === 'ru' ? `Скидки ${route.band}% и больше` : lang === 'de' ? `${route.band} % Rabatt und mehr` : lang === 'fr' ? `À partir de ${route.band} % de remise` : lang === 'fa' ? `تخفیف‌های \u2066${route.band}%\u2069 و بیشتر` : `${route.band}% off and more`;
+      h1 = lang === 'ar' ? `خصومات \u2066${route.band}%\u2069 وأكثر` : lang === 'tr' ? `%${route.band} ve üzeri indirimler` : lang === 'ru' ? `Скидки ${route.band}% и больше` : lang === 'de' ? `${route.band} % Rabatt und mehr` : lang === 'fr' ? `À partir de ${route.band} % de remise` : lang === 'es' ? `${route.band}% de descuento o más` : lang === 'fa' ? `تخفیف‌های \u2066${route.band}%\u2069 و بیشتر` : `${route.band}% off and more`;
       lead = lang === 'ar'
         ? `كل عرض هذا الأسبوع بخصم \u2066${route.band}%\u2069 أو أكثر، مرتباً بالأنسب. صفحة ثابتة تعمل بلا جافاسكربت.`
         : lang === 'tr'
           ? `Bu hafta %${route.band} ve üzeri indirimli tüm fırsatlar, öne çıkanlar önce. JavaScript gerekmeyen sabit sayfa.`
-          : lang === 'fa' ? `همه پیشنهادهای این هفته با تخفیف \u2066${route.band}%\u2069 یا بیشتر، بهترین تطابق اول. صفحه‌ای ثابت که بدون جاوااسکریپت کار می‌کند.` : `Every offer this week at ${route.band}% off or more, best matches first. A static page that works without JavaScript.`;
+          : lang === 'es' ? `Todas las ofertas de esta semana con un ${route.band}% de descuento o más, la mejor coincidencia primero. Una página estática que funciona sin JavaScript.` : lang === 'fa' ? `همه پیشنهادهای این هفته با تخفیف \u2066${route.band}%\u2069 یا بیشتر، بهترین تطابق اول. صفحه‌ای ثابت که بدون جاوااسکریپت کار می‌کند.` : `Every offer this week at ${route.band}% off or more, best matches first. A static page that works without JavaScript.`;
       title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
     } else if (route.kind === 'searchIndex') {
       scope = 'searchIndex';
-      h1 = lang === 'ar' ? 'ابحث في العروض' : lang === 'tr' ? 'Fırsatlarda ara' : lang === 'ru' ? 'Поиск по акциям' : lang === 'de' ? 'Die Angebote durchsuchen' : lang === 'fr' ? 'Rechercher dans les offres' : lang === 'fa' ? 'جست‌وجو در پیشنهادها' : 'Search the offers';
+      h1 = lang === 'ar' ? 'ابحث في العروض' : lang === 'tr' ? 'Fırsatlarda ara' : lang === 'ru' ? 'Поиск по акциям' : lang === 'de' ? 'Die Angebote durchsuchen' : lang === 'fr' ? 'Rechercher dans les offres' : lang === 'es' ? 'Buscar en las ofertas' : lang === 'fa' ? 'جست‌وجو در پیشنهادها' : 'Search the offers';
       lead = lang === 'ar'
         ? 'ابحث باسم المنتج. الصفحات أدناه هي أكثر ما يُطلب، وكل واحدة منها صفحة كاملة تعمل بلا جافاسكربت.'
         : lang === 'tr'
           ? 'Ürün adıyla arayın. Aşağıdaki sayfalar en çok arananlar; her biri JavaScript olmadan da çalışan tam bir sayfa.'
-          : lang === 'fa' ? 'با نام محصول جست‌وجو کنید. صفحه‌های زیر پرجست‌وجوترین‌ها هستند و هر کدام صفحه‌ای کامل است که بدون جاوااسکریپت کار می‌کند.' : 'Search by product name. The pages below are the most requested ones, and each is a full page that works without JavaScript.';
+          : lang === 'es' ? 'Busque por nombre de producto. Las páginas de abajo son las más pedidas, y cada una es una página completa que funciona sin JavaScript.' : lang === 'fa' ? 'با نام محصول جست‌وجو کنید. صفحه‌های زیر پرجست‌وجوترین‌ها هستند و هر کدام صفحه‌ای کامل است که بدون جاوااسکریپت کار می‌کند.' : 'Search by product name. The pages below are the most requested ones, and each is a full page that works without JavaScript.';
       title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
     } else if (route.kind === 'search') {
       scope = 'search';
       const w = route.q[lang] || route.q.tr;
-      h1 = lang === 'ar' ? `عروض «${w}»` : lang === 'tr' ? `«${w}» fırsatları` : lang === 'de' ? `Angebote für „${w}“` : lang === 'fr' ? `Offres « ${w} »` : lang === 'fa' ? `پیشنهادهای «${w}»` : `“${w}” offers`;
+      h1 = lang === 'ar' ? `عروض «${w}»` : lang === 'tr' ? `«${w}» fırsatları` : lang === 'de' ? `Angebote für „${w}“` : lang === 'fr' ? `Offres « ${w} »` : lang === 'es' ? `Ofertas de «${w}»` : lang === 'fa' ? `پیشنهادهای «${w}»` : `“${w}” offers`;
       lead = lang === 'ar'
         ? `كل عرض هذا الأسبوع يطابق «${w}»، مرتباً بالأقرب. صفحة ثابتة تعمل بلا جافاسكربت.`
         : lang === 'tr'
           ? `Bu hafta «${w}» ile eşleşen tüm fırsatlar, en yakın eşleşme önce. JavaScript gerekmeyen sabit sayfa.`
-          : lang === 'fa' ? `همه پیشنهادهای این هفته که با «${w}» مطابقت دارند، نزدیک‌ترین تطابق اول. صفحه‌ای ثابت که بدون جاوااسکریپت کار می‌کند.` : `Every offer this week matching “${w}”, closest match first. A static page that works without JavaScript.`;
+          : lang === 'es' ? `Todas las ofertas de esta semana que coinciden con «${w}», la coincidencia más cercana primero. Una página estática que funciona sin JavaScript.` : lang === 'fa' ? `همه پیشنهادهای این هفته که با «${w}» مطابقت دارند، نزدیک‌ترین تطابق اول. صفحه‌ای ثابت که بدون جاوااسکریپت کار می‌کند.` : `Every offer this week matching “${w}”, closest match first. A static page that works without JavaScript.`;
       title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
     } else if (route.kind === 'baskets') {
@@ -3368,7 +3454,7 @@ for (const lang of LANGS) {
       scope = 'brand';
       const b = BRAND_BY_SLUG.get(route.slug);
       h1 = b ? b.name : route.slug;
-      lead = lang === 'ar' ? `كل عروض ${h1} هذا الأسبوع (${b ? b.offers.length : 0}).` : lang === 'tr' ? `Bu hafta ${h1} ürünlerinin tüm fırsatları (${b ? b.offers.length : 0}).` : lang === 'de' ? `Alle Angebote von ${h1} dieser Woche (${b ? b.offers.length : 0}).` : lang === 'fr' ? `Toutes les offres ${h1} de cette semaine (${b ? b.offers.length : 0}).` : lang === 'fa' ? `همه پیشنهادهای ${h1} در این هفته (${b ? b.offers.length : 0}).` : `Every ${h1} offer this week (${b ? b.offers.length : 0}).`;
+      lead = lang === 'ar' ? `كل عروض ${h1} هذا الأسبوع (${b ? b.offers.length : 0}).` : lang === 'tr' ? `Bu hafta ${h1} ürünlerinin tüm fırsatları (${b ? b.offers.length : 0}).` : lang === 'de' ? `Alle Angebote von ${h1} dieser Woche (${b ? b.offers.length : 0}).` : lang === 'fr' ? `Toutes les offres ${h1} de cette semaine (${b ? b.offers.length : 0}).` : lang === 'es' ? `Todas las ofertas de ${h1} esta semana (${b ? b.offers.length : 0}).` : lang === 'fa' ? `همه پیشنهادهای ${h1} در این هفته (${b ? b.offers.length : 0}).` : `Every ${h1} offer this week (${b ? b.offers.length : 0}).`;
       title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
     } else if (route.kind === 'compareHub') {
@@ -3386,14 +3472,14 @@ for (const lang of LANGS) {
           ? `Bu hafta birden fazla markette satılan ${groups.length} ürün; her biri fiyat karşılaştırmasına bağlantılı.`
           : lang === 'ru'
             ? `${groups.length} товаров продаются более чем в одном магазине; у каждого ссылка на сравнение цен.`
-            : lang === 'fa' ? `${groups.length} محصول این هفته در بیش از یک فروشگاه فروخته می‌شود، هر کدام با پیوندی به مقایسه قیمتش.` : `${groups.length} products are sold by more than one shop this week, each with a link to its price comparison.`;
+            : lang === 'es' ? `${groups.length} productos se venden en más de una tienda esta semana, cada uno con un enlace a su comparación de precios.` : lang === 'fa' ? `${groups.length} محصول این هفته در بیش از یک فروشگاه فروخته می‌شود، هر کدام با پیوندی به مقایسه قیمتش.` : `${groups.length} products are sold by more than one shop this week, each with a link to its price comparison.`;
       title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
       body = groups.length
         ? `<ul class="store-list">${groups.map((g) => {
             const first = g.offers[0];
             const low = first.price;
-            return `<li><a href="${esc(pathFor({ kind: 'compare', slug: g.slug }, lang))}"><b>${esc(first.title)}</b><span class="n">${g.stores.size}</span></a><p>${esc(money(low, lang))} · ${esc(String(g.stores.size))} ${lang === 'ar' ? 'متاجر' : lang === 'tr' ? 'market' : lang === 'ru' ? 'магазина' : lang === 'fa' ? 'فروشگاه' : 'shops'}</p></li>`;
+            return `<li><a href="${esc(pathFor({ kind: 'compare', slug: g.slug }, lang))}"><b>${esc(first.title)}</b><span class="n">${g.stores.size}</span></a><p>${esc(money(low, lang))} · ${esc(String(g.stores.size))} ${lang === 'ar' ? 'متاجر' : lang === 'tr' ? 'market' : lang === 'ru' ? 'магазина' : lang === 'es' ? 'tiendas' : lang === 'fa' ? 'فروشگاه' : 'shops'}</p></li>`;
           }).join('')}</ul>`
         : `<p class="lead">${esc(ct.none)}</p>`;
     } else if (route.kind === 'compare') {
@@ -3401,7 +3487,7 @@ for (const lang of LANGS) {
       const cg = COMPARE_BY_SLUG.get(route.slug);
       const ct = COMPARE_T[lang] || COMPARE_T.en;
       h1 = cg && cg.offers[0] ? cg.offers[0].title : ct.title;
-      lead = ct.title + ' — ' + (cg ? cg.stores.size : 0) + ' ' + (lang === 'ar' ? 'متاجر' : lang === 'tr' ? 'market' : lang === 'ru' ? 'магазина' : lang === 'fa' ? 'فروشگاه' : 'shops');
+      lead = ct.title + ' — ' + (cg ? cg.stores.size : 0) + ' ' + (lang === 'ar' ? 'متاجر' : lang === 'tr' ? 'market' : lang === 'ru' ? 'магазина' : lang === 'es' ? 'tiendas' : lang === 'fa' ? 'فروشگاه' : 'shops');
       title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
     } else if (route.kind === 'stores') {
@@ -3420,7 +3506,7 @@ for (const lang of LANGS) {
           ? `Kataloglarını okuduğumuz tüm marketler (${storeCount}), her biri fırsat sayfasına bağlantılı.`
           : lang === 'ru'
             ? `Все магазины, чьи каталоги мы читаем (${storeCount}), каждый со ссылкой на свои акции.`
-            : lang === 'fa' ? `همه فروشگاه‌هایی که کاتالوگشان را می‌خوانیم (${storeCount})، هر کدام با پیوندی به پیشنهادهای خودش.` : `Every store whose catalogue we read (${storeCount}), each with a link to its own offers.`;
+            : lang === 'es' ? `Todas las tiendas cuyo catálogo leemos (${storeCount}), cada una con un enlace a sus propias ofertas.` : lang === 'fa' ? `همه فروشگاه‌هایی که کاتالوگشان را می‌خوانیم (${storeCount})، هر کدام با پیوندی به پیشنهادهای خودش.` : `Every store whose catalogue we read (${storeCount}), each with a link to its own offers.`;
       title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
       const rows = ACTIVE_STORES().map((st) => {
@@ -3464,15 +3550,15 @@ for (const lang of LANGS) {
         : data.offers.length;
       const pages = pageCountOf(total2);
       h1 = st2
-        ? (lang === 'ar' ? `عروض ${st2.name} - صفحة ${route.n}` : lang === 'tr' ? `${st2.name} fırsatları - sayfa ${route.n}` : lang === 'de' ? `Angebote von ${st2.name} - Seite ${route.n}` : lang === 'fr' ? `Offres de ${st2.name} - page ${route.n}` : lang === 'fa' ? `پیشنهادهای ${st2.name} - صفحه ${route.n}` : `${st2.name} offers - page ${route.n}`)
+        ? (lang === 'ar' ? `عروض ${st2.name} - صفحة ${route.n}` : lang === 'tr' ? `${st2.name} fırsatları - sayfa ${route.n}` : lang === 'de' ? `Angebote von ${st2.name} - Seite ${route.n}` : lang === 'fr' ? `Offres de ${st2.name} - page ${route.n}` : lang === 'es' ? `Ofertas de ${st2.name} - página ${route.n}` : lang === 'fa' ? `پیشنهادهای ${st2.name} - صفحه ${route.n}` : `${st2.name} offers - page ${route.n}`)
         : cat2
-          ? (lang === 'ar' ? `عروض ${cat2} - صفحة ${route.n}` : lang === 'tr' ? `${cat2} fırsatları - sayfa ${route.n}` : lang === 'de' ? `Angebote in der Kategorie ${cat2} - Seite ${route.n}` : lang === 'fr' ? `Offres ${cat2} - page ${route.n}` : lang === 'fa' ? `پیشنهادهای ${cat2} - صفحه ${route.n}` : `${cat2} offers - page ${route.n}`)
-          : (lang === 'ar' ? `كل العروض - صفحة ${route.n}` : lang === 'tr' ? `Tüm fırsatlar - sayfa ${route.n}` : lang === 'ru' ? `Все акции - страница ${route.n}` : lang === 'de' ? `Alle Angebote - Seite ${route.n}` : lang === 'fr' ? `Toutes les offres - page ${route.n}` : lang === 'fa' ? `همه پیشنهادها - صفحه ${route.n}` : `All offers - page ${route.n}`);
+          ? (lang === 'ar' ? `عروض ${cat2} - صفحة ${route.n}` : lang === 'tr' ? `${cat2} fırsatları - sayfa ${route.n}` : lang === 'de' ? `Angebote in der Kategorie ${cat2} - Seite ${route.n}` : lang === 'fr' ? `Offres ${cat2} - page ${route.n}` : lang === 'es' ? `Ofertas de ${cat2} - página ${route.n}` : lang === 'fa' ? `پیشنهادهای ${cat2} - صفحه ${route.n}` : `${cat2} offers - page ${route.n}`)
+          : (lang === 'ar' ? `كل العروض - صفحة ${route.n}` : lang === 'tr' ? `Tüm fırsatlar - sayfa ${route.n}` : lang === 'ru' ? `Все акции - страница ${route.n}` : lang === 'de' ? `Alle Angebote - Seite ${route.n}` : lang === 'fr' ? `Toutes les offres - page ${route.n}` : lang === 'es' ? `Todas las ofertas - página ${route.n}` : lang === 'fa' ? `همه پیشنهادها - صفحه ${route.n}` : `All offers - page ${route.n}`);
       lead = lang === 'ar'
         ? `الصفحة ${route.n} من ${pages}، بنفس ترتيب الصفحة الأولى. تعمل بلا جافاسكربت.`
         : lang === 'tr'
           ? `${pages} sayfanın ${route.n}. sayfası, ilk sayfayla aynı sırada. JavaScript gerekmez.`
-          : lang === 'ru' ? `Страница ${route.n} из ${pages}, в том же порядке, что и первая. Работает без JavaScript.` : lang === 'fa' ? `صفحه ${route.n} از ${pages}، با همان ترتیب صفحه اول. بدون جاوااسکریپت کار می‌کند.` : `Page ${route.n} of ${pages}, in the same order as the first page. Works without JavaScript.`;
+          : lang === 'ru' ? `Страница ${route.n} из ${pages}, в том же порядке, что и первая. Работает без JavaScript.` : lang === 'es' ? `Página ${route.n} de ${pages}, en el mismo orden que la primera. Funciona sin JavaScript.` : lang === 'fa' ? `صفحه ${route.n} از ${pages}، با همان ترتیب صفحه اول. بدون جاوااسکریپت کار می‌کند.` : `Page ${route.n} of ${pages}, in the same order as the first page. Works without JavaScript.`;
       title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
     } else if (route.kind === 'list') {
@@ -3488,7 +3574,7 @@ for (const lang of LANGS) {
         ? 'كل متجر وموعده: اليوم الذي ينزل فيه الكتالوج الجديد، وآخر مرة قرأناه، والعدد الذي وجدناه. المواعيد من جدول النشر الذي يشغّل الزحف، لا من قائمة نكتبها بيدنا.'
         : lang === 'tr'
           ? 'Her market ve takvimi: yeni kataloğun indiği günler, en son ne zaman okuduğumuz ve kaç ürün bulduğumuz. Günler elle tutulan bir liste değil, taramayı çalıştıran yayın takviminden geliyor.'
-          : lang === 'fa' ? 'هر فروشگاه و زمان‌بندی‌اش: روزهایی که کاتالوگ تازه می‌رسد، آخرین باری که خواندیم و چند محصول پیدا کردیم. روزها از زمان‌بندی انتشار که خزش روی آن اجرا می‌شود می‌آید، نه از فهرستی که دستی نگه داشته شود.' : 'Each store and its schedule: the days its new catalogue lands, when we last read it, and how many products we found. The days come from the publishing schedule the crawl runs on, not from a list kept by hand.';
+          : lang === 'es' ? 'Cada tienda y su calendario: los días en que llega su catálogo nuevo, cuándo lo leímos por última vez y cuántos productos encontramos. Los días salen del calendario de publicación con el que corre el rastreo, no de una lista hecha a mano.' : lang === 'fa' ? 'هر فروشگاه و زمان‌بندی‌اش: روزهایی که کاتالوگ تازه می‌رسد، آخرین باری که خواندیم و چند محصول پیدا کردیم. روزها از زمان‌بندی انتشار که خزش روی آن اجرا می‌شود می‌آید، نه از فهرستی که دستی نگه داشته شود.' : 'Each store and its schedule: the days its new catalogue lands, when we last read it, and how many products we found. The days come from the publishing schedule the crawl runs on, not from a list kept by hand.';
       title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
     } else if (route.kind === 'catalog') {
@@ -3496,12 +3582,12 @@ for (const lang of LANGS) {
       const range = isoWeekRange(route.week);
       const wl = range ? weekLabel(range[0], range[1], lang) : route.week;
       scope = 'catalog';
-      h1 = lang === 'ar' ? `كتالوج ${s2.name} أسبوع ${wl}` : lang === 'tr' ? `${s2.name} kataloğu, ${wl} haftası` : lang === 'ru' ? `Каталог ${s2.name}, неделя ${wl}` : lang === 'de' ? `Katalog ${s2.name}, Woche ${wl}` : lang === 'fr' ? `Catalogue ${s2.name}, semaine ${wl}` : lang === 'fa' ? `کاتالوگ ${s2.name}، هفته ${wl}` : `${s2.name} catalogue, week of ${wl}`;
+      h1 = lang === 'ar' ? `كتالوج ${s2.name} أسبوع ${wl}` : lang === 'tr' ? `${s2.name} kataloğu, ${wl} haftası` : lang === 'ru' ? `Каталог ${s2.name}, неделя ${wl}` : lang === 'de' ? `Katalog ${s2.name}, Woche ${wl}` : lang === 'fr' ? `Catalogue ${s2.name}, semaine ${wl}` : lang === 'es' ? `Catálogo de ${s2.name}, semana del ${wl}` : lang === 'fa' ? `کاتالوگ ${s2.name}، هفته ${wl}` : `${s2.name} catalogue, week of ${wl}`;
       lead = lang === 'ar'
         ? `${route.rows.length} منتجاً سجّلناه من كتالوج ${s2.name} في هذا الأسبوع، بالسعر الذي كان معروضاً حينها. صفحة أرشيف: الأسعار لا تتحدث بعد الأسبوع.`
         : lang === 'tr'
           ? `${s2.name} kataloğundan o hafta kaydettiğimiz ${route.rows.length} ürün, o günkü raf fiyatıyla. Arşiv sayfası: fiyatlar hafta kapandıktan sonra güncellenmez.`
-          : lang === 'fa' ? `${route.rows.length} محصولی که آن هفته از کاتالوگ ${s2.name} ثبت کردیم، با قیمتی که آن موقع نمایش داده می‌شد. صفحه آرشیو: قیمت‌ها بعد از بسته شدن هفته تغییر نمی‌کنند.` : `The ${route.rows.length} products we recorded from the ${s2.name} catalogue that week, at the price shown then. An archive page: prices do not change after the week closes.`;
+          : lang === 'es' ? `Los ${route.rows.length} productos que registramos del catálogo de ${s2.name} esa semana, al precio que se mostraba entonces. Página de archivo: los precios no cambian después de cerrarse la semana.` : lang === 'fa' ? `${route.rows.length} محصولی که آن هفته از کاتالوگ ${s2.name} ثبت کردیم، با قیمتی که آن موقع نمایش داده می‌شد. صفحه آرشیو: قیمت‌ها بعد از بسته شدن هفته تغییر نمی‌کنند.` : `The ${route.rows.length} products we recorded from the ${s2.name} catalogue that week, at the price shown then. An archive page: prices do not change after the week closes.`;
       title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
     } else if (route.kind === 'store') {
@@ -3510,12 +3596,12 @@ for (const lang of LANGS) {
       const isPriceStore = data.offers.some((o) => o.store === s.id && o.source === 'marketfiyati');
       if (isPriceStore) {
         const d = liveStamp(lang);
-        h1 = lang === 'ar' ? `أسعار ${s.name} اليوم` : lang === 'tr' ? `${s.name} güncel fiyatları` : lang === 'de' ? `Preise bei ${s.name} heute` : lang === 'fr' ? `Prix chez ${s.name} aujourd’hui` : lang === 'fa' ? `قیمت‌های امروز ${s.name}` : `${s.name} prices today`;
+        h1 = lang === 'ar' ? `أسعار ${s.name} اليوم` : lang === 'tr' ? `${s.name} güncel fiyatları` : lang === 'de' ? `Preise bei ${s.name} heute` : lang === 'fr' ? `Prix chez ${s.name} aujourd’hui` : lang === 'es' ? `Precios de ${s.name} hoy` : lang === 'fa' ? `قیمت‌های امروز ${s.name}` : `${s.name} prices today`;
         lead = lang === 'ar'
           ? `أسعار الرف كما تنشرها ${s.name} على منصة وزارة التجارة «Market Fiyatı»، مقروءة في ${d}. ليست عروض كتالوج ولا خصومات معلنة.`
           : lang === 'tr'
             ? `${s.name} raf fiyatları, Ticaret Bakanlığı'nın Market Fiyatı platformunda yayınlandığı gibi, ${d} tarihinde okundu. Katalog fırsatı veya ilan edilmiş indirim değildir.`
-            : lang === 'fa' ? `قیمت‌های قفسه همان‌طور که ${s.name} در سامانه «Market Fiyatı» وزارت تجارت منتشر می‌کند، خوانده‌شده در ${d}. این‌ها پیشنهاد کاتالوگ یا تخفیف اعلام‌شده نیستند.` : `Shelf prices as ${s.name} publishes them on the Trade Ministry's Market Fiyatı platform, read on ${d}. These are not catalogue offers or advertised discounts.`;
+            : lang === 'es' ? `Precios de estantería tal como ${s.name} los publica en la plataforma Market Fiyatı del Ministerio de Comercio, leídos el ${d}. No son ofertas de catálogo ni descuentos anunciados.` : lang === 'fa' ? `قیمت‌های قفسه همان‌طور که ${s.name} در سامانه «Market Fiyatı» وزارت تجارت منتشر می‌کند، خوانده‌شده در ${d}. این‌ها پیشنهاد کاتالوگ یا تخفیف اعلام‌شده نیستند.` : `Shelf prices as ${s.name} publishes them on the Trade Ministry's Market Fiyatı platform, read on ${d}. These are not catalogue offers or advertised discounts.`;
       } else if (readAtOf(s.id)) {
         const d = fmtDate(String(readAtOf(s.id)).slice(0, 10), lang);
         h1 = t.h1store(s.name);
@@ -3523,10 +3609,10 @@ for (const lang of LANGS) {
           ? `كل عروض ${s.name} كما قرأناها من كتالوج المتجر في ${d}. السعر هو ما كان معروضاً في تلك اللحظة، وليس سعر اليوم.`
           : lang === 'tr'
             ? `${s.name} fırsatlarının tamamı, kataloğundan ${d} tarihinde okunduğu gibi. Fiyat o an rafta görünen fiyattır, bugünün fiyatı değildir.`
-            : lang === 'fa' ? `همه پیشنهادهای ${s.name} همان‌طور که در ${d} از کاتالوگ فروشگاه خواندیم. قیمت همان چیزی است که آن لحظه روی قفسه بود، نه قیمت امروز.` : `Every ${s.name} offer as we read it from the store catalogue on ${d}. The price is what the shelf showed then, not today's price.`;
+            : lang === 'es' ? `Todas las ofertas de ${s.name} tal como las leímos del catálogo de la tienda el ${d}. El precio es el que mostraba la estantería entonces, no el de hoy.` : lang === 'fa' ? `همه پیشنهادهای ${s.name} همان‌طور که در ${d} از کاتالوگ فروشگاه خواندیم. قیمت همان چیزی است که آن لحظه روی قفسه بود، نه قیمت امروز.` : `Every ${s.name} offer as we read it from the store catalogue on ${d}. The price is what the shelf showed then, not today's price.`;
       } else {
         h1 = t.h1store(s.name);
-        lead = lang === 'ar' ? `كل عروض ${s.name} من الكتالوج الرسمي، مع السعر قبل الخصم ونسبة التخفيض.` : lang === 'tr' ? `${s.name} kataloğundaki tüm fırsatlar; indirimli fiyat, eski fiyat ve indirim oranıyla.` : lang === 'de' ? `Alle Angebote von ${s.name} aus seinem eigenen Katalog, mit dem alten Preis und dem angezeigten Rabatt.` : lang === 'fr' ? `Toutes les offres de ${s.name} de son propre catalogue, avec l’ancien prix et la remise affichés.` : lang === 'fa' ? `همه پیشنهادهای ${s.name} از کاتالوگ رسمی، با قیمت پیش از تخفیف و درصد تخفیف.` : `Every ${s.name} offer from its own catalogue, with the old price and the discount shown.`;
+        lead = lang === 'ar' ? `كل عروض ${s.name} من الكتالوج الرسمي، مع السعر قبل الخصم ونسبة التخفيض.` : lang === 'tr' ? `${s.name} kataloğundaki tüm fırsatlar; indirimli fiyat, eski fiyat ve indirim oranıyla.` : lang === 'de' ? `Alle Angebote von ${s.name} aus seinem eigenen Katalog, mit dem alten Preis und dem angezeigten Rabatt.` : lang === 'fr' ? `Toutes les offres de ${s.name} de son propre catalogue, avec l’ancien prix et la remise affichés.` : lang === 'es' ? `Todas las ofertas de ${s.name} de su propio catálogo, con el precio anterior y el descuento.` : lang === 'fa' ? `همه پیشنهادهای ${s.name} از کاتالوگ رسمی، با قیمت پیش از تخفیف و درصد تخفیف.` : `Every ${s.name} offer from its own catalogue, with the old price and the discount shown.`;
       }
       title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
@@ -3538,7 +3624,7 @@ for (const lang of LANGS) {
         ? `كل عروض ${c.ar} في كتالوجات السوبرماركت التركية لهذا الأسبوع - BİM وŞok وBizim Toptan وHappy Center - بالسعر قبل الخصم ونسبته، مقروءة من مواقع المتاجر.`
         : lang === 'tr'
           ? `Bu hafta Türkiye market kataloglarındaki tüm ${c.tr} fırsatları - BİM, Şok, Bizim Toptan ve Happy Center - indirimli fiyat ve eski fiyatla, marketlerin kendi sitelerinden okundu.`
-          : lang === 'fa' ? `همه پیشنهادهای ${c.fa} در کاتالوگ‌های سوپرمارکت ترکیه در این هفته - BİM، Şok، Bizim Toptan و Happy Center - با قیمت، قیمت پیش از تخفیف و تخفیف، خوانده‌شده از سایت خود زنجیره‌ها.` : `Every ${c.en.toLowerCase()} offer in this week's Turkish supermarket catalogues - BİM, Şok, Bizim Toptan and Happy Center - with the price, the old price and the discount, read from the chains' own sites.`;
+          : lang === 'es' ? `Todas las ofertas de ${c.es} en los catálogos de supermercados de Turquía de esta semana - BİM, Şok, Bizim Toptan y Happy Center - con el precio, el precio anterior y el descuento, leídos de las webs de las propias cadenas.` : lang === 'fa' ? `همه پیشنهادهای ${c.fa} در کاتالوگ‌های سوپرمارکت ترکیه در این هفته - BİM، Şok، Bizim Toptan و Happy Center - با قیمت، قیمت پیش از تخفیف و تخفیف، خوانده‌شده از سایت خود زنجیره‌ها.` : `Every ${c.en.toLowerCase()} offer in this week's Turkish supermarket catalogues - BİM, Şok, Bizim Toptan and Happy Center - with the price, the old price and the discount, read from the chains' own sites.`;
       title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
     } else {
@@ -3968,6 +4054,30 @@ const CAT_LINE_FA = {
  "stationery": "از بخش نوشت‌افزار"
 };
 for (const [slug, line] of Object.entries(CAT_LINE_FA)) CAT_LINE[slug] = { ...(CAT_LINE[slug] || {}), fa: line };
+const CAT_LINE_ES = {
+ "fruits-vegetables": "De la sección de fruta y verdura",
+ "meat-deli": "De la sección de carne y charcutería",
+ "dairy-breakfast": "De la sección de lácteos y desayuno",
+ "bakery": "De la panadería",
+ "frozen": "De la sección de congelados",
+ "pantry": "De la despensa y los básicos de cocina",
+ "snacks": "De la sección de aperitivos y dulces",
+ "drinks": "De la sección de bebidas",
+ "personal-care": "De la sección de cuidado personal",
+ "baby-kids": "De la sección de bebé y niños",
+ "cleaning": "De la sección de limpieza",
+ "paper": "De la sección de papel y celulosa",
+ "pets": "De la sección de mascotas",
+ "clothing": "De la sección de ropa",
+ "home-living": "De la sección de hogar",
+ "supplements": "De la sección de complementos alimenticios",
+ "ready-food": "De la sección de comida preparada",
+ "other": "Del catálogo de la tienda",
+ "electronics": "De la sección de electrónica",
+ "toys": "De la sección de juguetes",
+ "stationery": "De la sección de papelería"
+};
+for (const [slug, line] of Object.entries(CAT_LINE_ES)) CAT_LINE[slug] = { ...(CAT_LINE[slug] || {}), es: line };
 const CAT_LINE_FR = {
   'fruits-vegetables': 'Du rayon fruits et légumes',
   'meat-deli': 'Du rayon boucherie et charcuterie',
@@ -4048,7 +4158,7 @@ function FOOT_HTML(lang) {
       <p class="note mt-3">${esc(t.disclaimer)}</p>
     </div>
     <div><h2>${esc(t.stores)}</h2><ul>${ACTIVE_STORES().filter((st) => st.group !== 'diverse').slice(0, 7).map((st) => `<li><a href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}">${esc(st.name)}</a></li>`).join('')}</ul>
-      ${ACTIVE_STORES().some((st) => st.group === 'diverse') ? `<h2 class="foot__sub">${esc(lang === 'ar' ? 'متاجر متنوعة' : lang === 'tr' ? 'Diğer mağazalar' : lang === 'ru' ? 'Другие магазины' : lang === 'de' ? 'Andere Märkte' : lang === 'fr' ? 'Autres magasins' : lang === 'fa' ? 'فروشگاه‌های دیگر' : 'Other shops')}</h2><ul>${ACTIVE_STORES().filter((st) => st.group === 'diverse').map((st) => `<li><a href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}">${esc(st.name)}</a></li>`).join('')}</ul>` : ''}</div>
+      ${ACTIVE_STORES().some((st) => st.group === 'diverse') ? `<h2 class="foot__sub">${esc(lang === 'ar' ? 'متاجر متنوعة' : lang === 'tr' ? 'Diğer mağazalar' : lang === 'ru' ? 'Другие магазины' : lang === 'de' ? 'Andere Märkte' : lang === 'fr' ? 'Autres magasins' : lang === 'es' ? 'Otras tiendas' : lang === 'fa' ? 'فروشگاه‌های دیگر' : 'Other shops')}</h2><ul>${ACTIVE_STORES().filter((st) => st.group === 'diverse').map((st) => `<li><a href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}">${esc(st.name)}</a></li>`).join('')}</ul>` : ''}</div>
     <div><h2>${esc(t.pages)}</h2><ul>
       <li><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a></li>
       <li><a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a></li>
@@ -4389,7 +4499,118 @@ LBL.fa = {
  "related": "پیشنهادهای مشابه",
  "back": "همه پیشنهادها",
  "source": "صفحه منبع"
-};LBL.fr = {
+};PD_T.es = {
+ "up": "subió",
+ "down": "bajó",
+ "same": "Precio sin cambios",
+ "low": "el más bajo que hemos visto",
+ "since": "desde el {d}",
+ "history": "Historial de precio",
+ "none": "Primera vez que registramos este producto."
+};
+STALE_T.es = {
+ "bar": "Esta tienda se leyó por última vez el {d}. El catálogo siguiente aún no se ha leído, así que compruebe el precio en la tienda.",
+ "never": "El catálogo de esta tienda nunca se ha leído correctamente. Compruebe el precio en la tienda.",
+ "mark": "lectura antigua"
+};
+CHAIN_T.es = {
+ "h": "Todas las tiendas",
+ "note": "Todas las cadenas de Turquía en un solo lugar. Las tarjetas marcadas «Nuestras páginas de ofertas» abren las páginas de ofertas que publicamos aquí. El resto llega pronto.",
+ "coming": "Próximamente",
+ "open": "Catálogo de la tienda",
+ "ours": "Nuestras páginas de ofertas",
+ "offer": "ofertas",
+ "all": "Todas las tiendas"
+};
+CHAT_T.es = {
+ "h": "Dime tu presupuesto y te armo una cesta con las ofertas de esta semana",
+ "lead": "Pon un presupuesto y un periodo y recibes una cesta con ofertas reales de este sitio. Luego di «más barato», «sin bebidas» o «solo Şok» y la misma cesta cambia contigo.",
+ "budget": "Presupuesto (₺)",
+ "period": "Periodo",
+ "day": "Día",
+ "week": "Semana",
+ "month": "Mes",
+ "placeholder": "p. ej. 500 liras para una semana, sin carne",
+ "send": "Armar la cesta",
+ "thinking": "Armando…",
+ "total": "Total",
+ "budgetWord": "Presupuesto",
+ "left": "Queda",
+ "items": "artículos",
+ "leftOut": "No cupo",
+ "empty": "Nada cabe en ese presupuesto.",
+ "needBudget": "Escriba primero un presupuesto.",
+ "retry": "Intentar otra vez",
+ "suggestions": ['Una semana por 500 liras', 'La cesta de un día más barata por 200 liras', 'Un mes por 2000 liras, sin lácteos'],
+ "err": "Algo salió mal, inténtelo otra vez.",
+ "cheaperAt": "Más barato en",
+ "alsoAt": "También en",
+ "alternatives": "Alternativas más baratas",
+ "fits": "cabe en el presupuesto",
+ "stillOver": "sigue por encima del presupuesto",
+ "restored": "Esta es tu última cesta, sigue desde aquí.",
+ "askPh": "Pregunta a Rubi…",
+ "askSend": "Preguntar",
+ "askThink": "Pensando…",
+ "askErr": "Ahora mismo no he podido responder, inténtelo otra vez.",
+ "askHint": "p. ej. ¿cuál es la alternativa más barata al café?",
+ "answer": "Rubi"
+};
+CT.es = {
+ "h": "Cookies y almacenamiento",
+ "p": "Guardamos su lista de la compra y el último filtro que usó, además de una copia sin conexión de las páginas (unos pocos megabytes) para que el sitio abra sin internet. Sin anuncios y sin rastreo, y el sitio funciona tanto si acepta como si rechaza.",
+ "yes": "Aceptar",
+ "no": "Rechazar",
+ "more": "Qué guardamos, en detalle",
+ "settings": "Ajustes de cookies"
+};
+DROPS_T.es = {
+ "name": "Precios que bajan",
+ "lead": "Productos cuyo precio ha bajado desde la última vez que los leímos. El dato sale de nuestras propias lecturas, no de una estimación.",
+ "empty": "Ningún producto ha bajado desde la última lectura.",
+ "note": "Mostrando {n} productos que bajaron, la mayor bajada primero.",
+ "read": "Precios leídos por última vez: {d}"
+};
+COMPARE_T.es = {
+ "title": "Comparar las tiendas",
+ "store": "Tienda",
+ "price": "Precio",
+ "unit": "Precio por unidad",
+ "disc": "Descuento",
+ "read": "Última lectura",
+ "cheapest": "Más barato",
+ "save": "Más barato que en {s} por {d}",
+ "add": "Añadir a la cesta",
+ "none": "Ahora mismo ningún producto se vende en más de una tienda."
+};
+LBL.es = {
+ "price": "Precio",
+ "was": "Antes",
+ "save": "Descuento",
+ "brand": "Marca",
+ "size": "Tamaño del envase",
+ "store": "Tienda",
+ "cat": "Categoría",
+ "cat2": "Catálogo",
+ "valid": "Vigencia",
+ "read": "Leído el",
+ "unitPrice": "Precio por unidad",
+ "related": "Ofertas parecidas",
+ "back": "Todas las ofertas",
+ "source": "Página de origen"
+};
+PRICE_CHECK_T.es = 'Precio comprobado por última vez';
+SAVE_T.es = 'Ahorro';
+CHEAP_T.es = 'Más barato en';
+DISC_T.es = 'Descuento';
+RUBI_T.es = 'Di tu presupuesto y arma una cesta con las ofertas de esta semana.';
+SIZE_NOTE.es = 'tamaño de la tienda';
+PER_KG.es = 'precio por kilo';
+CTA.es = 'Abrir la página del producto en la tienda';
+CTA_NOTE.es = 'Abre la web de la tienda en una pestaña nueva. El precio final es el de la caja.';
+MONTHS.es = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+WD.es = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+LBL.fr = {
   price: 'Prix',
   was: 'Avant',
   save: 'Remise',
@@ -4474,13 +4695,13 @@ function offerSentence(o, lang) {
   // the category's own translated name instead of the word undefined.
   const catLine = CAT_LINE[o.category];
   const cat = (catLine && catLine[lang]) || (CAT_BY_SLUG[o.category] ? CAT_BY_SLUG[o.category][lang] : '') || (catLine ? catLine.ar : '');
-  const brand = o.brand ? (lang === 'tr' ? `${o.brand} ` : lang === 'ar' ? `من ${o.brand} ` : lang === 'ru' ? `от ${o.brand} ` : lang === 'de' ? `von ${o.brand} ` : lang === 'fr' ? `de ${o.brand} ` : lang === 'fa' ? `از ${o.brand} ` : `by ${o.brand} `) : '';
+  const brand = o.brand ? (lang === 'tr' ? `${o.brand} ` : lang === 'ar' ? `من ${o.brand} ` : lang === 'ru' ? `от ${o.brand} ` : lang === 'de' ? `von ${o.brand} ` : lang === 'fr' ? `de ${o.brand} ` : lang === 'es' ? `de ${o.brand} ` : lang === 'fa' ? `از ${o.brand} ` : `by ${o.brand} `) : '';
   const unit = o.unit ? ` (${o.unit})` : '';
   const price = money(o.price, lang);
-  const was = o.old_price ? (lang === 'ar' ? ` بدل ${money(o.old_price, lang)}` : lang === 'tr' ? `, eski fiyat ${money(o.old_price, lang)}` : lang === 'ru' ? ` вместо ${money(o.old_price, lang)}` : lang === 'de' ? `, statt ${money(o.old_price, lang)}` : lang === 'fr' ? `, au lieu de ${money(o.old_price, lang)}` : lang === 'fa' ? ` به‌جای ${money(o.old_price, lang)}` : `, down from ${money(o.old_price, lang)}`) : '';
+  const was = o.old_price ? (lang === 'ar' ? ` بدل ${money(o.old_price, lang)}` : lang === 'tr' ? `, eski fiyat ${money(o.old_price, lang)}` : lang === 'ru' ? ` вместо ${money(o.old_price, lang)}` : lang === 'de' ? `, statt ${money(o.old_price, lang)}` : lang === 'fr' ? `, au lieu de ${money(o.old_price, lang)}` : lang === 'es' ? `, antes ${money(o.old_price, lang)}` : lang === 'fa' ? ` به‌جای ${money(o.old_price, lang)}` : `, down from ${money(o.old_price, lang)}`) : '';
   const store = STORES.find((s) => s.id === o.store);
   const storeName = store ? store.name : o.store;
-  const when = o.store === 'bim' && o.valid ? (lang === 'ar' ? ` في كتالوج ${rangeLabel(o.valid, lang)}` : lang === 'tr' ? `, ${rangeLabel(o.valid, lang)} kataloğunda` : lang === 'ru' ? ` в каталоге ${rangeLabel(o.valid, lang)}` : lang === 'de' ? `, im Katalog ${rangeLabel(o.valid, lang)}` : lang === 'fr' ? `, dans le catalogue ${rangeLabel(o.valid, lang)}` : lang === 'fa' ? ` در کاتالوگ ${rangeLabel(o.valid, lang)}` : `, in the ${rangeLabel(o.valid, lang)} catalogue`) : '';
+  const when = o.store === 'bim' && o.valid ? (lang === 'ar' ? ` في كتالوج ${rangeLabel(o.valid, lang)}` : lang === 'tr' ? `, ${rangeLabel(o.valid, lang)} kataloğunda` : lang === 'ru' ? ` в каталоге ${rangeLabel(o.valid, lang)}` : lang === 'de' ? `, im Katalog ${rangeLabel(o.valid, lang)}` : lang === 'fr' ? `, dans le catalogue ${rangeLabel(o.valid, lang)}` : lang === 'es' ? `, en el catálogo del ${rangeLabel(o.valid, lang)}` : lang === 'fa' ? ` در کاتالوگ ${rangeLabel(o.valid, lang)}` : `, in the ${rangeLabel(o.valid, lang)} catalogue`) : '';
   if (lang === 'ar') return `${cat}: ${o.title}${unit} ${brand}معروض في ${storeName} بسعر ${price}${was}${when}.`;
   if (lang === 'tr') return `${cat}: ${brand}${o.title}${unit}, ${storeName} marketlerinde ${price}${was}${when}.`;
   if (lang === 'ru') return `${cat}: ${brand}${o.title}${unit} в ${storeName} по цене ${price}${was}${when}.`;
@@ -4692,7 +4913,7 @@ function pageOffer(lang, o, related) {
   const heroSrc = heroWide ? `/assets/thumbs/${heroWide}` : img;
   const heroHost = !heroWide && /^https?:/.test(String(img)) ? new URL(img).origin : '';
   const valid = o.valid ? rangeLabel(o.valid, lang) : '';
-  const readOn = new Date(data.generated_at).toLocaleDateString(lang === 'ar' ? 'ar' : lang === 'tr' ? 'tr-TR' : lang === 'fa' ? 'fa-IR' : lang === 'de' ? 'de-DE' : lang === 'fr' ? 'fr-FR' : 'en-GB', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', numberingSystem: 'latn' });
+  const readOn = new Date(data.generated_at).toLocaleDateString(lang === 'ar' ? 'ar' : lang === 'tr' ? 'tr-TR' : lang === 'es' ? 'es-ES' : lang === 'fa' ? 'fa-IR' : lang === 'de' ? 'de-DE' : lang === 'fr' ? 'fr-FR' : 'en-GB', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', numberingSystem: 'latn' });
   const jsonld = JSON.stringify({
     '@context': 'https://schema.org', '@type': 'Product',
     name: o.title, brand: o.brand ? { '@type': 'Brand', name: o.brand } : undefined,
@@ -4783,7 +5004,7 @@ ${NAV_TOGGLE(lang)}</div></header>
         const points = [...ph.points.slice(-7), { day: PRICE_TODAY() || '', price: Number(o.price), today: true }];
         const rows = points.map((pt) => {
           const mp = moneyParts(pt.price, lang);
-          return `<li${pt.today ? ' class="today"' : ''}><span>${esc(pt.today ? (lang === 'ar' ? 'اليوم' : lang === 'tr' ? 'Bugün' : lang === 'de' ? 'Heute' : lang === 'fr' ? 'Aujourd’hui' : lang === 'fa' ? 'امروز' : 'Today') : fmtDate(pt.day, lang))}</span><b><span class="num">${esc(mp.num)}</span> <span class="cur">${esc(mp.cur)}</span></b></li>`;
+          return `<li${pt.today ? ' class="today"' : ''}><span>${esc(pt.today ? (lang === 'ar' ? 'اليوم' : lang === 'tr' ? 'Bugün' : lang === 'de' ? 'Heute' : lang === 'fr' ? 'Aujourd’hui' : lang === 'es' ? 'Hoy' : lang === 'fa' ? 'امروز' : 'Today') : fmtDate(pt.day, lang))}</span><b><span class="num">${esc(mp.num)}</span> <span class="cur">${esc(mp.cur)}</span></b></li>`;
         }).join('');
         const when = ph.prev ? t2.since.replace('{d}', fmtDate(ph.prev.day, lang)) : '';
         let note;
@@ -4865,7 +5086,7 @@ const jobs = [];
 // once, in the first pass, in every language: building them per pass would have each
 // pass overwrite the same file with a single-language copy, and the last pass would
 // win. Every other page stays per language, which is what PAGES means.
-const OFFER_LANGS = [...LANGS, 'fa', 'de', 'fr'];
+const OFFER_LANGS = [...LANGS, 'fa', 'de', 'fr', 'es'];
 if (ONLY.includes('ar') && !SHARDS_READY) {
   // Selecting a related strip used to filter the whole catalogue four times for every
   // offer, which is O(N²) over ~9,600 offers and was most of what this pass spent its
