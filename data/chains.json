@@ -411,5 +411,21 @@
   "source": "https://www.flormar.com.tr/tum-urunler/",
   "scope": "the whole catalogue from the listing's own analytics block (productListViewed): 1245 catalogue rows, published as one row per product group so shade variants are collapsed; price is the listed price and the pre-discount price comes from the same block",
   "note": "Cosmetics chain. Shade variants carry the same name and price, so they are published once."
+ },
+ "avon": {
+  "name": "Avon",
+  "days": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "enabled": true,
+  "source": "https://kozmetik.avon.com.tr/",
+  "scope": "the store own product search API (/Api/SearchApi/SearchProducts), read as a script: 25 products a request with 400 ms between pages, and the run stops on the first 405 or 429 instead of retrying. A product with no price is counted and not published",
+  "min_products": 50
  }
 }
