@@ -167,11 +167,11 @@ function lexiconTargets(phrase) {
 // label, "peyniri" in a product name - and the index holds both as separate keys.
 // A shelf that read only the first form answered a cheese question with the
 // cheese-flavoured crackers that sit on the cheaper of the two keys.
-async function shelfForTargets(entryOf, moreOf, targets) {
+async function shelfForTargets(entryOf, moreOf, targets, allowMore = true) {
   const carries = (row, w) => {
     const t = norm(row[1]).split(' ');
     const head = shelfHead(row[1]);
-    return head === w || head.startsWith(w) || t.some((x) => x === w || x.startsWith(w));
+    return sameShelf(head, w) || t.some((x) => sameShelf(x, w));
   };
   const primary = targets.length ? norm(targets[0]) : '';
   const clean = (row) => carries(row, primary) && !norm(row[1]).split(' ').some((w) => SHELF_NOISE.has(w));
@@ -200,7 +200,7 @@ async function shelfForTargets(entryOf, moreOf, targets) {
   // enough clean rows of the product - the twelve cheapest rows carrying
   // "zeytinyağı" are soap and wipes, and the oils start at row seven - the rest of
   // the word is one small file away, and without it the answer ran out of oil.
-  if (rows.filter(clean).length < 6) {
+  if (allowMore && rows.filter(clean).length < 6) {
     const extra = [];
     for (const t of targets.slice(0, 1)) {
       for (const k of [t, t + 'i']) {
@@ -218,6 +218,12 @@ const SHELF_UNITS = new Set(['l', 'lt', 'ml', 'cl', 'kg', 'g', 'gr', 'adet', 'li
 // a cracker and "Sıvı Sabun Zeytinyağı" is soap, and both carry the word the
 // question named.
 const SHELF_NOISE = new Set(['aromali', 'cesnili', 'soslu', 'kraker', 'cips', 'cerezi', 'biskuvi', 'corba', 'patlayan', 'sabun', 'sabunu', 'havlu', 'mendil', 'deterjan', 'sampuan', 'maskara', 'kolonya']);
+// A Turkish product name carries the suffix - "peynir" on the shelf, "peyniri" in the
+// name - and the two still name the same product. Only a suffix counts: "zeytin"
+// (olive) must not become a match for "zeytinyağı" (olive oil) merely because the
+// longer word starts with it.
+const TR_SUFFIX = ['i', 'si', 'u', 'ü', 'leri', 'lari', 'li', 'lu'];
+const sameShelf = (x, w) => x === w || TR_SUFFIX.some((sfx) => x === w + sfx);
 function shelfHead(title) {
   const t = norm(title).split(' ').filter((w) => w && !SHELF_UNITS.has(w) && !/^\d+([.,]\d+)?$/.test(w) && !/^%/.test(w));
   return t.length ? t[t.length - 1] : '';
@@ -238,7 +244,7 @@ function rankShelf(rows, targets, dearer) {
       // A Turkish product name carries the suffix: "peynir" on the shelf and
       // "peyniri" in the name still name the same product, and the index holds
       // them as two keys with different rows behind them.
-      const is = (x) => x === w || x.startsWith(w);
+      const is = (x) => sameShelf(x, w);
       if (is(head)) rank = Math.min(rank, i * 2);
       else if (t.some(is)) rank = Math.min(rank, i * 2 + 1);
     });
@@ -365,6 +371,28 @@ async function loadChatFor(env, question) {
     hitWords.length = 0;
     hitWords.push(fallback ? perWord[0].key : phrase);
     if (!fallback) total = Math.max(shelf.n, rows.length);
+  }
+  // One word is a product too, and the cheapest row on its shelf is often not the
+  // product: "milk" answered with the 23 hair products that carry the word in their
+  // brand, "أرز" with rice crackers, "زيت" with a degreaser spray. The word is read
+  // through the dictionary the same way a phrase is, and the answer is ordered by
+  // the product type at the end of the title - "pirinç", "süt", "peynir" - with the
+  // price order kept inside each group.
+  if (words.length === 1 && perWord.length) {
+    const targets = lexiconTargets(perWord[0].w);
+    if (targets.length) {
+      const own = perWord[0].rows;
+      const shelf = await shelfForTargets(entryOf, moreOf, targets, false);
+      const all = shelf && shelf.rows.length ? own.concat(shelf.rows) : own;
+      rows.length = 0;
+      seen.clear();
+      for (const row of rankShelf(all, targets, dearer)) {
+        if (seen.has(row[0])) continue;
+        seen.add(row[0]);
+        rows.push(rowOf(row));
+      }
+      rankedShelf = true;
+    }
   }
   // An empty answer has two causes and they are not the same message: the index could
   // not be read at all (refreshing), or it was read and this word is not in it (not

@@ -31,6 +31,15 @@ const FILES = {
     'zeytinyagi': [1, [['o-oil', 'Aivalos Sızart Sızma Zeytinyağı 500 Ml', 209.97, 'migros', '500 Ml', '']]],
     'zeytin': [1, [['o-olive', 'Yeşil Zeytin Çeşitleri', 63, 'bim', '', '']]],
   },
+  y: {
+    'yagi': [1, [['o-sunoil', 'Ayçiçek Yağı 1 L', 89.9, 'a101', '1 L', '']]],
+  },
+  s: {
+    'sut': [2, [
+      ['o-milk', 'Tek Süt 200 ml Yarım Yağlı', 19.95, 'cagri', '200 ml', ''],
+      ['o-milk2', 'Sütaş Süt Uht 200 ml', 21.95, 'cagri', '200 ml', ''],
+    ]],
+  },
   p: {
     'peynir': [2, [
       ['o-cizi', 'Ülker Çizi Çıtır Peynir Biftek 50 gr', 24.95, 'mopas', '50 gr', ''],
@@ -85,12 +94,15 @@ check('cheese: the cheese is in the answer', ids(cheese).includes('o-cheese'), i
 check('cheese: the cheese comes before the cracker', ids(cheese).indexOf('o-cheese') < ids(cheese).indexOf('o-cizi'), ids(cheese).join(','));
 check('cheese: turkey cold cuts are not a cheese', !ids(cheese).includes('o-salam'), ids(cheese).join(','));
 
-// 3. A single word answers exactly as before: the whole shelf, cheapest first.
+// 3. One word is a product too: the row whose title ends in the product type comes
+//    first, and the rest of the shelf is still there, cheapest first inside its group.
 const plain = await ask('زيت');
-check('single word: the shelf is unchanged', ids(plain).join(',') === 'o-mask,o-spray', ids(plain).join(','));
+check('single word: the oil comes before the degreaser', ids(plain)[0] === 'o-sunoil', ids(plain).join(','));
+check('single word: the rest of the shelf is not thrown away', ids(plain).includes('o-spray') && ids(plain).includes('o-mask'), ids(plain).join(','));
 check('single word: the word is the word', /«زيت»/.test(plain.answer || ''), plain.answer);
 const milk = await ask('milk', 'en');
-check('single word, other language: unchanged', ids(milk).join(',') === 'o-hair', ids(milk).join(','));
+check('single word, other language: milk is the milk', ids(milk)[0] === 'o-milk', ids(milk).join(','));
+check('single word, other language: the brand rows stay in the answer', ids(milk).includes('o-hair'), ids(milk).join(','));
 
 // 4. A word the index does not hold still says so, and says nothing else.
 const none = await ask('zzzz', 'en');
