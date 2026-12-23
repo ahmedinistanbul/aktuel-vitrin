@@ -24,8 +24,15 @@ async function withAlertButton(res, url) {
   const type = res.headers.get('content-type') || '';
   if (!type.includes('text/html')) return res;
   const html = await res.text();
-  const extra = (html.includes('alert-button.js') ? '' : ALERT_TAG) +
-    (html.includes('app.js') ? '' : HEADER_TAG);
+  // Every injected tag carries the page's own build id as a query. /assets/* is served
+  // `public, max-age=31536000, immutable`, so the first copy a browser fetches is the copy
+  // it keeps for a year: a fix to either script would never reach the readers who already
+  // have it. The id is read from the document itself, so it is the id of the build that
+  // rendered this page, and a tag added here later gets versioned without another edit.
+  const buildId = (html.match(/data-build="([A-Za-z0-9_-]+)"/) || [])[1] || '';
+  const q = buildId ? '?v=' + buildId : '';
+  const extra = ((html.includes('alert-button.js') ? '' : ALERT_TAG) +
+    (html.includes('app.js') ? '' : HEADER_TAG)).replace(/\.js"/g, '.js' + q + '"');
   if (!extra) return new Response(html, { status: res.status, headers: res.headers });
   const headers = new Headers(res.headers);
   headers.delete('content-length');

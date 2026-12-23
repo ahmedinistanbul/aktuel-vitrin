@@ -4009,7 +4009,19 @@ copyFileSync('site/search.js', 'dist/assets/search.js');
 // only dist/, so a tag pointing at /assets/x.js answered 404 while the file sat in
 // functions/assets/ - the alert button and the header control both did. Copy them to where
 // the tag points, from the one directory that is the source of truth for both.
-for (const f of readdirSync('functions/assets')) if (f.endsWith('.js')) copyFileSync('functions/assets/' + f, 'dist/assets/' + f);
+//
+// But a file in functions/assets/ is one of two things, and only one of them may be copied.
+// A plain browser script (header.js, rubi-fab.js) has to be copied or the tag 404s. A Pages
+// Function module (alert-button.js: a String.raw template plus `export async function
+// onRequestGet`) must not be, because Pages serves a static file ahead of the Function, and
+// the module's own `export` is a SyntaxError in a classic script: the browser received the
+// wrapper instead of the body, failed to parse it, and the button silently never appeared.
+// So the rule is the file's own shape, not a list of names that would go stale.
+for (const f of readdirSync('functions/assets')) {
+  if (!f.endsWith('.js')) continue;
+  if (/^[ \t]*export[ \t]/m.test(readFileSync('functions/assets/' + f, 'utf8'))) continue;
+  copyFileSync('functions/assets/' + f, 'dist/assets/' + f);
+}
 // The same-product rule, served to the browser so the list compares prices with
 // the rule the build used, not with a second copy that can drift from it.
 copyFileSync('scripts/unitprice.mjs', 'dist/assets/unitprice.js');

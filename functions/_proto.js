@@ -513,6 +513,11 @@ ${alts}
 <script type="application/ld+json">${product}</script>
 <script type="application/ld+json">${crumbs}</script>
 <link rel="stylesheet" href="${esc(cssHref)}">
+<!-- The offer page's add button carries data-add, and the handler for it lives in
+     list.js, which every other page that can add loads and this one never did: the
+     button was clickable and did nothing. Same version query as the site's other
+     asset tags, because /assets/* is immutable for a year in _headers. -->
+<script src="/assets/list.js?v=${esc(buildId)}" defer></script>
 <!-- The site stylesheet carries the header, the type scale and the colours; these few
      rules only lay out the prototype's own block, and every class is pv-* so nothing
      here can override a site rule. -->
