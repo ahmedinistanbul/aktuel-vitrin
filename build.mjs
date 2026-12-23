@@ -1344,7 +1344,20 @@ const STORES = [
 // this list while meta.json counted the catalogue, and cagri and flormar - read since
 // 22 Dec, 5,407 and 1,988 offers between them on 23 Dec - were in one and not the other.
 // Measured 23 Dec 2026: the home page said 26 stores, meta.json held 28.
-const CHAINS_CFG = (() => { try { return readJson('data/chains.json', {}) || {}; } catch { return {}; } })();
+// readJson does not exist in this file: the helper was removed in a refactor and this
+// one call was left behind. The try/catch around it turned the ReferenceError into an
+// empty map, so every chain in data/chains.json was silently dropped: cagri and flormar
+// had no route (404 on the largest chain in the catalogue), /stores/ printed their ids,
+// and the store pages had no display name. Read the file directly, and say so if it
+// cannot be read instead of pretending the catalogue has no chains.
+const CHAINS_CFG = (() => {
+  try {
+    return JSON.parse(readFileSync('data/chains.json', 'utf8')) || {};
+  } catch (e) {
+    console.error('data/chains.json could not be read: ' + e.message);
+    return {};
+  }
+})();
 const GENERIC_NOTE = { ar: '\u0643\u062a\u0627\u0644\u0648\u062c \u0627\u0644\u0645\u062a\u062c\u0631', en: 'Store catalogue', tr: 'Ma\u011faza katalo\u011fu', ru: '\u041a\u0430\u0442\u0430\u043b\u043e\u0433 \u043c\u0430\u0433\u0430\u0437\u0438\u043d\u0430' };
 GENERIC_NOTE.fa = 'کاتالوگ فروشگاه';
 GENERIC_NOTE.ur = 'اسٹور کا کیٹلاگ';
