@@ -22,9 +22,13 @@
 //   6. the full og: and twitter: set.
 // Names and opening lines are read from /data/offer-ui.json, which the build writes from
 // the same tables it uses for the built pages: one source, so the two cannot disagree.
-const LANGS = ['ar', 'en', 'tr', 'ru'];
+const LANGS = ['ar', 'en', 'tr', 'ru', 'fa', 'de', 'fr', 'es', 'ur'];
+// The five codes the offer page carries on top of the four the site is built in.
+// They have no static pages yet, so their header links point at the English page.
 const DIR = { ar: 'rtl', tr: 'ltr', en: 'ltr', ru: 'ltr' };
+DIR.fa = 'rtl'; DIR.ur = 'rtl'; DIR.de = 'ltr'; DIR.fr = 'ltr'; DIR.es = 'ltr';
 const HTML_LANG = { ar: 'ar', tr: 'tr', en: 'en', ru: 'ru' };
+HTML_LANG.fa = 'fa'; HTML_LANG.ur = 'ur'; HTML_LANG.de = 'de'; HTML_LANG.fr = 'fr'; HTML_LANG.es = 'es';
 const SITE = 'https://aktuel-vitrin.pages.dev';
 
 // Dates the way the built pages write them: fmtDate/rangeLabel from build.mjs, with the
@@ -36,6 +40,11 @@ const MONTHS = {
   tr: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'],
   ru: ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'],
 };
+MONTHS.fa = ['ژانویه', 'فوریه', 'مارس', 'آوریل', 'مه', 'ژوئن', 'ژوئیه', 'اوت', 'سپتامبر', 'اکتبر', 'نوامبر', 'دسامبر'];
+MONTHS.de = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+MONTHS.fr = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+MONTHS.es = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+MONTHS.ur = ['جنوری', 'فروری', 'مارچ', 'اپریل', 'مئی', 'جون', 'جولائی', 'اگست', 'ستمبر', 'اکتوبر', 'نومبر', 'دسمبر'];
 // The labels the built offer page printed beside its values. Kept here in the page's own
 // words rather than read from a data file, because a label is not data: it changes when
 // the design changes, and the four languages have to change together. They are the same
@@ -46,6 +55,11 @@ const LABELS = {
   tr: { add: 'Listeye ekle', share: 'WhatsApp\u2019ta payla\u015f', brand: 'Marka', pack: 'Ambalaj', unit: 'Birim fiyat', store: 'Ma\u011faza', source: 'Kaynak sayfa', cat: 'Kategori', catalog: 'Katalog', note: 'Ma\u011fazan\u0131n kendi sitesini yeni sekmede a\u00e7ar. Kasada ge\u00e7erli fiyat esast\u0131r.' },
   ru: { add: '\u0412 \u0441\u043f\u0438\u0441\u043e\u043a', share: '\u041f\u043e\u0434\u0435\u043b\u0438\u0442\u044c\u0441\u044f \u0432 WhatsApp', brand: '\u0411\u0440\u0435\u043d\u0434', pack: '\u0423\u043f\u0430\u043a\u043e\u0432\u043a\u0430', unit: '\u0426\u0435\u043d\u0430 \u0437\u0430 \u0435\u0434\u0438\u043d\u0438\u0446\u0443', store: '\u041c\u0430\u0433\u0430\u0437\u0438\u043d', source: '\u0421\u0442\u0440\u0430\u043d\u0438\u0446\u0430 \u0438\u0441\u0442\u043e\u0447\u043d\u0438\u043a\u0430', cat: '\u041a\u0430\u0442\u0435\u0433\u043e\u0440\u0438\u044f', catalog: '\u041a\u0430\u0442\u0430\u043b\u043e\u0433', note: '\u041e\u0442\u043a\u0440\u044b\u0432\u0430\u0435\u0442 \u0441\u0430\u0439\u0442 \u043c\u0430\u0433\u0430\u0437\u0438\u043d\u0430 \u0432 \u043d\u043e\u0432\u043e\u0439 \u0432\u043a\u043b\u0430\u0434\u043a\u0435. \u0426\u0435\u043d\u0430 \u043d\u0430 \u043a\u0430\u0441\u0441\u0435 \u043e\u043a\u043e\u043d\u0447\u0430\u0442\u0435\u043b\u044c\u043d\u0430.' },
 };
+LABELS.fa = { add: 'افزودن به فهرست', share: 'اشتراک در واتساپ', brand: 'برند', pack: 'بسته', unit: 'قیمت واحد', store: 'فروشگاه', source: 'صفحه منبع', cat: 'دسته', catalog: 'کاتالوگ', note: 'سایت فروشگاه را در تب جدید باز می‌کند. قیمت نهایی هنگام پرداخت است.' };
+LABELS.de = { add: 'Zur Liste', share: 'Auf WhatsApp teilen', brand: 'Marke', pack: 'Packung', unit: 'Grundpreis', store: 'Markt', source: 'Quellseite', cat: 'Kategorie', catalog: 'Katalog', note: 'Öffnet die Seite des Markts in einem neuen Tab. Der Preis an der Kasse gilt.' };
+LABELS.fr = { add: 'Ajouter à la liste', share: 'Partager sur WhatsApp', brand: 'Marque', pack: 'Format', unit: 'Prix au kilo ou au litre', store: 'Magasin', source: 'Page source', cat: 'Catégorie', catalog: 'Catalogue', note: 'Ouvre le site du magasin dans un nouvel onglet. Le prix en caisse fait foi.' };
+LABELS.es = { add: 'Añadir a la lista', share: 'Compartir en WhatsApp', brand: 'Marca', pack: 'Formato', unit: 'Precio por unidad', store: 'Tienda', source: 'Página de origen', cat: 'Categoría', catalog: 'Catálogo', note: 'Abre la web de la tienda en una pestaña nueva. El precio en caja es el definitivo.' };
+LABELS.ur = { add: 'فہرست میں شامل کریں', share: 'واٹس ایپ پر شیئر کریں', brand: 'برانڈ', pack: 'پیک', unit: 'فی اکائی قیمت', store: 'اسٹور', source: 'ماخذ صفحہ', cat: 'زمرہ', catalog: 'کیٹلاگ', note: 'اسٹور کی سائٹ نئی ٹیب میں کھلتی ہے۔ کاؤنٹر پر قیمت حتمی ہے۔' };
 
 const fmtDate = (iso, lang) => {
   const d = new Date(iso + 'T12:00:00Z');
@@ -60,6 +74,7 @@ const rangeLabel = (v, lang) => {
   return '\u2066' + core + '\u2069';
 };
 const HOME = { ar: 'الرئيسية', tr: 'Ana sayfa', en: 'Home', ru: 'Главная' };
+HOME.fa = 'خانه'; HOME.de = 'Startseite'; HOME.fr = 'Accueil'; HOME.es = 'Inicio'; HOME.ur = 'ہوم';
 // The blocks the static page had and the function lost: what the price did, what the
 // same aisle offers cheaper, and the pack. Same wording the static page used, so the
 // page does not change voice when it changes renderer.
@@ -69,6 +84,11 @@ const H = {
   tr: { history: 'Fiyat geçmişi', today: 'Bugün', same: 'Fiyatı değişmedi', up: 'zamlandı', down: 'ucuzladı', low: 'en düşük', since: '{d} tarihinden beri', none: 'Bu ürünün fiyatını ilk kez kaydediyoruz.', altSame: '{store} daha ucuz: {price}', altCat: 'Aynı reyonda daha ucuz, {store}: {price}', altUnit: 'aynı birim için', pack: 'Boyut', packNone: 'Boyut belirtilmemiş', fromStore: 'boyut mağazadan', perKg: 'Kilo fiyatı' },
   ru: { history: 'История цены', today: 'Сегодня', same: 'Цена не изменилась', up: 'выросла', down: 'снизилась', low: 'минимум, что мы видели', since: 'с {d}', none: 'Первая запись цены этого товара.', altSame: 'Дешевле в {store}: {price}', altCat: 'Дешевле в той же категории в {store}: {price}', altUnit: 'за ту же единицу', pack: 'Размер', packNone: 'Размер не указан', fromStore: 'размер от магазина', perKg: 'Цена за кило' },
 };
+H.fa = { history: 'تاریخچه قیمت', today: 'امروز', same: 'قیمت تغییر نکرده', up: 'افزایش', down: 'کاهش', low: 'کمترین قیمت ثبت‌شده', since: 'از {d}', none: 'نخستین ثبت قیمت این محصول.', altSame: 'ارزان‌تر در {store}: {price}', altCat: 'ارزان‌تر در همین دسته در {store}: {price}', altUnit: 'برای همان واحد', pack: 'اندازه', packNone: 'اندازه ذکر نشده', fromStore: 'اندازه از فروشگاه', perKg: 'قیمت هر کیلو' };
+H.de = { history: 'Preisverlauf', today: 'Heute', same: 'Preis unverändert', up: 'gestiegen', down: 'gesunken', low: 'niedrigster bisher', since: 'seit {d}', none: 'Erste Aufzeichnung dieses Preises.', altSame: 'Günstiger bei {store}: {price}', altCat: 'Günstiger im selben Regal bei {store}: {price}', altUnit: 'für dieselbe Einheit', pack: 'Größe', packNone: 'Größe nicht angegeben', fromStore: 'Größe vom Markt', perKg: 'Preis pro Kilo' };
+H.fr = { history: 'Historique du prix', today: "Aujourd'hui", same: 'Prix inchangé', up: 'en hausse', down: 'en baisse', low: 'le plus bas relevé', since: 'depuis le {d}', none: 'Premier relevé de ce produit.', altSame: 'Moins cher chez {store} : {price}', altCat: 'Moins cher dans le même rayon chez {store} : {price}', altUnit: 'pour la même unité', pack: 'Format', packNone: 'Format non indiqué', fromStore: 'format du magasin', perKg: 'Prix au kilo' };
+H.es = { history: 'Historial de precio', today: 'Hoy', same: 'Precio sin cambios', up: 'subió', down: 'bajó', low: 'el más bajo registrado', since: 'desde el {d}', none: 'Primera vez que registramos este producto.', altSame: 'Más barato en {store}: {price}', altCat: 'Más barato en la misma sección en {store}: {price}', altUnit: 'por la misma unidad', pack: 'Tamaño', packNone: 'Tamaño no indicado', fromStore: 'tamaño de la tienda', perKg: 'Precio por kilo' };
+H.ur = { history: 'قیمت کی تاریخ', today: 'آج', same: 'قیمت میں تبدیلی نہیں', up: 'بڑھی', down: 'گھٹی', low: 'سب سے کم ریکارڈ شدہ', since: '{d} سے', none: 'اس مصنوعات کی پہلی ریکارڈنگ۔', altSame: '{store} پر سستا: {price}', altCat: 'اسی زمرے میں {store} پر سستا: {price}', altUnit: 'اسی اکائی کے لیے', pack: 'سائز', packNone: 'سائز درج نہیں', fromStore: 'سائز اسٹور سے', perKg: 'فی کلو قیمت' };
 
 const T = {
   ar: { offers: 'عروض', price: 'السعر', was: 'كان', at: 'عند', related: 'عروض مشابهة', home: 'الرئيسية' },
@@ -76,6 +96,11 @@ const T = {
   tr: { offers: 'fırsat', price: 'Fiyat', was: 'Eski fiyat', at: 'satıcı', related: 'Benzer fırsatlar', home: 'Ana sayfa' },
   ru: { offers: 'акций', price: 'Цена', was: 'Было', at: 'в', related: 'Похожие акции', home: 'Главная' },
 };
+T.fa = { offers: 'پیشنهاد', price: 'قیمت', was: 'قبلاً', at: 'در', related: 'پیشنهادهای مشابه', home: 'خانه' };
+T.de = { offers: 'Angebote', price: 'Preis', was: 'Vorher', at: 'bei', related: 'Ähnliche Angebote', home: 'Startseite' };
+T.fr = { offers: 'offres', price: 'Prix', was: 'Avant', at: 'chez', related: 'Offres similaires', home: 'Accueil' };
+T.es = { offers: 'ofertas', price: 'Precio', was: 'Antes', at: 'en', related: 'Ofertas similares', home: 'Inicio' };
+T.ur = { offers: 'پیشکش', price: 'قیمت', was: 'پہلے', at: 'پر', related: 'ملتی جلتی پیشکشیں', home: 'ہوم' };
 
 const esc = (s) => String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')

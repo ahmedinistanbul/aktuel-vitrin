@@ -391,7 +391,18 @@ data.offers = DEDUPE.offers;
   if (firstPass) appendFileSync('data/dedupe-log.jsonl', JSON.stringify(record) + '\n');
 }
 
-const LANGS = ['ar', 'en', 'tr', 'ru'];
+const LANGS = ['ar', 'en', 'tr', 'ru', 'fa', 'de', 'fr', 'es', 'ur'];
+// The five codes above that arrived last have offer pages and nothing else yet: their
+// T entry, their labels and their category names exist, but the routes a language
+// carries in full - a page per store, per brand, per paginated list, per catalogue -
+// are ~1,852 files each, and five of those do not fit in the deployment. They get the
+// top-level pages a visitor lands on, and the deeper links point at the English page
+// that exists. Measured on 23 Dec from the live sitemap, per language: 309 store pages,
+// 576 brand pages, 439 paginated pages, 47 catalogue pages, 11 search pages, 9 deal
+// bands, 449 category pages, 12 top-level pages.
+const TOP_ONLY = ['fa', 'de', 'fr', 'es', 'ur'];
+const TOP_KINDS = new Set(['home', 'stores', 'compareHub', 'legal', 'calendar', 'list', 'monthly', 'best', 'drops', 'baskets', 'searchIndex', 'chat']);
+const DEEP_KINDS = 'store|brand|page|catalog|deals|search|compare|category';
 
 // The legal pages are the approved text and nothing else: the manifest carries the
 // wording for each page in each language, and an empty manifest means no legal page
@@ -409,6 +420,12 @@ const MONTHS = {
   // Russian dates read "19 декабря", so these are the genitive forms a date takes,
   // not the dictionary names.
   ru: ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'],
+  // Short forms, the way a date line reads in each language.
+  fa: ['ژانویه', 'فوریه', 'مارس', 'آوریل', 'مه', 'ژوئن', 'ژوئیه', 'اوت', 'سپتامبر', 'اکتبر', 'نوامبر', 'دسامبر'],
+  de: ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'],
+  fr: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
+  es: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
+  ur: ['جنوری', 'فروری', 'مارچ', 'اپریل', 'مئی', 'جون', 'جولائی', 'اگست', 'ستمبر', 'اکتوبر', 'نومبر', 'دسمبر'],
 };
 
 const T = {
@@ -2533,6 +2550,14 @@ const HEAD_NAV = (lang, t) => {
 };
 
 function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead, scope }) {
+  // A top-only language has no store, brand, paginated, catalogue, deals-band or search
+  // page. Its links to those point at the English page, which exists: a German homepage
+  // whose every store card is a 404 is worse than one that sends you to the English
+  // store page. Offer links are untouched - the edge serves those.
+  if (TOP_ONLY.includes(lang)) {
+    const deep = new RegExp(`href="/${lang}/(?:${DEEP_KINDS})/`, 'g');
+    body = String(body || '').replace(deep, 'href="/en/');
+  }
   const t = T[lang];
   const isHome = route.kind === 'home';
   // Stage 1 of the redesign: the home page carries the new system, every other page
@@ -3497,6 +3522,11 @@ for (const lang of LANGS) {
     IMG_SEQ = 0; CARD_SEQ = 0;
     if (route.lang && route.lang !== lang) continue;
     if (route.kind === 'legal') continue;
+    // fa, de, fr, es and ur carry the pages a visitor lands on and nothing deeper: a
+    // page per store, per brand, per paginated list and per catalogue is about 1,381
+    // files a language, and five of those do not fit in the deployment. Links to the
+    // pages they do not have are written to the English page in pageShell.
+    if (TOP_ONLY.includes(lang) && !TOP_KINDS.has(route.kind)) continue;
     const offers = route.kind === 'search' ? offersFor(route, lang) : sortOffers(offersFor(route));
     let h1 = t.h1, lead = t.lead, title, desc, scope = 'all', body;
     if (route.kind === 'deals') {
@@ -5385,6 +5415,7 @@ for (const route of routes) {
   const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${sitemapLink(l)}"/>`).join('\n');
   for (const l of LANGS) {
     if (route.kind === 'search' && route.lang !== l) continue;
+    if (TOP_ONLY.includes(l) && !TOP_KINDS.has(route.kind)) continue;
     allUrls.push(`  <url>\n    <loc>${sitemapLink(l)}</loc>\n    <lastmod>${lastmodOf(route)}</lastmod>\n${alts}\n  </url>`);
   }
 }
