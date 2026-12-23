@@ -41,7 +41,27 @@ jobs:
         with:
           node-version: '22'
       - name: Shard the catalogue
-        run: node scripts/shards.mjs proto-dist/data
+        # Into data/shards, because that is where the function looks: functions/_proto.js
+        # reads /data/shards/index.json. This step used to write the shards one directory
+        # up, at /data/shard-*.json, so every request found no index, returned null, and
+        # Pages answered with the placeholder root page. That is why the preview looked
+        # like a working deployment while never invoking the function: measured 23 Dec
+        # 2026, every path on the preview host returned the same 108-byte root page.
+        run: node scripts/shards.mjs proto-dist/data/shards
+      - name: Take the site data the function reads
+        # A preview has no build, so the three files the offer page needs from the build
+        # are taken from the live site instead: the store and category names, the shell
+        # (header, nav, language switcher), and the picture map. A preview that renders
+        # a header the live site does not have yet is still a useful preview - the
+        # function falls back to its own minimal header when shell.json is missing - and
+        # the fallback is worth seeing. Each fetch is allowed to fail: a missing file
+        # leaves the page on the same fallbacks production would use.
+        run: |
+          mkdir -p proto-dist/data
+          for f in offer-ui.json shell.json thumbs.json; do
+            curl -fsS "https://aktuel-vitrin.pages.dev/data/$f" -o "proto-dist/data/$f" || echo "no $f on the live site yet"
+          done
+          ls -la proto-dist/data | head
       - name: A root page so the deployment is not empty
         run: |
           printf '%s' '<!doctype html><meta charset="utf-8"><title>proto</title><p>offer page prototype /proto/ar/offer/&lt;id&gt;/' > proto-dist/index.html
