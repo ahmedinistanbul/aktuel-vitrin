@@ -29,6 +29,7 @@ import { dedupeOffers } from './ingest/dedupe.mjs';
 import { maxAgeHoursFor } from './ingest/fileSource.mjs';
 import { readSize, unitPrice, brandFromTitle } from './ingest/packsize.mjs';
 import { enrichOffers } from './ingest/enrich.mjs';
+import { stripUnprintable, stripVerdict } from './ingest/printable.mjs';
 import { parseSize } from '../pipeline/size.mjs';
 
 // The KV namespace id is not in the repo: it arrives as KV_NAMESPACE_ID from the
@@ -434,6 +435,20 @@ await step('apply-holds', () => {
   return done.join(', ');
 });
 
+await step('strip-unprintable', () => {
+  // A character no shipped font carries is a box on the page, and the build's font gate
+  // refuses to write a page that holds one. Cleaning it here keeps one source's stray
+  // glyph from stopping a whole run, and the limit below keeps a source that answers in
+  // a broken encoding from being published quietly.
+  const data = readJson(PATHS.offers, { offers: [] });
+  const before = (data.offers || []).length;
+  const report = stripUnprintable(data.offers || []);
+  if ((data.offers || []).length !== before) throw new Error('strip-unprintable changed the offer count: ' + before + ' -> ' + (data.offers || []).length);
+  const verdict = stripVerdict(report);
+  if (report.rows) writeJson(PATHS.offers, data);
+  return verdict;
+});
+
 await step('enrich-fields', () => {
   // Size, unit price and brand in one pass over the merged catalogue, so a chain added
   // this week gets the same treatment without anyone editing today's data by hand.
@@ -640,6 +655,11 @@ await step('file-budget', () => {
   const n = Number(execFileSync('bash', ['-lc', 'find dist -type f | wc -l']).toString().trim());
   if (!Number.isFinite(n) || n <= 0) throw new Error('could not count the built files');
   const pics = Number(execFileSync('bash', ['-lc', 'find dist/assets/thumbs dist/assets/vatan -type f 2>/dev/null | wc -l']).toString().trim()) || 0;
+  // `pages` is the offer documents this build wrote. The next build needs it to tell the
+  // files the pages cost from the files that never move: an offer count that grows must
+  // not be read as room for more pictures.
+  const pages = Number(execFileSync('bash', ['-lc', "find dist -path '*/offer/*' -name index.html | wc -l"]).toString().trim()) || 0;
+  writeJson('data/file-budget.json', { total: n, pictures: pics, pages, image_cap: IMAGE_CAP, file_cap: FILE_CAP, at: new Date().toISOString() });
   writeJson('data/file-budget.json', { total: n, pictures: pics, image_cap: IMAGE_CAP, file_cap: FILE_CAP, at: new Date().toISOString() });
   if (n > FILE_CAP) {
     throw new Error('the build wrote ' + n + ' files, over the ' + FILE_CAP + ' stop line (Cloudflare Pages refuses at 20,000). Nothing was published: cut pages or languages before the next run.');
