@@ -232,7 +232,10 @@ async function createAlert(req, env) {
   await env.DEALS.put(K_STAT, JSON.stringify(bump)).catch(() => {});
 
   const confirmUrl = apiUrl(env) + '/api/alerts/confirm?t=' + token;
-  const stopUrl = siteUrl(env) + '/alerts/stop?t=' + token;
+  // The stop link has to land on the worker, not on the site: /api/alerts/stop is the
+  // route that deletes the record and then redirects the reader to the site's stopped
+  // page. A site path here is a 404 with the alert still on (found 23 Dec 2026).
+  const stopUrl = apiUrl(env) + '/api/alerts/stop?t=' + token;
   const t = T[L];
   const lead = t.confirmLead.replace('{threshold}', money(threshold));
   const extra = `<p style="margin:0 0 8px;font-size:15px;font-weight:700">${esc(title)}</p>
@@ -295,7 +298,7 @@ export async function sendOutbox(env, limit = 10) {
     const L = lang(rec.lang);
     const t = T[L];
     const url = siteUrl(env) + '/alerts/?t=' + rec.token;
-    const stopUrl = siteUrl(env) + '/alerts/stop?t=' + rec.token;
+      const stopUrl = apiUrl(env) + '/api/alerts/stop?t=' + rec.token;
     const subject = t.dropSubject.replace('{title}', rec.title).replace('{price}', money(item.price)).replace('{store}', rec.store_name || rec.store);
     const lead = t.dropLead;
     const extra = `<p style="margin:0 0 8px;font-size:15px;font-weight:700">${esc(rec.title)}</p>`;
@@ -424,6 +427,10 @@ const ADMIN_T = {
   on: 'on',
   off: 'off (ALERTS_SEND=0)',
   col: ['Created', 'Product', 'Store', 'Their price', 'Status', 'Last sent'],
+  // The number a person needs before they go looking for a bug: the mail account has
+  // a hard daily ceiling, and every alert spends two of it.
+  capTitle: 'Mail budget:',
+  cap: 'the Resend free plan allows 100 emails a day for the whole account, and one alert costs two of them (the confirmation, then the drop notice). So a day stops at about 50 alerts: past that, confirmations and drop notices wait for the next day instead of going out.',
 };
 
 export async function handleAdminAlerts(req, env, u) {
@@ -463,6 +470,7 @@ th{background:#EFF2ED;font-size:12px;letter-spacing:.04em;text-transform:upperca
 td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:#EFF2ED}
 .pill.active{background:#D5F65B;color:#103D2C}.pill.pending{background:#FFF6E0;color:#8A5A00}.pill.stopped{background:#FCE9EC;color:#B3261E}
+.note{background:#FFF6E0;border:1px solid #F0DFB0;border-radius:14px;padding:12px 16px;color:#6B4B00;font-size:14px;margin:0 0 24px}
 a{color:#103D2C}
 </style></head><body><main>
 <h1>${ADMIN_T.title}</h1><p class="sub">${ADMIN_T.sub}</p>
@@ -476,6 +484,7 @@ a{color:#103D2C}
   <div class="card"><b>${stat.failed || 0}</b><span>mails failed</span></div>
   <div class="card"><b>${String(env.ALERTS_SEND || '1') === '0' ? ADMIN_T.off : ADMIN_T.on}</b><span>${ADMIN_T.sendFlag}</span></div>
 </div>
+<p class="note"><b>${esc(ADMIN_T.capTitle)}</b> ${esc(ADMIN_T.cap)}</p>
 ${recs.length ? `<table><thead><tr>${ADMIN_T.col.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>` : `<p>${ADMIN_T.none}</p>`}
 <p style="margin-top:24px"><a href="/admin">← admin</a></p>
 </main></body></html>`;
