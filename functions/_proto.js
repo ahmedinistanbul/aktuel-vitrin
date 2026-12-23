@@ -139,6 +139,29 @@ function sentence(o, lang, storeName, catLine, catName) {
   return `${cat}: ${brand}${o.title}${unit} at ${storeName} for ${price}${was}${when}.`;
 }
 
+// An offer that is no longer in the catalogue is not a broken link: it is a product the
+// chain stopped selling, and 411 of them left their chains between 22 and 23 Dec 2026
+// when the week's catalogue turned over. A 404 on a URL that was indexed last week is
+// what damages a domain; the store page answers the same question ("what does this chain
+// have now") and keeps the visitor. The chain is the id's own prefix - every id is
+// <store>-<number> - so the redirect needs no list to keep in step.
+// Anything that does not name a known chain falls through to the site's own 404, which
+// is what an id that never existed should get.
+async function goneToStore(env, origin, id, lang) {
+  const prefix = String(id).split('-')[0];
+  const ui = (await jsonFrom(env, origin, '/data/offer-ui.json')) || {};
+  const stores = ui.stores || {};
+  if (!prefix || !stores[prefix]) return null;
+  return new Response(null, {
+    status: 301,
+    headers: {
+      location: SITE + pathFor({ kind: 'store', store: prefix }, lang),
+      'cache-control': 'public, max-age=3600',
+      'x-proto-gone': prefix,
+    },
+  });
+}
+
 // The middleware's entry point. It answers two shapes:
 //   /<lang>/offer/<id>/  the language URLs the sitemap lists and the middleware rewrites
 //   /offer/<id>/         the plain path, which every card and every internal link uses
@@ -161,11 +184,11 @@ export async function protoOffer(request, env, id, lang, plain) {
     const index = await jsonFrom(env, origin, '/data/shards/index.json');
     if (!index) return null;
     const shardNo = index[String(id)];
-    if (shardNo == null) return null;
+    if (shardNo == null) return await goneToStore(env, origin, id, lang);
     const shard = await jsonFrom(env, origin, `/data/shards/shard-${shardNo}.json`);
     if (!Array.isArray(shard)) return null;
     const o = shard.find((x) => String(x.id) === String(id));
-    if (!o) return null;
+    if (!o) return await goneToStore(env, origin, id, lang);
     const ui = (await jsonFrom(env, origin, '/data/offer-ui.json')) || { brand: {}, stores: {}, cats: {}, catLines: {} };
     await thumbsMap(env, origin);
 
