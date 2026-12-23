@@ -41,8 +41,14 @@ export const SMALL_MAX = {
 const RULES = [
   // Şok serves through Cloudflare's image resizer, so the width is just a parameter.
   ['sok', (u) => u.replace(/width=\d+,height=\d+/, 'width=800,height=800')],
-  // The mncdn chains resize on the path.
-  ['carrefoursa', (u) => u.replace(/\/mnresize\/\d+\/\d+\//, '/mnresize/800/800/')],
+  // The mncdn chains resize on the path - but asking for a bigger bucket is not always
+  // allowed. CarrefourSA rejects /mnresize/800/800/ with HTTP 400 and a 17-byte body: the
+  // independent audit drew 39 of 40 of its images and every one came back 400, while the
+  // same file with the prefix stripped returned 200 at 52 KB to 869 KB, 39 out of 39
+  // (measured 23 Dec 2026, and reproduced here). So for this chain the "larger picture"
+  // is the original file, not a bigger resize bucket. The thumb is made from it locally,
+  // which is where the size is controlled now.
+  ['carrefoursa', (u) => u.replace(/\/mnresize\/\d+\/\d+\//, '/')],
   ['teknosa', (u) => u.replace(/\/mnresize\/\d+\/\d+\//, '/mnresize/800/800/')],
   ['bizimtoptan', (u) => u.replace(/\/mnresize\/\d+\/\d+\//, '/mnresize/800/800/')],
 
