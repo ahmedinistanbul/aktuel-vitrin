@@ -427,5 +427,18 @@
   "source": "https://kozmetik.avon.com.tr/",
   "scope": "the store own product search API (/Api/SearchApi/SearchProducts), read as a script: 25 products a request with 400 ms between pages, and the run stops on the first 405 or 429 instead of retrying. A product with no price is counted and not published",
   "min_products": 50
+ },
+ "yvesrocher": {
+  "name": "Yves Rocher",
+  "days": [
+   2
+  ],
+  "enabled": true,
+  "source": "https://www.yvesrocher.com.tr/",
+  "scope": "store prices read in our browser at a human pace and kept in data/yvesrocher.json [weekly: read on Tuesday only]. Cloudflare answers 403 to every plain request - pages, robots.txt and sitemap.xml - so there is no script route, and none is attempted",
+  "min_products": 20,
+  "total_source": "rendered-cards",
+  "file_fed": true,
+  "partial_ok": true
  }
 }
