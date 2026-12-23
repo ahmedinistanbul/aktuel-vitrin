@@ -47,7 +47,18 @@ export async function describeBatch(env, offers, size = 8) {
   return { done, remaining: offers.filter((o) => !o.desc || !o.desc.ar || !o.desc.en || !o.desc.tr).length, text: text.slice(0, 600) };
 }
 
-const STORE_NAME = { bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', happy: 'Happy Center', migros: 'Migros', gratis: 'Gratis' };
+// Every chain we read, named as data/chains.json names it. Six of them were here, so
+// the other twenty-three reached the chat as their raw id ("cagri", "tarimkredi") and
+// a shopper read a slug where a shop name belongs. A chain missing here still falls
+// back to its id rather than to "undefined".
+export const STORE_NAME = {
+  a101: 'A101', bim: 'BİM', bizimtoptan: 'Bizim Toptan', cagri: 'Çağrı Market', carrefoursa: 'CarrefourSA',
+  decathlon: 'Decathlon', flormar: 'Flormar', gratis: 'Gratis', gurmar: 'Gürmar', hakmar: 'Hakmar',
+  hakmarexpress: 'Hakmar Express', happy: 'Happy Center', ikea: 'IKEA', karaca: 'Karaca', kimmarket: 'Kim Market',
+  koctas: 'Koçtaş', macrocenter: 'Macrocenter', mediamarkt: 'MediaMarkt', metro: 'Metro', migros: 'Migros',
+  mopas: 'Mopaş', onurmarket: 'Onur Market', rossmann: 'Rossmann', sok: 'Şok', tarimkredi: 'Tarım Kredi',
+  teknosa: 'Teknosa', vatan: 'Vatan Bilgisayar', watsons: 'Watsons', yunus: 'Yunus Market',
+};
 // One shape for every item the chat hands back. The pages show the brand, the pack
 // size, the discount, the end date and the per-unit price; the chat used to build its
 // own object at eight places and dropped all five, so a brand that existed in the data

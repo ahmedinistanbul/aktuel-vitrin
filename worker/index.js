@@ -5,8 +5,8 @@
 import { bimTabGroups, parseBimCatalog, parseSokList, sokProductLinks, parseTrDateLabel, parseBizimToptan } from '../pipeline/parse.mjs';
 import { SOK_CATEGORY_IDS, classifyBim } from '../pipeline/taxonomy.mjs';
 import { buildBasket, readIntent, writeSummary, fallbackSummary, parseIntentLocal } from './basket.js';
-import { describeBatch, ask, offersFromPacked, IDX_POINTER } from './assistant.js';
-import { LEX, norm } from './lexicon.js';
+import { describeBatch, ask, offersFromPacked, IDX_POINTER, STORE_NAME } from './assistant.js';
+import { LEX, norm, isStop, tokens } from './lexicon.js';
 import { MODEL as MODEL_FOR_DEBUG, textOf } from './basket.js';
 import { moneyTR } from '../pipeline/money.mjs';
 
@@ -129,12 +129,17 @@ const NOT_FOUND = {
 const QUESTION_WORDS = new Set(['ايه', 'إيه', 'فين', 'كام', 'مين', 'هو', 'هي', 'يا', 'هل', 'ازاي', 'إزاي',
   'ليه', 'امتى', 'إمتى', 'انهي', 'أنهي', 'عايز', 'عاوز', 'عايزة', 'محتاج', 'محتاجة', 'ممكن', 'عندك', 'عندكم',
   'فيه', 'بقولك', 'لو', 'سمحت', 'what', 'which', 'where', 'how', 'much', 'many', 'the', 'any', 'have']);
-const words0 = (q) => (FOLD_W(q).split(' ').find((w) => w.length >= 3 && !STOP.has(w) && !QUESTION_WORDS.has(w)) || '');
+const words0 = (q) => (FOLD_W(q).split(' ').find((w) => w.length >= 3 && !STOP.has(w) && !isStop(w) && !QUESTION_WORDS.has(w)) || '');
 // Four words or a question mark is a sentence, not a search word.
 const looksLikeQuestion = (q) => /[?؟]/.test(q) || String(q).trim().split(/\s+/).length >= 4;
 
 // Question words are not product words: "do you have coffee" answered on "you".
 const STOP = new Set(['the', 'you', 'have', 'any', 'for', 'and', 'are', 'there', 'what', 'which', 'with',
+    'where', 'who', 'whom', 'when', 'why', 'whose', 'sells', 'sell',
+    // Which shop, not which product: "أي متجر أرخص في الحليب" looked up "متجر حليب",
+    // and "hangi markette" searched for the word "markette".
+    'store', 'stores', 'shop', 'shops', 'chain', 'chains', 'markette', 'magaza', 'magazada', 'zincir',
+    'zincirde', 'sube', 'subesi', 'متجر', 'متاجر', 'محل', 'ماركت',
     'هل', 'فيه', 'عندك', 'عندكم', 'ايه', 'إيه', 'من', 'في', 'على', 'عن', 'ولا', 'او', 'أو', 'كل',
     'var', 'mi', 'mı', 'mu', 'mü', 've', 'bir', 'icin', 'için', 'neler', 'hangi', 'fiyat', 'kac', 'kaç',
     'est', 'les', 'des', 'une', 'der', 'die', 'das', 'und', 'ist', 'gibt', 'es', 'v', 'na',
@@ -144,7 +149,13 @@ const STOP = new Set(['the', 'you', 'have', 'any', 'for', 'and', 'are', 'there',
     'عنده', 'عندها', 'عندهم', 'اشتري', 'أشتري', 'اشترى', 'أشترى', 'بتاع', 'بتاعة',
     // Sorting and quality words are orders, not products: "ارخص" alone is a question
     // about what to sort, and answering "no offers with ارخص" hides the catalogue.
-    'ارخص', 'أرخص', 'اغلى', 'أغلى', 'اكبر', 'أكبر', 'اصغر', 'أصغر', 'احسن', 'أحسن', 'اجمد', 'أجمد']);
+    'ارخص', 'أرخص', 'اغلى', 'أغلى', 'اكبر', 'أكبر', 'اصغر', 'أصغر', 'احسن', 'أحسن', 'اجمد', 'أجمد',
+    // A discount is not a product: "deterjan indirimi var mı" kept "indirimi" as the
+    // word the answer had to contain, which dropped the cheapest detergent (119,95)
+    // from the list because its title never says "indirim".
+    'indirim', 'indirimi', 'indirimli', 'indirimde', 'kampanya', 'kampanyali',
+    'discount', 'discounts', 'deal', 'deals', 'cheap', 'cheapest', 'price', 'prices',
+    'خصم', 'خصومات']);
 
 const rowOf = (row) => ({ id: row[0], title: row[1], price: row[2], store: row[3], unit: row[4] || '',
   brand: '', category: '', old_price: null, discount_pct: null, valid: null,
@@ -155,9 +166,13 @@ const rowOf = (row) => ({ id: row[0], title: row[1], price: row[2], store: row[3
 // product, the ones after it are what it is made of.
 function lexiconTargets(phrase) {
   const want = norm(phrase);
+  // "البيض" is eggs: the article is not part of the word, and a dictionary keyed on
+  // "بيض" never matched it, so the list fell back to the raw index rows and the
+  // cheapest row carrying "yumurta" was a chocolate toy egg.
+  const bare = want.replace(/^(وال|بال|كال|فال|لل|ال)/, '');
   const out = [];
   for (const e of LEX) {
-    if (!(e.q || []).some((q) => norm(q) === want)) continue;
+    if (!(e.q || []).some((q) => norm(q) === want || (bare !== want && norm(q) === bare))) continue;
     for (const t of e.tr || []) for (const w of norm(t).split(' ')) if (w && !out.includes(w)) out.push(w);
   }
   if (out.length) return out;
@@ -165,6 +180,21 @@ function lexiconTargets(phrase) {
   // dictionary knows it as a Turkish product even though no key is written in it.
   for (const e of LEX) if ((e.tr || []).some((t) => norm(t) === want)) return [want];
   return out;
+}
+
+// The Turkish name a phrase stands for, as one string: "diapers" is "bebek bezi", and
+// the two words belong together, because the last one is the product and the first one
+// is which kind. lexiconTargets splits the name into words for the shelf lookup, which
+// is right there and wrong for a product name: "bebek" alone is a doll.
+function lexiconName(phrase) {
+  const want = norm(phrase);
+  const bare = want.replace(/^(وال|بال|كال|فال|لل|ال)/, '');
+  for (const e of LEX) {
+    if (!(e.q || []).some((q) => norm(q) === want || (bare !== want && norm(q) === bare))) continue;
+    const first = (e.tr || [])[0];
+    if (first && norm(first)) return norm(first);
+  }
+  return '';
 }
 
 // Turkish names the same product with a possessive suffix - "peynir" on a shelf
@@ -221,7 +251,10 @@ const SHELF_UNITS = new Set(['l', 'lt', 'ml', 'cl', 'kg', 'g', 'gr', 'adet', 'li
 // A flavour or a format of the product is not the product: "Çizi Çıtır Peynir" is
 // a cracker and "Sıvı Sabun Zeytinyağı" is soap, and both carry the word the
 // question named.
-const SHELF_NOISE = new Set(['aromali', 'cesnili', 'soslu', 'kraker', 'cips', 'cerezi', 'biskuvi', 'corba', 'patlayan', 'sabun', 'sabunu', 'havlu', 'mendil', 'deterjan', 'sampuan', 'maskara', 'kolonya']);
+const SHELF_NOISE = new Set(['aromali', 'cesnili', 'soslu', 'kraker', 'cips', 'cerezi', 'biskuvi', 'corba', 'patlayan', 'sabun', 'sabunu', 'havlu', 'mendil', 'deterjan', 'sampuan', 'maskara', 'kolonya',
+  // "Kendiniz Tatlandırın Tavuk Göğsü" is a seasoning mix, and it was the cheapest
+  // chicken breast in the catalogue. "Kedi Maması Dana Etli" is the same fault.
+  'tatlandirin', 'tatlandirici', 'mamasi', 'baharat']);
 // A toy is not the food it is shaped like: "Süpriz Yumurta" is a plastic egg and
 // "Oyuncaklı Sürpriz Yumurta" is a toy, and both end in the word the shopper typed.
 // Demoted only when the question asks for something to eat - a shopper typing
@@ -267,8 +300,56 @@ function rankShelf(rows, targets, dearer, noise = SHELF_NOISE) {
   return rows.slice().sort((a, b) => rankOf(a) - rankOf(b) || byPrice(a, b));
 }
 
+// Which row is the product the shopper asked for is a head-word question, not a
+// keyword one: "Dana Etli Kedi Maması" carries "dana" and is cat food, and a list
+// ordered by price put it first for a beef question. The product is the word a title
+// ends on, so rows whose head is not the product go when the shelf has enough that
+// are, and the rest keep the price order inside each group.
+function orderShelfRows(rows, primary, noise, dearer, require) {
+  const byPrice = (a, b) => (dearer ? b[2] - a[2] : a[2] - b[2]);
+  if (!primary) return rows.slice().sort(byPrice);
+  // The other half of a compound is not decoration: "bebek bezi" is a nappy and
+  // "ağda bezi" is a waxing strip, and both end in "bezi". A row has to carry the
+  // qualifier too, unless nothing on the shelf does.
+  if (require && require.length) {
+    const hit = rows.filter((r) => tokens(r[1] || '').some((w) => require.some((q) => possSame(w, q) || w === q)));
+    if (hit.length) rows = hit;
+  }
+  const clean = rows.filter((r) => !tokens(r[1] || '').some((w) => noise.has(w)));
+  const base = clean.length >= 3 ? clean : rows;
+  const isHead = (r) => possSame(cmpHead(r[1] || ''), primary);
+  const heads = base.filter(isHead);
+  const use = heads.length >= 3 ? heads : base;
+  return use.slice().sort((a, b) => (isHead(a) ? 0 : 1) - (isHead(b) ? 0 : 1) || byPrice(a, b));
+}
+// A two-word question is a compound and the head is the last word: "dana kıyma" is
+// mince, not beef, and "tavuk göğüs" is breast, not chicken. When no phrase resolves,
+// the word whose shelf actually ends in that word wins, and only then the first word.
+async function pickTargetWord(perWord) {
+  const scoreOf = (p) => {
+    const targets = lexiconTargets(p.w);
+    const primary = norm(targets.length ? targets[0] : p.w);
+    if (!primary) return -1;
+    return p.rows.filter((r) => possSame(cmpHead(r[1] || ''), primary)).length;
+  };
+  // A compound's head is its last word, so the last word that the catalogue actually
+  // uses as a product wins: "tavuk göğüs" is breast, "dana kıyma" is mince.
+  for (let i = perWord.length - 1; i >= 0; i--) if (scoreOf(perWord[i]) > 0) return perWord[i];
+  let best = perWord[0];
+  let bestScore = -1;
+  for (const p of perWord) {
+    const sc = scoreOf(p);
+    if (sc > bestScore) { bestScore = sc; best = p; }
+  }
+  return best;
+}
 async function loadChatFor(env, question) {
-  const words = [...new Set(FOLD_W(question).split(' ').filter((w) => !STOP.has(w) && (w.length >= 3 || (w.length === 2 && /[\u0600-\u06FF]/.test(w)))))].slice(0, 5);
+  // Two stop lists existed: this file's and the shared one the site search reads
+  // (site/lexicon.js). "ucuz" is in the shared list and not in this one, so
+  // "en ucuz zeytinyağı" kept "ucuz" as a product word, the phrase never resolved
+  // and the answer was the twelve cheapest rows carrying "zeytinyağı" - soap and
+  // wipes. Both lists now apply.
+  const words = [...new Set(FOLD_W(question).split(' ').filter((w) => !STOP.has(w) && !isStop(w) && (w.length >= 3 || (w.length === 2 && /[\u0600-\u06FF]/.test(w)))))].slice(0, 5);
   // Nothing but question words ("ازاي اشتري"): that is not a missing index, and the
   // caller must not answer "the catalogue is refreshing" for it.
   if (!words.length) return { generated_at: null, offers: [], words: [], total: 0, indexSeen: true, noWords: true };
@@ -351,12 +432,23 @@ async function loadChatFor(env, question) {
   let rankedShelf = false;
   if (words.length >= 2 && perWord.length) {
     rankedShelf = true;
-    const phrase = words.join(' ');
-    let shelf = await entryOf(phrase);
+    // A trailing word that is not part of the product must not swallow the phrase:
+    // "أرخص زيت زيتون في الموقع" ("cheapest olive oil on the site") was looked up as
+    // three words, found nothing, and fell back to the first word alone - which is
+    // "زيت" (oil) - so it answered sunflower oil. The longest phrase the dictionary
+    // knows wins, from the whole question down to two words.
+    let phrase = words.join(' ');
+    let shelf = null;
     let targets = [];
-    if (!shelf) {
-      targets = lexiconTargets(phrase);
-      if (targets.length) shelf = await shelfForTargets(entryOf, moreOf, targets, true, noiseFor(targets));
+    for (let n = words.length; n >= 2; n--) {
+      const candidate = words.slice(0, n).join(' ');
+      shelf = await entryOf(candidate);
+      if (shelf) { phrase = candidate; break; }
+      const t = lexiconTargets(candidate);
+      if (t.length) {
+        const s2 = await shelfForTargets(entryOf, moreOf, t, true, noiseFor(t));
+        if (s2 && s2.rows.length) { shelf = s2; targets = t; phrase = candidate; break; }
+      }
     }
     if (!shelf) {
       // No phrase in the dictionary either: the offers that carry every word.
@@ -366,24 +458,87 @@ async function loadChatFor(env, question) {
       if (shared.size) shelf = { n: shared.size, rows: perWord.flatMap((p) => p.rows.filter((r) => shared.has(r[0]))) };
     }
     const fallback = !shelf;
+    let usedWord = null;
     if (fallback) {
-      // The phrase is not in this week's catalogue. The answer is the first word's
-      // shelf, ranked the same way, and never a merge with a shelf that is a
-      // different product.
-      const first = perWord[0];
-      shelf = await shelfForTargets(entryOf, moreOf, lexiconTargets(first.w), true, noiseFor(lexiconTargets(first.w))) || { n: first.n, rows: first.rows };
-      targets = lexiconTargets(first.w);
-      total = first.n;
+      // The phrase is not in this week's catalogue, but its name may still be known:
+      // "bebek bezi" is one dictionary entry, and "baby diapers" only resolves through
+      // its last word. Both are nappies, and neither is on the "bezi" shelf.
+      let named = [];
+      const nmFull = lexiconName(words.join(' '));
+      if (nmFull) named = [nmFull];
+      if (!named.length) {
+        // One word of the pair may be the name of the product by itself: "diapers" is
+        // "bebek bezi", and the pair "baby diapers" is in no dictionary.
+        for (const w of [words[words.length - 1], words[0]]) {
+          const nm = lexiconName(w);
+          if (nm && nm.includes(' ')) { named = [nm]; break; }
+        }
+      }
+      if (!named.length && words.length >= 2) {
+        // Both words are products on their own and the pair is not in the dictionary:
+        // the product name is the pair, and its head is the last word. "göğüs" alone
+        // answered a chicken question with breast pads and a doll.
+        targets = [words.join(' ')];
+      } else {
+        targets = named;
+      }
+      // A named product is only worth answering if the catalogue has rows for it; when
+      // it has none, the head word's shelf is still the honest fallback ("deterjan
+      // indirimi" is detergent, even though no row is called that).
+      if (targets.length) {
+        const full = await loadChat(env);
+        const m = full && full.offers && full.offers.length ? matchProductRows(full, targets, []) : { rows: [], kind: 'head' };
+        if (m.rows.length >= 2 || (m.kind !== 'head' && m.rows.length >= 1)) {
+          m.rows.sort((a, b) => a.price - b.price);
+          return { generated_at: full.generated_at, offers: m.rows.slice(0, 40), words: [words.join(' ')], total: m.rows.length, indexSeen: true };
+        }
+        targets = [];
+      }
+      if (!targets.length) {
+        // The answer is one word's shelf, and that word is the one whose rows actually
+        // end in it - the head of the compound - never a merge with another product.
+        usedWord = await pickTargetWord(perWord);
+        shelf = await shelfForTargets(entryOf, moreOf, lexiconTargets(usedWord.w), true, noiseFor(lexiconTargets(usedWord.w))) || { n: usedWord.n, rows: usedWord.rows };
+        targets = lexiconTargets(usedWord.w);
+        total = usedWord.n;
+      }
     }
     rows.length = 0;
     seen.clear();
-    for (const row of rankShelf(shelf.rows, targets, dearer, noiseFor(targets))) {
+    const primary = targets.length ? norm(targets[0]) : norm(words[0]);
+    // The words the compound is qualified by: everything the head is not.
+    const qualifiers = [];
+    const inTarget = (w) => norm(targets[0] || '').split(' ').some((t) => t === norm(w));
+    for (const p of perWord) {
+      if (usedWord && p.key === usedWord.key) continue;
+      if (inTarget(p.w)) continue;
+      for (const t of lexiconTargets(p.w)) { const q = norm(t); if (q && q !== primary && !qualifiers.includes(q)) qualifiers.push(q); }
+      const q0 = norm(p.w);
+      if (q0 && q0 !== primary && !qualifiers.includes(q0)) qualifiers.push(q0);
+    }
+    // The list is ranked by the same rules as the comparison, over the whole catalogue.
+    // The letter files hold the twelve cheapest rows that carry "bezi" - wax strips and
+    // cotton pads - while the nappies sit further down the same word, and the cheapest
+    // row that carries "yumurta" is a chocolate toy egg. The comparison path already
+    // learned both lessons (head word, confection, aisle, noise), so the list uses it.
+    if (targets.length) {
+      const full = await loadChat(env);
+      if (full && full.offers && full.offers.length) {
+        const m = matchProductRows(full, targets, qualifiers);
+        const hits = bySize(m.rows, question);
+        if (hits.length >= 2 || (m.kind !== 'head' && hits.length >= 1)) {
+          hits.sort((a, b) => a.price - b.price);
+          return { generated_at: full.generated_at, offers: hits.slice(0, 40), words: [fallback ? usedWord.key : phrase], total: hits.length, indexSeen: true };
+        }
+      }
+    }
+    for (const row of orderShelfRows((shelf && shelf.rows) || [], primary, noiseFor(targets), dearer, qualifiers)) {
       if (seen.has(row[0])) continue;
       seen.add(row[0]);
       rows.push(rowOf(row));
     }
     hitWords.length = 0;
-    hitWords.push(fallback ? perWord[0].key : phrase);
+    hitWords.push(fallback ? usedWord.key : phrase);
     if (!fallback) total = Math.max(shelf.n, rows.length);
   }
   // One word is a product too, and the cheapest row on its shelf is often not the
@@ -393,15 +548,29 @@ async function loadChatFor(env, question) {
   // the product type at the end of the title - "pirinç", "süt", "peynir" - with the
   // price order kept inside each group.
   if (words.length === 1 && perWord.length) {
-    const targets = lexiconTargets(perWord[0].w);
+    const nmOne = lexiconName(perWord[0].w);
+    const targets = nmOne && nmOne.includes(' ') ? [nmOne] : lexiconTargets(perWord[0].w);
     if (targets.length) {
+      const full = await loadChat(env);
+      if (full && full.offers && full.offers.length) {
+        const m = matchProductRows(full, targets, []);
+        const hits = bySize(m.rows, question);
+        if (hits.length >= 2 || (m.kind !== 'head' && hits.length >= 1)) {
+          hits.sort((a, b) => a.price - b.price);
+          return { generated_at: full.generated_at, offers: hits.slice(0, 40), words: [perWord[0].w], total: hits.length, indexSeen: true };
+        }
+      }
       const own = perWord[0].rows;
       const noise = noiseFor(targets);
       const shelf = await shelfForTargets(entryOf, moreOf, targets, false, noise);
+      // "milk" matched the 23 rows filed under the word "milk" and reported "8 of
+      // the 24" while the Turkish word for milk holds 119: the count now comes from
+      // the shelf the answer is ranked on.
+      if (shelf && shelf.n) total = Math.max(total, shelf.n);
       const all = shelf && shelf.rows.length ? own.concat(shelf.rows) : own;
       rows.length = 0;
       seen.clear();
-      for (const row of rankShelf(all, targets, dearer, noise)) {
+      for (const row of orderShelfRows(all, norm(targets[0]), noise, dearer)) {
         if (seen.has(row[0])) continue;
         seen.add(row[0]);
         rows.push(rowOf(row));
@@ -418,6 +587,373 @@ async function loadChatFor(env, question) {
   // the plain price order it always had.
   if (!rankedShelf) rows.sort((a, b) => (dearer ? b.price - a.price : a.price - b.price));
   return { generated_at: null, offers: rows.slice(0, 40), words: hitWords, total: Math.max(total, rows.length), indexSeen: true };
+}
+
+// ---- store comparison -------------------------------------------------------
+// A site that gathers twenty chains exists to answer "which store is cheaper".
+// That question came back as a product list, because the list path has no store
+// dimension: it ranks offers by price and the store is only a label on the row.
+// The comparison is per chain: the cheapest matching offer each chain has, ordered,
+// each row naming the item so the shopper sees what is being compared. A chain with
+// nothing is said to have nothing; no comparison is invented for it.
+// Two parts, and both are needed: a question about where to look, and a question
+// about price. "compare milk and bread" names no shop, so it keeps the product list;
+// "where is olive oil cheapest" names no chain but does ask where, so it compares.
+const STORE_CUE = /(store|shop|chain|market|markette|magaza|zincir|sube|where|nerede|\u0645\u062a\u062c\u0631|\u0633\u0648\u0642|\u0645\u062d\u0644|\u0645\u0627\u0631\u0643\u062a|\u0641\u064a\u0646)/;
+const CMP_VERB = /(cheap|compare|vs\.?\b|\u0627\u0631\u062e\u0635|\u0642\u0627\u0631\u0646|\u0645\u0642\u0627\u0631\u0646|ucuz|karsilastir|kiyasla|kiyaslama)/;
+const isCompareQuestion = (q) => {
+  const f = FOLD_W(q);
+  const namesChain = STORE_ALIAS.some(([, re]) => re.test(f));
+  return (namesChain || STORE_CUE.test(f)) && CMP_VERB.test(f);
+};
+// A chain's name is not a product word: "is BİM cheaper than Şok for milk" searched
+// for "bim sok milk" and answered hair masks.
+const STORE_TOKEN = new Set(['bim', 'sok', 'a101', 'migros', 'bizim', 'toptan', 'happy', 'center', 'carrefour',
+  'carrefoursa', 'tarim', 'kredi', 'macrocenter', 'gurmar', 'mopas', 'rossmann', 'gratis', 'watsons', 'kim',
+  'yunus', 'hakmar', 'express', 'cagri', 'teknosa', 'vatan', 'ikea', 'metro', 'onur', 'onurmarket', 'flormar',
+  'karaca', 'koctas', 'decathlon', 'mediamarkt', 'market', 'markette', 'magaza', 'magazada', 'zincir',
+  'zincirde', 'sube', 'subesi', 'بيم', 'شوك', 'وشوك', 'وبيم', 'ميجروس', 'كارفور', 'هابي', 'قارن', 'قارني',
+  'مقارنة', 'والفرق']);
+// Longest alias first: "hakmar express" must not be read as "hakmar".
+const STORE_ALIAS = [['hakmarexpress', /(hakmar\s?express)/], ['carrefoursa', /(carrefour|كارفور)/],
+  ['bizimtoptan', /(bizim\s?toptan|بيزيم)/], ['macrocenter', /(macrocenter|ماكرو)/], ['kimmarket', /(kim\s?market)/],
+  ['onurmarket', /(onur\s?market)/], ['bim', /(\bbim\b|بيم)/], ['sok', /(\bşok\b|\bsok\b|شوك)/],
+  ['a101', /(a101|a 101)/], ['migros', /(migros|ميجروس|ميغروس)/], ['happy', /(happy|هابي)/],
+  ['tarimkredi', /(tar[ıi]m\s?kredi)/], ['gurmar', /(g[üu]rmar)/], ['mopas', /(mopa[şs])/],
+  ['rossmann', /(rossmann)/], ['gratis', /(gratis|جراتيس|غراتيس)/], ['watsons', /(watsons)/],
+  ['yunus', /(yunus)/], ['hakmar', /(hakmar)/], ['cagri', /(ça[ğg]r[ıi]|cagri)/], ['teknosa', /(teknosa)/],
+  ['vatan', /(vatan)/], ['ikea', /(ikea|ايكيا)/], ['metro', /(\bmetro\b)/], ['flormar', /(flormar)/],
+  ['karaca', /(karaca)/], ['koctas', /(ko[çc]ta[şs])/], ['decathlon', /(decathlon)/],
+  ['mediamarkt', /(media\s?markt)/]];
+// A confection shaped like a food is not that food, and a comparison names a winner:
+// the cheapest "egg" was a Haribo jelly egg at 43.95 while real eggs sat at 49.95.
+// These markers only apply when the product asked for is a fresh one, so a question
+// about chocolate is not emptied by the word "çikolata" inside it.
+const CONFECTION = new Set(['gofret', 'jelly', 'seker', 'sekeri', 'cikolata', 'cikolatali', 'draje', 'sakiz',
+  'marshmallow', 'kraker', 'biskuvi', 'cips', 'cerezi', 'kek', 'kurabiye', 'dondurma', 'bar', 'tatli',
+  'devam', 'bebek', 'mama', 'formul']);
+// "Bebek bezi" is nappies. The same shelf carries washing cloths, wax strips and
+// make-up pads, and the cheapest of them was the answer to a nappy question. These
+// are the catalogue's own words for the other kinds of bez.
+const CLOTH_NOISE = new Set(['yikama', 'temizlik', 'agda', 'mikrofiber', 'pamuk', 'mutfak', 'oto',
+  'makyaj', 'islak', 'kurulama', 'toz', 'cam', 'bulasik']);
+const FRESH_TARGET = new Set(['yumurta', 'sut', 'et', 'tavuk', 'peynir', 'yogurt', 'tereyagi', 'kasar', 'lor',
+  'zeytinyagi', 'zeytin', 'meyve', 'sebze', 'domates', 'salatalik', 'patates', 'sogan', 'biber', 'elma', 'muz',
+  'portakal', 'limon', 'cilek', 'uzum', 'karpuz', 'kavun', 'bal', 'tahin', 'pekmez', 'salca', 'un', 'tuz',
+  'makarna', 'pirinc', 'bulgur', 'fasulye', 'nohut', 'mercimek', 'su']);
+// The product of a title is the word it ends on, past the pack size: "TURE YUMURTA
+// KAPAKLI 6LI" is eggs, and "Yumurta Kafalar" is a toy. Only a possessive suffix still
+// names the same product ("peynir"/"peyniri", "sut"/"sutu"); the -li/-lu form makes an
+// adjective instead ("sutlu" is milky), which is how a wafer became the cheapest milk.
+const CMP_TAIL = new Set(['kapakli', 'adetli', 'adet', 'koli', 'kutu', 'paket', 'paketi', 'sise',
+  'teneke', 'demet', 'top', 'rulo', 'boy', 'numara', 'no', 'li', 'lu', 'x', 'beden', 'bedenli',
+  'yika', 'kuru', 'premium', 'care']);
+const POSS = ['i', 'si', 'u', 'leri', 'lari', 'su'];
+// Turkish drops the last vowel of some stems before the possessive: "göğüs" is
+// "göğsü" on the shelf, and without this the shelf never met the word.
+const possSame = (x, w) => !!x && !!w && (x === w || POSS.some((sfx) => x === w + sfx
+  || (w.length > 4 && x === w.slice(0, -1) + sfx)));
+function cmpHead(title) {
+  const t = norm(title).split(' ').filter((w) => w && !SHELF_UNITS.has(w) && !/^\d+([.,]\d+)?$/.test(w)
+    && !/^%/.test(w) && !/^\d+\S{0,3}$/.test(w) && !CMP_TAIL.has(w));
+  return t.length ? t[t.length - 1] : '';
+}
+// Household and cosmetic words: "Elidor Hindistan Cevizi Fon Sutu" is a hair product
+// and it was the only thing Sok had for milk.
+// Aisles that never hold the food being compared. "other" is in here because a row the
+// pipeline could not place is not evidence about a product either.
+const NONFOOD_CAT = new Set(['personal-care', 'cleaning', 'paper', 'pets', 'clothing', 'home-living',
+  'supplements', 'other']);
+const COMPARE_NOISE = new Set([...FOOD_NOISE, 'fon', 'sac', 'losyon', 'parfum', 'deodorant', 'makyaj', 'ruj',
+  'tiras', 'tras', 'yumusatici', 'islak', 'bez', 'ped', 'temizleyici',
+  // Body lotion and shower gel are sold as "sutu" and "jel", and three of them were
+  // sitting in the milk comparison under a chain that has no plain milk at all.
+  'dus', 'jeli', 'jel', 'vucut', 'balsam', 'yuz', 'goz', 'dudak', 'peeling', 'maske',
+  // "kremi" is a cream; "krem" on its own is not, because cream cheese is "krem peynir".
+  'kremi', 'tirnak', 'cilt',
+  // A hair dye named after its colour ("Elegan Kahve") is not coffee.
+  'boya', 'boyasi',
+  // Flavour words on a snack: "Doritos Parti Nacho Peynir" is filed under dairy in
+  // the catalogue itself, so the aisle cannot be trusted to keep it out.
+  'nacho', 'hotcorn', 'cipsi']);
+// A pack's price is not its value: 180 ml at 19,45 is 108,06 lira a litre while 1 L at
+// 32,50 is 32,50, so the cheapest pack is often the dearest milk. The catalogue
+// publishes the pack as a plain string ("200 ml", "1 kg", "1 Adet"), which is enough
+// for a weight or a volume and never enough for a count: a pack of pieces gets no unit
+// price rather than a guessed one.
+const UNIT_RE = /^\s*(\d+(?:[.,]\d+)?)\s*(kg|gr|g|lt|l|ml|cl)\b/i;
+function perUnitOfRow(price, unit) {
+  const m = UNIT_RE.exec(String(unit || ''));
+  if (!m) return null;
+  const q = Number(String(m[1]).replace(',', '.'));
+  if (!(q > 0) || !(price > 0)) return null;
+  const k = m[2].toLowerCase();
+  if (k === 'kg') return { value: price / q, unit: 'kg' };
+  if (k === 'gr' || k === 'g') return { value: (price * 1000) / q, unit: 'kg' };
+  if (k === 'lt' || k === 'l') return { value: price / q, unit: 'L' };
+  if (k === 'ml') return { value: (price * 1000) / q, unit: 'L' };
+  if (k === 'cl') return { value: (price * 100) / q, unit: 'L' };
+  return null;
+}
+// A pack sold by the piece has a size we can read and still no per-kilo price, so the
+// note says what is missing (the unit price), not that the size is unknown.
+const NO_UNIT = { ar: 'بدون سعر للوحدة', en: 'no unit price', tr: 'birim fiyatı yok' };
+// "1 litre süt" is a pack size, not a product: the cheapest milk is a 180 ml carton, so
+// a question that names a size is answered with the packs of that size when there are
+// any. Before this, the size word was a stopword and the answer was the smallest pack.
+const ASK_SIZE_RE = /(?:^|\s)(\d+(?:[.,]\d+)?)\s*(litre|lt|l|kg|kilo|gr|g|ml)(?:\s|$)/;
+function sizeOf(q) {
+  const m = FOLD_W(q).match(ASK_SIZE_RE);
+  if (!m) return null;
+  const n = Number(String(m[1]).replace(',', '.'));
+  const u = m[2] === 'litre' || m[2] === 'lt' ? 'l' : m[2] === 'kilo' ? 'kg' : m[2] === 'gr' ? 'g' : m[2];
+  return Number.isFinite(n) && n > 0 ? { n, u } : null;
+}
+function sameSize(unit, size) {
+  const m = FOLD_W(unit || '').match(/^(\d+(?:[.,]\d+)?)\s*(l|lt|litre|ml|cl|kg|gr|g)\b/);
+  if (!m) return false;
+  const n = Number(String(m[1]).replace(',', '.'));
+  const u = m[2] === 'lt' || m[2] === 'litre' ? 'l' : m[2] === 'gr' ? 'g' : m[2];
+  return n === size.n && u === size.u;
+}
+function bySize(rows, question) {
+  const size = sizeOf(question);
+  if (!size || !rows.length) return rows;
+  const same = rows.filter((o) => sameSize(o.unit, size));
+  return same.length ? same : rows;
+}
+const CMP_T = {
+  ar: {
+    lead: (w, n, s, p, t) => `أرخص «${w}» حسب المتجر: ${s} بـ ${p} (${t}). قارنّا ${n} متجر.`,
+    found1: (w, s, p, t) => `${s}: «${w}» بـ ${p} (${t}).`,
+    one: (w, s, p, t) => `متجر واحد بس طلع ليه «${w}» الأسبوع ده: ${s} بـ ${p} (${t}).`,
+    pair: (w, a, pa, b, pb, win) => win ? `«${w}»: ${a} بـ ${pa}، و${b} بـ ${pb}. الأرخص ${win}.` : `«${w}»: ${a} و${b} الاتنين بـ ${pa}.`,
+    missing: (w, s) => `مفيش عرض مطابق لـ«${w}» عند ${s} الأسبوع ده.`,
+    atStore: (w, s, n, p, t) => `${s} عنده ${n} عرض مطابق لـ«${w}» الأسبوع ده، أرخصها ${p} (${t}).`,
+    unit: (s, v, s2, v2, kind) => `وبال${kind === 'kg' ? 'كيلو' : 'لتر'}، ${s} أرخص: ${v} مقابل ${v2} عند ${s2}.`,
+  },
+  en: {
+    lead: (w, n, s, p, t) => `Cheapest “${w}” by chain: ${n} chains have it, ${s} leads at ${p} (${t}).`,
+    found1: (w, s, p, t) => `${s}: “${w}” at ${p} (${t}).`,
+    one: (w, s, p, t) => `Only one chain matched “${w}” this week: ${s} at ${p} (${t}).`,
+    pair: (w, a, pa, b, pb, win) => win ? `“${w}”: ${a} at ${pa}, ${b} at ${pb}. ${win} is cheaper.` : `“${w}”: ${a} and ${b} both at ${pa}.`,
+    missing: (w, s) => `I found no “${w}” offer at ${s} this week.`,
+    atStore: (w, s, n, p, t) => `${s} has ${n} matching “${w}” offers this week, cheapest ${p} (${t}).`,
+    unit: (s, v, s2, v2, kind) => `By ${kind === 'kg' ? 'kilo' : 'litre'}, ${s} is cheaper: ${v} against ${v2} at ${s2}.`,
+  },
+  tr: {
+    lead: (w, n, s, p, t) => `Zincire göre en ucuz “${w}”: ${n} zincirde var, en ucuzu ${s} ${p} (${t}).`,
+    found1: (w, s, p, t) => `${s}: “${w}” ${p} (${t}).`,
+    one: (w, s, p, t) => `Bu hafta “${w}” için tek zincir eşleşti: ${s} ${p} (${t}).`,
+    pair: (w, a, pa, b, pb, win) => win ? `“${w}”: ${a} ${pa}, ${b} ${pb}. En ucuzu ${win}.` : `“${w}”: ${a} ve ${b} ikisi de ${pa}.`,
+    missing: (w, s) => `Bu hafta ${s} için eşleşen “${w}” bulamadım.`,
+    atStore: (w, s, n, p, t) => `${s} bu hafta ${n} eşleşen “${w}” sunuyor, en ucuzu ${p} (${t}).`,
+    unit: (s, v, s2, v2, kind) => `${kind === 'kg' ? 'Kilosu' : 'Litresi'} ${s} daha ucuz: ${v}, ${s2} ${v2}.`,
+  },
+};
+// Every offer that really is the product asked for, across the whole catalogue. The
+// product is the head of the title; the qualifier of a compound has to be there too,
+// unless nothing carries it.
+function matchProductRows(snap, targets, qualifiers) {
+  // "bebek bezi" is nappies: a title has to carry both words, and the last one has to
+  // be the word it ends on (or its possessive). One word alone stays the head rule,
+  // because "süt" must not match "sütlü" or "vücut sütü".
+  const t0 = norm(targets[0]);
+  const tt = t0.split(' ').filter(Boolean);
+  const headTok = tt[tt.length - 1] || t0;
+  const mustTok = tt.slice(0, -1);
+  const foodQ = targets.some((t) => { const n = norm(t); return FOOD_TARGETS.has(n) || FOOD_TARGETS.has(n.split(' ').pop()); });
+  const noise = foodQ ? COMPARE_NOISE : new Set();
+  if (headTok === 'bez' || headTok === 'bezi') for (const w of CLOTH_NOISE) noise.add(w);
+  const fresh = FRESH_TARGET.has(headTok);
+  const heads = [];
+  for (const o of liveOffers(snap)) {
+    if (!(o.price > 0)) continue;
+    const cat = o.category || '';
+    if (foodQ && NONFOOD_CAT.has(cat)) continue;
+    if (fresh && cat === 'snacks') continue;
+    const t = tokens(o.title || '');
+    if (t.some((w) => noise.has(w))) continue;
+    if (fresh && t.some((w) => CONFECTION.has(w))) continue;
+    // Eggs are sold by the piece, never by weight: "Şölen Ozmo Yumurta 20 gr" is a
+    // chocolate, and the catalogue files it under dairy-breakfast where the aisle
+    // cannot catch it and its title carries no confection word.
+    // A pack of eggs says how many, with their weight after it ("6’lı 53-63 g"); a
+    // chocolate says only a weight ("20 g"). Only the second is not eggs.
+    if (headTok === 'yumurta' && /^\s*\d+([.,]\d+)?\s*(kg|gr|g)\b/.test(FOLD_W(o.unit || ''))) continue;
+    if (mustTok.length) {
+      if (!mustTok.every((m) => t.some((w) => w === m || possSame(w, m)))) continue;
+      if (!t.some((w) => w === headTok || possSame(w, headTok))) continue;
+    } else if (!possSame(cmpHead(o.title || ''), headTok)) continue;
+    heads.push({ o, t });
+  }
+  let use = heads;
+  // A name of several words ("tavuk göğüs", "bebek bezi") is strong evidence on its own:
+  // one row that carries every word is that product, while a bare head word needs more
+  // than one row before it is worth answering with.
+  let kind = mustTok.length ? 'named' : 'head';
+  // "Tavuk Göğüs Füme" is chicken breast, smoked: the product word sits in the middle
+  // of the title, so a compound whose words are all there still counts when nothing
+  // ends on the head. One such row is a better answer than a shelf of breast pads.
+  if (!use.length && mustTok.length) {
+    for (const o of liveOffers(snap)) {
+      if (!(o.price > 0)) continue;
+      const cat = o.category || '';
+      if (foodQ && NONFOOD_CAT.has(cat)) continue;
+      if (fresh && cat === 'snacks') continue;
+      const t = tokens(o.title || '');
+      if (t.some((w) => noise.has(w))) continue;
+      if (fresh && t.some((w) => CONFECTION.has(w))) continue;
+      if (!mustTok.every((m) => t.some((w) => w === m || possSame(w, m)))) continue;
+      if (!t.some((w) => w === headTok || possSame(w, headTok))) continue;
+      use.push({ o, t });
+    }
+    kind = 'compound';
+  }
+  if (qualifiers && qualifiers.length) {
+    const hit = use.filter((x) => x.t.some((w) => qualifiers.some((q) => w === q || possSame(w, q))));
+    if (hit.length) return { rows: hit.map((x) => x.o), kind };
+  }
+  return { rows: use.map((x) => x.o), kind };
+}
+
+// "BİM'de süt var mı" answered with eight Çağrı rows is worse than a wrong product:
+// the shopper named a shop and got a different one. A question that names a single
+// chain is answered from that chain, and says plainly when it has nothing matching.
+async function answerForStore(env, question, lang, storeId) {
+  const bare = (w) => w.replace(/^(وال|بال|كال|فال|لل|ال)/, '');
+  const words = [...new Set(FOLD_W(question).split(' ')
+    .filter((w) => w.length >= 3 && !STOP.has(w) && !isStop(w) && !STORE_TOKEN.has(w)))].slice(0, 5);
+  if (!words.length) return null;
+  let targets = [];
+  for (let n = words.length; n >= 1; n--) {
+    const phrase = words.slice(0, n).map(bare).join(' ');
+    const t = lexiconTargets(phrase);
+    if (t.length) { targets = t; break; }
+  }
+  if (!targets.length) targets = [bare(words[0])];
+  const qualifiers = words.slice(1).map(bare).map(norm).filter((w) => w && w !== norm(targets[0]));
+  const snap = await loadChat(env);
+  if (!snap || !snap.offers || !snap.offers.length) return null;
+  const hits = matchProductRows(snap, targets, qualifiers).rows.filter((o) => o.store === storeId);
+  const name = STORE_NAME[storeId] || storeId;
+  const t = CMP_T[lang] || CMP_T.en;
+  const label = words.map(bare).join(' ');
+  if (!hits.length) {
+    // A word that appears in no title anywhere is a question we did not understand, not
+    // a chain with an empty shelf: "bu hafta şokta neler var" must not answer "Şok has
+    // no matching hafta offer this week".
+    if (!matchProductRows(snap, targets, qualifiers).rows.length) return null;
+    return { answer: t.missing(label, name), items: [], generated_at: snap.generated_at };
+  }
+  hits.sort((a, b) => a.price - b.price);
+  const money = (v) => moneyTR(v);
+  const item = (o) => {
+    const u = perUnitOfRow(o.price, o.unit);
+    return {
+      id: o.id, title: o.title, price: Math.round(o.price * 100) / 100, store: o.store,
+      store_name: STORE_NAME[o.store] || o.store, unit: o.unit || '',
+      unit_line: u ? money(u.value) + '/' + u.unit : (NO_UNIT[lang] || NO_UNIT.en),
+      url: '/offer/' + encodeURIComponent(o.id) + '/' + (lang === 'ar' ? '' : '?lang=' + lang),
+    };
+  };
+  const answer = t.atStore(label, name, hits.length, money(hits[0].price), hits[0].title);
+  return { answer, items: hits.slice(0, 8).map(item), generated_at: snap.generated_at };
+}
+
+async function compareByStore(env, question, lang) {
+  const bare = (w) => w.replace(/^(وال|بال|كال|فال|لل|ال)/, '');
+  const words = [...new Set(FOLD_W(question).split(' ')
+    .filter((w) => w.length >= 3 && !STOP.has(w) && !isStop(w) && !STORE_TOKEN.has(w)))].slice(0, 5);
+  // No product named ("which store is cheapest"): the list path asks which product,
+  // which is the honest answer, so this returns null and that path speaks.
+  if (!words.length) return null;
+  let targets = [];
+  let label = words[0];
+  for (let n = words.length; n >= 1; n--) {
+    const phrase = words.slice(0, n).map(bare).join(' ');
+    const t = lexiconTargets(phrase);
+    if (t.length) { targets = t; label = phrase; break; }
+  }
+  if (!targets.length) { targets = [bare(words[0])]; label = bare(words[0]); }
+  const snap = await loadChat(env);
+  if (!snap || !snap.offers || !snap.offers.length) return null;
+  const best = new Map();
+  for (const o of matchProductRows(snap, targets).rows) {
+    const cur = best.get(o.store);
+    if (!cur || o.price < cur.price) best.set(o.store, o);
+  }
+  if (!best.size) return null;
+  const t = CMP_T[lang] || CMP_T.en;
+  const money = (v) => moneyTR(v);
+  const item = (o) => ({
+    id: o.id, title: o.title, price: Math.round(o.price * 100) / 100, store: o.store,
+    store_name: STORE_NAME[o.store] || o.store, unit: o.unit || '',
+    url: '/offer/' + encodeURIComponent(o.id) + '/' + (lang === 'ar' ? '' : '?lang=' + lang),
+  });
+  const folded = FOLD_W(question);
+  const named = [...new Set(STORE_ALIAS.filter(([, re]) => re.test(folded)).map(([id]) => id))];
+  // A question that names two chains is about those two, not about the whole market.
+  if (named.length) {
+    const rows = named.map((id) => [id, best.get(id)]).filter(([, o]) => o);
+    const gone = named.filter((id) => !best.get(id));
+    const nameOf = (id) => STORE_NAME[id] || id;
+    let answer = '';
+    if (rows.length === 2) {
+      const [[a, oa], [b, ob]] = rows;
+      const win = oa.price === ob.price ? null : (oa.price < ob.price ? nameOf(a) : nameOf(b));
+      answer = t.pair(label, nameOf(a), money(oa.price), nameOf(b), money(ob.price), win);
+    } else if (rows.length === 1) {
+      const [id, o] = rows[0];
+      answer = t.found1(label, nameOf(id), money(o.price), o.title);
+    }
+    for (const id of gone) answer += ' ' + t.missing(label, nameOf(id));
+    if (!answer) answer = t.missing(label, named.map(nameOf).join(' / '));
+    const namedRows = rows.map(([, o]) => o).sort((a, b) => a.price - b.price);
+    const namedUnit = (() => {
+      const withU = namedRows.map((o) => ({ o, u: perUnitOfRow(o.price, o.unit) })).filter((x) => x.u);
+      if (withU.length < 2) return '';
+      const kinds = new Map();
+      for (const x of withU) kinds.set(x.u.unit, (kinds.get(x.u.unit) || 0) + 1);
+      const kind = [...kinds.entries()].sort((a, b) => b[1] - a[1])[0][0];
+      const same = withU.filter((x) => x.u.unit === kind).sort((a, b) => a.u.value - b.u.value);
+      const packRow = same.find((x) => x.o.store === namedRows[0].store);
+      if (!same.length || !packRow || same[0].o.store === namedRows[0].store) return '';
+      return ' ' + t.unit(nameOf(same[0].o.store), money(same[0].u.value) + '/' + kind,
+        nameOf(namedRows[0].store), money(packRow.u.value) + '/' + kind, kind);
+    })();
+    return {
+      answer: (answer + namedUnit).trim(),
+      items: namedRows.map((o) => ({ ...item(o), unit_line: (() => { const u = perUnitOfRow(o.price, o.unit); return u ? money(u.value) + '/' + u.unit : (NO_UNIT[lang] || NO_SIZE.en); })() })),
+      generated_at: snap.generated_at,
+    };
+  }
+  const rows = [...best.values()].sort((a, b) => a.price - b.price);
+  // The row a shopper pays at the till is the cheapest pack; the number that says which
+  // chain is actually cheaper is the unit price. When they name different chains, both
+  // are said, and the per-pack order stays as it was.
+  const nameOf = (id) => STORE_NAME[id] || id;
+  const unitLine = (o) => {
+    const u = perUnitOfRow(o.price, o.unit);
+    return u ? money(u.value) + '/' + u.unit : (NO_UNIT[lang] || NO_SIZE.en);
+  };
+  const unitClause = () => {
+    const withU = rows.map((o) => ({ o, u: perUnitOfRow(o.price, o.unit) })).filter((x) => x.u);
+    if (withU.length < 2) return '';
+    const kinds = new Map();
+    for (const x of withU) kinds.set(x.u.unit, (kinds.get(x.u.unit) || 0) + 1);
+    const kind = [...kinds.entries()].sort((a, b) => b[1] - a[1])[0][0];
+    const same = withU.filter((x) => x.u.unit === kind).sort((a, b) => a.u.value - b.u.value);
+    const packRow = same.find((x) => x.o.store === rows[0].store);
+    if (!same.length || !packRow || same[0].o.store === rows[0].store) return '';
+    return ' ' + t.unit(nameOf(same[0].o.store), money(same[0].u.value) + '/' + kind,
+      nameOf(rows[0].store), money(packRow.u.value) + '/' + kind, kind);
+  };
+  const withUnitLine = (o) => ({ ...item(o), unit_line: unitLine(o) });
+  const answer = (rows.length === 1
+    ? t.one(label, nameOf(rows[0].store), money(rows[0].price), rows[0].title)
+    : t.lead(label, rows.length, nameOf(rows[0].store), money(rows[0].price), rows[0].title)) + unitClause();
+  return { answer, items: rows.slice(0, 12).map(withUnitLine), generated_at: snap.generated_at };
 }
 
 let CHAT_MEMO = null;
@@ -930,6 +1466,10 @@ export default {
       let summary = '';
       if (ai) { try { summary = await withTimeout(writeSummary(env, basket, lang, message), 12000, 'summary'); } catch (e) { summary = ''; } }
       if (!summary) summary = fallbackSummary(basket, lang);
+      // Every price on the site is Turkish lira, and the model wrote the Arabic
+      // summary in "ريال" (a riyal). The words for other currencies are corrected
+      // rather than shown.
+      summary = String(summary).replace(/(ريالات|ريالاً|ريال|دراهم|درهم|دنانير|دينار|دولار|جنيه|يورو|سنت)/g, 'ليرة');
       logRubi(env, { at: new Date().toISOString(), lang, q: ('basket: ' + (message || (budget + ' ' + period))).slice(0, 120), items: basket.items.length, model: ai, error: null, kind: 'basket' }, ctx);
       return json({ ok: true, ai, basket, summary });
     }
@@ -1054,6 +1594,43 @@ export default {
           url: '/offer/' + encodeURIComponent(o.id) + '/' + (lang === 'ar' ? '' : '?lang=' + lang),
         }));
         return json({ ok: true, mode: 'basket', answer: fallbackSummary(basket, lang), items: basketItems, budget: basket.budget, period: basket.period, total: basket.total, model: false, generated_at: null });
+      }
+      // Which chain is cheaper is answered by the comparison, not by the product
+      // list: the list path has no store dimension, so it answered these questions
+      // with the cheapest rows overall and named no winner.
+      // One chain named, and not a comparison: answer from that chain.
+      {
+        const foldedQ = FOLD_W(question);
+        const chainsNamed = [...new Set(STORE_ALIAS.filter(([, re]) => re.test(foldedQ)).map(([id]) => id))];
+        // Two chains and no "cheaper": the question is still those two shops against each
+        // other, and "BİM mi Şok mu süt" was answered with eight Çağrı rows.
+        if (chainsNamed.length >= 2) {
+          try {
+            const cmp = await compareByStore(env, question, lang);
+            if (cmp) {
+              logRubi(env, { at: new Date().toISOString(), lang, q: question.slice(0, 120), items: cmp.items.length, model: false, error: null, kind: 'compare' }, ctx);
+              return json({ ok: true, mode: 'compare', answer: cmp.answer, items: cmp.items, model: false, generated_at: cmp.generated_at });
+            }
+          } catch (e) { /* the list path below is the fallback */ }
+        }
+        if (chainsNamed.length === 1 && !isCompareQuestion(question)) {
+          try {
+            const one = await answerForStore(env, question, lang, chainsNamed[0]);
+            if (one) {
+              logRubi(env, { at: new Date().toISOString(), lang, q: question.slice(0, 120), items: one.items.length, model: false, error: null, kind: 'store' }, ctx);
+              return json({ ok: true, mode: 'store', answer: one.answer, items: one.items, model: false, generated_at: one.generated_at });
+            }
+          } catch (e) { /* the list path below is the fallback */ }
+        }
+      }
+      if (isCompareQuestion(question)) {
+        try {
+          const cmp = await compareByStore(env, question, lang);
+          if (cmp) {
+            logRubi(env, { at: new Date().toISOString(), lang, q: question.slice(0, 120), items: cmp.items.length, model: false, error: null, kind: 'compare' }, ctx);
+            return json({ ok: true, mode: 'compare', answer: cmp.answer, items: cmp.items, model: false, generated_at: cmp.generated_at });
+          }
+        } catch (e) { /* the product list below is the fallback */ }
       }
       const snap = await loadChatFor(env, q0);
       // No index yet is not an error the visitor can act on, and it must not become a
