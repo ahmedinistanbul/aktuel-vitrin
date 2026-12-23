@@ -19,6 +19,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # The run records what it measured back to main (see the last step). Without the
+    # write permission the push is refused and the record stays stale, which is how the
+    # picture budget came to plan from a deployment that no longer exists.
+    permissions:
+      contents: write
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -66,3 +71,24 @@ jobs:
           ALERT_TO: ${{ secrets.ALERT_TO }}
           ALERT_FROM: ${{ secrets.ALERT_FROM }}
         run: node scripts/pipeline.mjs ${{ inputs.allow_drop && '--allow-drop' || '' }}
+      # What the build measured has to reach main, or the next build plans from a stale
+      # record. data/file-budget.json is the file count the picture budget is computed
+      # from, and a site-only run that does not commit it leaves the next run believing
+      # the deployment still costs what it did before the offer pages moved to a function:
+      # the record on main says 18,776 files while the build actually writes 11,695, so
+      # the picture step was told there was almost no room and 6,356 new offers got no
+      # local thumb. Same shape as pipeline.yml's commit step, including the rebase: a
+      # human push during a 35-minute run must not turn into a lost record or a force push.
+      - name: Commit what the build measured
+        run: |
+          git config user.name "aktuel-vitrin-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/file-budget.json || true
+          git diff --cached --quiet || git commit -m "site-only: record the file budget $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && git push; then
+            echo "file budget pushed"
+          else
+            git rebase --abort 2>/dev/null || true
+            echo "::warning::the file budget was not pushed; the next build plans from a stale record"
+          fi
+
