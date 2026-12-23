@@ -1135,3 +1135,31 @@ body:has(.nav.open) .rubi-fab{opacity:0;pointer-events:none}
   .site-head__in .langs:not(.has-langpick){flex-wrap:wrap;max-width:calc(100% - 4px)}
   .site-head__in .langs:not(.has-langpick) a{flex:0 0 auto}
 }
+
+/* ===== drawer: the panel is the screen, not a dropdown ===== */
+/* On a product page the burger opens .nav, and .nav was an absolute dropdown anchored at
+   top:100% of the header with max-height:70vh and a height taken from its own content. On
+   /offer/ at 390 that measured 390x299 at top 64: the panel stopped a third of the way
+   down the screen and the product page showed underneath it, which reads as a menu that
+   failed to open rather than one that did. It is now fixed to the viewport below the
+   header and runs to the bottom, so nothing shows through, and the close control in the
+   header sits directly above the first row with 8px between them. */
+@media (max-width:900px){
+  .site-head__in .nav.open{position:fixed;inset-inline:0;top:var(--head-h);bottom:0;height:auto;max-height:none;
+    overflow-y:auto;overscroll-behavior:contain;border-bottom:0;
+    padding-block:8px calc(8px + env(safe-area-inset-bottom))}
+  /* The scrim behind an open drawer is inside the header, so it was dimming the header
+     row itself: the close control sat on a grey band and read as disabled. */
+  .site-head:has(.nav.open) .site-head__in{position:relative;z-index:2;background:var(--n-0)}
+}
+
+/* ===== المزيد inside the drawer: one column when two do not fit ===== */
+/* The expanded store list is a two-column grid with 150px minimum columns, so it measured
+   324px wide. Inside the 390 drawer that fits; inside a 320 screen it ran from x16 to
+   x340 and the drawer scrolled sideways to reach the last 20px, which is the same defect
+   as the header overflow in a narrower phone. Below 360 the list is one column and spans
+   the panel between its own padding, so it cannot be wider than the screen it sits in. */
+@media (max-width:360px){
+  .navmore{position:static}
+  .navmore-list{inset-inline:16px;top:auto;margin-top:6px;grid-template-columns:minmax(0,1fr);max-height:55vh}
+}

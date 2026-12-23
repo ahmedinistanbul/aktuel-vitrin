@@ -576,6 +576,50 @@ main>h2{font-size:var(--t-xl)}
 .pv-rel img{width:100%;height:auto;border-radius:8px}.pv-rel a{text-decoration:none;display:block;text-align:start}
 .pv-t{display:block;font-size:var(--t-sm);line-height:1.3}.pv-p2{font-weight:600}
 @media (max-width:640px){.offer{grid-template-columns:1fr;gap:16px}.offer-body h1{font-size:var(--t-xl)}}
+/* The colours this block has always named, in the tokens this page actually loads.
+   The offer page loads vitrin.css, which calls the same five colours --ink, --n-3, --n-4
+   and has no discount red; app.css's names below were never defined here, so every
+   var(--brand) in this block resolved to nothing and the page inherited instead. */
+:root{--brand:#103D2C;--line:#DCE3DC;--muted:#5A6A5F;--disc:#C52235;--disc-bg:#FCE9EC}
+/* ---- phone: the picture does not own the first screen ----
+   At 390 the product page was one column: a 301px picture box, then the store, the title,
+   a stranded price at 40px and the two buttons below the fold. The picture is now a
+   156px square beside the top of the text, the price sits directly under the title, and
+   the buttons are on the first screen instead of past a full one. At 320, where a
+   156px column would squeeze the text, the picture goes back above the text at the full
+   width of the screen - bigger than 156, not smaller. */
+@media (max-width:640px){
+  .offer{display:grid;grid-template-columns:168px minmax(0,1fr);column-gap:14px;row-gap:4px;align-items:start}
+  .offer-media{grid-column:1;grid-row:1/span 4;margin:0}
+  .offer-img{padding:6px;border-radius:16px}
+  .offer-img img{max-width:100%;width:100%}
+  .offer-body{display:contents}
+  .offer-body>*{grid-column:1/-1}
+  .offer-body>.row1{grid-column:2;grid-row:1;margin:0}
+  .offer-body>h1{grid-column:2;grid-row:2;font-size:var(--t-lg);line-height:1.25;margin:0}
+  .offer-body>.brandline{grid-column:2;grid-row:3;margin:0}
+  .offer-body>.offer-price{grid-column:2;grid-row:4;margin:2px 0 0}
+  .offer-price .price-big .num{font-size:var(--t-xl);line-height:1.2}
+  .offer-price .price-big .cur{font-size:var(--t-md)}
+  /* The row is 160px wide at 390 and the three pieces need 169px, so the chip used to
+     wrap to a line of its own and read as something that had fallen off the price. The
+     chip now stays on the price line and the struck original moves under it: the two
+     numbers a shopper compares are on one line, and the old price is on the next. */
+  .offer-price{row-gap:2px}
+  .offer-price .price-big{order:1}
+  .offer-price .save{order:2;margin-inline-start:6px}
+  .offer-price .old{order:3}
+  .btn-add{margin:10px 0 0;justify-content:center;min-height:44px}
+  .btn-share{margin:6px 0 0;text-align:center;min-height:44px}
+}
+@media (max-width:359px){
+  .offer{grid-template-columns:minmax(0,1fr)}
+  .offer-media{grid-column:1;grid-row:auto}
+  .offer-img{max-height:230px}
+  .offer-img img{max-height:214px;width:auto;margin:0 auto}
+  .offer-body>.row1,.offer-body>h1,.offer-body>.brandline,.offer-body>.offer-price{grid-column:1;grid-row:auto}
+}
+
 </style>
 </head>
 <body data-offer="${esc(o.id)}" data-lang="${lang}">

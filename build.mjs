@@ -4005,6 +4005,11 @@ copyFileSync('site/consent.js', 'dist/assets/consent.js');
 // The search page's own script. The page referenced it before the build copied it,
 // so /assets/search.js answered 404 and the results never painted.
 copyFileSync('site/search.js', 'dist/assets/search.js');
+// Scripts the middleware injects are not static files: `wrangler pages deploy dist` serves
+// only dist/, so a tag pointing at /assets/x.js answered 404 while the file sat in
+// functions/assets/ - the alert button and the header control both did. Copy them to where
+// the tag points, from the one directory that is the source of truth for both.
+for (const f of readdirSync('functions/assets')) if (f.endsWith('.js')) copyFileSync('functions/assets/' + f, 'dist/assets/' + f);
 // The same-product rule, served to the browser so the list compares prices with
 // the rule the build used, not with a second copy that can drift from it.
 copyFileSync('scripts/unitprice.mjs', 'dist/assets/unitprice.js');
