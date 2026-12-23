@@ -36,9 +36,21 @@ jobs:
       contents: write
     # The build writes 14,000+ pages across five language passes, and a job that is
 # killed at 30 minutes never reaches the deploy: three runs in a row died there with
-# "exceeded the maximum execution time". Sixty is the ceiling for the current shape;
-# the matrix split is what brings the run itself down.
-    timeout-minutes: 60
+# "exceeded the maximum execution time".
+#
+# Sixty was the old ceiling and it is now shorter than the work. Measured 23 Dec 2026:
+# run #181 was killed at 60 minutes inside the Pipeline step, while the last two
+# successful runs took 52 minutes (#178, 05:18-06:10Z) and 45 (#177). A normal crawl is
+# 45 to 52 minutes, so 60 left no room for a slow chain and the ceiling, not the crawl,
+# ended the day's data.
+#
+# Ninety is the new ceiling, and the Pipeline step runs under a shell `timeout` at 85
+# minutes so the run is stopped five minutes before the job is, while it can still say
+# which phase it was in and exit non-zero - a job killed by its own timeout runs no
+# further step, so the Alerts step below would never fire. The phase timers in
+# scripts/pipeline.mjs print crawl, ingest, build and deploy in seconds, so the next
+# time this gets close the log names the phase that grew instead of ending mid-step.
+    timeout-minutes: 90
     env:
       # The KV namespace id is not in the tree. It comes from the repository
       # secret, so a public repo carries no account identifier.
@@ -197,7 +209,10 @@ jobs:
           if [ -n "${{ inputs.chain }}" ]; then ARGS="$ARGS --chain ${{ inputs.chain }}"; fi
           if [ "${{ inputs.dry }}" = "true" ]; then ARGS="$ARGS --dry --no-deploy"; fi
           if [ -n "${{ inputs.fail_at }}" ]; then ARGS="$ARGS --fail-at ${{ inputs.fail_at }}"; fi
-          node scripts/pipeline.mjs $ARGS
+          # 85 minutes, five short of the job's own 90: SIGTERM lets pipeline.mjs print
+          # its phase timings and exit 1, which is a failure the Alerts step can see.
+          # --kill-after is the backstop if the handler itself hangs.
+          timeout --signal=TERM --kill-after=60 5100 node scripts/pipeline.mjs $ARGS
 
       # The fallback alert, and only the fallback.
       # scripts/pipeline.mjs alerts from its own tail on every run it reaches, and it
@@ -212,7 +227,9 @@ jobs:
       # so the fallback writes this run's own failure into it first. Otherwise the one
       # email a crash earns would report the previous run's failure as today's.
       - name: Alerts
-        if: failure() && steps.guard.outputs.skip != 'true'
+        # cancelled() as well as failure(): a run killed at its ceiling concludes
+        # 'cancelled', not 'failed', and that is exactly the run whose alert matters.
+        if: (failure() || cancelled()) && steps.guard.outputs.skip != 'true'
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           ALERT_TO: ${{ secrets.ALERT_TO }}
