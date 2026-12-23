@@ -49,6 +49,12 @@ export function enrichOffers(offers, { reviewedBrands = [] } = {}) {
         sized++;
       }
       if (!o.unit) o.unit = sizeText(size);
+      // What the page prints as the size. When the title states a size, that is the size
+      // the shopper reads on the card ("400 gr"), even if the chain's own unit field says
+      // "1 Adet": 1509 rows disagree this way and the title is the one the shopper sees.
+      // `unit` is left exactly as the chain wrote it.
+      const fromTitle = readSize(o.title, '');
+      o.size_text = fromTitle ? sizeText(fromTitle) : (o.unit || '');
       if (!o.unit_price) {
         const up = unitPrice(o.price, size);
         if (up) { o.unit_price = up; priced++; }
