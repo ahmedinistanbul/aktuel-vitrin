@@ -7,15 +7,14 @@ name: site-only
 on:
   workflow_dispatch:
     inputs:
-      allow_drop:
-        description: 'Publish even though some live products are gone. Only after each one is verified as churn or an ended offer, and say why in the run title.'
-        type: boolean
-        default: false
-      title:
-        # A workflow_dispatch run has no title of its own, so the reason for an override
-        # lived only in the message that asked for it. Anyone looking at the run a week
-        # later saw a green build and no explanation. This is that reason, on the run.
-        description: 'Why this run is going out. Printed as the first line of the build log.'
+      # One field does three jobs, and that is the point: it is the reason, it is the
+      # override, and it is what the run shows afterwards. The boolean it replaces was
+      # set twice through the API on 23 Dec 2026 and reached the run neither time, so two
+      # 35-minute builds died at the publish guard with the flag silently absent. A typed
+      # sentence cannot be missed that way, and it cannot be passed by accident either:
+      # an empty field means the guard decides.
+      drop_reason:
+        description: 'Publishing past the publish guard? Say why here. A sentence in this field is what passes --allow-drop, and it becomes the run title. Leave it empty and the guard decides.'
         type: string
         required: false
 
@@ -70,7 +69,7 @@ jobs:
           fi
       - name: build, gate, deploy and publish the index
         env:
-          RUN_TITLE: ${{ inputs.title }}
+          DROP_REASON: ${{ inputs.drop_reason }}
           SITE_ONLY: '1'
           KV_NAMESPACE_ID: ${{ secrets.KV_NAMESPACE_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -79,11 +78,15 @@ jobs:
           ALERT_TO: ${{ secrets.ALERT_TO }}
           ALERT_FROM: ${{ secrets.ALERT_FROM }}
         run: |
-          if [ -n "$RUN_TITLE" ]; then
-            echo "run title: $RUN_TITLE"
-            echo "::notice title=site-only run::$RUN_TITLE"
+          ARGS=""
+          if [ -n "$DROP_REASON" ]; then
+            ARGS="--allow-drop"
+            echo "run title: $DROP_REASON"
+            echo "::notice title=site-only run::$DROP_REASON"
+          else
+            echo "run title: (none) - the publish guard decides"
           fi
-          node scripts/pipeline.mjs ${{ inputs.allow_drop && '--allow-drop' || '' }}
+          node scripts/pipeline.mjs $ARGS
       # What the build measured has to reach main, or the next build plans from a stale
       # record. data/file-budget.json is the file count the picture budget is computed
       # from, and a site-only run that does not commit it leaves the next run believing
