@@ -1117,3 +1117,21 @@ body:has(.nav.open) .rubi-fab{opacity:0;pointer-events:none}
 /* A mark gets its box from the stylesheet, not from a width attribute it may not carry. */
 .d-ico{width:18px;height:18px;flex:0 0 auto;color:var(--n-4)}
 .site-head .navtoggle .icon{width:24px;height:24px}
+
+/* ===== header: the row cannot exceed the viewport ===== */
+/* Measured on /offer/ at 390: the nine-link strip was 396px inside a 390px viewport, the
+   header row was 448px and the document 472px, so the page scrolled sideways; in RTL the
+   excess pushed off the left edge, which is the empty space he sees and the drag he needs
+   to reach the product. At 320 the same row was still 448px. Nothing in the row may now
+   grow past its share: every child can shrink, the brand keeps a floor, and a strip with
+   no control wraps instead of pushing. The real fix is the control itself
+   (functions/assets/header.js); this is the guard that stops it happening again. */
+.site-head__in{max-width:100%;min-width:0}
+.site-head__in>*{min-width:0}
+.site-head__in .brand{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.site-head__in .head-end{flex:0 0 auto;min-width:0;max-width:100%}
+.site-head__in .langs{min-width:0;max-width:100%}
+@media (max-width:760px){
+  .site-head__in .langs:not(.has-langpick){flex-wrap:wrap;max-width:calc(100% - 4px)}
+  .site-head__in .langs:not(.has-langpick) a{flex:0 0 auto}
+}

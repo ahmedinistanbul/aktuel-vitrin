@@ -14,15 +14,22 @@ import { handleProto } from './_proto.js';
 // both the built offer page and the one the prototype renders, because both leave
 // through here. The alert page needs no build, so the only thing this costs is a tag.
 const ALERT_TAG = '<script src="/assets/alert-button.js" defer></script>';
+// The header's language control lives in site/app.js, and the offer pages do not load it:
+// they carried the nine-link strip, which measured 396px inside a 390px header and pushed
+// the document to 472px, so the page scrolled sideways and the strip grew into the logo.
+// This is the control on its own, for the pages that have no app.js and no other way in.
+const HEADER_TAG = '<script src="/assets/header.js" defer></script>';
 async function withAlertButton(res, url) {
   if (!res || !/^\/(?:[a-z]{2}\/)?offer\/[^/]+\/?$/.test(url.pathname)) return res;
   const type = res.headers.get('content-type') || '';
   if (!type.includes('text/html')) return res;
   const html = await res.text();
-  if (html.includes('alert-button.js')) return new Response(html, { status: res.status, headers: res.headers });
+  const extra = (html.includes('alert-button.js') ? '' : ALERT_TAG) +
+    (html.includes('app.js') ? '' : HEADER_TAG);
+  if (!extra) return new Response(html, { status: res.status, headers: res.headers });
   const headers = new Headers(res.headers);
   headers.delete('content-length');
-  return new Response(html.replace(/<\/body>/i, ALERT_TAG + '</body>'), { status: res.status, headers });
+  return new Response(html.replace(/<\/body>/i, extra + '</body>'), { status: res.status, headers });
 }
 
 const LANGS = ['ar', 'tr', 'en', 'ru', 'fa', 'de', 'fr', 'es', 'ur'];
