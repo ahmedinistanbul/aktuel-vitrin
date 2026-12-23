@@ -1193,6 +1193,7 @@ const pathFor = (route, lang) => {
   if (route.kind === 'calendar') return `${base}calendar/`;
   if (route.kind === 'monthly') return `${base}prices/`;
   if (route.kind === 'best') return `${base}best/`;
+  if (route.kind === 'stores') return `${base}stores/`;
   if (route.kind === 'compare') return `${base}compare/${route.slug}/`;
   if (route.kind === 'drops') return `${base}drops/`;
   if (route.kind === 'baskets') return `${base}baskets/`;
@@ -1986,7 +1987,7 @@ const NAV_TOGGLE = (lang) => `<button class="navtoggle" type="button" aria-expan
 // on the home page: the stores, the baskets, the best deals, the drops page when it
 // is live, the price index, the catalogue calendar, the list and search.
 const STORE_LINKS = (lang) => ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('');
-const PAGE_LINKS = (lang, t) => `<a href="${esc(pathFor({ kind: 'baskets' }, lang))}">${esc(t.baskets)}</a><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a>${dropsReady() ? `<a href="${esc(pathFor({ kind: 'drops' }, lang))}">${esc((DROPS_T[lang] || DROPS_T.en).name)}</a>` : ''}<a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a>`;
+const PAGE_LINKS = (lang, t) => `<a href="${esc(pathFor({ kind: 'stores' }, lang))}">${esc(t.allStores)}</a><a href="${esc(pathFor({ kind: 'baskets' }, lang))}">${esc(t.baskets)}</a><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a>${dropsReady() ? `<a href="${esc(pathFor({ kind: 'drops' }, lang))}">${esc((DROPS_T[lang] || DROPS_T.en).name)}</a>` : ''}<a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a>`;
 // The header row has 1132px of usable width at the widest breakpoint, and the
 // store names differ a lot in length (Şok against Happy Center). The row used to
 // take all twenty stores and ran past the edge: on the live home page the last
@@ -2003,6 +2004,7 @@ const NAV_STORE_WIDTH = 470;
 const HEAD_NAV = (lang, t) => {
   const stores = ACTIVE_STORES();
   const pages = [
+    { href: pathFor({ kind: 'stores' }, lang), label: t.allStores },
     { href: pathFor({ kind: 'baskets' }, lang), label: t.baskets },
     { href: pathFor({ kind: 'best' }, lang), label: t.bestDeals },
     ...(dropsReady() ? [{ href: pathFor({ kind: 'drops' }, lang), label: (DROPS_T[lang] || DROPS_T.en).name }] : []),
@@ -2036,7 +2038,7 @@ function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead
   const isHome = route.kind === 'home';
   // Stage 1 of the redesign: the home page carries the new system, every other page
   // keeps the stylesheet it was built with until its own stage lands.
-  const MODERN = ['home', 'store', 'cat', 'search', 'best', 'deals', 'page'].includes(route.kind);
+  const MODERN = ['home', 'store', 'cat', 'search', 'best', 'deals', 'page', 'stores'].includes(route.kind);
   const linkIn = (l) => (route.kind === 'search' ? staplePath(route.q, l) : pathFor(route, l));
   const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(SITE + linkIn(l))}">`).join('\n');
   // hreflang removed: on the offer page every language resolves to the same document
@@ -2075,7 +2077,7 @@ function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead
 // A page with no offer grid has nothing to filter: the price index and the other
 // summary pages were shipping the filter button and "No offers match" under their
 // own content, which reads as a page that failed to load its offers.
-const NO_GRID = ['calendar', 'list', 'searchIndex', 'monthly', 'best', 'brand', 'baskets'].includes(scope);
+const NO_GRID = ['calendar', 'list', 'searchIndex', 'monthly', 'best', 'brand', 'baskets', 'stores'].includes(scope);
   const storeChips = `<button class="chip" data-f-store="" aria-pressed="true">${esc(t.allStores)}</button>` +
     ACTIVE_STORES().map((s) => ({ s, n: chipOffers.filter((o) => o.store === s.id).length }))
       .filter((x) => x.n > 0)
@@ -2229,6 +2231,7 @@ ${NAV_TOGGLE(lang)}</div></header>`}
   </aside><div class="main-col">` : ''}
   ${scope === 'searchIndex' ? searchIndexBlock(lang) : scope === 'baskets' ? basketsBlock(lang) : scope === 'brand' ? brandBlock(lang, route) : scope === 'best' ? bestBlock(lang) : scope === 'compare' ? compareBlock(lang, route) : scope === 'drops' ? dropsBlock(lang) : scope === 'monthly' ? monthlyBlock(lang) : scope === 'calendar' ? calendarTable(lang) : scope === 'list' ? `<section id="list-root" class="listpage"></section>` : scope === 'catalog' || MODERN ? '' : `<section class="controls">
     <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}"></label>
+  ${body || ''}
     ${NO_GRID ? '' : `<button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>${esc(t.filter)}</span><span class="fcount" id="fcount" hidden>0</span></button>`}
   </section>`}
   ${MODERN || (scope === 'store' || scope === 'catalog' || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets') ? '' : `<div class="chips storerow">${storeChips}</div>`}
@@ -2325,7 +2328,7 @@ const compareGroupOf = (offer) => {
 // arbitrary query, so these are the queries that get a real, server-rendered, linkable
 // page: the ones the chains' own titles say people are buying.
 const SEARCH_TERMS = topTerms(data.offers, { limit: 40 });
-const routes = [{ kind: 'home' }, { kind: 'calendar' }, { kind: 'list' }, { kind: 'searchIndex' }, { kind: 'monthly' }, { kind: 'best' }, ...(dropsReady() ? [{ kind: 'drops' }] : []), { kind: 'baskets' }];
+const routes = [{ kind: 'home' }, { kind: 'stores' }, { kind: 'calendar' }, { kind: 'list' }, { kind: 'searchIndex' }, { kind: 'monthly' }, { kind: 'best' }, ...(dropsReady() ? [{ kind: 'drops' }] : []), { kind: 'baskets' }];
 for (const lp of LEGAL_PAGES) routes.push({ kind: 'legal', slug: lp.slug });
 // A comparison page per group that two chains actually sell. Not in the sitemap:
 // the site's index should not fill up with thin pages.
@@ -2995,7 +2998,7 @@ for (const lang of LANGS) {
     if (route.lang && route.lang !== lang) continue;
     if (route.kind === 'legal') continue;
     const offers = route.kind === 'search' ? offersFor(route, lang) : sortOffers(offersFor(route));
-    let h1 = t.h1, lead = t.lead, title, desc, scope = 'all';
+    let h1 = t.h1, lead = t.lead, title, desc, scope = 'all', body;
     if (route.kind === 'deals') {
       scope = 'deals';
       h1 = lang === 'ar' ? `خصومات \u2066${route.band}%\u2069 وأكثر` : lang === 'tr' ? `%${route.band} ve üzeri indirimler` : lang === 'ru' ? `Скидки ${route.band}% и больше` : `${route.band}% off and more`;
@@ -3048,6 +3051,31 @@ for (const lang of LANGS) {
       lead = ct.title + ' — ' + (cg ? cg.stores.size : 0) + ' ' + (lang === 'ar' ? 'متاجر' : lang === 'tr' ? 'market' : lang === 'ru' ? 'магазина' : 'shops');
       title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
+    } else if (route.kind === 'stores') {
+      // Every chain we read, as one page of plain HTML links. This is the crawl door:
+      // a store's offers used to be reachable only from the home page's store row and
+      // the More menu, and the audit on 21 Dec found ten pages indexed out of 15,449
+      // with none of them from the sitemap. A list of links to every store, linked
+      // from the header and the footer, gives a crawler a way in that does not depend
+      // on JavaScript or on a menu that opens.
+      scope = 'stores';
+      h1 = t.allStores;
+      const storeCount = ACTIVE_STORES().length;
+      lead = lang === 'ar'
+        ? `كل المتاجر اللي بنقرا كتالوجاتها (${storeCount})، وكل واحد بلينك لصفحة عروضه.`
+        : lang === 'tr'
+          ? `Kataloglarını okuduğumuz tüm marketler (${storeCount}), her biri fırsat sayfasına bağlantılı.`
+          : lang === 'ru'
+            ? `Все магазины, чьи каталоги мы читаем (${storeCount}), каждый со ссылкой на свои акции.`
+            : `Every store whose catalogue we read (${storeCount}), each with a link to its own offers.`;
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+      const rows = ACTIVE_STORES().map((st) => {
+        const n = data.offers.filter((o) => o.store === st.id).length;
+        const note = (st.catalogNote && st.catalogNote[lang]) || '';
+        return `<li><a href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}"><b>${esc(st.name)}</b><span class="n">${n}</span></a><p>${esc(note)}</p></li>`;
+      }).join('');
+      body = `<ul class="store-list">${rows}</ul>`;
     } else if (route.kind === 'best') {
       scope = 'best';
       h1 = t.bestDeals;
@@ -3167,7 +3195,7 @@ for (const lang of LANGS) {
     // A paginated page still knows how many offers the whole list holds, so its
     // chips and header count the list, not the forty cards in front of the reader.
     const allOffers = route.kind === 'page' ? pagePool(route) : undefined;
-    const html = pageShell({ lang, route, title, desc, h1, lead, offers, allOffers, scope });
+    const html = pageShell({ lang, route, title, desc, body, h1, lead, offers, allOffers, scope });
     const dir = 'dist' + pathFor(route, lang);
     mkdirSync(dir, { recursive: true });
     checkInlineScripts(html, dir + 'index.html');
