@@ -275,8 +275,10 @@ ${alts}
 .pv-crumbs{font-size:14px;margin-block:4px 14px;text-align:start}
 .pv-crumbs a{color:inherit}
 .pv-offer{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
-.pv-media{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:220px}
-.pv-media img{display:block;width:100%;height:auto;max-height:360px;object-fit:contain}
+.pv-media{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:8px}
+/* The box hugs the picture: the old page's card was the size of the image, and the
+   prototype's white plate with a small picture in it was half of what the audit saw. */
+.pv-media img{display:block;width:auto;height:auto;max-width:100%;max-height:340px;margin:auto}
 .pv-body{min-width:0;text-align:start}
 .pv-row1{display:flex;gap:8px;align-items:center;font-size:13px;color:#5f6e64}
 .pv-title{margin:8px 0 6px;font-size:24px;line-height:1.3;text-align:start}
