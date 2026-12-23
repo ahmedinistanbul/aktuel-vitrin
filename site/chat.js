@@ -14,7 +14,16 @@
   var BADGE = { bim: 'B\u0130M', sok: '\u015eok', bizimtoptan: 'Bizim Toptan', happy: 'Happy Center', mopas: 'Mopa\u015f',
     a101: 'A101', migros: 'Migros', macrocenter: 'Macrocenter', gurmar: 'G\u00fcrmar', carrefoursa: 'CarrefourSA',
     tarimkredi: 'Tar\u0131m Kredi', yunus: 'Yunus Market', rossmann: 'Rossmann', hakmarexpress: 'Hakmar Express',
-    gratis: 'Gratis', watsons: 'Watsons', kimmarket: 'Kim Market', teknosa: 'Teknosa', vatan: 'Vatan Bilgisayar', ikea: 'IKEA' };
+    gratis: 'Gratis', watsons: 'Watsons', kimmarket: 'Kim Market', teknosa: 'Teknosa', vatan: 'Vatan Bilgisayar', ikea: 'IKEA',
+    // A chain missing from this table printed its raw id ("cagri") under every result.
+    // The page carries the full table from data/chains.json in data-stores, and that
+    // table is merged over this one, so a chain added tomorrow needs no edit here.
+    cagri: '\u00c7a\u011fr\u0131 Market', flormar: 'Flormar', karaca: 'Karaca', koctas: 'Ko\u00e7ta\u015f',
+    metro: 'Metro', onurmarket: 'Onur Market', mediamarkt: 'MediaMarkt', decathlon: 'Decathlon' };
+  try {
+    var STORE_MAP = JSON.parse(document.body.getAttribute('data-stores') || '{}');
+    for (var sk in STORE_MAP) if (STORE_MAP[sk]) BADGE[sk] = STORE_MAP[sk];
+  } catch (e) {}
   var history = [];
   var lastIds = [];
   var lastAskIds = [];
@@ -180,8 +189,8 @@
     return '<div class="askitems">' + items.map(function (o) {
       return '<a class="askitem" href="' + offerPath(o.id) + '">' +
         thumb(o) +
-        '<span class="ameta"><b>' + esc(o.title) + '</b><span class="astore">' + esc(o.store_name || o.store) + (o.brand ? ' \u00b7 ' + esc(o.brand) : '') + '</span></span>' +
-        '<span class="aprice">' + money(o.price) + '</span></a>';
+        '<span class="ameta"><b>' + esc(o.title) + '</b><span class="astore">' + esc(o.store_name || BADGE[o.store] || o.store) + (o.brand ? ' \u00b7 ' + esc(o.brand) : '') + '</span></span>' +
+        '<span class="aprice">' + money(o.price) + (o.unit_line ? '<span class="aunit">' + esc(o.unit_line) + '</span>' : '') + '</span></a>';
     }).join('') + '</div>';
   }
   if (askForm) askForm.addEventListener('submit', function (e) {

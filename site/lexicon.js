@@ -108,6 +108,11 @@
     've', 'ile', 'var', 'yok', 'mi', 'mı', 'mu', 'mü', 'bu', 'şu', 'ne', 'kaç', 'kadar', 'fiyat', 'fiyatı', 'ucuz',
     'ucuzu', 'en', 'taze', 'iyi', 'güzel', 'bir', 'iki', 'hafta', 'haftanın', 'indirim', 'indirimli', 'fırsat',
     'fırsatları', 'almak', 'istiyorum', 'lütfen', 'göster', 'hangi', 'daha', 'olan', 'için', 'adet',
+    // Where to look is not what to buy: "which store has the cheapest milk" answered
+    // the brand "Has", and "cheapest olive oil on the site" lost its phrase to the
+    // trailing "on the site".
+    'store', 'stores', 'shop', 'shops', 'site', 'sites', 'online', 'مافي', 'عاوز',
+    'الموقع', 'موقع', 'السوق', 'سوق', 'مافيش', 'عايزة',
   ];
   var STOP = {};
   STOP_LIST.forEach(function (w) { STOP[norm(w)] = 1; });

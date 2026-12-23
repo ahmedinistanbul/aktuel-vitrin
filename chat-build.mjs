@@ -48,6 +48,12 @@ const STORES = (() => {
   return STORE_ORDER.filter((id) => have.has(id))
     .map((id) => [id, (CHAINS[id] && CHAINS[id].name) || STORE_NAMES[id] || id]);
 })();
+// The chat draws each chain's badge from a table of its own, and a chain that table
+// did not know printed its raw id ("cagri") under the result. The page now carries the
+// names from data/chains.json, which is where every chain is declared, so a chain added
+// there is named in the chat without another edit.
+const STORE_MAP_JSON = JSON.stringify(Object.fromEntries(
+  Object.entries(CHAINS).filter(([, c]) => c && c.name).map(([id, c]) => [id, c.name])));
 const NAV_WORDS = {
   ar: { best: 'أقوى الخصومات', monthly: 'مؤشر الأسعار' },
   en: { best: 'Biggest discounts', monthly: 'Price index' },
@@ -155,7 +161,7 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${pathFor
 <link rel="stylesheet" href="${asset('chat.css')}">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Rubi","inLanguage":"${t.htmlLang}","isPartOf":{"@type":"WebSite","name":"${esc(BRAND[lang])}","url":"https://aktuel-vitrin.pages.dev"}}</script>
 </head>
-<body data-api="${API}" data-lang="${lang}">
+<body data-api="${API}" data-lang="${lang}" data-stores='${esc(STORE_MAP_JSON)}'>
 <header class="site-head"><div class="wrap head-in">
   <a class="brand" href="${pathFor(lang, 'home')}"><span class="dot">₺</span>${esc(BRAND[lang] || BRAND.tr)}</a>
   <nav class="head-nav">${STORES.map(([id, name]) => `<a href="${lang === 'ar' ? '' : '/' + lang}/store/${id}/">${name}</a>`).join('')}<a href="${lang === 'ar' ? '' : '/' + lang}/best/">${NAV_WORDS[lang].best}</a><a href="${lang === 'ar' ? '' : '/' + lang}/prices/">${NAV_WORDS[lang].monthly}</a><a href="${pathFor(lang, 'home')}">${t.home}</a><a href="${pathFor(lang, 'home')}baskets/">${t.chat}</a></nav>

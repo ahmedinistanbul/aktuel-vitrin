@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import vm from 'node:vm';
 import { buildThumbs } from './scripts/thumbs.mjs';
+import { matchAll, sameProduct } from './pipeline/match.mjs';
 import { plannedBaseFiles } from './scripts/budget.mjs';
 import { largeImage, chainMaxWidth } from './pipeline/images.mjs';
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, rmSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
@@ -401,6 +402,10 @@ const LANGS = ['ar', 'en', 'tr', 'ru', 'fa', 'de', 'fr', 'es', 'ur'];
 // 576 brand pages, 439 paginated pages, 47 catalogue pages, 11 search pages, 9 deal
 // bands, 449 category pages, 12 top-level pages.
 const TOP_ONLY = ['fa', 'de', 'fr', 'es', 'ur'];
+// The languages a comparison page exists in. The five top-only languages render the
+// pages a visitor lands on and nothing deeper, so /fa/compare/<slug>/ is a 404: the
+// sitemap and every hreflang alternate must name only the four that are built.
+const COMPARE_LANGS = LANGS.filter((l) => !TOP_ONLY.includes(l));
 const TOP_KINDS = new Set(['home', 'stores', 'compareHub', 'legal', 'calendar', 'list', 'monthly', 'best', 'drops', 'baskets', 'searchIndex', 'chat']);
 const DEEP_KINDS = 'store|brand|page|catalog|deals|search|compare|category';
 // A store page and its pagination, the two kinds the top-only languages do build.
@@ -1383,6 +1388,14 @@ const RU_STORE_NOTES = {
   koctas: 'Акции Koçtaş',
 };
 for (const st of STORES) if (st.catalogNote && RU_STORE_NOTES[st.id]) st.catalogNote.ru = RU_STORE_NOTES[st.id];
+// The chat's badge table, built from the same two sources the cards use, so a chain
+// added to data/chains.json is named in the chat as well as on its own page.
+const storeNamesJson = () => {
+  const names = {};
+  for (const [id, cfg] of Object.entries(CHAINS_CFG)) if (cfg && cfg.name) names[id] = cfg.name;
+  for (const [id, n] of Object.entries(STORE_BADGE)) if (!names[id]) names[id] = n;
+  return JSON.stringify(names);
+};
 const STORE_BY_ID = Object.fromEntries(STORES.map((x) => [x.id, x]));
 // One way to name a chain, used by the cards, the menus and the store page body. A name
 // that is only the id is not a name: data/chains.json carries the display name of every
@@ -2030,6 +2043,14 @@ const chainColor = (id) => {
 const SAVE_T = { ar: 'توفير', tr: 'Tasarruf', en: 'Save', ru: 'Экономия' };
 const CHEAP_T = { ar: 'أرخص عند', tr: 'Daha ucuz:', en: 'Cheaper at', ru: 'Дешевле в' };
 const DISC_T = { ar: 'الخصم', tr: 'İndirim', en: 'Discount', ru: 'Скидка' };
+// A weekly fall and a discount off the old price are two different claims and they sit
+// side by side on the same card, so each carries its own word: "−17%" is the chain's
+// discount, "↓ 8% نزل" is our own reading against the last price we saw.
+const DROP_WORD = { ar: 'نزل', en: 'fell', tr: 'düştü', ru: 'упал', de: 'gesunken', fr: 'baisse', es: 'bajó', fa: 'کاهش', ur: 'کمی' };
+const STORES_T = {
+  ar: 'في {n} متاجر', en: 'in {n} shops', tr: '{n} markette', ru: 'в {n} магазинах',
+  de: 'in {n} Märkten', fr: 'dans {n} magasins', es: 'en {n} tiendas', fa: 'در {n} فروشگاه', ur: '{n} اسٹورز میں',
+};
 const RUBI_T = {
   ar: 'قل ميزانيتك، ويبني لك سلة من عروض هذا الأسبوع.',
   tr: 'Bütçeni söyle, bu haftanın fırsatlarından sepet kursun.',
@@ -2074,6 +2095,12 @@ function cardModern(o, lang, opts = {}) {
   const save = o.old_price && Number(o.old_price) > Number(o.price) ? Number(o.old_price) - Number(o.price) : 0;
   const per = perUnitOf(o);
   const cheaper = cheapestSameProduct(o);
+  // The fall since the last reading, and how many chains carry this product. Both are
+  // already computed for the drops page and the comparison pages; the card is the first
+  // place a visitor meets them.
+  const fall = priceDeltaOf(o);
+  const fallPct = fall && fall.delta !== null && fall.delta < 0 && fall.pct !== null ? Math.abs(fall.pct) : null;
+  const group = compareGroupOf(o);
   const cheaperSt = cheaper ? STORE_BY_ID[cheaper.store] : null;
   const link = opts.link === false ? null : href;
   // The link around the picture needs a name of its own (the image is decorative and
@@ -2096,11 +2123,12 @@ function cardModern(o, lang, opts = {}) {
   return `<article class="card">
   <a class="card__plate"${link ? ` href="${esc(href)}" aria-label="${esc(plateName)}"` : ''} tabindex="-1">
     ${o.discount_pct ? `<span class="badge-off num">\u2212${esc(String(o.discount_pct))}%</span>` : ''}
+    ${fallPct !== null ? `<span class="badge-drop num">\u2193 ${esc(String(fallPct).replace('.', ','))}% <b>${esc(DROP_WORD[lang] || DROP_WORD.en)}</b></span>` : ''}
     ${src ? `<img src="${esc(src)}"${srcset} alt="" width="400" height="300"${cardSeq >= 0 && cardSeq < 2 ? ' loading="eager" fetchpriority="high"' : ' loading="lazy"'} decoding="async" onerror="this.onerror=null;this.classList.add('broken')">` : ''}
     <span class="thumb-ph"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21 3 16.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg><b>${esc(o.title)}</b></span>
   </a>
   <div class="card__body">
-    <div class="store"><span class="store__dot" style="background:${esc(chainColor(o.store))}"></span><b>${esc(badgeName(o))}</b></div>
+    <div class="store"><span class="store__dot" style="background:${esc(chainColor(o.store))}"></span><b>${esc(badgeName(o))}</b>${group && group.stores.size > 1 ? `<a class="card__stores" href="${esc(pathFor({ kind: 'compare', slug: group.slug }, lang))}">${esc((STORES_T[lang] || STORES_T.en).replace('{n}', String(group.stores.size)))}</a>` : ''}</div>
     ${o.brand ? `<div class="brandline">${esc(o.brand)}</div>` : '<div class="brandline"></div>'}
     <h2 class="card__title">${link ? `<a href="${esc(href)}">${esc(o.title)}</a>` : esc(o.title)}</h2>
     ${(() => {
@@ -2299,14 +2327,24 @@ function compareBlock(lang, route) {
   const t = COMPARE_T[lang] || COMPARE_T.en;
   if (!g) return `<section class="cmp"><p class="muted">${esc(t.none)}</p></section>`;
   const rows = g.offers.slice().sort((a, b) => Number(a.price) - Number(b.price));
-  const cheapest = rows[0];
+  // A row whose pack size differs from the group's reference is unit price only: the
+  // shelf prices of a 35 g bar and an 840 g box are not a comparison, and the "cheaper
+  // than" line would be a false claim about two different purchases.
+  const tierOf = (o) => (g.tier ? (g.tier.get(o.id) || 2) : 1);
+  const priced = rows.filter((o) => tierOf(o) === 1);
+  const cheapest = priced[0] || null;
   const stName = (id) => storeMeta(id).name;
   const body = rows.map((o, i) => {
-    const diff = Number(o.price) - Number(cheapest.price);
-    const cls = i === 0 ? ' class="best"' : '';
+    const unitOnly = tierOf(o) === 2;
+    const isBest = cheapest && o.id === cheapest.id;
+    const diff = cheapest ? Number(o.price) - Number(cheapest.price) : 0;
+    const cls = isBest ? ' class="best"' : '';
+    const priceCell = unitOnly
+      ? `<b>${o.unit_price ? esc(moneyParts(o.unit_price.value, lang).num) + ' ₺/' + esc(o.unit_price.unit) : '—'}</b><span class="cmp-diff">${esc(t.unitOnly)}</span>`
+      : `<b>${esc(money(o.price, lang))}</b>${diff > 0 ? `<span class="cmp-diff">${esc(t.save.replace('{s}', stName(cheapest.store)).replace('{d}', money(diff, lang)))}</span>` : ''}`;
     return `<tr${cls}>
-<td><span class="cmp-store">${esc(stName(o.store))}</span>${i === 0 ? ` <span class="cmp-flag">${esc(t.cheapest)}</span>` : ''}</td>
-<td class="cmp-price"><b>${esc(money(o.price, lang))}</b>${diff > 0 ? `<span class="cmp-diff">${esc(t.save.replace('{s}', stName(cheapest.store)).replace('{d}', money(diff, lang)))}</span>` : ''}</td>
+<td><span class="cmp-store">${esc(stName(o.store))}</span>${isBest ? ` <span class="cmp-flag">${esc(t.cheapest)}</span>` : ''}</td>
+<td class="cmp-price">${priceCell}</td>
 <td>${o.unit_price ? esc(moneyParts(o.unit_price.value, lang).num) + ' ₺/' + esc(o.unit_price.unit) : '—'}</td>
 <td>${o.discount_pct ? '−' + esc(o.discount_pct) + '%' : '—'}</td>
 <td class="cmp-read">${esc(String(o.read_at || '').slice(0, 10))}</td>
@@ -2605,8 +2643,12 @@ function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead
   // Store pages and their pagination now exist in these languages too, so they are left
   // alone; offer links are untouched because the edge serves those in every language.
   if (TOP_ONLY.includes(lang)) {
-    const deep = new RegExp(`href="/${lang}/(?:brand|page|catalog|deals|search|compare)/`, 'g');
-    body = String(body || '').replace(deep, 'href="/en/');
+    // The segment has to survive the rewrite: the old pattern matched "compare/" as
+    // part of the match and replaced it with "en/", so every group link on the German,
+    // French, Spanish, Persian and Urdu hubs pointed at /en/<slug>/ and 404'd - 295 of
+    // them on /de/compare/ alone. Keep the segment, move only the language.
+    const deep = new RegExp(`href="/${lang}/(brand|page|catalog|deals|search|compare)/`, 'g');
+    body = String(body || '').replace(deep, 'href="/en/$1/');
   }
   const t = T[lang];
   const isHome = route.kind === 'home';
@@ -2739,7 +2781,7 @@ window.__idxFetch=window.__idxFetch||{};window.__idxFetch[url]=fetch(url,{creden
 })();
 </script>` : ''}
 </head>
-<body data-api="${CHAT_API}" data-lang="${lang}" data-design="${MODERN ? 'v2' : 'v1'}">
+<body data-api="${CHAT_API}" data-lang="${lang}" data-design="${MODERN ? 'v2' : 'v1'}" data-stores='${esc(storeNamesJson())}'>
 ${cookieBar(lang)}
 <a class="skip" href="#main">${esc(lang === 'ar' ? 'تخطَّ إلى المحتوى' : lang === 'tr' ? 'İçeriğe geç' : lang === 'ru' ? 'Перейти к содержимому' : lang === 'de' ? 'Zum Inhalt springen' : lang === 'fr' ? 'Aller au contenu' : lang === 'ur' ? 'مواد پر جائیں' : lang === 'fa' ? 'رفتن به محتوا' : 'Skip to content')}</a>
 ${MODERN ? `<header class="site-head"><div class="wrap site-head__in">
@@ -2875,21 +2917,60 @@ for (const o of data.offers) {
   const g = COMPARE.get(k);
   if (!g.stores.has(o.store)) { g.offers.push(o); g.stores.add(o.store); }
 }
+// Two rules, and the page takes the union. The literal key above is exact and cheap but
+// blind to word order, so "Dalin Kolay Tarama Bebek Şampuanı" and "Dalin Bebek Şampuanı
+// Kolay Tarama" never met: 295 groups measured on 23 Dec. pipeline/match.mjs is the rule
+// the ingest already uses - brand, two shared type words, no word on one side only, size
+// within 3% - and it finds the same product written differently. It runs second and only
+// on offers the exact key left ungrouped, so it can add a page and never move one.
+const MATCH = matchAll(data.offers);
+const CLUSTERS = [];
+const assigned = new Set();
+for (const g of COMPARE.values()) {
+  if (g.stores.size < 2) continue;
+  g.offers.sort((a, b) => Number(a.price) - Number(b.price));
+  CLUSTERS.push({ slug: g.slug, offers: g.offers, stores: g.stores, source: 'key' });
+  for (const o of g.offers) assigned.add(o.id);
+}
+let fromMatcher = 0;
+for (const group of MATCH.groups) {
+  const free = group.filter((o) => !assigned.has(o.id));
+  if (free.length < 2) continue;
+  const stores = new Set(free.map((o) => o.store));
+  if (stores.size < 2) continue;
+  free.sort((a, b) => Number(a.price) - Number(b.price));
+  // The slug comes from the cheapest member's own words, not from the member ids: an id
+  // list changes every time a chain drops a row, and every one of these pages is in the
+  // sitemap now, so a churning URL costs an index entry each build.
+  const slug = cmpSlug(`m|${cmpStrip(free[0].title)}|${cmpFold(free[0].unit || '')}`);
+  if (CLUSTERS.some((c) => c.slug === slug)) continue;
+  CLUSTERS.push({ slug, offers: free, stores, source: 'matcher' });
+  for (const o of free) assigned.add(o.id);
+  fromMatcher++;
+}
 // Only a group that is still sold by two chains gets a page: one that shrank to a
 // single store after a catalogue update stops existing rather than showing a table
 // with one row in it.
 const COMPARE_BY_SLUG = new Map();
-for (const g of COMPARE.values()) {
-  if (g.stores.size < 2) continue;
-  g.offers.sort((a, b) => Number(a.price) - Number(b.price));
-  COMPARE_BY_SLUG.set(g.slug, g);
+for (const c of CLUSTERS) {
+  if (c.stores.size < 2) continue;
+  // Which rows may show a shelf price. A member in a different pack size may only ever
+  // show a per-unit price: 35 g beside 840 g reads as a bargain when it is not one.
+  const ref = c.offers[0];
+  c.tier = new Map();
+  for (const o of c.offers) {
+    if (o.id === ref.id) { c.tier.set(o.id, 1); continue; }
+    const r = sameProduct(ref, o, MATCH.brandSet, MATCH.vocab);
+    c.tier.set(o.id, r && r.tier === 1 ? 1 : 2);
+  }
+  COMPARE_BY_SLUG.set(c.slug, c);
 }
-console.log(`compare: ${COMPARE_BY_SLUG.size} groups sold by two or more chains`);
+console.log(`compare: ${COMPARE_BY_SLUG.size} groups sold by two or more chains (${fromMatcher} added by the matcher)`);
 const COMPARE_T = {
-  ar: { title: 'مقارنة بين المتاجر', store: 'المتجر', price: 'السعر', unit: 'سعر الوحدة', disc: 'الخصم', read: 'آخر قراءة', cheapest: 'الأرخص', save: 'أرخص من {s} بفرق {d}', add: 'أضف للسلة', none: 'مفيش منتج متطابق في أكتر من متجر دلوقتي.' },
-  en: { title: 'Compare the shops', store: 'Shop', price: 'Price', unit: 'Unit price', disc: 'Discount', read: 'Last read', cheapest: 'Cheapest', save: 'Cheaper than {s} by {d}', add: 'Add to basket', none: 'No product is sold by more than one shop right now.' },
-  tr: { title: 'Marketleri karşılaştır', store: 'Market', price: 'Fiyat', unit: 'Birim fiyat', disc: 'İndirim', read: 'Son okuma', cheapest: 'En ucuz', save: '{s} mağazasından {d} daha ucuz', add: 'Sepete ekle', none: 'Şu anda birden fazla markette satılan ürün yok.' },
-  ru: { title: 'Сравнить магазины', store: 'Магазин', price: 'Цена', unit: 'Цена за единицу', disc: 'Скидка', read: 'Последнее чтение', cheapest: 'Дешевле всего', save: 'Дешевле, чем в {s}, на {d}', add: 'В корзину', none: 'Сейчас нет товара, который продают больше одного магазина.' },
+  ar: { title: 'مقارنة بين المتاجر', store: 'المتجر', price: 'السعر', unit: 'سعر الوحدة', disc: 'الخصم', read: 'آخر قراءة', cheapest: 'الأرخص', save: 'أرخص من {s} بفرق {d}', add: 'أضف للسلة', unitOnly: 'سعر الوحدة فقط (حجم مختلف)', none: 'مفيش منتج متطابق في أكتر من متجر دلوقتي.' },
+  en: { title: 'Compare the shops', store: 'Shop', price: 'Price', unit: 'Unit price', disc: 'Discount', read: 'Last read', cheapest: 'Cheapest', save: 'Cheaper than {s} by {d}', add: 'Add to basket', unitOnly: 'Unit price only (different size)', none: 'No product is sold by more than one shop right now.' },
+  tr: { title: 'Marketleri karşılaştır', store: 'Market', price: 'Fiyat', unit: 'Birim fiyat', disc: 'İndirim', read: 'Son okuma', cheapest: 'En ucuz', save: '{s} mağazasından {d} daha ucuz', add: 'Sepete ekle', unitOnly: 'Yalnızca birim fiyat (farklı boy)', none: 'Şu anda birden fazla markette satılan ürün yok.' },
+  ru: { title: 'Сравнить магазины', store: 'Магазин', price: 'Цена', unit: 'Цена за единицу', disc: 'Скидка', read: 'Последнее чтение', cheapest: 'Дешевле всего', save: 'Дешевле, чем в {s}, на {d}', add: 'В корзину', unitOnly: 'Только цена за единицу (другой размер)', none: 'Сейчас нет товара, который продают больше одного магазина.' },
 };
 const compareGroupOf = (offer) => {
   const k = compareKeyOf(offer);
@@ -4211,6 +4292,13 @@ function checkInlineScripts(html, where) {
   }
 }
 
+// The build is 92% of the pipeline step and the run log only ever said how long the
+// whole thing took, so a slow build could not be attributed. These four lines print the
+// phases as they end: pictures, pages, data, sitemap. Nothing here changes what is
+// written, and each number is wall clock in seconds.
+const PHASE0 = Date.now();
+const phase = (name) => console.log(`phase ${name}: ${Math.round((Date.now() - PHASE0) / 1000)}s`);
+phase('pictures');
 let pages = 0;
 for (const lang of LANGS) {
   const t = T[lang];
@@ -4462,6 +4550,7 @@ for (const lang of LANGS) {
     pages++;
   }
 }
+phase('pages');
 
 // data + robots + sitemap
 writeFileSync('dist/data/offers.json', JSON.stringify(data));
@@ -4706,6 +4795,7 @@ for (const [b, obj] of [...byLetter.entries()].sort()) {
   idxBytes += Buffer.byteLength(body);
   idxMax = Math.max(idxMax, Buffer.byteLength(body));
 }
+phase('data');
 console.log(`search index: ${byLetter.size} files, ${Math.round(idxBytes / 1024)} KB, largest ${Math.round(idxMax / 1024)} KB, ${wordIndex.size} words`);
 let moreBytes = 0, moreMax = 0;
 for (const [b, obj] of [...byMore.entries()].sort()) {
@@ -4757,9 +4847,11 @@ for (const route of routes) {
   // A search result page is a way in, not a page to index: it was 83 of the sitemap's
   // 14,795 URLs and every one of them is a duplicate of the offers it lists.
   if (route.kind === 'search' || route.kind === 'searchIndex') continue;
+  // A comparison page is built for four languages, so its alternates are those four.
+  const langs = route.kind === 'compare' ? COMPARE_LANGS : LANGS;
   const sitemapLink = (l) => (route.kind === 'search' ? SITE + staplePath(route.q, l) : url(route, l));
-  const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${sitemapLink(l)}"/>`).join('\n');
-  for (const l of LANGS) {
+  const alts = langs.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${sitemapLink(l)}"/>`).join('\n');
+  for (const l of langs) {
     if (route.kind === 'search' && route.lang !== l) continue;
     urls.push(`  <url>\n    <loc>${sitemapLink(l)}</loc>\n    <lastmod>${lastmodOf(route)}</lastmod>\n${alts}\n  </url>`);
   }
@@ -5547,11 +5639,14 @@ for (let i = 0; i < jobs.length; i += 40) {
 // the build ran.
 const allUrls = [];
 for (const route of routes) {
-  // Comparison pages are a utility, not content: they stay out of the sitemap.
-  if (route.kind === 'compare') continue;
+  // Comparison pages used to stay out of the sitemap as "a utility, not content". They
+  // are the only pages that answer "which chains carry this product, at what price",
+  // the hub links every one of them, and a page nothing indexes is a page nobody
+  // arrives at: measured 23 Dec, 0 of the sitemap's 256,743 URLs were a comparison.
+  const langs = route.kind === 'compare' ? COMPARE_LANGS : LANGS;
   const sitemapLink = (l) => (route.kind === 'search' ? SITE + staplePath(route.q, l) : url(route, l));
-  const alts = LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${sitemapLink(l)}"/>`).join('\n');
-  for (const l of LANGS) {
+  const alts = langs.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${sitemapLink(l)}"/>`).join('\n');
+  for (const l of langs) {
     if (route.kind === 'search' && route.lang !== l) continue;
     if (TOP_ONLY.includes(l) && !TOP_KINDS.has(route.kind) && !STORE_KIND(route)) continue;
     allUrls.push(`  <url>\n    <loc>${sitemapLink(l)}</loc>\n    <lastmod>${lastmodOf(route)}</lastmod>\n${alts}\n  </url>`);
@@ -5587,7 +5682,9 @@ if (process.env.SITEMAP === '1') {
   writeFileSync('dist/sitemap.xml', `${xmlHead}\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexBody}\n</sitemapindex>\n`);
   console.log(`sitemap index: ${parts.length} files, ${allUrls.length} urls`);
 }
+phase('sitemap');
 console.log(`built ${offerPages} offer pages (${ONLY.join(',')}), sitemap urls ${allUrls.length}`);
+phase('total');
 
 
 

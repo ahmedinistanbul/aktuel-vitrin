@@ -110,7 +110,15 @@
   }
 
   var q = termFromUrl();
-  if (!q) { root.hidden = true; return; }
+  if (!q) {
+    // The six .sk-card blocks are the loading state for a query. With no query nothing
+    // is loading, and they filled the whole first screen above the popular terms, which
+    // are the only content this page has. A reader without JavaScript keeps them.
+    var skel0 = document.getElementById('search-skel');
+    if (skel0 && skel0.parentNode) skel0.parentNode.removeChild(skel0);
+    root.hidden = true;
+    return;
+  }
   if (input) input.value = q;
 
   function esc(v) {

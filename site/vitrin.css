@@ -266,11 +266,20 @@ table{border-collapse:collapse;width:100%}
 .card__plate img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;
   mix-blend-mode:multiply;position:relative;z-index:1}
 .badge-off{position:absolute;top:var(--s-2);right:var(--s-2);z-index:2;background:var(--lime);
+/* The weekly fall sits opposite the discount badge and carries its own word, so the two
+   cannot be read as one claim: lime fill and a number is the chain's discount off its own
+   old price, white with a green arrow and "نزل" is our reading against the last price we saw. */
+.badge-drop{position:absolute;top:var(--s-2);left:var(--s-2);z-index:2;display:inline-flex;align-items:center;gap:3px;
+  background:var(--n-0);color:var(--save);border:1px solid var(--save);border-radius:var(--r-pill);
+  padding:1px 7px;font-size:var(--t-xs);font-weight:var(--w-m);line-height:1.5}
+.badge-drop b{font-weight:var(--w-b)}
   color:var(--ink);font-size:var(--t-xs);font-weight:var(--w-b);padding:3px 7px;border-radius:var(--r-sm)}
 .badge-new{position:absolute;top:var(--s-2);left:var(--s-2);z-index:2;background:var(--ink);
   color:#fff;font-size:var(--t-xs);font-weight:var(--w-m);padding:3px 7px;border-radius:var(--r-sm)}
 .card__body{padding:var(--s-3);display:flex;flex-direction:column;flex:1;min-width:0}
 .store{display:flex;align-items:center;gap:6px;font-size:var(--t-xs);color:var(--n-4);margin-bottom:6px}
+.card__stores{margin-inline-start:auto;font-size:var(--t-xs);color:var(--n-4);
+  text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 .store__dot{width:7px;height:7px;border-radius:2px;flex:none}
 .store b{color:var(--ink-2);font-weight:var(--w-m)}
 .brandline{font-size:var(--t-xs);font-weight:var(--w-m);letter-spacing:.07em;text-transform:uppercase;
@@ -390,7 +399,7 @@ table{border-collapse:collapse;width:100%}
 .pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding-inline:var(--s-2);
   border-radius:var(--r-pill);background:var(--n-1);border:1px solid var(--n-3);
   font-size:var(--t-xs);color:var(--n-4)}
-.pill--warn{background:#FFF6E0;border-color:#F3DEC0;color:var(--warn,#8A5A00)}
+.pill--warn{background:#FFF6E0;border-color:#F3DEC0;color:var(--warn)}
 .pill--ok{background:#EFF5EA;border-color:#D7E7CC;color:#1B4A36}
 
 /* ---------- 17. Responsive ----------------------------------------------- */
@@ -644,8 +653,8 @@ table{border-collapse:collapse;width:100%}
    white. Lighthouse scored the page 88 on contrast and small text; both are fixed
    by one step up and one shade down, with no change to the layout. */
 :root{--t-xs:12px;--n-5:#5A6A5F}
-.brandline{color:#5F6E64}
-.price__was{color:#5F6E64}
+.brandline{color:var(--n-5)}
+.price__was{color:var(--n-5)}
 .card__sub{color:#5A6A5F}
 .note{color:#5A6A5F}
 /* A store tile on the home page is a tap target before it is a card. */
@@ -682,22 +691,22 @@ li+.brow,li+li .brow{margin-top:2px}
    written against app.css's class names while /best/ loads vitrin.css, so the page
    rendered as a bare numbered list. Same classes, this design's tokens. */
 .bestlist{margin:var(--s-4) 0 0}
-.bestlist .mlead{color:var(--n-4);font-size:var(--t-s);margin:0 0 var(--s-3)}
+.bestlist .mlead{color:var(--n-4);font-size:var(--t-sm);margin:0 0 var(--s-3)}
 .bestul{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-2)}
 .bestul li{border-bottom:1px solid var(--n-3);padding-bottom:var(--s-2)}
 .brow{display:block;text-decoration:none;color:inherit}
 .bhead{display:flex;align-items:baseline;gap:var(--s-2)}
 .brank{font-size:var(--t-xs);color:var(--n-4);font-variant-numeric:tabular-nums;min-width:1.4rem}
-.bt{font-size:var(--t-s);line-height:1.35;flex:1;color:var(--ink-2)}
-.bdisc{font-size:var(--t-xs);font-weight:var(--w-b);color:#B42318;white-space:nowrap}
+.bt{font-size:var(--t-sm);line-height:1.35;flex:1;color:var(--ink-2)}
+.bdisc{font-size:var(--t-xs);font-weight:var(--w-b);color:var(--alert);white-space:nowrap}
 .bmeta{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s-2);margin:2px 0 0 1.6rem;font-size:var(--t-xs);color:var(--n-4)}
 .bstore{font-weight:var(--w-m);color:var(--ink)}
 .bprice{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
-.bprice b{font-size:var(--t-s);font-weight:var(--w-b);color:var(--ink)}
+.bprice b{font-size:var(--t-sm);font-weight:var(--w-b);color:var(--ink)}
 .bwas{text-decoration:line-through;color:var(--n-4);margin-inline-start:4px}
 .bunit{white-space:nowrap;color:var(--n-4)}
 [dir="rtl"] .bmeta{margin-inline-start:1.6rem;margin-inline-end:0}
-.bestcount{font-size:var(--t-s);font-weight:var(--w-b);color:var(--ink);margin:0 0 4px}
+.bestcount{font-size:var(--t-sm);font-weight:var(--w-b);color:var(--ink);margin:0 0 4px}
 
 /* The search result card. search.js writes the app.css class names, and this page
    loads vitrin.css, so the results arrived as an empty frame with no picture. Same
@@ -719,10 +728,10 @@ li+.brow,li+li .brow{margin-top:2px}
 /* The comparison table: cheapest row marked, the difference to the next shop said
    in words, and one row per chain that actually sells the product. */
 .cmp{margin:var(--s-4) 0 0;overflow-x:auto}
-.cmp-table{width:100%;border-collapse:collapse;font-size:var(--t-s)}
+.cmp-table{width:100%;border-collapse:collapse;font-size:var(--t-sm)}
 .cmp-table th{text-align:start;font-weight:var(--w-m);color:var(--n-4);padding:8px 10px;border-bottom:1px solid var(--n-3);white-space:nowrap}
 .cmp-table td{padding:10px;border-bottom:1px solid var(--n-3);vertical-align:middle}
-.cmp-table tr.best{background:var(--lime-soft,#F2F8DC)}
+.cmp-table tr.best{background:var(--lime-soft)}
 .cmp-store{font-weight:var(--w-m);color:var(--ink)}
 .cmp-flag{font-size:var(--t-xs);background:var(--lime);color:var(--lime-ink);padding:1px 6px;border-radius:999px;font-weight:var(--w-b)}
 .cmp-price b{font-size:var(--t-md);color:var(--ink)}
@@ -730,7 +739,7 @@ li+.brow,li+li .brow{margin-top:2px}
 .cmp-read{color:var(--n-4);white-space:nowrap}
 .cmp-add{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:var(--r-sm);background:var(--ink);color:#fff;text-decoration:none;font-weight:var(--w-m)}
 .btn-compare{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:var(--r-sm);border:1px solid var(--n-3);background:var(--n-0);color:var(--ink);text-decoration:none;font-weight:var(--w-m);margin-inline-start:8px}
-.search-more{margin:var(--s-3) 0 0;font-size:var(--t-s);color:var(--n-4)}
+.search-more{margin:var(--s-3) 0 0;font-size:var(--t-sm);color:var(--n-4)}
 .more-btn{margin-inline-start:6px;min-height:40px;padding:0 14px;border-radius:var(--r-sm);border:1px solid var(--n-3);background:var(--n-0);color:var(--ink);font:inherit;font-weight:var(--w-m);cursor:pointer}
 .more-btn[disabled]{opacity:.6;cursor:default}
 
@@ -850,8 +859,8 @@ li+.brow,li+li .brow{margin-top:2px}
 .btn:hover{filter:brightness(.94)}
 .langs a:hover{color:var(--ink)}
 .btn:disabled,.sendbtn:disabled,[aria-disabled="true"]{opacity:.5;cursor:not-allowed;filter:none}
-.field input[aria-invalid="true"]{border-color:#B42318}
-.field input[aria-invalid="true"]:focus-visible{outline-color:#B42318}
+.field input[aria-invalid="true"]{border-color:var(--alert)}
+.field input[aria-invalid="true"]:focus-visible{outline-color:var(--alert)}
 
 /* The language pills said "Türkçe" and "Русский" on a 390px header: 217px of the 390
    went to the switcher and the menu button was squeezed to 40px. The pills carry a
@@ -889,11 +898,11 @@ li+.brow,li+li .brow{margin-top:2px}
 
 /* The line that says where a card's size came from, when it was the store's field
    rather than the product's own title. Small, muted, under the size. */
-.card__sizenote{font-size:11px;line-height:1.3;color:var(--muted,#5a6a5f);margin:-2px 0 2px}
+.card__sizenote{font-size:11px;line-height:1.3;color:var(--n-5);margin:-2px 0 2px}
 
 /* /stores/: every chain we read, as one page of plain links. The crawl door. */
 .store-list{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-.store-list li{border:1px solid var(--line,#e5e7eb);border-radius:14px;padding:12px 14px;background:#fff}
-.store-list a{display:flex;justify-content:space-between;align-items:baseline;gap:10px;text-decoration:none;color:var(--brand,#103d2c);font-weight:700}
-.store-list a .n{font-weight:600;color:var(--muted,#5a6a5f);font-size:13px;font-variant-numeric:tabular-nums}
-.store-list p{margin:6px 0 0;font-size:12.5px;color:var(--muted,#5a6a5f);line-height:1.45}
+.store-list li{border:1px solid var(--n-3);border-radius:14px;padding:12px 14px;background:#fff}
+.store-list a{display:flex;justify-content:space-between;align-items:baseline;gap:10px;text-decoration:none;color:var(--ink);font-weight:700}
+.store-list a .n{font-weight:600;color:var(--n-5);font-size:13px;font-variant-numeric:tabular-nums}
+.store-list p{margin:6px 0 0;font-size:var(--t-sm);color:var(--n-5);line-height:1.45}

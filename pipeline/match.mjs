@@ -17,7 +17,15 @@ const VARIANT = new Set(['çilek', 'kavun', 'mango', 'ananas', 'böğürtlen', '
   'vanilya', 'vanilyalı', 'kakaolu', 'fındıklı', 'fındık', 'muz', 'şeftali', 'karpuz', 'nar', 'üzüm', 'sade', 'light',
   'zero', 'şekersiz', 'tuzsuz', 'tuzlu', 'acılı', 'acı', 'tatlı', 'mavi', 'sarı', 'kırmızı', 'yeşil', 'beyaz', 'siyah',
   'tam', 'yarım', 'yağsız', 'yağlı', 'organik', 'kepekli', 'tam', 'buğday', 'çavdar', 'keçi', 'koyun', 'laktozsuz',
-  'meyveli', 'sütlü', 'badem', 'antep', 'çikolatalı', 'muzlu', 'ballı', 'tarçınlı', 'hindistan', 'ayçekirdeği']);
+  'meyveli', 'sütlü', 'badem', 'antep', 'çikolatalı', 'muzlu', 'ballı', 'tarçınlı', 'hindistan', 'ayçekirdeği',
+  // Who the product is for changes what it is. "erkek" and "kadin" were being learned as
+  // brand words below - they lead enough titles to pass the threshold - and then dropped
+  // from the comparison, which merged Nivea Kadın with Nivea Erkek inside one group of six.
+  'erkek', 'kadın', 'kadin', 'bay', 'bayan', 'unisex']);
+
+// A word that says who a product is for, or how old they are, is never a brand, however
+// many titles start with it.
+const NOT_BRAND = new Set(['erkek', 'kadın', 'kadin', 'bay', 'bayan', 'unisex', 'bebek', 'çocuk', 'cocuk', 'kız', 'kiz']);
 
 const STOP = new Set(['ve', 'ile', 'veya', 'icin', 'için', 'the', 'and', 'with', 'for', 'of', 'to', 'in', 'on', 'bir', 'adet',
   'ml', 'kg', 'gr', 'lt', 'cl', 'pk', 'cm', 'mm', 'li', 'lu', 'siz', 'suz', 'x',
@@ -43,7 +51,7 @@ export function learnBrands(offers, min = 5) {
     if (first) lead.set(first, (lead.get(first) || 0) + 1);
   }
   const set = new Set();
-  for (const [w, n] of lead) if (n >= min) set.add(w);
+  for (const [w, n] of lead) if (n >= min && !NOT_BRAND.has(w)) set.add(w);
   for (const o of offers) {
     for (const w of tokens(o.brand)) set.add(w);
   }
@@ -65,7 +73,7 @@ export function brandVocab(offers) {
     const first = tokens(o.title)[0];
     if (first) lead.set(first, (lead.get(first) || 0) + 1);
   }
-  for (const [w, n] of lead) if (n >= 5) v.add(w);
+  for (const [w, n] of lead) if (n >= 5 && !NOT_BRAND.has(w)) v.add(w);
   return v;
 }
 

@@ -63,7 +63,11 @@
 .ameta { display: grid; gap: 3px; min-width: 0; }
 .ameta b { font-size: 12.5px; font-weight: 700; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .astore { font-size: 10px; font-weight: 800; color: var(--muted); }
-.aprice { margin-inline-start: auto; font-weight: 800; font-size: 14px; white-space: nowrap; }
+.aprice { margin-inline-start: auto; font-weight: 800; font-size: 14px; white-space: nowrap;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+/* The unit price is the number that says which chain is really cheaper, so it sits
+   under the pack price in the same cell and never replaces it. */
+.aunit { font-size: 10px; font-weight: 600; color: var(--muted); }
 
 /* A chat row whose item carries no picture: same 44px tile as the <img> it replaces,
    neutral ground, the chain's short name in it. No broken-image icon. */
