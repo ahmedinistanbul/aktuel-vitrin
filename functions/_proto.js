@@ -261,22 +261,60 @@ ${alts}
 <!-- The site stylesheet carries the header, the type scale and the colours; these few
      rules only lay out the prototype's own block, and every class is pv-* so nothing
      here can override a site rule. -->
-<style>.pv-main{max-width:900px;margin-inline:auto;padding:16px}
-.pv-crumbs{font-size:14px;margin-bottom:12px}.pv-crumbs a{color:inherit}
-.pv-price{font-size:28px;font-weight:700}.pv-was{color:#777;text-decoration:line-through;margin-inline-start:8px}
-.pv-rel{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
-.pv-rel img{width:100%;height:auto;border-radius:8px}.pv-rel a{text-decoration:none;display:block}
-.pv-t{display:block;font-size:13px;line-height:1.3}.pv-p2{font-weight:600}</style>
+<style>
+/* The geometry of the old static offer page, rebuilt on the site's own stylesheet.
+   That page laid the offer out as a two-column article: a bounded picture box and a text
+   column with the store, the title, the brand, the price directly under the title, the
+   sentence and the call to action. This one had none of it - the picture sat in a wide
+   white plate with the text column empty, the price landed under the picture, and the
+   description was centred - which is what the independent audit saw on 23 Dec 2026.
+   The old page's own classes live in app.css, which cannot be loaded beside vitrin.css
+   (both style body, h1 and .wrap), so the layout is expressed here, scoped to pv-*, and
+   every value is the old page's: same column split, same bounded picture, same order. */
+.pv-main{max-width:1000px;margin-inline:auto;padding:16px;text-align:start}
+.pv-crumbs{font-size:14px;margin-block:4px 14px;text-align:start}
+.pv-crumbs a{color:inherit}
+.pv-offer{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
+.pv-media{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:220px}
+.pv-media img{display:block;width:100%;height:auto;max-height:360px;object-fit:contain}
+.pv-body{min-width:0;text-align:start}
+.pv-row1{display:flex;gap:8px;align-items:center;font-size:13px;color:#5f6e64}
+.pv-title{margin:8px 0 6px;font-size:24px;line-height:1.3;text-align:start}
+.pv-brand{font-size:14px;color:#5f6e64;margin-bottom:10px}
+.pv-price{display:flex;align-items:baseline;gap:10px;margin:12px 0 14px;flex-wrap:wrap}
+.pv-now{font-size:30px;font-weight:700;line-height:1}
+.pv-was{color:#777;text-decoration:line-through;font-size:15px}
+.pv-save{font-size:13px;font-weight:600;background:#eef6ea;color:#2f6b34;border-radius:6px;padding:2px 6px}
+.pv-desc{margin:0 0 16px;text-align:start;line-height:1.6}
+.pv-cta{display:inline-block;padding:10px 16px;border-radius:8px;background:#1b3527;color:#fff;text-decoration:none;font-weight:600}
+.pv-rel{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pv-rel img{width:100%;height:auto;border-radius:8px}
+.pv-rel a{text-decoration:none;display:block;text-align:start}
+.pv-t{display:block;font-size:13px;line-height:1.3}
+.pv-p2{font-weight:600}
+@media (max-width:640px){
+  .pv-offer{grid-template-columns:1fr;gap:16px}
+  .pv-media{min-height:0}
+  .pv-title{font-size:20px}
+  .pv-now{font-size:24px}
+}
+</style>
 </head>
 <body data-offer="${esc(o.id)}" data-lang="${lang}">
 ${head}
 <main class="pv-main" id="main">
 <nav class="pv-crumbs" aria-label="${esc(t.home)}"><a href="${pathFor({ kind: 'home' }, lang)}">${esc(t.home)}</a> › <a href="${pathFor({ kind: 'store', store: o.store }, lang)}">${esc(storeName)}</a> › <span aria-current="page">${esc(o.title)}</span></nav>
-<h1>${esc(o.title)}</h1>
-${img ? `<img src="${esc(absImg)}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="320" height="320">` : ''}
-<p class="pv-price">${esc(money(o.price))}${o.old_price && Number(o.old_price) > Number(o.price) ? `<span class="pv-was">${esc(money(o.old_price))}</span>` : ''}</p>
-<p>${esc(desc)}</p>
-<p><a href="${esc(o.url || '#')}" rel="nofollow noopener">${esc(storeName)}</a></p>
+<article class="pv-offer">
+  <div class="pv-media">${img ? `<img src="${esc(absImg)}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="320" height="320">` : ''}</div>
+  <div class="pv-body">
+    <div class="pv-row1"><a href="${esc(pathFor({ kind: 'store', store: o.store }, lang))}">${esc(storeName)}</a>${catName && catName[lang] ? `<span>·</span><a href="${esc(pathFor({ kind: 'cat', slug: o.category }, lang))}">${esc(catName[lang])}</a>` : ''}</div>
+    <h1 class="pv-title">${esc(o.title)}</h1>
+    ${o.brand ? `<div class="pv-brand">${esc(o.brand)}</div>` : ''}
+    <div class="pv-price"><span class="pv-now">${esc(money(o.price))}</span>${o.old_price && Number(o.old_price) > Number(o.price) ? `<span class="pv-was">${esc(money(o.old_price))}</span>` : ''}${o.old_price && Number(o.old_price) > Number(o.price) ? `<span class="pv-save">-${Math.round((1 - Number(o.price) / Number(o.old_price)) * 100)}%</span>` : ''}</div>
+    <p class="pv-desc">${esc(desc)}</p>
+    <p><a class="pv-cta" href="${esc(o.url || '#')}" rel="nofollow noopener">${esc(storeName)}</a></p>
+  </div>
+</article>
 <h2>${esc(t.related)}</h2>
 <ul class="pv-rel">${relatedHtml}
 </ul>
