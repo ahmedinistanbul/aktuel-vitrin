@@ -953,8 +953,27 @@ await step('publish-guard', () => {
     for (const [id, c] of Object.entries(cfg)) if (c && (c.paused === true || c.enabled === false)) offChains.add(id);
   } catch (e) { /* a missing chain list leaves every chain counted */ }
   try { for (const id of Object.keys(readJson('data/retired-chains.json', {}) || {})) offChains.add(id); } catch (e) { /* none retired */ }
-  const untracedActive = noTrace.filter((o) => !offChains.has(o.store));
-  const untracedOff = noTrace.filter((o) => offChains.has(o.store));
+  // An offer whose campaign ended is expected to leave: the chain reissued its catalogue
+  // and the row is no longer on sale. Its own record says so - a valid.end in the past -
+  // and counting it as a loss stopped a correct publish twice (tarimkredi, 61 rows that
+  // ended on 21 December while the other 329 rows of the same read were published). So an
+  // id this run's read still holds, with an end date before today, is expired and does not
+  // count. An id with no end date, or one still running, counts exactly as it did.
+  const todayISO = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Istanbul' })).toISOString().slice(0, 10);
+  const readById = new Map();
+  try {
+    const cat = readJson(PATHS.offers, { offers: [] });
+    for (const o of (cat.offers || [])) readById.set(o.id, o);
+  } catch (e) { /* a missing catalogue leaves every row counted */ }
+  const expiredNoTrace = [];
+  const keptNoTrace = [];
+  for (const o of noTrace) {
+    const row = readById.get(o.id);
+    if (row && row.valid && row.valid.end && String(row.valid.end) < todayISO) expiredNoTrace.push(o);
+    else keptNoTrace.push(o);
+  }
+  const untracedActive = keptNoTrace.filter((o) => !offChains.has(o.store));
+const untracedOff = keptNoTrace.filter((o) => offChains.has(o.store));
   const gone = goneOffers.length;
   const pct = liveIds.size ? untracedActive.length / liveIds.size : 0;
   const goneByChain = perChain(untracedActive);
@@ -971,7 +990,7 @@ await step('publish-guard', () => {
   } catch (e) { /* the history is a convenience, never a reason to fail a publish */ }
   const liveCounts = perChain(live.offers);
   const line = Object.keys({ ...liveCounts, ...built }).map((s2) => `${s2} ${liveCounts[s2] || 0}->${built[s2] || 0}`).join(' | ')
-    + ` (${gone} of ${liveIds.size} live ids absent from this build: ${regenerated} same product under a new id, ${repriced} same title at a new price, ${untracedActive.length} untraced from active chains, ${untracedOff.length} dropped from paused chains, ${(pct * 100).toFixed(1)}%`;
++ ` (${gone} of ${liveIds.size} live ids absent from this build: ${regenerated} same product under a new id, ${repriced} same title at a new price, ${expiredNoTrace.length} expired before today, ${untracedActive.length} untraced from active chains, ${untracedOff.length} dropped from paused chains, ${(pct * 100).toFixed(1)}%`;
   const worst = Object.entries(goneByChain).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v} (${((v / liveIds.size) * 100).toFixed(2)}%)`).join(', ');
   // Two percent of live ids with no trace is the line between a catalogue moving on and
   // a chain that broke. Regenerated and repriced ids are reported on their own line and
