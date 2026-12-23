@@ -37,8 +37,12 @@ export async function onRequestGet(context) {
     } catch { alert = null; }
   }
 
+  // The worker redirects a confirmed reader to ?ok=1&t=..., the same shape it uses
+  // right after the form is sent. Reading the alert back is what tells the two apart:
+  // an address that just clicked the link is looking at an alert that is already on,
+  // and telling it "we sent you a confirmation, click the link" would be wrong.
   const banner = u.searchParams.has('confirm') ? 'confirm'
-    : u.searchParams.has('ok') ? 'ok'
+    : u.searchParams.has('ok') ? (alert && alert.status === 'active' ? 'confirmed' : 'ok')
       : u.searchParams.has('stopped') ? 'stopped'
         : u.searchParams.has('bad') ? 'bad' : null;
 
