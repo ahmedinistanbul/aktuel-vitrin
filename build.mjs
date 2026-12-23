@@ -4067,26 +4067,47 @@ const THUMB_OUT = 'dist/assets/thumbs';
 // names a 640 file makes a card ask for a picture nobody writes.
 const OLD_WIDTHS = /-(320|640)\.webp$/;
 const thumbCacheIn = () => {
+  // The cache and the site publish two different sets. A picture is made once for an
+  // offer and kept for ever, but an offer that leaves its chain's listing stops being
+  // published - and its picture was still copied into every deployment. Of the 6,697
+  // pictures in the cache on 23 Dec, 566 entries (492 files: some entries share one
+  // picture) belonged to offers the site no longer has. The record stays: data/offers.json
+  // keeps a row while the chain lists it, price history keeps it after that, and an
+  // archived offer's URL still 301s to its store page from the edge. What stops is
+  // shipping the file.
+  const live = new Set(data.offers.map((o) => o.id));
+  let man = null;
+  try { man = JSON.parse(readFileSync(THUMB_CACHE + '/manifest.json', 'utf8')); }
+  catch { try { man = JSON.parse(readFileSync(THUMB_OUT + '/manifest.json', 'utf8')); } catch { man = null; } }
+  const keep = new Set();
+  let archived = 0;
+  if (man) {
+    for (const [id, v] of Object.entries(man)) {
+      if (!v || !v.files) continue;
+      for (const w of ['320', '640']) {
+        if (v.files[w] && OLD_WIDTHS.test(v.files[w])) { delete v.files[w]; archived++; }
+      }
+      if (!live.has(id)) { delete man[id]; archived++; continue; }
+      for (const f of Object.values(v.files)) keep.add(f);
+    }
+  }
   try {
     mkdirSync(THUMB_OUT, { recursive: true });
     for (const f of readdirSync(THUMB_CACHE)) {
+      if (f === 'manifest.json') continue;
       if (OLD_WIDTHS.test(f)) continue;
+      // No manifest means no way to tell a live picture from an archived one, and
+      // copying nothing would empty every card: copy everything, and the next run -
+      // which will have a manifest - prunes.
+      if (man && !keep.has(f)) continue;
       try { copyFileSync(THUMB_CACHE + '/' + f, THUMB_OUT + '/' + f); } catch { /* one bad file */ }
     }
   } catch { /* no cache yet */ }
-  try {
-    const mp = THUMB_OUT + '/manifest.json';
-    const man = JSON.parse(readFileSync(mp, 'utf8'));
-    let dropped = 0;
-    for (const v of Object.values(man)) {
-      if (!v || !v.files) continue;
-      for (const w of ['320', '640']) {
-        if (v.files[w] && OLD_WIDTHS.test(v.files[w])) { delete v.files[w]; dropped++; }
-      }
-    }
-    if (dropped) writeFileSync(mp, JSON.stringify(man));
-    THUMB_MANIFEST = man || {};
-  } catch { /* no manifest yet */ }
+  if (man) {
+    try { writeFileSync(THUMB_OUT + '/manifest.json', JSON.stringify(man)); } catch { /* one file */ }
+    THUMB_MANIFEST = man;
+  }
+  if (archived) console.log(`thumbs: ${archived} archived with their offer, ${keep.size} picture(s) shipped`);
 };
 const thumbCacheOut = () => {
   try {
