@@ -26,6 +26,28 @@ const LANGS = ['ar', 'en', 'tr', 'ru'];
 const DIR = { ar: 'rtl', tr: 'ltr', en: 'ltr', ru: 'ltr' };
 const HTML_LANG = { ar: 'ar', tr: 'tr', en: 'en', ru: 'ru' };
 const SITE = 'https://aktuel-vitrin.pages.dev';
+
+// Dates the way the built pages write them: fmtDate/rangeLabel from build.mjs, with the
+// same month names. The BIM catalogue-week clause is part of the indexed description, so
+// the generated page has to write it in the same words.
+const MONTHS = {
+  ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  tr: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'],
+  ru: ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'],
+};
+const fmtDate = (iso, lang) => {
+  const d = new Date(iso + 'T12:00:00Z');
+  return `${d.getUTCDate()} ${MONTHS[lang][d.getUTCMonth()]}`;
+};
+const rangeLabel = (v, lang) => {
+  if (!v || !v.start || !v.end) return '';
+  const a2 = new Date(v.start + 'T12:00:00Z'), b2 = new Date(v.end + 'T12:00:00Z');
+  const core = v.start === v.end
+    ? fmtDate(v.start, lang)
+    : (a2.getUTCMonth() === b2.getUTCMonth() ? `${a2.getUTCDate()}–${fmtDate(v.end, lang)}` : `${fmtDate(v.start, lang)} – ${fmtDate(v.end, lang)}`);
+  return '\u2066' + core + '\u2069';
+};
 const HOME = { ar: 'الرئيسية', tr: 'Ana sayfa', en: 'Home', ru: 'Главная' };
 const T = {
   ar: { offers: 'عروض', price: 'السعر', was: 'كان', at: 'عند', related: 'عروض مشابهة', home: 'الرئيسية' },
@@ -56,6 +78,17 @@ const pathFor = (route, lang) => {
 };
 const offerPath = (id) => '/offer/' + encodeURIComponent(id) + '/';
 
+// One fetch per isolate: the map is ~9,600 ids and never changes inside a deployment.
+let THUMBS_JSON = {};
+let THUMBS_AT = 0;
+async function thumbsMap(env, origin) {
+  if (THUMBS_AT) return THUMBS_JSON;
+  const j = await jsonFrom(env, origin, '/data/thumbs.json');
+  THUMBS_JSON = j || {};
+  THUMBS_AT = Date.now();
+  return THUMBS_JSON;
+}
+
 async function jsonFrom(env, origin, path) {
   const res = await env.ASSETS.fetch(new Request(new URL(path, origin).toString()));
   if (!res.ok) return null;
@@ -67,30 +100,32 @@ async function jsonFrom(env, origin, path) {
 // because the shard's date is a range the built page formats with rangeLabel(). Anything
 // else here is the built sentence.
 function sentence(o, lang, storeName, catLine, catName) {
+  const when = o.store === 'bim' && o.valid ? (lang === 'ar' ? ` في كتالوج ${rangeLabel(o.valid, lang)}` : lang === 'tr' ? `, ${rangeLabel(o.valid, lang)} kataloğunda` : lang === 'ru' ? ` в каталоге ${rangeLabel(o.valid, lang)}` : `, in the ${rangeLabel(o.valid, lang)} catalogue`) : '';
   const cat = (catLine && catLine[lang]) || (catName && catName[lang]) || (catLine && catLine.ar) || '';
   const brand = o.brand ? (lang === 'tr' ? `${o.brand} ` : lang === 'ar' ? `من ${o.brand} ` : lang === 'ru' ? `от ${o.brand} ` : `by ${o.brand} `) : '';
   const unit = o.unit ? ` (${o.unit})` : '';
   const price = money(o.price);
   const was = o.old_price ? (lang === 'ar' ? ` بدل ${money(o.old_price)}` : lang === 'tr' ? `, eski fiyat ${money(o.old_price)}` : lang === 'ru' ? ` вместо ${money(o.old_price)}` : `, down from ${money(o.old_price)}`) : '';
-  if (lang === 'ar') return `${cat}: ${o.title}${unit} ${brand}معروض في ${storeName} بسعر ${price}${was}.`;
-  if (lang === 'tr') return `${cat}: ${brand}${o.title}${unit}, ${storeName} marketlerinde ${price}${was}.`;
-  if (lang === 'ru') return `${cat}: ${brand}${o.title}${unit} в ${storeName} по цене ${price}${was}.`;
-  return `${cat}: ${brand}${o.title}${unit} at ${storeName} for ${price}${was}.`;
+  if (lang === 'ar') return `${cat}: ${o.title}${unit} ${brand}معروض في ${storeName} بسعر ${price}${was}${when}.`;
+  if (lang === 'tr') return `${cat}: ${brand}${o.title}${unit}, ${storeName} marketlerinde ${price}${was}${when}.`;
+  if (lang === 'ru') return `${cat}: ${brand}${o.title}${unit} в ${storeName} по цене ${price}${was}${when}.`;
+  return `${cat}: ${brand}${o.title}${unit} at ${storeName} for ${price}${was}${when}.`;
 }
 
 export async function protoOffer(request, env, id, lang) {
   const started = Date.now();
   try {
     const origin = new URL(request.url).origin;
-    const index = await jsonFrom(env, origin, '/data/index.json');
+    const index = await jsonFrom(env, origin, '/data/shards/index.json');
     if (!index) return null;
     const shardNo = index[String(id)];
     if (shardNo == null) return null;
-    const shard = await jsonFrom(env, origin, `/data/shard-${shardNo}.json`);
+    const shard = await jsonFrom(env, origin, `/data/shards/shard-${shardNo}.json`);
     if (!Array.isArray(shard)) return null;
     const o = shard.find((x) => String(x.id) === String(id));
     if (!o) return null;
     const ui = (await jsonFrom(env, origin, '/data/offer-ui.json')) || { brand: {}, stores: {}, cats: {}, catLines: {} };
+    await thumbsMap(env, origin);
 
     const t = T[lang] || T.ar;
     const storeName = (ui.stores && ui.stores[o.store]) || o.store;
@@ -116,7 +151,12 @@ export async function protoOffer(request, env, id, lang) {
     const title = `${o.title}${o.brand ? ' · ' + o.brand : ''} — ${storeName} ${money(o.price)} | ${brandName}`;
     // 4. Description: the built sentence, cut at 300 characters like the built page.
     const desc = sentence(o, lang, storeName, catLine, catName).slice(0, 300);
-    const img = String(o.image || '');
+    // The picture is the local copy the build already made, never the chain's own URL:
+    // a generated page that points at a shop's CDN is slower than the built page and, on
+    // the chains that block a non-browser request, it is no picture at all.
+    const thumb = THUMBS_JSON[String(o.id)] || '';
+    const localThumb = thumb ? '/assets/thumbs/' + thumb : '';
+    const img = localThumb || String(o.image || '');
     const absImg = /^https?:/.test(img) ? img : (img ? SITE + img : SITE + '/assets/og.png');
 
     // 5. Structured data: Product and the breadcrumb trail, the same fields the built
