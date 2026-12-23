@@ -530,49 +530,52 @@ ${alts}
 .offer{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start;padding-block:8px 10px}
 .offer-img{position:relative;background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;place-items:center}
 .offer-img img{width:100%;max-width:420px;height:auto;object-fit:contain}
-.offer-img .store{position:absolute;inset-block-start:10px;inset-inline-start:10px;border-radius:6px;font-size:11px;font-weight:800;padding:3px 8px}
-.store{font-size:12px;font-weight:800;padding:3px 7px;border-radius:7px;color:#103D2C;background:#EEF2EE;border:1px solid #DDE4DE}
+.offer-img .store{position:absolute;inset-block-start:10px;inset-inline-start:10px;border-radius:6px;font-size:var(--t-sm);font-weight:800;padding:3px 8px}
+.store{font-size:var(--t-sm);font-weight:800;padding:3px 7px;border-radius:7px;color:#103D2C;background:#EEF2EE;border:1px solid #DDE4DE}
 .row1{display:flex;align-items:center;gap:6px}
-.row1 .cat{font-size:11px;font-weight:600;color:var(--muted)}
+.row1 .cat{font-size:var(--t-sm);font-weight:600;color:var(--muted)}
 .offer-body h1{font-size:clamp(20px,4.6vw,28px);font-weight:800;line-height:34px;margin:8px 0 4px;letter-spacing:-.02em;text-align:start}
-.brandline{display:flex;align-items:center;min-height:44px;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#B45309;text-align:start}
+.brandline{display:flex;align-items:center;min-height:44px;font-size:var(--t-sm);font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#B45309;text-align:start}
 .brandline a{color:var(--brand);text-decoration:underline;text-underline-offset:2px}
 .offer-price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:10px 0 6px;direction:ltr;justify-content:flex-start}
 .offer-price .price-big{display:inline-flex;align-items:baseline;gap:3px}
-.offer-price .price-big .num{font-size:34px;line-height:38px;font-weight:800;color:var(--brand);letter-spacing:-.02em}
-.offer-price .price-big .cur{font-size:18px;font-weight:700;color:var(--brand)}
-.offer-price .old{font-size:14px;color:var(--muted);text-decoration:line-through}
-.offer-price .save{background:var(--disc-bg);color:var(--disc);border-radius:8px;font-size:12px;font-weight:800;padding:3px 7px}
-.btn-add{display:inline-flex;align-items:center;gap:.4rem;margin:.7rem 0 .3rem;padding:.6rem 1rem;border:1px solid var(--brand);background:#fff;color:var(--brand);border-radius:999px;font:inherit;font-weight:700;font-size:.9rem;cursor:pointer}
-.btn-add span{font-size:1.1rem;line-height:1}
+.offer-price .price-big .num{font-size:var(--t-2xl);line-height:38px;font-weight:800;color:var(--brand);letter-spacing:-.02em}
+.offer-price .price-big .cur{font-size:var(--t-lg);font-weight:700;color:var(--brand)}
+.offer-price .old{font-size:var(--t-md);color:var(--muted);text-decoration:line-through}
+.offer-price .save{background:var(--disc-bg);color:var(--disc);border-radius:8px;font-size:var(--t-sm);font-weight:800;padding:3px 7px}
+.btn-add{display:inline-flex;align-items:center;gap:.4rem;margin:.7rem 0 .3rem;padding:.6rem 1rem;border:1px solid var(--brand);background:#fff;color:var(--brand);border-radius:999px;font:inherit;font-weight:700;font-size:var(--t-md);cursor:pointer}
+.btn-add span{font-size:var(--t-lg);line-height:1}
 .btn-add.done{background:var(--brand);color:#fff}
-.btn-share{display:inline-block;margin:.5rem 0 0 .5rem;padding:10px 16px;border-radius:12px;border:1px solid var(--line);color:var(--brand);font-weight:700;text-decoration:none;font-size:.9rem}
+.btn-share{display:inline-block;margin:.5rem 0 0 .5rem;padding:10px 16px;border-radius:12px;border:1px solid var(--line);color:var(--brand);font-weight:700;text-decoration:none;font-size:var(--t-md)}
 .btn-share::before{content:"\\2197";margin-inline-end:6px}
-.offer-sentence{color:#4B5563;font-size:14.5px;margin:4px 0 12px;text-align:start}
+.offer-sentence{color:#4B5563;font-size:var(--t-md);margin:4px 0 12px;text-align:start}
 .facts{margin:0 0 16px;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-.facts>div{display:flex;justify-content:flex-start;direction:inherit;gap:10px;font-size:13.5px;line-height:1.45;border-bottom:1px dashed var(--line);padding:0 0 7px}
+.facts>div{display:flex;justify-content:flex-start;direction:inherit;gap:10px;font-size:var(--t-md);line-height:1.45;border-bottom:1px dashed var(--line);padding:0 0 7px}
 .facts dt{color:var(--muted);min-width:92px;font-weight:600;text-align:start}
 .facts dd{margin:0;color:#1F2937;font-weight:600;text-align:start}
-.facts dd .sizenote{display:block;font-size:11.5px;font-weight:500;color:var(--muted);margin-top:2px}
+.facts dd .sizenote{display:block;font-size:var(--t-sm);font-weight:500;color:var(--muted);margin-top:2px}
 .phist{margin:18px 0 0}
-.phist h2{font-size:14px;margin:0 0 6px;color:#111827}
+.phist h2{font-size:var(--t-md);margin:0 0 6px;color:#111827}
+/* The related-offers heading is a bare h2, so it drew at the browser default
+   h2 size (1.5em of the body step = 25.5px). It names a step instead. */
+main>h2{font-size:var(--t-xl)}
 .phist ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.phist li{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;font-variant-numeric:tabular-nums}
+.phist li{display:flex;justify-content:space-between;gap:10px;font-size:var(--t-sm);padding:4px 8px;border:1px solid var(--line);border-radius:8px;font-variant-numeric:tabular-nums}
 .phist li b{direction:ltr;unicode-bidi:isolate;font-weight:700}
 .phist li.today{border-color:var(--brand);background:#f6faf7}
-.phist-note{font-size:12.5px;margin:6px 0 0;color:var(--muted)}
+.phist-note{font-size:var(--t-sm);margin:6px 0 0;color:var(--muted)}
 .phist-note.down{color:#0b6b4f}
 .phist-note.up{color:#b42318}
-.altline{font-size:13.5px;margin:14px 0 0;line-height:1.55}
+.altline{font-size:var(--t-md);margin:14px 0 0;line-height:1.55}
 .altline a{color:var(--brand);font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
-.altline .muted{color:var(--muted);font-size:12.5px;white-space:nowrap}
-.cta-note{font-size:11.5px;color:var(--muted);margin:8px 0 0}
+.altline .muted{color:var(--muted);font-size:var(--t-sm);white-space:nowrap}
+.cta-note{font-size:var(--t-sm);color:var(--muted);margin:8px 0 0}
 .pv-main{max-width:1200px;margin-inline:auto;padding:0 24px;text-align:start}
-.pv-crumbs{font-size:14px;margin-block:4px 14px;text-align:start}.pv-crumbs a{color:inherit}
+.pv-crumbs{font-size:var(--t-md);margin-block:4px 14px;text-align:start}.pv-crumbs a{color:inherit}
 .pv-rel{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .pv-rel img{width:100%;height:auto;border-radius:8px}.pv-rel a{text-decoration:none;display:block;text-align:start}
-.pv-t{display:block;font-size:13px;line-height:1.3}.pv-p2{font-weight:600}
-@media (max-width:640px){.offer{grid-template-columns:1fr;gap:16px}.offer-body h1{font-size:20px}}
+.pv-t{display:block;font-size:var(--t-sm);line-height:1.3}.pv-p2{font-weight:600}
+@media (max-width:640px){.offer{grid-template-columns:1fr;gap:16px}.offer-body h1{font-size:var(--t-xl)}}
 </style>
 </head>
 <body data-offer="${esc(o.id)}" data-lang="${lang}">
