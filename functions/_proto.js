@@ -385,6 +385,7 @@ ${head}
 <ul class="pv-rel">${relatedHtml}
 </ul>
 </main>
+${shell && shell.foots && shell.foots[lang] ? shell.foots[lang] : ''}
 </body>
 </html>`;
     // The function reports how long its own work took, so the measurement does not depend
