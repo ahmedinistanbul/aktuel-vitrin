@@ -240,7 +240,7 @@ STALE_T.ru = {
 const staleBar = (chainId, lang) => {
   const f = STALE.get(chainId);
   if (!f) return '';
-  const txt = f.never_read ? STALE_T[lang].never : STALE_T[lang].bar.replace('{d}', fmtDate(f.last_read_date, lang));
+  const txt = f.never_read ? (STALE_T[lang] || STALE_T.en).never : (STALE_T[lang] || STALE_T.en).bar.replace('{d}', fmtDate(f.last_read_date, lang));
   return `<p class="stalebar" role="status">${esc(txt)}</p>`;
 };
 
@@ -1450,7 +1450,7 @@ CHAIN_T.ru = {
 ;
 
 function chainsHTML(lang) {
-  const ct = CHAIN_T[lang];
+  const ct = CHAIN_T[lang] || CHAIN_T.en;
   const mine = ACTIVE_STORES().map((st) => {
     const n = data.offers.filter((o) => o.store === st.id).length;
     return `<a class="chain chain-ours" href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}"><span class="chain-mark">${esc(st.name)}</span><span class="chain-meta"><b>${countTR(n)}</b> ${esc(ct.offer)}</span><span class="chain-note">${esc(ct.ours)}<svg class="ic-int" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span></a>`;
@@ -1549,10 +1549,10 @@ CHAT_T.ru = {
 };
 ;
 function chatUi(lang) {
-  return JSON.stringify({ t: CHAT_T[lang] }).replace(/</g, '\\u003c');
+  return JSON.stringify({ t: CHAT_T[lang] || CHAT_T.en }).replace(/</g, '\\u003c');
 }
 function builderHTML(lang) {
-  const c = CHAT_T[lang];
+  const c = CHAT_T[lang] || CHAT_T.en;
   return `<section class="chat-hero" id="chat">
   <h2>${esc(c.h)}</h2>
   <p class="lead">${esc(c.lead)}</p>
@@ -1624,7 +1624,7 @@ const weekRange = (lang) => {
   const dt = new Date(Date.UTC(gen.getUTCFullYear(), gen.getUTCMonth(), gen.getUTCDate()));
   const day = (dt.getUTCDay() + 6) % 7;
   const mon = new Date(dt.getTime() - day * 864e5), sun = new Date(mon.getTime() + 6 * 864e5);
-  const s = (d) => `${d.getUTCDate()} ${MONTHS[lang][d.getUTCMonth()]}`;
+  const s = (d) => `${d.getUTCDate()} ${(MONTHS[lang] || MONTHS.en)[d.getUTCMonth()]}`;
   const core = mon.getUTCMonth() === sun.getUTCMonth() ? `${mon.getUTCDate()}–${s(sun)}` : `${s(mon)} – ${s(sun)}`;
   return `${lang === 'ar' ? '\u2067' : lang === 'ur' ? '\u2067' : lang === 'fa' ? '\u2067' : '\u2066'}${core} ${sun.getUTCFullYear()}\u2069`;
 };
@@ -1954,7 +1954,7 @@ function cardHTML(o, lang, opts = {}) {
 ${(() => {
   const ph = dm ? phD : priceDeltaOf(o);
   if (!ph || ph.delta === null) return '';
-  const t2 = PD_T[lang];
+  const t2 = PD_T[lang] || PD_T.en;
   const sign = ph.delta > 0 ? '\u2191' : ph.delta < 0 ? '\u2193' : '';
   const cls = ph.delta > 0 ? 'up' : ph.delta < 0 ? 'down' : 'same';
   if (ph.delta === 0) return `<div class="pd same">${esc(t2.same)}</div>`;
@@ -2151,6 +2151,8 @@ const WD = {
   tr: ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'],
   ru: ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'],
 };
+WD.de = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+WD.fr = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 // The no-JavaScript entry to search: a real GET form plus the pages that exist.
 // The monthly index: a fixed basket per chain, built only from products that
 // appear in every week we have recorded. With one week there is nothing to
@@ -2461,9 +2463,9 @@ function calendarTable(lang) {
     const shownDays = readDow !== null && !days.includes(readDow) ? [...days, readDow].sort((a, b) => a - b) : days;
     rows.push({
       id, name: c.name, days,
-      dayNames: shownDays.map((d) => WD[lang][d]).join(lang === 'ar' ? ' و' : lang === 'es' ? ', ' : lang === 'ur' ? ' و' : lang === 'fa' ? ' و' : ', '),
+      dayNames: shownDays.map((d) => (WD[lang] || WD.en)[d]).join(lang === 'ar' ? ' و' : lang === 'es' ? ', ' : lang === 'ur' ? ' و' : lang === 'fa' ? ' و' : ', '),
       nextIso: next.toISOString().slice(0, 10),
-      nextLabel: delta === 0 ? t.today : `${WD[lang][next.getUTCDay()]} ${fmtDate(next.toISOString().slice(0, 10), lang)}`,
+      nextLabel: delta === 0 ? t.today : `${(WD[lang] || WD.en)[next.getUTCDay()]} ${fmtDate(next.toISOString().slice(0, 10), lang)}`,
       delta,
       lastLabel: lastIso ? fmtDate(lastIso, lang) : '-',
       // The repaired count, the same one the chips and the header use: the state
@@ -2477,7 +2479,7 @@ function calendarTable(lang) {
   // scrolls sideways or drops columns, and both hide the numbers people came for.
   const body = rows.map((r) => `<li class="calrow">
     <a class="calname" href="${esc(pathFor({ kind: 'store', store: r.id }, lang))}">${esc(r.name)}</a>
-    <span class="calcount"><b>${r.count}</b> ${esc(t.offers)}${STALE.has(r.id) ? ` <span class="calstale">${esc(STALE_T[lang].mark)}</span>` : ''}</span>
+    <span class="calcount"><b>${r.count}</b> ${esc(t.offers)}${STALE.has(r.id) ? ` <span class="calstale">${esc((STALE_T[lang] || STALE_T.en).mark)}</span>` : ''}</span>
     <dl class="calmeta">
       <div><dt>${esc(t.publishesOn)}</dt><dd>${esc(r.dayNames)}</dd></div>
       <div><dt>${esc(t.nextExpected)}</dt><dd>${esc(r.nextLabel)}</dd></div>
@@ -2770,7 +2772,7 @@ ${NAV_TOGGLE(lang)}</div></header>`}
 ${MODERN ? '</div>' : ''}</main>
 ${MODERN ? FOOT_HTML(lang) : `<footer class="site-foot"><div class="wrap foot-in">
   <div><h2>${esc(t.sources)}</h2><ul>${ACTIVE_STORES().map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener nofollow">${esc(s.name)} — ${esc(s.catalogNote[lang])}</a></li>`).join('')}</ul><p class="small">${esc(t.sourcesNote)}</p></div>
-  <div><h2>${esc(route.kind === 'store' ? PRICE_CHECK_T[lang] : t.updated)}</h2><p>${esc(route.kind === 'store' ? checkedLabel(route.store, lang) : updatedLabel(lang) + ' · ' + t.lastChecked)}</p><p class="small">${esc(t.disclaimer)}</p><p class="small">${esc(t.footNote)}</p></div>
+  <div><h2>${esc(route.kind === 'store' ? (PRICE_CHECK_T[lang] || PRICE_CHECK_T.en) : t.updated)}</h2><p>${esc(route.kind === 'store' ? checkedLabel(route.store, lang) : updatedLabel(lang) + ' · ' + t.lastChecked)}</p><p class="small">${esc(t.disclaimer)}</p><p class="small">${esc(t.footNote)}</p></div>
 ${legalLinks(lang)}
 </div></footer>`}
 ${isHome ? `<div class="sheet" id="rubi-sheet" hidden><div class="sheet-panel rubi-panel"><div class="sheet-head"><h2>Rubi</h2><button type="button" class="sheet-x" data-close>${esc(t.close)}</button></div><div class="sheet-body">${builderHTML(lang)}</div></div></div>` : ''}
@@ -3171,6 +3173,643 @@ ${body}
 </div></footer>
 </body></html>`;
 }
+
+// Every per-language table is complete before a page reads it. These assignments used to
+// sit further down the file, after the loops that generate the pages, so a language added
+// to LANGS was built while its table was still undefined and the run died in chainsHTML.
+// WD.de and WD.fr were missing outright; the two weekday tables are the ones the calendar
+// page reads.
+PD_T.fa = {
+ "up": "گران شد",
+ "down": "ارزان شد",
+ "same": "قیمت تغییری نکرد",
+ "low": "کمترین قیمتی که دیده‌ایم",
+ "since": "از {d}",
+ "history": "تاریخچه قیمت",
+ "none": "اولین باری است که این محصول را ثبت می‌کنیم."
+};
+PD_T.de = {
+  up: 'gestiegen',
+  down: 'gesunken',
+  same: 'Preis unverändert',
+  low: 'niedrigster bisher erfasster Preis',
+  since: 'seit {d}',
+  history: 'Preisverlauf',
+  none: 'Erstes Mal, dass wir dieses Produkt erfassen.',
+};
+STALE_T.fa = {
+ "bar": "این فروشگاه آخرین بار در {d} خوانده شد. کاتالوگ بعدی هنوز خوانده نشده، پس قیمت را در فروشگاه بررسی کنید.",
+ "never": "این فروشگاه هرگز با موفقیت خوانده نشده است. قیمت را در فروشگاه بررسی کنید.",
+ "mark": "خواندن کهنه"
+};
+STALE_T.de = {
+  bar: 'Dieser Markt wurde zuletzt am {d} gelesen. Der nächste Katalog wurde noch nicht gelesen. Prüfen Sie den Preis im Markt.',
+  never: 'Der Katalog dieses Markts wurde noch nie erfolgreich gelesen. Prüfen Sie den Preis im Markt.',
+  mark: 'veralteter Stand',
+};
+CHAIN_T.fa = {
+ "h": "همه فروشگاه‌ها",
+ "note": "همه زنجیره‌های ترکیه یک‌جا. کارت‌هایی که «صفحه‌های پیشنهاد ما» را دارند صفحه‌های پیشنهادی را باز می‌کنند که اینجا منتشر می‌کنیم. بقیه به‌زودی می‌آیند.",
+ "coming": "به‌زودی",
+ "open": "کاتالوگ فروشگاه",
+ "ours": "صفحه‌های پیشنهاد ما",
+ "offer": "پیشنهاد",
+ "all": "همه فروشگاه‌ها"
+};
+CHAIN_T.de = {
+  h: 'Alle Märkte',
+  note: 'Alle türkischen Ketten an einem Ort. Karten mit der Kennzeichnung „Unsere Angebotsseiten“ öffnen die Angebotsseiten, die wir hier veröffentlichen. Die übrigen folgen in Kürze.',
+  coming: 'Demnächst',
+  open: 'Katalog des Markts',
+  ours: 'Unsere Angebotsseiten',
+  offer: 'Angebote',
+  all: 'Alle Märkte',
+};
+CHAT_T.fa = {
+ "h": "بودجه‌ات را بگو، از پیشنهادهای این هفته برایت سبد می‌بندم",
+ "lead": "بودجه و بازه را بگذار و سبدی از پیشنهادهای واقعی همین سایت می‌گیری. بعد بگو «ارزان‌تر»، «بدون نوشیدنی» یا «فقط Şok» و همان سبد با تو عوض می‌شود.",
+ "budget": "بودجه (₺)",
+ "period": "بازه",
+ "day": "روز",
+ "week": "هفته",
+ "month": "ماه",
+ "placeholder": "مثلاً ۵۰۰ لیر برای یک هفته، بدون گوشت",
+ "send": "سبد را بساز",
+ "thinking": "در حال ساختن…",
+ "total": "جمع",
+ "budgetWord": "بودجه",
+ "left": "باقی‌مانده",
+ "items": "قلم",
+ "leftOut": "جا نشد",
+ "empty": "هیچ چیزی در آن بودجه جا نمی‌شود.",
+ "needBudget": "اول بودجه را وارد کنید.",
+ "retry": "دوباره امتحان کن",
+ "suggestions": ['یک هفته با ۵۰۰ لیر', 'ارزان‌ترین سبد یک‌روزه با ۲۰۰ لیر', 'یک ماه با ۲۰۰۰ لیر، بدون لبنیات'],
+ "err": "مشکلی پیش آمد، دوباره امتحان کنید.",
+ "cheaperAt": "ارزان‌تر در",
+ "alsoAt": "همچنین در",
+ "alternatives": "جایگزین‌های ارزان‌تر",
+ "fits": "در بودجه جا می‌شود",
+ "stillOver": "هنوز بالای بودجه",
+ "restored": "این آخرین سبد توست، از همین ادامه بده.",
+ "askPh": "از روبی بپرس…",
+ "askSend": "بپرس",
+ "askThink": "در حال فکر کردن…",
+ "askErr": "همین حالا نتوانستم جواب بدهم، دوباره امتحان کنید.",
+ "askHint": "مثلاً ارزان‌ترین جایگزین قهوه چیست؟",
+ "answer": "روبی"
+};
+CHAT_T.de = {
+  h: 'Sagen Sie mir Ihr Budget, und ich baue einen Korb aus den Angeboten dieser Woche',
+  lead: 'Legen Sie ein Budget und einen Zeitraum fest, und Sie bekommen einen Korb aus echten Angeboten dieser Seite. Sagen Sie dann „günstiger“, „ohne Getränke“ oder „nur Şok“, und derselbe Korb passt sich Ihnen an.',
+  budget: 'Budget (₺)',
+  period: 'Zeitraum',
+  day: 'Tag',
+  week: 'Woche',
+  month: 'Monat',
+  placeholder: 'z. B. 500 Lira für eine Woche, ohne Fleisch',
+  send: 'Korb bauen',
+  thinking: 'Baue…',
+  total: 'Summe',
+  budgetWord: 'Budget',
+  left: 'Übrig',
+  items: 'Produkte',
+  leftOut: 'Passt nicht',
+  empty: 'Für dieses Budget passt nichts.',
+  needBudget: 'Geben Sie zuerst ein Budget ein.',
+  retry: 'Erneut versuchen',
+  suggestions: [
+    'Eine Woche für 500 Lira',
+    'Günstigster Tageskorb für 200 Lira',
+    'Ein Monat für 2000 Lira, ohne Milchprodukte',
+  ],
+  err: 'Etwas ist schiefgelaufen, versuchen Sie es erneut.',
+  cheaperAt: 'Günstiger bei',
+  alsoAt: 'Auch bei',
+  alternatives: 'Günstigere Alternativen',
+  fits: 'passt ins Budget',
+  stillOver: 'noch über dem Budget',
+  restored: 'Das ist Ihr letzter Korb, machen Sie damit weiter.',
+  askPh: 'Rubi fragen…',
+  askSend: 'Senden',
+  askThink: 'Denke nach…',
+  askErr: 'Ich konnte gerade nicht antworten, versuchen Sie es erneut.',
+  askHint: 'z. B. was ist die günstigste Kaffee-Alternative?',
+  answer: 'Rubi',
+};
+CT.fa = {
+ "h": "کوکی‌ها و حافظه مرورگر",
+ "p": "فهرست خرید شما و آخرین فیلتری که استفاده کردید را نگه می‌داریم، به‌همراه یک نسخه آفلاین از صفحه‌ها (چند مگابایت) تا سایت بدون اینترنت باز شود. نه تبلیغی و نه ردیابی، و سایت چه بپذیرید چه رد کنید کار می‌کند.",
+ "yes": "می‌پذیرم",
+ "no": "رد می‌کنم",
+ "more": "دقیقاً چه چیزی نگه می‌داریم",
+ "settings": "تنظیمات کوکی"
+};
+CT.de = {
+  h: 'Cookies und Speicher',
+  p: 'Wir speichern auf Ihrem Gerät Ihre Einkaufsliste und den zuletzt verwendeten Filter sowie eine Offline-Kopie der Seiten (einige Megabyte), damit sich die Seite auch ohne Verbindung öffnet. Keine Werbung und kein Tracking, und die Seite funktioniert, ob Sie zustimmen oder ablehnen.',
+  yes: 'Zustimmen',
+  no: 'Ablehnen',
+  more: 'Was wir im Einzelnen speichern',
+  settings: 'Cookie-Einstellungen',
+};
+DROPS_T.fa = {
+ "name": "قیمت‌های کاهش‌یافته",
+ "lead": "محصولاتی که قیمتشان از آخرین خواندن ما پایین آمده. عدد از خواندن‌های خودمان می‌آید، نه برآورد.",
+ "empty": "از آخرین خواندن، قیمت هیچ محصولی پایین نیامده.",
+ "note": "نمایش {n} محصولی که ارزان شده‌اند، بیشترین کاهش اول.",
+ "read": "آخرین خواندن قیمت‌ها: {d}"
+};
+DROPS_T.de = {
+  name: 'Preissenkungen',
+  lead: 'Produkte, deren Preis seit unserer letzten Lesung gefallen ist. Die Zahl stammt aus unseren eigenen Lesungen, nicht aus einer Schätzung.',
+  empty: 'Seit der letzten Lesung ist kein Produkt günstiger geworden.',
+  note: 'Angezeigt werden {n} Produkte, deren Preis gefallen ist, der stärkste Rückgang zuerst.',
+  read: 'Preise zuletzt gelesen: {d}',
+};
+COMPARE_T.fa = {
+ "title": "مقایسه فروشگاه‌ها",
+ "store": "فروشگاه",
+ "price": "قیمت",
+ "unit": "قیمت واحد",
+ "disc": "تخفیف",
+ "read": "آخرین خواندن",
+ "cheapest": "ارزان‌ترین",
+ "save": "ارزان‌تر از {s} به اندازه {d}",
+ "add": "افزودن به سبد",
+ "none": "الان هیچ محصولی در بیش از یک فروشگاه فروخته نمی‌شود."
+};
+COMPARE_T.de = {
+  title: 'Märkte vergleichen',
+  store: 'Markt',
+  price: 'Preis',
+  unit: 'Stückpreis',
+  disc: 'Rabatt',
+  read: 'Zuletzt gelesen',
+  cheapest: 'Am günstigsten',
+  save: 'Günstiger als {s} um {d}',
+  add: 'In den Korb',
+  none: 'Derzeit wird kein Produkt in mehr als einem Markt verkauft.',
+};
+STALE_T.ur = {
+ "bar": "یہ اسٹور آخری بار {d} کو پڑھا گیا۔ اگلا کیٹلاگ ابھی نہیں پڑھا گیا، اس لیے قیمت اسٹور میں دیکھ لیں۔",
+ "never": "اس اسٹور کا کیٹلاگ کبھی کامیابی سے نہیں پڑھا گیا۔ قیمت اسٹور میں دیکھ لیں۔",
+ "mark": "پرانی قرأت"
+};
+CHAIN_T.ur = {
+ "h": "تمام اسٹورز",
+ "note": "ترکیہ کی تمام زنجیریں ایک جگہ۔ جن کارڈز پر «ہمارے آفر صفحات» لکھا ہے وہ یہاں شائع ہونے والے آفر صفحات کھولتے ہیں۔ باقی جلد آ رہے ہیں۔",
+ "coming": "جلد آ رہا ہے",
+ "open": "اسٹور کا کیٹلاگ",
+ "ours": "ہمارے آفر صفحات",
+ "offer": "آفرز",
+ "all": "تمام اسٹورز"
+};
+CHAT_T.ur = {
+ "h": "اپنا بجٹ بتائیں، میں اس ہفتے کی آفرز سے ٹوکری بنا دوں گا",
+ "lead": "بجٹ اور مدت مقرر کریں اور آپ کو اسی سائٹ کی حقیقی آفرز سے ٹوکری ملے گی۔ پھر «سستا»، «مشروبات نہیں» یا «صرف Şok» لکھیں اور وہی ٹوکری آپ کے ساتھ بدل جائے گی۔",
+ "budget": "بجٹ (₺)",
+ "period": "مدت",
+ "day": "دن",
+ "week": "ہفتہ",
+ "month": "مہینہ",
+ "placeholder": "مثلاً ایک ہفتے کے لیے 500 لیرا، گوشت کے بغیر",
+ "send": "ٹوکری بنائیں",
+ "thinking": "بن رہی ہے…",
+ "total": "مجموعہ",
+ "budgetWord": "بجٹ",
+ "left": "باقی",
+ "items": "اشیاء",
+ "leftOut": "جگہ نہیں بنی",
+ "empty": "اس بجٹ میں کچھ نہیں آتا۔",
+ "needBudget": "پہلے بجٹ لکھیں۔",
+ "retry": "دوبارہ کوشش کریں",
+ "suggestions": ['500 لیرا میں ایک ہفتہ', '200 لیرا میں ایک دن کی سب سے سستی ٹوکری', '2000 لیرا میں ایک مہینہ، ڈیری کے بغیر'],
+ "err": "کچھ غلط ہو گیا، دوبارہ کوشش کریں۔",
+ "cheaperAt": "سستا یہاں",
+ "alsoAt": "یہاں بھی",
+ "alternatives": "سستے متبادل",
+ "fits": "بجٹ میں آتا ہے",
+ "stillOver": "اب بھی بجٹ سے زیادہ",
+ "restored": "یہ آپ کی آخری ٹوکری ہے، اسی سے آگے بڑھیں۔",
+ "askPh": "روبی سے پوچھیں…",
+ "askSend": "پوچھیں",
+ "askThink": "سوچ رہا ہوں…",
+ "askErr": "ابھی جواب نہیں دے سکا، دوبارہ کوشش کریں۔",
+ "askHint": "مثلاً کافی کا سب سے سستا متبادل کیا ہے؟",
+ "answer": "روبی"
+};
+CT.ur = {
+ "h": "کوکیز اور اسٹوریج",
+ "p": "ہم آپ کی خریداری کی فہرست اور آخری استعمال شدہ فلٹر رکھتے ہیں، ساتھ صفحات کی ایک آف لائن کاپی (چند میگا بائٹ) تاکہ سائٹ بغیر انٹرنیٹ کھلے۔ نہ اشتہار اور نہ ٹریکنگ، اور سائٹ قبول کریں یا مسترد، دونوں صورتوں میں چلتی ہے۔",
+ "yes": "قبول کریں",
+ "no": "مسترد کریں",
+ "more": "ہم کیا رکھتے ہیں، تفصیل سے",
+ "settings": "کوکی کی ترتیبات"
+};
+DROPS_T.ur = {
+ "name": "قیمتیں گرنے والے",
+ "lead": "وہ پروڈکٹس جن کی قیمت آخری بار پڑھنے کے بعد گری۔ یہ عدد ہماری اپنی قرأت سے ہے، اندازے سے نہیں۔",
+ "empty": "آخری قرأت کے بعد کسی پروڈکٹ کی قیمت نہیں گری۔",
+ "note": "{n} ایسے پروڈکٹس دکھائے جا رہے ہیں جن کی قیمت گری، سب سے بڑی کمی پہلے۔",
+ "read": "قیمتیں آخری بار پڑھی گئیں: {d}"
+};
+COMPARE_T.ur = {
+ "title": "اسٹورز کا موازنہ",
+ "store": "اسٹور",
+ "price": "قیمت",
+ "unit": "فی اکائی قیمت",
+ "disc": "رعایت",
+ "read": "آخری قرأت",
+ "cheapest": "سب سے سستا",
+ "save": "{s} سے {d} سستا",
+ "add": "ٹوکری میں شامل کریں",
+ "none": "ابھی کوئی پروڈکٹ ایک سے زیادہ اسٹور پر نہیں بکتا۔"
+};
+MONTHS.ur = ['جنوری', 'فروری', 'مارچ', 'اپریل', 'مئی', 'جون', 'جولائی', 'اگست', 'ستمبر', 'اکتوبر', 'نومبر', 'دسمبر'];
+WD.ur = ['اتوار', 'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ'];
+PD_T.es = {
+ "up": "subió",
+ "down": "bajó",
+ "same": "Precio sin cambios",
+ "low": "el más bajo que hemos visto",
+ "since": "desde el {d}",
+ "history": "Historial de precio",
+ "none": "Primera vez que registramos este producto."
+};
+STALE_T.es = {
+ "bar": "Esta tienda se leyó por última vez el {d}. El catálogo siguiente aún no se ha leído, así que compruebe el precio en la tienda.",
+ "never": "El catálogo de esta tienda nunca se ha leído correctamente. Compruebe el precio en la tienda.",
+ "mark": "lectura antigua"
+};
+CHAIN_T.es = {
+ "h": "Todas las tiendas",
+ "note": "Todas las cadenas de Turquía en un solo lugar. Las tarjetas marcadas «Nuestras páginas de ofertas» abren las páginas de ofertas que publicamos aquí. El resto llega pronto.",
+ "coming": "Próximamente",
+ "open": "Catálogo de la tienda",
+ "ours": "Nuestras páginas de ofertas",
+ "offer": "ofertas",
+ "all": "Todas las tiendas"
+};
+CHAT_T.es = {
+ "h": "Dime tu presupuesto y te armo una cesta con las ofertas de esta semana",
+ "lead": "Pon un presupuesto y un periodo y recibes una cesta con ofertas reales de este sitio. Luego di «más barato», «sin bebidas» o «solo Şok» y la misma cesta cambia contigo.",
+ "budget": "Presupuesto (₺)",
+ "period": "Periodo",
+ "day": "Día",
+ "week": "Semana",
+ "month": "Mes",
+ "placeholder": "p. ej. 500 liras para una semana, sin carne",
+ "send": "Armar la cesta",
+ "thinking": "Armando…",
+ "total": "Total",
+ "budgetWord": "Presupuesto",
+ "left": "Queda",
+ "items": "artículos",
+ "leftOut": "No cupo",
+ "empty": "Nada cabe en ese presupuesto.",
+ "needBudget": "Escriba primero un presupuesto.",
+ "retry": "Intentar otra vez",
+ "suggestions": ['Una semana por 500 liras', 'La cesta de un día más barata por 200 liras', 'Un mes por 2000 liras, sin lácteos'],
+ "err": "Algo salió mal, inténtelo otra vez.",
+ "cheaperAt": "Más barato en",
+ "alsoAt": "También en",
+ "alternatives": "Alternativas más baratas",
+ "fits": "cabe en el presupuesto",
+ "stillOver": "sigue por encima del presupuesto",
+ "restored": "Esta es tu última cesta, sigue desde aquí.",
+ "askPh": "Pregunta a Rubi…",
+ "askSend": "Preguntar",
+ "askThink": "Pensando…",
+ "askErr": "Ahora mismo no he podido responder, inténtelo otra vez.",
+ "askHint": "p. ej. ¿cuál es la alternativa más barata al café?",
+ "answer": "Rubi"
+};
+CT.es = {
+ "h": "Cookies y almacenamiento",
+ "p": "Guardamos su lista de la compra y el último filtro que usó, además de una copia sin conexión de las páginas (unos pocos megabytes) para que el sitio abra sin internet. Sin anuncios y sin rastreo, y el sitio funciona tanto si acepta como si rechaza.",
+ "yes": "Aceptar",
+ "no": "Rechazar",
+ "more": "Qué guardamos, en detalle",
+ "settings": "Ajustes de cookies"
+};
+DROPS_T.es = {
+ "name": "Precios que bajan",
+ "lead": "Productos cuyo precio ha bajado desde la última vez que los leímos. El dato sale de nuestras propias lecturas, no de una estimación.",
+ "empty": "Ningún producto ha bajado desde la última lectura.",
+ "note": "Mostrando {n} productos que bajaron, la mayor bajada primero.",
+ "read": "Precios leídos por última vez: {d}"
+};
+COMPARE_T.es = {
+ "title": "Comparar las tiendas",
+ "store": "Tienda",
+ "price": "Precio",
+ "unit": "Precio por unidad",
+ "disc": "Descuento",
+ "read": "Última lectura",
+ "cheapest": "Más barato",
+ "save": "Más barato que en {s} por {d}",
+ "add": "Añadir a la cesta",
+ "none": "Ahora mismo ningún producto se vende en más de una tienda."
+};
+MONTHS.es = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+WD.es = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+MONTHS.fa = ['ژانویه', 'فوریه', 'مارس', 'آوریل', 'مه', 'ژوئن', 'ژوئیه', 'اوت', 'سپتامبر', 'اکتبر', 'نوامبر', 'دسامبر'];
+WD.fa = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه'];
+
+PD_T.fr = {
+  up: 'en hausse',
+  down: 'en baisse',
+  same: 'Prix inchangé',
+  low: 'le plus bas que nous ayons relevé',
+  since: 'depuis le {d}',
+  history: 'Historique du prix',
+  none: 'Première fois que nous enregistrons ce produit.',
+};
+STALE_T.fr = {
+  bar: 'Ce magasin a été lu pour la dernière fois le {d}. Le catalogue suivant n’a pas encore été lu. Vérifiez le prix en magasin.',
+  never: 'Le catalogue de ce magasin n’a jamais pu être lu. Vérifiez le prix en magasin.',
+  mark: 'relevé ancien',
+};
+CHAIN_T.fr = {
+  h: 'Tous les magasins',
+  note: 'Toutes les enseignes turques au même endroit. Les cartes marquées « Nos pages d’offres » ouvrent les pages d’offres que nous publions ici. Les autres arrivent bientôt.',
+  coming: 'Bientôt',
+  open: 'Catalogue du magasin',
+  ours: 'Nos pages d’offres',
+  offer: 'offres',
+  all: 'Tous les magasins',
+};
+CHAT_T.fr = {
+  h: 'Dites-moi votre budget, et je compose un panier avec les offres de cette semaine',
+  lead: 'Indiquez un budget et une durée, et vous obtenez un panier d’offres réelles de ce site. Dites ensuite « moins cher », « sans boissons » ou « seulement Şok », et le même panier s’adapte.',
+  budget: 'Budget (₺)',
+  period: 'Durée',
+  day: 'Jour',
+  week: 'Semaine',
+  month: 'Mois',
+  placeholder: 'ex. 500 lires pour une semaine, sans viande',
+  send: 'Composer le panier',
+  thinking: 'Je compose…',
+  total: 'Total',
+  budgetWord: 'Budget',
+  left: 'Restant',
+  items: 'articles',
+  leftOut: 'Pas retenus',
+  empty: 'Rien ne tient dans ce budget.',
+  needBudget: 'Indiquez d’abord un budget.',
+  retry: 'Réessayer',
+  suggestions: [
+    'Une semaine pour 500 lires',
+    'Panier du jour le moins cher pour 200 lires',
+    'Un mois pour 2000 lires, sans produits laitiers',
+  ],
+  err: 'Une erreur est survenue, réessayez.',
+  cheaperAt: 'Moins cher chez',
+  alsoAt: 'Aussi chez',
+  alternatives: 'Alternatives moins chères',
+  fits: 'tient dans le budget',
+  stillOver: 'toujours au-dessus du budget',
+  restored: 'C’est votre dernier panier, reprenez-le.',
+  askPh: 'Demander à Rubi…',
+  askSend: 'Demander',
+  askThink: 'Je réfléchis…',
+  askErr: 'Je n’ai pas pu répondre à l’instant, réessayez.',
+  askHint: 'ex. quelle est l’alternative la moins chère au café ?',
+  answer: 'Rubi',
+};
+CT.fr = {
+  h: 'Cookies et stockage',
+  p: 'Nous stockons sur votre appareil votre liste de courses et le dernier filtre utilisé, ainsi qu’une copie hors ligne des pages (quelques mégaoctets) pour que le site s’ouvre sans connexion. Aucune publicité et aucun suivi, et le site fonctionne que vous acceptiez ou refusiez.',
+  yes: 'Accepter',
+  no: 'Refuser',
+  more: 'Ce que nous stockons en détail',
+  settings: 'Paramètres des cookies',
+};
+DROPS_T.fr = {
+  name: 'Prix en baisse',
+  lead: 'Des produits dont le prix a baissé depuis notre dernière lecture. Le chiffre vient de nos propres relevés, pas d’une estimation.',
+  empty: 'Aucun produit n’a baissé depuis la dernière lecture.',
+  note: 'Affichage de {n} produits en baisse, la plus forte baisse en premier.',
+  read: 'Prix lus pour la dernière fois : {d}',
+};
+COMPARE_T.fr = {
+  title: 'Comparer les magasins',
+  store: 'Magasin',
+  price: 'Prix',
+  unit: 'Prix à l’unité',
+  disc: 'Remise',
+  read: 'Dernière lecture',
+  cheapest: 'Le moins cher',
+  save: 'Moins cher que chez {s} de {d}',
+  add: 'Ajouter au panier',
+  none: 'Aucun produit n’est vendu par plus d’un magasin en ce moment.',
+};
+PD_T.ur = {
+ "up": "مہنگا ہوا",
+ "down": "سستا ہوا",
+ "same": "قیمت میں تبدیلی نہیں",
+ "low": "اب تک کی سب سے کم قیمت",
+ "since": "{d} سے",
+ "history": "قیمت کی تاریخ",
+ "none": "یہ پہلا موقع ہے کہ ہم یہ پروڈکٹ ریکارڈ کر رہے ہیں۔"
+};
+
+const CTA = { ar: 'اذهب إلى صفحة المنتج عند المتجر', en: "Open the product page at the store", tr: 'Ürün sayfasını mağazada aç' }
+CTA.ru = "Открыть страницу товара в магазине";
+;
+const CTA_NOTE = {
+  ar: 'يفتح موقع المتجر الرسمي في نافذة جديدة. السعر النهائي عند الكاشير.',
+  en: "Opens the store's own site in a new tab. The price at the till is final.",
+  tr: 'Mağazanın kendi sitesini yeni sekmede açar. Kasada geçerli fiyat esastır.',
+}
+CTA_NOTE.ru = "Открывает сайт магазина в новой вкладке. Окончательная цена — на кассе.";
+;
+const LBL = {
+  ar: { price: 'السعر', was: 'قبل الخصم', save: 'الخصم', brand: 'الماركة', size: 'العبوة', store: 'المتجر', cat: 'القسم', cat2: 'الكتالوج', valid: 'ساري', read: 'قُرئ في', unitPrice: 'سعر الوحدة', related: 'عروض مشابهة', back: 'كل العروض', source: 'صفحة المصدر' },
+  en: { price: 'Price', was: 'Was', save: 'Discount', brand: 'Brand', size: 'Pack size', store: 'Store', cat: 'Category', cat2: 'Catalogue', valid: 'Valid', read: 'Read on', unitPrice: 'Unit price', related: 'Similar offers', back: 'All offers', source: 'Source page' },
+  tr: { price: 'Fiyat', was: 'Eski fiyat', save: 'İndirim', brand: 'Marka', size: 'Gramaj', store: 'Market', cat: 'Kategori', cat2: 'Katalog', valid: 'Geçerlilik', read: 'Okunma', unitPrice: 'Birim fiyat', related: 'Benzer fırsatlar', back: 'Tüm fırsatlar', source: 'Kaynak sayfa' },
+}
+LBL.ru = {
+ "price": "Цена",
+ "was": "Было",
+ "save": "Скидка",
+ "brand": "Бренд",
+ "size": "Упаковка",
+ "store": "Магазин",
+ "cat": "Категория",
+ "cat2": "Каталог",
+ "valid": "Действует",
+ "read": "Прочитано",
+ "unitPrice": "Цена за единицу",
+ "related": "Похожие акции",
+ "back": "Все акции",
+ "source": "Страница источника"
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+LBL.fa = {
+ "price": "قیمت",
+ "was": "قبلاً",
+ "save": "تخفیف",
+ "brand": "برند",
+ "size": "حجم بسته",
+ "store": "فروشگاه",
+ "cat": "دسته",
+ "cat2": "کاتالوگ",
+ "valid": "اعتبار",
+ "read": "خوانده‌شده در",
+ "unitPrice": "قیمت واحد",
+ "related": "پیشنهادهای مشابه",
+ "back": "همه پیشنهادها",
+ "source": "صفحه منبع"
+};
+
+
+
+
+
+
+LBL.ur = {
+ "price": "قیمت",
+ "was": "پہلے",
+ "save": "رعایت",
+ "brand": "برانڈ",
+ "size": "پیکنگ کا حجم",
+ "store": "اسٹور",
+ "cat": "زمرہ",
+ "cat2": "کیٹلاگ",
+ "valid": "دوران",
+ "read": "پڑھا گیا",
+ "unitPrice": "فی اکائی قیمت",
+ "related": "ملتی جلتی آفرز",
+ "back": "تمام آفرز",
+ "source": "ماخذ صفحہ"
+};
+PRICE_CHECK_T.ur = 'قیمت آخری بار جانچی گئی';
+SAVE_T.ur = 'بچت';
+CHEAP_T.ur = 'سستا یہاں';
+DISC_T.ur = 'رعایت';
+RUBI_T.ur = 'اپنا بجٹ بتائیں، اس ہفتے کی آفرز سے ٹوکری بن جائے گی۔';
+SIZE_NOTE.ur = 'حجم اسٹور سے';
+PER_KG.ur = 'فی کلو قیمت';
+CTA.ur = 'اسٹور پر پروڈکٹ کا صفحہ کھولیں';
+CTA_NOTE.ur = 'اسٹور کی اپنی ویب سائٹ نئی ٹیب میں کھولتا ہے۔ حتمی قیمت کاؤنٹر پر ہے۔';
+
+
+
+
+
+
+
+
+
+LBL.es = {
+ "price": "Precio",
+ "was": "Antes",
+ "save": "Descuento",
+ "brand": "Marca",
+ "size": "Tamaño del envase",
+ "store": "Tienda",
+ "cat": "Categoría",
+ "cat2": "Catálogo",
+ "valid": "Vigencia",
+ "read": "Leído el",
+ "unitPrice": "Precio por unidad",
+ "related": "Ofertas parecidas",
+ "back": "Todas las ofertas",
+ "source": "Página de origen"
+};
+PRICE_CHECK_T.es = 'Precio comprobado por última vez';
+SAVE_T.es = 'Ahorro';
+CHEAP_T.es = 'Más barato en';
+DISC_T.es = 'Descuento';
+RUBI_T.es = 'Di tu presupuesto y arma una cesta con las ofertas de esta semana.';
+SIZE_NOTE.es = 'tamaño de la tienda';
+PER_KG.es = 'precio por kilo';
+CTA.es = 'Abrir la página del producto en la tienda';
+CTA_NOTE.es = 'Abre la web de la tienda en una pestaña nueva. El precio final es el de la caja.';
+
+
+LBL.fr = {
+  price: 'Prix',
+  was: 'Avant',
+  save: 'Remise',
+  brand: 'Marque',
+  size: 'Conditionnement',
+  store: 'Magasin',
+  cat: 'Catégorie',
+  cat2: 'Catalogue',
+  valid: 'Valable',
+  read: 'Lu le',
+  unitPrice: 'Prix à l’unité',
+  related: 'Offres similaires',
+  back: 'Toutes les offres',
+  source: 'Page source',
+};
+LBL.de = {
+  price: 'Preis',
+  was: 'Vorher',
+  save: 'Rabatt',
+  brand: 'Marke',
+  size: 'Packungsgröße',
+  store: 'Markt',
+  cat: 'Kategorie',
+  cat2: 'Katalog',
+  valid: 'Gültig',
+  read: 'Gelesen am',
+  unitPrice: 'Stückpreis',
+  related: 'Ähnliche Angebote',
+  back: 'Alle Angebote',
+  source: 'Quellseite',
+};
+
+PRICE_CHECK_T.fa = 'آخرین بررسی قیمت';
+PRICE_CHECK_T.fr = 'Prix vérifié pour la dernière fois';
+PRICE_CHECK_T.de = 'Preis zuletzt geprüft';
+SAVE_T.fa = 'صرفه‌جویی';
+SAVE_T.fr = 'Économie';
+SAVE_T.de = 'Ersparnis';
+CHEAP_T.fa = 'ارزان‌تر در';
+CHEAP_T.fr = 'Moins cher chez';
+CHEAP_T.de = 'Günstiger bei';
+DISC_T.fa = 'تخفیف';
+DISC_T.fr = 'Remise';
+DISC_T.de = 'Rabatt';
+RUBI_T.fa = 'بودجه‌ات را بگو تا از پیشنهادهای این هفته سبد بسازد.';
+RUBI_T.fr = 'Dites votre budget, et il compose un panier avec les offres de cette semaine.';
+RUBI_T.de = 'Sagen Sie Ihr Budget, und es baut einen Korb aus den Angeboten dieser Woche.';
+SIZE_NOTE.fa = 'حجم از فروشگاه';
+SIZE_NOTE.fr = 'taille indiquée par le magasin';
+SIZE_NOTE.de = 'Größe vom Markt';
+PER_KG.fa = 'قیمت هر کیلو';
+PER_KG.fr = 'au kilo';
+PER_KG.de = 'pro Kilo';
+CTA.fa = 'صفحه محصول را در فروشگاه باز کن';
+CTA.fr = 'Ouvrir la page du produit chez le magasin';
+CTA.de = 'Produktseite im Markt öffnen';
+CTA_NOTE.fa = 'سایت خود فروشگاه را در پنجره تازه باز می‌کند. قیمت نهایی پای صندوق است.';
+CTA_NOTE.fr = 'Ouvre le site du magasin dans un nouvel onglet. Le prix en caisse fait foi.';
+CTA_NOTE.de = 'Öffnet die eigene Seite des Markts in einem neuen Tab. Der Preis an der Kasse gilt.';
 
 for (const lang of LANGS.filter((l) => ONLY.includes(l))) {
   const file = 'dist/' + (lang === 'ar' ? '' : lang + '/') + '404.html';
@@ -4333,596 +4972,9 @@ writeFileSync('dist/data/shell.json', JSON.stringify({
 
 ;
 
-const CTA = { ar: 'اذهب إلى صفحة المنتج عند المتجر', en: "Open the product page at the store", tr: 'Ürün sayfasını mağazada aç' }
-CTA.ru = "Открыть страницу товара в магазине";
-;
-const CTA_NOTE = {
-  ar: 'يفتح موقع المتجر الرسمي في نافذة جديدة. السعر النهائي عند الكاشير.',
-  en: "Opens the store's own site in a new tab. The price at the till is final.",
-  tr: 'Mağazanın kendi sitesini yeni sekmede açar. Kasada geçerli fiyat esastır.',
-}
-CTA_NOTE.ru = "Открывает сайт магазина в новой вкладке. Окончательная цена — на кассе.";
-;
-const LBL = {
-  ar: { price: 'السعر', was: 'قبل الخصم', save: 'الخصم', brand: 'الماركة', size: 'العبوة', store: 'المتجر', cat: 'القسم', cat2: 'الكتالوج', valid: 'ساري', read: 'قُرئ في', unitPrice: 'سعر الوحدة', related: 'عروض مشابهة', back: 'كل العروض', source: 'صفحة المصدر' },
-  en: { price: 'Price', was: 'Was', save: 'Discount', brand: 'Brand', size: 'Pack size', store: 'Store', cat: 'Category', cat2: 'Catalogue', valid: 'Valid', read: 'Read on', unitPrice: 'Unit price', related: 'Similar offers', back: 'All offers', source: 'Source page' },
-  tr: { price: 'Fiyat', was: 'Eski fiyat', save: 'İndirim', brand: 'Marka', size: 'Gramaj', store: 'Market', cat: 'Kategori', cat2: 'Katalog', valid: 'Geçerlilik', read: 'Okunma', unitPrice: 'Birim fiyat', related: 'Benzer fırsatlar', back: 'Tüm fırsatlar', source: 'Kaynak sayfa' },
-}
-LBL.ru = {
- "price": "Цена",
- "was": "Было",
- "save": "Скидка",
- "brand": "Бренд",
- "size": "Упаковка",
- "store": "Магазин",
- "cat": "Категория",
- "cat2": "Каталог",
- "valid": "Действует",
- "read": "Прочитано",
- "unitPrice": "Цена за единицу",
- "related": "Похожие акции",
- "back": "Все акции",
- "source": "Страница источника"
-};
-PD_T.fa = {
- "up": "گران شد",
- "down": "ارزان شد",
- "same": "قیمت تغییری نکرد",
- "low": "کمترین قیمتی که دیده‌ایم",
- "since": "از {d}",
- "history": "تاریخچه قیمت",
- "none": "اولین باری است که این محصول را ثبت می‌کنیم."
-};PD_T.fr = {
-  up: 'en hausse',
-  down: 'en baisse',
-  same: 'Prix inchangé',
-  low: 'le plus bas que nous ayons relevé',
-  since: 'depuis le {d}',
-  history: 'Historique du prix',
-  none: 'Première fois que nous enregistrons ce produit.',
-};
-PD_T.de = {
-  up: 'gestiegen',
-  down: 'gesunken',
-  same: 'Preis unverändert',
-  low: 'niedrigster bisher erfasster Preis',
-  since: 'seit {d}',
-  history: 'Preisverlauf',
-  none: 'Erstes Mal, dass wir dieses Produkt erfassen.',
-};
 
-STALE_T.fa = {
- "bar": "این فروشگاه آخرین بار در {d} خوانده شد. کاتالوگ بعدی هنوز خوانده نشده، پس قیمت را در فروشگاه بررسی کنید.",
- "never": "این فروشگاه هرگز با موفقیت خوانده نشده است. قیمت را در فروشگاه بررسی کنید.",
- "mark": "خواندن کهنه"
-};STALE_T.fr = {
-  bar: 'Ce magasin a été lu pour la dernière fois le {d}. Le catalogue suivant n’a pas encore été lu. Vérifiez le prix en magasin.',
-  never: 'Le catalogue de ce magasin n’a jamais pu être lu. Vérifiez le prix en magasin.',
-  mark: 'relevé ancien',
-};
-STALE_T.de = {
-  bar: 'Dieser Markt wurde zuletzt am {d} gelesen. Der nächste Katalog wurde noch nicht gelesen. Prüfen Sie den Preis im Markt.',
-  never: 'Der Katalog dieses Markts wurde noch nie erfolgreich gelesen. Prüfen Sie den Preis im Markt.',
-  mark: 'veralteter Stand',
-};
 
-CHAIN_T.fa = {
- "h": "همه فروشگاه‌ها",
- "note": "همه زنجیره‌های ترکیه یک‌جا. کارت‌هایی که «صفحه‌های پیشنهاد ما» را دارند صفحه‌های پیشنهادی را باز می‌کنند که اینجا منتشر می‌کنیم. بقیه به‌زودی می‌آیند.",
- "coming": "به‌زودی",
- "open": "کاتالوگ فروشگاه",
- "ours": "صفحه‌های پیشنهاد ما",
- "offer": "پیشنهاد",
- "all": "همه فروشگاه‌ها"
-};CHAIN_T.fr = {
-  h: 'Tous les magasins',
-  note: 'Toutes les enseignes turques au même endroit. Les cartes marquées « Nos pages d’offres » ouvrent les pages d’offres que nous publions ici. Les autres arrivent bientôt.',
-  coming: 'Bientôt',
-  open: 'Catalogue du magasin',
-  ours: 'Nos pages d’offres',
-  offer: 'offres',
-  all: 'Tous les magasins',
-};
-CHAIN_T.de = {
-  h: 'Alle Märkte',
-  note: 'Alle türkischen Ketten an einem Ort. Karten mit der Kennzeichnung „Unsere Angebotsseiten“ öffnen die Angebotsseiten, die wir hier veröffentlichen. Die übrigen folgen in Kürze.',
-  coming: 'Demnächst',
-  open: 'Katalog des Markts',
-  ours: 'Unsere Angebotsseiten',
-  offer: 'Angebote',
-  all: 'Alle Märkte',
-};
 
-CHAT_T.fa = {
- "h": "بودجه‌ات را بگو، از پیشنهادهای این هفته برایت سبد می‌بندم",
- "lead": "بودجه و بازه را بگذار و سبدی از پیشنهادهای واقعی همین سایت می‌گیری. بعد بگو «ارزان‌تر»، «بدون نوشیدنی» یا «فقط Şok» و همان سبد با تو عوض می‌شود.",
- "budget": "بودجه (₺)",
- "period": "بازه",
- "day": "روز",
- "week": "هفته",
- "month": "ماه",
- "placeholder": "مثلاً ۵۰۰ لیر برای یک هفته، بدون گوشت",
- "send": "سبد را بساز",
- "thinking": "در حال ساختن…",
- "total": "جمع",
- "budgetWord": "بودجه",
- "left": "باقی‌مانده",
- "items": "قلم",
- "leftOut": "جا نشد",
- "empty": "هیچ چیزی در آن بودجه جا نمی‌شود.",
- "needBudget": "اول بودجه را وارد کنید.",
- "retry": "دوباره امتحان کن",
- "suggestions": ['یک هفته با ۵۰۰ لیر', 'ارزان‌ترین سبد یک‌روزه با ۲۰۰ لیر', 'یک ماه با ۲۰۰۰ لیر، بدون لبنیات'],
- "err": "مشکلی پیش آمد، دوباره امتحان کنید.",
- "cheaperAt": "ارزان‌تر در",
- "alsoAt": "همچنین در",
- "alternatives": "جایگزین‌های ارزان‌تر",
- "fits": "در بودجه جا می‌شود",
- "stillOver": "هنوز بالای بودجه",
- "restored": "این آخرین سبد توست، از همین ادامه بده.",
- "askPh": "از روبی بپرس…",
- "askSend": "بپرس",
- "askThink": "در حال فکر کردن…",
- "askErr": "همین حالا نتوانستم جواب بدهم، دوباره امتحان کنید.",
- "askHint": "مثلاً ارزان‌ترین جایگزین قهوه چیست؟",
- "answer": "روبی"
-};CHAT_T.fr = {
-  h: 'Dites-moi votre budget, et je compose un panier avec les offres de cette semaine',
-  lead: 'Indiquez un budget et une durée, et vous obtenez un panier d’offres réelles de ce site. Dites ensuite « moins cher », « sans boissons » ou « seulement Şok », et le même panier s’adapte.',
-  budget: 'Budget (₺)',
-  period: 'Durée',
-  day: 'Jour',
-  week: 'Semaine',
-  month: 'Mois',
-  placeholder: 'ex. 500 lires pour une semaine, sans viande',
-  send: 'Composer le panier',
-  thinking: 'Je compose…',
-  total: 'Total',
-  budgetWord: 'Budget',
-  left: 'Restant',
-  items: 'articles',
-  leftOut: 'Pas retenus',
-  empty: 'Rien ne tient dans ce budget.',
-  needBudget: 'Indiquez d’abord un budget.',
-  retry: 'Réessayer',
-  suggestions: [
-    'Une semaine pour 500 lires',
-    'Panier du jour le moins cher pour 200 lires',
-    'Un mois pour 2000 lires, sans produits laitiers',
-  ],
-  err: 'Une erreur est survenue, réessayez.',
-  cheaperAt: 'Moins cher chez',
-  alsoAt: 'Aussi chez',
-  alternatives: 'Alternatives moins chères',
-  fits: 'tient dans le budget',
-  stillOver: 'toujours au-dessus du budget',
-  restored: 'C’est votre dernier panier, reprenez-le.',
-  askPh: 'Demander à Rubi…',
-  askSend: 'Demander',
-  askThink: 'Je réfléchis…',
-  askErr: 'Je n’ai pas pu répondre à l’instant, réessayez.',
-  askHint: 'ex. quelle est l’alternative la moins chère au café ?',
-  answer: 'Rubi',
-};
-CHAT_T.de = {
-  h: 'Sagen Sie mir Ihr Budget, und ich baue einen Korb aus den Angeboten dieser Woche',
-  lead: 'Legen Sie ein Budget und einen Zeitraum fest, und Sie bekommen einen Korb aus echten Angeboten dieser Seite. Sagen Sie dann „günstiger“, „ohne Getränke“ oder „nur Şok“, und derselbe Korb passt sich Ihnen an.',
-  budget: 'Budget (₺)',
-  period: 'Zeitraum',
-  day: 'Tag',
-  week: 'Woche',
-  month: 'Monat',
-  placeholder: 'z. B. 500 Lira für eine Woche, ohne Fleisch',
-  send: 'Korb bauen',
-  thinking: 'Baue…',
-  total: 'Summe',
-  budgetWord: 'Budget',
-  left: 'Übrig',
-  items: 'Produkte',
-  leftOut: 'Passt nicht',
-  empty: 'Für dieses Budget passt nichts.',
-  needBudget: 'Geben Sie zuerst ein Budget ein.',
-  retry: 'Erneut versuchen',
-  suggestions: [
-    'Eine Woche für 500 Lira',
-    'Günstigster Tageskorb für 200 Lira',
-    'Ein Monat für 2000 Lira, ohne Milchprodukte',
-  ],
-  err: 'Etwas ist schiefgelaufen, versuchen Sie es erneut.',
-  cheaperAt: 'Günstiger bei',
-  alsoAt: 'Auch bei',
-  alternatives: 'Günstigere Alternativen',
-  fits: 'passt ins Budget',
-  stillOver: 'noch über dem Budget',
-  restored: 'Das ist Ihr letzter Korb, machen Sie damit weiter.',
-  askPh: 'Rubi fragen…',
-  askSend: 'Senden',
-  askThink: 'Denke nach…',
-  askErr: 'Ich konnte gerade nicht antworten, versuchen Sie es erneut.',
-  askHint: 'z. B. was ist die günstigste Kaffee-Alternative?',
-  answer: 'Rubi',
-};
-
-CT.fa = {
- "h": "کوکی‌ها و حافظه مرورگر",
- "p": "فهرست خرید شما و آخرین فیلتری که استفاده کردید را نگه می‌داریم، به‌همراه یک نسخه آفلاین از صفحه‌ها (چند مگابایت) تا سایت بدون اینترنت باز شود. نه تبلیغی و نه ردیابی، و سایت چه بپذیرید چه رد کنید کار می‌کند.",
- "yes": "می‌پذیرم",
- "no": "رد می‌کنم",
- "more": "دقیقاً چه چیزی نگه می‌داریم",
- "settings": "تنظیمات کوکی"
-};CT.fr = {
-  h: 'Cookies et stockage',
-  p: 'Nous stockons sur votre appareil votre liste de courses et le dernier filtre utilisé, ainsi qu’une copie hors ligne des pages (quelques mégaoctets) pour que le site s’ouvre sans connexion. Aucune publicité et aucun suivi, et le site fonctionne que vous acceptiez ou refusiez.',
-  yes: 'Accepter',
-  no: 'Refuser',
-  more: 'Ce que nous stockons en détail',
-  settings: 'Paramètres des cookies',
-};
-CT.de = {
-  h: 'Cookies und Speicher',
-  p: 'Wir speichern auf Ihrem Gerät Ihre Einkaufsliste und den zuletzt verwendeten Filter sowie eine Offline-Kopie der Seiten (einige Megabyte), damit sich die Seite auch ohne Verbindung öffnet. Keine Werbung und kein Tracking, und die Seite funktioniert, ob Sie zustimmen oder ablehnen.',
-  yes: 'Zustimmen',
-  no: 'Ablehnen',
-  more: 'Was wir im Einzelnen speichern',
-  settings: 'Cookie-Einstellungen',
-};
-
-DROPS_T.fa = {
- "name": "قیمت‌های کاهش‌یافته",
- "lead": "محصولاتی که قیمتشان از آخرین خواندن ما پایین آمده. عدد از خواندن‌های خودمان می‌آید، نه برآورد.",
- "empty": "از آخرین خواندن، قیمت هیچ محصولی پایین نیامده.",
- "note": "نمایش {n} محصولی که ارزان شده‌اند، بیشترین کاهش اول.",
- "read": "آخرین خواندن قیمت‌ها: {d}"
-};DROPS_T.fr = {
-  name: 'Prix en baisse',
-  lead: 'Des produits dont le prix a baissé depuis notre dernière lecture. Le chiffre vient de nos propres relevés, pas d’une estimation.',
-  empty: 'Aucun produit n’a baissé depuis la dernière lecture.',
-  note: 'Affichage de {n} produits en baisse, la plus forte baisse en premier.',
-  read: 'Prix lus pour la dernière fois : {d}',
-};
-DROPS_T.de = {
-  name: 'Preissenkungen',
-  lead: 'Produkte, deren Preis seit unserer letzten Lesung gefallen ist. Die Zahl stammt aus unseren eigenen Lesungen, nicht aus einer Schätzung.',
-  empty: 'Seit der letzten Lesung ist kein Produkt günstiger geworden.',
-  note: 'Angezeigt werden {n} Produkte, deren Preis gefallen ist, der stärkste Rückgang zuerst.',
-  read: 'Preise zuletzt gelesen: {d}',
-};
-
-COMPARE_T.fa = {
- "title": "مقایسه فروشگاه‌ها",
- "store": "فروشگاه",
- "price": "قیمت",
- "unit": "قیمت واحد",
- "disc": "تخفیف",
- "read": "آخرین خواندن",
- "cheapest": "ارزان‌ترین",
- "save": "ارزان‌تر از {s} به اندازه {d}",
- "add": "افزودن به سبد",
- "none": "الان هیچ محصولی در بیش از یک فروشگاه فروخته نمی‌شود."
-};COMPARE_T.fr = {
-  title: 'Comparer les magasins',
-  store: 'Magasin',
-  price: 'Prix',
-  unit: 'Prix à l’unité',
-  disc: 'Remise',
-  read: 'Dernière lecture',
-  cheapest: 'Le moins cher',
-  save: 'Moins cher que chez {s} de {d}',
-  add: 'Ajouter au panier',
-  none: 'Aucun produit n’est vendu par plus d’un magasin en ce moment.',
-};
-COMPARE_T.de = {
-  title: 'Märkte vergleichen',
-  store: 'Markt',
-  price: 'Preis',
-  unit: 'Stückpreis',
-  disc: 'Rabatt',
-  read: 'Zuletzt gelesen',
-  cheapest: 'Am günstigsten',
-  save: 'Günstiger als {s} um {d}',
-  add: 'In den Korb',
-  none: 'Derzeit wird kein Produkt in mehr als einem Markt verkauft.',
-};
-
-LBL.fa = {
- "price": "قیمت",
- "was": "قبلاً",
- "save": "تخفیف",
- "brand": "برند",
- "size": "حجم بسته",
- "store": "فروشگاه",
- "cat": "دسته",
- "cat2": "کاتالوگ",
- "valid": "اعتبار",
- "read": "خوانده‌شده در",
- "unitPrice": "قیمت واحد",
- "related": "پیشنهادهای مشابه",
- "back": "همه پیشنهادها",
- "source": "صفحه منبع"
-};PD_T.ur = {
- "up": "مہنگا ہوا",
- "down": "سستا ہوا",
- "same": "قیمت میں تبدیلی نہیں",
- "low": "اب تک کی سب سے کم قیمت",
- "since": "{d} سے",
- "history": "قیمت کی تاریخ",
- "none": "یہ پہلا موقع ہے کہ ہم یہ پروڈکٹ ریکارڈ کر رہے ہیں۔"
-};
-STALE_T.ur = {
- "bar": "یہ اسٹور آخری بار {d} کو پڑھا گیا۔ اگلا کیٹلاگ ابھی نہیں پڑھا گیا، اس لیے قیمت اسٹور میں دیکھ لیں۔",
- "never": "اس اسٹور کا کیٹلاگ کبھی کامیابی سے نہیں پڑھا گیا۔ قیمت اسٹور میں دیکھ لیں۔",
- "mark": "پرانی قرأت"
-};
-CHAIN_T.ur = {
- "h": "تمام اسٹورز",
- "note": "ترکیہ کی تمام زنجیریں ایک جگہ۔ جن کارڈز پر «ہمارے آفر صفحات» لکھا ہے وہ یہاں شائع ہونے والے آفر صفحات کھولتے ہیں۔ باقی جلد آ رہے ہیں۔",
- "coming": "جلد آ رہا ہے",
- "open": "اسٹور کا کیٹلاگ",
- "ours": "ہمارے آفر صفحات",
- "offer": "آفرز",
- "all": "تمام اسٹورز"
-};
-CHAT_T.ur = {
- "h": "اپنا بجٹ بتائیں، میں اس ہفتے کی آفرز سے ٹوکری بنا دوں گا",
- "lead": "بجٹ اور مدت مقرر کریں اور آپ کو اسی سائٹ کی حقیقی آفرز سے ٹوکری ملے گی۔ پھر «سستا»، «مشروبات نہیں» یا «صرف Şok» لکھیں اور وہی ٹوکری آپ کے ساتھ بدل جائے گی۔",
- "budget": "بجٹ (₺)",
- "period": "مدت",
- "day": "دن",
- "week": "ہفتہ",
- "month": "مہینہ",
- "placeholder": "مثلاً ایک ہفتے کے لیے 500 لیرا، گوشت کے بغیر",
- "send": "ٹوکری بنائیں",
- "thinking": "بن رہی ہے…",
- "total": "مجموعہ",
- "budgetWord": "بجٹ",
- "left": "باقی",
- "items": "اشیاء",
- "leftOut": "جگہ نہیں بنی",
- "empty": "اس بجٹ میں کچھ نہیں آتا۔",
- "needBudget": "پہلے بجٹ لکھیں۔",
- "retry": "دوبارہ کوشش کریں",
- "suggestions": ['500 لیرا میں ایک ہفتہ', '200 لیرا میں ایک دن کی سب سے سستی ٹوکری', '2000 لیرا میں ایک مہینہ، ڈیری کے بغیر'],
- "err": "کچھ غلط ہو گیا، دوبارہ کوشش کریں۔",
- "cheaperAt": "سستا یہاں",
- "alsoAt": "یہاں بھی",
- "alternatives": "سستے متبادل",
- "fits": "بجٹ میں آتا ہے",
- "stillOver": "اب بھی بجٹ سے زیادہ",
- "restored": "یہ آپ کی آخری ٹوکری ہے، اسی سے آگے بڑھیں۔",
- "askPh": "روبی سے پوچھیں…",
- "askSend": "پوچھیں",
- "askThink": "سوچ رہا ہوں…",
- "askErr": "ابھی جواب نہیں دے سکا، دوبارہ کوشش کریں۔",
- "askHint": "مثلاً کافی کا سب سے سستا متبادل کیا ہے؟",
- "answer": "روبی"
-};
-CT.ur = {
- "h": "کوکیز اور اسٹوریج",
- "p": "ہم آپ کی خریداری کی فہرست اور آخری استعمال شدہ فلٹر رکھتے ہیں، ساتھ صفحات کی ایک آف لائن کاپی (چند میگا بائٹ) تاکہ سائٹ بغیر انٹرنیٹ کھلے۔ نہ اشتہار اور نہ ٹریکنگ، اور سائٹ قبول کریں یا مسترد، دونوں صورتوں میں چلتی ہے۔",
- "yes": "قبول کریں",
- "no": "مسترد کریں",
- "more": "ہم کیا رکھتے ہیں، تفصیل سے",
- "settings": "کوکی کی ترتیبات"
-};
-DROPS_T.ur = {
- "name": "قیمتیں گرنے والے",
- "lead": "وہ پروڈکٹس جن کی قیمت آخری بار پڑھنے کے بعد گری۔ یہ عدد ہماری اپنی قرأت سے ہے، اندازے سے نہیں۔",
- "empty": "آخری قرأت کے بعد کسی پروڈکٹ کی قیمت نہیں گری۔",
- "note": "{n} ایسے پروڈکٹس دکھائے جا رہے ہیں جن کی قیمت گری، سب سے بڑی کمی پہلے۔",
- "read": "قیمتیں آخری بار پڑھی گئیں: {d}"
-};
-COMPARE_T.ur = {
- "title": "اسٹورز کا موازنہ",
- "store": "اسٹور",
- "price": "قیمت",
- "unit": "فی اکائی قیمت",
- "disc": "رعایت",
- "read": "آخری قرأت",
- "cheapest": "سب سے سستا",
- "save": "{s} سے {d} سستا",
- "add": "ٹوکری میں شامل کریں",
- "none": "ابھی کوئی پروڈکٹ ایک سے زیادہ اسٹور پر نہیں بکتا۔"
-};
-LBL.ur = {
- "price": "قیمت",
- "was": "پہلے",
- "save": "رعایت",
- "brand": "برانڈ",
- "size": "پیکنگ کا حجم",
- "store": "اسٹور",
- "cat": "زمرہ",
- "cat2": "کیٹلاگ",
- "valid": "دوران",
- "read": "پڑھا گیا",
- "unitPrice": "فی اکائی قیمت",
- "related": "ملتی جلتی آفرز",
- "back": "تمام آفرز",
- "source": "ماخذ صفحہ"
-};
-PRICE_CHECK_T.ur = 'قیمت آخری بار جانچی گئی';
-SAVE_T.ur = 'بچت';
-CHEAP_T.ur = 'سستا یہاں';
-DISC_T.ur = 'رعایت';
-RUBI_T.ur = 'اپنا بجٹ بتائیں، اس ہفتے کی آفرز سے ٹوکری بن جائے گی۔';
-SIZE_NOTE.ur = 'حجم اسٹور سے';
-PER_KG.ur = 'فی کلو قیمت';
-CTA.ur = 'اسٹور پر پروڈکٹ کا صفحہ کھولیں';
-CTA_NOTE.ur = 'اسٹور کی اپنی ویب سائٹ نئی ٹیب میں کھولتا ہے۔ حتمی قیمت کاؤنٹر پر ہے۔';
-MONTHS.ur = ['جنوری', 'فروری', 'مارچ', 'اپریل', 'مئی', 'جون', 'جولائی', 'اگست', 'ستمبر', 'اکتوبر', 'نومبر', 'دسمبر'];
-WD.ur = ['اتوار', 'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ'];
-PD_T.es = {
- "up": "subió",
- "down": "bajó",
- "same": "Precio sin cambios",
- "low": "el más bajo que hemos visto",
- "since": "desde el {d}",
- "history": "Historial de precio",
- "none": "Primera vez que registramos este producto."
-};
-STALE_T.es = {
- "bar": "Esta tienda se leyó por última vez el {d}. El catálogo siguiente aún no se ha leído, así que compruebe el precio en la tienda.",
- "never": "El catálogo de esta tienda nunca se ha leído correctamente. Compruebe el precio en la tienda.",
- "mark": "lectura antigua"
-};
-CHAIN_T.es = {
- "h": "Todas las tiendas",
- "note": "Todas las cadenas de Turquía en un solo lugar. Las tarjetas marcadas «Nuestras páginas de ofertas» abren las páginas de ofertas que publicamos aquí. El resto llega pronto.",
- "coming": "Próximamente",
- "open": "Catálogo de la tienda",
- "ours": "Nuestras páginas de ofertas",
- "offer": "ofertas",
- "all": "Todas las tiendas"
-};
-CHAT_T.es = {
- "h": "Dime tu presupuesto y te armo una cesta con las ofertas de esta semana",
- "lead": "Pon un presupuesto y un periodo y recibes una cesta con ofertas reales de este sitio. Luego di «más barato», «sin bebidas» o «solo Şok» y la misma cesta cambia contigo.",
- "budget": "Presupuesto (₺)",
- "period": "Periodo",
- "day": "Día",
- "week": "Semana",
- "month": "Mes",
- "placeholder": "p. ej. 500 liras para una semana, sin carne",
- "send": "Armar la cesta",
- "thinking": "Armando…",
- "total": "Total",
- "budgetWord": "Presupuesto",
- "left": "Queda",
- "items": "artículos",
- "leftOut": "No cupo",
- "empty": "Nada cabe en ese presupuesto.",
- "needBudget": "Escriba primero un presupuesto.",
- "retry": "Intentar otra vez",
- "suggestions": ['Una semana por 500 liras', 'La cesta de un día más barata por 200 liras', 'Un mes por 2000 liras, sin lácteos'],
- "err": "Algo salió mal, inténtelo otra vez.",
- "cheaperAt": "Más barato en",
- "alsoAt": "También en",
- "alternatives": "Alternativas más baratas",
- "fits": "cabe en el presupuesto",
- "stillOver": "sigue por encima del presupuesto",
- "restored": "Esta es tu última cesta, sigue desde aquí.",
- "askPh": "Pregunta a Rubi…",
- "askSend": "Preguntar",
- "askThink": "Pensando…",
- "askErr": "Ahora mismo no he podido responder, inténtelo otra vez.",
- "askHint": "p. ej. ¿cuál es la alternativa más barata al café?",
- "answer": "Rubi"
-};
-CT.es = {
- "h": "Cookies y almacenamiento",
- "p": "Guardamos su lista de la compra y el último filtro que usó, además de una copia sin conexión de las páginas (unos pocos megabytes) para que el sitio abra sin internet. Sin anuncios y sin rastreo, y el sitio funciona tanto si acepta como si rechaza.",
- "yes": "Aceptar",
- "no": "Rechazar",
- "more": "Qué guardamos, en detalle",
- "settings": "Ajustes de cookies"
-};
-DROPS_T.es = {
- "name": "Precios que bajan",
- "lead": "Productos cuyo precio ha bajado desde la última vez que los leímos. El dato sale de nuestras propias lecturas, no de una estimación.",
- "empty": "Ningún producto ha bajado desde la última lectura.",
- "note": "Mostrando {n} productos que bajaron, la mayor bajada primero.",
- "read": "Precios leídos por última vez: {d}"
-};
-COMPARE_T.es = {
- "title": "Comparar las tiendas",
- "store": "Tienda",
- "price": "Precio",
- "unit": "Precio por unidad",
- "disc": "Descuento",
- "read": "Última lectura",
- "cheapest": "Más barato",
- "save": "Más barato que en {s} por {d}",
- "add": "Añadir a la cesta",
- "none": "Ahora mismo ningún producto se vende en más de una tienda."
-};
-LBL.es = {
- "price": "Precio",
- "was": "Antes",
- "save": "Descuento",
- "brand": "Marca",
- "size": "Tamaño del envase",
- "store": "Tienda",
- "cat": "Categoría",
- "cat2": "Catálogo",
- "valid": "Vigencia",
- "read": "Leído el",
- "unitPrice": "Precio por unidad",
- "related": "Ofertas parecidas",
- "back": "Todas las ofertas",
- "source": "Página de origen"
-};
-PRICE_CHECK_T.es = 'Precio comprobado por última vez';
-SAVE_T.es = 'Ahorro';
-CHEAP_T.es = 'Más barato en';
-DISC_T.es = 'Descuento';
-RUBI_T.es = 'Di tu presupuesto y arma una cesta con las ofertas de esta semana.';
-SIZE_NOTE.es = 'tamaño de la tienda';
-PER_KG.es = 'precio por kilo';
-CTA.es = 'Abrir la página del producto en la tienda';
-CTA_NOTE.es = 'Abre la web de la tienda en una pestaña nueva. El precio final es el de la caja.';
-MONTHS.es = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-WD.es = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
-LBL.fr = {
-  price: 'Prix',
-  was: 'Avant',
-  save: 'Remise',
-  brand: 'Marque',
-  size: 'Conditionnement',
-  store: 'Magasin',
-  cat: 'Catégorie',
-  cat2: 'Catalogue',
-  valid: 'Valable',
-  read: 'Lu le',
-  unitPrice: 'Prix à l’unité',
-  related: 'Offres similaires',
-  back: 'Toutes les offres',
-  source: 'Page source',
-};
-LBL.de = {
-  price: 'Preis',
-  was: 'Vorher',
-  save: 'Rabatt',
-  brand: 'Marke',
-  size: 'Packungsgröße',
-  store: 'Markt',
-  cat: 'Kategorie',
-  cat2: 'Katalog',
-  valid: 'Gültig',
-  read: 'Gelesen am',
-  unitPrice: 'Stückpreis',
-  related: 'Ähnliche Angebote',
-  back: 'Alle Angebote',
-  source: 'Quellseite',
-};
-
-PRICE_CHECK_T.fa = 'آخرین بررسی قیمت';
-PRICE_CHECK_T.fr = 'Prix vérifié pour la dernière fois';
-PRICE_CHECK_T.de = 'Preis zuletzt geprüft';
-SAVE_T.fa = 'صرفه‌جویی';
-SAVE_T.fr = 'Économie';
-SAVE_T.de = 'Ersparnis';
-CHEAP_T.fa = 'ارزان‌تر در';
-CHEAP_T.fr = 'Moins cher chez';
-CHEAP_T.de = 'Günstiger bei';
-DISC_T.fa = 'تخفیف';
-DISC_T.fr = 'Remise';
-DISC_T.de = 'Rabatt';
-RUBI_T.fa = 'بودجه‌ات را بگو تا از پیشنهادهای این هفته سبد بسازد.';
-RUBI_T.fr = 'Dites votre budget, et il compose un panier avec les offres de cette semaine.';
-RUBI_T.de = 'Sagen Sie Ihr Budget, und es baut einen Korb aus den Angeboten dieser Woche.';
-SIZE_NOTE.fa = 'حجم از فروشگاه';
-SIZE_NOTE.fr = 'taille indiquée par le magasin';
-SIZE_NOTE.de = 'Größe vom Markt';
-PER_KG.fa = 'قیمت هر کیلو';
-PER_KG.fr = 'au kilo';
-PER_KG.de = 'pro Kilo';
-CTA.fa = 'صفحه محصول را در فروشگاه باز کن';
-CTA.fr = 'Ouvrir la page du produit chez le magasin';
-CTA.de = 'Produktseite im Markt öffnen';
-CTA_NOTE.fa = 'سایت خود فروشگاه را در پنجره تازه باز می‌کند. قیمت نهایی پای صندوق است.';
-CTA_NOTE.fr = 'Ouvre le site du magasin dans un nouvel onglet. Le prix en caisse fait foi.';
-CTA_NOTE.de = 'Öffnet die eigene Seite des Markts in einem neuen Tab. Der Preis an der Kasse gilt.';
-MONTHS.fa = ['ژانویه', 'فوریه', 'مارس', 'آوریل', 'مه', 'ژوئن', 'ژوئیه', 'اوت', 'سپتامبر', 'اکتبر', 'نوامبر', 'دسامبر'];
-WD.fa = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه'];
 
 ;
 
@@ -5255,7 +5307,7 @@ ${NAV_TOGGLE(lang)}</div></header>
         // catalogue, and the same product comes back next week under a new one.
         const ph = priceDeltaOf(o);
         if (!ph || !ph.points.length) return '';
-        const t2 = PD_T[lang];
+        const t2 = PD_T[lang] || PD_T.en;
         // The table ends with today's price, the same number the page is about, so
         // the list reads as a series and not as "everything except the current one".
         const points = [...ph.points.slice(-7), { day: PRICE_TODAY() || '', price: Number(o.price), today: true }];
