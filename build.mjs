@@ -2900,7 +2900,13 @@ const THUMBS = await (async () => {
   // makes today's base bigger than the one on record, and the pictures have to fit in
   // what today's pages leave. plannedBaseFiles keeps the recorded non-page files and
   // swaps in today's offer count.
-  const baseFiles = plannedBaseFiles(budget, data.offers.length);
+  // The pages no longer grow with the catalogue: an offer page is rendered by a function
+  // now, not written as a file. So today's page count is last build's page count, and the
+  // recorded base is today's base. This passed the offer count until 23 Dec 2026, which
+  // compared two different units - 15,954 offers against 8,087 page files - and told the
+  // picture step the deployment had no room while it had about 7,500 files of it. That is
+  // why 6,356 offers read on 22-23 Dec were left without a local thumb.
+  const baseFiles = plannedBaseFiles(budget, (budget && Number(budget.pages)) || 0);
   // Say the number before refusing. A run that dies at the deploy wall after twenty
   // minutes of pictures costs an hour of diagnosis; the projected total on one line
   // says whether the catalogue fits before anything is written.
