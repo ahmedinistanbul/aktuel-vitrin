@@ -7,6 +7,12 @@ name: worker-test-deploy
 
 on:
   workflow_dispatch:
+  # A change to this file or to worker-test/ is what re-deploys the test Worker, so the
+  # run needs no Actions permission on any token: the push is the trigger.
+  push:
+    paths:
+      - 'worker-test/**'
+      - '.github/workflows/worker-test-deploy.yml'
 
 concurrency:
   group: worker-test-deploy
