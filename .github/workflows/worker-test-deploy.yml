@@ -16,7 +16,7 @@ on:
 
 concurrency:
   group: worker-test-deploy
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -57,6 +57,17 @@ jobs:
           PAGES=tr CLEAN=0 node build.mjs
           PAGES=ru CLEAN=0 node build.mjs
           SITEMAP=1 CLEAN=0 PAGES=none node build.mjs
+          echo "dist files: $(find dist -type f | wc -l)"
+
+      # pipeline.mjs does this after the build passes and before the deploy: the site's
+      # own CSS, JS and _headers live in site/ and only reach dist here. Without it a
+      # Worker deploy would ship a site with no _headers file at all.
+      - name: Copy the site's own assets into dist
+        run: |
+          set -euo pipefail
+          cp site/app.css site/app.js site/lexicon.js site/sheets.js site/chat.js site/chat.css site/og.png dist/assets/
+          cp site/_headers dist/_headers
+          node chat-build.mjs
           echo "dist files: $(find dist -type f | wc -l)"
 
       - name: Deploy to the test Worker
