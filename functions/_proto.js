@@ -112,7 +112,22 @@ function sentence(o, lang, storeName, catLine, catName) {
   return `${cat}: ${brand}${o.title}${unit} at ${storeName} for ${price}${was}${when}.`;
 }
 
-export async function protoOffer(request, env, id, lang) {
+// The middleware's entry point. It answers two shapes:
+//   /<lang>/offer/<id>/  the language URLs the sitemap lists and the middleware rewrites
+//   /offer/<id>/         the plain path, which every card and every internal link uses
+//                        and which has no built file any more. It serves the default
+//                        language, exactly what the built document did before.
+// Anything else returns null and the request falls through to the static site.
+export async function handleProto(context) {
+  const url = new URL(context.request.url);
+  const m = url.pathname.match(/^\/(ar|en|tr|ru)\/offer\/([^/]+)\/?$/);
+  if (m) return protoOffer(context.request, context.env, decodeURIComponent(m[2]), m[1], false);
+  const plain = url.pathname.match(/^\/offer\/([^/]+)\/?$/);
+  if (plain) return protoOffer(context.request, context.env, decodeURIComponent(plain[1]), 'ar', true);
+  return null;
+}
+
+export async function protoOffer(request, env, id, lang, plain) {
   const started = Date.now();
   try {
     const origin = new URL(request.url).origin;
@@ -143,10 +158,12 @@ export async function protoOffer(request, env, id, lang) {
     //    /<lang>/offer/<id>/ before it answers (mw.js, renderLang). The plain /offer/<id>/
     //    file keeps its own language-free canonical. Matching the live page matters more
     //    than matching the file, because the language URLs are the ones in the sitemap.
-    const canonical = `${SITE}/${lang}/offer/${encodeURIComponent(o.id)}/`;
-    // 2. Four alternates plus x-default, the set the middleware emits for a language URL.
-    const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}/${l}/offer/${encodeURIComponent(o.id)}/">`).join('\n')
-      + `\n<link rel="alternate" hreflang="x-default" href="${SITE}/ar/offer/${encodeURIComponent(o.id)}/">`;
+    const canonical = plain ? SITE + offerPath(o.id) : `${SITE}/${lang}/offer/${encodeURIComponent(o.id)}/`;
+    // 2. Four alternates plus x-default on a language URL, the set the middleware emits.
+    //    The plain path declares none, exactly like the built document it replaces: its
+    //    canonical is the neutral URL and there is nothing else to say about it.
+    const alts = plain ? '' : (LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}/${l}/offer/${encodeURIComponent(o.id)}/">`).join('\n')
+      + `\n<link rel="alternate" hreflang="x-default" href="${SITE}/ar/offer/${encodeURIComponent(o.id)}/">`);
     // 3. Title: product, brand, store name, price, site name.
     const title = `${o.title}${o.brand ? ' · ' + o.brand : ''} — ${storeName} ${money(o.price)} | ${brandName}`;
     // 4. Description: the built sentence, cut at 300 characters like the built page.
