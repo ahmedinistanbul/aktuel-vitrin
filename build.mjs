@@ -4610,6 +4610,27 @@ for (const [w, e] of wordIndex) {
     byMore.get(k)[w] = [e.n, e.top.slice(12, MORE_CAP)];
   }
 }
+// One index per category: every offer the category page lists, in the order it lists
+// them, with the fields a card draws. The category page is rendered at the edge, and the
+// shards are keyed by offer id - without this file one request would have to read all
+// sixteen of them (3.7 MB) to find one aisle's rows. Twenty-one categories, one small
+// file each; the paginated URLs (/category/<slug>/page/N/) are slices of the same file,
+// which is why they cost no files at all.
+// A category with 5,135 offers is 719 KB of JSON, and reading that on every request is
+// the problem the shards were built to avoid (116 KB shard: 0.32 ms; the 3.1 MB file:
+// 10.2 ms, the whole free-plan budget). So a category is written in chunks of 500 rows:
+// a page of 40 lives inside one chunk of at most 75 KB, and twelve pages share it.
+const CAT_CHUNK = 500;
+const catCounts = {};
+for (const slug of Object.keys(CAT_BY_SLUG)) {
+  const rows = sortOffers(data.offers.filter((o) => o.category === slug))
+    .map((o) => ({ id: o.id, t: o.title, p: o.price, w: o.old_price ?? null, d: o.discount_pct ?? null, s: o.store, u: o.unit || '', z: o.size_text || '' }));
+  catCounts[slug] = rows.length;
+  for (let i = 0; i * CAT_CHUNK < rows.length; i += 1) {
+    writeFileSync(`dist/data/idx/cat-${slug}-${i}.json`, JSON.stringify(rows.slice(i * CAT_CHUNK, (i + 1) * CAT_CHUNK)));
+  }
+}
+writeFileSync('dist/data/idx/cats.json', JSON.stringify(catCounts));
 let idxBytes = 0, idxMax = 0;
 for (const [b, obj] of [...byLetter.entries()].sort()) {
   const body = JSON.stringify(obj);

@@ -203,12 +203,154 @@ async function goneToStore(env, origin, id, lang) {
 //                        and which has no built file any more. It serves the default
 //                        language, exactly what the built document did before.
 // Anything else returns null and the request falls through to the static site.
+// A category page, rendered from the chunked index the build writes.
+//
+// One page shows 40 offers and one chunk holds 500, so a page view reads exactly one
+// file of at most 75 KB - the same size a search shard is, and for the same reason: a
+// 5,135-offer category is 719 KB in one file, which is the whole free-plan CPU budget.
+// Page 12 of a category and page 13 read the same chunk once each; the chunk is cached
+// per isolate for five minutes, so a run of pages costs one read, not one per page.
+const CAT_PAGE = 40;
+const CAT_CHUNK = 500;
+let CATS_JSON = null;
+let CATS_AT = 0;
+async function catsCounts(env, origin) {
+  if (CATS_AT && Date.now() - CATS_AT < 300000) return CATS_JSON;
+  CATS_JSON = (await jsonFrom(env, origin, '/data/idx/cats.json')) || {};
+  CATS_AT = Date.now();
+  return CATS_JSON;
+}
+const CHUNK_CACHE = new Map();
+async function catChunk(env, origin, slug, i) {
+  const key = slug + '-' + i;
+  const hit = CHUNK_CACHE.get(key);
+  if (hit && Date.now() - hit.at < 300000) return hit.rows;
+  const rows = await jsonFrom(env, origin, `/data/idx/cat-${slug}-${i}.json`);
+  if (!Array.isArray(rows)) return null;
+  CHUNK_CACHE.set(key, { rows, at: Date.now() });
+  return rows;
+}
+
+export async function protoCategory(request, env, slug, lang, pageNo, plain) {
+  const started = Date.now();
+  try {
+    const origin = new URL(request.url).origin;
+    const counts = await catsCounts(env, origin);
+    const total = Number(counts[slug] || 0);
+    if (!total) return null;
+    const pages = Math.max(1, Math.ceil(total / CAT_PAGE));
+    const page = Math.min(Math.max(1, Number(pageNo) || 1), pages);
+    const start = (page - 1) * CAT_PAGE;
+    const chunkNo = Math.floor(start / CAT_CHUNK);
+    const offset = start % CAT_CHUNK;
+    const first = await catChunk(env, origin, slug, chunkNo);
+    if (!first) return null;
+    let rows = first.slice(offset, offset + CAT_PAGE);
+    if (rows.length < CAT_PAGE) {
+      const next = await catChunk(env, origin, slug, chunkNo + 1);
+      if (Array.isArray(next)) rows = rows.concat(next.slice(0, CAT_PAGE - rows.length));
+    }
+
+    const ui = (await jsonFrom(env, origin, '/data/offer-ui.json')) || { brand: {}, stores: {}, cats: {}, catLines: {} };
+    await thumbsMap(env, origin);
+    const shell = await shellFor(env, origin);
+    const t = T[lang] || T.ar;
+    const catName = (ui.cats && ui.cats[slug]) || { ar: slug, en: slug, tr: slug };
+    const name = catName[lang] || catName.en || slug;
+    const storeName = (id) => (ui.stores && ui.stores[id]) || id;
+    const dir = DIR[lang] || 'ltr';
+    const path = (p) => (lang === 'ar' ? (p === 1 ? '/category/' + slug + '/' : `/category/${slug}/page/${p}/`)
+      : (p === 1 ? `/${lang}/category/${slug}/` : `/${lang}/category/${slug}/page/${p}/`));
+
+    const langLinks = LANGS.map((l) => {
+      const href = l === 'ar' ? '/category/' + slug + '/' : `/${l}/category/${slug}/`;
+      const label = (shell && shell.switchNames && shell.switchNames[l]) || l.toUpperCase();
+      return `<a href="${esc(href)}" data-lang-link="1" lang="${l}"${l === lang ? ' aria-current="true"' : ''}><span class="lg-f">${esc(label)}</span><span class="lg-s">${l.toUpperCase()}</span></a>`;
+    }).join('');
+    const head = shell && shell.heads && shell.heads[lang]
+      ? shell.heads[lang].replace('__LANGS__', langLinks)
+      : `<header class="site-head"><div class="wrap site-head__in"><a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="brand__mark">\u20ba</span>${esc((ui.brand && ui.brand[lang]) || 'Akt\u00fcel Vitrin')}</a><div class="head-end"><div class="langs">${langLinks}</div></div></div></header>`;
+    const cssHref = (shell && shell.css) || '/assets/vitrin.css';
+    const buildId = (shell && shell.build) || '';
+    const canonical = plain ? SITE + '/category/' + slug + '/' : SITE + path(page);
+    const alts = plain ? '' : LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}/${l}/category/${slug}/${page > 1 ? 'page/' + page + '/' : ''}">`).join('\n');
+
+    const cards = rows.map((o) => {
+      const thumb = THUMBS_JSON[String(o.id)] || '';
+      const img = thumb ? '/assets/thumbs/' + thumb : '';
+      const href = lang === 'ar' ? offerPath(o.id) : `/${lang}/offer/${encodeURIComponent(o.id)}/`;
+      const was = o.w != null && Number(o.w) > Number(o.p) ? `<s>${esc(money(o.w))}</s>` : '';
+      const off = o.d ? `<span class="pv-off">%${String(o.d).replace('.', ',')}</span>` : '';
+      return `<li class="pv-card"><a href="${esc(href)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" width="420" height="420">` : ''}<b>${esc(o.t)}</b><span class="pv-price">${esc(money(o.p))} ${was} ${off}</span><span class="pv-store">${esc(storeName(o.s))}</span></a></li>`;
+    }).join('');
+
+    const nav = [];
+    if (page > 1) nav.push(`<a rel="prev" href="${esc(path(page - 1))}">\u2039</a>`);
+    for (let i = 1; i <= pages; i += 1) {
+      if (i === 1 || i === pages || Math.abs(i - page) <= 2) nav.push(i === page ? `<b aria-current="page">${i}</b>` : `<a href="${esc(path(i))}">${i}</a>`);
+      else if (Math.abs(i - page) === 3) nav.push('<span>\u2026</span>');
+    }
+    if (page < pages) nav.push(`<a rel="next" href="${esc(path(page + 1))}">\u203a</a>`);
+
+    const ld = JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'CollectionPage',
+      name, inLanguage: lang, url: canonical,
+      mainEntity: { '@type': 'ItemList', numberOfItems: total, itemListElement: rows.slice(0, 10).map((o, i) => ({ '@type': 'ListItem', position: start + i + 1, name: o.t, url: SITE + (lang === 'ar' ? offerPath(o.id) : `/${lang}/offer/${encodeURIComponent(o.id)}/`) })) },
+    });
+
+    const html = `<!doctype html>
+<html lang="${HTML_LANG[lang] || lang}" dir="${dir}" data-lang="${lang}" data-build="${esc(buildId)}" data-cat="${esc(slug)}" data-page="${page}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(name)} \u2014 ${esc((ui.brand && ui.brand[lang]) || 'Akt\u00fcel Vitrin')}</title>
+<meta name="description" content="${esc(name)} \u00b7 ${total} ${esc(t.offers)}">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="${esc(canonical)}">
+${alts}
+<link rel="stylesheet" href="${esc(cssHref)}">
+<script type="application/ld+json">${ld}</script>
+</head>
+<body data-lang="${lang}">
+${head}
+<main class="wrap shell" id="main">
+  <div class="page-head"><div>
+    <div class="kicker">${esc(name)}</div>
+    <h1 class="h1">${esc(name)}</h1>
+    <div class="meta"><span><b class="num">${total}</b> ${esc(t.offers)}</span></div>
+  </div></div>
+  <ul class="pv-grid">${cards}</ul>
+  <nav class="pv-pages">${nav.join('')}</nav>
+</main>
+${shell && shell.foots && shell.foots[lang] ? shell.foots[lang] : ''}
+</body>
+</html>`;
+    return new Response(html, {
+      status: 200,
+      headers: {
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'public, max-age=300',
+        'x-proto-ms': String(Date.now() - started),
+        'x-frame-options': 'DENY',
+        'x-content-type-options': 'nosniff',
+      },
+    });
+  } catch (e) {
+    return null;
+  }
+}
+
 export async function handleProto(context) {
   const url = new URL(context.request.url);
   const m = url.pathname.match(/^\/(ar|en|tr|ru)\/offer\/([^/]+)\/?$/);
   if (m) return protoOffer(context.request, context.env, decodeURIComponent(m[2]), m[1], false);
   const plain = url.pathname.match(/^\/offer\/([^/]+)\/?$/);
   if (plain) return protoOffer(context.request, context.env, decodeURIComponent(plain[1]), 'ar', true);
+  // A category page, with or without a language prefix and with or without /page/N/.
+  const catL = url.pathname.match(/^\/(ar|en|tr|ru|fa|de|fr|es|ur)\/category\/([a-z0-9-]+)(?:\/page\/(\d+))?\/?$/);
+  if (catL) return protoCategory(context.request, context.env, catL[2], catL[1], catL[3] || 1, false);
+  const catP = url.pathname.match(/^\/category\/([a-z0-9-]+)(?:\/page\/(\d+))?\/?$/);
+  if (catP) return protoCategory(context.request, context.env, catP[1], 'ar', catP[2] || 1, true);
   return null;
 }
 
