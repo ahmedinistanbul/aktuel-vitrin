@@ -8,12 +8,21 @@
 //   purchase_price  the price per Kg / per Adet, which the site labels in unit_price_info
 //                   -> unit_price, used as published (no arithmetic of our own)
 // A row with no pack price is skipped and counted; nothing is published with a guess.
+import { readFileSync, existsSync } from 'node:fs';
 import { classifyBim } from '../../../pipeline/taxonomy.mjs';
 import { decode } from '../../../pipeline/parse.mjs';
 
 const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: contact@aktuel-vitrin.pages.dev)';
 const API = 'https://api.cagri.com/product/product/all/WEB';
 const IMAGE_BASE = 'https://images.cagri.com/';
+// The listing API sends no brand; the product endpoint does. scripts/ingest/cagri-brands.mjs
+// keeps those answers in this file so a run reads them instead of 5405 product pages.
+// No file, no brands: the catalogue still publishes, just without them.
+const BRANDS = 'data/cagri-brands.json';
+const brandMap = (() => {
+  try { return existsSync(BRANDS) ? (JSON.parse(readFileSync(BRANDS, 'utf8')).brands || {}) : {}; }
+  catch { return {}; }
+})();
 // Pages are 1-based: page=0 and page=1 both answer the first page, and the last page is
 // the only short one. Walking from 0 therefore repeats the first page and misses the end.
 const PAGE = 25;          // the API's fixed page size
@@ -53,7 +62,7 @@ function offerOf(p) {
     id: 'cagri-' + p.id,
     store: 'cagri',
     title,
-    brand: '',
+    brand: brandMap[String(p.id)] || '',
     unit: '',
     price,
     old_price: null,
