@@ -8,6 +8,25 @@
 // only fills a field that is missing and never replaces one that is there.
 // Nothing is invented either: missing stays missing and the site prints "unknown".
 import { readSize, unitPrice, sizeText, brandFromTitle } from './packsize.mjs';
+import { readFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+// One chain lists its products with no brand at all (Çağrı: its listing API has no such
+// field, only the single-product endpoint does). scripts/ingest/cagri-brands.mjs builds
+// that answer once into data/cagri-brands.json; here it is applied to offers that are
+// already in the catalogue, so the brands reach the site without waiting for the chain
+// to be read again. Only a missing brand is filled - an existing one is never replaced.
+function chainBrandMap() {
+  const here = fileURLToPath(new URL('../../data/cagri-brands.json', import.meta.url));
+  for (const p of ['data/cagri-brands.json', here]) {
+    try {
+      if (!existsSync(p)) continue;
+      const j = JSON.parse(readFileSync(p, 'utf8'));
+      if (j && j.brands) return j.brands;
+    } catch { /* a broken map must never fail a run: the site simply shows no brand */ }
+  }
+  return null;
+}
 
 const fold = (v) => String(v == null ? '' : v)
   .replace(/[’‘`´]/g, "'")
@@ -37,6 +56,7 @@ const hasSize = (o) => {
  */
 export function enrichOffers(offers, { reviewedBrands = [] } = {}) {
   const vocab = brandVocabulary(offers, reviewedBrands);
+  const map = chainBrandMap();
   let sized = 0, priced = 0, branded = 0, kept = 0;
   for (const o of offers) {
     const size = readSize(o.title, o.unit);
@@ -73,6 +93,11 @@ export function enrichOffers(offers, { reviewedBrands = [] } = {}) {
     if (!o.brand) {
       const b = brandFromTitle(o.title, vocab);
       if (b) { o.brand = b; branded++; }
+    }
+    if (!o.brand && map) {
+      const key = String(o.id || '');
+      const hit = map[key] || map[key.replace(/^[a-z]+-/, '')];
+      if (hit) { o.brand = hit; o.brand_from = 'chain-map'; branded++; }
     }
   }
   return Object.assign(offers, { enrichStats: { sized, priced, branded, kept } });
