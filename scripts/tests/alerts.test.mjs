@@ -65,6 +65,11 @@ assert.equal(rec.loose, 'sok|bahs whey protein tozu 406g');
 assert.ok(mails[0].to[0] === 'reader@example.com');
 assert.ok(mails[0].html.includes('/api/alerts/confirm?t=' + rec.token), 'confirm link in the mail');
 assert.ok(mails[0].headers['List-Unsubscribe'].includes(rec.token), 'unsubscribe header');
+// The stop link must reach the worker route that deletes the record. A site path is a
+// 404 with the alert still on: that shipped once, on 23 Dec 2026, and it is the one
+// promise the privacy page makes in so many words.
+assert.ok(mails[0].text.includes('/api/alerts/stop?t=' + rec.token), 'stop link in the confirmation mail');
+assert.ok(!mails[0].text.includes('pages.dev/alerts/stop'), 'no site path for stop');
 
 // 3. confirm
 const conf = await call('GET', '/api/alerts/confirm?t=' + rec.token);
@@ -80,6 +85,8 @@ assert.deepEqual(out, { sent: 1, left: 0 });
 assert.equal(mails.length, 2, 'drop mail sent');
 assert.ok(mails[1].subject.includes('38,50'), 'subject carries the new price: ' + mails[1].subject);
 assert.ok(mails[1].html.includes('38,50'));
+assert.ok(mails[1].text.includes('/api/alerts/stop?t=' + rec.token), 'stop link in the drop mail');
+assert.ok(!mails[1].text.includes('pages.dev/alerts/stop'), 'no site path for stop');
 const afterSend = JSON.parse(store.get('pa:sub:' + rec.id));
 assert.equal(afterSend.last_fired_price, 38.5);
 assert.ok(afterSend.last_fired_at);
