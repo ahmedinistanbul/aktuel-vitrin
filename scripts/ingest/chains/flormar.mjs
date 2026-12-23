@@ -78,14 +78,21 @@ function offerOf(p) {
   };
 }
 
-async function barcodeUrls() {
+// Every product page URL ends with the product's own code: a 13-digit barcode for
+// single products, and a set code (set005, set149) for the bundles. Both are the
+// key the listing block gives us as `id`, so the map takes whatever code the URL
+// ends with rather than assuming a barcode shape — the set products were the ones
+// left without a picture when it only matched 13 digits.
+async function productUrls() {
   const buf = await (await fetch(SITEMAP, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) })).arrayBuffer();
   const text = new TextDecoder('utf-8').decode(buf);
   const map = new Map();
   for (const m of text.matchAll(/<loc>([^<]+)<\/loc>/g)) {
     const url = m[1];
-    const b = url.match(/-(\d{13})\/?$/);
-    if (b) map.set(b[1], url);
+    const code = url.match(/-([0-9a-z]{4,})\/?$/i);
+    if (!code) continue;
+    const key = code[1].toUpperCase();
+    if (!map.has(key)) map.set(key, url);
   }
   return map;
 }
@@ -137,11 +144,11 @@ export default {
     if (!offers.length) throw new Error('no priced products read from ' + LIST);
     // Pictures, one product page at a time, bounded and forgiving.
     try {
-      const urls = await barcodeUrls();
-      const need = offers.filter((o) => !o.image && urls.has(o.barcode));
+      const urls = await productUrls();
+      const need = offers.filter((o) => !o.image && urls.has(String(o.barcode).toUpperCase()));
       for (let i = 0; i < need.length; i += IMG_CONCURRENCY) {
         const batch = need.slice(i, i + IMG_CONCURRENCY);
-        const pics = await Promise.all(batch.map((o) => picture(urls.get(o.barcode))));
+        const pics = await Promise.all(batch.map((o) => picture(urls.get(String(o.barcode).toUpperCase()))));
         batch.forEach((o, k) => { if (pics[k]) o.image = pics[k]; });
         await sleep(IMG_GAP_MS);
       }
