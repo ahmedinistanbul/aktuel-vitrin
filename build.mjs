@@ -1894,6 +1894,11 @@ const VATAN_FILE = (url) => {
 // one the page asks for. It starts empty because the thumbnail step itself asks
 // imgOf for the chain's own URL - the map must not exist yet when it does.
 let THUMB_MAP = new Map();
+// The pictures already on disk, from the cache manifest: 7,813 of 17,598 offers have a
+// local file, and THUMB_MAP used to hold only the few hundred this run happened to
+// fetch. Everything else fell back to the chain's own CDN even though the file was
+// sitting in dist. Filled by thumbCacheIn and read by thumbFileOf through the map.
+let THUMB_MANIFEST = {};
 const thumbFileOf = (o, widths = [640, 668, 320]) => {
   const th = THUMB_MAP.get(o.id);
   if (!th || !th.files) return null;
@@ -3999,6 +4004,7 @@ const thumbCacheIn = () => {
       }
     }
     if (dropped) writeFileSync(mp, JSON.stringify(man));
+    THUMB_MANIFEST = man || {};
   } catch { /* no manifest yet */ }
 };
 const thumbCacheOut = () => {
@@ -4024,6 +4030,9 @@ const aliasThumbWidths = (map) => {
   return map;
 };
 thumbCacheIn();
+// Every cached picture is a picture the site already owns: seed the map from the
+// manifest first, then let the step below overwrite the entries it refreshes.
+THUMB_MAP = aliasThumbWidths(new Map(Object.entries(THUMB_MANIFEST)));
 const THUMBS = await (async () => {
   const seen = new Set();
   const items = [];
@@ -4059,7 +4068,7 @@ const THUMBS = await (async () => {
   // card, the width goes up - a second size does not come back.
   const thumbStart = Date.now();
   const { map, stats } = await buildThumbs(items, THUMB_OUT, [480]);
-  THUMB_MAP = aliasThumbWidths(map);
+  for (const [id, v] of aliasThumbWidths(map)) THUMB_MAP.set(id, v);
   if (stats) {
     console.log(`thumbs: ${stats.ok} of ${stats.attempted} pictures copied, ${stats.cached || 0} already on disk (not fetched), ${stats.failed} failed, ${(stats.bytes / 1048576).toFixed(1)} MB downloaded, ${Math.round((Date.now() - thumbStart) / 1000)}s${stats.budgetHit ? ' (budget reached)' : ''}`);
   }
@@ -4677,7 +4686,7 @@ const CAT_CHUNK = 500;
 const catCounts = {};
 for (const slug of Object.keys(CAT_BY_SLUG)) {
   const rows = sortOffers(data.offers.filter((o) => o.category === slug))
-    .map((o) => ({ id: o.id, t: o.title, p: o.price, w: o.old_price ?? null, d: o.discount_pct ?? null, s: o.store, u: o.unit || '', z: o.size_text || '' }));
+    .map((o) => ({ id: o.id, t: o.title, p: o.price, w: o.old_price ?? null, d: o.discount_pct ?? null, s: o.store, u: o.unit || '', z: o.size_text || '', th: thumbFileOf(o) || '' }));
   catCounts[slug] = rows.length;
   for (let i = 0; i * CAT_CHUNK < rows.length; i += 1) {
     writeFileSync(`dist/data/idx/cat-${slug}-${i}.json`, JSON.stringify(rows.slice(i * CAT_CHUNK, (i + 1) * CAT_CHUNK)));
