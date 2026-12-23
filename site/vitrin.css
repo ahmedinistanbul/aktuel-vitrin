@@ -1017,3 +1017,69 @@ li+.brow,li+li .brow{margin-top:2px}
 .drawer-close svg{width:18px;height:18px}
 .nav.open .drawer-close{display:flex}
 @media (prefers-reduced-motion:reduce){.sortmenu-btn svg{transition:none}}
+
+/* ===== card: nothing clips, and the price block stops eating the card ===== */
+/* ---- card: nothing clips, and the price block stops eating the card ---- */
+
+/* ROOT CAUSE of the cut prices, the sliced «٢ صنف» and the two stacked saving lines:
+   `.card .price .num{font-size:var(--t-xl)}` is meant for the price number, but it matches
+   every `.num` inside `.price` - the saving and the unit price, which the stylesheet
+   declares at --t-sm. At 390 that put 22px text in a 95px column: the unit price took
+   three lines, the saving two, and the price block measured 220px of a 399px card body.
+   The declared step is restored; nothing is shrunk below what the sheet asks for. */
+/* Three classes: `.card .price .num` is three, so two would lose. */
+.card .price .price__unit,
+.card .price .saving { font-size: var(--t-sm) }
+
+/* The unit price is a `.num`, so it carried direction:ltr, and its `start` alignment
+   became the left edge: it hung under the add button instead of under the price. The
+   isolated run still renders LTR inside; only the box follows the page. */
+.card .price .price__unit { direction: inherit; text-align: start; unicode-bidi: isolate }
+
+/* Let the children shrink: the card is overflow:hidden, so anything wider than the 171px
+   body was sliced at the card edge instead of reflowing. */
+.card__body { min-width: 0; position: relative }
+.card .store, .card .brandline, .card .card__title, .card .card__sub,
+.card .card__sizenote, .card .card__stores { min-width: 0 }
+.card .card__stores { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+
+/* One price block, read top to bottom: the price, then the old price with its saving
+   pill beside it, then the unit price. The saving used to sit above the price as two
+   lines of its own; it is now a pill on the same line as the struck price it comes from,
+   so it never costs a line of its own. */
+.card .price { display: flex; align-items: flex-end; gap: 8px; min-width: 0;
+  margin-top: auto; padding-top: 6px }
+.card .price__l { flex: 1 1 auto; min-width: 0;
+  display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; row-gap: 2px }
+.card .price__row { display: contents }
+/* The price number is the thing a shopper compares across two columns, so it is the last
+   line of the block: the block is anchored to the card's bottom edge, which puts every
+   card's price on one baseline however many secondary lines sit above it. The unit price
+   and the old price with its saving pill stack above the number. */
+.card .price__l::before { content: ''; order: 4; flex: 1 1 100%; height: 0 }
+.card .price .price__unit { order: 1; flex: 1 1 100%; white-space: normal; overflow-wrap: anywhere }
+.card .price .price__was { order: 2; white-space: nowrap; margin-inline-start: 0 }
+.card .price .saving { order: 3; margin: 0; padding: 0 6px; border-radius: var(--r-pill);
+  background: var(--lime-soft); border: 1px solid var(--lime-line); color: var(--save);
+  font-weight: var(--w-b); line-height: 1.5; white-space: nowrap }
+.card .price .price__now { order: 5; white-space: nowrap }
+.card .price .price__cur { order: 5; white-space: nowrap }
+.card .price .add { flex: 0 0 auto }
+
+/* ===== drawer: two groups, a mark on each ===== */
+/* Drawer groups and item marks: chains first, then the pages. The popup behind المزيد
+   is gone from the drawer - its links are inline now - so it is hidden there. */
+.nav.open.d-ready .navmore{display:none}
+/* The groups, the headers and the marks exist for the drawer only. Outside it the nav is
+   the desktop row and the popup is the desktop menu, and neither may change. */
+.nav:not(.open) .d-head,.nav:not(.open) .d-group,.nav:not(.open) .d-ico,.nav:not(.open) .d-all{display:none}
+.nav.open .d-head{font-size:var(--t-sm);font-weight:var(--w-b);color:var(--n-4);
+  padding:8px 8px 2px;margin:0}
+.nav.open .d-head--rest{margin-top:6px;border-top:1px solid var(--n-3);padding-top:12px}
+.nav.open .d-group{display:flex;flex-direction:column;align-items:stretch}
+.nav.open .d-item{display:flex;align-items:center;justify-content:flex-start;gap:10px;
+  padding:9px 8px;border-radius:var(--r-sm);color:var(--ink-2);font-size:var(--t-md);font-weight:var(--w-m)}
+.nav.open .d-item:hover{background:var(--n-2)}
+.nav.open .d-item .d-ico{width:18px;height:18px;flex:0 0 auto;color:var(--n-4)}
+.nav.open .d-item.d-all{margin-top:2px;color:var(--ink)}
+.nav.open .head-nav{display:flex;flex-direction:column;align-items:stretch}

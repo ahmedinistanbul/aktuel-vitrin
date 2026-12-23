@@ -1028,3 +1028,32 @@ select, option { font-size: var(--t-md); }
 .langpick-list a[aria-current="true"]{background:var(--ink);color:#fff}
 .langpick-list a:hover{background:#F3F4F6;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.langpick-btn svg{transition:none}}
+
+/* ===== Rubi: a persistent way in ===== */
+
+/* Rubi's entry point: a persistent control at the bottom right, and one line under the
+   search field. Physical `right`, not inset-inline-end: the thumb zone does not change
+   with the page's direction, and on the RTL pages the list pill already owns the
+   bottom-left. The cookie bar is fixed to the bottom and consent.js publishes its
+   height as --cookiebar-h, so the control sits above it and follows it when it folds
+   to its slim form after the first scroll. */
+.rubi-fab{position:fixed;right:16px;bottom:calc(var(--cookiebar-h,0px) + 16px);z-index:54;
+  display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 16px 0 13px;
+  border-radius:999px;background:var(--ink);color:#fff;font-size:15px;font-weight:700;
+  line-height:1;text-decoration:none;box-shadow:0 8px 22px rgba(16,61,44,.28)}
+.rubi-fab:hover{background:#0B2E21}
+.rubi-fab .rubi-mark{width:20px;height:20px;flex:0 0 auto;color:var(--lime)}
+/* On a left-to-right page the list pill sits in the same corner (it is anchored to the
+   inline end), so the control steps above it rather than under it. On RTL pages the
+   pill is bottom-left and nothing moves. */
+html[dir="ltr"]:not(.cookie-open) body:has(#listbar:not([hidden])) .rubi-fab{bottom:calc(var(--cookiebar-h,0px) + 78px)}
+/* The drawer is a panel over the page; a control floating on top of it is noise, so she
+   steps out of the way while it is open and comes back when it closes. */
+body:has(.nav.open) .rubi-fab{opacity:0;pointer-events:none}
+@media (max-width:420px){.rubi-fab{right:12px}}
+
+/* One line under the search field: a reason to press her, not a feature label. */
+.rubi-ask{margin:10px 0 0;font-size:var(--t-sm);color:var(--muted)}
+.rubi-ask a{display:inline-flex;align-items:center;gap:6px;text-decoration:underline;
+  text-underline-offset:2px;color:var(--ink)}
+.rubi-ask .rubi-mark{width:14px;height:14px;flex:0 0 auto;color:var(--ink)}

@@ -620,3 +620,130 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
+/* Drawer groups: chains first, then the pages, each with an inline mark. */
+
+/* Drawer: the six bare items become two groups with a mark each.
+   - المتاجر: the five chains the header already carries, plus كل المتاجر, which is the
+     page of every chain (/stores/) - the other 23 links that used to sit behind the
+     المزيد popup are all on that page, so nothing becomes unreachable.
+   - الصفحات: the eight pages that were behind the same popup, inline.
+   Inline SVG only: no icon files, no new requests, same 1.7 stroke as the funnel. */
+(function () {
+  function go() {
+    var nav = document.querySelector('.nav');
+    if (!nav || nav.dataset.grouped) return;
+    var list = nav.querySelector('.navmore-list');
+    var head = nav.querySelector('.head-nav');
+    if (!list || !head) return;
+    nav.dataset.grouped = '1';
+
+    var P = {
+      bag: 'M4 9h16l-1 11H5L4 9Zm4 0V7a4 4 0 0 1 8 0v2',
+      grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+      scale: 'M12 4v16M5 8h14M7 8l-3 6h6zM17 8l-3 6h6z',
+      basket: 'M4 9h16l-2 11H6L4 9Zm4 0 4-5 4 5',
+      up: 'M12 19V5m0 0-6 6m6-6 6 6',
+      down: 'M12 5v14m0 0 6-6m-6 6-6-6',
+      chart: 'M4 18h16M7 18v-6M12 18V7M17 18v-9',
+      cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+      check: 'M4 4h16v16H4zM8 12l3 3 5-6',
+      find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm5 12 4 4'
+    };
+    var ICON = {
+      '/stores/': P.grid, '/compare/': P.scale, '/baskets/': P.basket, '/best/': P.up,
+      '/drops/': P.down, '/prices/': P.chart, '/calendar/': P.cal, '/list/': P.check,
+      '/search/': P.find
+    };
+    function svg(d) {
+      return '<svg class="d-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" ' +
+        'stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="' + d + '"/></svg>';
+    }
+    function mark(el, d) { el.classList.add('d-item'); el.insertAdjacentHTML('afterbegin', svg(d)); }
+    function group(name, extra) {
+      var g = document.createElement('div');
+      g.className = 'd-head' + (extra || '');
+      g.textContent = name;
+      return g;
+    }
+
+    // The page links behind المزيد, in their own order, keyed by path.
+    var pages = [];
+    [].slice.call(list.querySelectorAll('a')).forEach(function (a) {
+      var p = a.getAttribute('href') || '';
+      if (ICON[p] && !/^\/store\//.test(p)) pages.push(a);
+    });
+    var allStores = null;
+    pages = pages.filter(function (a) {
+      if (a.getAttribute('href') === '/stores/') { allStores = a; return false; }
+      return true;
+    });
+
+    // المتاجر: the five chains, then كل المتاجر.
+    var chains = [].slice.call(head.querySelectorAll(':scope > a'));
+    head.insertBefore(group('المتاجر'), head.firstChild);
+    chains.forEach(function (a) { mark(a, P.bag); });
+    if (allStores) {
+      allStores.parentNode.removeChild(allStores);
+      mark(allStores, P.grid);
+      allStores.classList.add('d-all');
+      head.appendChild(allStores);
+    }
+
+    // الصفحات: the rest, inline, no second tap.
+    var rest = group('الصفحات', ' d-head--rest');
+    var host = document.createElement('div');
+    host.className = 'd-group';
+    host.appendChild(rest);
+    pages.forEach(function (a) { mark(a, ICON[a.getAttribute('href')]); host.appendChild(a); });
+    nav.appendChild(host);
+    nav.classList.add('d-ready');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
+  else go();
+})();
+
+/* Rubi: the control and the line under the search. */
+
+/* Rubi had no entry point anywhere on the site: the only route to /chat/ was typing it.
+   Two things now lead there - a persistent control at the bottom right, and one line
+   under the search field, because a control at the far edge of the screen is not enough
+   on its own for a visitor whose attention starts at the search box.
+   The chat pages are built for ar, en, tr and ru only, so the other five languages go to
+   the English one rather than to a 404. */
+(function () {
+  var CHAT = { ar: '/chat/', en: '/en/chat/', tr: '/tr/chat/', ru: '/ru/chat/' };
+  var L = {
+    ar: { name: '\u0631\u0648\u0628\u064a', ask: '\u0631\u0648\u0628\u064a \u062a\u0642\u0627\u0631\u0646 \u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u0648\u062a\u0642\u0648\u0644 \u0644\u0643 \u0623\u0631\u062e\u0635 \u0645\u062a\u062c\u0631' },
+    en: { name: 'Rubi', ask: 'Rubi compares prices and tells you the cheapest store' },
+    tr: { name: 'Rubi', ask: 'Rubi fiyatlar\u0131 kar\u015f\u0131la\u015ft\u0131r\u0131r, en ucuz ma\u011fazay\u0131 s\u00f6yler' },
+    ru: { name: 'Rubi', ask: 'Rubi \u0441\u0440\u0430\u0432\u043d\u0438\u0432\u0430\u0435\u0442 \u0446\u0435\u043d\u044b \u0438 \u043f\u043e\u0434\u0441\u043a\u0430\u0436\u0435\u0442 \u0441\u0430\u043c\u044b\u0439 \u0434\u0435\u0448\u0451\u0432\u044b\u0439 \u043c\u0430\u0433\u0430\u0437\u0438\u043d' }
+  };
+  var MARK = '<svg class="rubi-mark" viewBox="0 0 24 24" aria-hidden="true" fill="none" ' +
+    'stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">' +
+    '<path d="M11.6 3.6 13.4 9l5.4 1.9-5.4 1.9-1.8 5.4-1.8-5.4L4.4 10.9 9.8 9z"/>' +
+    '<circle cx="18.8" cy="5.6" r="1.5" fill="currentColor" stroke="none"/></svg>';
+
+  function go() {
+    var lang = (document.documentElement.lang || 'ar').slice(0, 2);
+    var t = L[lang] || L.en;
+    var href = CHAT[lang] || CHAT.en;
+
+    if (!document.querySelector('.rubi-fab')) {
+      var a = document.createElement('a');
+      a.className = 'rubi-fab';
+      a.href = href;
+      a.innerHTML = MARK + '<span>' + t.name + '</span>';
+      document.body.appendChild(a);
+    }
+    var form = document.querySelector('form.search');
+    if (form && !document.querySelector('.rubi-ask')) {
+      var p = document.createElement('p');
+      p.className = 'rubi-ask';
+      p.innerHTML = '<a href="' + href + '">' + MARK + '<span>' + t.ask + '</span></a>';
+      form.parentNode.insertBefore(p, form.nextSibling);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
+  else go();
+})();
