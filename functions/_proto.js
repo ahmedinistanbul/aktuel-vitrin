@@ -294,6 +294,21 @@ ${img ? `<img src="${esc(absImg)}" alt="${esc((o.brand ? o.brand + ' ' : '') + o
         'content-type': 'text/html; charset=utf-8',
         'cache-control': 'public, max-age=300',
         'x-proto-ms': String(ms),
+        // The five the static pages carry, copied from site/_headers rather than
+        // invented, plus nosniff. A Pages _headers rule does not reach a function's
+        // own Response, which is why these pages shipped without any of them while
+        // every built page had all five. Measured 23 Dec 2026: the offer page
+        // returned only content-type, cache-control and x-proto-ms.
+        // The CSP is the site's own and restricts nothing this page loads: it sets
+        // frame-ancestors, base-uri and form-action only, so there is no img-src to
+        // block a store's picture, no style-src to block the inline block, and no
+        // script-src to block the nav toggle. Adding a default-src here would.
+        'x-frame-options': 'DENY',
+        'content-security-policy': "frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+        'permissions-policy': 'geolocation=(), microphone=(), camera=(), payment=()',
+        'strict-transport-security': 'max-age=31536000; includeSubDomains',
+        'x-content-type-options': 'nosniff',
+        'referrer-policy': 'strict-origin-when-cross-origin',
       },
     });
   } catch (e) {
