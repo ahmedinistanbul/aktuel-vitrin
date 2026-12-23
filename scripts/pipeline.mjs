@@ -28,7 +28,7 @@ import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validat
 import { freshnessFromDisk } from './ingest/freshness.mjs';
 import { dedupeOffers } from './ingest/dedupe.mjs';
 import { maxAgeHoursFor } from './ingest/fileSource.mjs';
-import { readSize, unitPrice, brandFromTitle } from './ingest/packsize.mjs';
+import { readSize, sizeText, unitPrice, brandFromTitle } from './ingest/packsize.mjs';
 import { enrichOffers } from './ingest/enrich.mjs';
 import { stripUnprintable, stripVerdict } from './ingest/printable.mjs';
 import { parseSize } from '../pipeline/size.mjs';
@@ -707,6 +707,16 @@ await step('packsize', () => {
     const size = readSize(o.title, o.unit);
     if (size) {
       o.size = { qty: size.qty, unit: size.unit, base: size.base };
+      // The words the card prints under the product. enrich-fields sets this, and this
+      // block then rebuilt `size` in the pipeline's own shape and never wrote the text,
+      // so every row reached data/offers.json with size_text empty: measured 23 Dec, 0
+      // of 17,792 rows carried it while the live catalogue had it on 12,154. Same rule
+      // as enrich.mjs - the size in the title wins, then the chain's own unit, then a
+      // bare "kg"/"lt" which the chains use for goods sold by weight.
+      const fromTitle = readSize(o.title, '');
+      const bare = String(o.unit || '').trim().toLowerCase();
+      const bareSize = !fromTitle && /^(kg|kilo)$/.test(bare) ? '1 kg' : !fromTitle && /^(lt|l|litre)$/.test(bare) ? '1 L' : '';
+      o.size_text = fromTitle ? sizeText(fromTitle) : (bareSize || o.unit || '');
       sized++;
       if (!String(o.unit || '').trim() && size.text) { o.unit = size.text; o.unit_from = 'title'; filledUnit++; }
     }
