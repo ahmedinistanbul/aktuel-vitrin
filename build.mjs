@@ -1371,6 +1371,24 @@ const RU_STORE_NOTES = {
 };
 for (const st of STORES) if (st.catalogNote && RU_STORE_NOTES[st.id]) st.catalogNote.ru = RU_STORE_NOTES[st.id];
 const STORE_BY_ID = Object.fromEntries(STORES.map((x) => [x.id, x]));
+// One way to name a chain, used by the cards, the menus and the store page body. A name
+// that is only the id is not a name: data/chains.json carries the display name of every
+// chain we read, and a page whose heading reads "cagri" while the card beside it reads
+// "Çağrı Market" is the same fault twice. If neither source has a name the build stops,
+// because that is a data problem and printing the slug hides it.
+const storeMeta = (id) => {
+  const cur = STORE_BY_ID[id];
+  if (cur && cur.name && cur.name !== id) return cur;
+  const cfg = CHAINS_CFG[id] || {};
+  if (cfg.name) {
+    return {
+      ...(cur || {}), id, name: cfg.name,
+      url: (cur && cur.url) || cfg.source || '',
+      catalogNote: (cur && cur.catalogNote) || { ...GENERIC_NOTE },
+    };
+  }
+  throw new Error(`store ${id} has no display name: add it to data/chains.json`);
+};
 // Every chain the site knows, or the badge prints the word "undefined": a card from
 // Gürmar (gurmar) shipped on the live home page on 19 Dec with exactly that label.
 const STORE_BADGE = { mopas: 'Mopaş', bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', a101: 'A101', migros: 'Migros',
@@ -4316,7 +4334,7 @@ for (const lang of LANGS) {
       // rendered the first offers of the whole catalogue under a title and canonical
       // that said "Snacks page 2".
       scope = route.base === 'store' ? 'store' : route.base === 'cat' ? 'cat' : 'all';
-      const st2 = route.base === 'store' ? (STORE_BY_ID[route.store] || { name: route.store }) : null;
+      const st2 = route.base === 'store' ? storeMeta(route.store) : null;
       // Page 2 of a category names the category, not "all offers": it is the aisle's
       // own second page, and its title is what a searcher sees.
       const cat2 = route.base === 'cat' ? (CAT_BY_SLUG[route.slug] ? CAT_BY_SLUG[route.slug][lang] : route.slug) : null;
@@ -4366,7 +4384,7 @@ for (const lang of LANGS) {
       title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
     } else if (route.kind === 'store') {
-      const s = STORES.find((x) => x.id === route.store);
+      const s = storeMeta(route.store);
       scope = 'store';
       const isPriceStore = data.offers.some((o) => o.store === s.id && o.source === 'marketfiyati');
       if (isPriceStore) {
