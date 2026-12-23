@@ -1052,19 +1052,27 @@ li+.brow,li+li .brow{margin-top:2px}
 .card .price__l { flex: 1 1 auto; min-width: 0;
   display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; row-gap: 2px }
 .card .price__row { display: contents }
-.card .price .price__now { order: 1; white-space: nowrap }
-.card .price .price__cur { order: 1; white-space: nowrap }
-.card .price .price__was { order: 1; white-space: nowrap; margin-inline-start: 0 }
-.card .price .saving { order: 2; margin: 0; padding: 0 6px; border-radius: var(--r-pill);
+/* The price number is the thing a shopper compares across two columns, so it is the last
+   line of the block: the block is anchored to the card's bottom edge, which puts every
+   card's price on one baseline however many secondary lines sit above it. The unit price
+   and the old price with its saving pill stack above the number. */
+.card .price__l::before { content: ''; order: 4; flex: 1 1 100%; height: 0 }
+.card .price .price__unit { order: 1; flex: 1 1 100%; white-space: normal; overflow-wrap: anywhere }
+.card .price .price__was { order: 2; white-space: nowrap; margin-inline-start: 0 }
+.card .price .saving { order: 3; margin: 0; padding: 0 6px; border-radius: var(--r-pill);
   background: var(--lime-soft); border: 1px solid var(--lime-line); color: var(--save);
   font-weight: var(--w-b); line-height: 1.5; white-space: nowrap }
-.card .price .price__unit { order: 3; flex: 1 1 100%; white-space: normal; overflow-wrap: anywhere }
+.card .price .price__now { order: 5; white-space: nowrap }
+.card .price .price__cur { order: 5; white-space: nowrap }
 .card .price .add { flex: 0 0 auto }
 
 /* ===== drawer: two groups, a mark on each ===== */
 /* Drawer groups and item marks: chains first, then the pages. The popup behind المزيد
    is gone from the drawer - its links are inline now - so it is hidden there. */
-.nav.d-ready .navmore{display:none}
+.nav.open.d-ready .navmore{display:none}
+/* The groups, the headers and the marks exist for the drawer only. Outside it the nav is
+   the desktop row and the popup is the desktop menu, and neither may change. */
+.nav:not(.open) .d-head,.nav:not(.open) .d-group,.nav:not(.open) .d-ico,.nav:not(.open) .d-all{display:none}
 .nav.open .d-head{font-size:var(--t-sm);font-weight:var(--w-b);color:var(--n-4);
   padding:8px 8px 2px;margin:0}
 .nav.open .d-head--rest{margin-top:6px;border-top:1px solid var(--n-3);padding-top:12px}

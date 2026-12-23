@@ -702,3 +702,48 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
   else go();
 })();
+
+/* Rubi: the control and the line under the search. */
+
+/* Rubi had no entry point anywhere on the site: the only route to /chat/ was typing it.
+   Two things now lead there - a persistent control at the bottom right, and one line
+   under the search field, because a control at the far edge of the screen is not enough
+   on its own for a visitor whose attention starts at the search box.
+   The chat pages are built for ar, en, tr and ru only, so the other five languages go to
+   the English one rather than to a 404. */
+(function () {
+  var CHAT = { ar: '/chat/', en: '/en/chat/', tr: '/tr/chat/', ru: '/ru/chat/' };
+  var L = {
+    ar: { name: '\u0631\u0648\u0628\u064a', ask: '\u0631\u0648\u0628\u064a \u062a\u0642\u0627\u0631\u0646 \u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u0648\u062a\u0642\u0648\u0644 \u0644\u0643 \u0623\u0631\u062e\u0635 \u0645\u062a\u062c\u0631' },
+    en: { name: 'Rubi', ask: 'Rubi compares prices and tells you the cheapest store' },
+    tr: { name: 'Rubi', ask: 'Rubi fiyatlar\u0131 kar\u015f\u0131la\u015ft\u0131r\u0131r, en ucuz ma\u011fazay\u0131 s\u00f6yler' },
+    ru: { name: 'Rubi', ask: 'Rubi \u0441\u0440\u0430\u0432\u043d\u0438\u0432\u0430\u0435\u0442 \u0446\u0435\u043d\u044b \u0438 \u043f\u043e\u0434\u0441\u043a\u0430\u0436\u0435\u0442 \u0441\u0430\u043c\u044b\u0439 \u0434\u0435\u0448\u0451\u0432\u044b\u0439 \u043c\u0430\u0433\u0430\u0437\u0438\u043d' }
+  };
+  var MARK = '<svg class="rubi-mark" viewBox="0 0 24 24" aria-hidden="true" fill="none" ' +
+    'stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">' +
+    '<path d="M11.6 3.6 13.4 9l5.4 1.9-5.4 1.9-1.8 5.4-1.8-5.4L4.4 10.9 9.8 9z"/>' +
+    '<circle cx="18.8" cy="5.6" r="1.5" fill="currentColor" stroke="none"/></svg>';
+
+  function go() {
+    var lang = (document.documentElement.lang || 'ar').slice(0, 2);
+    var t = L[lang] || L.en;
+    var href = CHAT[lang] || CHAT.en;
+
+    if (!document.querySelector('.rubi-fab')) {
+      var a = document.createElement('a');
+      a.className = 'rubi-fab';
+      a.href = href;
+      a.innerHTML = MARK + '<span>' + t.name + '</span>';
+      document.body.appendChild(a);
+    }
+    var form = document.querySelector('form.search');
+    if (form && !document.querySelector('.rubi-ask')) {
+      var p = document.createElement('p');
+      p.className = 'rubi-ask';
+      p.innerHTML = '<a href="' + href + '">' + MARK + '<span>' + t.ask + '</span></a>';
+      form.parentNode.insertBefore(p, form.nextSibling);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
+  else go();
+})();
