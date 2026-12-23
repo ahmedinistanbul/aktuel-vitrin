@@ -216,7 +216,15 @@ export async function protoOffer(request, env, id, lang, plain) {
     // the chains that block a non-browser request, it is no picture at all.
     const thumb = THUMBS_JSON[String(o.id)] || '';
     const localThumb = thumb ? '/assets/thumbs/' + thumb : '';
-    const img = localThumb || String(o.image || '');
+    // The shard carries the URL the ingest read, which asks the chain's image CDN for a
+    // 216px rendition. The old page asked the same CDN for 800, and the picture is drawn
+    // 420 wide here: 216 upscaled to 420 is soft where the old page was sharp. Same
+    // picture, same framing - only the requested size differs - so the size in the URL is
+    // raised to 800 and nothing else about it changes.
+    const img = localThumb || String(o.image || '').replace(
+      /(\/cdn-cgi\/image\/)width=\d+,height=\d+/,
+      '$1width=800,height=800'
+    );
     const absImg = /^https?:/.test(img) ? img : (img ? SITE + img : SITE + '/assets/og.png');
 
     // 5. Structured data: Product and the breadcrumb trail, the same fields the built
@@ -309,8 +317,8 @@ ${alts}
 .btn-share{display:inline-block;margin:.5rem 0 0 .5rem;padding:10px 16px;border-radius:12px;border:1px solid var(--line);color:var(--brand);font-weight:700;text-decoration:none;font-size:.9rem}
 .btn-share::before{content:"\\2197";margin-inline-end:6px}
 .offer-sentence{color:#4B5563;font-size:14.5px;margin:4px 0 12px;text-align:start}
-.facts{margin:0 0 16px;padding:0;display:grid;gap:8px}
-.facts>div{display:flex;gap:10px;font-size:13.5px;line-height:1.45;border-bottom:1px dashed var(--line);padding:0 0 7px}
+.facts{margin:0 0 16px;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.facts>div{display:flex;justify-content:flex-start;direction:inherit;gap:10px;font-size:13.5px;line-height:1.45;border-bottom:1px dashed var(--line);padding:0 0 7px}
 .facts dt{color:var(--muted);min-width:92px;font-weight:600;text-align:start}
 .facts dd{margin:0;color:#1F2937;font-weight:600;text-align:start}
 .cta-note{font-size:11.5px;color:var(--muted);margin:8px 0 0}
