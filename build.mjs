@@ -1387,7 +1387,9 @@ const storeMeta = (id) => {
       catalogNote: (cur && cur.catalogNote) || { ...GENERIC_NOTE },
     };
   }
-  throw new Error(`store ${id} has no display name: add it to data/chains.json`);
+  console.error(`build stopped: the chain "${id}" has no display name.`);
+  console.error(`Add it to data/chains.json as {"${id}": {"name": "..."}} and build again.`);
+  process.exit(1);
 };
 // Every chain the site knows, or the badge prints the word "undefined": a card from
 // Gürmar (gurmar) shipped on the live home page on 19 Dec with exactly that label.
@@ -1399,7 +1401,7 @@ const STORE_BADGE = { mopas: 'Mopaş', bim: 'BİM', sok: 'Şok', bizimtoptan: 'B
   mediamarkt: 'MediaMarkt', karaca: 'Karaca', decathlon: 'Decathlon' };
 // A badge is never blank: an unknown id falls back to the store's own name from the
 // data rather than to the string "undefined".
-const badgeName = (o) => STORE_BADGE[o.store] || (STORE_BY_ID[o.store] && STORE_BY_ID[o.store].name) || o.store;
+const badgeName = (o) => STORE_BADGE[o.store] || storeMeta(o.store).name;
 // The count comes from the catalogue, never from the list above: a chain that is read but
 // missing from STORES was counted in meta.json and not on the page, and the two drifted
 // every time a chain was added. Deriving the set from the offers means a new chain is
@@ -1413,7 +1415,7 @@ const ACTIVE_STORES = () => {
     // data/chains.json carries the name and the source of every chain we read, so a
     // chain nobody curated is still named properly instead of by its id.
     const cfg = CHAINS_CFG[o.store] || {};
-    out.push(STORE_BY_ID[o.store] || { id: o.store, name: cfg.name || o.store, url: cfg.source || '', catalogNote: { ...GENERIC_NOTE } });
+    out.push(storeMeta(o.store));
   }
   return out;
 };
@@ -1995,7 +1997,7 @@ ${(() => {
   const xc = cheapestSameProduct(o);
   if (!xc) return '';
   const st6 = STORE_BY_ID[xc.store];
-  return `<div class="xchip">${esc(t.xChip.replace('{store}', st6 ? st6.name : (STORE_BADGE[xc.store] || xc.store)).replace('{price}', money(xc.price, lang)))}</div>`;
+  return `<div class="xchip">${esc(t.xChip.replace('{store}', STORE_BADGE[xc.store] || storeMeta(xc.store).name).replace('{price}', money(xc.price, lang)))}</div>`;
 })()}
 ${endTxt ? `<div class="meta endline"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(endTxt)}</div>` : ''}</div></${wrap}>`;
 }
@@ -2089,7 +2091,7 @@ function cardModern(o, lang, opts = {}) {
       if (sz.byWeight) return `<div class="card__sub num">\u2066${esc(PER_KG[lang] || PER_KG.en)}\u2069</div>`;
       return '<div class="card__sub num"></div>';
     })()}
-    ${cheaper ? `<div class="cheaper">${esc((CHEAP_T[lang] || CHEAP_T.en) + ' ' + (cheaperSt ? cheaperSt.name : cheaper.store) + ' · ' + money(cheaper.price, lang))}</div>` : ''}
+    ${cheaper ? `<div class="cheaper">${esc((CHEAP_T[lang] || CHEAP_T.en) + ' ' + storeMeta(cheaper.store).name + ' · ' + money(cheaper.price, lang))}</div>` : ''}
     <div class="price">
       <div class="price__l">
         ${save > 0 ? `<div class="saving num">${esc((SAVE_T[lang] || SAVE_T.en) + ' ' + money(save, lang))}</div>` : ''}
@@ -2248,7 +2250,7 @@ function basketsBlock(lang) {
     // "ناقص: 1" told nobody anything: the words that found no offer are named.
     const missingWords = (items.unfilled || []).join(lang === 'ar' ? '، ' : lang === 'ur' ? '، ' : lang === 'fa' ? '، ' : ', ');
     const ids = items.map((it) => it.o.id).join(',');
-    const rows = items.map((it) => `<li><a href="${esc(offerPath(lang, it.o.id))}">${esc(it.o.title)}</a><span class="bsmall">${esc(STORES.find((s5) => s5.id === it.o.store) ? STORES.find((s5) => s5.id === it.o.store).name : it.o.store)}</span><b>${esc(money(it.o.price, lang))}</b></li>`).join('');
+    const rows = items.map((it) => `<li><a href="${esc(offerPath(lang, it.o.id))}">${esc(it.o.title)}</a><span class="bsmall">${esc(storeMeta(it.o.store).name)}</span><b>${esc(money(it.o.price, lang))}</b></li>`).join('');
     return `<article class="basket"><h2>${esc(b[lang] || b.en)}</h2>
 <ul class="bitems">${rows}</ul>
 <div class="btotal"><span>${esc(t.basketTotal)}</span><b>${esc(money(total, lang))}</b></div>
@@ -2280,7 +2282,7 @@ function compareBlock(lang, route) {
   if (!g) return `<section class="cmp"><p class="muted">${esc(t.none)}</p></section>`;
   const rows = g.offers.slice().sort((a, b) => Number(a.price) - Number(b.price));
   const cheapest = rows[0];
-  const stName = (id) => { const st = STORES.find((x) => x.id === id); return st ? st.name : id; };
+  const stName = (id) => storeMeta(id).name;
   const body = rows.map((o, i) => {
     const diff = Number(o.price) - Number(cheapest.price);
     const cls = i === 0 ? ' class="best"' : '';
@@ -2313,7 +2315,7 @@ function bestBlock(lang) {
     return `<li><a class="brow" href="${esc(offerPath(lang, o.id))}">
 <span class="bthumb">${bsrc ? `<img src="${esc(bsrc)}" alt="" width="112" height="112" loading="lazy" decoding="async">` : ''}</span>
 <span class="bhead"><span class="brank">${i + 1}</span><b class="bt">${esc(o.title)}</b><span class="bdisc">\u2066\u2212${esc(o.discount_pct)}%\u2069</span></span>
-<span class="bmeta"><span class="bstore">${esc(st4 ? st4.name : o.store)}</span><span class="bprice"><b>${esc(money(o.price, lang))}</b>${o.old_price ? `<span class="bwas">${esc(money(o.old_price, lang))}</span>` : ''}</span>${o.unit_price ? `<span class="bunit">${esc(t.bestUnit)} \u2066${esc(moneyParts(o.unit_price.value, lang).num)} \u20BA/${esc(o.unit_price.unit)}\u2069</span>` : ''}</span>
+<span class="bmeta"><span class="bstore">${esc(storeMeta(o.store).name)}</span><span class="bprice"><b>${esc(money(o.price, lang))}</b>${o.old_price ? `<span class="bwas">${esc(money(o.old_price, lang))}</span>` : ''}</span>${o.unit_price ? `<span class="bunit">${esc(t.bestUnit)} \u2066${esc(moneyParts(o.unit_price.value, lang).num)} \u20BA/${esc(o.unit_price.unit)}\u2069</span>` : ''}</span>
 </a></li>`;
   }).join('');
   // The number is written here, in the build, from the rows that are actually on the
@@ -2414,7 +2416,7 @@ function monthlyBlock(lang) {
   const first = {};
   for (const k of keys) first[k] = avgOf(k, weeks[0]);
   const last = weeks[weeks.length - 1];
-  const nameOf = (k) => (k === 'all' ? (lang === 'ar' ? 'كل المتاجر' : lang === 'tr' ? 'Tüm marketler' : lang === 'es' ? 'Todas las tiendas' : lang === 'ur' ? 'تمام اسٹورز' : lang === 'fa' ? 'همه فروشگاه‌ها' : 'All stores') : (STORE_BY_ID[k] || { name: k }).name);
+  const nameOf = (k) => (k === 'all' ? (lang === 'ar' ? 'كل المتاجر' : lang === 'tr' ? 'Tüm marketler' : lang === 'es' ? 'Todas las tiendas' : lang === 'ur' ? 'تمام اسٹورز' : lang === 'fa' ? 'همه فروشگاه‌ها' : 'All stores') : storeMeta(k).name);
   const cards = keys.map((k) => {
     const a2 = avgOf(k, last);
     if (!a2) return '';
@@ -2585,7 +2587,7 @@ function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead
   // Store pages and their pagination now exist in these languages too, so they are left
   // alone; offer links are untouched because the edge serves those in every language.
   if (TOP_ONLY.includes(lang)) {
-    const deep = new RegExp(`href="/${lang}/(?:brand|page|catalog|deals|search|compare|category)/`, 'g');
+    const deep = new RegExp(`href="/${lang}/(?:brand|page|catalog|deals|search|compare)/`, 'g');
     body = String(body || '').replace(deep, 'href="/en/');
   }
   const t = T[lang];
@@ -4371,7 +4373,7 @@ for (const lang of LANGS) {
       title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
     } else if (route.kind === 'catalog') {
-      const s2 = STORE_BY_ID[route.store] || { name: route.store };
+      const s2 = storeMeta(route.store);
       const range = isoWeekRange(route.week);
       const wl = range ? weekLabel(range[0], range[1], lang) : route.week;
       scope = 'catalog';
@@ -5061,8 +5063,7 @@ function offerSentence(o, lang) {
   const unit = o.unit ? ` (${o.unit})` : '';
   const price = money(o.price, lang);
   const was = o.old_price ? (lang === 'ar' ? ` بدل ${money(o.old_price, lang)}` : lang === 'tr' ? `, eski fiyat ${money(o.old_price, lang)}` : lang === 'ru' ? ` вместо ${money(o.old_price, lang)}` : lang === 'de' ? `, statt ${money(o.old_price, lang)}` : lang === 'fr' ? `, au lieu de ${money(o.old_price, lang)}` : lang === 'es' ? `, antes ${money(o.old_price, lang)}` : lang === 'ur' ? `، پہلے ${money(o.old_price, lang)}` : lang === 'fa' ? ` به‌جای ${money(o.old_price, lang)}` : `, down from ${money(o.old_price, lang)}`) : '';
-  const store = STORES.find((s) => s.id === o.store);
-  const storeName = store ? store.name : o.store;
+  const storeName = storeMeta(o.store).name;
   const when = o.store === 'bim' && o.valid ? (lang === 'ar' ? ` في كتالوج ${rangeLabel(o.valid, lang)}` : lang === 'tr' ? `, ${rangeLabel(o.valid, lang)} kataloğunda` : lang === 'ru' ? ` в каталоге ${rangeLabel(o.valid, lang)}` : lang === 'de' ? `, im Katalog ${rangeLabel(o.valid, lang)}` : lang === 'fr' ? `, dans le catalogue ${rangeLabel(o.valid, lang)}` : lang === 'es' ? `, en el catálogo del ${rangeLabel(o.valid, lang)}` : lang === 'ur' ? `، ${rangeLabel(o.valid, lang)} کے کیٹلاگ میں` : lang === 'fa' ? ` در کاتالوگ ${rangeLabel(o.valid, lang)}` : `, in the ${rangeLabel(o.valid, lang)} catalogue`) : '';
   if (lang === 'ar') return `${cat}: ${o.title}${unit} ${brand}معروض في ${storeName} بسعر ${price}${was}${when}.`;
   if (lang === 'tr') return `${cat}: ${brand}${o.title}${unit}, ${storeName} marketlerinde ${price}${was}${when}.`;
@@ -5246,8 +5247,7 @@ function pageOffer(lang, o, related) {
   const isLive = o.source === 'marketfiyati';
   const liveIso = isLive && o.price_stamped ? trStampToIso(o.price_stamped) : null;
   const endIso = isLive ? null : ((o.valid && o.valid.end) || null);
-  const store = STORES.find((s) => s.id === o.store);
-  const storeName = store ? store.name : o.store;
+  const storeName = storeMeta(o.store).name;
   // The chain's own page for this product, when it published one. The note under
   // the button says a store link opens in a new window, so there is one to open.
   const outUrl = (() => { const u = String(o.url || o.source_url || ''); return /^https?:\/\//.test(u) ? u : ''; })();
@@ -5396,7 +5396,7 @@ ${NAV_TOGGLE(lang)}</div></header>
           const pct = Number(o.price) > 0 ? (diff / Number(o.price)) * 100 : null;
           const cls = diff < 0 ? 'down' : diff > 0 ? 'up' : 'flat';
           const delta = diff === 0 ? t.xEqual : `${diff < 0 ? '\u2193' : '\u2191'} ${money(Math.abs(diff), lang)}${pct === null ? '' : ` (%${String(Math.abs(pct).toFixed(1)).replace('.', ',')})`}`;
-          return `<li><a href="${esc(offerPath2(lang, x.id))}"><span class="store ${x.store}"${badgeStyle(x.store)}>${esc(st5 ? st5.name : (STORE_BADGE[x.store] || x.store))}</span></a><b><span class="num">${esc(moneyParts(x.price, lang).num)}</span> <span class="cur">\u20BA</span></b>${xu ? `<span class="xunit">${esc(unitLine(xu, lang))}</span>` : ''}<span class="xdiff ${cls}">${esc(delta)}</span></li>`;
+          return `<li><a href="${esc(offerPath2(lang, x.id))}"><span class="store ${x.store}"${badgeStyle(x.store)}>${esc(STORE_BADGE[x.store] || storeMeta(x.store).name)}</span></a><b><span class="num">${esc(moneyParts(x.price, lang).num)}</span> <span class="cur">\u20BA</span></b>${xu ? `<span class="xunit">${esc(unitLine(xu, lang))}</span>` : ''}<span class="xdiff ${cls}">${esc(delta)}</span></li>`;
         }).join('');
         return `<section class="xchain"><h2>${esc(t.xTitle)}</h2><ul>${rows}</ul><p class="xchain-note">${esc(t.xNote)}</p></section>`;
       })()}
@@ -5408,8 +5408,7 @@ ${NAV_TOGGLE(lang)}</div></header>
         // nine cheaper potato offers existed, the cheapest at 34,50. The check only
         // compares offers whose titles share the type words, so silence is honest.
         if (!alt) return '';
-        const st3 = STORES.find((s3) => s3.id === alt.x.store);
-        const label = (alt.same ? t.altSame : t.altCat).replace('{store}', st3 ? st3.name : alt.x.store).replace('{price}', money(alt.x.price, lang));
+        const label = (alt.same ? t.altSame : t.altCat).replace('{store}', storeMeta(alt.x.store).name).replace('{price}', money(alt.x.price, lang));
         return `<p class="altline"><a href="${esc(offerPath2(lang, alt.x.id))}">${esc(label)}</a>${perUnitOf(alt.x) ? ` <span class="muted">· ${esc(t.altUnitNote)} ${esc(unitLine(perUnitOf(alt.x), lang))}</span>` : ''}</p>`;
       })()}
       <p class="cta-note">${esc(CTA_NOTE[lang])}</p>
