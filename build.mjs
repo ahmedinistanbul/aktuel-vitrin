@@ -1390,7 +1390,10 @@ const ACTIVE_STORES = () => {
   for (const o of data.offers) {
     if (seen.has(o.store)) continue;
     seen.add(o.store);
-    out.push(STORE_BY_ID[o.store] || { id: o.store, name: o.store, url: '', catalogNote: { ...GENERIC_NOTE } });
+    // data/chains.json carries the name and the source of every chain we read, so a
+    // chain nobody curated is still named properly instead of by its id.
+    const cfg = CHAINS_CFG[o.store] || {};
+    out.push(STORE_BY_ID[o.store] || { id: o.store, name: cfg.name || o.store, url: cfg.source || '', catalogNote: { ...GENERIC_NOTE } });
   }
   return out;
 };
@@ -1830,7 +1833,11 @@ const moneyParts = (v, lang) => { const full = money(v, lang); return { num: ful
 // One page per offer, in every language inside it. Cloudflare Pages caps a free
 // deployment at 20,000 files, and three pages per offer put the build over it: the
 // page is now one file, and the language is chosen inside it.
-const offerPath = (lang, id) => '/offer/' + id + '/';
+// The plain path is the Arabic page: functions/_proto.js answers /offer/<id>/ in Arabic.
+// A card on a German page that pointed there sent a German visitor to an Arabic page,
+// and it did the same for English, Turkish and Russian. Every language now has its own
+// address, and the function answers all nine of them.
+const offerPath = (lang, id) => (lang === 'ar' ? '/offer/' + id + '/' : '/' + lang + '/offer/' + id + '/');
 
 // A row without an image used to throw here and take the whole build with it: one
 // Şok offer with no image stopped every page from being written. The card already
@@ -2904,7 +2911,11 @@ for (const b of BRANDS) routes.push({ kind: 'brand', slug: b.slug });
 // this discount this week, here is what is close" is a page, and a 404 is not. An
 // out-of-range page number stays a 404 - an endless 200 lets a crawler walk forever.
 for (const band of [10, 20, 30, 40, 50, 60, 70, 80, 90]) routes.push({ kind: 'deals', band });
-for (const s of STORES) if (data.offers.some((o) => o.store === s.id)) routes.push({ kind: 'store', store: s.id });
+// The catalogue decides which stores exist, not the curated list above. A chain we read
+// but never listed (cagri, flormar) had a card on /stores/ and on every store menu, and
+// no page behind it: /store/cagri/ was a 404 while cagri held 5,476 of the 17,792 offers.
+for (const s of ACTIVE_STORES()) routes.push({ kind: 'store', store: s.id });
+console.log(`store routes: ${routes.filter((r) => r.kind === 'store').length} from ${ACTIVE_STORES().length} stores in the catalogue`);
 // Real pages behind the "more" control, so the list is walkable with JavaScript off
 // and every offer is reachable by a link from the page before it.
 const PER_PAGE = 40;

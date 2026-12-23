@@ -162,7 +162,15 @@ async function jsonFrom(env, origin, path) {
 // because the shard's date is a range the built page formats with rangeLabel(). Anything
 // else here is the built sentence.
 function sentence(o, lang, storeName, catLine, catName) {
-  const when = o.store === 'bim' && o.valid ? (lang === 'ar' ? ` في كتالوج ${rangeLabel(o.valid, lang)}` : lang === 'tr' ? `, ${rangeLabel(o.valid, lang)} kataloğunda` : lang === 'ru' ? ` в каталоге ${rangeLabel(o.valid, lang)}` : `, in the ${rangeLabel(o.valid, lang)} catalogue`) : '';
+  const when = o.store === 'bim' && o.valid ? (lang === 'ar' ? ` في كتالوج ${rangeLabel(o.valid, lang)}`
+    : lang === 'tr' ? `, ${rangeLabel(o.valid, lang)} kataloğunda`
+      : lang === 'ru' ? ` в каталоге ${rangeLabel(o.valid, lang)}`
+        : lang === 'de' ? `, im Katalog ${rangeLabel(o.valid, lang)}`
+          : lang === 'fr' ? `, dans le catalogue ${rangeLabel(o.valid, lang)}`
+            : lang === 'es' ? `, en el catálogo ${rangeLabel(o.valid, lang)}`
+              : lang === 'fa' ? `، در کاتالوگ ${rangeLabel(o.valid, lang)}`
+                : lang === 'ur' ? `، ${rangeLabel(o.valid, lang)} کیٹلاگ میں`
+                  : `, in the ${rangeLabel(o.valid, lang)} catalogue`) : '';
   const cat = (catLine && catLine[lang]) || (catName && catName[lang]) || (catLine && catLine.ar) || '';
   const brand = o.brand ? (lang === 'tr' ? `${o.brand} ` : lang === 'ar' ? `من ${o.brand} ` : lang === 'ru' ? `от ${o.brand} ` : `by ${o.brand} `) : '';
   const unit = o.unit ? ` (${o.unit})` : '';
@@ -171,6 +179,11 @@ function sentence(o, lang, storeName, catLine, catName) {
   if (lang === 'ar') return `${cat}: ${o.title}${unit} ${brand}معروض في ${storeName} بسعر ${price}${was}${when}.`;
   if (lang === 'tr') return `${cat}: ${brand}${o.title}${unit}, ${storeName} marketlerinde ${price}${was}${when}.`;
   if (lang === 'ru') return `${cat}: ${brand}${o.title}${unit} в ${storeName} по цене ${price}${was}${when}.`;
+  if (lang === 'de') return `${cat}: ${brand}${o.title}${unit} bei ${storeName} für ${price}${was}${when}.`;
+  if (lang === 'fr') return `${cat} : ${brand}${o.title}${unit} chez ${storeName} à ${price}${was}${when}.`;
+  if (lang === 'es') return `${cat}: ${brand}${o.title}${unit} en ${storeName} por ${price}${was}${when}.`;
+  if (lang === 'fa') return `${cat}: ${brand}${o.title}${unit} در ${storeName} با ${price}${was}${when}.`;
+  if (lang === 'ur') return `${cat}: ${brand}${o.title}${unit} ${storeName} پر ${price}${was}${when}۔`;
   return `${cat}: ${brand}${o.title}${unit} at ${storeName} for ${price}${was}${when}.`;
 }
 
@@ -342,7 +355,11 @@ ${shell && shell.foots && shell.foots[lang] ? shell.foots[lang] : ''}
 
 export async function handleProto(context) {
   const url = new URL(context.request.url);
-  const m = url.pathname.match(/^\/(ar|en|tr|ru)\/offer\/([^/]+)\/?$/);
+  // Every language the page carries, not the four it was first built for: the labels,
+  // the price-history table, the month names, the direction and the hreflang set in this
+  // file already cover all nine, so this regex was the only thing keeping de, fr, es, fa
+  // and ur at a 404.
+  const m = url.pathname.match(new RegExp('^/(' + LANGS.join('|') + ')/offer/([^/]+)/?$'));
   if (m) return protoOffer(context.request, context.env, decodeURIComponent(m[2]), m[1], false);
   const plain = url.pathname.match(/^\/offer\/([^/]+)\/?$/);
   if (plain) return protoOffer(context.request, context.env, decodeURIComponent(plain[1]), 'ar', true);
