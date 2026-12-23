@@ -167,7 +167,14 @@ function lexiconTargets(phrase) {
 // label, "peyniri" in a product name - and the index holds both as separate keys.
 // A shelf that read only the first form answered a cheese question with the
 // cheese-flavoured crackers that sit on the cheaper of the two keys.
-async function shelfForTargets(entryOf, targets) {
+async function shelfForTargets(entryOf, moreOf, targets) {
+  const carries = (row, w) => {
+    const t = norm(row[1]).split(' ');
+    const head = shelfHead(row[1]);
+    return head === w || head.startsWith(w) || t.some((x) => x === w || x.startsWith(w));
+  };
+  const primary = targets.length ? norm(targets[0]) : '';
+  const clean = (row) => carries(row, primary) && !norm(row[1]).split(' ').some((w) => SHELF_NOISE.has(w));
   const lists = [];
   let n = 0;
   for (const t of targets) {
@@ -178,7 +185,32 @@ async function shelfForTargets(entryOf, targets) {
       lists.push(s.rows);
     }
   }
-  return lists.length ? { n, rows: lists.flat() } : null;
+  if (!lists.length) return null;
+  // A phrase that names one product answers with that product. The words after the
+  // first are what it is made of, so a row that carries only one of those is a
+  // different product: "زيت زيتون" is olive oil, and black olives and stuffed green
+  // olives are not oil. They stay out of the answer while the oil exists.
+  const only = (rows) => {
+    if (targets.length < 2) return rows;
+    const kept = rows.filter((r) => carries(r, primary));
+    return kept.length ? kept : rows;
+  };
+  let rows = only(lists.flat());
+  // The letter file carries a word's twelve cheapest rows. When those are not
+  // enough clean rows of the product - the twelve cheapest rows carrying
+  // "zeytinyağı" are soap and wipes, and the oils start at row seven - the rest of
+  // the word is one small file away, and without it the answer ran out of oil.
+  if (rows.filter(clean).length < 6) {
+    const extra = [];
+    for (const t of targets.slice(0, 1)) {
+      for (const k of [t, t + 'i']) {
+        const m = await moreOf(k);
+        if (m && m[k] && m[k][1] && m[k][1].length) extra.push(...m[k][1]);
+      }
+    }
+    if (extra.length) rows = only(rows.concat(extra));
+  }
+  return { n, rows };
 }
 
 const SHELF_UNITS = new Set(['l', 'lt', 'ml', 'cl', 'kg', 'g', 'gr', 'adet', 'li', 'x', 'pk', 'paket', 'kutu', 'sise', 'teneke', 'koli', 'demet', 'top', 'rulo', 'm', 'cm', 'mm']);
@@ -253,6 +285,26 @@ async function loadChatFor(env, question) {
     const k = variants.find((v) => idx[v] && idx[v][1]);
     return k ? { key: k, n: Number(idx[k][0]) || 0, rows: idx[k][1] } : null;
   };
+  // The rest of a word's shelf: the letter file stops at twelve, and the build
+  // writes the rows past that per first letter of the word (scripts/build.mjs).
+  const moreFiles = new Map();
+  const moreOf = async (raw) => {
+    const c = raw[0] || '_';
+    let shard = c;
+    if (!/[a-z0-9]/.test(c)) {
+      const cp = c.codePointAt(0);
+      shard = (cp >= 0x600 && cp <= 0x6ff) || (cp >= 0x400 && cp <= 0x4ff) ? 'u' + cp.toString(16) : 'xx';
+    }
+    const key = bucketOf(raw) + '/' + shard;
+    if (moreFiles.has(key)) return moreFiles.get(key);
+    let body = null;
+    try {
+      const r = await fetch(SITE_ORIGIN + '/data/idx/more/' + key + '.json', { cf: { cacheTtl: 600 } });
+      if (r.ok) body = await r.json();
+    } catch (e) { body = null; }
+    moreFiles.set(key, body);
+    return body;
+  };
   const rows = [];
   const seen = new Set();
   const hitWords = [];
@@ -284,7 +336,7 @@ async function loadChatFor(env, question) {
     let targets = [];
     if (!shelf) {
       targets = lexiconTargets(phrase);
-      if (targets.length) shelf = await shelfForTargets(entryOf, targets);
+      if (targets.length) shelf = await shelfForTargets(entryOf, moreOf, targets);
     }
     if (!shelf) {
       // No phrase in the dictionary either: the offers that carry every word.
@@ -299,7 +351,7 @@ async function loadChatFor(env, question) {
       // shelf, ranked the same way, and never a merge with a shelf that is a
       // different product.
       const first = perWord[0];
-      shelf = await shelfForTargets(entryOf, lexiconTargets(first.w)) || { n: first.n, rows: first.rows };
+      shelf = await shelfForTargets(entryOf, moreOf, lexiconTargets(first.w)) || { n: first.n, rows: first.rows };
       targets = lexiconTargets(first.w);
       total = first.n;
     }

@@ -40,8 +40,18 @@ const FILES = {
   },
   m: { 'milk': [1, [['o-hair', 'Morfose Milk Therapy Saç Maskesi 25 Ml', 29.9, 'sok', '25 Ml', '']]] },
 };
+// The rows past a word's twelfth, written per first letter of the word: the twelve
+// cheapest rows carrying "zeytinyağı" are soap, and the oils start after them.
+const MORE = {
+  'z/z': { 'zeytinyagi': [1, [['o-oil2', 'Tariş Sızma Zeytinyağı 500 ml', 324.95, 'cagri', '500 ml', '']]] },
+};
 
 globalThis.fetch = async (url) => {
+  const mo = String(url).match(/\/data\/idx\/more\/([^?]+)\.json/);
+  if (mo) {
+    const body = MORE[decodeURIComponent(mo[1])];
+    return body ? new Response(JSON.stringify(body), { status: 200 }) : new Response('not found', { status: 404 });
+  }
   const m = String(url).match(/\/data\/idx\/w-([^.]+)\.json/);
   const body = m && FILES[decodeURIComponent(m[1])];
   if (!body) return new Response('not found', { status: 404 });
@@ -65,7 +75,8 @@ const oil = await ask('أرخص زيت زيتون');
 check('olive oil: the phrase is the word in the sentence', /زيت زيتون/.test(oil.answer || ''), oil.answer);
 check('olive oil: the oil is the first row', ids(oil)[0] === 'o-oil', ids(oil).join(','));
 check('olive oil: the cleaning spray is not in the answer', !ids(oil).includes('o-spray'), ids(oil).join(','));
-check('olive oil: the oil shelf is not the olives shelf first', ids(oil).indexOf('o-oil') < ids(oil).indexOf('o-olive'), ids(oil).join(','));
+check('olive oil: black olives are not olive oil', !ids(oil).includes('o-olive'), ids(oil).join(','));
+check('olive oil: the rows past the twelfth are read, not left as soap', ids(oil).includes('o-oil2'), ids(oil).join(','));
 
 // 2. A phrase the catalogue does not carry falls back to the product word, and not
 //    to the other word's shelf: no turkey cold cuts under a cheese question.
