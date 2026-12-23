@@ -1007,3 +1007,24 @@ select, option { font-size: var(--t-md); }
    not a step), the 3px inset inside the language pill row, and the 6px gap in the phone
    header, chosen to keep brand, pills and menu button on one row at 390px. The 44px
    touch targets and 1px borders are not spacing steps either. */
+/* ---- header, revision: one language control (app pages) ---- */
+.lang .lg-f{display:none}
+.lang .lg-s{display:inline}
+.lang.has-langpick{border:0;background:transparent;padding:0;overflow:visible}
+.lang.has-langpick > a{display:none}
+.langpick{position:relative}
+.langpick-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;min-width:44px;padding:0 10px;
+  border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);
+  font:inherit;font-size:var(--t-sm);font-weight:700;cursor:pointer}
+.langpick-btn:hover{background:#F3F4F6}
+.langpick-btn svg{transition:transform .15s ease}
+.langpick.open .langpick-btn svg{transform:rotate(180deg)}
+.langpick-list{position:absolute;top:calc(100% + 6px);inset-inline-end:0;margin:0;padding:4px;list-style:none;min-width:104px;
+  background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 24px rgba(16,61,44,.18);z-index:40;max-height:60vh;overflow:auto}
+.langpick-list[hidden]{display:none}
+.langpick-list li{margin:0}
+.langpick-list a{display:flex;align-items:center;justify-content:center;min-height:40px;padding:0 10px;border-radius:8px;
+  font-size:var(--t-sm);font-weight:700;color:var(--muted);text-decoration:none}
+.langpick-list a[aria-current="true"]{background:var(--ink);color:#fff}
+.langpick-list a:hover{background:#F3F4F6;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.langpick-btn svg{transition:none}}
