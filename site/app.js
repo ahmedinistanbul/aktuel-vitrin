@@ -485,4 +485,138 @@
   });
 })();
 
+/* Language switcher: one small control that shows the current language as a two-letter
+   code and opens the other eight stacked behind it. The nine-pill row could not fit a
+   phone, overflowed to the right in RTL and showed its tail (UR ES FR DE) with the current
+   language hidden. The markup is reused, not rebuilt: the same links move into the panel,
+   so every language keeps its href, its lang attribute and its aria-current. */
+(function () {
+  function build(row) {
+    if (row.dataset.langpick) return;
+    var links = [].slice.call(row.querySelectorAll('a'));
+    if (links.length < 2) return;
+    row.dataset.langpick = '1';
+    var current = row.querySelector('a[aria-current]') || links[0];
+    var wrap = document.createElement('div');
+    wrap.className = 'langpick';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'langpick-btn';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-haspopup', 'true');
+    btn.setAttribute('aria-label', current.lang ? 'Language: ' + current.lang.toUpperCase() : 'Language');
+    var code = current.querySelector('.lg-s');
+    btn.innerHTML = '<span>' + (code ? code.textContent.trim() : current.lang.toUpperCase()) + '</span>' +
+      '<svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var list = document.createElement('ul');
+    list.className = 'langpick-list';
+    list.hidden = true;
+    links.forEach(function (a) {
+      var li = document.createElement('li');
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+    wrap.appendChild(btn);
+    wrap.appendChild(list);
+    row.appendChild(wrap);
+    row.classList.add('has-langpick');
 
+    function set(open) {
+      wrap.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      list.hidden = !open;
+    }
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      set(!wrap.classList.contains('open'));
+    });
+    list.addEventListener('click', function (e) {
+      if (e.target.closest('a')) set(false);
+    });
+    document.addEventListener('click', function (e) {
+      if (!wrap.contains(e.target)) set(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && wrap.classList.contains('open')) {
+        set(false);
+        btn.focus();
+      }
+    });
+  }
+  function init() {
+    [].forEach.call(document.querySelectorAll('.langs, .lang'), build);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+/* Sort control: the four bordered boxes become one control that opens the same four
+   choices, so the count, the filter and the sort sit on one row instead of two. The
+   original buttons move into the panel, so the page's own sort handler keeps working. */
+(function () {
+  function menu(sorts) {
+    if (sorts.dataset.sortmenu) return;
+    var items = [].slice.call(sorts.querySelectorAll('button[data-sort]'));
+    if (!items.length) return;
+    sorts.dataset.sortmenu = '1';
+    var active = items.filter(function (b) { return b.getAttribute('aria-current') === 'true'; })[0] || items[0];
+    var wrap = document.createElement('div');
+    wrap.className = 'sortmenu';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sortmenu-btn';
+    btn.setAttribute('aria-haspopup', 'true');
+    btn.setAttribute('aria-expanded', 'false');
+    var label = document.createElement('span');
+    label.textContent = active.textContent.trim();
+    btn.appendChild(label);
+    btn.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+    var list = document.createElement('ul');
+    list.className = 'sortmenu-list';
+    list.hidden = true;
+    items.forEach(function (b) {
+      var li = document.createElement('li');
+      li.appendChild(b);
+      list.appendChild(li);
+      b.addEventListener('click', function () {
+        label.textContent = b.textContent.trim();
+        set(false);
+      });
+    });
+    wrap.appendChild(btn);
+    wrap.appendChild(list);
+    sorts.appendChild(wrap);
+    sorts.classList.add('has-sortmenu');
+    function set(open) {
+      wrap.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      list.hidden = !open;
+    }
+    set(false);
+    btn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); set(!wrap.classList.contains('open')); });
+    document.addEventListener('click', function (e) { if (!wrap.contains(e.target)) set(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && wrap.classList.contains('open')) { set(false); btn.focus(); } });
+  }
+  function closeButton(nav) {
+    if (!nav || nav.dataset.closebtn) return;
+    nav.dataset.closebtn = '1';
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'drawer-close';
+    b.setAttribute('aria-label', 'إغلاق');
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    nav.insertBefore(b, nav.firstChild);
+    b.addEventListener('click', function () {
+      var t = document.querySelector('.navtoggle');
+      if (t) t.click();
+    });
+  }
+  function init() {
+    [].forEach.call(document.querySelectorAll('.sorts'), menu);
+    /* the header toggle already shows a cross right above the drawer; a second X inside it
+       read as a duplicate, so the close control stays in the header. */
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
