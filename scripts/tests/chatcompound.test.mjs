@@ -33,6 +33,17 @@ const FILES = {
   },
   y: {
     'yagi': [1, [['o-sunoil', 'Ayçiçek Yağı 1 L', 89.9, 'a101', '1 L', '']]],
+    'yumurta': [3, [
+      ['o-toyegg', 'Sonic Joy Süpriz Yumurta 17.5 g', 19.95, 'sok', '17.5 g', ''],
+      ['o-toyegg2', 'Toybox Max Yumurta Erkek 20 gr', 35, 'cagri', '20 gr', ''],
+      ['o-egg', "Yıldırım Yumurta 6'lı", 49.95, 'cagri', '', ''],
+    ]],
+  },
+  o: {
+    'oyuncak': [2, [
+      ['o-toy', 'Oyuncak Kamyon', 79.9, 'hakmarexpress', '', ''],
+      ['o-toy2', 'Oyuncak Araba Mini', 99.9, 'hakmarexpress', '', ''],
+    ]],
   },
   s: {
     'sut': [2, [
@@ -104,7 +115,15 @@ const milk = await ask('milk', 'en');
 check('single word, other language: milk is the milk', ids(milk)[0] === 'o-milk', ids(milk).join(','));
 check('single word, other language: the brand rows stay in the answer', ids(milk).includes('o-hair'), ids(milk).join(','));
 
-// 4. A word the index does not hold still says so, and says nothing else.
+// 4. A toy is not the food it is shaped like, but only when the question asks for
+//    food: the egg shelf is eggs, and "oyuncak" is still toys.
+const eggs = await ask('yumurta', 'tr');
+check('eggs: the egg comes before the toy egg', ids(eggs)[0] === 'o-egg', ids(eggs).join(','));
+const toys = await ask('oyuncak', 'tr');
+check('toys: a toy question still answers with toys', ids(toys)[0] === 'o-toy', ids(toys).join(','));
+check('toys: the toy shelf is not emptied', ids(toys).length === 2, ids(toys).join(','));
+
+// 5. A word the index does not hold still says so, and says nothing else.
 const none = await ask('zzzz', 'en');
 check('unknown word: not found, no rows', /No offers/.test(none.answer || '') && ids(none).length === 0, none.answer);
 

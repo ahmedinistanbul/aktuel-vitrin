@@ -160,6 +160,10 @@ function lexiconTargets(phrase) {
     if (!(e.q || []).some((q) => norm(q) === want)) continue;
     for (const t of e.tr || []) for (const w of norm(t).split(' ')) if (w && !out.includes(w)) out.push(w);
   }
+  if (out.length) return out;
+  // The question may already be the catalogue's own word - "yumurta", "süt" - and the
+  // dictionary knows it as a Turkish product even though no key is written in it.
+  for (const e of LEX) if ((e.tr || []).some((t) => norm(t) === want)) return [want];
   return out;
 }
 
@@ -167,14 +171,14 @@ function lexiconTargets(phrase) {
 // label, "peyniri" in a product name - and the index holds both as separate keys.
 // A shelf that read only the first form answered a cheese question with the
 // cheese-flavoured crackers that sit on the cheaper of the two keys.
-async function shelfForTargets(entryOf, moreOf, targets, allowMore = true) {
+async function shelfForTargets(entryOf, moreOf, targets, allowMore = true, noise = SHELF_NOISE) {
   const carries = (row, w) => {
     const t = norm(row[1]).split(' ');
     const head = shelfHead(row[1]);
     return sameShelf(head, w) || t.some((x) => sameShelf(x, w));
   };
   const primary = targets.length ? norm(targets[0]) : '';
-  const clean = (row) => carries(row, primary) && !norm(row[1]).split(' ').some((w) => SHELF_NOISE.has(w));
+  const clean = (row) => carries(row, primary) && !norm(row[1]).split(' ').some((w) => noise.has(w));
   const lists = [];
   let n = 0;
   for (const t of targets) {
@@ -218,6 +222,16 @@ const SHELF_UNITS = new Set(['l', 'lt', 'ml', 'cl', 'kg', 'g', 'gr', 'adet', 'li
 // a cracker and "Sıvı Sabun Zeytinyağı" is soap, and both carry the word the
 // question named.
 const SHELF_NOISE = new Set(['aromali', 'cesnili', 'soslu', 'kraker', 'cips', 'cerezi', 'biskuvi', 'corba', 'patlayan', 'sabun', 'sabunu', 'havlu', 'mendil', 'deterjan', 'sampuan', 'maskara', 'kolonya']);
+// A toy is not the food it is shaped like: "Süpriz Yumurta" is a plastic egg and
+// "Oyuncaklı Sürpriz Yumurta" is a toy, and both end in the word the shopper typed.
+// Demoted only when the question asks for something to eat - a shopper typing
+// "oyuncak" wants the toys, and a gift question is not a food question either.
+const TOY_NOISE = new Set(['supriz', 'surpriz', 'oyuncak', 'oyuncakli']);
+// The Turkish targets that name food. A question whose product is one of these is a
+// food question; anything else (a toy, a cleaner, a gift) keeps the toys in its answer.
+const FOOD_TARGETS = new Set(['yumurta', 'sut', 'peynir', 'cay', 'pirinc', 'yag', 'zeytin', 'zeytinyagi', 'kahve', 'ekmek', 'et', 'tavuk', 'bal', 'seker', 'un', 'tuz', 'makarna', 'bulgur', 'fasulye', 'nohut', 'mercimek', 'cikolata', 'biskuvi', 'kek', 'dondurma', 'meyve', 'sebze', 'domates', 'salatalik', 'patates', 'sogan', 'biber', 'elma', 'muz', 'portakal', 'limon', 'cilek', 'uzum', 'karpuz', 'kavun', 'su', 'salam', 'sosis', 'yogurt', 'tereyagi', 'kasar', 'lor', 'zeytinyagli', 'salca', 'tahin', 'pekmez', 'cikolatali', 'biskuvili', 'krakerli']);
+const FOOD_NOISE = new Set([...SHELF_NOISE, ...TOY_NOISE]);
+const noiseFor = (targets) => (targets.some((t) => FOOD_TARGETS.has(norm(t))) ? FOOD_NOISE : SHELF_NOISE);
 // A Turkish product name carries the suffix - "peynir" on the shelf, "peyniri" in the
 // name - and the two still name the same product. Only a suffix counts: "zeytin"
 // (olive) must not become a match for "zeytinyağı" (olive oil) merely because the
@@ -231,14 +245,14 @@ function shelfHead(title) {
 // A compound answer is ordered by the product the phrase names, not by price: the
 // cheapest row on a shelf can be a soap or a cracker that happens to carry the
 // word. Ties fall back to the cheapest, which is what the shelf was before.
-function rankShelf(rows, targets, dearer) {
+function rankShelf(rows, targets, dearer, noise = SHELF_NOISE) {
   const byPrice = (a, b) => (dearer ? b[2] - a[2] : a[2] - b[2]);
   if (!targets.length) return rows.slice().sort(byPrice);
   const want = targets.map((t) => norm(t));
   const rankOf = (row) => {
     const t = norm(row[1]).split(' ');
     const head = shelfHead(row[1]);
-    const noise = t.some((w) => SHELF_NOISE.has(w)) ? 1 : 0;
+    const noisy = t.some((w) => noise.has(w)) ? 1 : 0;
     let rank = 9;
     want.forEach((w, i) => {
       // A Turkish product name carries the suffix: "peynir" on the shelf and
@@ -248,7 +262,7 @@ function rankShelf(rows, targets, dearer) {
       if (is(head)) rank = Math.min(rank, i * 2);
       else if (t.some(is)) rank = Math.min(rank, i * 2 + 1);
     });
-    return noise * 10 + rank;
+    return noisy * 10 + rank;
   };
   return rows.slice().sort((a, b) => rankOf(a) - rankOf(b) || byPrice(a, b));
 }
@@ -342,7 +356,7 @@ async function loadChatFor(env, question) {
     let targets = [];
     if (!shelf) {
       targets = lexiconTargets(phrase);
-      if (targets.length) shelf = await shelfForTargets(entryOf, moreOf, targets);
+      if (targets.length) shelf = await shelfForTargets(entryOf, moreOf, targets, true, noiseFor(targets));
     }
     if (!shelf) {
       // No phrase in the dictionary either: the offers that carry every word.
@@ -357,13 +371,13 @@ async function loadChatFor(env, question) {
       // shelf, ranked the same way, and never a merge with a shelf that is a
       // different product.
       const first = perWord[0];
-      shelf = await shelfForTargets(entryOf, moreOf, lexiconTargets(first.w)) || { n: first.n, rows: first.rows };
+      shelf = await shelfForTargets(entryOf, moreOf, lexiconTargets(first.w), true, noiseFor(lexiconTargets(first.w))) || { n: first.n, rows: first.rows };
       targets = lexiconTargets(first.w);
       total = first.n;
     }
     rows.length = 0;
     seen.clear();
-    for (const row of rankShelf(shelf.rows, targets, dearer)) {
+    for (const row of rankShelf(shelf.rows, targets, dearer, noiseFor(targets))) {
       if (seen.has(row[0])) continue;
       seen.add(row[0]);
       rows.push(rowOf(row));
@@ -382,11 +396,12 @@ async function loadChatFor(env, question) {
     const targets = lexiconTargets(perWord[0].w);
     if (targets.length) {
       const own = perWord[0].rows;
-      const shelf = await shelfForTargets(entryOf, moreOf, targets, false);
+      const noise = noiseFor(targets);
+      const shelf = await shelfForTargets(entryOf, moreOf, targets, false, noise);
       const all = shelf && shelf.rows.length ? own.concat(shelf.rows) : own;
       rows.length = 0;
       seen.clear();
-      for (const row of rankShelf(all, targets, dearer)) {
+      for (const row of rankShelf(all, targets, dearer, noise)) {
         if (seen.has(row[0])) continue;
         seen.add(row[0]);
         rows.push(rowOf(row));
