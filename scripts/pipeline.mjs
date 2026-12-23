@@ -394,7 +394,25 @@ const buildStep = () => {
   // validating is the whole job of --dry.
   if (DRY) return 'skipped (dry run)';
   const sh = (cmd, argv, opts = {}) => execFileSync(cmd, argv, { stdio: 'inherit', ...opts });
-  const pass = (lang, extra = {}) => sh('node', ['build.mjs'], { env: { ...process.env, PAGES: lang, ...extra } });
+  // A build that fails used to record only "Command failed: node build.mjs": the
+  // child's own last lines went to the step log and never into the record, so runs #179
+  // and #180 on 22 Dec 2026 were two build failures with no reason attached. The build
+  // pass keeps its output in memory, prints it in one go (so the step log still shows
+  // it) and, on a non-zero exit, carries the last lines into the failure detail.
+  const pass = (lang, extra = {}) => {
+    const r = spawnSync('node', ['build.mjs'], {
+      env: { ...process.env, PAGES: lang, ...extra },
+      stdio: ['inherit', 'pipe', 'pipe'],
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    const out = `${r.stdout || ''}${r.stderr || ''}`;
+    if (out) process.stdout.write(out);
+    if (r.status !== 0) {
+      const tail = out.split('\n').map((l) => l.trim()).filter(Boolean).slice(-6).join(' | ').slice(-700);
+      throw new Error(`build.mjs (PAGES=${lang}) exited ${r.status}${tail ? ': ' + tail : ''}`);
+    }
+    return out;
+  };
   // Every language the build knows about gets its own pass. Russian was added to
   // LANGS in build.mjs and not here, so a deploy would have published a site whose
   // Russian pages were never written: the sitemap and the language switch pointed at
