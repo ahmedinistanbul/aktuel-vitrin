@@ -36,6 +36,17 @@ const MONTHS = {
   tr: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'],
   ru: ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'],
 };
+// The labels the built offer page printed beside its values. Kept here in the page's own
+// words rather than read from a data file, because a label is not data: it changes when
+// the design changes, and the four languages have to change together. They are the same
+// strings build.mjs's T carries (addToList, shareWhats, brand, unitPrice, source, ...).
+const LABELS = {
+  ar: { add: '\u0623\u0636\u0641 \u0625\u0644\u0649 \u0627\u0644\u0642\u0627\u0626\u0645\u0629', share: '\u0634\u0627\u0631\u0643 \u0639\u0644\u0649 \u0648\u0627\u062a\u0633\u0627\u0628', brand: '\u0627\u0644\u0645\u0627\u0631\u0643\u0629', pack: '\u0627\u0644\u0639\u0628\u0648\u0629', unit: '\u0633\u0639\u0631 \u0627\u0644\u0648\u062d\u062f\u0629', store: '\u0627\u0644\u0645\u062a\u062c\u0631', source: '\u0635\u0641\u062d\u0629 \u0627\u0644\u0645\u0635\u062f\u0631', cat: '\u0627\u0644\u0642\u0633\u0645', catalog: '\u0627\u0644\u0643\u062a\u0627\u0644\u0648\u062c', note: '\u064a\u0641\u062a\u062d \u0645\u0648\u0642\u0639 \u0627\u0644\u0645\u062a\u062c\u0631 \u0627\u0644\u0631\u0633\u0645\u064a \u0641\u064a \u0646\u0627\u0641\u0630\u0629 \u062c\u062f\u064a\u062f\u0629. \u0627\u0644\u0633\u0639\u0631 \u0627\u0644\u0646\u0647\u0627\u0626\u064a \u0639\u0646\u062f \u0627\u0644\u0643\u0627\u0634\u064a\u0631.' },
+  en: { add: 'Add to list', share: 'Share on WhatsApp', brand: 'Brand', pack: 'Pack', unit: 'Unit price', store: 'Store', source: 'Source page', cat: 'Category', catalog: 'Catalogue', note: 'Opens the store\u2019s own site in a new tab. The price at the till is final.' },
+  tr: { add: 'Listeye ekle', share: 'WhatsApp\u2019ta payla\u015f', brand: 'Marka', pack: 'Ambalaj', unit: 'Birim fiyat', store: 'Ma\u011faza', source: 'Kaynak sayfa', cat: 'Kategori', catalog: 'Katalog', note: 'Ma\u011fazan\u0131n kendi sitesini yeni sekmede a\u00e7ar. Kasada ge\u00e7erli fiyat esast\u0131r.' },
+  ru: { add: '\u0412 \u0441\u043f\u0438\u0441\u043e\u043a', share: '\u041f\u043e\u0434\u0435\u043b\u0438\u0442\u044c\u0441\u044f \u0432 WhatsApp', brand: '\u0411\u0440\u0435\u043d\u0434', pack: '\u0423\u043f\u0430\u043a\u043e\u0432\u043a\u0430', unit: '\u0426\u0435\u043d\u0430 \u0437\u0430 \u0435\u0434\u0438\u043d\u0438\u0446\u0443', store: '\u041c\u0430\u0433\u0430\u0437\u0438\u043d', source: '\u0421\u0442\u0440\u0430\u043d\u0438\u0446\u0430 \u0438\u0441\u0442\u043e\u0447\u043d\u0438\u043a\u0430', cat: '\u041a\u0430\u0442\u0435\u0433\u043e\u0440\u0438\u044f', catalog: '\u041a\u0430\u0442\u0430\u043b\u043e\u0433', note: '\u041e\u0442\u043a\u0440\u044b\u0432\u0430\u0435\u0442 \u0441\u0430\u0439\u0442 \u043c\u0430\u0433\u0430\u0437\u0438\u043d\u0430 \u0432 \u043d\u043e\u0432\u043e\u0439 \u0432\u043a\u043b\u0430\u0434\u043a\u0435. \u0426\u0435\u043d\u0430 \u043d\u0430 \u043a\u0430\u0441\u0441\u0435 \u043e\u043a\u043e\u043d\u0447\u0430\u0442\u0435\u043b\u044c\u043d\u0430.' },
+};
+
 const fmtDate = (iso, lang) => {
   const d = new Date(iso + 'T12:00:00Z');
   return `${d.getUTCDate()} ${MONTHS[lang][d.getUTCMonth()]}`;
@@ -243,6 +254,10 @@ export async function protoOffer(request, env, id, lang, plain) {
         <span class="pv-p2">${esc(money(r.price))}</span>
       </a></li>`).join('');
 
+    const L = LABELS[lang] || LABELS.ar;
+    const catLabel = (catName && catName[lang]) || (catLine && catLine[lang]) || '';
+    const catLineLabel = (catLine && catLine[lang]) || '';
+
     const html = `<!doctype html>
 <html lang="${HTML_LANG[lang] || 'ar'}" dir="${DIR[lang] || 'ltr'}" data-lang="${lang}" data-build="${esc(buildId)}" data-design="v2">
 <head>
@@ -262,59 +277,76 @@ ${alts}
      rules only lay out the prototype's own block, and every class is pv-* so nothing
      here can override a site rule. -->
 <style>
-/* The geometry of the old static offer page, rebuilt on the site's own stylesheet.
-   That page laid the offer out as a two-column article: a bounded picture box and a text
-   column with the store, the title, the brand, the price directly under the title, the
-   sentence and the call to action. This one had none of it - the picture sat in a wide
-   white plate with the text column empty, the price landed under the picture, and the
-   description was centred - which is what the independent audit saw on 23 Dec 2026.
-   The old page's own classes live in app.css, which cannot be loaded beside vitrin.css
-   (both style body, h1 and .wrap), so the layout is expressed here, scoped to pv-*, and
-   every value is the old page's: same column split, same bounded picture, same order. */
+/* The old static offer page's own rules, for the classes its markup uses. That page was
+   styled by app.css, which cannot be loaded beside vitrin.css (both set body, h1 and
+   .wrap), so the offer block's rules are carried here under the same class names the old
+   page used - .offer, .offer-media, .offer-img, .offer-body, .row1, .brandline,
+   .offer-price, .price-big, .num, .cur, .old, .save, .btn-add, .btn-share,
+   .offer-sentence, .facts, .phist, .cta-note - copied from app.css, so a block that
+   exists on the old page is present and styled the same here. Measured 23 Dec 2026: the
+   prototype had the title, the price and a paragraph and nothing else, while the old page
+   carried two buttons, a seven-row fact table and the call-to-action note. */
+:root{--line:#e5e7eb;--muted:#5a6a5f;--brand:#103d2c;--accent:#e34b3a;--disc:#2f6b34;--disc-bg:#eef6ea}
+.offer{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start;padding-block:8px 10px}
+.offer-img{position:relative;background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;place-items:center}
+.offer-img img{width:100%;max-width:420px;height:auto;object-fit:contain}
+.offer-img .store{position:absolute;inset-block-start:10px;inset-inline-start:10px;border-radius:6px;font-size:11px;font-weight:800;padding:3px 8px}
+.store{font-size:12px;font-weight:800;padding:3px 7px;border-radius:7px;color:#103D2C;background:#EEF2EE;border:1px solid #DDE4DE}
+.row1{display:flex;align-items:center;gap:6px}
+.offer-body h1{font-size:clamp(20px,4.6vw,28px);margin:8px 0 4px;letter-spacing:-.02em;text-align:start}
+.brandline{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#B45309;text-align:start}
+.brandline a{color:var(--brand);text-decoration:underline;text-underline-offset:2px}
+.offer-price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:10px 0 6px;direction:ltr;justify-content:flex-start}
+.offer-price .price-big{display:inline-flex;align-items:baseline;gap:3px}
+.offer-price .price-big .num{font-size:34px;line-height:38px;font-weight:800;color:var(--brand);letter-spacing:-.02em}
+.offer-price .price-big .cur{font-size:18px;font-weight:700;color:var(--brand)}
+.offer-price .old{font-size:14px;color:var(--muted);text-decoration:line-through}
+.offer-price .save{background:var(--disc-bg);color:var(--disc);border-radius:8px;font-size:12px;font-weight:800;padding:3px 7px}
+.btn-add{display:inline-flex;align-items:center;gap:.4rem;margin:.7rem 0 .3rem;padding:.6rem 1rem;border:1px solid var(--brand);background:#fff;color:var(--brand);border-radius:999px;font:inherit;font-weight:700;font-size:.9rem;cursor:pointer}
+.btn-add span{font-size:1.1rem;line-height:1}
+.btn-add.done{background:var(--brand);color:#fff}
+.btn-share{display:inline-block;margin:.5rem 0 0 .5rem;padding:10px 16px;border-radius:12px;border:1px solid var(--line);color:var(--brand);font-weight:700;text-decoration:none;font-size:.9rem}
+.btn-share::before{content:"\\2197";margin-inline-end:6px}
+.offer-sentence{color:#4B5563;font-size:14.5px;margin:4px 0 12px;text-align:start}
+.facts{margin:0 0 16px;padding:0;display:grid;gap:8px}
+.facts>div{display:flex;gap:10px;font-size:13.5px;border-bottom:1px dashed var(--line);padding-bottom:7px}
+.facts dt{color:var(--muted);min-width:92px;font-weight:600;text-align:start}
+.facts dd{margin:0;color:#1F2937;font-weight:600;text-align:start}
+.cta-note{font-size:11.5px;color:var(--muted);margin:8px 0 0}
 .pv-main{max-width:1000px;margin-inline:auto;padding:16px;text-align:start}
-.pv-crumbs{font-size:14px;margin-block:4px 14px;text-align:start}
-.pv-crumbs a{color:inherit}
-.pv-offer{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
-.pv-media{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:8px}
-/* The box hugs the picture: the old page's card was the size of the image, and the
-   prototype's white plate with a small picture in it was half of what the audit saw. */
-.pv-media img{display:block;width:auto;height:auto;max-width:100%;max-height:340px;margin:auto}
-.pv-body{min-width:0;text-align:start}
-.pv-row1{display:flex;gap:8px;align-items:center;font-size:13px;color:#5f6e64}
-.pv-title{margin:8px 0 6px;font-size:24px;line-height:1.3;text-align:start}
-.pv-brand{font-size:14px;color:#5f6e64;margin-bottom:10px}
-.pv-price{display:flex;align-items:baseline;gap:10px;margin:12px 0 14px;flex-wrap:wrap}
-.pv-now{font-size:30px;font-weight:700;line-height:1}
-.pv-was{color:#777;text-decoration:line-through;font-size:15px}
-.pv-save{font-size:13px;font-weight:600;background:#eef6ea;color:#2f6b34;border-radius:6px;padding:2px 6px}
-.pv-desc{margin:0 0 16px;text-align:start;line-height:1.6}
-.pv-cta{display:inline-block;padding:10px 16px;border-radius:8px;background:#1b3527;color:#fff;text-decoration:none;font-weight:600}
+.pv-crumbs{font-size:14px;margin-block:4px 14px;text-align:start}.pv-crumbs a{color:inherit}
 .pv-rel{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.pv-rel img{width:100%;height:auto;border-radius:8px}
-.pv-rel a{text-decoration:none;display:block;text-align:start}
-.pv-t{display:block;font-size:13px;line-height:1.3}
-.pv-p2{font-weight:600}
-@media (max-width:640px){
-  .pv-offer{grid-template-columns:1fr;gap:16px}
-  .pv-media{min-height:0}
-  .pv-title{font-size:20px}
-  .pv-now{font-size:24px}
-}
+.pv-rel img{width:100%;height:auto;border-radius:8px}.pv-rel a{text-decoration:none;display:block;text-align:start}
+.pv-t{display:block;font-size:13px;line-height:1.3}.pv-p2{font-weight:600}
+@media (max-width:640px){.offer{grid-template-columns:1fr;gap:16px}.offer-body h1{font-size:20px}}
 </style>
 </head>
 <body data-offer="${esc(o.id)}" data-lang="${lang}">
 ${head}
 <main class="pv-main" id="main">
 <nav class="pv-crumbs" aria-label="${esc(t.home)}"><a href="${pathFor({ kind: 'home' }, lang)}">${esc(t.home)}</a> › <a href="${pathFor({ kind: 'store', store: o.store }, lang)}">${esc(storeName)}</a> › <span aria-current="page">${esc(o.title)}</span></nav>
-<article class="pv-offer">
-  <div class="pv-media">${img ? `<img src="${esc(absImg)}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="320" height="320">` : ''}</div>
-  <div class="pv-body">
-    <div class="pv-row1"><a href="${esc(pathFor({ kind: 'store', store: o.store }, lang))}">${esc(storeName)}</a>${catName && catName[lang] ? `<span>·</span><a href="${esc(pathFor({ kind: 'cat', slug: o.category }, lang))}">${esc(catName[lang])}</a>` : ''}</div>
-    <h1 class="pv-title">${esc(o.title)}</h1>
-    ${o.brand ? `<div class="pv-brand">${esc(o.brand)}</div>` : ''}
-    <div class="pv-price"><span class="pv-now">${esc(money(o.price))}</span>${o.old_price && Number(o.old_price) > Number(o.price) ? `<span class="pv-was">${esc(money(o.old_price))}</span>` : ''}${o.old_price && Number(o.old_price) > Number(o.price) ? `<span class="pv-save">-${Math.round((1 - Number(o.price) / Number(o.old_price)) * 100)}%</span>` : ''}</div>
-    <p class="pv-desc">${esc(desc)}</p>
-    <p><a class="pv-cta" href="${esc(o.url || '#')}" rel="nofollow noopener">${esc(storeName)}</a></p>
+<article class="offer">
+  <div class="offer-media">
+    <div class="offer-img"><span class="store ${esc(o.store)}">${esc(storeName)}</span>${img ? `<img src="${esc(absImg)}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="600" height="600" fetchpriority="high" decoding="async">` : ''}</div>
+  </div>
+  <div class="offer-body">
+    <div class="row1"><span class="store ${esc(o.store)}">${esc(storeName)}</span>${catLabel ? `<span class="cat">${esc(catLabel)}</span>` : ''}</div>
+    <h1>${esc(o.title)}</h1>
+    ${o.brand ? `<div class="brandline">${esc(o.brand)}</div>` : ''}
+    <div class="offer-price"><span class="price-big"><span class="num">${esc(money(o.price).replace(' \u20ba', ''))}</span><span class="cur">\u20ba</span></span>${o.old_price && Number(o.old_price) > Number(o.price) ? `<span class="old">${esc(money(o.old_price))}</span><span class="save">\u2212${Math.round((1 - Number(o.price) / Number(o.old_price)) * 100)}%</span>` : ''}</div>
+    <button class="btn-add" type="button" data-add="${esc(o.id)}"><span aria-hidden="true">+</span> ${esc(L.add)}</button>
+    <a class="btn-share" href="https://wa.me/?text=${esc(encodeURIComponent(`${o.title} \u00b7 ${money(o.price)} \u00b7 ${storeName} \u00b7 ${SITE}${offerPath(o.id)}`))}" target="_blank" rel="noopener nofollow">${esc(L.share)}</a>
+    <p class="offer-sentence">${esc(desc)}</p>
+    <dl class="facts">
+      ${o.brand ? `<div><dt>${esc(L.brand)}</dt><dd>${esc(o.brand)}</dd></div>` : ''}
+      ${o.unit ? `<div><dt>${esc(L.pack)}</dt><dd>${esc(o.unit)}</dd></div>` : ''}
+      ${o.unit_price && o.unit_price.value ? `<div><dt>${esc(L.unit)}</dt><dd>${esc(money(o.unit_price.value))}/${esc(o.unit_price.unit || '')}</dd></div>` : ''}
+      <div><dt>${esc(L.store)}</dt><dd>${esc(storeName)}</dd></div>
+      ${o.url ? `<div><dt>${esc(L.source)}</dt><dd><a href="${esc(o.url)}" target="_blank" rel="noopener nofollow">${esc(storeName)} \u2197</a></dd></div>` : ''}
+      ${catLabel ? `<div><dt>${esc(L.cat)}</dt><dd><a href="${esc(pathFor({ kind: 'cat', slug: o.category }, lang))}">${esc(catLabel)}</a></dd></div>` : ''}
+      ${catLineLabel ? `<div><dt>${esc(L.catalog)}</dt><dd>${esc(catLineLabel)}</dd></div>` : ''}
+    </dl>
+    <p class="cta-note">${esc(L.note)}</p>
   </div>
 </article>
 <h2>${esc(t.related)}</h2>
