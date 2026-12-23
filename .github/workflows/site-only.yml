@@ -6,6 +6,11 @@ name: site-only
 
 on:
   workflow_dispatch:
+    inputs:
+      allow_drop:
+        description: 'Publish even though some live products are gone. Only after each one is verified as churn or an ended offer, and say why in the run title.'
+        type: boolean
+        default: false
 
 concurrency:
   group: site-only
@@ -60,4 +65,4 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           ALERT_TO: ${{ secrets.ALERT_TO }}
           ALERT_FROM: ${{ secrets.ALERT_FROM }}
-        run: node scripts/pipeline.mjs
+run: node scripts/pipeline.mjs ${{ inputs.allow_drop && '--allow-drop' || '' }}
