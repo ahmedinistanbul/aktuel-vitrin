@@ -293,8 +293,9 @@ ${alts}
 .offer-img .store{position:absolute;inset-block-start:10px;inset-inline-start:10px;border-radius:6px;font-size:11px;font-weight:800;padding:3px 8px}
 .store{font-size:12px;font-weight:800;padding:3px 7px;border-radius:7px;color:#103D2C;background:#EEF2EE;border:1px solid #DDE4DE}
 .row1{display:flex;align-items:center;gap:6px}
-.offer-body h1{font-size:clamp(20px,4.6vw,28px);margin:8px 0 4px;letter-spacing:-.02em;text-align:start}
-.brandline{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#B45309;text-align:start}
+.row1 .cat{font-size:11px;font-weight:600;color:var(--muted)}
+.offer-body h1{font-size:clamp(20px,4.6vw,28px);font-weight:800;line-height:34px;margin:8px 0 4px;letter-spacing:-.02em;text-align:start}
+.brandline{display:flex;align-items:center;min-height:44px;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#B45309;text-align:start}
 .brandline a{color:var(--brand);text-decoration:underline;text-underline-offset:2px}
 .offer-price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:10px 0 6px;direction:ltr;justify-content:flex-start}
 .offer-price .price-big{display:inline-flex;align-items:baseline;gap:3px}
@@ -309,11 +310,11 @@ ${alts}
 .btn-share::before{content:"\\2197";margin-inline-end:6px}
 .offer-sentence{color:#4B5563;font-size:14.5px;margin:4px 0 12px;text-align:start}
 .facts{margin:0 0 16px;padding:0;display:grid;gap:8px}
-.facts>div{display:flex;gap:10px;font-size:13.5px;border-bottom:1px dashed var(--line);padding-bottom:7px}
+.facts>div{display:flex;gap:10px;font-size:13.5px;line-height:1.45;border-bottom:1px dashed var(--line);padding-bottom:7px}
 .facts dt{color:var(--muted);min-width:92px;font-weight:600;text-align:start}
 .facts dd{margin:0;color:#1F2937;font-weight:600;text-align:start}
 .cta-note{font-size:11.5px;color:var(--muted);margin:8px 0 0}
-.pv-main{max-width:1000px;margin-inline:auto;padding:16px;text-align:start}
+.pv-main{max-width:1200px;margin-inline:auto;padding:0 24px;text-align:start}
 .pv-crumbs{font-size:14px;margin-block:4px 14px;text-align:start}.pv-crumbs a{color:inherit}
 .pv-rel{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .pv-rel img{width:100%;height:auto;border-radius:8px}.pv-rel a{text-decoration:none;display:block;text-align:start}
