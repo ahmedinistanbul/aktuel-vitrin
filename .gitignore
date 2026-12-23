@@ -1,4 +1,5 @@
 node_modules/
+.css-deps/
 dist/
 .tessdata/
 .cf_token

@@ -4,10 +4,13 @@
  "type": "module",
  "scripts": {
   "pipeline": "node scripts/pipeline.mjs",
-  "test": "node scripts/tests/parse.test.mjs && node scripts/tests/search.test.mjs && node scripts/tests/rowrules.test.mjs && node scripts/tests/nosharp.test.mjs && node scripts/tests/chatcompound.test.mjs && node scripts/tests/tokens.test.mjs",
+  "test": "node scripts/tests/parse.test.mjs && node scripts/tests/search.test.mjs && node scripts/tests/rowrules.test.mjs && node scripts/tests/nosharp.test.mjs && node scripts/tests/chatcompound.test.mjs && node scripts/tests/tokens.test.mjs && node scripts/tests/css.test.mjs",
   "seo": "node scripts/seo-check.mjs"
  },
  "dependencies": {
   "sharp": "^0.33.5"
+ },
+ "devDependencies": {
+  "postcss": "^8.5.35"
  }
 }

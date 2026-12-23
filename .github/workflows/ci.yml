@@ -29,6 +29,19 @@ jobs:
         with:
           node-version: '22'
 
+      # The one install step in this workflow. It installs postcss and nothing else,
+      # because a stylesheet that does not parse cannot be caught by counting: a rule
+      # opened inside a declaration block balances its braces and passes every other
+      # test here. The stylesheet test below is the only thing in the repo that reads a
+      # .css file. It goes through a scratch prefix instead of a plain `npm install`
+      # because that would also install sharp, and this job's build step is meant to run
+      # without it: sharp turns the one-language build into a thumbnail run.
+      - name: Install the stylesheet parser
+        run: |
+          npm install --prefix .css-deps postcss@^8.5.35 --no-audit --no-fund
+          mkdir -p node_modules
+          cp -r .css-deps/node_modules/. node_modules/
+
       - name: Parser tests
         run: node scripts/tests/parse.test.mjs
 
@@ -68,6 +81,11 @@ jobs:
       # it always did. No network: the test serves its own tiny index.
       - name: Chat compound tests
         run: node scripts/tests/chatcompound.test.mjs
+
+      # The sheet the browser discards half of still balances its braces; this is what
+      # reads the structure instead.
+      - name: Stylesheet structure tests
+        run: node scripts/tests/css.test.mjs
 
       # One language, from the committed data, with no network and no secrets.
       - name: Build one language
