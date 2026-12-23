@@ -289,7 +289,9 @@ export async function protoCategory(request, env, slug, lang, pageNo, plain) {
     const alts = plain ? '' : LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}/${l}/category/${slug}/${page > 1 ? 'page/' + page + '/' : ''}">`).join('\n');
 
     const cards = rows.map((o) => {
-      const thumb = THUMBS_JSON[String(o.id)] || '';
+      // The chunk row carries its picture, so a category page needs no second lookup.
+      // The manifest stays as the fallback for a chunk written before the field existed.
+      const thumb = o.th || THUMBS_JSON[String(o.id)] || '';
       const img = thumb ? '/assets/thumbs/' + thumb : '';
       const href = lang === 'ar' ? offerPath(o.id) : `/${lang}/offer/${encodeURIComponent(o.id)}/`;
       const was = o.w != null && Number(o.w) > Number(o.p) ? `<s>${esc(money(o.w))}</s>` : '';

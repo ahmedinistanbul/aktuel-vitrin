@@ -4178,7 +4178,10 @@ const THUMBS = await (async () => {
     const t0 = Date.now();
     const res = await buildThumbs(wide, THUMB_OUT, [480], { concurrency: 8, budgetMs: 10 * 60 * 1000 });
     for (const [id, v] of res.map) map.set(id, v);
-    THUMB_MAP = aliasThumbWidths(map);
+    // Merge, do not replace: THUMB_MAP was seeded from the cache manifest before this
+    // block ran, and assigning the local map here threw away every cached picture on
+    // any run that had wide pictures to fetch, which is every normal run.
+    for (const [id, v] of aliasThumbWidths(map)) THUMB_MAP.set(id, v);
     if (res.stats) console.log(`wide pictures: ${res.stats.ok} of ${res.stats.attempted} copied at 480px, ${res.stats.cached || 0} already on disk, ${res.stats.failed} failed, ${(res.stats.bytes / 1048576).toFixed(1)} MB downloaded, ${Math.round((Date.now() - t0) / 1000)}s${res.stats.budgetHit ? ' (budget reached)' : ''}`);
   }
   thumbCacheOut();
@@ -4470,7 +4473,10 @@ writeFileSync('dist/data/offers.json', JSON.stringify(data));
 // documents as before, because a deployment with neither is a site with no offers.
 writeFileSync('dist/data/thumbs.json', JSON.stringify((() => {
   const out = {};
-  for (const [id, v] of THUMBS) {
+  // THUMB_MAP, not THUMBS: the edge-rendered offer and category pages read this file,
+  // and the local map holds only the pictures this run fetched while the seeded map
+  // holds every picture the deployment already owns.
+  for (const [id, v] of THUMB_MAP) {
     const f = v && v.files ? (v.files[480] || v.files[640]) : null;
     if (f) out[id] = f;
   }
