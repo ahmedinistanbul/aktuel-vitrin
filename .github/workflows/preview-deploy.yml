@@ -70,6 +70,17 @@ jobs:
       # preview deploys static files only and the route answers with the root page.
       - name: Carry the functions with the deployment
         run: cp -r functions proto-dist/functions
+      - name: Carry the stylesheet the shell links
+        # The page asks for /assets/vitrin.css. A preview that has the markup and not the
+        # stylesheet renders as unstyled links, which is useless as a visual check: the
+        # whole point of the preview is to see the page before production does. The build
+        # copies site/*.css into dist/assets; a preview has no build, so copy them here.
+        run: |
+          mkdir -p proto-dist/assets
+          cp site/vitrin.css proto-dist/assets/ 2>/dev/null || true
+          cp site/app.css proto-dist/assets/ 2>/dev/null || true
+          cp site/chat.css proto-dist/assets/ 2>/dev/null || true
+          ls -la proto-dist/assets
       - name: Deploy the preview branch
         # Deployed from inside the output directory with functions/ beside the assets:
         # that is the layout wrangler compiles Pages Functions from. Deploying the
