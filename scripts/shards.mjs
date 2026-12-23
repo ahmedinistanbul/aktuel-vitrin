@@ -14,7 +14,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node
 
 const MAX_SHARD_BYTES = 120 * 1024;
 const OUT = process.argv[2] || 'proto-dist/data';
-const src = JSON.parse(readFileSync('data/offers.json', 'utf8'));
+const src = JSON.parse(readFileSync(process.argv[3] || 'data/offers.json', 'utf8'));
 const rows = Array.isArray(src) ? src : (src.offers || []);
 if (!rows.length) { console.error('no offers to shard'); process.exit(2); }
 
