@@ -2,6 +2,11 @@ name = "aktuel-vitrin-api"
 main = "index.js"
 compatibility_date = "2026-12-01"
 
+# The admin login derives PBKDF2 at 600k iterations. On the 10 ms default that derive
+# throws, so /admin/setup answers 1101 and the login can never verify a stored hash.
+[limits]
+cpu_ms = 30000
+
 [triggers]
 crons = ["*/5 * * * *"]
 
