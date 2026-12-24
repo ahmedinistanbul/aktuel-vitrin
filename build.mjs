@@ -33,11 +33,25 @@ const LEX = globalThis.AVLEX;
 // interface can print is in neither shipped font.
 await import('./scripts/check-font-coverage.mjs');
 
-// The origin every canonical, sitemap entry and structured-data URL names. It moved to
-// the domain when the Pages custom domain was attached: pages.dev still serves, and the
-// middleware reads this origin from dist/data/site.json, so a page served on pages.dev
-// declares oferta.com.tr as its canonical rather than itself.
-const SITE = process.env.SITE || 'https://oferta.com.tr';
+// The origin every canonical, sitemap entry and structured-data URL names. oferta.com.tr
+// is the domain now and the Pages custom domain is attached, but the zone is still
+// Pending: a canonical that names a host with no DNS is worse than no move at all,
+// because a crawler that reaches pages.dev is told the real page lives somewhere dead.
+// So the build asks the domain whether it answers and keeps pages.dev until it does -
+// the first build after propagation moves the canonical on its own, with no second
+// commit to remember and no window where the canonical points at a dead host.
+const SITE_PAGES = 'https://aktuel-vitrin.pages.dev';
+const SITE_PREFERRED = process.env.SITE || 'https://oferta.com.tr';
+async function siteAnswers(origin) {
+  try {
+    const r = await fetch(origin + '/?cb=' + Date.now(), { method: 'HEAD', signal: AbortSignal.timeout(8000), redirect: 'manual' });
+    return r.status > 0 && r.status < 500;
+  } catch (e) {
+    return false;
+  }
+}
+const SITE = (await siteAnswers(SITE_PREFERRED)) ? SITE_PREFERRED : SITE_PAGES;
+console.log(SITE === SITE_PREFERRED ? `SITE: ${SITE}` : `SITE: ${SITE_PREFERRED} does not answer yet, canonical stays ${SITE_PAGES} for this build`);
 const VERIFY_META = '<meta name="google-site-verification" content="_WcVKm9TcupGXr69gLryQ_J33GqNgDW8YGEiKjmvXpo" />';
 // The icon set. The inline SVG is the mark itself and costs no request; the two
 // files answer what a browser and a phone ask for by name. /favicon.ico and
