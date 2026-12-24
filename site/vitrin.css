@@ -1035,7 +1035,8 @@ li+.brow,li+li .brow{margin-top:2px}
    The declared step is restored; nothing is shrunk below what the sheet asks for. */
 /* Three classes: `.card .price .num` is three, so two would lose. */
 .card .price .price__unit,
-.card .price .saving { font-size: var(--t-sm) }
+.card .price .saving,
+.card .price .price__was { font-size: var(--t-sm) }
 
 /* The unit price is a `.num`, so it carried direction:ltr, and its `start` alignment
    became the left edge: it hung under the add button instead of under the price. The
@@ -1045,6 +1046,11 @@ li+.brow,li+li .brow{margin-top:2px}
 /* Let the children shrink: the card is overflow:hidden, so anything wider than the 171px
    body was sliced at the card edge instead of reflowing. */
 .card__body { min-width: 0; position: relative }
+/* The shop was the smallest text on the card - 12.5px, the same size as the size note -
+   while the price is 22px and the title 17px. On a page whose point is which shop sells
+   the same item cheapest, that is the answer set in fine print. 15px at weight 700 adds
+   3px to the card and reflows nothing. */
+.card .store b { font-size: 15px; font-weight: 700 }
 .card .store, .card .brandline, .card .card__title, .card .card__sub,
 .card .card__sizenote, .card .card__stores { min-width: 0 }
 .card .card__stores { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
@@ -1107,6 +1113,12 @@ html[dir="ltr"]:not(.cookie-open) body:has(#listbar:not([hidden])) .rubi-fab{bot
 body:has(.nav.open) .rubi-fab{opacity:0;pointer-events:none}
 @media (max-width:420px){.rubi-fab{right:12px}}
 .rubi-ask{margin:10px 0 0;font-size:var(--t-sm);color:var(--n-4)}
+/* The ask line repeats the floating control that is already on the same screen, and it
+   cost 44px of the fold: it pushed the first product to 364px in Arabic and 389px in
+   English, where no card was complete on a 390 phone. Below 760 the control carries it
+   alone, the first product starts at 310 and 335, and two cards are complete in both
+   languages. */
+@media (max-width:760px){ .rubi-ask{display:none} }
 .rubi-ask a{display:inline-flex;align-items:center;gap:6px;text-decoration:underline;
   text-underline-offset:2px;color:var(--ink)}
 .rubi-ask .rubi-mark{width:14px;height:14px;flex:0 0 auto;color:var(--ink)}

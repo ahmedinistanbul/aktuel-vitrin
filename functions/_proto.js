@@ -244,6 +244,27 @@ async function catChunk(env, origin, slug, i) {
   return rows;
 }
 
+// The same two readers for a store. The rows are written by the build in the order the
+// store page sorts them, so a slice is the page: no sorting happens here, which is what
+// keeps page 7 of a store showing the products it showed yesterday.
+let STORES_JSON = null;
+let STORES_AT = 0;
+async function storesCounts(env, origin) {
+  if (STORES_AT && Date.now() - STORES_AT < 300000) return STORES_JSON;
+  STORES_JSON = (await jsonFrom(env, origin, '/data/idx/stores.json')) || {};
+  STORES_AT = Date.now();
+  return STORES_JSON;
+}
+async function storeChunk(env, origin, id, i) {
+  const key = 'store-' + id + '-' + i;
+  const hit = CHUNK_CACHE.get(key);
+  if (hit && Date.now() - hit.at < 300000) return hit.rows;
+  const rows = await jsonFrom(env, origin, `/data/idx/store-${id}-${i}.json`);
+  if (!Array.isArray(rows)) return null;
+  CHUNK_CACHE.set(key, { rows, at: Date.now() });
+  return rows;
+}
+
 export async function protoCategory(request, env, slug, lang, pageNo, plain) {
   const started = Date.now();
   try {
@@ -355,6 +376,255 @@ ${shell && shell.foots && shell.foots[lang] ? shell.foots[lang] : ''}
   }
 }
 
+export async function protoList(request, env, lang, pageNo, plain) {
+  const started = Date.now();
+  try {
+    const origin = new URL(request.url).origin;
+    const counts = await listCount(env, origin);
+    const total = Number(counts.total || 0);
+    if (!total) return null;
+    const pages = Math.max(1, Math.ceil(total / CAT_PAGE));
+    const page = Math.min(Math.max(1, Number(pageNo) || 1), pages);
+    const start = (page - 1) * CAT_PAGE;
+    const chunkNo = Math.floor(start / CAT_CHUNK);
+    const offset = start % CAT_CHUNK;
+    const first = await listChunk(env, origin, chunkNo);
+    if (!first) return null;
+    let rows = first.slice(offset, offset + CAT_PAGE);
+    if (rows.length < CAT_PAGE) {
+      const next = await listChunk(env, origin, chunkNo + 1);
+      if (Array.isArray(next)) rows = rows.concat(next.slice(0, CAT_PAGE - rows.length));
+    }
+
+    const ui = (await jsonFrom(env, origin, '/data/offer-ui.json')) || { brand: {}, stores: {}, cats: {}, catLines: {} };
+    await thumbsMap(env, origin);
+    const shell = await shellFor(env, origin);
+    const t = T[lang] || T.ar;
+    const name = ALL_T[lang] || ALL_T.ar;
+    const dir = DIR[lang] || 'ltr';
+    const path = (p) => (lang === 'ar' ? (p === 1 ? '/' : `/page/${p}/`)
+      : (p === 1 ? `/${lang}/` : `/${lang}/page/${p}/`));
+
+    const langLinks = LANGS.map((l) => {
+      const href = l === 'ar' ? '/' : `/${l}/`;
+      const label = (shell && shell.switchNames && shell.switchNames[l]) || l.toUpperCase();
+      return `<a href="${esc(href)}" data-lang-link="1" lang="${l}"${l === lang ? ' aria-current="true"' : ''}><span class="lg-f">${esc(label)}</span><span class="lg-s">${l.toUpperCase()}</span></a>`;
+    }).join('');
+    const head = shell && shell.heads && shell.heads[lang]
+      ? shell.heads[lang].replace('__LANGS__', langLinks)
+      : `<header class="site-head"><div class="wrap site-head__in"><a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="brand__mark">\u20ba</span>${esc((ui.brand && ui.brand[lang]) || 'Akt\u00fcel Vitrin')}</a><div class="head-end"><div class="langs">${langLinks}</div></div></div></header>`;
+    const cssHref = (shell && shell.css) || '/assets/vitrin.css';
+    const buildId = (shell && shell.build) || '';
+    // path(page) is already the language-free address when lang is ar, so a page-2 URL
+    // canonicalises to itself rather than to page 1.
+    const canonical = SITE + path(page);
+    const alts = plain ? '' : LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}/${l}/${page > 1 ? 'page/' + page + '/' : ''}">`).join('\n');
+
+    const cards = rows.map((o) => {
+      // The chunk row carries its picture, so a store page needs no second lookup.
+      // The manifest stays as the fallback for a chunk written before the field existed.
+      const thumb = o.th || THUMBS_JSON[String(o.id)] || '';
+      const img = thumb ? '/assets/thumbs/' + thumb : '';
+      const href = lang === 'ar' ? offerPath(o.id) : `/${lang}/offer/${encodeURIComponent(o.id)}/`;
+      const was = o.w != null && Number(o.w) > Number(o.p) ? `<s>${esc(money(o.w))}</s>` : '';
+      const off = o.d ? `<span class="pv-off">%${String(o.d).replace('.', ',')}</span>` : '';
+      return `<li class="pv-card"><a href="${esc(href)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" width="420" height="420">` : ''}<b>${esc(o.t)}</b><span class="pv-price">${esc(money(o.p))} ${was} ${off}</span><span class="pv-store">${esc(storeName(o.s))}</span></a></li>`;
+    }).join('');
+
+    const nav = [];
+    if (page > 1) nav.push(`<a rel="prev" href="${esc(path(page - 1))}">\u2039</a>`);
+    for (let i = 1; i <= pages; i += 1) {
+      if (i === 1 || i === pages || Math.abs(i - page) <= 2) nav.push(i === page ? `<b aria-current="page">${i}</b>` : `<a href="${esc(path(i))}">${i}</a>`);
+      else if (Math.abs(i - page) === 3) nav.push('<span>\u2026</span>');
+    }
+    if (page < pages) nav.push(`<a rel="next" href="${esc(path(page + 1))}">\u203a</a>`);
+
+    const ld = JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'CollectionPage',
+      name, inLanguage: lang, url: canonical,
+      mainEntity: { '@type': 'ItemList', numberOfItems: total, itemListElement: rows.slice(0, 10).map((o, i) => ({ '@type': 'ListItem', position: start + i + 1, name: o.t, url: SITE + (lang === 'ar' ? offerPath(o.id) : `/${lang}/offer/${encodeURIComponent(o.id)}/`) })) },
+    });
+
+    const html = `<!doctype html>
+<html lang="${HTML_LANG[lang] || lang}" dir="${dir}" data-lang="${lang}" data-build="${esc(buildId)}" data-list="1" data-page="${page}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(name)} \u2014 ${esc((ui.brand && ui.brand[lang]) || 'Akt\u00fcel Vitrin')}</title>
+<meta name="description" content="${esc(name)} \u00b7 ${total} ${esc(t.offers)}">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="${esc(canonical)}">
+${alts}
+<link rel="stylesheet" href="${esc(cssHref)}">
+<script type="application/ld+json">${ld}</script>
+</head>
+<body data-lang="${lang}">
+${head}
+<main class="wrap shell" id="main">
+  <div class="page-head"><div>
+    <div class="kicker">${esc(name)}</div>
+    <h1 class="h1">${esc(name)}</h1>
+    <div class="meta"><span><b class="num">${total}</b> ${esc(t.offers)}</span></div>
+  </div></div>
+  <ul class="pv-grid">${cards}</ul>
+  <nav class="pv-pages">${nav.join('')}</nav>
+</main>
+${shell && shell.foots && shell.foots[lang] ? shell.foots[lang] : ''}
+</body>
+</html>`;
+    return new Response(html, {
+      status: 200,
+      headers: {
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'public, max-age=300',
+        'x-proto-ms': String(Date.now() - started),
+        'x-frame-options': 'DENY',
+        'x-content-type-options': 'nosniff',
+      },
+    });
+  } catch (e) {
+    return null;
+  }
+}
+
+// The global list, sliced the same way: one index written by the build in its own sort
+// order, and /page/N/ is rows (N-1)*40 .. N*40 of it.
+let LIST_JSON = null;
+let LIST_AT = 0;
+async function listCount(env, origin) {
+  if (LIST_AT && Date.now() - LIST_AT < 300000) return LIST_JSON;
+  LIST_JSON = (await jsonFrom(env, origin, '/data/idx/list.json')) || {};
+  LIST_AT = Date.now();
+  return LIST_JSON;
+}
+async function listChunk(env, origin, i) {
+  const key = 'all-' + i;
+  const hit = CHUNK_CACHE.get(key);
+  if (hit && Date.now() - hit.at < 300000) return hit.rows;
+  const rows = await jsonFrom(env, origin, `/data/idx/all-${i}.json`);
+  if (!Array.isArray(rows)) return null;
+  CHUNK_CACHE.set(key, { rows, at: Date.now() });
+  return rows;
+}
+// The heading the built page carried, in the page's own language.
+const ALL_T = {
+  ar: '\u0643\u0644 \u0627\u0644\u0639\u0631\u0648\u0636', en: 'All offers', tr: 'T\u00fcm f\u0131rsatlar', ru: '\u0412\u0441\u0435 \u0430\u043a\u0446\u0438\u0438',
+  fa: '\u0647\u0645\u0647 \u067e\u06cc\u0634\u0646\u0647\u0627\u062f\u0647\u0627', de: 'Alle Angebote', fr: 'Toutes les offres',
+  es: 'Todas las ofertas', ur: '\u062a\u0645\u0627\u0645 \u0622\u0641\u0631\u0632',
+};
+
+export async function protoStore(request, env, storeId, lang, pageNo, plain) {
+  const started = Date.now();
+  try {
+    const origin = new URL(request.url).origin;
+    const counts = await storesCounts(env, origin);
+    const total = Number(counts[storeId] || 0);
+    if (!total) return null;
+    const pages = Math.max(1, Math.ceil(total / CAT_PAGE));
+    const page = Math.min(Math.max(1, Number(pageNo) || 1), pages);
+    const start = (page - 1) * CAT_PAGE;
+    const chunkNo = Math.floor(start / CAT_CHUNK);
+    const offset = start % CAT_CHUNK;
+    const first = await storeChunk(env, origin, storeId, chunkNo);
+    if (!first) return null;
+    let rows = first.slice(offset, offset + CAT_PAGE);
+    if (rows.length < CAT_PAGE) {
+      const next = await storeChunk(env, origin, storeId, chunkNo + 1);
+      if (Array.isArray(next)) rows = rows.concat(next.slice(0, CAT_PAGE - rows.length));
+    }
+
+    const ui = (await jsonFrom(env, origin, '/data/offer-ui.json')) || { brand: {}, stores: {}, cats: {}, catLines: {} };
+    await thumbsMap(env, origin);
+    const shell = await shellFor(env, origin);
+    const t = T[lang] || T.ar;
+    const storeName = (id) => (ui.stores && ui.stores[id]) || id;
+    const name = storeName(storeId);
+    const dir = DIR[lang] || 'ltr';
+    const path = (p) => (lang === 'ar' ? (p === 1 ? '/store/' + storeId + '/' : `/store/${storeId}/page/${p}/`)
+      : (p === 1 ? `/${lang}/store/${storeId}/` : `/${lang}/store/${storeId}/page/${p}/`));
+
+    const langLinks = LANGS.map((l) => {
+      const href = l === 'ar' ? '/store/' + storeId + '/' : `/${l}/store/${storeId}/`;
+      const label = (shell && shell.switchNames && shell.switchNames[l]) || l.toUpperCase();
+      return `<a href="${esc(href)}" data-lang-link="1" lang="${l}"${l === lang ? ' aria-current="true"' : ''}><span class="lg-f">${esc(label)}</span><span class="lg-s">${l.toUpperCase()}</span></a>`;
+    }).join('');
+    const head = shell && shell.heads && shell.heads[lang]
+      ? shell.heads[lang].replace('__LANGS__', langLinks)
+      : `<header class="site-head"><div class="wrap site-head__in"><a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="brand__mark">\u20ba</span>${esc((ui.brand && ui.brand[lang]) || 'Akt\u00fcel Vitrin')}</a><div class="head-end"><div class="langs">${langLinks}</div></div></div></header>`;
+    const cssHref = (shell && shell.css) || '/assets/vitrin.css';
+    const buildId = (shell && shell.build) || '';
+    // path(page) is already the language-free address when lang is ar, so a page-2 URL
+    // canonicalises to itself rather than to page 1.
+    const canonical = SITE + path(page);
+    const alts = plain ? '' : LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}/${l}/store/${storeId}/${page > 1 ? 'page/' + page + '/' : ''}">`).join('\n');
+
+    const cards = rows.map((o) => {
+      // The chunk row carries its picture, so a store page needs no second lookup.
+      // The manifest stays as the fallback for a chunk written before the field existed.
+      const thumb = o.th || THUMBS_JSON[String(o.id)] || '';
+      const img = thumb ? '/assets/thumbs/' + thumb : '';
+      const href = lang === 'ar' ? offerPath(o.id) : `/${lang}/offer/${encodeURIComponent(o.id)}/`;
+      const was = o.w != null && Number(o.w) > Number(o.p) ? `<s>${esc(money(o.w))}</s>` : '';
+      const off = o.d ? `<span class="pv-off">%${String(o.d).replace('.', ',')}</span>` : '';
+      return `<li class="pv-card"><a href="${esc(href)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" width="420" height="420">` : ''}<b>${esc(o.t)}</b><span class="pv-price">${esc(money(o.p))} ${was} ${off}</span><span class="pv-store">${esc(storeName(o.s))}</span></a></li>`;
+    }).join('');
+
+    const nav = [];
+    if (page > 1) nav.push(`<a rel="prev" href="${esc(path(page - 1))}">\u2039</a>`);
+    for (let i = 1; i <= pages; i += 1) {
+      if (i === 1 || i === pages || Math.abs(i - page) <= 2) nav.push(i === page ? `<b aria-current="page">${i}</b>` : `<a href="${esc(path(i))}">${i}</a>`);
+      else if (Math.abs(i - page) === 3) nav.push('<span>\u2026</span>');
+    }
+    if (page < pages) nav.push(`<a rel="next" href="${esc(path(page + 1))}">\u203a</a>`);
+
+    const ld = JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'CollectionPage',
+      name, inLanguage: lang, url: canonical,
+      mainEntity: { '@type': 'ItemList', numberOfItems: total, itemListElement: rows.slice(0, 10).map((o, i) => ({ '@type': 'ListItem', position: start + i + 1, name: o.t, url: SITE + (lang === 'ar' ? offerPath(o.id) : `/${lang}/offer/${encodeURIComponent(o.id)}/`) })) },
+    });
+
+    const html = `<!doctype html>
+<html lang="${HTML_LANG[lang] || lang}" dir="${dir}" data-lang="${lang}" data-build="${esc(buildId)}" data-store="${esc(storeId)}" data-page="${page}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(name)} \u2014 ${esc((ui.brand && ui.brand[lang]) || 'Akt\u00fcel Vitrin')}</title>
+<meta name="description" content="${esc(name)} \u00b7 ${total} ${esc(t.offers)}">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="${esc(canonical)}">
+${alts}
+<link rel="stylesheet" href="${esc(cssHref)}">
+<script type="application/ld+json">${ld}</script>
+</head>
+<body data-lang="${lang}">
+${head}
+<main class="wrap shell" id="main">
+  <div class="page-head"><div>
+    <div class="kicker">${esc(name)}</div>
+    <h1 class="h1">${esc(name)}</h1>
+    <div class="meta"><span><b class="num">${total}</b> ${esc(t.offers)}</span></div>
+  </div></div>
+  <ul class="pv-grid">${cards}</ul>
+  <nav class="pv-pages">${nav.join('')}</nav>
+</main>
+${shell && shell.foots && shell.foots[lang] ? shell.foots[lang] : ''}
+</body>
+</html>`;
+    return new Response(html, {
+      status: 200,
+      headers: {
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'public, max-age=300',
+        'x-proto-ms': String(Date.now() - started),
+        'x-frame-options': 'DENY',
+        'x-content-type-options': 'nosniff',
+      },
+    });
+  } catch (e) {
+    return null;
+  }
+}
+
 export async function handleProto(context) {
   const url = new URL(context.request.url);
   // Every language the page carries, not the four it was first built for: the labels,
@@ -370,6 +640,17 @@ export async function handleProto(context) {
   if (catL) return protoCategory(context.request, context.env, catL[2], catL[1], catL[3] || 1, false);
   const catP = url.pathname.match(/^\/category\/([a-z0-9-]+)(?:\/page\/(\d+))?\/?$/);
   if (catP) return protoCategory(context.request, context.env, catP[1], 'ar', catP[2] || 1, true);
+  // A store's paginated page. Page 1 is still a built file; only 2..N come from here,
+  // and they are drawn from the same ordered index the build wrote for that store.
+  const stL = url.pathname.match(/^\/(ar|en|tr|ru|fa|de|fr|es|ur)\/store\/([a-z0-9-]+)\/page\/(\d+)\/?$/);
+  if (stL) return protoStore(context.request, context.env, stL[2], stL[1], stL[3], false);
+  const stP = url.pathname.match(/^\/store\/([a-z0-9-]+)\/page\/(\d+)\/?$/);
+  if (stP) return protoStore(context.request, context.env, stP[1], 'ar', stP[2], true);
+  // The global list's pagination, the same slice of one index.
+  const pgL = url.pathname.match(/^\/(ar|en|tr|ru|fa|de|fr|es|ur)\/page\/(\d+)\/?$/);
+  if (pgL) return protoList(context.request, context.env, pgL[1], pgL[2], false);
+  const pgP = url.pathname.match(/^\/page\/(\d+)\/?$/);
+  if (pgP) return protoList(context.request, context.env, 'ar', pgP[1], true);
   return null;
 }
 

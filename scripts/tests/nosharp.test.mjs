@@ -52,7 +52,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const tmp = '/tmp/nosharp-build-test';
 rmSync(tmp, { recursive: true, force: true });
 mkdirSync(tmp, { recursive: true });
-for (const dir of ['scripts', 'site', 'pipeline', 'worker']) {
+for (const dir of ['scripts', 'site', 'pipeline', 'worker', 'functions']) {
   try { symlinkSync(join(root, dir), join(tmp, dir)); } catch { /* worker is optional */ }
 }
 cpSync(join(root, 'build.mjs'), join(tmp, 'build.mjs'));
