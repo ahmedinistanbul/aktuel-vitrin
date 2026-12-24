@@ -12,8 +12,8 @@ const ub64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 // 600k iterations: the 2026 floor for PBKDF2-SHA256. The stored string carries
 // the count it was made with, so an older hash still verifies and is upgraded
 // in place on the next successful sign-in.
-const PBKDF2_ITERATIONS = 100000;
-const PBKDF2_MIN = 100000;
+const PBKDF2_ITERATIONS = 200000;
+const PBKDF2_MIN = 200000;
 
 async function pbkdf2(password, salt, iterations = PBKDF2_ITERATIONS) {
   const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
