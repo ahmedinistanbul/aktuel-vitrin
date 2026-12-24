@@ -199,11 +199,13 @@ function sentence(o, lang, storeName, catLine, catName) {
               : lang === 'fa' ? `، در کاتالوگ ${rangeLabel(o.valid, lang)}`
                 : lang === 'ur' ? `، ${rangeLabel(o.valid, lang)} کیٹلاگ میں`
                   : `, in the ${rangeLabel(o.valid, lang)} catalogue`) : '';
-  const cat = (catLine && catLine[lang]) || (catName && catName[lang]) || (catLine && catLine.ar) || '';
-  const brand = o.brand ? (lang === 'tr' ? `${o.brand} ` : lang === 'ar' ? `من ${o.brand} ` : lang === 'ru' ? `от ${o.brand} ` : `by ${o.brand} `) : '';
+  // English before Arabic: a name missing in one language used to make a German page
+  // open its description with an Arabic phrase. English is the honest second choice.
+  const cat = (catLine && catLine[lang]) || (catName && catName[lang]) || (catLine && catLine.en) || (catName && catName.en) || (catLine && catLine.ar) || '';
+  const brand = o.brand ? (lang === 'tr' ? `${o.brand} ` : lang === 'ar' ? `من ${o.brand} ` : lang === 'ru' ? `от ${o.brand} ` : lang === 'de' ? `von ${o.brand} ` : lang === 'fr' ? `de ${o.brand} ` : lang === 'es' ? `de ${o.brand} ` : lang === 'ur' ? `${o.brand} کی طرف سے ` : lang === 'fa' ? `از ${o.brand} ` : `by ${o.brand} `) : '';
   const unit = o.unit ? ` (${o.unit})` : '';
   const price = money(o.price);
-  const was = o.old_price ? (lang === 'ar' ? ` بدل ${money(o.old_price)}` : lang === 'tr' ? `, eski fiyat ${money(o.old_price)}` : lang === 'ru' ? ` вместо ${money(o.old_price)}` : `, down from ${money(o.old_price)}`) : '';
+  const was = o.old_price ? (lang === 'ar' ? ` بدل ${money(o.old_price)}` : lang === 'tr' ? `, eski fiyat ${money(o.old_price)}` : lang === 'ru' ? ` вместо ${money(o.old_price)}` : lang === 'de' ? `, statt ${money(o.old_price)}` : lang === 'fr' ? `, au lieu de ${money(o.old_price)}` : lang === 'es' ? `, antes ${money(o.old_price)}` : lang === 'ur' ? `، پہلے ${money(o.old_price)}` : lang === 'fa' ? ` به‌جای ${money(o.old_price)}` : `, down from ${money(o.old_price)}`) : '';
   if (lang === 'ar') return `${cat}: ${o.title}${unit} ${brand}معروض في ${storeName} بسعر ${price}${was}${when}.`;
   if (lang === 'tr') return `${cat}: ${brand}${o.title}${unit}, ${storeName} marketlerinde ${price}${was}${when}.`;
   if (lang === 'ru') return `${cat}: ${brand}${o.title}${unit} в ${storeName} по цене ${price}${was}${when}.`;
