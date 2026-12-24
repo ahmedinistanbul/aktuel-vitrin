@@ -220,7 +220,12 @@ async function adminData(env) {
     chains.push({
       chain: id, name: st.name || STORE[id] || (CHAIN_META.find((m) => m.id === id) || {}).name || id,
       source: st.source || null, days: st.days || [],
-      paused: pausedOf[id] === true,
+      // Two sources, and only one of them was read. A pause set in the panel lives in KV;
+      // a deliberate pause lives in data/chains.json and reaches the log as st.paused.
+      // Metro is paused in chains.json with a dated reason and the panel called it active,
+      // with 0 live offers, so the alert panel reported it as a chain that had not run.
+      paused: pausedOf[id] === true || st.paused === true,
+      paused_reason: st.paused_reason || (pausedOf[id] === true ? 'paused from the panel' : (st.paused === true ? 'paused in data/chains.json' : null)),
       products_live: byChain[id] || 0,
       last_run: last, catalogue_id: st.catalogue_id || null,
       last_ok_at: st.last_ok_at || null,
@@ -310,7 +315,7 @@ function alertsOf(d) {
       const ok = c.last_ok_at && istDate(new Date(c.last_ok_at)) === istDate();
       if (!ok) out.push({ level: 'warn', text: `${c.name}: catalogue day and no successful run yet today` });
     }
-    if (c.paused) out.push({ level: 'skip', text: `${c.name}: paused` });
+    if (c.paused) out.push({ level: 'skip', text: `${c.name}: paused - ${c.paused_reason || 'no reason recorded'}` });
   }
   const cache = d.cache || [];
   for (const c of cache) if (c.stale) out.push({ level: 'bad', text: `${c.path} still serves withdrawn content from the edge cache` });
@@ -582,7 +587,7 @@ async function load(){
   const alerts=(DATA.alerts||[]);
   document.getElementById('alerts').innerHTML=alerts.length?alerts.map(a=>'<div class="row" style="margin:4px 0"><span class="pill '+a.level+'">'+a.level+'</span><span>'+esc(a.text)+'</span></div>').join(''):'<span class="pill ok">all clear</span>';
   document.getElementById('chains').innerHTML='<tr><th>Chain</th><th>Live products</th><th>Last run</th><th>Publication day</th><th>Catalogue</th><th>State</th><th>Actions</th></tr>'+
-    DATA.chains.map(c=>{const l=c.last_run||{};const okNewer=c.last_ok_at&&(!l.at||String(c.last_ok_at)>String(l.at));const lastLine=okNewer?('<span class="pill ok">ok</span> <span class="muted">'+esc(fmt(c.last_ok_at))+' · '+esc(c.last_ok_products||c.products_live)+' published</span>'):(pill(l.result)+' <span class="muted">'+esc(fmt(l.at))+' · '+esc(l.duration_ms||0)+'ms · '+esc(l.parsed||0)+' parsed · '+esc(l.published||0)+' published</span>');return '<tr><td><b>'+esc(c.name)+'</b></td><td>'+c.products_live+'</td><td>'+lastLine+'</td><td>'+c.days.map(d=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d]).join(' ')+'</td><td>'+esc(c.catalogue_id||'—')+'</td><td>'+(c.paused?'<span class="pill warn">paused</span>':'<span class="pill ok">active</span>')+'</td><td><div class="row"><button onclick="act(\\'run\\',\\''+c.chain+'\\')">Dry run</button><button onclick="act(\\''+(c.paused?'resume':'pause')+'\\',\\''+c.chain+'\\')">'+(c.paused?'Resume':'Pause')+'</button></div></td></tr>'}).join('');
+    DATA.chains.map(c=>{const l=c.last_run||{};const okNewer=c.last_ok_at&&(!l.at||String(c.last_ok_at)>String(l.at));const lastLine=okNewer?('<span class="pill ok">ok</span> <span class="muted">'+esc(fmt(c.last_ok_at))+' · '+esc(c.last_ok_products||c.products_live)+' published</span>'):(pill(l.result)+' <span class="muted">'+esc(fmt(l.at))+' · '+esc(l.duration_ms||0)+'ms · '+esc(l.parsed||0)+' parsed · '+esc(l.published||0)+' published</span>');return '<tr><td><b>'+esc(c.name)+'</b></td><td>'+c.products_live+'</td><td>'+lastLine+'</td><td>'+c.days.map(d=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d]).join(' ')+'</td><td>'+esc(c.catalogue_id||'—')+'</td><td>'+(c.paused?'<span class="pill warn" title="'+esc(c.paused_reason||'')+'">paused</span>'+(c.paused_reason?'<div class="muted" style="max-width:260px">'+esc(c.paused_reason)+'</div>':''):'<span class="pill ok">active</span>')+'</td><td><div class="row"><button onclick="act(\\'run\\',\\''+c.chain+'\\')">Dry run</button><button onclick="act(\\''+(c.paused?'resume':'pause')+'\\',\\''+c.chain+'\\')">'+(c.paused?'Resume':'Pause')+'</button></div></td></tr>'}).join('');
   document.getElementById('runs').innerHTML='<tr><th>When</th><th>Chain</th><th>Result</th><th>Parsed</th><th>Published</th><th>Reason</th></tr>'+
     DATA.runs.map(r=>'<tr><td class="muted">'+esc(fmt(r.at))+'</td><td>'+esc(r.chain)+'</td><td>'+pill(r.result)+'</td><td>'+esc(r.parsed)+'</td><td>'+esc(r.published)+'</td><td class="muted">'+esc((r.problems||[]).join('; ')||r.note||'')+'</td></tr>').join('');
   const vers=DATA.versions||[];
