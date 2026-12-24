@@ -230,6 +230,13 @@ jobs:
       - name: Chat canonical tests
         run: node scripts/tests/chatcanonical.test.mjs
 
+      # A Search Console property stays verified only while its tag is on the page, and
+      # the homepage carried one literal tag while build.mjs defined an unused second
+      # copy of it. Both property tokens now live in VERIFY_META and the homepage
+      # interpolates it; this keeps a third property from becoming another literal.
+      - name: Verification tag tests
+        run: node scripts/tests/verifytag.test.mjs
+
       - name: Pipeline
         if: steps.guard.outputs.skip != 'true'
         env:

@@ -55,7 +55,14 @@ async function siteAnswers(origin) {
 }
 const SITE = (await siteAnswers(SITE_PREFERRED)) ? SITE_PREFERRED : SITE_PAGES;
 console.log(SITE === SITE_PREFERRED ? `SITE: ${SITE}` : `SITE: ${SITE_PREFERRED} does not answer yet, canonical stays ${SITE_PAGES} for this build`);
-const VERIFY_META = '<meta name="google-site-verification" content="_WcVKm9TcupGXr69gLryQ_J33GqNgDW8YGEiKjmvXpo" />';
+// Search Console verification tags, one per property: the pages.dev property this
+// site was verified under, and oferta.com.tr once it was added as a URL-prefix
+// property. Both stay: a property that loses its tag goes unverified, and the old
+// host still answers. The constant is what the homepage template emits.
+const VERIFY_META = [
+  '<meta name="google-site-verification" content="_WcVKm9TcupGXr69gLryQ_J33GqNgDW8YGEiKjmvXpo" />',
+  '<meta name="google-site-verification" content="1vJjnjc9avp5MXFY38wNu5wX5iFYY5x4b3xLMP3tUU4" />',
+].join('\n');
 // The icon set. The inline SVG is the mark itself and costs no request; the two
 // files answer what a browser and a phone ask for by name. /favicon.ico and
 // /apple-touch-icon.png were 404s on every visit before they existed, because the
@@ -2823,7 +2830,7 @@ ${alts}
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">
 <meta name="twitter:image" content="${SITE}/assets/og.png">
-<meta name="google-site-verification" content="_WcVKm9TcupGXr69gLryQ_J33GqNgDW8YGEiKjmvXpo" />
+${VERIFY_META}
 <meta name="theme-color" content="#FAF6F0">
 ${(() => {
   // The first card's picture is the largest thing above the fold, so it is the LCP
