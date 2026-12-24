@@ -43,6 +43,26 @@ const ICON_LINKS = `<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23E11D48'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3E%E2%82%BA%3C/text%3E%3C/svg%3E">`;
 const data = JSON.parse(readFileSync('data/offers.json', 'utf8'));
+// A paused or disabled chain's rows stay in the catalogue the pipeline keeps, but they are
+// not part of the site. They are dropped here, once, so every page, the index the edge
+// functions read and the counts all agree. On 24 Dec metro was paused: its store page went
+// to 404, and /store/metro/page/1/ still served its 10 cards from the index, because the
+// cards were filtered on the pages the build renders and not in the data those pages read.
+// Half a pause is worse than none: the shop is either covered or it is not.
+{
+  const cfg = (() => { try { return JSON.parse(readFileSync('data/chains.json', 'utf8')); } catch { return {}; } })();
+  const off = Object.entries(cfg).filter(([, c]) => c && (c.paused === true || c.enabled === false)).map(([id]) => id);
+  if (off.length) {
+    const before = data.offers.length;
+    data.offers = data.offers.filter((o) => !off.includes(o.store));
+    const dropped = before - data.offers.length;
+    if (data.counts) {
+      data.counts.total = data.offers.length;
+      for (const id of off) delete data.counts[id];
+    }
+    console.log(`paused/disabled chains left out of the build: ${off.join(', ')} (${dropped} offer(s) dropped, ${data.offers.length} published)`);
+  }
+}
 
 // A chain whose newest read is not trusted serves the last catalogue it published, with
 // the date that catalogue was read. A hold file in the repository says which rows those
