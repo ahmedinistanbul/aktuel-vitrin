@@ -11,7 +11,7 @@ import { readFileSync, writeFileSync, appendFileSync, mkdirSync, rmSync, copyFil
 import { fixBrandUnit, fixDiscount, brandFromTitle, brandKey } from './scripts/ingest/rowrules.mjs';
 import { parseSize, unitPrice } from './pipeline/size.mjs';
 import { freshnessFromDisk } from './scripts/ingest/freshness.mjs';
-import { compareRedirectRules } from './scripts/compare-redirects.mjs';
+import { buildCompareRedirects, compareRedirectRules } from './scripts/compare-redirects.mjs';
 import { dedupeOffers } from './scripts/ingest/dedupe.mjs';
 import { lastReadAt } from './scripts/storepage.mjs';
 import { buildPriceHistory, deltaFor } from './scripts/pricehistory.mjs';
@@ -3021,19 +3021,29 @@ console.log(`compare: ${COMPARE_BY_SLUG.size} groups sold by two or more chains 
 // get a 301 from data/compare-redirects.json, which this build extends and keeps, the way
 // data/id-redirects.json keeps an offer's old id.
 {
-  // Compare redirects are off in this build, on purpose. The map generated on 23-24 Dec
-  // carried an entry that pointed a live page (a 200) at a dead one (a 404) - measured
-  // 24 Dec on /compare/lay-s-lay-s-klasik-mega-boy-193-g-4mdjl/ - and it was generated
-  // against a 610-slug catalogue this build no longer has (627). A 301 from a working
-  // page to a dead one costs more than the six addresses it protects, so no rule is
-  // emitted and data/compare-redirects.json is not written. The keys are still recorded
-  // so the map can be rebuilt against this build's own catalogue, with a generator that
-  // refuses to write a pair whose source resolves and whose target does not.
+  // The map is generated here, from this build's own catalogue, and every pair is checked
+  // against the same catalogue before it is written: a source that is a live page is
+  // refused, and so is a target that does not resolve. The counts are printed, because a
+  // refusal that only shows up in a commit message is a refusal nobody reads.
+  const readJson = (f, fallback) => { try { return JSON.parse(readFileSync(f, 'utf8')) || fallback; } catch { return fallback; } };
+  const prev = readJson('data/compare-keys.json', {});
+  const map = readJson('data/compare-redirects.json', {});
+  const live = {};
+  const offerStore = {};
+  for (const c of COMPARE_BY_SLUG.values()) live[c.slug] = c.offers.map((o) => o.id);
+  for (const o of data.offers) offerStore[o.id] = o.store;
+  const liveStores = Object.fromEntries(ACTIVE_STORES().map((x) => [x.id, 1]));
+  const built = buildCompareRedirects({ prev, map, live, offers: offerStore, stores: liveStores });
+  const keys = Object.keys(built.map);
+  const kept = keys.length > 400 ? Object.fromEntries(keys.slice(keys.length - 400).map((k) => [k, built.map[k]])) : built.map;
+  writeFileSync('data/compare-redirects.json', JSON.stringify(kept, null, 0));
   const nowKeys = {};
   for (const c of COMPARE_BY_SLUG.values()) nowKeys[c.slug] = { ids: c.offers.map((o) => o.id), stores: [...c.stores] };
   writeFileSync('data/compare-keys.json', JSON.stringify(nowKeys, null, 0));
-  COMPARE_REDIRECTS = {};
-  console.log('compare redirects: off in this build - no rule emitted, data/compare-redirects.json not written');
+  COMPARE_REDIRECTS = kept;
+  console.log(`compare redirects: ${built.seen} old group address(es) seen, ${built.added} new pair(s) made, ${Object.keys(kept).length} answered, ${built.refused.length} refused`);
+  for (const r of built.refused.slice(0, 20)) console.log(`  refused /compare/${r.slug}/ - ${r.why}`);
+  if (built.refused.length > 20) console.log(`  ...and ${built.refused.length - 20} more refused`);
 }
 const COMPARE_T = {
   ar: { title: 'مقارنة بين المتاجر', store: 'المتجر', price: 'السعر', unit: 'سعر الوحدة', disc: 'الخصم', read: 'آخر تحقق', cheapest: 'الأرخص', save: 'أغلى من {s} بـ {d}', add: 'أضف للسلة', unitOnly: 'سعر الوحدة فقط (حجم مختلف)', none: 'مفيش منتج متطابق في أكتر من متجر دلوقتي.' },

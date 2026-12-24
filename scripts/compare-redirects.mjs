@@ -10,7 +10,9 @@
 //   3. otherwise                                      -> the store page of a chain that
 //                                                        was in the group
 // The map is kept between builds in data/compare-redirects.json, the way offer ids are
-// kept in data/id-redirects.json, so a slug is answered once and stays answered.
+// kept in data/id-redirects.json, so a slug is answered once and stays answered - but a
+// kept pair is re-checked on every build, and refused when its source has come back to
+// life or its target has stopped resolving.
 export const LANGS = ['ar', 'en', 'tr', 'ru'];
 const LANG_PREFIX = (l) => (l === 'ar' ? '' : '/' + l);
 
@@ -18,7 +20,29 @@ const LANG_PREFIX = (l) => (l === 'ar' ? '' : '/' + l);
 // live: current slug -> [offer ids]
 // offers: id -> store, for the offers that are still published
 export function buildCompareRedirects({ prev = {}, map = {}, live = {}, offers = {}, stores = {} } = {}) {
-  const out = { ...map };
+  // A pair is written only when both ends still resolve, and the rule is checked on the
+  // pair that is carried as well as the pair that is made. The map used to be carried
+  // forward whole: on 24 Dec it held a rule from /compare/lay-s-lay-s-klasik-mega-boy-193-g-4mdjl/
+  // - a live page, answering 200 - to a slug that had stopped existing and answered 404.
+  // Activating it would have turned a working page into a redirect to a dead one, which
+  // is worse than the six addresses the map protects.
+  const out = {};
+  const refused = [];
+  const resolves = (t) => !!(t && (t.to === 'compare' ? live[t.slug] : t.to === 'offer' ? offers[t.id] : t.to === 'store' ? stores[t.id] : false));
+  const describe = (t) => (t && t.to ? `${t.to} ${t.slug || t.id || ''}`.trim() : 'no target');
+
+  for (const [slug, t] of Object.entries(map)) {
+    if (live[slug]) {
+      refused.push({ slug, why: 'the source is a live page (200); a 301 from a working page to a dead one costs more than the rule saves' });
+      continue;
+    }
+    if (!resolves(t)) {
+      refused.push({ slug, why: `the target no longer resolves (${describe(t)})` });
+      continue;
+    }
+    out[slug] = t;
+  }
+
   const idToSlug = new Map();
   for (const [slug, ids] of Object.entries(live)) for (const id of ids) idToSlug.set(id, slug);
   let added = 0;
@@ -28,20 +52,27 @@ export function buildCompareRedirects({ prev = {}, map = {}, live = {}, offers =
     const ids = Array.isArray(rec && rec.ids) ? rec.ids : [];
     let target = null;
     for (const id of ids) {
-      const s = idToSlug.get(id);
-      if (s && s !== slug) { target = { to: 'compare', slug: s }; break; }
+      const s2 = idToSlug.get(id);
+      if (s2 && s2 !== slug) { target = { to: 'compare', slug: s2 }; break; }
     }
     if (!target) for (const id of ids) if (offers[id]) { target = { to: 'offer', id }; break; }
     if (!target) {
-      // Only a store that still exists can answer: a rule to a store page that was
-      // itself retired is a second dead end.
       const candidates = [...(Array.isArray(rec && rec.stores) ? rec.stores : []), ...ids.map((i) => offers[i])];
-      const store = candidates.find((s) => s && stores[s]);
+      const store = candidates.find((st) => st && stores[st]);
       if (store) target = { to: 'store', id: store };
     }
-    if (target) { out[slug] = target; added += 1; }
+    if (!target) {
+      refused.push({ slug, why: 'nothing left of the old group resolves: no member is in a group, on sale, or in a store that still exists' });
+      continue;
+    }
+    if (!resolves(target)) {
+      refused.push({ slug, why: `the target it found does not resolve (${describe(target)})` });
+      continue;
+    }
+    out[slug] = target;
+    added += 1;
   }
-  return { map: out, added };
+  return { map: out, added, refused, seen: Object.keys(prev).length };
 }
 
 const targetPath = (t) => (t.to === 'compare' ? (l) => `${LANG_PREFIX(l)}/compare/${t.slug}/`
