@@ -4987,6 +4987,20 @@ for (const e of wordIndex.values()) e.top.sort((a, b) => a[2] - b[2]);
 // only add a key; they never replace a word the catalogue itself carries, and a group
 // with no offer behind it writes nothing.
 let aliasGroups = 0, aliasKeys = 0, aliasMerged = 0;
+// The keys that are a name for a shelf rather than a word a Turkish title happens to
+// carry. The search page reads this to know that a phrase's word is the answer, not a
+// filter on it.
+const NAME_KEYS = {};
+// The shelf's dominant category, per name key: the search uses it to tell a phrase that
+// names two aisles from one that narrows a single aisle.
+const CAT_OF = new Map(data.offers.map((o) => [o.id, o.category]));
+const dominantCat = (ids) => {
+  const c = new Map();
+  for (const id of ids) { const k = CAT_OF.get(id); c.set(k, (c.get(k) || 0) + 1); }
+  let best = '', n = -1;
+  for (const [k, v] of c) if (v > n) { best = k; n = v; }
+  return best;
+};
 const SHELVES = [];
 try {
   const aliasFile = JSON.parse(readFileSync('data/aliases.json', 'utf8'));
@@ -5103,6 +5117,7 @@ try {
             const merged = mergeShadowed(have, top, MORE_CAP);
             if (merged.n !== have.n) {
               wordIndex.set(w, { n: merged.n, top: merged.top });
+              NAME_KEYS[w] = dominantCat(merged.top.map((r) => r[0]));
               aliasMerged++;
               aliasKeys++;
             }
@@ -5110,6 +5125,7 @@ try {
           continue;
         }
         wordIndex.set(w, { n, top: top.slice() });
+        NAME_KEYS[w] = dominantCat(top.map((r) => r[0]));
         aliasKeys++;
       }
     }
@@ -5162,10 +5178,11 @@ try {
     const words = FOLD(s.word).split(' ').filter(Boolean);
     if (words.length === 1) {
       wordIndex.set(words[0], { n: s.n, top: s.top });
+      NAME_KEYS[words[0]] = dominantCat(s.top.map((r) => r[0]));
       SHELVES.push({ keys: [s.word], tr: [], cats: [], ids: s.ids });
       synonymKeys++;
     } else if (s.ids.length) {
-      PHRASES[FOLD(s.word)] = { to: FOLD(s.to || ''), n: s.n, ids: s.ids.slice(0, 200) };
+      PHRASES[FOLD(s.word)] = { to: FOLD(s.to || ''), n: s.n, top: s.top };
     }
   }
   if (Object.keys(PHRASES).length) writeFileSync('dist/data/idx/phrases.json', JSON.stringify(PHRASES));
@@ -5267,8 +5284,9 @@ for (const [b, obj] of [...byLetter.entries()].sort()) {
   idxBytes += Buffer.byteLength(body);
   idxMax = Math.max(idxMax, Buffer.byteLength(body));
 }
+writeFileSync('dist/data/idx/names.json', JSON.stringify(NAME_KEYS));
 phase('data');
-console.log(`search index: ${byLetter.size} files, ${Math.round(idxBytes / 1024)} KB, largest ${Math.round(idxMax / 1024)} KB, ${wordIndex.size} words`);
+console.log(`search index: ${byLetter.size} files, ${Math.round(idxBytes / 1024)} KB, largest ${Math.round(idxMax / 1024)} KB, ${wordIndex.size} words, ${Object.keys(NAME_KEYS).length} of them names for a shelf`);
 let moreBytes = 0, moreMax = 0;
 for (const [b, obj] of [...byMore.entries()].sort()) {
   const body = JSON.stringify(obj);

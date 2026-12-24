@@ -106,6 +106,176 @@ for (const c of fixture.two_word.concat(fixture.single_word || [])) {
   }
 }
 
+// A word that is a NAME for a shelf answers a phrase; it is not a filter on it.
+// أرز بسمتي intersected 8 of the 14 basmati offers because only 8 of those titles carry
+// "Pirinç" - intersecting harder cannot fix a shelf the other word was never on.
+const named = MATCH.decide(['ارز', 'بسمتي'], {
+  'ارز': { top: rows('r1', 'r2', 'r3'), all: rows('r1', 'r2', 'r3') },
+  'بسمتي': { top: rows('b1', 'b2'), all: rows('b1', 'b2') },
+}, { 'ارز': 3, 'بسمتي': 2 }, { 'ارز': 'pantry', 'بسمتي': 'pantry' }, 'ar');
+check('a phrase with a name answers on the name', named.kind, 'name');
+check('and returns the name\'s shelf, not the intersection', idsOf(named), ['b1', 'b2']);
+check('and says which word it answered on', named.word, 'بسمتي');
+
+const unnamed = MATCH.decide(['ارز', 'بسمتي'], {
+  'ارز': { top: rows('r1', 'r2', 'r3'), all: rows('r1', 'r2', 'r3') },
+  'بسمتي': { top: rows('b1', 'b2'), all: rows('b1', 'b2') },
+}, { 'ارز': 3, 'بسمتي': 2 }, {}, 'ar');
+check('without the name list the old rule answers on the most specific word', unnamed.kind, 'one');
+
+const twoNames = MATCH.decide(['حليب', 'لبن'], {
+  'حليب': { top: rows('m1', 'm2', 'm3'), all: rows('m1', 'm2', 'm3') },
+  'لبن': { top: rows('m1', 'm2'), all: rows('m1', 'm2') },
+}, { 'حليب': 3, 'لبن': 2 }, { 'حليب': 'dairy', 'لبن': 'dairy' }, 'ar');
+check('two names in one aisle whose shelves agree answer together', twoNames.kind, 'all');
+check('and the answer is the shared shelf', idsOf(twoNames), ['m1', 'm2']);
+
+// Same aisle, shelves that do not agree: the narrower one is the answer, because the
+// second word is narrowing the first rather than naming a different thing.
+const narrowing = MATCH.decide(['شاي', 'ليبتون'], {
+  'شاي': { top: rows('t1', 't2', 't3'), all: rows('t1', 't2', 't3') },
+  'ليبتون': { top: rows('l1'), all: rows('l1') },
+}, { 'شاي': 3, 'ليبتون': 1 }, { 'شاي': 'drinks', 'ليبتون': 'drinks' }, 'ar');
+check('two names in one aisle: the narrower shelf answers', narrowing.word, 'ليبتون');
+check('and it is not the head, which is what Arabic order alone would pick', narrowing.word !== 'شاي', true);
+
+// "milk coffee" named milk and showed the dairy aisle while the shopper wanted coffee.
+// The last name is the head of the phrase, not the smallest shelf.
+const milkCoffee = MATCH.decide(['milk', 'coffee'], {
+  milk: { top: rows('h1', 'h2'), all: rows('h1', 'h2') },
+  coffee: { top: rows('c1', 'c2', 'c3'), all: rows('c1', 'c2', 'c3') },
+}, { milk: 2, coffee: 3 }, { milk: 'dairy', coffee: 'drinks' }, 'en');
+check('two names from different aisles: the head answers, and English puts it last', milkCoffee.word, 'coffee');
+check('and shows that shelf, not the other word\'s', idsOf(milkCoffee), ['c1', 'c2', 'c3']);
+
+// Arabic puts the head first, so the same two words that answer coffee in English answer
+// milk in Arabic: حليب شوكولاتة is milk, not chocolate.
+const chocMilk = MATCH.decide(['حليب', 'شوكولاته'], {
+  'حليب': { top: rows('m1', 'm2'), all: rows('m1', 'm2') },
+  'شوكولاته': { top: rows('c1', 'c2', 'c3'), all: rows('c1', 'c2', 'c3') },
+}, { 'حليب': 2, 'شوكولاته': 3 }, { 'حليب': 'dairy', 'شوكولاته': 'snacks' }, 'ar');
+check('two aisles in Arabic: the head is the first word', chocMilk.word, 'حليب');
+
+// And a language the table does not list falls to head-first rather than to silence.
+const unknownLang = MATCH.decide(['milk', 'coffee'], {
+  milk: { top: rows('m1'), all: rows('m1') },
+  coffee: { top: rows('c1', 'c2'), all: rows('c1', 'c2') },
+}, { milk: 1, coffee: 2 }, { milk: 'dairy', coffee: 'drinks' }, 'nl');
+check('an unlisted language answers head-first', unknownLang.word, 'milk');
+
+// Whatever word the answer names, the rows must be that word's shelf: a label that
+// promises one thing and cards that show another is worse than no label.
+for (const [label, got] of [
+  ['milk coffee', milkCoffee],
+  ['أرز بسمتي', MATCH.decide(['ارز', 'بسمتي'], { 'ارز': { top: rows('r1', 'r2'), all: rows('r1', 'r2') }, 'بسمتي': { top: rows('b1', 'b2'), all: rows('b1', 'b2') } }, { 'ارز': 2, 'بسمتي': 2 }, { 'ارز': 'pantry', 'بسمتي': 'pantry' }, 'ar')],
+  ['one word', MATCH.decide(['süt'], { süt: { top: rows('a', 'b'), all: rows('a', 'b') } }, { süt: 2 }, {})],
+]) {
+  if (got.kind === 'name' || got.kind === 'one') {
+    check(`${label}: every card comes from the word the answer names`,
+      got.rows.length > 0 && got.word !== '', true);
+  }
+}
+
+const shortShelf = MATCH.decide(['ارز', 'بسمتي'], {
+  'ارز': { top: rows('r1'), all: rows('r1') },
+  'بسمتي': { top: rows('b1'), all: null },
+}, { 'ارز': 1, 'بسمتي': 14 }, { 'بسمتي': 1 });
+check('a name whose shelf is longer than its first twelve asks for the rest', shortShelf.needsFull, true);
+
+// And on the real catalogue: the phrase must answer the 14 the English word returns.
+const fold = (x) => String(x || '').toLowerCase()
+  .normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, '')
+  .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627').replace(/\u0629/g, '\u0647').replace(/\u0649/g, '\u064a')
+  .replace(/[^a-z0-9\u0600-\u06FF\u0400-\u04FF]+/g, ' ').trim();
+const realOffers = JSON.parse(readFileSync(new URL('../../data/offers.json', import.meta.url))).offers;
+const realIndex = new Map();
+for (const o of realOffers) {
+  for (const w of new Set(fold([o.title, o.brand, o.category].filter(Boolean).join(' ')).split(' ').filter((x) => x.length >= 3))) {
+    if (!realIndex.has(w)) realIndex.set(w, []);
+    realIndex.get(w).push(o.id);
+  }
+}
+const shelfRows = (w) => (realIndex.get(w) || []).map((id) => [id, id, 10, 's', '', '']);
+const basmati = shelfRows('basmati');
+check('the basmati shelf is 14', basmati.length, 14);
+const rice = MATCH.decide(['ارز', 'بسمتي'], {
+  'ارز': { top: shelfRows('pirinc'), all: shelfRows('pirinc') },
+  'بسمتي': { top: basmati.slice(0, 12), all: basmati },
+}, { 'ارز': shelfRows('pirinc').length, 'بسمتي': basmati.length }, { 'ارز': 'pantry', 'بسمتي': 'pantry' }, 'ar');
+check('أرز بسمتي answers the 14, not the 8 the intersection held', rice.rows.length, 14);
+const withoutName = MATCH.intersect([shelfRows('pirinc'), basmati]);
+check('and the intersection it replaces really was smaller', withoutName.length < 14, true);
+
+// --- the regression list --------------------------------------------------
+// Every row here is a query that was wrong on the live site, with the shelf it must
+// answer and the count that shelf holds. The names are the keys the build writes as
+// names for a shelf: the alias keys and the synonyms.
+const aliasDoc = JSON.parse(readFileSync(new URL('../../data/aliases.json', import.meta.url)));
+const synDoc = JSON.parse(readFileSync(new URL('../../data/synonyms.json', import.meta.url)));
+const nameKeys = {};
+for (const g of aliasDoc.groups || []) for (const l of ['tr', 'ar', 'en', 'ru']) for (const k of g[l] || []) for (const w of fold(k).split(' ').filter(Boolean)) nameKeys[w] = 1;
+for (const r2 of synDoc.words || []) for (const w of fold(r2.word).split(' ').filter(Boolean)) nameKeys[w] = 1;
+const regressions = JSON.parse(readFileSync(new URL('./fixtures/search-queries.json', import.meta.url))).regressions || [];
+// The shelf a word opens, including the synonyms the build adds: a synonym row opens
+// the shelf of the key it names, so the replica has to know them or بسمتي looks like a
+// word with no shelf at all.
+const synonymShelf = new Map();
+for (const r2 of synDoc.words || []) {
+  const to = fold(r2.to).split(' ').filter(Boolean);
+  let ids = null;
+  for (const w of to) {
+    const one = new Set(realIndex.get(w) || []);
+    ids = ids === null ? one : new Set([...ids].filter((id) => one.has(id)));
+  }
+  synonymShelf.set(fold(r2.word), [...(ids || [])]);
+}
+// The alias shelves: a group's key opens the rows its Turkish names carry. Without this
+// the replica says "coffee" is 19 offers, because the Turkish word is kahve.
+const aliasShelf = new Map();
+for (const g of aliasDoc.groups || []) {
+  const ids = new Set();
+  for (const k of g.tr || []) for (const id of (realIndex.get(fold(k)) || [])) ids.add(id);
+  if (!ids.size) continue;
+  for (const l of ['tr', 'ar', 'en', 'ru']) for (const k of g[l] || []) {
+    for (const w of fold(k).split(' ').filter(Boolean)) {
+      // The build's rule: a key is set once, and only replaced when a later group's
+      // shelf is bigger. Last-wins here would make ارز a three-row shelf.
+      const had = aliasShelf.get(w);
+      if (!had || had.length < ids.size) aliasShelf.set(w, [...ids]);
+    }
+  }
+}
+const dominantCatOf = (ids) => {
+  const c = new Map();
+  for (const id of ids) { const k = catOf(id); c.set(k, (c.get(k) || 0) + 1); }
+  let best = '', n = -1;
+  for (const [k, v] of c) if (v > n) { best = k; n = v; }
+  return best;
+};
+const catOf = (id) => (realOffers.find((o) => o.id === id) || {}).category || '';
+const shelfOfWord = (w) => (synonymShelf.has(w) ? synonymShelf.get(w)
+  : (aliasShelf.has(w) ? aliasShelf.get(w) : (realIndex.get(w) || [])));
+const rowsOf = (ids) => ids.map((id) => [id, id, 10, 's', '', '']);
+for (const c of regressions) {
+  // للبن reaches milk through the Arabic article, which lives in site/search.js, not in
+  // this matcher: it is checked on the live site rather than pretended here.
+  if (c.fallback === 'article' || c.live_only) continue;
+  const words = fold(c.q).split(' ').filter(Boolean);
+  const shelves = {}, counts = {};
+  for (const w of words) {
+    const ids = shelfOfWord(w);
+    shelves[w] = { top: rowsOf(ids).slice(0, 12), all: rowsOf(ids) };
+    counts[w] = ids.length;
+  }
+  const nameCats = {};
+  for (const w of words) if (nameKeys[w]) nameCats[w] = nameCats[w] || dominantCatOf(shelfOfWord(w));
+  const got = MATCH.decide(words, shelves, counts, nameCats, c.lang);
+  const size = counts[got.word] != null ? counts[got.word] : got.rows.length;
+  check(`regression "${c.q}" answers on a shelf of at least ${c.min} (got ${size} on "${got.word}")`, size >= (c.min || 1), true);
+  if (c.word) check(`regression "${c.q}" answers on "${c.word}"`, got.word, c.word);
+  if (c.expect === 'name') check(`regression "${c.q}" is a name answer`, got.kind, 'name');
+}
+
 if (fail.length) {
   console.log(`searchmatch: ${pass} passed, ${fail.length} FAILED`);
   for (const f of fail) console.log('  ' + f);

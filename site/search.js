@@ -332,6 +332,7 @@
   // site/searchmatch.js so the page and the tests decide the same way, and the lesson
   // they carry is that the first twelve rows of a word are not the word: "bebek bezi"
   // said the catalogue had nothing while it held thirty-eight offers carrying both.
+  var LANG = (document.documentElement.lang || 'ar').slice(0, 2);
   function shelvesOf(idx, words) {
     var shelves = {}, counts = {};
     for (var i = 0; i < words.length; i++) {
@@ -349,22 +350,56 @@
       .then(function (m) { var e = m[word]; return e && e[1] ? e[1] : []; })
       .catch(function () { return []; });
   }
+  // The keys that are a name for a shelf rather than a word a title carries. One small
+  // file, read once, so a phrase like أرز بسمتي answers the basmati shelf instead of the
+  // 8 offers whose titles happen to carry both words.
+  var phrasesLoad = null;
+  function fetchPhrases() {
+    if (!phrasesLoad) {
+      phrasesLoad = fetch('/data/idx/phrases.json' + qv, { credentials: 'omit' })
+        .then(function (r) { return r.ok ? r.json() : {}; })
+        .catch(function () { return {}; });
+    }
+    return phrasesLoad;
+  }
+  var namesLoad = null;
+  function fetchNames() {
+    if (!namesLoad) {
+      namesLoad = fetch('/data/idx/names.json' + qv, { credentials: 'omit' })
+        .then(function (r) { return r.ok ? r.json() : {}; })
+        .catch(function () { return {}; });
+    }
+    return namesLoad;
+  }
   function answer(idx, words) {
     if (!words.length) return Promise.resolve({ kind: 'none', rows: [], word: '' });
     var phrase = idx[words.join(' ')];
     if (words.length > 1 && phrase && phrase[1] && phrase[1].length) {
       return Promise.resolve({ kind: 'all', rows: phrase[1], word: words.join(' ') });
     }
+    // A reviewed phrase row is the whole query's answer, before any word rule runs: the
+    // build writes data/synonyms.json to /data/idx/phrases.json, and until this read
+    // existed those rows were written and never used.
+    var joined = words.join(' ');
+    var phr = words.length > 1 ? fetchPhrases().then(function (p) { return p[joined]; }) : Promise.resolve(null);
+    return phr.then(function (hit) {
+      if (hit && hit.top && hit.top.length) return { kind: 'all', rows: hit.top, word: joined };
+      return answerWords(idx, words);
+    });
+  }
+  function answerWords(idx, words) {
     var s = shelvesOf(idx, words);
-    var got = AVMATCH.decide(words, s.shelves, s.counts);
-    if (!got.needsFull) return Promise.resolve(got);
-    // Nothing shared in the first twelve rows. Read the rest of every word's shelf
-    // before answering, because the answer is usually sitting in it.
-    return Promise.all(words.map(fetchShelf)).then(function (shelves) {
-      for (var i = 0; i < words.length; i++) {
-        if (shelves[i] && shelves[i].length) s.shelves[words[i]].all = shelves[i];
-      }
-      return AVMATCH.decide(words, s.shelves, s.counts);
+    return fetchNames().then(function (names) {
+      var got = AVMATCH.decide(words, s.shelves, s.counts, names, LANG);
+      if (!got.needsFull) return got;
+      // Nothing shared in the first twelve rows. Read the rest of every word's shelf
+      // before answering, because the answer is usually sitting in it.
+      return Promise.all(words.map(fetchShelf)).then(function (shelves) {
+        for (var i = 0; i < words.length; i++) {
+          if (shelves[i] && shelves[i].length) s.shelves[words[i]].all = shelves[i];
+        }
+        return AVMATCH.decide(words, s.shelves, s.counts, names, LANG);
+      });
     });
   }
   // The line that says which word the answer is for, in the visitor's language.

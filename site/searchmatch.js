@@ -13,6 +13,23 @@
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.AVMATCH = api;
 })(typeof self !== 'undefined' ? self : this, function () {
+  // Where each language puts the head of a phrase built from two nouns. A phrase whose
+  // two names sit in different aisles is one noun modifying the other, and the head is
+  // the thing the shopper wants: "milk coffee" is coffee, "حليب شوكولاتة" is milk.
+  // A language not listed here falls to head-first, which is the common case; adding a
+  // language means deciding where its head goes, not inheriting an answer.
+  var HEAD = {
+    tr: 'last',   // çikolatalı süt, sütlü kahve: the head is the last word
+    en: 'last',   // milk coffee, chocolate milk
+    de: 'last',   // Milchkaffee; Kaffee mit Milch
+    ar: 'first',  // حليب شوكولاتة: the head comes first
+    fa: 'first',
+    ur: 'first',
+    ru: 'first',  // кофе с молоком
+    fr: 'first',  // café au lait
+    es: 'first',  // café con leche
+  };
+
   // rows are [id, title, price, store, unit, thumb], the shape both index files use.
   function ids(rows) {
     var out = [];
@@ -40,7 +57,7 @@
   // shard has been read. count: { word: howManyOffersCarryIt } from the index entry.
   // Returns kind 'all' (every word is in the answer), 'one' (the query as a whole has
   // nothing, so the most specific word answers and the page says so) or 'none'.
-  function decide(words, shelves, counts) {
+  function decide(words, shelves, counts, names, lang) {
     var list = (words || []).filter(Boolean);
     if (!list.length) return { kind: 'none', rows: [], word: '', needsFull: false };
 
@@ -72,6 +89,36 @@
     // The first twelve of each word are not the word. Read the rest of the shelves and
     // intersect those before saying the catalogue has nothing.
     if (!allFull) return { kind: 'all', rows: [], word: list.join(' '), needsFull: true };
+
+    // Two names in one phrase: one of them is what the shopper means.
+    //   Different aisles ("milk coffee", "حليب شوكولاتة"): one word modifies the other,
+    //     so the head wins, and the head is where the language puts it. Getting this
+    //     wrong shows a coffee shopper the dairy aisle, or the other way round.
+    //   Same aisle ("أرز بسمتي", "شاي ليبتون"): one word narrows the other, so the
+    //     narrower shelf wins. This is the case head-order alone gets wrong in Arabic,
+    //     because Arabic puts the narrowing word second.
+    // The failure mode of the first branch is someone typing the two names in the wrong
+    // order; of the second, a phrase where the shopper wanted the wider shelf.
+    var named = [];
+    for (var q2 = 0; q2 < list.length; q2++) {
+      if (!names || !names[list[q2]]) continue;
+      named.push({ word: list[q2], count: counts && counts[list[q2]] != null ? Number(counts[list[q2]]) : tops[q2].length });
+    }
+    if (named.length > 1) {
+      var first = named[0], last = named[named.length - 1];
+      var headLast = HEAD[lang] === 'last';
+      var pickWord;
+      if (names[first.word] !== names[last.word]) {
+        pickWord = headLast ? last.word : first.word;
+      } else {
+        pickWord = first.count <= last.count ? first.word : last.word;
+      }
+      var pk = list.indexOf(pickWord);
+      var pshelf = shelves[pickWord] || {};
+      var prows = pshelf.all || pshelf.top || (pk >= 0 ? tops[pk] : []);
+      var pcount = counts && counts[pickWord] != null ? Number(counts[pickWord]) : prows.length;
+      return { kind: 'name', rows: prows, word: pickWord, needsFull: !pshelf.all && pcount > prows.length };
+    }
 
     var everywhere = intersect(fulls);
     if (everywhere.length) return { kind: 'all', rows: everywhere, word: list.join(' '), needsFull: false };
