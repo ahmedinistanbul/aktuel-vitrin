@@ -254,7 +254,14 @@ const stripArPrefix = (t) => {
   // so a single-character strip leaves a word the dictionary does not know.
   if (/^(لل|بال|كال|فال|وال|ال)/.test(t)) {
     const rest = t.slice(2);
-    if (inVocab(rest) || QTY_UNIT.has(rest) || FILLER.has(rest)) return rest;
+    // "للبن" strips two ways: "بن" (coffee) and "لبن" (milk), and both are words, so the
+    // first strip won and a question about milk was answered with 137 coffee rows. When
+    // both readings are known, the longer one is the word being asked about.
+    const bare = /^[وفبكل]/.test(t) ? t.slice(1) : '';
+    const restOk = inVocab(rest) || QTY_UNIT.has(rest) || FILLER.has(rest);
+    const bareOk = bare.length > rest.length && (inVocab(bare) || QTY_UNIT.has(bare) || FILLER.has(bare));
+    if (bareOk && (!restOk || bare.length > rest.length)) return bare;
+    if (restOk) return rest;
   }
   if (!/^[وفبكل]/.test(t)) return t;
   const bare = t.slice(1);
