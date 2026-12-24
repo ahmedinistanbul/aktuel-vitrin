@@ -54,6 +54,18 @@ function offerOf(p) {
   const title = decode(String(p.name || '').trim());
   if (!title || !(price > 0)) return null;
   const img = (p.images && p.images[0] && p.images[0].path) || '';
+  // The listing carries the discount as two fields and never as a price: discount_price
+  // is the amount taken off, discount_rate the percentage. So the price before the
+  // discount is selling + discount_price, and the rate is that amount over that sum.
+  // Measured 24 Dec: 1,023 of 7,351 products carry a rate, and on every sample checked
+  // discount_price / (selling_price + discount_price) matched discount_rate to a point.
+  // A row whose two fields disagree is published without a discount rather than with a
+  // percentage the store never printed.
+  const off = Number(p.discount_price) || 0;
+  const rate = Number(p.discount_rate) || 0;
+  const listPrice = off > 0 ? Math.round((price + off) * 100) / 100 : null;
+  const derived = listPrice ? Math.round((off / listPrice) * 100) : null;
+  const discountOk = !!(listPrice && rate > 0 && Math.abs(derived - rate) <= 1);
   const per = String(p.unit_price_info || '').trim();
   const unitPrice = per && Number(p.purchase_price) > 0
     ? { value: Math.round(Number(p.purchase_price) * 100) / 100, unit: per === 'Kg' ? 'kg' : per === 'Lt' || per === 'L' ? 'L' : 'adet' }
@@ -65,8 +77,8 @@ function offerOf(p) {
     brand: brandMap[String(p.id)] || '',
     unit: '',
     price,
-    old_price: null,
-    discount_pct: null,
+    old_price: discountOk ? listPrice : null,
+    discount_pct: discountOk ? rate : null,
     unit_price: unitPrice,
     image: img ? IMAGE_BASE + img : '',
     url: p.seo && p.seo.slug ? 'https://www.cagri.com/' + p.seo.slug : 'https://www.cagri.com/',
