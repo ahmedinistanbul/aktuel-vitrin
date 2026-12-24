@@ -733,10 +733,18 @@ export async function protoOffer(request, env, id, lang, plain) {
     const catLine = (ui.catLines && ui.catLines[o.category]) || null;
     const brandName = (ui.brand && ui.brand[lang]) || 'Aktüel Vitrin';
 
-    const related = shard
-      .filter((x) => String(x.id) !== String(id) && x.category === o.category && Number(x.price) > 0)
-      .sort((a, b) => Math.abs(Number(a.price) - Number(o.price)) - Math.abs(Number(b.price) - Number(o.price)))
-      .slice(0, 6);
+    // The strip is "more of the same kind of thing", not "more from the same aisle":
+    // the type the build writes on each row and not the category. On 24 Dec a Saka Su
+    // water page recommended six Nescafe coffees because coffee and water are both
+    // "drinks". No type, or no sibling in this shard, means no strip at all: an empty
+    // block is honest and six coffees are not.
+    const related = o.t
+      ? shard
+        .filter((x) => String(x.id) !== String(id) && x.t === o.t && Number(x.price) > 0)
+        .sort((a, b) => ((b.image ? 1 : 0) - (a.image ? 1 : 0))
+          || (Math.abs(Number(a.price) - Number(o.price)) - Math.abs(Number(b.price) - Number(o.price))))
+        .slice(0, 6)
+      : [];
 
     // The page is a shell plus an offer: without the shell it is a bare document with
     // no brand, no way to another store and no language switch, which is what shipped
