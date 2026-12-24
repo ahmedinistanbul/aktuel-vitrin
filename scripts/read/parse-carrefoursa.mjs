@@ -1,65 +1,69 @@
 // Turn the CarrefourSA campaign page into offer rows.
 //
-// Written against the page's own markup: a 17 Dec 2026 capture of
-// /firsatlar/c/9002 is the fixture in scripts/tests/fixtures. The price element is
-// the anchor, because it carries the clean number in its content attribute
-// ("183.5") while the visible text splits it into "183," + "50 TL". A card that also
-// prints a struck-through price is a card price: the struck number is what it costs
-// without the chain's loyalty card, so it is kept as the old price and never as the
-// price a shopper pays.
+// Written against the page's own markup. The listing was rebuilt in December 2026:
+// it is now a Next.js page that draws its cards itself, so the rows are read from the
+// rendered document (an article per product, data-product-index) rather than from the
+// server's HTML. The old markup's [itemprop=price] is gone.
+//
+// Two price shapes live on a card now, and they are not interchangeable:
+//   <span class="... text-price-card-label">CarrefourSA Kart ile</span>
+//   <span class="... text-price-old">249,90 TL</span>
+//   <span class="... text-price-main">139,95 TL</span>
+// The label says both numbers belong to a price that needs the chain's loyalty card.
+// A shopper without that card pays neither, so a card carrying the label is skipped
+// entirely (owner's rule, 24 Dec 2026: publish the unconditional price only, never the
+// lower of the two). A card without the label prints one plain price, and that is the
+// row we publish. A promo note beside it ("2. ürüne %70 indirim") is not a condition on
+// this item's own price, so it does not block the row.
 const text = (s) => String(s || '')
   .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+  .replace(/<[^>]+>/g, ' ')
   .replace(/\s+/g, ' ').trim();
 const numOf = (s) => {
   const m = String(s || '').match(/([\d.]+),(\d{2})/);
   return m ? Number(m[1].replace(/\./g, '') + '.' + m[2]) : null;
+};
+const attr = (tag, name) => {
+  const m = String(tag).match(new RegExp(name + '="([^"]*)"'));
+  return m ? m[1] : '';
 };
 
 export function parseCarrefoursa(html) {
   const h = String(html || '');
   const items = [];
   const seen = new Set();
-  // The whole price element is the anchor, so the card around it is read from a
-  // window that starts before it: the title, image and product link all sit above.
-  const anchors = [...h.matchAll(/<span class="item-price[^"]*"[^>]*content="([\d.]+)"[^>]*itemprop="price"/g)];
-  for (const m of anchors) {
-    const at = m.index;
-    const before = h.slice(Math.max(0, at - 4000), at);
-    const after = h.slice(at, at + 4000);
-    const idMatch = (before.match(/id="(\d{5,})"/g) || []).pop();
-    const productId = idMatch ? idMatch.replace(/\D/g, '') : null;
-    if (!productId || seen.has(productId)) continue;
-    seen.add(productId);
-    const titleNode = (before.match(/<h3 class="item-name"[^>]*>([^<]+)<\/h3>/g) || []).pop() || '';
-    const title = text(titleNode.replace(/<[^>]+>/g, ''));
-    const hrefNode = (before.match(/<a href="([^"]+)"[^>]*class="product-return"/g) || []).pop() || '';
-    const href = (hrefNode.match(/href="([^"]+)"/) || [])[1] || '';
-    const imgNode = (before.match(/<img[^>]*src="(https:\/\/images\.csfour\.com[^"]+)"/g) || []).pop() || '';
-    const img = (imgNode.match(/src="([^"]+)"/) || [])[1] || '';
-    const price = Number(m[1]);
-    // The struck-through price sits immediately above the price element, inside the
-    // same card. The window stops before any other price element, so a card that
-    // prints one price cannot inherit the previous card's struck number.
-    const near = h.slice(Math.max(0, at - 700), at);
-    // The struck number is split by its own span ("524," + "95 TL"), so the two
-    // halves are read together rather than as one text run.
-    const struck = !/itemprop="price"/.test(near) ? near.match(/priceLineThrough[^>]*>\s*([\d.]+),[\s\S]{0,120}?(\d{2})\s*TL/) : null;
-    const oldPrice = struck ? Number(struck[1].replace(/\./g, '') + '.' + struck[2]) : null;
-    const brand = (after.match(/data-item_brand="([^"]*)"/) || [])[1] || '';
-    const category = (after.match(/data-item_category\s*=\s*"([^"]*)"/) || [])[1] || '';
-    const unit = (title.match(/(\d+\s*(?:kg|gr|g|l|lt|ml|cl|adet|li|lu)\b.*)$/i) || [])[1] || '';
+  let cardConditional = 0;
+  const cards = [...h.matchAll(/<article[^>]*data-product-index="(\d+)"[\s\S]*?<\/article>/g)];
+  for (const c of cards) {
+    const block = c[0];
+    const linkTag = (block.match(/<a[^>]*title="[^"]*"[^>]*>/) || [''])[0];
+    const title = text(attr(linkTag, 'title'));
+    const href = attr(linkTag, 'href');
+    const imgTag = (block.match(/<img[^>]*>/) || [''])[0];
+    const srcset = attr(imgTag, 'srcset').split(',')[0].trim().split(' ')[0];
+    const image = srcset || attr(imgTag, 'src');
+    const main = (block.match(/text-price-main[^>]*>([^<]*)</) || [])[1] || '';
+    const old = (block.match(/text-price-old[^>]*>([^<]*)</) || [])[1] || '';
+    if (/text-price-card-label/.test(block)) { cardConditional++; continue; }
+    const price = numOf(main);
     if (!title || !Number.isFinite(price) || price <= 0) continue;
+    const id = (href.match(/-(\d{5,})$/) || [])[1] || href;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const oldPrice = numOf(old);
+    const unit = (title.match(/(\d+\s*(?:kg|gr|g|l|lt|ml|cl|adet|li|lu)\b.*)$/i) || [])[1] || '';
     items.push({
-      id: productId,
+      id,
       title,
-      brand: text(brand),
+      brand: '',
       unit: text(unit),
       price,
       was: oldPrice && oldPrice > price ? oldPrice : null,
-      category: text(category),
-      image: img,
-      url: href ? (href.startsWith('http') ? href : 'https://www.carrefoursa.com' + href) : '',
+      category: '',
+      image,
+      url: href ? new URL(href, 'https://www.carrefoursa.com').href : '',
+      card_price: null,
     });
   }
-  return { items, cards: anchors.length };
+  return { items, cards: cards.length, card_conditional: cardConditional, unpriced: cardConditional };
 }
