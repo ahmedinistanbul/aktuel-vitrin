@@ -5087,6 +5087,11 @@ for (const [b, obj] of [...imgByLetter.entries()].sort()) {
   imgN += Object.keys(obj).length;
 }
 console.log(`image index: ${imgByLetter.size} files, ${Math.round(imgBytes / 1024)} KB, largest ${Math.round(imgMax / 1024)} KB, ${imgN} offers with a picture`);
+// The origin every page declares as itself, published for the Functions: an offer page
+// rendered at the edge and a language page rewritten by the middleware both need the
+// configured origin, not the host the request happened to arrive on. Without this a
+// preview URL or a second host declares itself canonical and splits the index.
+writeFileSync('dist/data/site.json', JSON.stringify({ origin: SITE }).replace(/</g, '\\u003c'));
 writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 const lastmodOf = (route) => {
   if (route && route.kind === 'store') return String(lastReadAtOf(route.store) || data.generated_at).slice(0, 10);
