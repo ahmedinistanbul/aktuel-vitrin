@@ -14,10 +14,12 @@ const check = (name, got, want) => {
   if (ok) pass++; else fail.push(`${name}: got ${JSON.stringify(got)} want ${JSON.stringify(want)}`);
 };
 
-// A real chain that has merged and carries no reader key yet: the state every chain is
-// in on the day this ships. It must not read as changed.
-check('a state with no reader is not due', readerDue('bim').due, false);
-check('a state with no reader reports no stored reader', readerDue('bim').stored, null);
+// A real chain, read against whatever its state actually holds. The first version of this
+// asserted the state carried no reader - true only until the first run with this code
+// wrote one, which is exactly what happened, and the test then failed on a correct state.
+// The contract is what matters: no stored reader, or the current one, is not a change.
+check('a chain whose reader is absent or current is not due', readerDue('bim').due, false);
+check('a stored reader is either absent or the current hash', [null, readerHash('bim')].includes(readerDue('bim').stored), true);
 
 // Missing is not changed, in both directions.
 check('no stored reader is not a change', readerDueFrom(undefined, 'abc'), false);
