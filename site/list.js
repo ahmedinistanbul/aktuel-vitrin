@@ -10,7 +10,7 @@
   // Russian had no entry here, so S was undefined on /ru/list/ and the page threw
   // "Cannot read properties of undefined (reading 'count')" before painting anything:
   // the list page was a blank block with a heading (measured 22 Dec).
-  var S = {
+  var S_ALL = {
     ar: { empty: 'قائمتك فارغة. أضف منتجات من أي عرض بزر + .', browse: 'اتفرج على عروض النهاردة', remove: 'حذف', less: 'أنقص', more: 'أضف واحداً',
           perChain: 'تكلفة القائمة في كل متجر', cheapest: 'الأرخص', missing: 'ينقصه {n}', complete: 'كل الأصناف متوفرة',
           clear: 'إفراغ القائمة', share: 'شارك على واتساب', copy: 'انسخ رابط القائمة', copied: 'تم نسخ الرابط', soon: 'ينتهي قريباً', shareText: 'قائمتي من عروض هذا الأسبوع:', count: { one: 'صنف واحد', many: '{n} صنف' }, qty: { one: 'قطعة واحدة', many: '{n} قطعة' }, nudge: { one: 'صنف واحد في قائمتك ينتهي عرضه خلال يومين أو أقل.', many: '{n} صنفاً في قائمتك ينتهي عرضه خلال يومين أو أقل.' }, noComplete: 'لا يوجد متجر واحد فيه كل الأصناف - الأرقام أدناه لما يوفره كل متجر.', each: 'الحبة',
@@ -31,7 +31,37 @@
           clear: 'Очистить список', share: 'Поделиться в WhatsApp', copy: 'Скопировать ссылку', copied: 'Ссылка скопирована', soon: 'Скоро закончится', shareText: 'Мой список из акций этой недели:', count: { one: '1 товар', many: '{n} товаров' }, qty: { one: '1 шт.', many: '{n} шт.' }, nudge: { one: 'У одного товара в списке акция заканчивается в течение двух дней.', many: 'У {n} товаров в списке акция заканчивается в течение двух дней.' }, noComplete: 'Нет магазина, где есть всё из списка: суммы ниже покрывают то, что есть в каждом.', each: 'шт.',
           addedAt: 'Добавлено по {price} {day}', sameSince: 'цена не изменилась', upSince: 'выросла на {amt} ({pct}%)', downSince: 'упала на {amt} ({pct}%)',
           cmpTitle: 'Тот же товар в других сетях', cmpNone: 'Сегодня эту же упаковку не продаёт ни одна другая сеть', cmpHere: 'из вашего списка' },
-  }[LANG];
+    de: { empty: 'Ihre Liste ist leer. Fügen Sie Produkte über die + Taste aus jedem Angebot hinzu.', browse: 'Heutige Angebote ansehen', remove: 'Entfernen', less: 'Eins weniger', more: 'Eins mehr',
+          perChain: 'Was diese Liste bei jedem Markt kostet', cheapest: 'Am günstigsten', missing: '{n} fehlen', complete: 'hat alles',
+          clear: 'Liste leeren', share: 'Auf WhatsApp teilen', copy: 'Link zur Liste kopieren', copied: 'Link kopiert', soon: 'Endet bald', shareText: 'Meine Liste aus den Angeboten dieser Woche:', count: { one: '1 Artikel', many: '{n} Artikel' }, qty: { one: '1 Stück', many: '{n} Stück' }, nudge: { one: '1 Artikel auf Ihrer Liste endet in zwei Tagen oder weniger.', many: '{n} Artikel auf Ihrer Liste enden in zwei Tagen oder weniger.' }, noComplete: 'Kein einzelner Markt hat alles auf dieser Liste - die Summen unten decken ab, was jeder führt.', each: 'Stück',
+          addedAt: 'Hinzugefügt für {price} am {day}', sameSince: 'Preis unverändert', upSince: '{amt} teurer ({pct}%)', downSince: '{amt} günstiger ({pct}%)',
+          cmpTitle: 'Dasselbe Produkt bei anderen Ketten', cmpNone: 'Keine andere Kette führt heute dieselbe Packung', cmpHere: 'das von Ihrer Liste' },
+    fr: { empty: "Votre liste est vide. Ajoutez des produits depuis n'importe quelle offre avec le bouton +.", browse: 'Voir les offres du jour', remove: 'Retirer', less: 'Un de moins', more: 'Un de plus',
+          perChain: 'Ce que cette liste coûte dans chaque magasin', cheapest: 'Le moins cher', missing: '{n} manquants', complete: 'tout y est',
+          clear: 'Vider la liste', share: 'Partager sur WhatsApp', copy: 'Copier le lien de la liste', copied: 'Lien copié', soon: 'Bientôt terminé', shareText: 'Ma liste des offres de cette semaine :', count: { one: '1 article', many: '{n} articles' }, qty: { one: '1 unité', many: '{n} unités' }, nudge: { one: '1 article de votre liste se termine dans deux jours ou moins.', many: '{n} articles de votre liste se terminent dans deux jours ou moins.' }, noComplete: "Aucun magasin n'a tout ce qui figure sur cette liste - les totaux ci-dessous couvrent ce que chacun propose.", each: 'unité',
+          addedAt: 'Ajouté à {price} le {day}', sameSince: 'prix inchangé', upSince: 'en hausse de {amt} ({pct}%)', downSince: 'en baisse de {amt} ({pct}%)',
+          cmpTitle: 'Le même produit dans d\u2019autres enseignes', cmpNone: "Aucune autre enseigne ne propose le même paquet aujourd'hui", cmpHere: 'celui de votre liste' },
+    es: { empty: 'Su lista está vacía. Añada productos desde cualquier oferta con el botón +.', browse: 'Ver las ofertas de hoy', remove: 'Quitar', less: 'Uno menos', more: 'Uno más',
+          perChain: 'Lo que cuesta esta lista en cada tienda', cheapest: 'Más barato', missing: 'faltan {n}', complete: 'lo tiene todo',
+          clear: 'Vaciar la lista', share: 'Compartir en WhatsApp', copy: 'Copiar el enlace de la lista', copied: 'Enlace copiado', soon: 'Termina pronto', shareText: 'Mi lista de las ofertas de esta semana:', count: { one: '1 artículo', many: '{n} artículos' }, qty: { one: '1 unidad', many: '{n} unidades' }, nudge: { one: '1 artículo de su lista termina en dos días o menos.', many: '{n} artículos de su lista terminan en dos días o menos.' }, noComplete: 'Ninguna tienda sola tiene todo lo de esta lista: los totales de abajo cubren lo que tiene cada una.', each: 'unidad',
+          addedAt: 'Añadido a {price} el {day}', sameSince: 'precio sin cambios', upSince: 'sube {amt} ({pct}%)', downSince: 'baja {amt} ({pct}%)',
+          cmpTitle: 'El mismo producto en otras cadenas', cmpNone: 'Hoy ninguna otra cadena tiene el mismo paquete', cmpHere: 'el de su lista' },
+    fa: { empty: 'فهرست شما خالی است. از هر پیشنهادی با دکمه + کالا اضافه کنید.', browse: 'پیشنهادهای امروز را ببینید', remove: 'حذف', less: 'یکی کمتر', more: 'یکی بیشتر',
+          perChain: 'هزینه این فهرست در هر فروشگاه', cheapest: 'ارزان‌ترین', missing: '{n} کم است', complete: 'همه‌چیز هست',
+          clear: 'خالی کردن فهرست', share: 'اشتراک در واتس‌اپ', copy: 'کپی پیوند فهرست', copied: 'پیوند کپی شد', soon: 'به‌زودی تمام می‌شود', shareText: 'فهرست من از پیشنهادهای این هفته:', count: { one: '۱ کالا', many: '{n} کالا' }, qty: { one: '۱ عدد', many: '{n} عدد' }, nudge: { one: '۱ کالای فهرست شما تا دو روز یا کمتر تمام می‌شود.', many: '{n} کالای فهرست شما تا دو روز یا کمتر تمام می‌شود.' }, noComplete: 'هیچ فروشگاهی همه فهرست را ندارد - جمع‌های زیر آنچه هر فروشگاه دارد را پوشش می‌دهند.', each: 'عدد',
+          addedAt: 'با {price} در {day} اضافه شد', sameSince: 'قیمت تغییر نکرده', upSince: '{amt} گران‌تر ({pct}%)', downSince: '{amt} ارزان‌تر ({pct}%)',
+          cmpTitle: 'همان کالا در زنجیره‌های دیگر', cmpNone: 'امروز هیچ زنجیره دیگری همین بسته را ندارد', cmpHere: 'همان که در فهرست شماست' },
+    ur: { empty: 'آپ کی فہرست خالی ہے۔ کسی بھی پیشکش سے + بٹن سے مصنوعات شامل کریں۔', browse: 'آج کی پیشکشیں دیکھیں', remove: 'ہٹائیں', less: 'ایک کم', more: 'ایک زیادہ',
+          perChain: 'ہر دکان میں اس فہرست کی لاگت', cheapest: 'سب سے سستا', missing: '{n} کم ہیں', complete: 'سب کچھ موجود',
+          clear: 'فہرست خالی کریں', share: 'واٹس ایپ پر شیئر کریں', copy: 'فہرست کا لنک کاپی کریں', copied: 'لنک کاپی ہو گیا', soon: 'جلد ختم ہو رہا ہے', shareText: 'اس ہفتے کی پیشکشوں سے میری فہرست:', count: { one: '1 چیز', many: '{n} چیزیں' }, qty: { one: '1 عدد', many: '{n} عدد' }, nudge: { one: 'آپ کی فہرست کی 1 چیز دو دن یا کم میں ختم ہو رہی ہے۔', many: 'آپ کی فہرست کی {n} چیزیں دو دن یا کم میں ختم ہو رہی ہیں۔' }, noComplete: 'کوئی ایک دکان یہ پوری فہرست نہیں رکھتی - نیچے کے اعداد و شمار ہر دکان کا سامان بتاتے ہیں۔', each: 'فی عدد',
+          addedAt: '{day} کو {price} پر شامل کیا', sameSince: 'قیمت وہی ہے', upSince: '{amt} زیادہ ({pct}%)', downSince: '{amt} کم ({pct}%)',
+          cmpTitle: 'یہی مصنوع دیگر چینز میں', cmpNone: 'آج کوئی اور چین یہی پیک نہیں رکھتی', cmpHere: 'جو آپ کی فہرست میں ہے' },
+  };
+  // A language with no entry here made S undefined and the first plural() call threw
+  // "Cannot read properties of undefined": on de, es, fa, fr and ur the list page was a
+  // skeleton that never filled, and syncBar() threw on every page of that language. All
+  // nine languages have their own words now; the fallback is the belt to that braces.
+  var S = S_ALL[LANG] || S_ALL.en;
 
   var NAMES = { bim: 'BİM', sok: 'Şok', bizimtoptan: 'Bizim Toptan', happy: 'Happy Center', mopas: 'Mopaş', migros: 'Migros', gratis: 'Gratis', a101: 'A101', carrefoursa: 'CarrefourSA', tarimkredi: 'Tarım Kredi', hakmar: 'Hakmar' };
   var ORDER = ['bim', 'sok', 'bizimtoptan', 'happy', 'mopas', 'migros', 'gratis', 'a101', 'carrefoursa', 'tarimkredi', 'hakmar'];
