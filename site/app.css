@@ -366,6 +366,7 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 .offer-price .price-big .cur { font-size: var(--t-lg); font-weight: 700; color: var(--brand); }
 .offer-price .old { font-size: var(--t-md); color: var(--muted); text-decoration: line-through; }
 .offer-price .save { background: var(--disc-bg); color: var(--disc); border-radius: 8px; font-size: var(--t-sm); font-weight: 800; padding: 3px 7px; }
+.offer-price .savelira { font-size: var(--t-sm); font-weight: 700; color: var(--disc); white-space: nowrap; }
 .offer-end { display: flex; align-items: center; gap: 5px; margin-top: 6px; font-size: var(--t-sm); font-weight: 600; color: var(--muted); }
 /* The outbound button stays in the flow: a fixed or sticky bar covers the last
    facts row at some scroll positions, and that row is the validity date. */
