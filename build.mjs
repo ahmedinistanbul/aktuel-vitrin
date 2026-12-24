@@ -4926,19 +4926,49 @@ for (const e of wordIndex.values()) e.top.sort((a, b) => a[2] - b[2]);
 let aliasGroups = 0, aliasKeys = 0;
 try {
   const aliasFile = JSON.parse(readFileSync('data/aliases.json', 'utf8'));
+  // The search index keeps words of three letters and up, so the Turkish names that are
+  // shorter - "su" (water), "et" (meat), "un" (flour) - are not keys in it at all. The
+  // water group therefore had no Turkish shelf and fell back to the English "water",
+  // which is how the Arabic word for water opened on 7 cosmetics. This second map is
+  // only for alias groups; the search index itself is unchanged.
+  let shortIndex = null;
+  const shortLookup = (w) => {
+    const k = FOLD(w);
+    if (!k) return null;
+    if (shortIndex === null) {
+      shortIndex = new Map();
+      for (const o of data.offers) {
+        const toks = new Set(FOLD([o.title, o.brand, o.category].filter(Boolean).join(' ')).split(' ').filter((x) => x.length > 0 && x.length < 3));
+        for (const t of toks) {
+          if (!shortIndex.has(t)) shortIndex.set(t, { n: 0, ids: [] });
+          const e = shortIndex.get(t);
+          e.n++;
+          e.ids.push(o.id);
+        }
+      }
+    }
+    const hit = shortIndex.get(k);
+    return hit ? { n: hit.n, top: hit.ids.map((id) => { const o = data.offers.find((x) => x.id === id); return [id, o.title, o.price, o.store, o.unit || '', thumbFileOf(o) || '']; }) } : null;
+  };
   for (const g of aliasFile.groups || []) {
     const rows = new Map();
-    for (const k of [...(g.tr || []), ...(g.ar || []), ...(g.en || []), ...(g.ru || [])]) {
+    // The Turkish names own the shelf; a name in another language is only how a shopper
+    // reaches it. "pasta" is the English word for this group and also a Turkish word for
+    // cake, so when every key contributed its own offers the group held 28 cakes and the
+    // Arabic معكرونة opened on them. Foreign keys still resolve, they never add a row.
+    // A group with no Turkish name has nothing better to offer, so it keeps the old way.
+    const own = (g.tr || []).length ? g.tr : [...(g.ar || []), ...(g.en || []), ...(g.ru || [])];
+    for (const k of own) {
       // "bebek bezi" is two index keys, never one: looking up the phrase alone found
       // nothing, so the Arabic name for nappies pointed at an empty shelf. The rows a
       // phrase means are the offers that carry every one of its words.
-      const full = wordIndex.get(FOLD(k));
+      const full = wordIndex.get(FOLD(k)) || shortLookup(k);
       if (full) { for (const row of full.top) rows.set(row[0], row); continue; }
       const parts = FOLD(k).split(' ').filter(Boolean);
       if (parts.length < 2) continue;
       let shared = null;
       for (const w of parts) {
-        const e = wordIndex.get(w);
+        const e = wordIndex.get(w) || shortLookup(w);
         if (!e) { shared = null; break; }
         const ids = new Set(e.top.map((r) => r[0]));
         shared = shared === null ? ids : new Set([...shared].filter((id) => ids.has(id)));
