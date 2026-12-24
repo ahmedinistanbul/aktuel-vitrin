@@ -1538,7 +1538,12 @@ async function pushStatus() {
   // it only after every step has run: a status that can never describe the run that
   // produced it is one run behind for ever.
   const inFlight = runForStatus({ ...run, duration_ms: Date.now() - started });
-  const log = [...lastRuns(49).map(runForStatus), inFlight];
+  // The list is written newest-first because that is how every reader reads it: the
+  // admin table takes runs[0] as the newest, and on 24 Dec it showed 19 December as
+  // the newest run while this write was current. lastRuns() returns the run log in
+  // append order, oldest first, so it is reversed here - once, in the writer, rather
+  // than teaching each reader a different order.
+  const log = [inFlight, ...lastRuns(49).map(runForStatus).reverse()];
   // No `pipeline` block: it was written here on every run and served by nothing -
   // /api/ingest-status.json builds its own shape from chains, freshness and runs -
   // and its ok flag was computed with steps.every(ok) while the status step itself
