@@ -27,6 +27,9 @@ import { gunzipSync } from 'node:zlib';
 globalThis.self = globalThis;
 createRequire(import.meta.url)('./site/lexicon.js');
 const LEX = globalThis.AVLEX;
+// The card-price line, from the same table the offer page and the tests read.
+createRequire(import.meta.url)('./site/cardprice.js');
+const AVCARD = globalThis.AVCARD;
 
 // A glyph the fonts do not carry is invisible until a shopper reads a word in a
 // fallback face, so the build refuses to run when a character the catalogue or the
@@ -187,7 +190,7 @@ const ASSET_V = (() => {
     return out;
   };
   const functionsJs = walkFunctions('functions').sort();
-  return createHash('sha1').update(['site/app.css', 'site/vitrin.css', 'site/app.js', 'site/lexicon.js', 'site/sheets.js', 'site/list.js', 'site/searchmatch.js', 'site/search.js', 'site/consent.js', 'scripts/unitprice.mjs', 'site/chat.css', 'site/sw.js',
+  return createHash('sha1').update(['site/app.css', 'site/vitrin.css', 'site/app.js', 'site/lexicon.js', 'site/sheets.js', 'site/list.js', 'site/searchmatch.js', 'site/search.js', 'site/cardprice.js', 'site/consent.js', 'scripts/unitprice.mjs', 'site/chat.css', 'site/sw.js',
    'site/fonts/manrope-latin.woff2', 'site/fonts/manrope-latin-ext.woff2', 'site/fonts/noto-arabic-400.woff2', 'site/fonts/noto-arabic-700.woff2'].concat(functionsJs)
     .map((f) => { try { return readFileSync(f, 'utf8'); } catch { return ''; } }).join('\n')).digest('hex').slice(0, 8);
 })();
@@ -2084,6 +2087,7 @@ function cardHTML(o, lang, opts = {}) {
 <div class="thumb${img ? '' : ' noimg'}">${discNum ? `<span class="disc">\u2212${discNum}%</span>` : ''}<button class="addbtn" type="button" data-add="${esc(o.id)}" aria-label="${esc(t.addToList)}">+</button><span class="store ${o.store}"${badgeStyle(o.store)}>${esc(badgeName(o))}</span>${o.store === 'bizimtoptan' ? `<span class="caselab">${esc(t.casePrice)}</span>` : ''}${img}${ph}</div>
 <div class="body">${o.brand ? `<div class="brandline">${esc(o.brand)}</div>` : ''}<h2 class="title">${esc(o.title)}</h2>${o.unit ? `<div class="unit">\u2066${esc(o.unit)}\u2069</div>` : ''}
 <div class="prices"><span class="price"><span class="num">${esc(pr.num)}</span><span class="cur">${pr.cur}</span></span>${oldNum ? `<span class="old">${money(oldNum, lang)}</span>` : ''}</div>
+${AVCARD.cardLine(o, lang, (v) => money(v, lang))}
 ${(() => {
   const ph = dm ? phD : priceDeltaOf(o);
   if (!ph || ph.delta === null) return '';
@@ -2764,6 +2768,8 @@ function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead
     endsOn: t.endsOn, priceReadOn: t.priceReadOn, weekEnd: WEEK_END, filterWord: t.filter, addToList: t.addToList, noSize: t.noSize,
     qTitle: t.qTitle, qCount: t.qCount, qShown: t.qShown, qNone: t.qNone, qMore: t.qMore, qMoreBtn: t.qMoreBtn,
     qFallback: t.qFallback, qStartCat: t.qStartCat, qClear: t.qClear, qNear: t.qNear,
+    // The card price label, in the visitor's language, for the cards the page draws.
+    cardPrice: AVCARD.label(lang), cardPriceNote: AVCARD.sentence(lang),
   }).replace(/</g, '\\u003c');
   // The counts are the whole set the page belongs to, not the slice on this page:
   // "Şok 0" on page 2 of a list that holds 537 Şok offers is a false zero, and a
@@ -2957,6 +2963,7 @@ ${scope === 'cat' ? '' : `<div class="chips">${catChips}</div>`}
 <script id="ui-strings" type="application/json">${ui}</script>
 
 <script src="${asset('lexicon.js')}" defer></script>
+<script src="${asset('cardprice.js')}" defer></script>
 <script type="module" src="${asset('unitprice.js')}"></script>
 <script src="${asset('app.js')}" defer></script>
 <script src="${asset('searchmatch.js')}" defer></script>
@@ -4127,6 +4134,9 @@ copyFileSync('site/app.css', 'dist/assets/app.css');
 copyFileSync('site/vitrin.css', 'dist/assets/vitrin.css');
 copyFileSync('site/app.js', 'dist/assets/app.js');
 copyFileSync('site/lexicon.js', 'dist/assets/lexicon.js');
+// The card-price renderer, so the card and the offer page read one table of labels
+// instead of a copy each.
+copyFileSync('site/cardprice.js', 'dist/assets/cardprice.js');
 copyFileSync('site/list.js', 'dist/assets/list.js');
 copyFileSync('site/consent.js', 'dist/assets/consent.js');
 // The search page's own script. The page referenced it before the build copied it,
@@ -4837,7 +4847,7 @@ if (!SHARDS_READY) console.log('offer pages: no shard set was written, writing t
 
 // The offers the pages filter over, as one cacheable file instead of inline in every
 // page. Same fields the inline payload used to carry, so nothing downstream changes.
-const PAGE_FIELDS = ['id', 'title', 'brand', 'unit', 'price', 'old_price', 'discount_pct', 'store', 'category', 'image', 'valid', 'source', 'price_stamped', 'unit_price'];
+const PAGE_FIELDS = ['id', 'title', 'brand', 'unit', 'price', 'old_price', 'discount_pct', 'store', 'category', 'image', 'valid', 'source', 'price_stamped', 'unit_price', 'card_price'];
 const slimAll = data.offers.map((o) => {
   const out = {};
   for (const k of PAGE_FIELDS) if (o[k] !== undefined && o[k] !== null) out[k] = o[k];
@@ -5944,6 +5954,7 @@ ${NAV_TOGGLE(lang)}</div></header>
 ${legalLinks(lang)}
 </div></footer>
 <script src="${asset('lexicon.js')}" defer></script>
+<script src="${asset('cardprice.js')}" defer></script>
 <script src="${asset('app.js')}" defer></script>
 <script src="${asset('sheets.js')}" defer></script>
 <script src="${asset('list.js')}" defer></script>

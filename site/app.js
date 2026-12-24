@@ -209,6 +209,10 @@
   function cardV2(o) {
     var lang = document.documentElement.lang || 'ar';
     var save = (o.old_price && Number(o.old_price) > Number(o.price)) ? Number(o.old_price) - Number(o.price) : 0;
+    // The card price comes from the one renderer in site/cardprice.js, which owns the
+    // labels and the rule that it is shown only below the shelf price. Nothing here
+    // builds that markup, so the label cannot drift into a second copy.
+    var cardLine = (window.AVCARD && window.AVCARD.cardLine) ? window.AVCARD.cardLine(o, lang, moneyNum) : '';
     var href = OFFER_BASE + o.id + '/';
     var src = img(o);
     var up = o.unit_price ? '\u2066' + esc(moneyNum(o.unit_price.value)) + ' \u20BA/' + esc(o.unit_price.unit) + '\u2069' : '';
@@ -226,6 +230,7 @@
       (save > 0 ? '<div class="saving num">' + esc((SAVE_L[lang] || SAVE_L.en) + ' ' + money(save)) + '</div>' : '') +
       '<div class="price__row"><span class="price__now num">' + esc(moneyNum(o.price)) + '</span><span class="price__cur">\u20BA</span>' +
       (o.old_price ? '<span class="price__was num">' + esc(moneyNum(o.old_price)) + ' \u20BA</span>' : '') + '</div>' +
+      cardLine +
       (up ? '<div class="price__unit num">' + up + '</div>' : '') +
       '</div><button class="add" type="button" data-add="' + esc(o.id) + '" aria-label="' + esc(T.addToList || '') + '">+</button></div>' +
       '</div></article>';
@@ -241,6 +246,7 @@
       (o.unit ? '<div class="unit">' + '\u2066' + esc(o.unit) + '\u2069' + '</div>' : '') +
       '<div class="prices"><span class="price"><span class="num">' + esc(moneyNum(o.price)) + '</span><span class="cur">\u20BA</span></span>' +
       (o.old_price ? '<span class="old">' + money(o.old_price) + '</span>' : '') + '</div>' +
+      ((window.AVCARD && window.AVCARD.cardLine) ? window.AVCARD.cardLine(o, document.documentElement.lang || 'ar', moneyNum) : '') +
       (o.unit_price ? '<div class="unitp">' + '\u2066' + esc(moneyNum(o.unit_price.value)) + ' \u20BA/' + esc(o.unit_price.unit) + '\u2069' + '</div>'
         : (o.unit ? '' : '<div class="unitp muted">' + esc(T.noSize || '') + '</div>')) +
       (end ? '<div class="meta endline"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>' + esc(end) + '</div>' : '') +

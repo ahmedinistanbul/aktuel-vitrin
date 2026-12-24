@@ -217,6 +217,13 @@ jobs:
       - name: Degraded run tests
         run: node scripts/tests/degraded.test.mjs
 
+      # A card price is the price paid with the store's own card, not a saving. It is
+      # shown with its own label in all nine languages, excluded from every comparison
+      # and from every cheapest line, and never rendered as a discount. This pins those
+      # rules on the source contract.
+      - name: Card price tests
+        run: node scripts/tests/cardprice.test.mjs
+
       - name: Pipeline
         if: steps.guard.outputs.skip != 'true'
         env:

@@ -22,6 +22,12 @@
 //   6. the full og: and twitter: set.
 // Names and opening lines are read from /data/offer-ui.json, which the build writes from
 // the same tables it uses for the built pages: one source, so the two cannot disagree.
+// The card-price renderer, the same file the browser loads. It owns the nine labels
+// and the nine sentences; this module reads the global it installs rather than keeping
+// a second copy of the owner's wording, which is how two versions of a label appear.
+import '../site/cardprice.js';
+const AVCARD = globalThis.AVCARD || null;
+
 const LANGS = ['ar', 'en', 'tr', 'ru', 'fa', 'de', 'fr', 'es', 'ur'];
 // The five codes the offer page carries on top of the four the site is built in.
 // They have no static pages yet, so their header links point at the English page.
@@ -77,6 +83,18 @@ LABELS.ur = { add: 'فہرست میں شامل کریں', share: 'واٹس ای�
 // the old price struck through, the price paid, then the saving and its percentage
 // side by side. A percentage alone does not say whether it is worth the trip.
 const SAVE_T = { ar: 'توفير', tr: 'Tasarruf', en: 'Save', ru: 'Экономия', de: 'Ersparnis', fr: 'Économie', es: 'Ahorro', fa: 'صرفه‌جویی', ur: 'بچت' };
+// The card price. CarrefourSA and Rossmann print a price that needs their own loyalty
+// card, and the owner's instruction was to publish it and make it clear (24 Dec). It is
+// a sentence on this page, not a badge: this is the page someone checks before driving
+// to the shop, and it must say what the price needs in order to be paid.
+const cardNote = (o, lang) => {
+  const card = Number(o && o.card_price);
+  if (!(card > 0) || !(card < Number(o.price || 0))) return '';
+  if (!AVCARD || !AVCARD.pageNote) return '';
+  // pageNote appends the lira sign itself, so it gets the number without one.
+  const num = (v) => { const t = money(v); return t.endsWith(' \u20ba') ? t.slice(0, -2) : t; };
+  return AVCARD.pageNote(o, lang, num);
+};
 
 const fmtDate = (iso, lang) => {
   const d = new Date(iso + 'T12:00:00Z');
@@ -1012,6 +1030,7 @@ ${head}
     <h1>${esc(o.title)}</h1>
     ${o.brand ? `<div class="brandline">${esc(o.brand)}</div>` : ''}
     <div class="offer-price"><span class="price-big"><span class="num">${esc(money(o.price).replace(' \u20ba', ''))}</span><span class="cur">\u20ba</span></span>${o.old_price && Number(o.old_price) > Number(o.price) ? `<span class="old">${esc(money(o.old_price))}</span><span class="save">\u2212${Math.round((1 - Number(o.price) / Number(o.old_price)) * 100)}%</span><span class="savelira">${esc(SAVE_T[lang] || SAVE_T.en)} ${esc(money(Number(o.old_price) - Number(o.price)))}</span>` : ''}</div>
+    ${cardNote(o, lang)}
     <button class="btn-add" type="button" data-add="${esc(o.id)}"><span aria-hidden="true">+</span> ${esc(L.add)}</button>
     ${cmp ? `<a class="btn-compare" href="${esc(cmpPath(cmp[0], lang))}">${esc(CMP_TITLE[lang] || CMP_TITLE.en)} <span class="num">${esc(String(cmp[1]))}</span></a>` : ''}
     <a class="btn-share" href="https://wa.me/?text=${esc(encodeURIComponent(`${o.title} \u00b7 ${money(o.price)} \u00b7 ${storeName} \u00b7 ${SITE}${offerPath(o.id)}`))}" target="_blank" rel="noopener nofollow">${esc(L.share)}</a>
