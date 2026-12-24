@@ -8,6 +8,24 @@
 // the requested language is sent, and the head says what the page actually is.
 import { handleProto } from './_proto.js';
 
+// The origin the page declares as itself is the one the build configured, not the host
+// the request arrived on. A preview deployment, a workers.dev alias or a second domain
+// serving the same page would otherwise each declare themselves canonical and split the
+// index. Read once per isolate from the file the build writes.
+let SITE_ORIGIN = '';
+let SITE_ORIGIN_AT = 0;
+async function configuredOrigin(env, fallback) {
+  if (SITE_ORIGIN_AT && Date.now() - SITE_ORIGIN_AT < 300000) return SITE_ORIGIN;
+  try {
+    const res = await env.ASSETS.fetch(new Request(new URL('/data/site.json', fallback).toString()));
+    if (res.ok) {
+      const j = await res.json();
+      if (j && j.origin) { SITE_ORIGIN = String(j.origin).replace(/\/+$/, ''); SITE_ORIGIN_AT = Date.now(); }
+    }
+  } catch (e) { /* keep the last good origin */ }
+  return SITE_ORIGIN || fallback;
+}
+
 // The price-alert button on a product page. The page itself is /alerts/
 // (functions/alerts.js) and the button is a script served by
 // functions/assets/alert-button.js; this is the one line that puts it on the page, for
@@ -212,7 +230,9 @@ export async function onRequest(context) {
   const type = res.headers.get('content-type') || '';
   if (!type.includes('text/html')) return res;
   const html = await res.text();
-  const out = renderLang(html, lang, url.origin);
+  // The canonical and the hreflang this rewrite writes name the configured origin, so a
+  // preview host serving the same file declares the real site, not itself.
+  const out = renderLang(html, lang, await configuredOrigin(context.env, url.origin));
   if (!out) return context.next();
   return withAlertButton(new Response(out, {
     status: 200,
