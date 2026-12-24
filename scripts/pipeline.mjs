@@ -1411,15 +1411,68 @@ await step('push-index', async () => {
   // only exists once the build step has run - a run without it skips the put and says so
   // rather than failing.
   if (existsSync('dist/data/shelves.json')) {
-    const shelfBytes = statSync('dist/data/shelves.json').size;
-    if (shelfBytes > 1024 * 1024) {
-      console.log(`::warning title=chat-shelves::dist/data/shelves.json is ${Math.round(shelfBytes / 1024)} KB, past the 1 MB single-key size; shelves:v1 not written`);
+    const full = readJson('dist/data/shelves.json', null);
+    const groups = (full && full.groups) || [];
+    if (!groups.length) {
+      console.log('::warning title=chat-shelves::dist/data/shelves.json carries no groups; nothing written');
     } else {
-      execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', ns, 'shelves:v1', '--path', 'dist/data/shelves.json', '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
-      console.log(`shelves:v1 written from dist/data/shelves.json (${Math.round(shelfBytes / 1024)} KB)`);
+      // One key cannot hold this: the shelf file is 1,549 KB against KV's 1 MB value, and
+      // the skipped write was a warning the run went green on twice. The keys that match a
+      // question are 93 KB together and stay in one index; the ids are packed into buckets
+      // under the 750 KB ceiling, and a bucket is read only when its shelf is the one the
+      // question landed on.
+      const CAP = 750 * 1024;
+      const buckets = [];
+      const indexGroups = [];
+      for (let i = 0; i < groups.length; i++) {
+        const g = groups[i];
+        const ids = Array.isArray(g.ids) ? g.ids : [];
+        const bytes = JSON.stringify(ids).length + 8;
+        let cur = buckets[buckets.length - 1];
+        if (!cur || cur.bytes + bytes > CAP) { cur = { bytes: 0, ids: {} }; buckets.push(cur); }
+        cur.ids[String(i)] = ids;
+        cur.bytes += bytes;
+        indexGroups.push({ keys: g.keys || [], tr: g.tr || [], cats: g.cats || [], n: ids.length, b: `shelves:v2:${buckets.length}`, i });
+      }
+      const index = {
+        v: 2,
+        built: full.built || new Date().toISOString(),
+        rule: full.rule || '',
+        buckets: buckets.map((b, k) => ({ key: `shelves:v2:${k + 1}`, bytes: b.bytes, groups: Object.keys(b.ids).length })),
+        groups: indexGroups,
+      };
+      const put = (key, path) => execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', ns, key, '--path', path, '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+      const readBack = (key) => execFileSync('npx', ['wrangler', 'kv', 'key', 'get', '--namespace-id', ns, key, '--remote', '--text'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 }).toString();
+      const written = [];
+      const writeOne = (key, path) => {
+        const bytes = statSync(path).size;
+        if (bytes > 1024 * 1024) {
+          console.log(`::warning title=chat-shelves::${key} is ${Math.round(bytes / 1024)} KB, past the 1 MB single-key size; not written`);
+          return false;
+        }
+        put(key, path);
+        // Read it back. A green run whose write was skipped is how the shelf went missing
+        // twice tonight, so the log says what the namespace actually holds, in bytes.
+        const got = readBack(key);
+        const gotBytes = Buffer.byteLength(got);
+        if (!gotBytes || Math.abs(gotBytes - bytes) > 2) {
+          console.log(`::warning title=chat-shelves::${key} read back ${gotBytes} bytes against ${bytes} written; the shelf is not what was sent`);
+          return false;
+        }
+        written.push(`${key} ${Math.round(gotBytes / 1024)} KB`);
+        return true;
+      };
+      writeJson('/tmp/chat-shelves-index.json', index);
+      writeOne('shelves:v2:index', '/tmp/chat-shelves-index.json');
+      buckets.forEach((b, k) => {
+        const path = `/tmp/chat-shelves-${k + 1}.json`;
+        writeJson(path, { v: 2, ids: b.ids });
+        writeOne(`shelves:v2:${k + 1}`, path);
+      });
+      console.log(`shelves: ${indexGroups.length} groups in ${buckets.length} bucket(s); written and read back: ${written.join(', ')}`);
     }
   } else {
-    console.log('shelves: dist/data/shelves.json not written by this build, shelves:v1 left as it was');
+    console.log('shelves: dist/data/shelves.json not written by this build, shelves left as they were');
   }
   return `chat index ${key} packed from ${offers.length} offers (published array ${published.offers.length} rows, pointer verified, site meta ${meta ? meta.offers : 'missing'})`;
 });

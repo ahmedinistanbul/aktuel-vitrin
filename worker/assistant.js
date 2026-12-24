@@ -531,10 +531,18 @@ export function offersFromPacked(packed, generated_at) {
 // chat keeps its old word matching and says so in the log rather than inventing one.
 let SHELVES_MEMO = null;
 let SHELVES_MISSING_LOGGED = false;
+// The ids a shelf opens are split across buckets: the whole shelf file is 1,549 KB and
+// a KV value takes 1 MB, so one key never reached the chat at all. The keys that match a
+// question stay in one 93 KB index; a bucket is read only when its shelf is the one the
+// question landed on, and it is kept for the life of the isolate.
+const SHELF_BUCKETS = new Map();
 export async function loadShelves(env) {
   if (SHELVES_MEMO) return SHELVES_MEMO;
   let doc = null;
-  try { doc = await env.DEALS.get('shelves:v1', 'json'); } catch (e) { doc = null; }
+  try { doc = await env.DEALS.get('shelves:v2:index', 'json'); } catch (e) { doc = null; }
+  if (!doc) {
+    try { doc = await env.DEALS.get('shelves:v1', 'json'); } catch (e) { doc = null; }
+  }
   if (!doc) {
     try {
       const r = await fetch('https://aktuel-vitrin.pages.dev/data/shelves.json');
@@ -551,6 +559,22 @@ export async function loadShelves(env) {
   }
   SHELVES_MEMO = doc;
   return doc;
+}
+
+// The offers of one shelf, from the bucket the index points at. A doc that carries its
+// ids inline (the site's own /data/shelves.json, and shelves:v1) needs none of this.
+export async function loadShelfIds(env, shelf) {
+  if (!shelf) return [];
+  if (Array.isArray(shelf.ids)) return shelf.ids;
+  if (!shelf.b) return [];
+  let bucket = SHELF_BUCKETS.get(shelf.b);
+  if (!bucket) {
+    try { bucket = await env.DEALS.get(shelf.b, 'json'); } catch (e) { bucket = null; }
+    if (bucket) SHELF_BUCKETS.set(shelf.b, bucket);
+  }
+  const ids = bucket && bucket.ids ? bucket.ids[String(shelf.i)] : null;
+  shelf.ids = Array.isArray(ids) ? ids : [];
+  return shelf.ids;
 }
 
 // The group whose keys name this question. A key matches when every one of its words
@@ -574,8 +598,11 @@ export function shelfFor(doc, question) {
       // toys included) and of "baby" (10 categories, 478). More offers used to win, so
       // the question came back with a fabric softener and a doll. Fewest categories
       // first, then fewest offers.
+      // A shelf in the split index carries its offer count in n, not its ids: the ids
+      // live in a bucket that is only read for the shelf the question landed on.
+      const countOf = (x) => (Array.isArray(x.ids) ? x.ids.length : (x.n || 0));
       const a = (g.cats || []).length, b = (best.g.cats || []).length;
-      if (a < b || (a === b && (g.ids || []).length < (best.g.ids || []).length)) best = { g, n };
+      if (a < b || (a === b && countOf(g) < countOf(best.g))) best = { g, n };
     }
   }
   return best ? best.g : null;
@@ -619,6 +646,8 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
   // below - dictionary, ranked, fallback, comparison - can only see the shelf.
   const shelves = await loadShelves(env);
   const shelf = shelfFor(shelves, question);
+  // One KV read for the shelf the question landed on, never for the other 698.
+  if (shelf && !Array.isArray(shelf.ids)) await loadShelfIds(env, shelf);
   const offers = shelf ? shelfPool(catalogue, shelf) : catalogue;
   const turns = (history || [])
     .filter((m) => m && typeof m.content === 'string' && m.content.trim())
