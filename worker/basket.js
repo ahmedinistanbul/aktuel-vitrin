@@ -23,6 +23,15 @@ const GROUP_LABEL = {
   household: { ar: 'التنظيف', en: 'cleaning', tr: 'temizlik' },
 };
 
+// A grocery basket is not a beauty counter. A 2000 TL monthly basket spent 1,100 TL of
+// it on mascara, two lipsticks and a tinted moisturiser, because the fill loop takes the
+// biggest discount in the catalogue and make-up carries the biggest ones. The shelf word
+// list is the catalogue's own, so nothing here has to guess a category.
+const COSMETIC = /(maskara|mascara|rimel|\bruj\b|lip ?gloss|allık|allik|fondoten|fondöten|kapatıcı|oje|parfüm|parfum|makyaj|bronzlaştırıcı|bronzlastirici|pudra|eyeliner|kajal|göz kalemi|kalem far|highlighter|kontür|tinted moistur|bb krem|cc krem)/i;
+const isCosmetic = (o) => o.category === 'personal-care' && COSMETIC.test(String(o.title || ''));
+// Food fills a food budget first; cleaning and paper come after it, not before.
+const FOOD_CATS = new Set(['fruits-vegetables', 'meat-deli', 'dairy-breakfast', 'bakery', 'frozen', 'pantry', 'snacks', 'drinks', 'ready-food']);
+
 // Only food and household categories can go in a basket. Clothing, toys, pets,
 // home goods, supplements and uncategorised items are browse-only.
 const BASKET_CATS = new Set(['fruits-vegetables', 'meat-deli', 'dairy-breakfast', 'bakery', 'frozen', 'pantry', 'snacks', 'drinks', 'cleaning', 'paper', 'personal-care', 'ready-food']);
@@ -80,7 +89,7 @@ export function buildBasket(offers, opts) {
   const dropCats = new Set();
   for (const g of dropGroups) for (const c of GROUPS[g]) dropCats.add(c);
 
-  const usable = offers.filter((o) => o && o.price > 0 && o.title && BASKET_CATS.has(o.category) && !avoid.has(o.category) && !dropCats.has(o.category) && (!onlyStore || o.store === onlyStore));
+  const usable = offers.filter((o) => o && o.price > 0 && o.title && BASKET_CATS.has(o.category) && !avoid.has(o.category) && !dropCats.has(o.category) && !isCosmetic(o) && (!onlyStore || o.store === onlyStore));
 
   const byGroup = {};
   for (const [g, cats] of Object.entries(GROUPS)) {
@@ -126,9 +135,14 @@ export function buildBasket(offers, opts) {
 
   // spend what is left rather than leaving the budget idle
   if (budget > 0) {
-    const rest = usable.filter((o) => !used.has(o.id) && o.price <= cap).sort((a, b) => (b.discount_pct || 0) - (a.discount_pct || 0));
+    const rest = usable.filter((o) => !used.has(o.id) && o.price <= cap)
+      .sort((a, b) => (FOOD_CATS.has(b.category) - FOOD_CATS.has(a.category)) || (b.discount_pct || 0) - (a.discount_pct || 0));
+    const careCap = period === 'day' ? 1 : 2;
     for (const o of rest) {
       if (picked.length >= 26) break;
+      // Personal care is part of a shop, not a quarter of it: past the plan's own
+      // household slots, the leftover budget goes to food.
+      if (o.category === 'personal-care' && picked.filter((x) => x.category === 'personal-care').length >= careCap) continue;
       if (total + o.price > budget * 0.98) continue;
       picked.push({ ...o, group: Object.keys(GROUPS).find((g) => GROUPS[g].includes(o.category)) || 'pantry' });
       used.add(o.id);
@@ -256,7 +270,9 @@ export function parseIntentLocal(message) {
   if (/(atıştırma|snack|سناك)/.test(t)) drop_groups.push('snacks');
   const add_groups = [];
   if (/(kahvaltı|breakfast|فطار|إفطار)/.test(t)) add_groups.push('dairy');
-  const only_store = /şok|sok|شوك/.test(t) ? 'sok'
+  // "شوكولاتة" (chocolate) carries the chain's Arabic name inside it, and a chocolate
+  // basket was built from Şok alone. The name has to be a word of its own.
+  const only_store = /(^|[^\p{L}])(şok|sok)([^\p{L}]|$)|(^|\s)شوك(\s|$)/u.test(t) ? 'sok'
     : /\bbim\b|bİm|بيم/.test(t) ? 'bim'
     : /bizim\s?toptan|بيزيم/.test(t) ? 'bizimtoptan'
     : /happy\s?center|\bhappy\b|هابي/.test(t) ? 'happy' : null;
