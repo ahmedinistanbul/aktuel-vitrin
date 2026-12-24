@@ -1,17 +1,17 @@
 {
  "chain": "hakmarexpress",
  "source_url": "https://hakmarexpress.com.tr/kataloglar",
- "catalog": "Kırtasiye Kataloğu; 22 Aralık 2026-4 Ocak 2027; Perşembe Aktüel Ürünler; 10 Aralık 2026; 17 Aralık 2026; 24 Aralık 2026; 31 Aralık 2026; Haftanın Fırsatları",
+ "catalog": "Kırtasiye Kataloğu; 22 Aralık 2026-4 Ocak 2027; Perşembe Aktüel Ürünler; 17 Aralık 2026; 24 Aralık 2026; 31 Aralık 2026; Haftanın Fırsatları",
  "valid_until": "2027-01-20",
- "read_at": "2026-12-23T03:59:17Z",
+ "read_at": "2026-12-24T04:46:51Z",
  "read_by": "PDF text layer, two independent readers (PyMuPDF, pdftotext -raw)",
  "method": "pdf-text",
  "partial": true,
  "stats": {
-  "offers_read": 259,
-  "published": 241,
+  "offers_read": 226,
+  "published": 208,
   "dropped_unreadable": 18,
-  "pictures": 183,
+  "pictures": 150,
   "catalogues": [
    {
     "header": "Kırtasiye Kataloğu",
@@ -32,14 +32,6 @@
    {
     "header": "Perşembe Aktüel Ürünler",
     "group": "Salı Aktüel Ürünler",
-    "read": 33,
-    "published": 33,
-    "ended": "2026-12-24T00:00:00+03:00",
-    "pdf": "https://eticaret.s3.us-east-1.amazonaws.com/content/catalog/cdc558e1-518b-400d-b109-7ceccc03e813.pdf"
-   },
-   {
-    "header": "10 Aralık 2026",
-    "group": "Perşembe Aktüel Ürünler",
     "read": 52,
     "published": 47,
     "ended": "2026-12-30T00:00:00+03:00",
@@ -79,7 +71,7 @@
    }
   ]
  },
- "count": 241,
+ "count": 208,
  "items": [
   {
    "title": "Tıraş Bıçağı 3 Bıçak 10’lu Samurai Derby",
@@ -87,7 +79,7 @@
    "old_price": 285.0,
    "page": 1,
    "image": "https://eticaret.s3.us-east-1.amazonaws.com/product/derby-samurai-3-bicak-10-tiras-bicagi.webp",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Parfüm Kadın Edp 50 ml Prize ADET",
@@ -95,7 +87,7 @@
    "old_price": 165.0,
    "page": 1,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Parfüm Erkek Edp 50 ml Prize",
@@ -103,7 +95,7 @@
    "old_price": 165.0,
    "page": 1,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Parfüm Erkek 50 ml +Deodorant 100 ml Jagler Hunca",
@@ -111,7 +103,7 @@
    "old_price": 279.0,
    "page": 1,
    "image": "https://eticaret.s3.us-east-1.amazonaws.com/product/1001086.webp",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Deodorant Erkek 150 ml Nivea",
@@ -119,7 +111,7 @@
    "old_price": 289.0,
    "page": 1,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Roll-On Erkek 50 ml Nivea",
@@ -127,7 +119,7 @@
    "old_price": 289.0,
    "page": 1,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Deodorant Kadın 150 ml Emotion",
@@ -135,7 +127,7 @@
    "old_price": 245.0,
    "page": 1,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Deodorant Erkek-Kadın 150 ml Rexona",
@@ -143,7 +135,7 @@
    "old_price": 289.0,
    "page": 1,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Saç Bakım Yağı 100 ml Bioblas",
@@ -151,7 +143,7 @@
    "old_price": 249.0,
    "page": 1,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Sıvı Saç Kremi Kolajen 200 ml Bioblas",
@@ -159,7 +151,7 @@
    "old_price": 179.0,
    "page": 1,
    "image": "https://eticaret.s3.us-east-1.amazonaws.com/product/245710907_1735909250057_org.webp",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Saç Spreyi Turuncu 250 ml Morfose",
@@ -167,7 +159,7 @@
    "old_price": 189.0,
    "page": 1,
    "image": "https://eticaret.s3.us-east-1.amazonaws.com/product/morfose-ultra-strong-sac-spreyi-200-ml-1.webp",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Saç Boyası Çeşitleri 2x50 g Sea Color",
@@ -175,7 +167,7 @@
    "old_price": 162.0,
    "page": 1,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Tıraş Köpüğü 200 ml Arko",
@@ -183,7 +175,7 @@
    "old_price": 155.0,
    "page": 1,
    "image": "https://eticaret.s3.us-east-1.amazonaws.com/product/arko-tiras-kopugu-200-ml-shaving-foam-sensitive.webp",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oda Kokusu Bambu 100 ml Prize",
@@ -191,7 +183,7 @@
    "old_price": 89.0,
    "page": 1,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oda Spreyi 500 ml Pereja",
@@ -199,7 +191,7 @@
    "old_price": 269.0,
    "page": 1,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Tıraş Bıçağı 2 Bıçak Lady 5’li Derby",
@@ -207,7 +199,7 @@
    "old_price": 105.0,
    "page": 1,
    "image": "https://eticaret.s3.us-east-1.amazonaws.com/product/derby-tiras-bicagi-cift-bicak-lady-5-li-1.webp",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Duş Jeli",
@@ -215,7 +207,7 @@
    "old_price": 99.9,
    "page": 1,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oje Çeşitleri Breathing Color Flormar",
@@ -223,7 +215,7 @@
    "old_price": 49.9,
    "page": 1,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oje Çeşitleri 13 ml Pastel",
@@ -231,7 +223,7 @@
    "old_price": 49.9,
    "page": 1,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Aseton Çeşitleri 130 ml Gabrini",
@@ -239,7 +231,7 @@
    "old_price": 45.9,
    "page": 1,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Cımbız Lionesse",
@@ -247,7 +239,7 @@
    "old_price": 49.5,
    "page": 1,
    "image": "https://eticaret.s3.us-east-1.amazonaws.com/product/lionesse-cimbiz.webp",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Tüy Dökücü Krem 100 ml Classic Veet",
@@ -255,7 +247,7 @@
    "old_price": 249.0,
    "page": 1,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Ağda Bandı",
@@ -263,7 +255,7 @@
    "old_price": 249.0,
    "page": 1,
    "image": "https://eticaret.s3.us-east-1.amazonaws.com/product/tenss-normal-ciltler-sir-agda-bandi-41-li-set.webp",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Sabun Güzellik 90 g Dove ADET",
@@ -271,7 +263,7 @@
    "old_price": 79.5,
    "page": 1,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Hijyenik Ped Platinum Orkid",
@@ -279,7 +271,7 @@
    "old_price": 160.0,
    "page": 1,
    "image": "https://eticaret.s3.us-east-1.amazonaws.com/product/1036527.webp",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Prezervatif 12’li Okey",
@@ -287,7 +279,7 @@
    "old_price": 249.0,
    "page": 1,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Deodorant Erkek 150 ml Axe ADET",
@@ -295,7 +287,7 @@
    "old_price": 319.0,
    "page": 1,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Saç Boyası Yoğun Renkler /Doğal Renkler",
@@ -303,7 +295,7 @@
    "old_price": 199.0,
    "page": 1,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Deodorant Kadın 150 ml Nivea",
@@ -311,7 +303,7 @@
    "old_price": 289.0,
    "page": 1,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Bar Protein Tiramisu Aromalı 50 g Proteinocean",
@@ -319,7 +311,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-001.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Protein Tozu Whey 200 g",
@@ -327,7 +319,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-002.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Fıstık Ezmesi",
@@ -335,7 +327,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-003.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Hazır Yemek Aşure 200 g Burcu",
@@ -343,7 +335,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-004.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Yumuşak Şeker 120 g Ice Cream Bebeto",
@@ -351,7 +343,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-005.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Kruvasan Fındık/Vanilya 6’lı 240 g Today",
@@ -359,7 +351,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-006.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Eski Kaşar Trakya 300 g Sancak",
@@ -367,7 +359,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-007.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Sucuk Dana Kangal 700 g Çapanoğlu",
@@ -375,7 +367,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-008.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Et Kuru Dana Füme 60 g Çapanoğlu",
@@ -383,7 +375,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-009.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Et Dana Füme 60 g Çapanoğlu",
@@ -391,7 +383,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-010.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Konserve Madımak",
@@ -399,7 +391,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-011.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Marmelat Kuşburnu 370 g Kazova",
@@ -407,7 +399,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-012.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Jalapeno Biber-Kiraz 200 g Ziyafe",
@@ -415,7 +407,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-013.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Hazır Meze Humus 200 g Mezzet",
@@ -423,7 +415,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-014.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Hazır Meze Çeşitleri 200 g Mezzet",
@@ -431,7 +423,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-015.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Sos Makarna 310 g Burcu ADET",
@@ -439,7 +431,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-016.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Zeytin Salatası 180 g Ziyafe",
@@ -447,7 +439,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-017.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Fındık Kreması Bitter Çikolata 400 g Gürsoy",
@@ -455,7 +447,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-018.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Çikolata Bitter Kaplamalı Sticks 80 g Doruk",
@@ -463,7 +455,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-019.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Bisküvi Cookie Sade&Çikolata 180 g Onefis",
@@ -471,7 +463,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-020.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Gofret Çikolatalı Veni 110 g Biscolata Şölen",
@@ -479,7 +471,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-021.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Bar Meyveli Fındıklı Çikolatalı 35 g Choco Fellas",
@@ -487,7 +479,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-022.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Bar Protein Hindistan Cevizi Çikolata 50 g High Pro Fellas",
@@ -495,7 +487,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-023.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Bar Tahıl Kırmızı Meyve 25 g Corny",
@@ -503,7 +495,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-024.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Bar Protein Bitter Çikolata Portakal 45 g Corny",
@@ -511,7 +503,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-025.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Çikolata Sütlü Takvim 140 g Elit",
@@ -519,7 +511,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-026.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Tereyağ Tava 750 g Çamlıbel",
@@ -527,7 +519,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-027.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Draje Şeker 75 g Moodi ADET",
@@ -535,7 +527,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-028.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Maden Suyu Sade 6x200 ml Avşar",
@@ -543,7 +535,7 @@
    "old_price": null,
    "page": 1,
    "image": "/assets/hakmarexpress/hakmarexpress-029.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Tahin 1000 g Seyidoğlu",
@@ -551,7 +543,7 @@
    "old_price": null,
    "page": 2,
    "image": "/assets/hakmarexpress/hakmarexpress-030.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Pekmez Üzüm/Dut 1300 g Seyidoğlu",
@@ -559,7 +551,7 @@
    "old_price": null,
    "page": 2,
    "image": "/assets/hakmarexpress/hakmarexpress-031.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Gofret Sütlü 8’li 224 g 1927 Nestle",
@@ -567,7 +559,7 @@
    "old_price": null,
    "page": 2,
    "image": "/assets/hakmarexpress/hakmarexpress-032.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Çamaşır Suyu Ultra 750 ml Ace",
@@ -575,431 +567,167 @@
    "old_price": null,
    "page": 2,
    "image": "/assets/hakmarexpress/hakmarexpress-033.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Çok Amaçlı Organizer",
-   "price": 149.0,
-   "old_price": null,
-   "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-034.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Sütlaç Kase • 4’Lü Geleneksel Dokusuyla Sofralarınıza Doğallık Katan Bu",
-   "price": 89.9,
-   "old_price": null,
-   "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-035.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Granit Wok Tava • 3 Mm Kalınlık • Isıya Duyarlı Taban",
-   "price": 499.0,
-   "old_price": null,
-   "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-036.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Paslanmaz Süzgeç • Kullanım: Pirinç Ve Makarna Gibi",
-   "price": 129.0,
-   "old_price": null,
-   "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-037.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Nakış Desenli Kutu • Çok amaçlı kutu, ev ve kişisel eşyaları düzenlemenin yanı sıra hava alma",
-   "price": 149.0,
-   "old_price": null,
-   "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-038.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Echo 6’lı Çay Bardağı",
-   "price": 199.0,
-   "old_price": null,
-   "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-039.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Mini Ütü Masası • Buhar Geçirici Perfore Sac Tabla",
-   "price": 449.0,
-   "old_price": null,
-   "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-040.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Uyku Tulumu • 190 x75 cm",
-   "price": 499.0,
-   "old_price": null,
-   "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-041.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Oyuncak Yazı Tahtası",
-   "price": 39.95,
-   "old_price": null,
-   "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-042.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Oyuncak Otopark Super Garaj • 42 Parça",
-   "price": 499.0,
-   "old_price": null,
-   "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-043.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Oyuncak Ahşap Metal Araba Rafı",
-   "price": 299.0,
-   "old_price": null,
-   "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-044.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Oyuncak Canavarlı Araba",
-   "price": 99.9,
-   "old_price": null,
-   "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-045.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Oyuncak Sürtmeli Kamyon",
-   "price": 129.0,
-   "old_price": null,
-   "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-046.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Oyuncak Blok Parça Çeşitleri",
-   "price": 299.0,
-   "old_price": null,
-   "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-047.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Borcam Kapaklı",
-   "price": 249.0,
-   "old_price": null,
-   "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-048.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Premium Borcam Tepsi",
-   "price": 399.0,
-   "old_price": null,
-   "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-049.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Kestane Çizici",
-   "price": 79.9,
-   "old_price": null,
-   "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-050.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Kışlık Yetişkin Tüylü Eldiven • Standart Beden",
-   "price": 79.9,
-   "old_price": null,
-   "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-051.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Erkek Kışlık Gömlek • M-L-XL Bedenler",
-   "price": 459.0,
-   "old_price": null,
-   "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-052.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Oyuncak Yazı Tahtası",
-   "price": 199.0,
-   "old_price": null,
-   "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-053.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Oyuncak Pelüş Dokunmatik Piyano Çalan",
-   "price": 399.0,
-   "old_price": null,
-   "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-054.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Oyuncak Triggle Akıl Zeka Oyunu • 2- 4 Oyuncu • Şekilleri Keşfet,",
-   "price": 179.0,
-   "old_price": null,
-   "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-055.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Oyuncak Altını Islatan Bebek Mila • Sesli",
-   "price": 499.0,
-   "old_price": null,
-   "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-056.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Oyuncak Bebek Deniz Kızı",
-   "price": 399.0,
-   "old_price": null,
-   "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-057.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Oyuncak Satranç Mıknatıslı Katlanabilir • 25,5x13x4 Cm",
-   "price": 299.0,
-   "old_price": null,
-   "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-058.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Kadın Tüylü Kazak",
-   "price": 429.0,
-   "old_price": null,
-   "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-059.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Yetişkin Tüylü Bere",
-   "price": 145.0,
-   "old_price": null,
-   "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-060.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Kışlık Kadın Terlik • 36-39 Numaralar",
-   "price": 299.0,
-   "old_price": null,
-   "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-061.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Yetişkin Tüylü Atkı ADET",
-   "price": 219.0,
-   "old_price": null,
-   "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-062.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Visko Ortopedik Yastık • 60x40x13 Cm",
-   "price": 699.0,
-   "old_price": null,
-   "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-063.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Laura Battaniye • 130x170 Cm",
-   "price": 529.0,
-   "old_price": null,
-   "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-064.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Kadın Alt Pijama • M-L-XL-2XL",
-   "price": 139.0,
-   "old_price": null,
-   "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-065.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
-  },
-  {
-   "title": "Kadın Boğazlı Kazak • M-L Bedenler",
-   "price": 529.0,
-   "old_price": null,
-   "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-066.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Kadın-Erkek Termal Çorap",
    "price": 55.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-067.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-034.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Termal Kar Maskesi",
    "price": 59.9,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-068.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-035.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Kadın Yumoş Çorap",
    "price": 199.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-069.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-036.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Ekose Düz Şal",
    "price": 219.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-070.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-037.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Super Soft Çift Kişilik Battaniye • 180x220 Cm",
    "price": 389.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-071.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-038.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Patiklik Yumak İp",
    "price": 105.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-072.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-039.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Kadın-Erkek Bere Çeşitleri •  Standart Beden",
    "price": 85.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-073.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-040.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Siperli Bere",
    "price": 129.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-074.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-041.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Kadın-Erkek-Çocuk Eldiven Çeşitleri •  Standart Beden",
    "price": 45.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-075.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-042.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Polar Boyunluk • Standart Beden",
    "price": 49.95,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-076.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-043.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Metal Çerezlik",
    "price": 19.95,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-077.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-044.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Ampul Led Rgb • Türkiyede Üretilmiştir • DIM Edilebilir  • Uzaktan Kumandalı",
    "price": 129.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-078.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-045.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Meyve Sebze Bıçak • Günlük Kullanım İçin İdeal • Paslanmaz",
    "price": 99.9,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-079.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-046.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Kapaklı Servis Sunumluk",
    "price": 99.9,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-080.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-047.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Çay Bardağı Kulplu",
    "price": 179.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-081.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-048.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Generation Tabak 6’lı",
    "price": 229.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-082.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-049.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Luzia Meşrubat Bardağı",
    "price": 179.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-083.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-050.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Venedik Kayık Tabak",
    "price": 279.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-084.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-051.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Venedik Kayık Tabak",
    "price": 199.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-085.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-052.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Venedik Kayık Tabak FARKLI DESENLERDE",
    "price": 169.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-086.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-053.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Yastık Çeşitleri ADET",
@@ -1007,7 +735,7 @@
    "old_price": null,
    "page": 3,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Yastık Çeşitleri ADET",
@@ -1015,7 +743,7 @@
    "old_price": null,
    "page": 3,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Metal Jeep",
@@ -1023,7 +751,7 @@
    "old_price": null,
    "page": 3,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Bebek Elbiseli Drape",
@@ -1031,7 +759,7 @@
    "old_price": null,
    "page": 3,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Bebek Et Altını Islatan • 1 Adet Biberon • 1 Adet",
@@ -1039,7 +767,7 @@
    "old_price": null,
    "page": 3,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Ahşap Denge Oyunu • 54 Parça",
@@ -1047,7 +775,7 @@
    "old_price": null,
    "page": 3,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Ağaç Tepe Yıldızı Kırmızı",
@@ -1055,7 +783,7 @@
    "old_price": null,
    "page": 3,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Ağaç Süsü 6’lı Top",
@@ -1063,7 +791,7 @@
    "old_price": null,
    "page": 3,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Ağaç Süsü Davul 12’li",
@@ -1071,7 +799,7 @@
    "old_price": null,
    "page": 3,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Kızma Birader Premium",
@@ -1079,7 +807,7 @@
    "old_price": null,
    "page": 3,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Kukina Demet",
@@ -1087,7 +815,7 @@
    "old_price": null,
    "page": 3,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Kalın Sim Süs 6,5 Cm",
@@ -1095,7 +823,7 @@
    "old_price": null,
    "page": 3,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Konfeti Karnaval",
@@ -1103,7 +831,7 @@
    "old_price": null,
    "page": 3,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Süslü Gözlük Kombini",
@@ -1111,7 +839,7 @@
    "old_price": null,
    "page": 3,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Kürdan Çatal Kokteyl 9 Cm 100’lü",
@@ -1119,7 +847,7 @@
    "old_price": null,
    "page": 3,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Yılbaşı Kaligrafi Mutlu Yıllar",
@@ -1127,7 +855,7 @@
    "old_price": null,
    "page": 3,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Kar Spreyi",
@@ -1135,7 +863,7 @@
    "old_price": null,
    "page": 3,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Kozalak Natürel Süs 12’li",
@@ -1143,7 +871,7 @@
    "old_price": null,
    "page": 3,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Yılbaşı Seti 3’lü",
@@ -1151,7 +879,7 @@
    "old_price": null,
    "page": 3,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Kelime Üretme Oyunu",
@@ -1159,7 +887,7 @@
    "old_price": null,
    "page": 3,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Katyon Şapka 3’lü Set ADET",
@@ -1167,7 +895,7 @@
    "old_price": null,
    "page": 3,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Bilgi Çarkı • Ürün Ölçüsü:",
@@ -1175,7 +903,7 @@
    "old_price": null,
    "page": 3,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Ağaç Süsü Beyaz Yıldız",
@@ -1183,7 +911,7 @@
    "old_price": null,
    "page": 3,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Mum 10’lu El Yapımı ADET",
@@ -1191,7 +919,7 @@
    "old_price": null,
    "page": 3,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "El Yapımı Dekoratif Sabun",
@@ -1199,7 +927,7 @@
    "old_price": null,
    "page": 3,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Pelüş Çeşitleri ADET",
@@ -1207,7 +935,7 @@
    "old_price": null,
    "page": 3,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Yılbaşı Mum Set ADET • MNY157",
@@ -1215,7 +943,7 @@
    "old_price": null,
    "page": 3,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Pelüş Top Zıplayan",
@@ -1223,7 +951,7 @@
    "old_price": null,
    "page": 1,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Lisanslı Metal Araba Çeşitleri Çek Bırak ADET • Ölçek 1:38",
@@ -1231,783 +959,783 @@
    "old_price": null,
    "page": 1,
    "image": null,
-   "read_at": "2026-12-23T03:59:17Z"
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Kart Oyunları",
    "price": 99.9,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-087.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-054.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Çek-Bırak Mini Arabalar",
    "price": 49.95,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-088.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-055.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Bebek Renkli Saçlı",
    "price": 379.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-089.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-056.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Erkek Sweat • Bisiklet Yaka",
    "price": 549.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-090.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-057.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Erkek Termal Fanila • Isıyı İçerde Tutar • Bakteri Barındırmaz • Alerji Yapmaz",
    "price": 249.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-091.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-058.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Erkek Termal Tayt • Isıyı İçerde Tutar • Bakteri Barındırmaz • Alerji Yapmaz",
    "price": 229.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-092.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-059.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Kadın Termal Tayt • Isıyı İçerde Tutar • Bakteri Barındırmaz • Alerji Yapmaz",
    "price": 209.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-093.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-060.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Kadın Örme Patik",
    "price": 95.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-094.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-061.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Nano Soft Microfiber Yorgan",
    "price": 1199.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-095.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-062.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Bebek Patik",
    "price": 49.95,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-096.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-063.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Dinozorlu Beyblade",
    "price": 229.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-097.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-064.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Evcil Hayvanlar &Taşıma Bavulu",
    "price": 199.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-098.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-065.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Araba Mini",
    "price": 99.9,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-099.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-066.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Çantalı Güzelik Set",
    "price": 129.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-100.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-067.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Erkek Alt Eşofman • M-L-XL-XXL Bedenlerde",
    "price": 549.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-101.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-068.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Kadın Kışlık Pantolon • Standart Beden",
    "price": 299.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-102.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-069.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Kadın Alt Eşofman Düz -Lastikli Paça",
    "price": 549.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-103.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-070.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Saklama Kabı • Pratik Kapaklı • Tazelik,",
    "price": 99.9,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-104.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-071.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Bardak Set Gaia • 18 Parça • 110 Cc",
    "price": 349.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-105.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-072.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Milano Döküm Sahan Set • Ürün Ölçüleri: Büyük: 22 Cm",
    "price": 999.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-106.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-073.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Karaoke Speaker",
    "price": 599.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-107.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-074.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Kilitli Saklama Kabı",
    "price": 129.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-108.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-075.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Kulplu Kare Tepsi Borcam",
    "price": 149.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-109.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-076.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Kapaklı Askılı Kova • Dolap Kapağına Asılabilen Yapısı Sayesinde Yerden",
    "price": 99.9,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-110.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-077.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Pedallı Çöp Kovası • 8 Litre Kapasite • Pedallı, El Değmeden Açılabilen Kapak",
    "price": 199.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-111.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-078.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Çelik Servis Gereçleri • Materyal: Bambu, 304 Çelik",
    "price": 149.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-112.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-079.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Top Soft Yumuşak ADET",
    "price": 149.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-113.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-080.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Direksiyon • Müzikli Ses • Motor Sesi,",
    "price": 149.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-114.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-081.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Yapı Kale Seti",
    "price": 499.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-115.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-082.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Raket Set Fileli",
    "price": 169.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-116.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-083.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Piyano • 22 Tuş • Hayvan Sesleri, Nota Sesi,",
    "price": 249.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-117.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-084.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Duo Tuvalet Fırçası • Dayanıklı Ve",
    "price": 129.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-118.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-085.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Figürlü Silgi Deniz Kızı- Sevimli Araçlar",
    "price": 99.9,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-119.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-086.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Sıcak Su Torbası • Polarlı",
    "price": 105.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-120.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-087.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Kadın Tüylü Patik Çorap • 36-40 Numaralar Arası",
    "price": 69.9,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-121.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-088.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Şönil Kadın Soket Çorap • 36-40 Numaralar Arası",
    "price": 55.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-122.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-089.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Sürtmeli Savunma Araçları",
    "price": 149.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-123.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-090.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Kadın Süet Tek Alt • M-L-XL-2XL Bedenler",
    "price": 189.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-124.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-091.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Kadın Battal Süet Alt • Standart Beden",
    "price": 189.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-125.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-092.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Hayalet Sütyen • Lazer Kesim",
    "price": 399.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-126.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-093.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Tezgah Bezi 3’lü FARKLI RENKLERDE",
    "price": 99.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-127.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-094.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Jakarlı Havlu • 30x40 Cm",
    "price": 35.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-128.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-095.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Yetişkin Kapüşonlu Sweat Şardonlu",
    "price": 699.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-129.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-096.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Erkek Boxer • Penye Kumaş",
    "price": 95.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-130.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-097.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Baston Puset • 50 cm Yükseklik,",
    "price": 299.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-131.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-098.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Goo Jit Zu Spider-Man Mini",
    "price": 249.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-132.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-099.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Sahra Su Seti",
    "price": 229.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-133.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-100.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Double Türk Kahvesi Fincanı ADET",
    "price": 299.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-134.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-101.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Meşrubat Bardağı 3’lü Venüs",
    "price": 249.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-135.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-102.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Fanlı Isıtıcı • 1000 W / 2000 W Güç Seçeneği",
    "price": 999.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-136.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-103.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Bahar Mop • Kolay Takılan Pratik Kapak",
    "price": 599.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-137.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-104.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Soğan&Patates Saklama Seti • Ölçü: 25x69 Cm",
    "price": 599.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-138.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-105.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "50’li Kemik Suyu Sosluk Kabı • Sızdırmaz Kapak • 5 Pp Plastik • Mikrodalga, Buzluk",
    "price": 129.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-139.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-106.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Tepsili Metal Katlanır Sehpa • Elektrostatik Boya",
    "price": 499.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-140.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-107.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Rendeli Saklama Kabı",
    "price": 179.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-141.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-108.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Çok Amaçlı Döner Organizer",
    "price": 129.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-142.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-109.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Sidney Yemek Servis Gereçleri • 2.50 mm Paslanmaz Çelik",
    "price": 129.0,
    "old_price": null,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-143.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-110.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak My Pet Shop",
    "price": 129.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-144.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-111.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Kadın Tüylü Soket Çorap",
    "price": 99.9,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-145.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-112.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Çorap Erkek Soket",
    "price": 19.95,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-146.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-113.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Kadın Havlu Soket Çorap • 36-40 Numaralar Arası",
    "price": 65.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-147.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-114.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Joytop Set",
    "price": 119.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-148.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-115.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak İlk Çıngırağım FARKLI RENKLERDE",
    "price": 99.9,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-149.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-116.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Sosis Seti Balon",
    "price": 99.9,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-150.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-117.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Davul Set",
    "price": 99.9,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-151.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-118.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Saz Bağlama • 56x13,5x8 Cm",
    "price": 199.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-152.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-119.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Bebe Dikişsiz Bambu Set • Yenidoğan",
    "price": 199.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-153.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-120.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Korse Yün Yetişkin • M-L-XL-XXL",
    "price": 175.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-154.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-121.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Sünger Plastik Top Çeşitleri",
    "price": 59.9,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-155.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-122.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Kamyon",
    "price": 79.9,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-156.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-123.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Bebek Set Arabalı",
    "price": 249.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-157.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-124.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Bebek Prenses",
    "price": 349.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-158.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-125.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Bul-tak Küp • 8 Küp • 14 Parça",
    "price": 119.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-159.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-126.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Oyuncak Robot • Işıklı-Hareketli",
    "price": 499.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-160.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-127.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Havlu El Yüz • 40x65 cm",
    "price": 209.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-161.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-128.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Akrilik Örme Dizlik • Standart",
    "price": 165.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-162.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-129.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Kadın Polar Tek Alt Pijama",
    "price": 199.0,
    "old_price": null,
    "page": 2,
-   "image": "/assets/hakmarexpress/hakmarexpress-163.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-130.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Zeytinyağı Riviera Yemeklik 1 L Komili",
    "price": 219.0,
    "old_price": 279.0,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-164.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-131.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Ayçiçek Yağı 5 L Olin",
    "price": 489.0,
    "old_price": 512.0,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-165.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-132.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Ayçiçek Yağı 5 L Biryağ",
    "price": 489.0,
    "old_price": 520.0,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-166.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-133.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Şampuan 1000 ml Bioblas",
    "price": 199.0,
    "old_price": 269.0,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-167.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-134.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Zeytinyağı Sızma Yumuşak 1 L Komili/ Natürel Sızma 1 L Kristal",
    "price": 259.0,
    "old_price": 359.0,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-168.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-135.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Bisküvi Kremalı 8’li 488 g Ülker",
    "price": 79.5,
    "old_price": 127.5,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-169.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-136.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Bisküvi Bebe 4’lü 800 g Ülker",
    "price": 119.0,
    "old_price": 199.0,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-170.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-137.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Çikolata 33 g Napoliten Ülker",
    "price": 32.5,
    "old_price": 44.5,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-171.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-138.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Zeytin Siyah Seçme 1,3 kg Haktat 321-350 Kalibre",
    "price": 159.0,
    "old_price": 219.0,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-172.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-139.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Toz Deterjan Ultra Beyaz 4 kg Bingo",
    "price": 269.0,
    "old_price": 324.0,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-173.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-140.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Bulaşık Makine Kapsülü 40’lı Pro Max Bingo",
    "price": 269.0,
    "old_price": 345.0,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-174.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-141.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Olgunlaştırılmış Peynir Trakya 600 g Ünal",
    "price": 319.0,
    "old_price": 419.0,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-175.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-142.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Gazlı Içecek 3 L Cola Turka",
    "price": 75.0,
    "old_price": 90.0,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-176.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-143.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Gazlı İçecek Gazoz 1,5 L Çamlıca",
    "price": 49.0,
    "old_price": 65.0,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-177.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-144.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Gazlı İç ecek 1,5 L Fanta",
    "price": 65.0,
    "old_price": 79.5,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-178.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-145.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Sucuk Dana 400 g Kasap Fermente Beşler",
    "price": 299.0,
    "old_price": 379.0,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-179.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-146.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Közlenmiş Biber 560 g Burcu",
    "price": 75.0,
    "old_price": 95.0,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-180.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-147.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Közlenmiş Patlıcan 540 g Burcu",
    "price": 45.0,
    "old_price": 65.0,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-181.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-148.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Soğuk Çay Şeftali 2 L Lipton",
    "price": 69.0,
    "old_price": 85.0,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-182.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-149.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   },
   {
    "title": "Turşu Biberiye 325 g Ev",
    "price": 42.0,
    "old_price": 62.0,
    "page": 1,
-   "image": "/assets/hakmarexpress/hakmarexpress-183.jpg",
-   "read_at": "2026-12-23T03:59:17Z"
+   "image": "/assets/hakmarexpress/hakmarexpress-150.jpg",
+   "read_at": "2026-12-24T04:46:51Z"
   }
  ]
 }
