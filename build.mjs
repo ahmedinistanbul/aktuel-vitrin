@@ -4931,6 +4931,7 @@ try {
   // water group therefore had no Turkish shelf and fell back to the English "water",
   // which is how the Arabic word for water opened on 7 cosmetics. This second map is
   // only for alias groups; the search index itself is unchanged.
+  const catOf = new Map(data.offers.map((o) => [o.id, o.category]));
   let shortIndex = null;
   const shortLookup = (w) => {
     const k = FOLD(w);
@@ -4975,6 +4976,20 @@ try {
       }
       if (shared && shared.size) {
         for (const e of parts.map((w) => wordIndex.get(w))) for (const row of e.top) if (shared.has(row[0])) rows.set(row[0], row);
+      }
+    }
+    // A name in another language reaches this shelf only if the offer it brings sits on
+    // the same shelf the Turkish names already do. "pasta" is the English word for this
+    // group and also a Turkish word for cake: unfiltered, it put 28 cakes on the shelf
+    // معكرونة opens. "cookie" and "chips" are the same test and they pass, because Eti
+    // Canga Cookie really is a biscuit and Şölen Greta Chips really is a crisp - the
+    // rule keeps the loanwords and drops the wrong aisle, without a hand-kept list.
+    if (rows.size) {
+      const shelf = new Set([...rows.keys()].map((id) => catOf.get(id)));
+      for (const k of [...(g.ar || []), ...(g.en || []), ...(g.ru || [])]) {
+        const extra = wordIndex.get(FOLD(k)) || shortLookup(k);
+        if (!extra) continue;
+        for (const row of extra.top) if (shelf.has(catOf.get(row[0]))) rows.set(row[0], row);
       }
     }
     if (!rows.size) continue;
