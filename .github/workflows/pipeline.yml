@@ -244,6 +244,12 @@ jobs:
       - name: Alias shelf tests
         run: node scripts/tests/aliasmerge.test.mjs
 
+      # Words a shopper types that the catalogue never spells: a borrowed brand, a
+      # transliteration, a word for a shelf the Turkish titles name differently. بسمتي had
+      # no key and answered with Eti Puf while basmati returned the right fourteen.
+      - name: Synonym tests
+        run: node scripts/tests/synonyms.test.mjs
+
       - name: Pipeline
         if: steps.guard.outputs.skip != 'true'
         env:

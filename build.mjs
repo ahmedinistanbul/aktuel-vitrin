@@ -32,6 +32,7 @@ createRequire(import.meta.url)('./site/cardprice.js');
 const AVCARD = globalThis.AVCARD;
 // What happens when a word is both an alias and something a Turkish title already says.
 import { mergeShadowed } from './scripts/aliasmerge.mjs';
+import { resolveSynonyms } from './scripts/synonyms.mjs';
 
 // A glyph the fonts do not carry is invisible until a shopper reads a word in a
 // fallback face, so the build refuses to run when a character the catalogue or the
@@ -5117,6 +5118,61 @@ try {
 } catch (e) {
   if (e.code !== 'ENOENT') throw e;
 }
+
+// Words a shopper types that the catalogue never spells - a borrowed brand, a
+// transliteration, a word for a shelf the Turkish titles name differently. The groups
+// above only reach words the catalogue itself uses, so these are a list somebody can
+// read and argue with: data/synonyms.json. A one-word row becomes an index key and a
+// shelf of its own, so Rubi and the page answer the same thing; a phrase row is written
+// to /data/idx/phrases.json, because a key is one word and a phrase is the search's job.
+let synonymKeys = 0;
+const SYN_SKIPPED = [];
+try {
+  const synFile = JSON.parse(readFileSync('data/synonyms.json', 'utf8'));
+  const rowOf = new Map(data.offers.map((o) => [o.id, [o.id, o.title, Math.round(o.price * 100) / 100, o.store, o.unit || '', thumbFileOf(o) || '']]));
+  const hay = new Map(data.offers.map((o) => [o.id, FOLD([o.title, o.brand, o.category].filter(Boolean).join(' '))]));
+  const shelfByKey = new Map();
+  for (const sh of SHELVES) for (const k of sh.keys) shelfByKey.set(FOLD(k), sh);
+  const lookup = (key) => {
+    const folded = FOLD(key).split(' ').filter(Boolean);
+    let ids = null;
+    if (folded.length > 1) {
+      // A phrase target ("diş macunu") is not a key: it is the offers carrying every one
+      // of its words, the same rule the search page uses for a two-word query.
+      for (const w of folded) {
+        const one = new Set((wordIndex.get(w) || { top: [] }).top.map((r) => r[0]));
+        ids = ids === null ? one : new Set([...ids].filter((id) => one.has(id)));
+      }
+      ids = [...(ids || [])];
+    } else {
+      const sh = shelfByKey.get(folded[0]);
+      ids = sh && sh.ids.length ? sh.ids : (wordIndex.get(folded[0]) || { top: [] }).top.map((r) => r[0]);
+    }
+    if (!ids || !ids.length) return null;
+    return {
+      ids,
+      has: (id, word) => hay.has(id) && hay.get(id).split(' ').includes(FOLD(word)),
+      row: (id) => rowOf.get(id),
+    };
+  };
+  const { resolved, skipped } = resolveSynonyms(synFile.words, lookup, MORE_CAP);
+  for (const s of skipped) SYN_SKIPPED.push(s.word + ': ' + s.why);
+  const PHRASES = {};
+  for (const s of resolved) {
+    const words = FOLD(s.word).split(' ').filter(Boolean);
+    if (words.length === 1) {
+      wordIndex.set(words[0], { n: s.n, top: s.top });
+      SHELVES.push({ keys: [s.word], tr: [], cats: [], ids: s.ids });
+      synonymKeys++;
+    } else if (s.ids.length) {
+      PHRASES[FOLD(s.word)] = { to: FOLD(s.to || ''), n: s.n, ids: s.ids.slice(0, 200) };
+    }
+  }
+  if (Object.keys(PHRASES).length) writeFileSync('dist/data/idx/phrases.json', JSON.stringify(PHRASES));
+} catch (e) {
+  if (e.code !== 'ENOENT') throw e;
+}
+console.log(`synonyms: ${synonymKeys} keys, ${SYN_SKIPPED.length} rows wrote nothing${SYN_SKIPPED.length ? ' (' + SYN_SKIPPED.join('; ') + ')' : ''}`);
 console.log(`aliases: ${aliasGroups} groups, ${aliasKeys} extra keys, ${aliasMerged} shadowed keys merged onto their shelf`);
 // dist/data/shelves.json - the chat's authority for which category a query may draw from.
 // Written after the alias loop, so it carries the shelves the index actually built.

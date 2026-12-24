@@ -1,0 +1,114 @@
+{
+ "note": "Words a shopper types that the catalogue never spells. Each row names the key whose shelf it opens. Reviewed by the owner's agent on 25 Dec 2026; the judgement rows say so in why. A row that points at an empty shelf writes nothing.",
+ "reviewed": "2026-12-25",
+ "words": [
+  {
+   "word": "بسمتي",
+   "to": "basmati",
+   "lang": "ar",
+   "why": "the English basmati shelf: the audit's query that returned Eti Puf"
+  },
+  {
+   "word": "كيتشب",
+   "to": "ketçap",
+   "lang": "ar",
+   "why": "ketchup; the Turkish title says ketçap"
+  },
+  {
+   "word": "موزاريلا",
+   "to": "mozzarella",
+   "lang": "ar",
+   "why": "mozzarella, spelled as the Latin label"
+  },
+  {
+   "word": "كرواسون",
+   "to": "kruvasan",
+   "lang": "ar",
+   "why": "croissant"
+  },
+  {
+   "word": "دونات",
+   "to": "donut",
+   "lang": "ar",
+   "why": "donut"
+  },
+  {
+   "word": "مافن",
+   "to": "muffin",
+   "lang": "ar",
+   "why": "muffin"
+  },
+  {
+   "word": "برجر",
+   "to": "burger",
+   "lang": "ar",
+   "why": "burger"
+  },
+  {
+   "word": "هوت دوج",
+   "to": "sosis",
+   "lang": "ar",
+   "why": "judgement: a hot dog is a serving of sausage; the shelf is broader, which is the right failure"
+  },
+  {
+   "word": "بيبسي",
+   "to": "pepsi",
+   "lang": "ar",
+   "why": "Pepsi"
+  },
+  {
+   "word": "كوكاكولا",
+   "to": "cola",
+   "lang": "ar",
+   "why": "judgement: a brand typed as a product means the cola shelf"
+  },
+  {
+   "word": "سنيكرز",
+   "to": "snickers",
+   "lang": "ar",
+   "why": "Snickers"
+  },
+  {
+   "word": "كيت كات",
+   "to": "kitkat",
+   "lang": "ar",
+   "why": "KitKat"
+  },
+  {
+   "word": "ليبتون",
+   "to": "lipton",
+   "lang": "ar",
+   "why": "Lipton"
+  },
+  {
+   "word": "زيت زيتون",
+   "to": "zeytinyağı",
+   "lang": "ar",
+   "why": "olive oil"
+  },
+  {
+   "word": "معجون اسنان",
+   "to": "diş macunu",
+   "lang": "ar",
+   "why": "toothpaste"
+  },
+  {
+   "word": "نوتيلا",
+   "to": "nutella",
+   "lang": "ar",
+   "why": "Nutella"
+  },
+  {
+   "word": "حلاوة طحينية",
+   "to": "helva",
+   "lang": "ar",
+   "why": "judgement: helva is tahini helva by default in Turkish, and only 1 of the 48 helva titles spells tahin (Servet Antep Fıstıklı Tahin Helvası), so a tahin filter would answer with one pistachio product instead of the shelf. Full shelf, and this is why."
+  },
+  {
+   "word": "شامبو",
+   "to": "şampuan",
+   "lang": "ar",
+   "why": "already a key through its group; kept so a change here cannot break it"
+  }
+ ]
+}
