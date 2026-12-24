@@ -5,7 +5,7 @@
 import { bimTabGroups, parseBimCatalog, parseSokList, sokProductLinks, parseTrDateLabel, parseBizimToptan } from '../pipeline/parse.mjs';
 import { SOK_CATEGORY_IDS, classifyBim } from '../pipeline/taxonomy.mjs';
 import { buildBasket, readIntent, writeSummary, fallbackSummary, parseIntentLocal } from './basket.js';
-import { describeBatch, ask, offersFromPacked, IDX_POINTER, STORE_NAME, loadShelves, shelfFor, shelfPool } from './assistant.js';
+import { describeBatch, ask, offersFromPacked, IDX_POINTER, STORE_NAME, loadShelves, loadShelfIds, shelfFor, shelfPool } from './assistant.js';
 import { LEX, norm, isStop, tokens } from './lexicon.js';
 import { MODEL as MODEL_FOR_DEBUG, textOf } from './basket.js';
 // Price alerts: the store/confirm/stop/send routes and the outbox the pipeline fills.
@@ -1860,6 +1860,10 @@ export default {
       // shelf wins: its own offers replace the word's, and the answer says the word the
       // shopper used.
       const shelf = shelfFor(await loadShelves(env), question);
+      // The shelf's ids live in a bucket the index points at, and this path is the one
+      // that answers a bare word: without this read the shelf arrived with no ids and
+      // shelfPool fell back to the whole category - بيبي answered 437 baby offers.
+      if (shelf && !Array.isArray(shelf.ids)) await loadShelfIds(env, shelf);
       if (shelf) {
         // The shelf decides which products this question may draw from. Its id list is
         // only the head of that shelf - the build cuts it at forty rows per name - so
