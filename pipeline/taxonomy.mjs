@@ -212,11 +212,16 @@ const NEVER_FOOD = [
 // veg, a cologne filed under fruit and veg, a tea filed under fruit and veg.
 const TITLE_FIX = [
   ['frozen', ['DONDURULMUŞ', 'DONDURULMUS', 'DONDURMA']],
-  ['personal-care', ['KOLONYA', 'PARFÜM', 'ŞAMPUAN', 'DEODORANT', 'TRAŞ']],
+  ['personal-care', ['KOLONYA', 'PARFÜM', 'ŞAMPUAN', 'DEODORANT', 'TRAŞ', 'RUJ', 'MASKARA', 'FONDÖTEN', 'OJE', 'ALLIK', 'LOSYON', 'DUŞ JELİ']],
   ['drinks', ['ÇAY', 'KAHVE', 'MEYVE SUYU', 'GAZOZ', 'KOLA', 'SU ']],
   ['baby-kids', ['BEBEK', 'BEBE ', 'BABY', 'PİSLİK', 'MAMA']],
   ['supplements', ['PROTEİN', 'PROTEIN', 'KOLAJEN', 'VİTAMİN', 'VITAMIN', 'TAKVİYE', 'OMEGA', 'MAGNEZYUM',
     'ÇİNKO', 'PROBİYOTİK', 'KAPSÜL', 'GIDA TAKVİYESİ']],
+  // Last, so a cosmetic that smells of chocolate is still a cosmetic: "Eti Browni" was
+  // filed under personal care by its chain and the only product word in its name is the
+  // biscuit.
+  ['toys', ['SANAT SETİ', 'BOYAMA SETİ', 'BOYAMA KİTABI', 'EL İŞİ', 'KİNETİK KUM', 'MAKET']],
+  ['snacks', ['ÇİKOLATA', 'BİSKÜVİ', 'GOFRET', 'KEK', 'KRAKER', 'DRAJE', 'BROWNI', 'BROWNİ', 'WAFER', 'CİPS', 'BAR ']],
 ];
 
 
@@ -250,7 +255,7 @@ const OTHER_RESCUE = [
     'GÖZ KALEMİ', 'KAŞ KALEMİ', 'ALLIK', 'FONDÖTEN', 'MASKARA', 'ASETON', 'TIRNAK', 'DUŞ JELİ', 'SABUN',
     'KOTEX', 'TAMPON', 'WATSONS', 'COSRX', 'IUNIK', 'MAKYAJ', 'CLEANSING', 'PEELING', 'YARA BANDI', 'PAMUK',
     'GETWELL', 'DURU BEYAZ', 'DUŞ', 'BANYO', 'LİF', 'TÖRPÜ', 'REVOLUTION', 'ANUA', 'ALTHEA', 'UMBERTO',
-    'FÖN SUYU', 'FÖN', 'CLEAR MEN', 'PALETTE', 'S.BOYA', 'KÖPÜĞÜ', 'FAR ', 'SHADOW', 'BROW', 'TARAK', 'TAÇ', 'BARONESS',
+    'FÖN SUYU', 'FÖN', 'CLEAR MEN', 'PALETTE', 'S.BOYA', 'KÖPÜĞÜ', 'FAR ', 'SHADOW', 'BROW ', 'TARAK', 'TAÇ', 'BARONESS',
     'GLOW', 'PYUNKANG', 'EQQUALBERRY', 'CLEANSER', 'ARGAN', 'TAFT', 'TOKA', 'KUMRAL', 'SİLİKON']],
   ['cleaning', ['DETERJAN', 'YUMUŞATICI', 'ÇAMAŞIR SUYU', 'TEMİZLİK', 'BULAŞIK', 'ODA SPREYİ', 'ÇÖP TORBASI',
     'SÜNGER', 'KİREÇ ÇÖZÜCÜ', 'YAĞ ÇÖZÜCÜ', 'PARLATICI', 'CAM TEMİZLEYİCİ', 'DOMESTOS', 'KOROPLAST', 'YUMOŞ', 'CALGON', 'ASPEROX', 'PERSİL', 'ARIEL', 'FAİRY', 'PORÇÖZ', 'TEMİZLEYİCİ', 'VANISH',
