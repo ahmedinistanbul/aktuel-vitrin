@@ -1,68 +1,3 @@
-{
-  let typed = 0; let unpictured = 0;
-  for (const r of shardRows.rows) {
-    const k = String(r.id);
-    const t = TYPE_OF.get(k);
-    if (t) { r.t = t; typed++; }
-    if (BAD_PIC.has(k)) { r.image = null; unpictured++; }
-  }
-  console.log(`similar: ${typed} of ${shardRows.rows.length} rows carry a product type, ${unpictured} row(s) lose a substituted picture`);
-}
-    if (BAD_PIC.has(String(id))) continue;
-// A picture that says "no picture" is not a picture, and one URL carried by a whole
-// chain's offers is a campaign banner, not a product photo. On 24 Dec 478 of 19,118
-// offers displayed one of those: tkkoop's yok.png on 70 offers, yunus's noimage2.png on
-// 14, A101's two campaign banners on 144 between them. A substituted picture is worse
-// than an absent one: the grid looks full and says nothing, which is why the related
-// strip on a water page read as blank - six cards, one identical banner.
-{
-  const key = (o) => String(o.store || '') + '|' + String(o.image || '');
-  const seen = new Map();
-  for (const o of data.offers) if (o.image) seen.set(key(o), (seen.get(key(o)) || 0) + 1);
-  const SHARED_MAX = 8;
-  for (const o of data.offers) {
-    if (!o.image) continue;
-    if (isPlaceholderPic(o.image) || (seen.get(key(o)) || 0) > SHARED_MAX) BAD_PIC.add(String(o.id));
-  }
-  console.log(`pictures: ${BAD_PIC.size} offer(s) show a placeholder or a shared banner and get the neutral tile instead`);
-}
-// Two offers are neighbours when they are the same kind of thing, not when they share an
-// aisle: on 24 Dec a Saka Su water page recommended six Nescafe coffees, because coffee
-// and water are both "drinks". The type is the most common product noun in the offer's
-// own title within its category - the word the shelf and the shopper both use. An offer
-// whose title carries no such word gets no type, and a page with no type shows no strip
-// rather than a wrong one.
-const TYPE_STOP = new Set(['adet', 'paket', 'kutu', 'tane', 'gram', 'kilo', 'litre', 'ml', 'gr', 'lt', 'kg', 'cm', 'cl', 'mm', 'indirim', 'indirimli', 'kampanya', 'firsat', 'fırsat', 'bedava', 'ikinci', 'yeni', 'buyuk', 'büyük', 'kucuk', 'küçük', 'boy', 'super', 'süper', 'gurme', 'maxi', 'mega', 'mini', 'ekonomik', 'porsiyon', 'tam', 'yarim', 'yarım', 'sade', 'ozel', 'özel', 'hediye', 'avantaj', 'combo', 'set', 'li', 'lu', 'lü', 'lı', 'hazır', 'hazir', 'bütün', 'butun', 'çekilmiş', 'cekilmis', 'çekirdeği', 'cekirdegi', 'sıvı', 'sivi', 'parça', 'parca', 'seti', 'onlu', 'dokuzlu', 'sekizli', 'yedili', 'altılı', 'altili', 'beşli', 'besli', 'dörtlü', 'dortlu', 'üçlü', 'uclu', 'ikili', 'için', 'icin', 'ile', 've', 'bir', 'adetli', 'koli', 'marka', 'no', 'numara', 'beden']);
-const TYPE_OF = (() => {
-  const words = (o) => {
-    const brand = String(o.brand || '').toLowerCase().split(/[^a-zçğıöşü0-9]+/i).filter(Boolean);
-    return [...new Set(String(o.title || '').toLowerCase()
-      .replace(/[’']/g, '')
-      .split(/[^a-zçğıöşü0-9]+/i)
-      .filter((w) => w.length >= 2 && !/^\d+$/.test(w) && !TYPE_STOP.has(w) && !brand.includes(w)))];
-  };
-  const freq = new Map();
-  for (const o of data.offers) {
-    const cat = String(o.category || 'other');
-    if (!freq.has(cat)) freq.set(cat, new Map());
-    const f = freq.get(cat);
-    for (const w of words(o)) f.set(w, (f.get(w) || 0) + 1);
-  }
-  const out = new Map();
-  for (const o of data.offers) {
-    const f = freq.get(String(o.category || 'other')) || new Map();
-    // A word shared by fewer than five offers in the category is not a shelf: it is
-    // one product's own name, and grouping on it would make a strip of one.
-    let best = ''; let bestN = 4;
-    for (const w of words(o)) {
-      const n = f.get(w) || 0;
-      if (n > bestN || (n === bestN && n >= 5 && w.length > best.length)) { best = w; bestN = n; }
-    }
-    out.set(String(o.id), best);
-  }
-  return out;
-})();
-for (const id of BAD_PIC) THUMB_MAP.delete(String(id));
 // Build the static site: node build.mjs
 import { moneyTR, countTR, setCountLang } from './pipeline/money.mjs';
 import { createHash } from 'node:crypto';
@@ -4775,12 +4710,67 @@ writeFileSync('dist/data/offers.json', JSON.stringify(data));
 // so the build writes the shards and stops writing the documents. The guard is the
 // shard index on disk, not a flag: a build that cannot write its shards writes the
 // documents as before, because a deployment with neither is a site with no offers.
+// A picture that says "no picture" is not a picture, and one URL carried by a whole
+// chain's offers is a campaign banner, not a product photo. On 24 Dec 478 of 19,118
+// offers displayed one of those: tkkoop's yok.png on 70 offers, yunus's noimage2.png on
+// 14, A101's two campaign banners on 144 between them. A substituted picture is worse
+// than an absent one: the grid looks full and says nothing, which is why the related
+// strip on a water page read as blank - six cards, one identical banner.
+{
+  const key = (o) => String(o.store || '') + '|' + String(o.image || '');
+  const seen = new Map();
+  for (const o of data.offers) if (o.image) seen.set(key(o), (seen.get(key(o)) || 0) + 1);
+  const SHARED_MAX = 8;
+  for (const o of data.offers) {
+    if (!o.image) continue;
+    if (isPlaceholderPic(o.image) || (seen.get(key(o)) || 0) > SHARED_MAX) BAD_PIC.add(String(o.id));
+  }
+  console.log(`pictures: ${BAD_PIC.size} offer(s) show a placeholder or a shared banner and get the neutral tile instead`);
+}
+// Two offers are neighbours when they are the same kind of thing, not when they share an
+// aisle: on 24 Dec a Saka Su water page recommended six Nescafe coffees, because coffee
+// and water are both "drinks". The type is the most common product noun in the offer's
+// own title within its category - the word the shelf and the shopper both use. An offer
+// whose title carries no such word gets no type, and a page with no type shows no strip
+// rather than a wrong one.
+const TYPE_STOP = new Set(['adet', 'paket', 'kutu', 'tane', 'gram', 'kilo', 'litre', 'ml', 'gr', 'lt', 'kg', 'cm', 'cl', 'mm', 'indirim', 'indirimli', 'kampanya', 'firsat', 'fırsat', 'bedava', 'ikinci', 'yeni', 'buyuk', 'büyük', 'kucuk', 'küçük', 'boy', 'super', 'süper', 'gurme', 'maxi', 'mega', 'mini', 'ekonomik', 'porsiyon', 'tam', 'yarim', 'yarım', 'sade', 'ozel', 'özel', 'hediye', 'avantaj', 'combo', 'set', 'li', 'lu', 'lü', 'lı', 'hazır', 'hazir', 'bütün', 'butun', 'çekilmiş', 'cekilmis', 'çekirdeği', 'cekirdegi', 'sıvı', 'sivi', 'parça', 'parca', 'seti', 'onlu', 'dokuzlu', 'sekizli', 'yedili', 'altılı', 'altili', 'beşli', 'besli', 'dörtlü', 'dortlu', 'üçlü', 'uclu', 'ikili', 'için', 'icin', 'ile', 've', 'bir', 'adetli', 'koli', 'marka', 'no', 'numara', 'beden']);
+const TYPE_OF = (() => {
+  const words = (o) => {
+    const brand = String(o.brand || '').toLowerCase().split(/[^a-zçğıöşü0-9]+/i).filter(Boolean);
+    return [...new Set(String(o.title || '').toLowerCase()
+      .replace(/[’']/g, '')
+      .split(/[^a-zçğıöşü0-9]+/i)
+      .filter((w) => w.length >= 2 && !/^\d+$/.test(w) && !TYPE_STOP.has(w) && !brand.includes(w)))];
+  };
+  const freq = new Map();
+  for (const o of data.offers) {
+    const cat = String(o.category || 'other');
+    if (!freq.has(cat)) freq.set(cat, new Map());
+    const f = freq.get(cat);
+    for (const w of words(o)) f.set(w, (f.get(w) || 0) + 1);
+  }
+  const out = new Map();
+  for (const o of data.offers) {
+    const f = freq.get(String(o.category || 'other')) || new Map();
+    // A word shared by fewer than five offers in the category is not a shelf: it is
+    // one product's own name, and grouping on it would make a strip of one.
+    let best = ''; let bestN = 4;
+    for (const w of words(o)) {
+      const n = f.get(w) || 0;
+      if (n > bestN || (n === bestN && n >= 5 && w.length > best.length)) { best = w; bestN = n; }
+    }
+    out.set(String(o.id), best);
+  }
+  return out;
+})();
+for (const id of BAD_PIC) THUMB_MAP.delete(String(id));
 writeFileSync('dist/data/thumbs.json', JSON.stringify((() => {
   const out = {};
   // THUMB_MAP, not THUMBS: the edge-rendered offer and category pages read this file,
   // and the local map holds only the pictures this run fetched while the seeded map
   // holds every picture the deployment already owns.
   for (const [id, v] of THUMB_MAP) {
+    if (BAD_PIC.has(String(id))) continue;
     const f = v && v.files ? (v.files[480] || v.files[640]) : null;
     if (f) out[id] = f;
   }
@@ -4792,6 +4782,16 @@ writeFileSync('dist/data/thumbs.json', JSON.stringify((() => {
 // scripts/offerextras.mjs is the only copy of that work; the preview workflow calls it
 // too, so the preview shows what production will publish.
 const shardRows = enrichOfferRows(data.offers, { history: PRICE_FILES, today: PRICE_TODAY() });
+{
+  let typed = 0; let unpictured = 0;
+  for (const r of shardRows.rows) {
+    const k = String(r.id);
+    const t = TYPE_OF.get(k);
+    if (t) { r.t = t; typed++; }
+    if (BAD_PIC.has(k)) { r.image = null; unpictured++; }
+  }
+  console.log(`similar: ${typed} of ${shardRows.rows.length} rows carry a product type, ${unpictured} row(s) lose a substituted picture`);
+}
 writeFileSync('dist/data/shard-rows.json', JSON.stringify(shardRows.rows));
 console.log(`offer extras: ${shardRows.withHist} rows with price history, ${shardRows.withAlt} with a cheaper alternative`);
 execFileSync('node', ['scripts/shards.mjs', 'dist/data/shards', 'dist/data/shard-rows.json'], { stdio: 'inherit' });
