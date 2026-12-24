@@ -11,6 +11,7 @@
 import { readFileSync, writeFileSync, existsSync, appendFileSync, readdirSync, statSync, unlinkSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { evaluateFloors } from './chainfloors.mjs';
+import { assetGate } from './assetgate.mjs';
 import { gunzipSync } from 'node:zlib';
 import { normalizeCategory, CATEGORIES } from '../pipeline/taxonomy.mjs';
 
@@ -81,7 +82,7 @@ const PHASE_OF_STEP = {
   'fetch-parse-validate': 'crawl',
   'build': 'build', 'backup-site-data': 'build', 'file-budget': 'build',
   'seo-gate': 'build', 'completeness-gate': 'build', 'publish-guard': 'build',
-  'image-guard': 'build', 'dist-gate': 'build', 'weekly-snapshot': 'build',
+  'image-guard': 'build', 'dist-gate': 'build', 'asset-gate': 'build', 'weekly-snapshot': 'build',
   'daily-snapshot': 'build', 'reconcile-state': 'build', 'invariant': 'build',
   'deploy': 'deploy', 'push-catalogue': 'deploy', 'push-index': 'deploy',
 };
@@ -753,7 +754,11 @@ await step('file-budget', () => {
   // `pages` is the offer documents this build wrote. The next build needs it to tell the
   // files the pages cost from the files that never move: an offer count that grows must
   // not be read as room for more pictures.
-  const pages = Number(execFileSync('bash', ['-lc', "find dist -path '*/offer/*' -name index.html | wc -l"]).toString().trim()) || 0;
+  // Every page document the build wrote, not only the offer documents: the offers are
+  // rendered by a function now, so this counted 0 and the picture planner stopped seeing
+  // page growth at all - a build that added a page per slug planned its pictures as if the
+  // pages were free, and only the post-build stop line would have caught it.
+  const pages = Number(execFileSync('bash', ['-lc', "find dist -name index.html | wc -l"]).toString().trim()) || 0;
   writeJson('data/file-budget.json', { total: n, pictures: pics, pages, image_cap: IMAGE_CAP, file_cap: FILE_CAP, at: new Date().toISOString() });
   if (n > FILE_CAP) {
     throw new Error('the build wrote ' + n + ' files, over the ' + FILE_CAP + ' stop line (Cloudflare Pages refuses at 20,000). Nothing was published: cut pages or languages before the next run.');
@@ -1217,6 +1222,22 @@ await step('dist-gate', () => {
   return `sitemap ${urls} URLs in ${children ? children + ' child files' : 'one file'}, robots names it, 404.html present, css real, home page counts ${headerCount} = ${offerCount} published`;
 });
 
+
+// A tag the middleware injects is a promise that the URL it names is a real file. Two of
+// them were not: /assets/header.js and /assets/alert-button.js answered 404 in production
+// while the files sat in functions/assets/, because `wrangler pages deploy dist` serves only
+// dist/. No other gate could see it - the build was green, the tag was in the markup, and
+// the only symptom was a control that never ran and buttons with no handler. A page that
+// names an asset the deployment does not serve is a broken page, so it fails here.
+await step('asset-gate', () => {
+  if (NO_DEPLOY || DRY) return 'skipped';
+  const r = assetGate({ dist: 'dist', functions: 'functions' });
+  if (r.missing.length) {
+    const named = r.missing.slice(0, 6).map((m) => `${m.path} (${m.why})`).join(', ');
+    throw new Error(`${r.missing.length} asset(s) named on a page are not in dist: ${named}${r.missing.length > 6 ? `, and ${r.missing.length - 6} more` : ''}`);
+  }
+  return `${r.injected.length} injected and ${r.refs.length} referenced asset(s) resolve in dist, checked across ${r.pagesChecked} of ${r.pagesTotal} built page(s)`;
+});
 
 await step('reconcile-state', () => {
   // A state file is a cache of the snapshot it came from, so a stale one can be

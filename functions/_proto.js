@@ -397,6 +397,10 @@ export async function protoList(request, env, lang, pageNo, plain) {
     }
 
     const ui = (await jsonFrom(env, origin, '/data/offer-ui.json')) || { brand: {}, stores: {}, cats: {}, catLines: {} };
+    // The store's display name, the way protoStore builds it. Without this line the
+    // first card threw a ReferenceError, protoList caught it and returned null, and every
+    // /page/N/ on the site answered 404 - including the home page's own next-page link.
+    const storeName = (id) => (ui.stores && ui.stores[id]) || id;
     await thumbsMap(env, origin);
     const shell = await shellFor(env, origin);
     const t = T[lang] || T.ar;

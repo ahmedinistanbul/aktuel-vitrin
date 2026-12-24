@@ -2664,10 +2664,15 @@ function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead
   // keeps the stylesheet it was built with until its own stage lands.
   const MODERN = ['home', 'store', 'cat', 'search', 'best', 'deals', 'page', 'stores', 'compareHub'].includes(route.kind);
   const linkIn = (l) => (route.kind === 'search' ? staplePath(route.q, l) : pathFor(route, l));
-  const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(SITE + linkIn(l))}">`).join('\n');
+  // The languages this page exists in. A comparison page is built only for the languages
+  // that carry deep routes, so the switcher and the hreflang block named five languages
+  // whose page is a 404. One predicate, derived from LANGS and TOP_ONLY, so a language
+  // added later is either built and listed, or not built and not listed.
+  const pageLangs = route.kind === 'compare' ? COMPARE_LANGS : LANGS;
+  const alts = pageLangs.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(SITE + linkIn(l))}">`).join('\n');
   // hreflang removed: on the offer page every language resolves to the same document
   // with ?lang=, so naming four alternates tells a search engine something untrue.
-  const langLinks = LANGS.map((l) => `<a href="${esc(linkIn(l))}" data-lang-link="1" lang="${l}" ${l === lang ? 'aria-current="true"' : ''}><span class="lg-f">${T[l].switchName}</span><span class="lg-s">${l.toUpperCase()}</span></a>`).join('');
+  const langLinks = pageLangs.map((l) => `<a href="${esc(linkIn(l))}" data-lang-link="1" lang="${l}" ${l === lang ? 'aria-current="true"' : ''}><span class="lg-f">${T[l].switchName}</span><span class="lg-s">${l.toUpperCase()}</span></a>`).join('');
   const readDate = fmtDate(istDayOf(data.generated_at) || '', lang);
   // Only the fields the page's own scripts read: the full offer objects carry three
   // descriptions each and a source URL, and none of that is used in the browser.
@@ -4313,7 +4318,11 @@ const THUMBS = await (async () => {
   // compared two different units - 15,954 offers against 8,087 page files - and told the
   // picture step the deployment had no room while it had about 7,500 files of it. That is
   // why 6,356 offers read on 22-23 Dec were left without a local thumb.
-  const baseFiles = plannedBaseFiles(budget, (budget && Number(budget.pages)) || 0);
+  // Today's page documents, counted from the route list by the same predicate the page
+  // loop writes them by, so a build that adds pages plans for them before it writes one.
+  const pagesToday = LANGS.reduce((n, l) => n + routes.filter((r) => writesPage(l, r)).length, 0)
+    + LANGS.filter((l) => ONLY.includes(l)).length * LEGAL_PAGES.length;
+  const baseFiles = plannedBaseFiles(budget, pagesToday);
   // Say the number before refusing. A run that dies at the deploy wall after twenty
   // minutes of pictures costs an hour of diagnosis; the projected total on one line
   // says whether the catalogue fits before anything is written.
@@ -4374,6 +4383,21 @@ function checkInlineScripts(html, where) {
 const PHASE0 = Date.now();
 const phase = (name) => console.log(`phase ${name}: ${Math.round((Date.now() - PHASE0) / 1000)}s`);
 phase('pictures');
+// Whether a route becomes a file in a language. The page loop writes by this and the file
+// budget plans by this; while the two were separate the planner counted a different thing
+// from the build and told the picture step there was no room while there was.
+function writesPage(lang, route) {
+  if (route.lang && route.lang !== lang) return false;
+  if (route.kind === 'legal') return false;
+  // Category pages are rendered at the edge (functions/_proto.js, protoCategory) from
+  // data/idx/cat-<slug>-<n>.json for every language, so the files are not written any
+  // more. The routes stay in the list: the sitemap and the internal links read them.
+  if (route.kind === 'cat' || (route.kind === 'page' && route.base === 'cat')) return false;
+  // fa, de, fr, es and ur carry the pages a visitor lands on, plus one page per store and
+  // its pagination. Everything deeper still goes to English in pageShell.
+  if (TOP_ONLY.includes(lang) && !TOP_KINDS.has(route.kind) && !STORE_KIND(route)) return false;
+  return true;
+}
 let pages = 0;
 for (const lang of LANGS) {
   const t = T[lang];
@@ -4381,12 +4405,7 @@ for (const lang of LANGS) {
   setCountLang(lang);
   for (const route of routes) {
     IMG_SEQ = 0; CARD_SEQ = 0;
-    if (route.lang && route.lang !== lang) continue;
-    if (route.kind === 'legal') continue;
-    // Category pages are rendered at the edge (functions/_proto.js, protoCategory) from
-    // data/idx/cat-<slug>-<n>.json for every language, so the files are not written any
-    // more. The routes stay in the list: the sitemap and the internal links read them.
-    if (route.kind === 'cat' || (route.kind === 'page' && route.base === 'cat')) continue;
+    if (!writesPage(lang, route)) continue;
     // A store's page 2..N is drawn at the edge from data/idx/store-<id>-<n>.json, the way
     // a category page already is: the rows are written in the order the build sorts them,
     // so the edge slices the same list the file used to hold. These pages were 5,599 of
@@ -4399,7 +4418,6 @@ for (const lang of LANGS) {
     // deals band, compare, search) still goes to English in pageShell, because a page
     // per brand and per band in five more languages is 1,381 files a language and that
     // does not fit.
-    if (TOP_ONLY.includes(lang) && !TOP_KINDS.has(route.kind) && !STORE_KIND(route)) continue;
     const offers = route.kind === 'search' ? offersFor(route, lang) : sortOffers(offersFor(route));
     let h1 = t.h1, lead = t.lead, title, desc, scope = 'all', body;
     if (route.kind === 'deals') {
