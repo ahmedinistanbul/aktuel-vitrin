@@ -1869,12 +1869,18 @@ export default {
         const full = await loadChat(env);
         const base = full && full.offers && full.offers.length ? full.offers : (snap.offers || []);
         const pool = shelfPool(base, shelf);
-        // The count is how many offers are on the shelf, not how many the letter file
-        // happened to carry: it holds twelve rows per word, so "عيش" said "8 of 12"
-        // while the catalogue held 45 breads. The rows shown keep the ranking the list
-        // path already does - a plain price sort over the wider pool put Ülker Çizi
-        // cheese crackers first for "جبنة".
-        if (pool && pool.length) snap.total = Math.max(pool.length, (snap.offers || []).length);
+        // The count is how many offers are on the shelf, and the cards are shelf rows too.
+        // The count used to be the shelf while the cards stayed the word's matches, so
+        // بيبي opened the 37-offer nappy shelf and showed dolls with "8 of 147" over them.
+        // The word's own ranking is kept for the rows the shelf agrees with - a plain
+        // price sort over the pool put Ülker Çizi cheese crackers first for "جبنة" - and
+        // when the shelf and the word share nothing, the shelf's rows are the answer.
+        if (pool && pool.length) {
+          const onShelf = new Set(pool.map((o) => o.id));
+          const ranked = (snap.offers || []).filter((o) => onShelf.has(o.id));
+          snap.offers = ranked.length ? ranked : pool.slice().sort((a, b) => a.price - b.price);
+          snap.total = pool.length;
+        }
       }
       if (snap.words && snap.words.length) {
         const items = snap.offers.slice(0, 8).map((o) => ({
