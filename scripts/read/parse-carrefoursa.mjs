@@ -33,6 +33,7 @@ export function parseCarrefoursa(html) {
   const items = [];
   const seen = new Set();
   let cardConditional = 0;
+  let unpricedBadge = 0;
   const cards = [...h.matchAll(/<article[^>]*data-product-index="(\d+)"[\s\S]*?<\/article>/g)];
   for (const c of cards) {
     const block = c[0];
@@ -44,8 +45,21 @@ export function parseCarrefoursa(html) {
     const image = srcset || attr(imgTag, 'src');
     const main = (block.match(/text-price-main[^>]*>([^<]*)</) || [])[1] || '';
     const old = (block.match(/text-price-old[^>]*>([^<]*)</) || [])[1] || '';
-    if (/text-price-card-label/.test(block)) { cardConditional++; continue; }
-    const price = numOf(main);
+    // The badge pairs two numbers: the plain one (text-price-old) and the lower,
+    // emphasised one (text-price-main) that needs the chain's card. Owner's decision,
+    // 24 Dec 2026: publish the plain number as the price and carry the card number
+    // beside it as card_price, labelled as a card price in the reader's language -
+    // never as a saving and never as a discount percentage. A card that carries the
+    // badge but no plain number has no price we can state, and is counted, not guessed.
+    const badged = /text-price-card-label/.test(block);
+    const plainNum = numOf(old);
+    const cardNum = numOf(main);
+    let price = badged ? plainNum : cardNum;
+    let cardPrice = badged && plainNum && cardNum && cardNum < plainNum ? cardNum : null;
+    if (badged) {
+      if (Number.isFinite(price) && price > 0 && cardPrice) cardConditional++;
+      else { unpricedBadge++; continue; }
+    }
     if (!title || !Number.isFinite(price) || price <= 0) continue;
     const id = (href.match(/-(\d{5,})$/) || [])[1] || href;
     if (seen.has(id)) continue;
@@ -58,12 +72,12 @@ export function parseCarrefoursa(html) {
       brand: '',
       unit: text(unit),
       price,
-      was: oldPrice && oldPrice > price ? oldPrice : null,
+      was: !badged && oldPrice && oldPrice > price ? oldPrice : null,
       category: '',
       image,
       url: href ? new URL(href, 'https://www.carrefoursa.com').href : '',
-      card_price: null,
+      card_price: cardPrice,
     });
   }
-  return { items, cards: cards.length, card_conditional: cardConditional, unpriced: cardConditional };
+  return { items, cards: cards.length, card_price_rows: cardConditional, unpriced: unpricedBadge };
 }

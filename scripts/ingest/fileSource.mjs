@@ -128,6 +128,8 @@ export function loadFileSource({ id, now = new Date(), maxAgeHours = maxAgeHours
       continue;
     }
     const old = num(it.old_price != null ? it.old_price : it.was);
+    const cp = num(it.card_price);
+    const cardOf = cp && cp > 0 && cp < price ? cp : null;
     const row = fixBrandUnit({ brand: String(it.brand || '').trim(), unit: String(it.unit || '').trim() });
     // The offer id has to be stable and unique, and a slug alone is neither: Vatan
     // names two products "...-sm-x130nzaetur-gri" and "...-sm-x130nzsetur-gumus",
@@ -147,6 +149,10 @@ export function loadFileSource({ id, now = new Date(), maxAgeHours = maxAgeHours
       price,
       old_price: old && old > price ? old : null,
       discount_pct: old && old > price ? Math.round((1 - price / old) * 100) : null,
+      // A price that needs the chain's loyalty card travels beside the price, never
+      // instead of it and never as a discount: the card renders it with a label in the
+      // reader's language (owner, 24 Dec 2026).
+      card_price: cardOf,
       image: String(it.image || it.img || ''),
       url: String(it.url || raw.source_url || ''),
       source_url: String(raw.source_url || ''),
