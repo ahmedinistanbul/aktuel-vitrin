@@ -4053,7 +4053,14 @@ CTA_NOTE.fa = 'سایت خود فروشگاه را در پنجره تازه با
 CTA_NOTE.fr = 'Ouvre le site du magasin dans un nouvel onglet. Le prix en caisse fait foi.';
 CTA_NOTE.de = 'Öffnet die eigene Seite des Markts in einem neuen Tab. Der Preis an der Kasse gilt.';
 
-for (const lang of LANGS.filter((l) => ONLY.includes(l))) {
+// The legal pages and the per-language 404 are a handful of static files per language,
+// and they were built only for the languages in this build pass. The pass runs ar, en, tr
+// and ru, so /de/privacy/, /es/privacy/, /fa/privacy/, /fr/privacy/ and /ur/privacy/ were
+// never written - while every one of those pages' footer linked to them and the German
+// cookie banner pointed its consent link at /de/storage/. A consent banner whose notice
+// answers 404 is worse than no banner: consent needs the notice to be reachable. These
+// pages are cheap and identical in every pass, so they are written for every language.
+for (const lang of LANGS) {
   const file = 'dist/' + (lang === 'ar' ? '' : lang + '/') + '404.html';
   if (lang !== 'ar') mkdirSync('dist/' + lang, { recursive: true });
   writeFileSync(file, notFoundPage(lang));
@@ -4390,7 +4397,7 @@ const THUMBS = await (async () => {
   // Today's page documents, counted from the route list by the same predicate the page
   // loop writes them by, so a build that adds pages plans for them before it writes one.
   const pagesToday = LANGS.reduce((n, l) => n + routes.filter((r) => writesPage(l, r)).length, 0)
-    + LANGS.filter((l) => ONLY.includes(l)).length * LEGAL_PAGES.length;
+    + LANGS.length * LEGAL_PAGES.length;
   const baseFiles = plannedBaseFiles(budget, pagesToday);
   // Say the number before refusing. A run that dies at the deploy wall after twenty
   // minutes of pictures costs an hour of diagnosis; the projected total on one line
