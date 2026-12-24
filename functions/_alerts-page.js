@@ -14,7 +14,19 @@
 // be blocked, and a control that silently does nothing is worse than one that says so.
 
 const API = 'https://aktuel-vitrin-api.ahmedinistanbul.workers.dev';
-const SITE = 'https://aktuel-vitrin.pages.dev';
+// The origin this page declares as itself comes from the build, not from the host the
+// request arrived on, for the same reason the offer pages do: a second host serving the
+// same page must not become its own canonical.
+let SITE = 'https://aktuel-vitrin.pages.dev';
+let SITE_AT = 0;
+export async function resolveSite(env, origin) {
+  if (SITE_AT && Date.now() - SITE_AT < 300000) return SITE;
+  try {
+    const res = await env.ASSETS.fetch(new Request(new URL('/data/site.json', origin).toString()));
+    if (res.ok) { const j = await res.json(); if (j && j.origin) { SITE = String(j.origin).replace(/\/+$/, ''); SITE_AT = Date.now(); } }
+  } catch (e) { /* keep the last good origin */ }
+  return SITE;
+}
 export const LANGS = ['ar', 'en', 'tr', 'ru'];
 const DIR = { ar: 'rtl', en: 'ltr', tr: 'ltr', ru: 'ltr' };
 
@@ -297,10 +309,15 @@ table.kv th{color:#5A6A5F;font-weight:600;width:40%}
 footer{color:#5A6A5F;font-size:13px;margin:28px 0 8px;border-top:1px solid #DCE3DC;padding-top:14px}
 `;
 
-function head(lang, t, canonical) {
+function head(lang, t, canonical, build) {
   const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}/alerts/${l === 'ar' ? '' : l + '/'}">`).join('\n')
     + `\n<link rel="alternate" hreflang="x-default" href="${SITE}/alerts/">`;
-  return `<!doctype html><html lang="${lang}" dir="${DIR[lang]}"><head>
+  // The build that rendered this page, so the injected tags can carry ?v=<build>.
+  // /assets/* is immutable for a year, and a tag without a version is a script a reader
+  // keeps forever: this page is a Function, not a built file, so the id has to come from
+  // the deploy itself rather than from build.mjs.
+  const db = build ? ` data-build="${String(build).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 16)}"` : '';
+  return `<!doctype html><html lang="${lang}" dir="${DIR[lang]}"${db}><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(t.title)} — Aktüel Vitrin</title>
 <meta name="description" content="${esc(t.desc)}">
@@ -472,10 +489,10 @@ function manage(t, lang, alert, token) {
 </section>`;
 }
 
-export function renderAlertsPage({ lang = 'ar', offer = null, banner = null, alert = null, token = '', status = 200 } = {}) {
+export function renderAlertsPage({ lang = 'ar', offer = null, banner = null, alert = null, token = '', status = 200, build = '', site = '' } = {}) {
   const L = LANGS.includes(lang) ? lang : 'ar';
   const t = T[L];
-  const canonical = `${SITE}/alerts/${L === 'ar' ? '' : L + '/'}`;
+  const canonical = `${site || SITE}/alerts/${L === 'ar' ? '' : L + '/'}`;
   const body = [];
   body.push(`<h1>${esc(t.title)}</h1><p class="lead">${esc(t.lead)}</p>`);
   if (banner === 'ok') body.push(`<div class="banner ok"><b>${esc(t.okTitle)}</b>${esc(t.okBody)}</div>`);
@@ -486,7 +503,7 @@ export function renderAlertsPage({ lang = 'ar', offer = null, banner = null, ale
   body.push(alert ? manage(t, L, alert, token) : form(t, offer, L));
   body.push(`<section class="card"><h2>${esc(t.title)}</h2><ul class="how">${t.how.map((x) => `<li><span aria-hidden="true">✓</span><div>${esc(x)}</div></li>`).join('')}</ul></section>`);
   body.push(`<footer>${esc(t.foot)}</footer></div>`);
-  return new Response(head(L, t, canonical) + header(L) + body.join('\n') + `</body></html>`, {
+  return new Response(head(L, t, canonical, build) + header(L) + body.join('\n') + `</body></html>`, {
     status,
     headers: {
       'content-type': 'text/html; charset=utf-8',
