@@ -578,8 +578,14 @@ table{border-collapse:collapse;width:100%}
   .cookiebar-txt b{display:block;margin-bottom:2px}
   .cookiebar-txt p{overflow-wrap:anywhere;hyphens:auto}
   .cookiebar.slim .cookiebar-txt{display:none}
-  .cookiebar-btns{grid-column:1;width:100%;justify-self:stretch;justify-content:space-between;row-gap:8px}
-  .cookiebar-link{flex:1 1 100%;order:3;display:block;margin-top:4px;white-space:normal}
+  .cookiebar-btns{grid-column:1;width:100%;justify-self:stretch;justify-content:space-between;row-gap:8px;flex-wrap:nowrap}
+  /* The link sat on a full-width row of its own under the two chips: 48px of bar for one
+     short line, and the bar measured 196px at 390 and 213px at 320. On the chips' row it
+     costs nothing extra - that row is 44px tall already - and the bar drops to 140px in
+     Arabic and 157px in English and Turkish at 390, 157 and 174 at 320, without a word
+     leaving it. The link shrinks and wraps inside the row rather than pushing the bar
+     taller, and its 44px tap target stays. */
+  .cookiebar-link{flex:0 1 auto;order:0;margin-top:0;white-space:normal;display:inline-flex;align-items:center;min-width:0;text-align:end}
 }
 .linklike{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 /* the floating list bar and the chat button keep their behaviour */
@@ -1141,11 +1147,15 @@ body:has(.nav.open) .rubi-fab{opacity:0;pointer-events:none}
    top:100% of the header with max-height:70vh and a height taken from its own content. On
    /offer/ at 390 that measured 390x299 at top 64: the panel stopped a third of the way
    down the screen and the product page showed underneath it, which reads as a menu that
-   failed to open rather than one that did. It is now fixed to the viewport below the
-   header and runs to the bottom, so nothing shows through, and the close control in the
-   header sits directly above the first row with 8px between them. */
+   failed to open rather than one that did.
+   Running it to the bottom of the viewport fixed that and created the opposite defect:
+   the offer drawer's rows ended at y346 and 498px of white sat under them, which reads as
+   a panel that failed to fill. The panel is now anchored below the header and as tall as
+   its content, capped at the viewport, so it ends where its last row ends and scrolls
+   only when the rows are taller than the screen. The close control in the header still
+   sits directly above the first row. */
 @media (max-width:900px){
-  .site-head__in .nav.open{position:fixed;inset-inline:0;top:var(--head-h);bottom:0;height:auto;max-height:none;
+  .site-head__in .nav.open{position:fixed;inset-inline:0;top:var(--head-h);bottom:auto;height:auto;max-height:calc(100dvh - var(--head-h) - var(--cookiebar-h, 0px));
     overflow-y:auto;overscroll-behavior:contain;border-bottom:0;
     padding-block:8px calc(8px + env(safe-area-inset-bottom))}
   /* The scrim behind an open drawer is inside the header, so it was dimming the header

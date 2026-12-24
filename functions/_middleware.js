@@ -23,6 +23,11 @@ const HEADER_TAG = '<script src="/assets/header.js" defer></script>';
 // to /chat/ at all: the built offer page, the prototype offer page and the alerts page.
 // The offer page is what a search result lands on, so it is the worst one to lose.
 const RUBI_TAG = '<script src="/assets/rubi-fab.js" defer></script>';
+// The drawer's groups - المتاجر with its heading, كل المتاجر, then the pages inline - are
+// built in site/app.js, so the offer page's drawer was the raw header: five store rows,
+// the المزيد row, and 498px of white under them at 390. This is the same grouping, for
+// the pages that carry a drawer but no app.js. It no-ops where there is no drawer.
+const DRAWER_TAG = '<script src="/assets/drawer.js" defer></script>';
 // The chat pages are the destination; a control that opens the page you are on is noise.
 const NO_RUBI = /^\/(?:[a-z]{2}\/)?chat\/?$/;
 // Every injected tag carries the page's build id as a query (see withAlertButton). The
@@ -50,7 +55,8 @@ async function withAlertButton(res, url) {
   const isOffer = /^\/(?:[a-z]{2}\/)?offer\/[^/]+\/?$/.test(url.pathname);
   if (isOffer) {
     const tags = (out.includes('alert-button.js') ? '' : ALERT_TAG) +
-      (out.includes('app.js') ? '' : HEADER_TAG);
+      (out.includes('app.js') ? '' : HEADER_TAG) +
+      (out.includes('app.js') ? '' : DRAWER_TAG);
     if (tags) out = out.replace(/<\/body>/i, versioned(tags, buildId) + '</body>');
   }
   // The body was read to decide; a Response cannot be handed back with its stream used.

@@ -667,15 +667,19 @@
       return g;
     }
 
-    // The page links behind المزيد, in their own order, keyed by path.
+    // The page links behind المزيد, in their own order, keyed by path. The href on a
+    // built page carries its language prefix (/en/stores/, /tr/compare/), so the key is
+    // the path with that prefix removed: without it the lookup missed every link on the
+    // three translated sites and الصفحات was a heading with nothing under it.
+    function key(href) { return String(href || '').replace(/^\/(?:ar|en|tr|ru|fa|de|fr|es|ur)(?=\/)/, ''); }
     var pages = [];
     [].slice.call(list.querySelectorAll('a')).forEach(function (a) {
-      var p = a.getAttribute('href') || '';
+      var p = key(a.getAttribute('href'));
       if (ICON[p] && !/^\/store\//.test(p)) pages.push(a);
     });
     var allStores = null;
     pages = pages.filter(function (a) {
-      if (a.getAttribute('href') === '/stores/') { allStores = a; return false; }
+      if (key(a.getAttribute('href')) === '/stores/') { allStores = a; return false; }
       return true;
     });
 
@@ -695,7 +699,7 @@
     var host = document.createElement('div');
     host.className = 'd-group';
     host.appendChild(rest);
-    pages.forEach(function (a) { mark(a, ICON[a.getAttribute('href')]); host.appendChild(a); });
+    pages.forEach(function (a) { mark(a, ICON[key(a.getAttribute('href'))]); host.appendChild(a); });
     nav.appendChild(host);
     nav.classList.add('d-ready');
   }
