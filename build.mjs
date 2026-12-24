@@ -4959,24 +4959,31 @@ try {
     // Arabic معكرونة opened on them. Foreign keys still resolve, they never add a row.
     // A group with no Turkish name has nothing better to offer, so it keeps the old way.
     const own = (g.tr || []).length ? g.tr : [...(g.ar || []), ...(g.en || []), ...(g.ru || [])];
+    const perName = [];
     for (const k of own) {
+      const mine = new Map();
       // "bebek bezi" is two index keys, never one: looking up the phrase alone found
       // nothing, so the Arabic name for nappies pointed at an empty shelf. The rows a
       // phrase means are the offers that carry every one of its words.
       const full = wordIndex.get(FOLD(k)) || shortLookup(k);
-      if (full) { for (const row of full.top) rows.set(row[0], row); continue; }
-      const parts = FOLD(k).split(' ').filter(Boolean);
-      if (parts.length < 2) continue;
-      let shared = null;
-      for (const w of parts) {
-        const e = wordIndex.get(w) || shortLookup(w);
-        if (!e) { shared = null; break; }
-        const ids = new Set(e.top.map((r) => r[0]));
-        shared = shared === null ? ids : new Set([...shared].filter((id) => ids.has(id)));
+      if (full) { for (const row of full.top) mine.set(row[0], row); }
+      else {
+        const parts = FOLD(k).split(' ').filter(Boolean);
+        if (parts.length >= 2) {
+          let shared = null;
+          for (const w of parts) {
+            const e = wordIndex.get(w) || shortLookup(w);
+            if (!e) { shared = null; break; }
+            const ids = new Set(e.top.map((r) => r[0]));
+            shared = shared === null ? ids : new Set([...shared].filter((id) => ids.has(id)));
+          }
+          if (shared && shared.size) {
+            for (const e of parts.map((w) => wordIndex.get(w) || shortLookup(w))) for (const row of e.top) if (shared.has(row[0])) mine.set(row[0], row);
+          }
+        }
       }
-      if (shared && shared.size) {
-        for (const e of parts.map((w) => wordIndex.get(w))) for (const row of e.top) if (shared.has(row[0])) rows.set(row[0], row);
-      }
+      if (mine.size) perName.push(mine);
+      for (const row of mine.values()) rows.set(row[0], row);
     }
     // A name in another language reaches this shelf only if the offer it brings sits on
     // the same shelf the Turkish names already do. "pasta" is the English word for this
@@ -4985,7 +4992,17 @@ try {
     // Canga Cookie really is a biscuit and Şölen Greta Chips really is a crisp - the
     // rule keeps the loanwords and drops the wrong aisle, without a hand-kept list.
     if (rows.size) {
-      const shelf = new Set([...rows.keys()].map((id) => catOf.get(id)));
+      // The shelf is the part the group's Turkish names agree on. "zeytinyağı" is a
+      // cooking oil and also a soap, and "yağ" is the word inside "yağ çözücü", so a
+      // group named by any one of them carries that other meaning with it. A category
+      // every Turkish name reaches is the product; one only a single name reaches is
+      // that name's other trade. When the names share no category at all they keep the
+      // union, because then there is nothing to agree on.
+      const catSets = perName.map((mine) => new Set([...mine.keys()].map((id) => catOf.get(id))));
+      let shelf = catSets.length ? new Set(catSets[0]) : new Set();
+      for (const s2 of catSets.slice(1)) shelf = new Set([...shelf].filter((c) => s2.has(c)));
+      if (!shelf.size) for (const s2 of catSets) for (const c of s2) shelf.add(c);
+      for (const id of [...rows.keys()]) if (!shelf.has(catOf.get(id))) rows.delete(id);
       for (const k of [...(g.ar || []), ...(g.en || []), ...(g.ru || [])]) {
         const extra = wordIndex.get(FOLD(k)) || shortLookup(k);
         if (!extra) continue;
