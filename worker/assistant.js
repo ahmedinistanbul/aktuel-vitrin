@@ -704,16 +704,22 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
   // per isolate (memo keyed by generated_at) and read a packed copy from KV when a
   // cold isolate has none. The publishing pipeline writes that copy at publish time,
   // so a cold isolate normally reads instead of tokenising 862 offers.
-  const idxKey = indexKey(snapshot.generated_at, offers.length);
+  // The packed index belongs to the catalogue, not to this question. `offers` is
+  // already narrowed by the shelf here, so keying on its length asked KV for a
+  // 157-row milk index while the pipeline had packed 18,508 rows under the catalogue
+  // count - a permanent miss that also wrote a shelf-sized blob back under the wrong
+  // key on every cold isolate. The key and the pack both come from the whole
+  // catalogue; the shelf narrows the candidates afterwards, through poolIds.
+  const idxKey = indexKey(snapshot.generated_at, catalogue.length);
   let tokIndex, exactIndex, byCat;
   if (IDX_MEMO && IDX_MEMO.key === idxKey) {
     ({ tokIndex, exactIndex, byCat } = IDX_MEMO);
   } else {
-    const byId = new Map(offers.map((o) => [o.id, o]));
+    const byId = new Map(catalogue.map((o) => [o.id, o]));
     let packed = null;
     try { if (env && env.DEALS) packed = await env.DEALS.get(idxKey, 'json'); } catch (e) { packed = null; }
     if (!packed || !Array.isArray(packed.t) || !Array.isArray(packed.b) || !Array.isArray(packed.c)) {
-      packed = packedIndex(offers);
+      packed = packedIndex(catalogue);
       try {
         if (env && env.DEALS) {
           const write = env.DEALS.put(idxKey, JSON.stringify(packed), { expirationTtl: 604800 });
