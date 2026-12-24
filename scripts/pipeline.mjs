@@ -1555,7 +1555,9 @@ async function pushStatus() {
     chains: Object.values(CHAINS).map((c) => {
       const st = readState(c.id);
       const d = isDue(c, now);
-      return { chain: c.id, name: c.name, source: c.source, days: c.days, paused: c.paused, last_ok_at: st.last_ok_at || null, catalogue_id: st.catalogue_id || null, count: st.count || 0, due_today: d.isDay, ran_today: d.ranToday };
+      // The reason travels with the flag: a pause with no reason reads as a fault. Metro's
+      // is dated and specific.
+      return { chain: c.id, name: c.name, source: c.source, days: c.days, paused: c.paused, paused_reason: c.paused_reason || null, last_ok_at: st.last_ok_at || null, catalogue_id: st.catalogue_id || null, count: st.count || 0, due_today: d.isDay, ran_today: d.ranToday };
     }),
     runs: log,
   };
