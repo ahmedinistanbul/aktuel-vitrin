@@ -40,6 +40,19 @@ let unpriced = 0;
 if (rowsPath) {
   const raw = JSON.parse(readFileSync(rowsPath, 'utf8'));
   items = Array.isArray(raw) ? raw : (raw.items || []);
+  // A price arrives as a number or the file is not written. A formatted string is
+  // ambiguous by nature: "15.999" is either 15999 or 15.999, and nothing in the row
+  // says which. Guessing here is how a chain ends up published at a hundredth or a
+  // thousandth of its real price, so the read fails loudly instead: the chain, the
+  // row and the text, on the day it happens. Owner's rule, 24 Dec 2026.
+  const stringPrices = items
+    .map((i, n) => ({ n, v: i && i.price }))
+    .filter((x) => typeof x.v === 'string');
+  if (stringPrices.length) {
+    console.error(`refusing to write data/${chain}.json: ${stringPrices.length} of ${items.length} rows carry the price as text, which is ambiguous ("15.999" is 15999 or 15.999). Convert them to numbers in the reader.`);
+    for (const x of stringPrices.slice(0, 5)) console.error(`  row ${x.n}: ${JSON.stringify(x.v)}`);
+    process.exit(3);
+  }
 } else {
   const parser = PARSERS[chain];
   if (!parser) { console.error(`no parser for ${chain}`); process.exit(2); }

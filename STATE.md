@@ -66,3 +66,25 @@ to a build that has 824 files of headroom, so the build would fail on `FILE_CAP`
 than make a judgement call. The reader keeps page one and reports `advertised: 4184`,
 and the completeness gate names it a partial read. Full karaca waits on rendered offer
 pages.
+
+## A price that arrives as text is refused, not guessed (24 Dec 2026)
+
+`scripts/read/capture.mjs` writes the rows a browser read hands it, and on 24 Dec it
+wrote what the page shows: Teknosa's `data-price-with-discount` as `"143099.00000000"`
+and Vatan's card as `"15.999"`. `fileSource.mjs`'s `num()` strips every dot, so
+`"143099.00000000"` became 14309900000000 (over the 500000 ceiling, row refused) and
+`"53799.0"` became 537990 (also refused) - but a cheaper row like `"4999.0"` would have
+survived at 49990 and been published at ten times its price.
+
+So `--rows` input now has to carry prices as numbers. A row whose `price` is a string
+stops the write with exit 3, naming the chain, the row and the text. It refuses rather
+than converts because `"15.999"` is genuinely ambiguous - 15999 or 15.999 - and a
+silent conversion is a guess. A read that fails loudly is better than a price that
+lies.
+
+**How the check was first done wrong, and the right way:** the first pass counted rows
+over the ceiling *after* parsing the strings with a correct parser, and reported "0
+rows over the ceiling" - which was true and useless. The right check runs the same
+`num()` the pipeline will run, so it measures **what would be published**, not only
+what would be refused. On that count: 85 of 127 Teknosa rows refused and 42 published
+inflated. Always audit a field by what the pipeline will do with it.
