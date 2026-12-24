@@ -4804,6 +4804,10 @@ const PAGE_FIELDS = ['id', 'title', 'brand', 'unit', 'price', 'old_price', 'disc
 const slimAll = data.offers.map((o) => {
   const out = {};
   for (const k of PAGE_FIELDS) if (o[k] !== undefined && o[k] !== null) out[k] = o[k];
+  // This file is what the listing and search pages draw from, so a picture that is a
+  // placeholder or a chain-wide banner is dropped here too: the neutral tile is the
+  // honest answer, and leaving the URL in one payload puts it back on the page.
+  if (BAD_PIC.has(String(o.id))) delete out.image;
   return out;
 });
 writeFileSync('dist/data/page.json', JSON.stringify(slimAll).replace(/</g, '\\u003c'));
