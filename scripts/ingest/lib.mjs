@@ -23,6 +23,41 @@ export const stateFile = (chain) => `${PATHS.state}/${chain}.json`;
 export const readState = (chain) => readJson(stateFile(chain), {});
 export const writeState = (chain, v) => writeJson(stateFile(chain), v);
 
+// The reader fingerprint. A chain module that changes - a parser fixed, a field that
+// used to be dropped - has to re-read its chain even when its state says it already
+// merged today, or the fix sits in the repo while the site keeps the rows the old
+// parser produced. cagri, 24 December: the discount reader shipped at 18:12 and the
+// chain never re-read, because it had merged that morning.
+//
+// The hash covers the chain's own module, not lib.mjs. A hash over the shared helpers
+// would mark every chain due on any helper edit and turn one fix into a re-read of all
+// thirty. When a shared change really does need every chain read again, bump
+// READER_VERSION here: that one line is the deliberate decision, not a side effect.
+export const READER_VERSION = 1;
+
+export function readerHash(chainId) {
+  try {
+    return createHash('sha256')
+      .update(readFileSync(`scripts/ingest/chains/${chainId}.mjs`))
+      .update('|' + READER_VERSION)
+      .digest('hex').slice(0, 16);
+  } catch { return null; }
+}
+
+// Missing is not changed. A cleared state, or a chain that has not been read since this
+// key existed, has no reader to compare: reading that as "the reader changed" would
+// make one state clear re-read every chain at once.
+export function readerDueFrom(stored, current) {
+  if (!stored || !current) return false;
+  return stored !== current;
+}
+
+export function readerDue(chainId) {
+  const st = readState(chainId);
+  const current = readerHash(chainId);
+  return { due: readerDueFrom(st && st.reader, current), reader: current, stored: (st && st.reader) || null };
+}
+
 // One definition of "still on sale", shared by the ingest and the build, so the
 // snapshot, the KV state and the built pages cannot describe different sets.
 // A catalogue window that has ended is not an offer any more.
@@ -180,7 +215,10 @@ export function isDue(chain, now = new Date()) {
   // already merged once: otherwise a 04:43 read after a 00:09 merge waits a day.
   const readAt = chainReadAt(chain);
   const pendingRead = !!(readAt && mergedAt && readAt > mergedAt);
-  return { due: (isDay && !ranToday) || pendingRead, isDay, ranToday, pendingRead, readAt: readAt ? readAt.toISOString() : null };
+  // A reader that changed since the last merge is work owed for the same reason a
+  // newer read is: the rows on the site were produced by code that no longer exists.
+  const readerChanged = readerDueFrom(st.reader, readerHash(chain.id));
+  return { due: (isDay && !ranToday) || pendingRead || readerChanged, isDay, ranToday, pendingRead, readerChanged, readAt: readAt ? readAt.toISOString() : null };
 }
 
 // How a run appears in the status history. The outcome is decided by the steps,

@@ -25,7 +25,7 @@ const CAT_SLUGS = new Set(CATEGORIES.map((c) => c.slug));
 // the deploy section runs.
 const BIG = { maxBuffer: 64 * 1024 * 1024 };
 import { createHash } from 'node:crypto';
-import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validate, minProductsFor, stillOnSale, lastRuns, runForStatus, isDue, completeness, dropCheck } from './ingest/lib.mjs';
+import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validate, minProductsFor, stillOnSale, lastRuns, runForStatus, isDue, readerDue, readerDueFrom, readerHash, completeness, dropCheck } from './ingest/lib.mjs';
 import { freshnessFromDisk } from './ingest/freshness.mjs';
 import { dedupeOffers } from './ingest/dedupe.mjs';
 import { carryPrevious } from './mergecarry.mjs';
@@ -249,6 +249,8 @@ function chainReadAt(chain) {
 // 117 rows sat unpublished while the site showed 110.
 function dueToday(chain, now) {
   if (!chain.enabled || chain.paused) return false;
+  // A module that changed since the last merge owes a read, whatever the calendar says.
+  if (readerDue(chain.id).due) return true;
   const st = readState(chain.id);
   const today = istDate(now);
   const mergedAt = st.last_ok_at ? new Date(st.last_ok_at) : null;
@@ -306,6 +308,9 @@ await step('fetch-parse-validate', async () => {
   const results = [];
   for (const chain of targets) {
     const prev = readState(chain.id);
+    // A chain that already merged today and is read again says why here: without the
+    // line a second read of the same chain reads like a schedule bug in the run log.
+    if (readerDueFrom(prev.reader, readerHash(chain.id))) results.push(`${chain.id}: reader changed since the last merge - re-reading`);
     let cat = null;
     let lastErr = null;
     for (let attempt = 0; attempt < 2 && !cat; attempt++) {
@@ -364,9 +369,10 @@ await step('fetch-parse-validate', async () => {
       // Same catalogue, but we may have learned the chain's total or its card count
       // since the last publish. Keep both, so the completeness gate can compare
       // them - a chain with no published total is proven by cards, not by a number.
-      if ((advertised && advertised !== prev.advertised) || (cards && cards !== prev.cards) || (duplicateLinks && duplicateLinks !== prev.duplicate_links)) {
-        writeState(chain.id, { ...prev, advertised: advertised || prev.advertised || null, duplicate_links: duplicateLinks, cards });
-      }
+      // The read happened, so the reader it ran under is current even when the rows came
+      // back the same. Without this a chain re-read after a parser fix stays due on every
+      // run and never settles, which is the whole failure this key exists to stop.
+      writeState(chain.id, { ...prev, reader: readerHash(chain.id), advertised: advertised || prev.advertised || null, duplicate_links: duplicateLinks, cards });
       results.push(`${chain.id}: unchanged (${live.length} on sale)${advertised ? `, advertised ${advertised}` : ''}`);
       continue;
     }
@@ -397,7 +403,7 @@ await step('fetch-parse-validate', async () => {
       const ageH = (Date.now() - new Date(cat.read_at).getTime()) / 3600000;
       return Number.isFinite(ageH) && ageH > maxAgeHoursFor(chain.id) ? new Date(cat.read_at).toISOString() : null;
     })();
-    writeState(chain.id, { ...prev, fingerprint: fp, catalogue_id: cat.catalogueId, catalogue_date: cat.catalogueDate || null, last_ok_at: staleRead || new Date().toISOString(), count: live.length, parsed_count: cat.offers.length, expired_count: cat.offers.length - live.length, advertised: advertised, duplicate_links: duplicateLinks, cards: cards, carried_ids: carry.carried.map((o) => o.id), last_result: staleRead ? 'stale' : 'ok' });
+    writeState(chain.id, { ...prev, fingerprint: fp, reader: readerHash(chain.id), catalogue_id: cat.catalogueId, catalogue_date: cat.catalogueDate || null, last_ok_at: staleRead || new Date().toISOString(), count: live.length, parsed_count: cat.offers.length, expired_count: cat.offers.length - live.length, advertised: advertised, duplicate_links: duplicateLinks, cards: cards, carried_ids: carry.carried.map((o) => o.id), last_result: staleRead ? 'stale' : 'ok' });
     const carryLine = (carry.carried.length ? `, ${carry.carried.length} kept from the previous read` : '')
       + (carry.droppedSecond.length ? `, ${carry.droppedSecond.length} dropped after a second miss` : '')
       + (carry.skippedDuplicate.length ? `, ${carry.skippedDuplicate.length} duplicates in the new read` : '');
@@ -1635,7 +1641,7 @@ async function pushStatus() {
       const d = isDue(c, now);
       // The reason travels with the flag: a pause with no reason reads as a fault. Metro's
       // is dated and specific.
-      return { chain: c.id, name: c.name, source: c.source, days: c.days, paused: c.paused, paused_reason: c.paused_reason || null, last_ok_at: st.last_ok_at || null, catalogue_id: st.catalogue_id || null, count: st.count || 0, due_today: d.isDay, ran_today: d.ranToday };
+      return { chain: c.id, name: c.name, source: c.source, days: c.days, paused: c.paused, paused_reason: c.paused_reason || null, last_ok_at: st.last_ok_at || null, catalogue_id: st.catalogue_id || null, count: st.count || 0, due_today: d.isDay, ran_today: d.ranToday, reader: st.reader || null, reader_changed: d.readerChanged === true };
     }),
     runs: log,
   };
