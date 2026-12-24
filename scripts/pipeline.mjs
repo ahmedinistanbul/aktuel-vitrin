@@ -1283,14 +1283,21 @@ await step('invariant', () => {
   // The one thing everything depends on: the site data, the built pages and every
   // chain's state describe the same set of offers.
   if (DRY) return 'skipped';
+  // A paused or disabled chain is not part of the site, so it is not part of this
+  // comparison either. The build drops its rows from what it publishes (so "built" is 0
+  // for it) while the catalogue still holds them until the next full run; comparing the
+  // two counted a decision as a contradiction and turned run #94 red on 24 Dec with
+  // "koctas built 0 vs on sale 48, metro built 0 vs on sale 10".
+  const chainsCfg = readJson('data/chains.json', {}) || {};
+  const isOff = (id) => !!(chainsCfg[id] && (chainsCfg[id].paused === true || chainsCfg[id].enabled === false));
   const published = readJson('data/published.json', { offers: [] }).offers;
   const built = perChain(published);
-  const live = perChain(stillOnSale(readJson(PATHS.offers, { offers: [] }).offers));
+  const live = perChain(stillOnSale(readJson(PATHS.offers, { offers: [] }).offers).filter((o) => !isOff(o.store)));
   const drifted = Object.keys({ ...built, ...live }).filter((s) => (built[s] || 0) !== (live[s] || 0));
   if (drifted.length) {
     throw new Error('built pages and on-sale offers disagree: ' + drifted.map((s) => `${s} built ${built[s] || 0} vs on sale ${live[s] || 0}`).join(', '));
   }
-  const mismatched = Object.entries(built).filter(([store, n]) => (readState(store).count || 0) !== n);
+  const mismatched = Object.entries(built).filter(([store, n]) => !isOff(store) && (readState(store).count || 0) !== n);
   if (mismatched.length) {
     throw new Error('state and published snapshot disagree: ' + mismatched.map(([store, n]) => `${store} state ${readState(store).count || 0} vs published ${n}`).join(', '));
   }

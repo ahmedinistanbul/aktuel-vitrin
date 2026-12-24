@@ -12,7 +12,7 @@
 //     an alert must never be the reason a publish fails
 //   - no address, no numbers and no "healthy" claim that the data does not support
 
-import { readFileSync, appendFileSync } from 'node:fs';
+import { readFileSync, appendFileSync, writeFileSync } from 'node:fs';
 
 const flag = (f) => process.argv.includes(f);
 const WATCH = flag('--watch');
@@ -60,12 +60,16 @@ function eventsFromRun() {
     const state = chains
       .map((c) => `${name(c)} ${before[c] || 0} -> ${after[c] || 0}`)
       .join(', ');
-    for (const f of failed.slice(0, 3)) {
+    // One alert per run, not one per failed step: a run that fails three gates is one
+    // event with three facts, and three emails about it is how an inbox learns to ignore
+    // the alert. The first failed step names the subject; the rest travel in the body.
+    for (const f of failed.slice(0, 1)) {
       const chain = Object.keys(NAMES).find((id) => String(f.detail || '').toLowerCase().includes(id));
       const runId = last && last.run_id ? String(last.run_id) : '';
+      const alsoFailed = failed.slice(1).map((x) => x.step).filter(Boolean);
       const attempt = last && last.run_attempt ? String(last.run_attempt) : '';
       out.push({
-        key: 'fail:' + f.step,
+        key: 'fail:' + (runId || 'local') + ':' + f.step,
         // The subject names the run: a phone notification that says only "run failed at
         // pipeline" makes the reader open GitHub to find out which run, and the failing
         // step it names is the one the workflow could see.
@@ -215,7 +219,19 @@ async function send(ev) {
   return { ok: true };
 }
 
-const events = (WATCH ? eventsFromWatch() : [...eventsFromRun(), ...eventsFromStale()]).slice(0, 5);
+const allEvents = (WATCH ? eventsFromWatch() : [...eventsFromRun(), ...eventsFromStale()]).slice(0, 5);
+// A standing condition is sent once, when it becomes true, and not again while it stays
+// true. data/alert-state.json holds the keys that were true at the last check; a key that
+// is still there is a condition already reported, and a key that has gone is a condition
+// that cleared, which re-arms it for the next time it happens. Without this, "metro prices
+// are stale" arrived five times in two hours on 24 Dec and taught the reader to ignore the
+// alert that matters.
+const STATE = 'data/alert-state.json';
+const prevState = (() => { try { return JSON.parse(readFileSync(STATE, 'utf8')) || {}; } catch { return {}; } })();
+const standing = allEvents.filter((ev) => prevState[ev.key]);
+const events = allEvents.filter((ev) => !prevState[ev.key]);
+const nextState = {};
+for (const ev of allEvents) nextState[ev.key] = prevState[ev.key] || { since: new Date().toISOString() };
 const log = (entry) => {
   try { appendFileSync('data/alert-log.jsonl', JSON.stringify(entry) + '\n'); } catch { /* nothing to do */ }
 };
@@ -239,5 +255,9 @@ for (const ev of events) {
       ...(ev.reason ? { reason: String(ev.reason).slice(0, 300) } : {}) });
   }
 }
-console.log(`alerts: ${events.length} event(s), ${sent} sent${DRY ? ' (dry run)' : ''}`);
+if (!DRY) {
+  try { writeFileSync(STATE, JSON.stringify(nextState, null, 0)); } catch { /* a state file that cannot be written must not stop an alert */ }
+}
+console.log(`alerts: ${allEvents.length} condition(s) true, ${standing.length} already reported, ${events.length} new, ${sent} sent${DRY ? ' (dry run, state not written)' : ''}`);
+for (const ev of standing) console.log(`  standing, not re-sent: ${ev.key}`);
 
