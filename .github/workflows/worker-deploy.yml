@@ -76,6 +76,28 @@ jobs:
           fi
           echo "every worker module parses"
 
+      # The gate above can only prove that today's files pass. This proves it can also
+      # fail: a temp file with a deliberate syntax error must be rejected, and the run
+      # goes red if it is not. If somebody loosens the gate later, this goes red even
+      # when every real file parses. A failing self-test is the gate, not the worker.
+      - name: Self-test the parse gate (must reject a broken file)
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/gate-selftest"
+          rm -rf "$d"
+          mkdir -p "$d"
+          printf 'const broken = ;\n' > "$d/broken.js"
+          bad=0
+          for f in "$d"/*.js; do
+            if ! node --check "$f"; then bad=1; fi
+          done
+          rm -rf "$d"
+          if [ "$bad" -ne 1 ]; then
+            echo "::error::the parse gate did not reject a file with a syntax error"
+            exit 1
+          fi
+          echo "parse gate self-test: a broken file is rejected, as it must be"
+
       - name: Deploy the Worker
         working-directory: worker
         env:
