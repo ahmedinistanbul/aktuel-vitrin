@@ -1396,6 +1396,21 @@ await step('push-index', async () => {
       console.log(`::warning title=chat-index::the site publishes ${meta.offers} offers but the chat index was packed from ${published.offers.length} rows`);
     }
   }
+  // The chat must not derive its own shelves: the build writes them, and the worker reads a
+  // KV key instead of fetching pages.dev on every cold isolate. Guarded, because the file
+  // only exists once the build step has run - a run without it skips the put and says so
+  // rather than failing.
+  if (existsSync('dist/data/shelves.json')) {
+    const shelfBytes = statSync('dist/data/shelves.json').size;
+    if (shelfBytes > 1024 * 1024) {
+      console.log(`::warning title=chat-shelves::dist/data/shelves.json is ${Math.round(shelfBytes / 1024)} KB, past the 1 MB single-key size; shelves:v1 not written`);
+    } else {
+      execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', ns, 'shelves:v1', '--path', 'dist/data/shelves.json', '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+      console.log(`shelves:v1 written from dist/data/shelves.json (${Math.round(shelfBytes / 1024)} KB)`);
+    }
+  } else {
+    console.log('shelves: dist/data/shelves.json not written by this build, shelves:v1 left as it was');
+  }
   return `chat index ${key} packed from ${offers.length} offers (published array ${published.offers.length} rows, pointer verified, site meta ${meta ? meta.offers : 'missing'})`;
 });
 
