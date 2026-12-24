@@ -5209,7 +5209,11 @@ for (const route of routes) {
   if (route.kind === 'search' || route.kind === 'searchIndex') continue;
   // A comparison page is built for four languages, so its alternates are those four.
   const langs = route.kind === 'compare' ? COMPARE_LANGS : LANGS;
-  const sitemapLink = (l) => (route.kind === 'search' ? SITE + staplePath(route.q, l) : url(route, l));
+  // A staple page in Arabic keeps its own word in the path (/search/حليب/), and a raw
+  // Arabic path inside <loc> is not a URL a sitemap consumer will fetch: measured on
+  // 24 Dec, 11 Arabic links in the sitemap returned 400 until they were encoded. The
+  // path a browser builds is encoded for it, so the sitemap encodes the same way.
+  const sitemapLink = (l) => encodeURI(route.kind === 'search' ? SITE + staplePath(route.q, l) : url(route, l));
   const alts = langs.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${sitemapLink(l)}"/>`).join('\n');
   for (const l of langs) {
     if (route.kind === 'search' && route.lang !== l) continue;
@@ -6016,7 +6020,11 @@ for (const route of routes) {
   // the hub links every one of them, and a page nothing indexes is a page nobody
   // arrives at: measured 23 Dec, 0 of the sitemap's 256,743 URLs were a comparison.
   const langs = route.kind === 'compare' ? COMPARE_LANGS : LANGS;
-  const sitemapLink = (l) => (route.kind === 'search' ? SITE + staplePath(route.q, l) : url(route, l));
+  // A staple page in Arabic keeps its own word in the path (/search/حليب/), and a raw
+  // Arabic path inside <loc> is not a URL a sitemap consumer will fetch: measured on
+  // 24 Dec, 11 Arabic links in the sitemap returned 400 until they were encoded. The
+  // path a browser builds is encoded for it, so the sitemap encodes the same way.
+  const sitemapLink = (l) => encodeURI(route.kind === 'search' ? SITE + staplePath(route.q, l) : url(route, l));
   const alts = langs.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${sitemapLink(l)}"/>`).join('\n');
   for (const l of langs) {
     if (route.kind === 'search' && route.lang !== l) continue;
