@@ -4011,12 +4011,14 @@ copyFileSync('site/search.js', 'dist/assets/search.js');
 // the tag points, from the one directory that is the source of truth for both.
 //
 // But a file in functions/assets/ is one of two things, and only one of them may be copied.
-// A plain browser script (header.js, rubi-fab.js) has to be copied or the tag 404s. A Pages
-// Function module (alert-button.js: a String.raw template plus `export async function
-// onRequestGet`) must not be, because Pages serves a static file ahead of the Function, and
-// the module's own `export` is a SyntaxError in a classic script: the browser received the
-// wrapper instead of the body, failed to parse it, and the button silently never appeared.
-// So the rule is the file's own shape, not a list of names that would go stale.
+// A plain browser script (header.js, rubi-fab.js, alert-button.js) has to be copied or the
+// tag 404s. A Pages Function module - a String.raw template plus `export async function
+// onRequestGet`, which is what alert-button.js used to be - must not be: Pages serves a
+// static file ahead of the Function, and the module's own `export` is a SyntaxError in a
+// classic script, so the browser received the wrapper instead of the body, failed to parse
+// it, and the button silently never appeared. A Function also matches the bare pathname
+// only, so a versioned tag (/assets/x.js?v=build) fell through to the 404 page. The rule
+// is the file's own shape, not a list of names that would go stale.
 for (const f of readdirSync('functions/assets')) {
   if (!f.endsWith('.js')) continue;
   if (/^[ \t]*export[ \t]/m.test(readFileSync('functions/assets/' + f, 'utf8'))) continue;
