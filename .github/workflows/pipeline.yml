@@ -224,6 +224,12 @@ jobs:
       - name: Card price tests
         run: node scripts/tests/cardprice.test.mjs
 
+      # /chat/ was the one page on oferta.com.tr whose canonical named the old host,
+      # because chat-build.mjs kept a pages.dev default the pipeline never overrode.
+      # This pins the origin contract: the old host may appear once, as the fallback.
+      - name: Chat canonical tests
+        run: node scripts/tests/chatcanonical.test.mjs
+
       - name: Pipeline
         if: steps.guard.outputs.skip != 'true'
         env:

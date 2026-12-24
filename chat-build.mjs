@@ -4,7 +4,25 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { CATEGORIES } from './pipeline/taxonomy.mjs';
 
-const SITE = process.env.SITE || 'https://aktuel-vitrin.pages.dev';
+// The origin the canonical, the hreflang alternates and the structured data name.
+// build.mjs decides this by asking the domain whether it answers and keeps pages.dev
+// until it does; chat-build ran with no SITE and kept the pages.dev default, so /chat/
+// was the one page on the site whose canonical named the old host as itself.
+const SITE_PAGES = 'https://aktuel-vitrin.pages.dev';
+const SITE_PREFERRED = 'https://oferta.com.tr';
+async function siteAnswers(origin) {
+  try {
+    const r = await fetch(origin + '/?cb=' + Date.now(), { method: 'HEAD', signal: AbortSignal.timeout(8000), redirect: 'manual' });
+    return r.status > 0 && r.status < 500;
+  } catch (e) { return false; }
+}
+// An explicit SITE is the operator's decision and is used as given; otherwise ask the
+// domain. A probe of a host someone typed into the environment is not a better answer
+// than the host they typed.
+const SITE = process.env.SITE
+  ? String(process.env.SITE).replace(/\/+$/, '')
+  : (await siteAnswers(SITE_PREFERRED)) ? SITE_PREFERRED : SITE_PAGES;
+console.log(SITE === SITE_PREFERRED ? `SITE: ${SITE}` : `SITE: ${SITE_PREFERRED} does not answer yet, canonical stays ${SITE_PAGES} for this build`);
 const data = JSON.parse(readFileSync('data/offers.json', 'utf8'));
 // The count on the chat page is the number of offers the site actually published,
 // not the number of rows the pipeline read: those two disagreed by seven on 18 Dec
@@ -230,7 +248,7 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${pathFor
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/manrope-latin.woff2" crossorigin>
 <link rel="stylesheet" href="${asset('app.css')}">
 <link rel="stylesheet" href="${asset('chat.css')}">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Rubi","inLanguage":"${t.htmlLang}","isPartOf":{"@type":"WebSite","name":"${esc(BRAND[lang])}","url":"https://aktuel-vitrin.pages.dev"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Rubi","inLanguage":"${t.htmlLang}","isPartOf":{"@type":"WebSite","name":"${esc(BRAND[lang])}","url":"${SITE}"}}</script>
 </head>
 <body data-api="${API}" data-lang="${lang}" data-stores='${esc(STORE_MAP_JSON)}'>
 <header class="site-head"><div class="wrap head-in">
