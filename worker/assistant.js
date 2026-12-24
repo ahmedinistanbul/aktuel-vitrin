@@ -261,6 +261,10 @@ const stripArPrefix = (t) => {
     const restOk = inVocab(rest) || QTY_UNIT.has(rest) || FILLER.has(rest);
     const bareOk = bare.length > rest.length && (inVocab(bare) || QTY_UNIT.has(bare) || FILLER.has(bare));
     if (bareOk && (!restOk || bare.length > rest.length)) return bare;
+    // A two-letter stub is almost never the word: "للبن" left "بن" (coffee) and answered
+    // 137 coffee rows to a question about milk. The longer reading is taken when the stub
+    // is that short, even when the dictionary does not list it - the index may.
+    if (restOk && rest.length <= 2 && bare.length > rest.length) return bare;
     if (restOk) return rest;
   }
   if (!/^[وفبكل]/.test(t)) return t;
