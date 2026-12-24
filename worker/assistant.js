@@ -507,8 +507,79 @@ export function offersFromPacked(packed, generated_at) {
   return { generated_at, offers };
 }
 
+// ---- shelves ---------------------------------------------------------------
+// The build publishes /data/shelves.json: for each alias group, the names that open
+// it, the categories those names agree on, and the offers on the shelf. It is the
+// authority for which category a question may draw from, so a word in one language
+// cannot pull offers out of an unrelated category - "عندك ميه؟" answered with an
+// "Old Spice White Water" shower gel because the scorer matched the English word
+// inside product titles across the whole catalogue.
+//
+// Read from KV first (the build writes shelves:v1 next to chat:meta:v1), then from
+// the site's own path once per isolate. If neither answers, there is no shelf: the
+// chat keeps its old word matching and says so in the log rather than inventing one.
+let SHELVES_MEMO = null;
+let SHELVES_MISSING_LOGGED = false;
+export async function loadShelves(env) {
+  if (SHELVES_MEMO) return SHELVES_MEMO;
+  let doc = null;
+  try { doc = await env.DEALS.get('shelves:v1', 'json'); } catch (e) { doc = null; }
+  if (!doc) {
+    try {
+      const r = await fetch('https://aktuel-vitrin.pages.dev/data/shelves.json');
+      const t = r.ok ? await r.text() : '';
+      if (t && t.trim().startsWith('{')) doc = JSON.parse(t);
+    } catch (e) { doc = null; }
+  }
+  if (!doc || !Array.isArray(doc.groups) || !doc.groups.length) {
+    if (!SHELVES_MISSING_LOGGED) {
+      SHELVES_MISSING_LOGGED = true;
+      console.log('shelves: no shelf file at runtime (kv shelves:v1 and /data/shelves.json both empty) - falling back to word matching');
+    }
+    return null;
+  }
+  SHELVES_MEMO = doc;
+  return doc;
+}
+
+// The group whose keys name this question. A key matches when every one of its words
+// is in the question, so "içme suyu" beats "su" and "ميه" opens the water shelf. The
+// longest matching key wins; on a tie the shelf with more offers wins, because that
+// is the one the question is more likely to be about.
+export function shelfFor(doc, question) {
+  if (!doc || !Array.isArray(doc.groups)) return null;
+  const words = new Set(tokens(String(question || '')).flatMap((w) => [w, stripArPrefix(w)]));
+  let best = null;
+  for (const g of doc.groups) {
+    for (const key of g.keys || []) {
+      const kt = tokens(String(key || ''));
+      if (!kt.length) continue;
+      if (!kt.every((t) => words.has(t) || words.has(stripArPrefix(t)))) continue;
+      const n = kt.length;
+      if (!best || n > best.n || (n === best.n && (g.ids || []).length > (best.g.ids || []).length)) best = { g, n };
+    }
+  }
+  return best ? best.g : null;
+}
+
 export async function ask(env, snapshot, question, lang, history, prevIds, ctx) {
-  const offers = dedupe(snapshot.offers || []);
+  const catalogue = dedupe(snapshot.offers || []);
+  // The shelf is the authority for which categories this question may draw from, and
+  // it is applied to the catalogue itself rather than to one pool further down: a
+  // narrower pool still let the dictionary's own word matching reach a shower gel
+  // called "White Water" for "عندك ميه؟". With the shelf applied here, every path
+  // below - dictionary, ranked, fallback, comparison - can only see the shelf.
+  const shelves = await loadShelves(env);
+  const shelf = shelfFor(shelves, question);
+  let offers = catalogue;
+  if (shelf) {
+    const ids = new Set(shelf.ids || []);
+    const cats = new Set(shelf.cats || []);
+    // The shelf's own offers are the answer; its categories are the fallback for a
+    // shelf the build could not enumerate.
+    const onShelf = catalogue.filter((o) => (ids.size ? ids.has(o.id) : cats.has(o.category)));
+    if (onShelf.length) offers = onShelf;
+  }
   const turns = (history || [])
     .filter((m) => m && typeof m.content === 'string' && m.content.trim())
     .slice(-4)
