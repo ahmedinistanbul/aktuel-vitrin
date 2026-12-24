@@ -4,7 +4,7 @@
 // its code (/en/drops/), and this page follows the same rule. An unknown code falls
 // through to the static site, which answers its own 404 rather than this page pretending
 // to be a language it has no words for.
-import { renderAlertsPage, LANGS } from '../_alerts-page.js';
+import { renderAlertsPage, resolveSite, LANGS } from '../_alerts-page.js';
 
 const API = 'https://aktuel-vitrin-api.ahmedinistanbul.workers.dev';
 
@@ -52,5 +52,10 @@ export async function onRequestGet(context) {
     alert,
     token: u.searchParams.has('confirm') ? cut(u.searchParams.get('confirm'), 64) : token,
     banner,
+    // Pages gives every Function the commit it was deployed from; the first eight
+    // characters are the same shape as the build id the static pages carry.
+    build: String((context.env && context.env.CF_PAGES_COMMIT_SHA) || '').slice(0, 8),
+    // The canonical names the configured origin, not the host that answered.
+    site: await resolveSite(context.env, new URL(context.request.url).origin),
   });
 }
