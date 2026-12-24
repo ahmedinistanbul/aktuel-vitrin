@@ -67,6 +67,25 @@ jobs:
             echo "::error::refusing to build: HEAD $HEAD_SHA is not main $MAIN_SHA"
             exit 1
           fi
+      # A build that reports success while a file it ships does not parse is the same
+      # lie the worker deploy told on 24 Dec. Everything the site ships is parsed
+      # here, before anything is built or uploaded.
+      - name: Refuse to build a file that does not parse
+        run: |
+          set -euo pipefail
+          bad=0
+          for f in build.mjs $(git ls-files 'functions/*.js' 'functions/**/*.js' 'scripts/*.mjs' 'scripts/**/*.mjs' 'worker/*.js' 'worker/**/*.js' 'pipeline/*.mjs'); do
+            if ! node --check "$f"; then
+              echo "::error file=$f::does not parse - refusing to build"
+              bad=1
+            fi
+          done
+          if [ "$bad" -ne 0 ]; then
+            echo "a shipped file would not parse; nothing was built"
+            exit 1
+          fi
+          echo "every shipped file parses"
+
       - name: build, gate, deploy and publish the index
         env:
           DROP_REASON: ${{ inputs.drop_reason }}
