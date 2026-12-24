@@ -55,6 +55,12 @@ const STORES = (() => {
 const STORE_MAP_JSON = JSON.stringify(Object.fromEntries(
   Object.entries(CHAINS).filter(([, c]) => c && c.name).map(([id, c]) => [id, c.name])));
 const NAV_WORDS = {
+  de: { best: 'Beste', monthly: 'Monatspreise' },
+  fr: { best: 'Meilleur', monthly: 'Prix du mois' },
+  es: { best: 'Mejor', monthly: 'Precios del mes' },
+  fa: { best: 'بهترین', monthly: 'قیمت‌های ماه' },
+  ur: { best: 'بہترین', monthly: 'ماہانہ قیمتیں' },
+
   ar: { best: 'أقوى الخصومات', monthly: 'مؤشر الأسعار' },
   en: { best: 'Biggest discounts', monthly: 'Price index' },
   tr: { best: 'En iyi indirimler', monthly: 'Fiyat endeksi' },
@@ -63,7 +69,7 @@ const NAV_WORDS = {
 const BRAND = (() => { try { return JSON.parse(readFileSync('data/brand.json', 'utf8')); } catch { return { ar: 'أكتويل فيترين', en: 'Aktüel Vitrin', tr: 'Aktüel Vitrin' }; } })();
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-const LANGS = ['ar', 'en', 'tr', 'ru'];
+const LANGS = ['ar', 'en', 'tr', 'ru', 'de', 'fr', 'es', 'fa', 'ur'];
 
 // The chat page carries the same legal row as every other page. Same manifest, same
 // rule: no manifest entry, no link, and nothing pointing at a page that was not built.
@@ -131,6 +137,71 @@ const T = {
     openOffer: 'Подробнее об акции', err: 'Что-то пошло не так, попробуйте ещё раз.', cheaperAt: 'Дешевле в', alsoAt: 'Также в', alternatives: 'Что дешевле', fits: 'входит в бюджет', stillOver: 'всё ещё дороже бюджета', restored: 'Это ваша прошлая корзина, продолжайте с неё.', askPh: 'Спросите Руби…', askSend: 'Спросить', askThink: 'Думаю…', askErr: 'Сейчас не могу ответить, попробуйте ещё раз.',
     home: 'Главная', stores: 'Магазины', chat: 'Корзина',
   },
+  de: {
+    htmlLang: 'de', dir: 'ltr', name: 'Deutsch',
+    title: `Einen Korb nach Ihrem Budget bauen — ${BRAND.de}`,
+    h1: 'Sagen Sie Ihr Budget, und wir bauen einen Korb aus den Angeboten dieser Woche',
+    lead: 'Geben Sie ein Budget und einen Zeitraum an (ein Tag, eine Woche, ein Monat) und Sie bekommen einen Korb aus echten Angeboten dieser Seite, mit Preisen und Links. Nichts wird hinzugefügt, was nicht im Katalog steht, und kein Preis wird erfunden.',
+    budget: 'Budget (₺)', period: 'Zeitraum', day: 'Tag', week: 'Woche', month: 'Monat',
+    placeholder: 'z. B. 500 Lira für eine Woche, ohne Fleisch', send: 'Korb bauen', thinking: 'Wird gebaut…',
+    total: 'Summe', budgetWord: 'Budget', left: 'Übrig', items: 'Artikel', leftOut: 'Passte nicht',
+    empty: 'Für dieses Budget passt nichts.', needBudget: 'Geben Sie zuerst ein Budget ein.',
+    suggestions: ['Eine Woche für 500 Lira', 'Günstigster Tageskorb für 200 Lira', 'Ein Monat für 2000 Lira, ohne Milchprodukte'],
+    openOffer: 'Angebot ansehen', err: 'Etwas ist schiefgelaufen, versuchen Sie es erneut.', cheaperAt: 'Günstiger bei', alsoAt: 'Auch bei', alternatives: 'Günstigere Alternativen', fits: 'passt ins Budget', stillOver: 'weiterhin über dem Budget', restored: 'Das ist Ihr letzter Korb, machen Sie dort weiter.', askPh: 'Rubi fragen…', askSend: 'Fragen', askThink: 'Denke nach…', askErr: 'Ich konnte gerade nicht antworten, versuchen Sie es erneut.',
+    home: 'Start', stores: 'Märkte', chat: 'Korb',
+  },
+  fr: {
+    htmlLang: 'fr', dir: 'ltr', name: 'Français',
+    title: `Construire un panier selon votre budget — ${BRAND.fr}`,
+    h1: 'Donnez votre budget, nous construisons un panier avec les offres de la semaine',
+    lead: 'Indiquez un budget et une période (un jour, une semaine, un mois) et vous obtenez un panier d’offres réelles de ce site, avec leurs prix et leurs liens. Rien n’est ajouté qui ne figure au catalogue, et aucun prix n’est inventé.',
+    budget: 'Budget (₺)', period: 'Période', day: 'Jour', week: 'Semaine', month: 'Mois',
+    placeholder: 'ex. 500 lires pour une semaine, sans viande', send: 'Construire le panier', thinking: 'Construction…',
+    total: 'Total', budgetWord: 'Budget', left: 'Reste', items: 'articles', leftOut: 'N’est pas entré',
+    empty: 'Rien ne rentre dans ce budget.', needBudget: 'Indiquez d’abord un budget.',
+    suggestions: ['Une semaine pour 500 lires', 'Panier du jour le moins cher pour 200 lires', 'Un mois pour 2000 lires, sans laitages'],
+    openOffer: 'Voir l’offre', err: 'Une erreur est survenue, réessayez.', cheaperAt: 'Moins cher à', alsoAt: 'Aussi à', alternatives: 'Alternatives moins chères', fits: 'tient dans le budget', stillOver: 'toujours au-dessus du budget', restored: 'Voici votre dernier panier, reprenez-le.', askPh: 'Demander à Rubi…', askSend: 'Demander', askThink: 'Je réfléchis…', askErr: 'Je n’ai pas pu répondre, réessayez.',
+    home: 'Accueil', stores: 'Magasins', chat: 'Panier',
+  },
+  es: {
+    htmlLang: 'es', dir: 'ltr', name: 'Español',
+    title: `Arme una cesta según su presupuesto — ${BRAND.es}`,
+    h1: 'Diga su presupuesto y armamos una cesta con las ofertas de esta semana',
+    lead: 'Indique un presupuesto y un periodo (un día, una semana, un mes) y recibe una cesta de ofertas reales de este sitio, con sus precios y enlaces. No se añade nada que no esté en el catálogo ni se inventa ningún precio.',
+    budget: 'Presupuesto (₺)', period: 'Periodo', day: 'Día', week: 'Semana', month: 'Mes',
+    placeholder: 'p. ej. 500 liras para una semana, sin carne', send: 'Armar la cesta', thinking: 'Armando…',
+    total: 'Total', budgetWord: 'Presupuesto', left: 'Queda', items: 'artículos', leftOut: 'No entró',
+    empty: 'Nada entra en ese presupuesto.', needBudget: 'Escriba primero un presupuesto.',
+    suggestions: ['Una semana por 500 liras', 'La cesta del día más barata por 200 liras', 'Un mes por 2000 liras, sin lácteos'],
+    openOffer: 'Ver la oferta', err: 'Algo salió mal, inténtelo otra vez.', cheaperAt: 'Más barato en', alsoAt: 'También en', alternatives: 'Alternativas más baratas', fits: 'entra en el presupuesto', stillOver: 'sigue por encima del presupuesto', restored: 'Esta es su última cesta, siga desde ahí.', askPh: 'Preguntar a Rubi…', askSend: 'Preguntar', askThink: 'Pensando…', askErr: 'No pude responder ahora, inténtelo otra vez.',
+    home: 'Inicio', stores: 'Tiendas', chat: 'Cesta',
+  },
+  fa: {
+    htmlLang: 'fa', dir: 'rtl', name: 'فارسی',
+    title: `سبدی به اندازه بودجه شما — ${BRAND.fa}`,
+    h1: 'بودجه‌تان را بگویید، از پیشنهادهای همین هفته سبد می‌بندیم',
+    lead: 'بودجه و بازه را بنویسید (یک روز، یک هفته، یک ماه) تا از پیشنهادهای واقعی همین سایت، با قیمت‌ها و پیوندهایشان، سبدی برایتان ببندیم. چیزی که در کاتالوگ نیست اضافه نمی‌شود و هیچ قیمتی ساخته نمی‌شود.',
+    budget: 'بودجه (₺)', period: 'بازه', day: 'روز', week: 'هفته', month: 'ماه',
+    placeholder: 'مثلاً ۵۰۰ لیر برای یک هفته، بدون گوشت', send: 'بساز سبد را', thinking: 'در حال ساختن…',
+    total: 'جمع', budgetWord: 'بودجه', left: 'باقی', items: 'کالا', leftOut: 'جا نشد',
+    empty: 'با این بودجه چیزی جا نمی‌شود.', needBudget: 'اول بودجه را بنویسید.',
+    suggestions: ['یک هفته با ۵۰۰ لیر', 'ارزان‌ترین سبد یک‌روزه با ۲۰۰ لیر', 'یک ماه با ۲۰۰۰ لیر، بدون لبنیات'],
+    openOffer: 'جزئیات پیشنهاد', err: 'خطایی رخ داد، دوباره تلاش کنید.', cheaperAt: 'ارزان‌تر در', alsoAt: 'همچنین در', alternatives: 'جایگزین‌های ارزان‌تر', fits: 'در بودجه جا می‌شود', stillOver: 'هنوز بیش از بودجه', restored: 'این سبد قبلی شماست، از همان ادامه دهید.', askPh: 'از روبی بپرسید…', askSend: 'بپرس', askThink: 'فکر می‌کنم…', askErr: 'الان نتوانستم پاسخ دهم، دوباره تلاش کنید.',
+    home: 'خانه', stores: 'فروشگاه‌ها', chat: 'سبد',
+  },
+  ur: {
+    htmlLang: 'ur', dir: 'rtl', name: 'اردو',
+    title: `اپنے بجٹ کے مطابق ٹوکری بنائیں — ${BRAND.ur}`,
+    h1: 'اپنا بجٹ بتائیں، اسی ہفتے کی پیشکشوں سے ٹوکری بناتے ہیں',
+    lead: 'بجٹ اور مدت لکھیں (ایک دن، ایک ہفتہ، ایک مہینہ) اور اسی سائٹ کی اصل پیشکشوں سے، اُن کی قیمتوں اور لنکس کے ساتھ، ٹوکری ملے گی۔ جو کیٹلاگ میں نہیں وہ شامل نہیں ہوتا اور کوئی قیمت بنائی نہیں جاتی۔',
+    budget: 'بجٹ (₺)', period: 'مدت', day: 'دن', week: 'ہفتہ', month: 'مہینہ',
+    placeholder: 'مثلاً 500 لیرا ایک ہفتے کے لیے، گوشت کے بغیر', send: 'ٹوکری بنائیں', thinking: 'بن رہی ہے…',
+    total: 'کل', budgetWord: 'بجٹ', left: 'باقی', items: 'اشیاء', leftOut: 'جگہ نہ ملی',
+    empty: 'اس بجٹ میں کچھ نہیں آتا۔', needBudget: 'پہلے بجٹ لکھیں۔',
+    suggestions: ['ایک ہفتہ 500 لیرا میں', 'ایک دن کی سب سے سستی ٹوکری 200 لیرا میں', 'ایک مہینہ 2000 لیرا میں، ڈیری کے بغیر'],
+    openOffer: 'پیشکش کی تفصیل', err: 'کچھ غلط ہو گیا، دوبارہ کوشش کریں۔', cheaperAt: 'سستا یہاں', alsoAt: 'یہاں بھی', alternatives: 'سستے متبادل', fits: 'بجٹ میں آتا ہے', stillOver: 'اب بھی بجٹ سے زیادہ', restored: 'یہ آپ کی پچھلی ٹوکری ہے، اسی سے آگے بڑھیں۔', askPh: 'روبی سے پوچھیں…', askSend: 'پوچھیں', askThink: 'سوچ رہا ہوں…', askErr: 'ابھی جواب نہیں دے سکا، دوبارہ کوشش کریں۔',
+    home: 'ہوم', stores: 'دکانیں', chat: 'ٹوکری',
+  }
 };
 
 const pathFor = (lang, kind) => {
