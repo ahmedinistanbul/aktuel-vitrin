@@ -440,7 +440,23 @@ async function loadChatFor(env, question) {
   const words = [...new Set(FOLD_W(question).split(' ').filter((w) => !STOP.has(w) && !isStop(w) && !HELLO_W.has(w) && (w.length >= 3 || (w.length === 2 && /[\u0600-\u06FF]/.test(w)))))].slice(0, 5);
   // Nothing but question words ("ازاي اشتري"): that is not a missing index, and the
   // caller must not answer "the catalogue is refreshing" for it.
-  if (!words.length) return { generated_at: null, offers: [], words: [], total: 0, indexSeen: true, noWords: true };
+  if (!words.length) {
+    // Two-letter Turkish names - "su", "et", "un" - sit below the index's three-letter
+    // floor, so "su ne kadar" was answered "what should I find for you" while 134 water
+    // offers were live. The build already carries those names as shelf keys, so a
+    // question made only of them is answered from the shelf rather than dropped.
+    const shortShelf = shelfFor(await loadShelves(env), question);
+    if (shortShelf && Array.isArray(shortShelf.ids) && shortShelf.ids.length) {
+      const full = await loadChat(env);
+      const ids = new Set(shortShelf.ids);
+      const offers = full ? (full.offers || []).filter((o) => ids.has(o.id)) : [];
+      if (offers.length) {
+        const w = FOLD_W(question).split(' ').filter(Boolean)[0] || question;
+        return { generated_at: (full && full.generated_at) || null, offers, words: [w], total: offers.length, indexSeen: true };
+      }
+    }
+    return { generated_at: null, offers: [], words: [], total: 0, indexSeen: true, noWords: true };
+  }
   // Same bucketing as the build: latin letters stand alone, Arabic and Cyrillic share
   // one file each.
   const bucketOf = (w) => {
@@ -469,8 +485,13 @@ async function loadChatFor(env, question) {
     if (!idx) return null;
     // Arabic writes the article and the preposition onto the word: "للفطار" and
     // "الفطار" are "فطار". Without this the chat answered "no offers with عايز".
-    const bare = raw.replace(/^(وال|بال|كال|فال|لل|ال)/, '');
-    const variants = bare !== raw && bare.length >= 3 ? [raw, bare] : [raw];
+    // "للبن" is "ل" + "ال" + "بن" only on paper: the word behind it is "لبن", so the
+    // two-letter strip leaves a two-letter stub and the question was answered "no milk"
+    // while 66 milk offers sat in the index. The single-letter strip is tried too, and a
+    // two-letter word is allowed when the index really has it.
+    const strip2 = raw.replace(/^(وال|بال|كال|فال|لل|ال)/, '');
+    const strip1 = /^[وفبكل]/.test(raw) ? raw.slice(1) : raw;
+    const variants = [...new Set([raw, strip2, strip1])].filter((v) => v.length >= 2);
     const k = variants.find((v) => idx[v] && idx[v][1]);
     return k ? { key: k, n: Number(idx[k][0]) || 0, rows: idx[k][1] } : null;
   };
@@ -714,7 +735,7 @@ const STORE_TOKEN = new Set(['bim', 'sok', 'a101', 'migros', 'bizim', 'toptan', 
 // Longest alias first: "hakmar express" must not be read as "hakmar".
 const STORE_ALIAS = [['hakmarexpress', /(hakmar\s?express)/], ['carrefoursa', /(carrefour|كارفور)/],
   ['bizimtoptan', /(bizim\s?toptan|بيزيم)/], ['macrocenter', /(macrocenter|ماكرو)/], ['kimmarket', /(kim\s?market)/],
-  ['onurmarket', /(onur\s?market)/], ['bim', /(\bbim\b|بيم)/], ['sok', /(\bşok\b|\bsok\b|شوك)/],
+  ['onurmarket', /(onur\s?market)/], ['bim', /(\bbim\b|بيم)/], ['sok', /(\bşok\b|\bsok\b|(^|\s)شوك(\s|$))/],
   ['a101', /(a101|a 101)/], ['migros', /(migros|ميجروس|ميغروس)/], ['happy', /(happy|هابي)/],
   ['tarimkredi', /(tar[ıi]m\s?kredi)/], ['gurmar', /(g[üu]rmar)/], ['mopas', /(mopa[şs])/],
   ['rossmann', /(rossmann)/], ['gratis', /(gratis|جراتيس|غراتيس)/], ['watsons', /(watsons)/],
@@ -1603,6 +1624,15 @@ export default {
       }
       let summary = '';
       if (ai) { try { summary = await withTimeout(writeSummary(env, basket, lang, message), 12000, 'summary'); } catch (e) { summary = ''; } }
+      // The model answered a Turkish basket in English ("The shopper's weekly basket is
+      // 486.29 lira with 12 items"). A summary in the wrong language is worse than the
+      // plain sentence the code can write, so the language is checked, not trusted.
+      if (summary) {
+        const wrongLang = (lang === 'ar' && !/[\u0600-\u06FF]/.test(summary))
+          || (lang === 'tr' && !/[ığüşöçİĞÜŞÖÇ]/.test(summary))
+          || (lang === 'en' && /[\u0600-\u06FF]/.test(summary));
+        if (wrongLang) summary = '';
+      }
       if (!summary) summary = fallbackSummary(basket, lang);
       // Every price on the site is Turkish lira, and the model wrote the Arabic
       // summary in "ريال" (a riyal). The words for other currencies are corrected
