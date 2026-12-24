@@ -1,3 +1,4 @@
+  <p class="muted" id="loadnote"></p>
 // Admin dashboard: /admin. Everything it shows comes from the same KV snapshot
 // the site and the API read, so the panel cannot drift from what visitors see.
 //
@@ -146,15 +147,41 @@ const istDay = (d) => istanbul(d).getDay();
 const istDate = (d) => istanbul(d).toISOString().slice(0, 10);
 
 async function adminData(env) {
-  const snap = (await env.DEALS.get('offers:v1', 'json')) || { offers: [] };
-  const log = (await env.DEALS.get('ingest:status', 'json')) || { chains: [], runs: [] };
-  const deploy = (await env.DEALS.get('deploy:last', 'json')) || null;
-  const rubi = (await env.DEALS.get('rubi:log', 'json')) || { total: 0, answered_with_products: 0, modelled: 0, last: [] };
-  const actions = (await env.DEALS.get('admin:actions', 'json')) || [];
-  const offers = snap.offers || [];
-  const byChain = {};
-  for (const o of offers) byChain[o.store] = (byChain[o.store] || 0) + 1;
-  const described = offers.filter((o) => o.desc && o.desc.ar && o.desc.en && o.desc.tr).length;
+  // Six independent keys, one round trip. Read one after another they added their
+  // latency to every page view: measured 24 Dec 2026, /admin/data took 11.5-22.5 s
+  // and the dashboard sat on "loading..." while the browser waited for it.
+  const [pre, logRaw, deployRaw, rubiRaw, actionsRaw, descs] = await Promise.all([
+    env.DEALS.get('chat:meta:v1', 'json'),
+    env.DEALS.get('ingest:status', 'json'),
+    env.DEALS.get('deploy:last', 'json'),
+    env.DEALS.get('rubi:log', 'json'),
+    env.DEALS.get('admin:actions', 'json'),
+    env.DEALS.get('descriptions:v1', 'json'),
+  ]);
+  const log = logRaw || { chains: [], runs: [] };
+  const deploy = deployRaw || null;
+  const rubi = rubiRaw || { total: 0, answered_with_products: 0, modelled: 0, last: [] };
+  const actions = actionsRaw || [];
+  // The build already counts the catalogue into chat:meta:v1 (a kilobyte), so this no
+  // longer parses the 5.5 MB offers:v1 just to add up offers per chain. That parse was
+  // the rest of the wait. Falls back to the catalogue only when the meta is missing.
+  let byChain = {};
+  let catalogueTotal = 0;
+  let generatedAt = null;
+  let weekLabel = null;
+  if (pre && pre.stores) {
+    byChain = { ...pre.stores };
+    catalogueTotal = Number(pre.offers) || 0;
+    generatedAt = pre.generated_at || null;
+  } else {
+    const snap = (await env.DEALS.get('offers:v1', 'json')) || { offers: [] };
+    for (const o of snap.offers || []) byChain[o.store] = (byChain[o.store] || 0) + 1;
+    catalogueTotal = (snap.offers || []).length;
+    generatedAt = snap.generated_at || null;
+    weekLabel = snap.week_label || null;
+  }
+  const descList = Object.values(descs || {});
+  const described = descList.filter((d) => d && d.ar && d.en && d.tr).length;
   const now = new Date();
   const chains = [];
   for (const meta of CHAIN_META) {
@@ -186,12 +213,20 @@ async function adminData(env) {
       cursor = list.list_complete ? null : list.cursor;
       if (!cursor) break;
     }
-    for (const k of keys) {
-      const vs = await env.DEALS.get(k.name, 'json');
-      if (!vs || !Array.isArray(vs.offers)) continue;
-      const by = {};
-      for (const o of vs.offers) by[o.store] = (by[o.store] || 0) + 1;
-      versions.push({ key: k.name, id: k.name.slice('snapshot:'.length), at: vs.generated_at || null, total: vs.offers.length, by_chain: by });
+    // Each snapshot is a whole catalogue, so this loop used to cost one large KV read
+    // after another - most of the 11-22 s. Read them in small parallel batches: the
+    // reads are I/O, and four at a time keeps the parse inside the memory the Worker
+    // has without waiting for eight round trips end to end.
+    for (let i = 0; i < keys.length; i += 4) {
+      const batch = await Promise.all(keys.slice(i, i + 4).map(async (k) => {
+        try { return [k, await env.DEALS.get(k.name, 'json')]; } catch (e) { return [k, null]; }
+      }));
+      for (const [k, vs] of batch) {
+        if (!vs || !Array.isArray(vs.offers)) continue;
+        const by = {};
+        for (const o of vs.offers) by[o.store] = (by[o.store] || 0) + 1;
+        versions.push({ key: k.name, id: k.name.slice('snapshot:'.length), at: vs.generated_at || null, total: vs.offers.length, by_chain: by });
+      }
     }
   } catch (e) { versions = []; }
   versions.sort((a, b) => String(b.at).localeCompare(String(a.at)));
@@ -203,23 +238,23 @@ async function adminData(env) {
     const k = String(v.at) + '|' + v.total;
     return seenAt.has(k) ? false : (seenAt.add(k), true);
   });
-  const prev = versions.find((v) => v.at && snap.generated_at && String(v.at) < String(snap.generated_at)) || null;
+  const prev = versions.find((v) => v.at && generatedAt && String(v.at) < String(generatedAt)) || null;
   const dayAgo = versions.find((v) => v.at && Date.now() - new Date(v.at).getTime() >= 20 * 3600e3) || null;
   const deltaOf = (from) => {
     if (!from) return null;
     const by = {};
     for (const id of new Set([...Object.keys(byChain), ...Object.keys(from.by_chain)])) by[id] = (byChain[id] || 0) - (from.by_chain[id] || 0);
-    return { since: from.at, since_id: from.id, total: offers.length - from.total, by_chain: by };
+    return { since: from.at, since_id: from.id, total: catalogueTotal - from.total, by_chain: by };
   };
   const cache = ((await env.DEALS.get('cache:check', 'json')) || {}).checked || [];
   const out = {
     ok: true,
-    snapshot: { generated_at: snap.generated_at, week_label: snap.week_label, total: offers.length, by_chain: byChain },
+    snapshot: { generated_at: generatedAt, week_label: weekLabel, total: catalogueTotal, by_chain: byChain },
     deploy, chains, runs: (log.runs || []).slice(-50).reverse(),
-    rubi, descriptions: { done: described, total: offers.length, by_lang: {
-      ar: offers.filter((o) => o.desc && o.desc.ar).length,
-      en: offers.filter((o) => o.desc && o.desc.en).length,
-      tr: offers.filter((o) => o.desc && o.desc.tr).length,
+    rubi, descriptions: { done: described, total: catalogueTotal, by_lang: {
+      ar: descList.filter((d) => d && d.ar).length,
+      en: descList.filter((d) => d && d.en).length,
+      tr: descList.filter((d) => d && d.tr).length,
     } },
     actions: actions.slice(-30).reverse(),
     cache,
@@ -441,8 +476,27 @@ const esc=(s)=>String(s==null?'':s).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&
 const pill=(r)=>r==='ok'?'<span class="pill ok">ok</span>':r==='skipped'?'<span class="pill skip">skipped</span>':r==='failed'?'<span class="pill bad">failed</span>':'<span class="pill skip">'+esc(r||'—')+'</span>';
 let DATA=null;
 async function load(){
-  const r=await fetch('/admin/data'); if(!r.ok){location.href='/admin/login';return}
-  DATA=await r.json();
+  // This used to be one bare await. /admin/data takes seconds, and when the first
+  // request never came back the page sat on "loading..." for ever with no way forward -
+  // in two separate browsers, on every first load. Retry once, then say what happened.
+  const note=document.getElementById('loadnote');
+  let j=null, err='';
+  for(let attempt=1;attempt<=2&&!j;attempt++){
+    if(note) note.textContent=attempt===1?'loading the dashboard...':'still loading, retrying...';
+    const c=new AbortController(); const timer=setTimeout(()=>c.abort(),30000);
+    try{
+      const r=await fetch('/admin/data',{signal:c.signal,cache:'no-store'});
+      if(r.status===401){location.href='/admin/login';return}
+      if(r.ok) j=await r.json(); else err='the server answered '+r.status;
+    }catch(e){ err=(e&&e.name==='AbortError')?'the request timed out':String((e&&e.message)||e); }
+    clearTimeout(timer);
+  }
+  if(!j){
+    if(note) note.innerHTML='<span class="pill bad">not loaded</span> '+esc(err||'no answer from /admin/data')+' - <a href="/admin">reload</a>';
+    return;
+  }
+  if(note) note.textContent='';
+  DATA=j;
   const s=DATA.snapshot||{};
   document.getElementById('kpis').innerHTML=[
     ['Total offers',s.total],['BİM',s.by_chain?.bim||0],['Şok',s.by_chain?.sok||0],
