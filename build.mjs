@@ -126,8 +126,15 @@ const ASSET_V = (() => {
   // site/sw.js is hashed as its template, before __BUILD__ is substituted, so a
   // change to the worker alone moves the version too: a worker fix that kept the
   // old cache name was indistinguishable from no change at all.
+  // The scripts the middleware injects live in functions/assets and are copied into
+  // dist/assets, so they are served under the same version query as the rest - but they
+  // were not part of this hash, so fixing one of them left the build id where it was, the
+  // query unchanged, and the immutable copy in every browser that had loaded the site
+  // still winning. A file that has to reach the reader is a file whose change has to move
+  // the version, which is the whole point of hashing them.
+  const injected = readdirSync('functions/assets').filter((f) => f.endsWith('.js')).sort().map((f) => 'functions/assets/' + f);
   return createHash('sha1').update(['site/app.css', 'site/vitrin.css', 'site/app.js', 'site/lexicon.js', 'site/sheets.js', 'site/list.js', 'site/search.js', 'site/consent.js', 'scripts/unitprice.mjs', 'site/chat.css', 'site/sw.js',
-   'site/fonts/manrope-latin.woff2', 'site/fonts/manrope-latin-ext.woff2', 'site/fonts/noto-arabic-400.woff2', 'site/fonts/noto-arabic-700.woff2']
+   'site/fonts/manrope-latin.woff2', 'site/fonts/manrope-latin-ext.woff2', 'site/fonts/noto-arabic-400.woff2', 'site/fonts/noto-arabic-700.woff2'].concat(injected)
     .map((f) => { try { return readFileSync(f, 'utf8'); } catch { return ''; } }).join('\n')).digest('hex').slice(0, 8);
 })();
 const asset = (f) => `/assets/${f}?v=${ASSET_V}`;

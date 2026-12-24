@@ -19,24 +19,45 @@ const ALERT_TAG = '<script src="/assets/alert-button.js" defer></script>';
 // the document to 472px, so the page scrolled sideways and the strip grew into the logo.
 // This is the control on its own, for the pages that have no app.js and no other way in.
 const HEADER_TAG = '<script src="/assets/header.js" defer></script>';
+// Rubi's control is built in site/app.js, so a page served without app.js had no way in
+// to /chat/ at all: the built offer page, the prototype offer page and the alerts page.
+// The offer page is what a search result lands on, so it is the worst one to lose.
+const RUBI_TAG = '<script src="/assets/rubi-fab.js" defer></script>';
+// The chat pages are the destination; a control that opens the page you are on is noise.
+const NO_RUBI = /^\/(?:[a-z]{2}\/)?chat\/?$/;
+// Every injected tag carries the page's build id as a query (see withAlertButton). The
+// rewrite lives in one place so a tag added later is versioned without another edit.
+const versioned = (tags, buildId) => (buildId ? tags.replace(/\.js"/g, '.js?v=' + buildId + '"') : tags);
+function withRubi(html, url, buildId) {
+  if (NO_RUBI.test(url.pathname)) return html;
+  if (html.includes('rubi-fab.js') || html.includes('app.js')) return html;
+  return html.replace(/<\/body>/i, versioned(RUBI_TAG, buildId) + '</body>');
+}
 async function withAlertButton(res, url) {
-  if (!res || !/^\/(?:[a-z]{2}\/)?offer\/[^/]+\/?$/.test(url.pathname)) return res;
+  if (!res) return res;
   const type = res.headers.get('content-type') || '';
   if (!type.includes('text/html')) return res;
   const html = await res.text();
   // Every injected tag carries the page's own build id as a query. /assets/* is served
   // `public, max-age=31536000, immutable`, so the first copy a browser fetches is the copy
-  // it keeps for a year: a fix to either script would never reach the readers who already
-  // have it. The id is read from the document itself, so it is the id of the build that
-  // rendered this page, and a tag added here later gets versioned without another edit.
+  // it keeps for a year: a fix to any of these scripts would never reach the readers who
+  // already have it. The id is read from the document itself, so it is the id of the build
+  // that rendered this page.
   const buildId = (html.match(/data-build="([A-Za-z0-9_-]+)"/) || [])[1] || '';
-  const q = buildId ? '?v=' + buildId : '';
-  const extra = ((html.includes('alert-button.js') ? '' : ALERT_TAG) +
-    (html.includes('app.js') ? '' : HEADER_TAG)).replace(/\.js"/g, '.js' + q + '"');
-  if (!extra) return new Response(html, { status: res.status, headers: res.headers });
+  // Rubi goes on every HTML page that does not load app.js, not only the offer pages: the
+  // alerts page loads no script at all, and the prototype pages are rendered here.
+  let out = withRubi(html, url, buildId);
+  const isOffer = /^\/(?:[a-z]{2}\/)?offer\/[^/]+\/?$/.test(url.pathname);
+  if (isOffer) {
+    const tags = (out.includes('alert-button.js') ? '' : ALERT_TAG) +
+      (out.includes('app.js') ? '' : HEADER_TAG);
+    if (tags) out = out.replace(/<\/body>/i, versioned(tags, buildId) + '</body>');
+  }
+  // The body was read to decide; a Response cannot be handed back with its stream used.
   const headers = new Headers(res.headers);
+  if (out === html) return new Response(html, { status: res.status, headers });
   headers.delete('content-length');
-  return new Response(html.replace(/<\/body>/i, extra + '</body>'), { status: res.status, headers });
+  return new Response(out, { status: res.status, headers });
 }
 
 const LANGS = ['ar', 'tr', 'en', 'ru', 'fa', 'de', 'fr', 'es', 'ur'];
@@ -141,7 +162,10 @@ export async function onRequest(context) {
     console.log('proto failed:', (e && e.stack) || e);
   }
   const m = url.pathname.match(/^\/(ar|en|tr|ru|fa|de|fr|es|ur)\/offer\/([^/]+)\/?$/);
-  if (!m) return context.next();
+  // Everything else is a static page: it leaves through here too, because Rubi's
+  // control has to reach the pages that do not load app.js (the alerts page and the
+  // prototype pages), and this is the one place every HTML response passes.
+  if (!m) return withAlertButton(await context.next(), url);
   const lang = m[1];
   const assetUrl = new URL(`/offer/${m[2]}/`, url);
   const res = await context.env.ASSETS.fetch(new Request(assetUrl.toString(), { headers: context.request.headers }));

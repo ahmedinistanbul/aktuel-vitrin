@@ -117,11 +117,68 @@ const ASK_WHAT = {
   ru: 'Что найти? Напишите продукт (масло, рис, молоко…) — покажу самые дешёвые предложения.',
 };
 const NOT_FOUND = {
-  ar: 'مفيش عروض فيها «{w}» الأسبوع ده.',
-  en: 'No offers with “{w}” this week.',
-  tr: 'Bu hafta “{w}” içeren fırsat yok.',
-  ru: 'На этой неделе нет предложений с «{w}».',
+  ar: 'مش لاقي «{w}» في عروض الأسبوع ده. جرّب اسم منتج تاني (زيت، أرز، حليب…) أو اسألني عن سعر حاجة معينة.',
+  en: 'I could not find “{w}” in this week’s offers. Try another product name (oil, rice, milk…), or ask me the price of something.',
+  tr: 'Bu hafta “{w}” bulamadım. Başka bir ürün adı dene (yağ, pirinç, süt…) ya da belirli bir şeyin fiyatını sor.',
+  ru: 'На этой неделе я не нашёл «{w}». Попробуйте другое название (масло, рис, молоко…) или спросите цену конкретного товара.',
 };
+
+// Rubi is a chat before it is a search box. A greeting is not a product, and answering
+// "there are no offers called how-are-you" is a machine talking to itself. Three kinds
+// of message get three answers: small talk, a question about the site, and a product.
+// Only the third one searches the catalogue.
+const HELLO = {
+  ar: 'أهلاً! أنا روبي، بقارن عروض السوبر ماركت الأسبوع ده وأقولك أرخص سعر ومن أنهي متجر. عايز تعرف سعر إيه؟',
+  en: 'Hi! I am Rubi. I compare this week’s supermarket offers and tell you the cheapest price and which store has it. What would you like the price of?',
+  tr: 'Merhaba! Ben Rubi. Bu haftanın market fiyatlarını karşılaştırıp en ucuzunu ve hangi mağazada olduğunu söylüyorum. Neyin fiyatını merak ediyorsun?',
+  ru: 'Здравствуйте! Я Руби. Сравниваю цены в супермаркетах на этой неделе и говорю, где дешевле. Что посмотреть?',
+};
+const THANKS = {
+  ar: 'العفو! لو محتاج حاجة تانية، اكتب اسم منتج وأنا أدور عليه.',
+  en: 'You are welcome. If you need anything else, type a product and I will look it up.',
+  tr: 'Rica ederim. Başka bir şey istersen ürün adını yaz, bakayım.',
+  ru: 'Пожалуйста. Если нужно что-то ещё, напишите название продукта.',
+};
+const BYE = {
+  ar: 'سلام! لو رجعت، أنا هنا.',
+  en: 'Bye for now. I will be here when you come back.',
+  tr: 'Görüşürüz. Döndüğünde buradayım.',
+  ru: 'До связи. Я здесь, когда вернётесь.',
+};
+const ABOUT = {
+  ar: 'أنا روبي، مساعد أكتويل فيترين. بجمع عروض السوبر ماركت في تركيا كل أسبوع وأقولك أرخص سعر لمنتج معين ومن أنهي متجر، وأقدر أجهزلك سلة بميزانية معينة. اكتب اسم منتج أو ميزانية.',
+  en: 'I am Rubi, the Aktüel Vitrin assistant. I collect Turkey’s supermarket offers every week and tell you the cheapest price for a product and which store has it. I can also build a basket to a budget. Type a product or a budget.',
+  tr: 'Ben Rubi, Aktüel Vitrin asistanı. Türkiye’deki market fiyatlarını her hafta toplayıp bir ürünün en ucuz fiyatını ve hangi mağazada olduğunu söylüyorum. Bütçeye göre sepet de kurabilirim. Ürün ya da bütçe yaz.',
+  ru: 'Я Руби, помощник Aktüel Vitrin. Каждую неделю собираю предложения супермаркетов Турции и говорю самую низкую цену и где она. Могу собрать корзину под бюджет. Напишите продукт или бюджет.',
+};
+// The words of a greeting, a thank you and a goodbye, in the four languages the chat
+// serves. A message is small talk only when every word in it is one of these: "hi, how
+// much is milk" keeps its product word and goes to the catalogue.
+const HELLO_W = new Set(['ازيك', 'ازيكم', 'ازيكو', 'عامل', 'عامله', 'عاملة', 'عاملين', 'اهلا', 'أهلا', 'هلا', 'مرحبا',
+  'السلام', 'عليكم', 'سلام', 'صباح', 'مساء', 'الخير', 'النور', 'روبي', 'روبى', 'يا',
+  'hi', 'hello', 'hey', 'hiya', 'yo', 'good', 'morning', 'evening', 'afternoon', 'there', 'rubi',
+  'merhaba', 'selam', 'merhabalar', 'gunaydin', 'iyi', 'aksamlar', 'aksam', 'hoş', 'geldin',
+  'привет', 'здравствуйте', 'добрый', 'день', 'вечер', 'руби']);
+const THANKS_W = new Set(['شكرا', 'شكراً', 'متشكر', 'متشكرة', 'متشكرين', 'ربنا', 'يكرمك', 'خير', 'جزاك', 'الله',
+  'thanks', 'thank', 'you', 'thx', 'much', 'so', 'tesekkur', 'tesekkurler', 'sağol', 'sagol', 'eyvallah', 'cok', 'çok',
+  'спасибо', 'благодарю', 'большое']);
+const BYE_W = new Set(['باي', 'سلام', 'مع', 'السلامة', 'بخاطرك', 'bye', 'goodbye', 'see', 'you', 'later', 'soon',
+  'gorusuruz', 'hoşca', 'hosca', 'kal', 'пока', 'до', 'свидания', 'всего', 'доброго']);
+const SITE_Q = /(?:^|\s)(?:ايه الموقع|الموقع ده|موقعكم|بتعمل ايه|بتقدم ايه|انت مين|مين انت|what is this site|what is rubi|who are you|what can you do|how does (?:it|this|rubi) work|bu site|site ne|nasıl çalışıyor|nasil calisiyor|ne yapıyorsun|что это за сайт|кто ты|что ты умеешь)(?:\s|\?|$)/;
+function smallTalk(question, lang) {
+  const folded = FOLD_W(question).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  if (!folded) return null;
+  if (SITE_Q.test(folded)) return ABOUT[lang] || ABOUT.en;
+  const words = folded.split(' ').filter(Boolean);
+  // Politeness and question words may sit around a greeting ("ازيك يا روبي", "hi there");
+  // they are not products, and the sets above already hold them.
+  const every = (set) => words.every((w) => set.has(w) || STOP.has(w) || QUESTION_WORDS.has(w) || isStop(w));
+  const any = (set) => words.some((w) => set.has(w));
+  if (words.length <= 5 && every(THANKS_W) && any(THANKS_W)) return THANKS[lang] || THANKS.en;
+  if (words.length <= 5 && every(BYE_W) && any(BYE_W) && !any(HELLO_W)) return BYE[lang] || BYE.en;
+  if (words.length <= 5 && every(HELLO_W) && any(HELLO_W)) return HELLO[lang] || HELLO.en;
+  return null;
+}
 
 // A question already names the slice of the catalogue it needs: the word index holds,
 // per word, the five cheapest offers that carry it. So answering reads one small file
@@ -155,6 +212,9 @@ const STOP = new Set(['the', 'you', 'have', 'any', 'for', 'and', 'are', 'there',
     // A discount is not a product: "deterjan indirimi var mı" kept "indirimi" as the
     // word the answer had to contain, which dropped the cheapest detergent (119,95)
     // from the list because its title never says "indirim".
+    // Politeness is not a product either: "ازيك يا فندم، عايز سعر الزيت" searched for
+    // "فندم الزيت" and answered with a degreaser spray.
+    'فندم', 'حضرتك', 'بشمهندس', 'استاذ', 'أستاذ', 'مدام', 'باشا', 'افندم', 'أفندم',
     'indirim', 'indirimi', 'indirimli', 'indirimde', 'kampanya', 'kampanyali',
     'discount', 'discounts', 'deal', 'deals', 'cheap', 'cheapest', 'price', 'prices',
     'خصم', 'خصومات']);
@@ -374,7 +434,10 @@ async function loadChatFor(env, question) {
   // "en ucuz zeytinyağı" kept "ucuz" as a product word, the phrase never resolved
   // and the answer was the twelve cheapest rows carrying "zeytinyağı" - soap and
   // wipes. Both lists now apply.
-  const words = [...new Set(FOLD_W(question).split(' ').filter((w) => !STOP.has(w) && !isStop(w) && (w.length >= 3 || (w.length === 2 && /[\u0600-\u06FF]/.test(w)))))].slice(0, 5);
+  // A greeting word is never a product: "هاي، سعر الحليب كام" searched for "هاي الحليب"
+  // and labelled the milk list with the hello. It is dropped here, after the small-talk
+  // check has already answered a message that was only a greeting.
+  const words = [...new Set(FOLD_W(question).split(' ').filter((w) => !STOP.has(w) && !isStop(w) && !HELLO_W.has(w) && (w.length >= 3 || (w.length === 2 && /[\u0600-\u06FF]/.test(w)))))].slice(0, 5);
   // Nothing but question words ("ازاي اشتري"): that is not a missing index, and the
   // caller must not answer "the catalogue is refreshing" for it.
   if (!words.length) return { generated_at: null, offers: [], words: [], total: 0, indexSeen: true, noWords: true };
@@ -1603,6 +1666,12 @@ export default {
       const lang = ['ar', 'en', 'tr', 'ru'].includes(body.lang) ? body.lang : 'en';
       const question = q0.slice(0, 300);
       if (!question.trim()) return json({ ok: false, error: 'empty question' }, 400);
+      // A greeting, a thank you or a question about the site is answered as talk, not
+      // searched: "ازيك عاملة ايه" was answered "there are no offers called how-are-you".
+      {
+        const talk = smallTalk(question, lang);
+        if (talk) return json({ ok: true, mode: 'chat', answer: talk, items: [], model: false, generated_at: null });
+      }
       // "build me a breakfast basket for 200 lira" used to be answered as a product
       // search, and "sepet" found a toy called Basket. A basket question is a basket
       // question: it goes to the builder, which needs the budget, not the catalogue.
@@ -1682,11 +1751,14 @@ export default {
         const asked = (snap && snap.words && snap.words[0]) || words0(question);
         // No content word at all ("ايه ارخص؟"): the honest answer is a question back,
         // not "there are no offers with ايه".
-        // A sentence that matched nothing is a question we did not understand, and
-        // "no offers with X" for a word the shopper never meant as a product reads as
-        // "the shop has nothing". Ask for the product instead. A short bare word keeps
-        // the honest not-found: there really is no offer with it.
-        if (!asked || looksLikeQuestion(question)) {
+        // With a content word, the answer names it: "how much is caviar" used to get
+        // "What should I find for you?" and the shopper was never told the caviar is
+        // what was missing. The not-found line now says that and offers the next step.
+        // A message that names a chain and no product ("şokta neler var") is asking about
+        // the chain, which is a separate answer; naming "sokta" as a missing product is
+        // the same machine-talking-to-itself fault in another place.
+        const namesStore = (q) => FOLD_W(q).split(' ').some((w) => w.length >= 3 && [...STORE_TOKEN].some((s) => s.length >= 3 && w.startsWith(s)));
+        if (!asked || namesStore(question)) {
           const t = ASK_WHAT[lang] || ASK_WHAT.en;
           return json({ ok: true, mode: 'answer', answer: t, items: [], model: false, generated_at: null });
         }

@@ -124,8 +124,11 @@ check('toys: a toy question still answers with toys', ids(toys)[0] === 'o-toy', 
 check('toys: the toy shelf is not emptied', ids(toys).length === 2, ids(toys).join(','));
 
 // 5. A word the index does not hold still says so, and says nothing else.
+// The wording changed on purpose: "No offers with zzzz" read like a catalogue talking to
+// itself, so a miss now says it could not find it and offers the next step. What the test
+// holds is the intent - the visitor is told it is missing, and no rows are invented.
 const none = await ask('zzzz', 'en');
-check('unknown word: not found, no rows', /No offers/.test(none.answer || '') && ids(none).length === 0, none.answer);
+check('unknown word: not found, no rows', /could not find/i.test(none.answer || '') && ids(none).length === 0, none.answer);
 
 if (fail.length) {
   console.log(`FAIL ${fail.length}`);
