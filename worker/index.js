@@ -5,7 +5,7 @@
 import { bimTabGroups, parseBimCatalog, parseSokList, sokProductLinks, parseTrDateLabel, parseBizimToptan } from '../pipeline/parse.mjs';
 import { SOK_CATEGORY_IDS, classifyBim } from '../pipeline/taxonomy.mjs';
 import { buildBasket, readIntent, writeSummary, fallbackSummary, parseIntentLocal } from './basket.js';
-import { describeBatch, ask, offersFromPacked, IDX_POINTER, STORE_NAME } from './assistant.js';
+import { describeBatch, ask, offersFromPacked, IDX_POINTER, STORE_NAME, loadShelves, shelfFor } from './assistant.js';
 import { LEX, norm, isStop, tokens } from './lexicon.js';
 import { MODEL as MODEL_FOR_DEBUG, textOf } from './basket.js';
 // Price alerts: the store/confirm/stop/send routes and the outbox the pipeline fills.
@@ -1804,6 +1804,28 @@ export default {
       // cheapest offers that carry it, in whatever language the question used. Asking
       // ask() to match them again against their Turkish titles is what turned "milk"
       // (15 offers in the index) into "nothing found".
+      // The shelf decides which categories this question may draw from. The word index
+      // resolved "ميه" to the word "water" and offered the seven products that carry
+      // that English word in their titles - a shower gel, a kohl pencil, a lip balm -
+      // while "مياه" answered 60 water offers. When the shelf and the word disagree, the
+      // shelf wins: its own offers replace the word's, and the answer says the word the
+      // shopper used.
+      const shelf = shelfFor(await loadShelves(env), question);
+      if (shelf && Array.isArray(snap.offers) && snap.offers.length) {
+        const allowed = new Set(shelf.ids || []);
+        const cats = new Set(shelf.cats || []);
+        if (allowed.size || cats.size) {
+          const kept = snap.offers.filter((o) => (allowed.size ? allowed.has(o.id) : cats.has(o.category)));
+          if (kept.length) {
+            snap.offers = kept;
+            snap.total = kept.length;
+          } else {
+            const full = await loadChat(env);
+            const onShelf = full ? (full.offers || []).filter((o) => (allowed.size ? allowed.has(o.id) : cats.has(o.category))) : [];
+            if (onShelf.length) { snap.offers = onShelf; snap.total = onShelf.length; }
+          }
+        }
+      }
       if (snap.words && snap.words.length) {
         const items = snap.offers.slice(0, 8).map((o) => ({
           id: o.id, title: o.title, price: o.price, store: o.store, unit: o.unit || '',
