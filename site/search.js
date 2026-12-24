@@ -51,6 +51,9 @@
   // second batch of cards arrived without the heading being rewritten: "showing 12 of 64"
   // stayed on screen over a grid of 64 cards.
   var TOTAL = 0;
+  // The line a query gets when it was answered on one of its words instead of all of
+  // them. It travels with the heading, so the second batch of cards cannot wipe it.
+  var NOTE = '';
   function updateHeading() {
     if (!head) return;
     var n = grid ? grid.querySelectorAll('.card').length : 0;
@@ -59,7 +62,7 @@
     var txt = strings.qShown
       ? strings.qShown.replace('{n}', countNum(n)).replace('{m}', countNum(Math.max(TOTAL, n)))
       : (strings.qCount || '{n}').replace('{n}', countNum(n));
-    head.textContent = t + ' \u2014 ' + txt;
+    head.textContent = (NOTE ? NOTE + ' \u2014 ' : '') + t + ' \u2014 ' + txt;
   }
   var grid = document.getElementById('search-grid');
   var moreEl = document.getElementById('search-more');
@@ -222,6 +225,10 @@
   // word measured. One guard, one fetch.
   var moreStarted = false;
   var moreBtn = null;
+  // The rows of this answer that did not fit the first screen. They are already in
+  // memory, so "show more" on a two-word query appends them instead of fetching a
+  // single word's shard that has nothing to do with the question.
+  var REST = [];
   function startMore() {
     if (moreStarted) return;
     moreStarted = true;
@@ -229,6 +236,16 @@
     appendMore();
   }
   function appendMore() {
+    if (REST.length) {
+      var extraRows = REST.slice(0, 60);
+      REST = REST.slice(extraRows.length);
+      loadImages(extraRows).then(function (pics) {
+        grid.insertAdjacentHTML('beforeend', extraRows.map(function (r) { return card(r, pics); }).join(''));
+        updateHeading();
+        if (!REST.length && moreEl) { moreEl.textContent = ''; moreEl.hidden = true; }
+      });
+      return;
+    }
     var w0 = fold(lastWord).split(' ')[0] || '_';
     var b = bucketOf(w0);
     fetch('/data/idx/more/' + encodeURIComponent(b) + '/' + shardOf(w0) + '.json' + qv, { credentials: 'omit' })
@@ -249,29 +266,16 @@
       .catch(function () { if (moreEl) moreEl.hidden = true; });
   }
 
-  function render(words, note, word) {
+  function render(rows, total, note, word) {
     // The placeholder cards stand in until the first result exists; the real grid takes
     // over from here.
     var skel = document.getElementById('search-skel');
     if (skel && skel.parentNode) skel.parentNode.removeChild(skel);
-    var seen = {}, rows = [], total = 0;
     // An offer that expired before today is not a result, whatever the index still
     // says: the index is as old as the last build. Filtering here, before the count and
     // before the cards, keeps the number in the heading equal to the cards on screen.
     var today = istToday();
-    for (var t0 = 0; t0 < words.length; t0++) if (words[t0]) total += Number(words[t0][0]) || 0;
-    for (var i = 0; i < words.length; i++) {
-      var entry = words[i];
-      if (!entry) continue;
-      var top = entry[1];
-      for (var j = 0; j < top.length; j++) {
-        var r = top[j];
-        if (seen[r[0]]) continue;
-        seen[r[0]] = 1;
-        if (expired(r[0], today)) continue;
-        rows.push(r);
-      }
-    }
+    rows = rows.filter(function (r) { return !expired(r[0], today); });
     rows.sort(function (a, b) { return Number(a[2]) - Number(b[2]); });
     var title = (strings.qTitle || '{q}').replace('{q}', q);
     // The number a visitor reads is the index's own count, not how many rows the page
@@ -280,15 +284,17 @@
     // and the total comes from the index entry, never from rows.length.
     var shownTxt = rows.length
       ? (strings.qShown
-          ? strings.qShown.replace('{n}', countNum(rows.length)).replace('{m}', countNum(total))
-          : (strings.qCount || '{n}').replace('{n}', countNum(total)))
+          ? strings.qShown.replace('{n}', countNum(Math.min(rows.length, LIMIT))).replace('{m}', countNum(rows.length))
+          : (strings.qCount || '{n}').replace('{n}', countNum(rows.length)))
       : (strings.qNone || '').replace('{q}', q);
-    TOTAL = total;
-    head.textContent = rows.length ? title + ' — ' + shownTxt : shownTxt;
+    TOTAL = rows.length;
+    NOTE = note || '';
+    head.textContent = rows.length ? (NOTE ? NOTE + ' — ' : '') + title + ' — ' + shownTxt : shownTxt;
     // The word file keeps the cheapest ten; a word with twenty-seven offers says so
     // instead of quietly looking like it has ten.
     var more = '';
-    if (total > rows.length && strings.qMore) more = (strings.qMore || '').replace('{n}', String(total - rows.length));
+    var remaining = Math.max(total - rows.length, rows.length - LIMIT);
+    if (remaining > 0 && strings.qMore) more = (strings.qMore || '').replace('{n}', countNum(remaining));
     lastWord = word || '';
     if (moreEl) {
       if (!more) { moreEl.textContent = ''; moreEl.hidden = true; }
@@ -307,6 +313,7 @@
       }
     }
     var shown = rows.slice(0, LIMIT);
+    REST = rows.slice(LIMIT);
     moreStarted = false;
     loadImages(shown).then(function (pics) {
       grid.innerHTML = shown.map(function (r) { return card(r, pics); }).join('');
@@ -314,53 +321,67 @@
       // The rest of the shelf is fetched once the first screen is painted: appending
       // before that let the first screen's innerHTML wipe the appended cards, which is
       // how a page ended up with the counter at twelve and no second batch at all.
-      if (total > rows.length) startMore();
+      if (REST.length || total > rows.length) startMore();
     });
-    if (note) head.textContent = note;
     root.hidden = false;
     document.title = title + ' · ' + document.title.split('·').pop().trim();
   }
 
-  // A question can be two words: try the whole phrase, then each word on its own, so
-  // "süt fiyatı" answers on "süt" instead of saying nothing matched.
-  function lookup(idx) {
-    var words = fold(q).split(' ').filter(Boolean);
-    // The whole phrase first: the build writes an alias key for a phrase that names one
-    // product, and that is the most precise answer there is.
+  // A question can be two words. The whole phrase first - the build writes an alias key
+  // for a phrase that names one product - then every word at once. The rules live in
+  // site/searchmatch.js so the page and the tests decide the same way, and the lesson
+  // they carry is that the first twelve rows of a word are not the word: "bebek bezi"
+  // said the catalogue had nothing while it held thirty-eight offers carrying both.
+  function shelvesOf(idx, words) {
+    var shelves = {}, counts = {};
+    for (var i = 0; i < words.length; i++) {
+      var e = idx[words[i]];
+      shelves[words[i]] = { top: e && e[1] ? e[1] : [], all: null };
+      counts[words[i]] = e ? Number(e[0]) || 0 : 0;
+    }
+    return { shelves: shelves, counts: counts };
+  }
+  // The rest of a word's shelf: the shard the build wrote for it, named the same way.
+  function fetchShelf(word) {
+    var b = bucketOf(word), sh = shardOf(word);
+    return fetch('/data/idx/more/' + encodeURIComponent(b) + '/' + sh + '.json' + qv, { credentials: 'omit' })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (m) { var e = m[word]; return e && e[1] ? e[1] : []; })
+      .catch(function () { return []; });
+  }
+  function answer(idx, words) {
+    if (!words.length) return Promise.resolve({ kind: 'none', rows: [], word: '' });
     var phrase = idx[words.join(' ')];
-    if (phrase && phrase[1] && phrase[1].length) return { hits: [phrase], word: words.join(' ') };
-    // Then every word at once: a row has to be in every word's list. This is the case
-    // that was broken - "mutlu burgu" answered nothing while the product existed.
-    if (words.length > 1) {
-      var lists = words.map(function (w) { return idx[w] && idx[w][1] ? idx[w][1] : null; });
-      if (lists.every(function (l) { return l; })) {
-        var first = lists[0];
-        var shared = first.filter(function (r) {
-          for (var k = 1; k < lists.length; k++) {
-            var found = false;
-            for (var z = 0; z < lists[k].length; z++) if (lists[k][z][0] === r[0]) { found = true; break; }
-            if (!found) return false;
-          }
-          return true;
-        });
-        if (shared.length) return { hits: [[shared.length, shared]], word: words.join(' ') };
+    if (words.length > 1 && phrase && phrase[1] && phrase[1].length) {
+      return Promise.resolve({ kind: 'all', rows: phrase[1], word: words.join(' ') });
+    }
+    var s = shelvesOf(idx, words);
+    var got = AVMATCH.decide(words, s.shelves, s.counts);
+    if (!got.needsFull) return Promise.resolve(got);
+    // Nothing shared in the first twelve rows. Read the rest of every word's shelf
+    // before answering, because the answer is usually sitting in it.
+    return Promise.all(words.map(fetchShelf)).then(function (shelves) {
+      for (var i = 0; i < words.length; i++) {
+        if (shelves[i] && shelves[i].length) s.shelves[words[i]].all = shelves[i];
       }
-    }
-    var tries = words.filter(function (w, i, a) { return w && a.indexOf(w) === i; });
-    for (var t = 0; t < tries.length; t++) {
-      var w = tries[t];
-      var exact = idx[w];
-      if (exact && exact[1] && exact[1].length) return { hits: [exact], word: w };
-    }
-    // Nothing exact: offer the closest words from the same file rather than a dead end.
+      return AVMATCH.decide(words, s.shelves, s.counts);
+    });
+  }
+  // The line that says which word the answer is for, in the visitor's language.
+  function fallbackNote(w) {
+    var t = strings.qFallback || '';
+    return t ? t.replace('{q}', q).replace('{w}', w) : null;
+  }
+  // Nothing exact: offer the closest words from the same file rather than a dead end.
+  function nearWords(idx, words) {
     var near = [];
-    var want = fold(q).split(' ')[0] || '';
+    var want = (words && words[0]) || '';
     for (var k in idx) {
       if (!Object.prototype.hasOwnProperty.call(idx, k)) continue;
       if (want.length >= 2 && k.indexOf(want.slice(0, 2)) === 0) near.push([k, idx[k]]);
     }
     near.sort(function (a, b) { return b[1][0] - a[1][0]; });
-    return { hits: [], near: near.slice(0, 6) };
+    return near.slice(0, 6);
   }
 
   // The page starts this fetch in <head>, before this script is parsed, so the letter
@@ -381,10 +402,14 @@
       return merged;
     })
     .then(function (idx) {
-      var got = lookup(idx || {});
-      if (got.hits.length) return render(got.hits, null, got.word);
+      idx = idx || {};
+      var words = fold(q).split(' ').filter(Boolean);
+      return answer(idx, words).then(function (got) {
+      if (got.rows && got.rows.length) {
+        return render(got.rows, got.rows.length, got.kind === 'one' ? fallbackNote(got.word) : null, got.word);
+      }
       // No match for the word: say so, and show what is close by in the same letter.
-      var suggestions = (got.near || []).map(function (x) { return x[1]; });
+      var suggestions = nearWords(idx, words).map(function (x) { return x[1]; });
       var none = (strings.qNone || '').replace('{q}', q);
       if (!suggestions.length) {
         // No result at all: the placeholder cards must go too, or they sit on top of
@@ -431,6 +456,7 @@
         grid.innerHTML = shown2.map(function (r) { return card(r, pics2); }).join('');
       });
       root.hidden = false;
+      });
     })
     .catch(function () { head.textContent = (strings.qNone || '').replace('{q}', q); root.hidden = false; });
 })();

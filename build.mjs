@@ -187,7 +187,7 @@ const ASSET_V = (() => {
     return out;
   };
   const functionsJs = walkFunctions('functions').sort();
-  return createHash('sha1').update(['site/app.css', 'site/vitrin.css', 'site/app.js', 'site/lexicon.js', 'site/sheets.js', 'site/list.js', 'site/search.js', 'site/consent.js', 'scripts/unitprice.mjs', 'site/chat.css', 'site/sw.js',
+  return createHash('sha1').update(['site/app.css', 'site/vitrin.css', 'site/app.js', 'site/lexicon.js', 'site/sheets.js', 'site/list.js', 'site/searchmatch.js', 'site/search.js', 'site/consent.js', 'scripts/unitprice.mjs', 'site/chat.css', 'site/sw.js',
    'site/fonts/manrope-latin.woff2', 'site/fonts/manrope-latin-ext.woff2', 'site/fonts/noto-arabic-400.woff2', 'site/fonts/noto-arabic-700.woff2'].concat(functionsJs)
     .map((f) => { try { return readFileSync(f, 'utf8'); } catch { return ''; } }).join('\n')).digest('hex').slice(0, 8);
 })();
@@ -537,6 +537,7 @@ const T = {
     qCount: '{n} نتيجة',
     qShown: 'معروض {n} من {m}',
     qNone: 'مفيش نتيجة لـ«{q}». جرّب كلمة أقصر، أو ابدأ من قسم.', qStartCat: 'الأقسام', qClear: 'امسح البحث',
+    qFallback: 'مفيش نتيجة لكل كلمات «{q}»، وده اللي عندنا لـ«{w}».',
     qMore: '{n} نتيجة كمان — ضيّق البحث بكلمة أوضح.',
     qMoreBtn: 'اعرض المزيد',
     addToList: 'أضف إلى القائمة',
@@ -620,6 +621,7 @@ const T = {
     qCount: '{n} results',
     qShown: 'showing {n} of {m}',
     qNone: 'Nothing for “{q}”. Try a shorter word, or start from a category.', qStartCat: 'Categories', qClear: 'Clear search',
+    qFallback: 'Nothing matches all of “{q}”, so this is what we have for “{w}”.',
     qMore: '{n} more results — narrow the search with a clearer word.',
     qMoreBtn: 'Show more',
     addToList: 'Add to list',
@@ -703,6 +705,7 @@ const T = {
     qCount: '{n} sonuç',
     qShown: '{m} sonuçtan {n} tanesi gösteriliyor',
     qNone: '“{q}” için sonuç yok. Daha kısa bir kelime deneyin ya da bir kategoriden başlayın.', qStartCat: 'Kategoriler', qClear: 'Aramayı temizle',
+    qFallback: '“{q}” için hepsini karşılayan sonuç yok; “{w}” için elimizde olanlar bunlar.',
     qMore: '{n} sonuç daha var — daha belirgin bir kelimeyle daraltın.',
     qMoreBtn: 'Daha fazla göster',
     addToList: 'Listeye ekle',
@@ -803,6 +806,7 @@ T.ru = {
  "qCount": "{n} результатов",
  "qShown": "показано {n} из {m}",
  "qNone": "По «{q}» ничего нет. Попробуйте слово короче или начните с категории.", "qStartCat": "Категории", "qClear": "Очистить поиск",
+ "qFallback": "По всему запросу «{q}» ничего нет, вот что есть по «{w}».",
  "qMore": "Ещё {n} результатов — уточните запрос.",
  "qMoreBtn": "Показать ещё",
  "addToList": "Добавить в список",
@@ -906,6 +910,7 @@ T.fa = {
   qCount: '{n} نتیجه',
   qShown: '{n} از {m} نمایش داده شد',
   qNone: 'برای «{q}» چیزی نیست. کلمه کوتاه‌تری امتحان کنید یا از یک دسته شروع کنید.', qStartCat: 'دسته‌ها', qClear: 'پاک کردن جست‌وجو',
+  qFallback: 'برای «{q}» چیزی پیدا نشد؛ این‌ها چیزهایی است که برای «{w}» داریم.',
   qMore: '{n} نتیجه دیگر — جست‌وجو را با کلمه روشن‌تری محدود کنید.',
   qMoreBtn: 'بیشتر نشان بده',
   addToList: 'افزودن به فهرست',
@@ -990,6 +995,7 @@ T.ur = {
   qCount: '{n} نتائج',
   qShown: '{m} میں سے {n} دکھائے جا رہے ہیں',
   qNone: '«{q}» کے لیے کچھ نہیں۔ چھوٹا لفظ آزمائیں یا کسی زمرے سے شروع کریں۔', qStartCat: 'زمرے', qClear: 'تلاش صاف کریں',
+  qFallback: '«{q}» کے لیے سب کچھ نہیں ملا؛ یہ وہی ہے جو «{w}» کے لیے ہمارے پاس ہے۔',
   qMore: '{n} مزید نتائج — تلاش کو واضح لفظ سے محدود کریں۔',
   qMoreBtn: 'مزید دکھائیں',
   addToList: 'فہرست میں شامل کریں',
@@ -1075,6 +1081,7 @@ T.es = {
   qCount: '{n} resultados',
   qShown: 'mostrando {n} de {m}',
   qNone: 'Nada para «{q}». Pruebe una palabra más corta o empiece por una categoría.', qStartCat: 'Categorías', qClear: 'Borrar la búsqueda',
+  qFallback: 'No hay nada para «{q}» completo, así que esto es lo que tenemos para «{w}».',
   qMore: '{n} resultados más — acote la búsqueda con una palabra más clara.',
   qMoreBtn: 'Ver más',
   addToList: 'Añadir a la lista',
@@ -1178,6 +1185,7 @@ T.fr = {
   qCount: '{n} résultats',
   qShown: '{n} sur {m} affichés',
   qNone: 'Rien pour « {q} ». Essayez un mot plus court, ou partez d’une catégorie.',
+  qFallback: 'Rien ne correspond à « {q} » en entier, voici ce que nous avons pour « {w} ».',
   qStartCat: 'Catégories',
   qClear: 'Effacer la recherche',
   qMore: '{n} résultats de plus. Affinez la recherche avec un mot plus précis.',
@@ -1296,6 +1304,7 @@ T.de = {
   qCount: '{n} Ergebnisse',
   qShown: '{n} von {m} angezeigt',
   qNone: 'Nichts für „{q}“. Versuchen Sie ein kürzeres Wort oder starten Sie bei einer Kategorie.',
+  qFallback: 'Für „{q}“ als Ganzes gibt es nichts, das hier ist, was wir zu „{w}“ haben.',
   qStartCat: 'Kategorien',
   qClear: 'Suche löschen',
   qMore: '{n} weitere Ergebnisse. Grenzen Sie die Suche mit einem genaueren Wort ein.',
@@ -2754,6 +2763,7 @@ function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead
     activeFilters: t.activeFilters, clearAll: t.clearAll, emptyWhy: t.emptyWhy,
     endsOn: t.endsOn, priceReadOn: t.priceReadOn, weekEnd: WEEK_END, filterWord: t.filter, addToList: t.addToList, noSize: t.noSize,
     qTitle: t.qTitle, qCount: t.qCount, qShown: t.qShown, qNone: t.qNone, qMore: t.qMore, qMoreBtn: t.qMoreBtn,
+    qFallback: t.qFallback, qStartCat: t.qStartCat, qClear: t.qClear, qNear: t.qNear,
   }).replace(/</g, '\\u003c');
   // The counts are the whole set the page belongs to, not the slice on this page:
   // "Şok 0" on page 2 of a list that holds 537 Şok offers is a false zero, and a
@@ -2949,6 +2959,7 @@ ${scope === 'cat' ? '' : `<div class="chips">${catChips}</div>`}
 <script src="${asset('lexicon.js')}" defer></script>
 <script type="module" src="${asset('unitprice.js')}"></script>
 <script src="${asset('app.js')}" defer></script>
+<script src="${asset('searchmatch.js')}" defer></script>
 <script src="${asset('search.js')}" defer></script>
 <script src="${asset('sheets.js')}" defer></script>
 <script src="${asset('list.js')}" defer></script>
@@ -4120,6 +4131,7 @@ copyFileSync('site/list.js', 'dist/assets/list.js');
 copyFileSync('site/consent.js', 'dist/assets/consent.js');
 // The search page's own script. The page referenced it before the build copied it,
 // so /assets/search.js answered 404 and the results never painted.
+copyFileSync('site/searchmatch.js', 'dist/assets/searchmatch.js');
 copyFileSync('site/search.js', 'dist/assets/search.js');
 // Scripts the middleware injects are not static files: `wrangler pages deploy dist` serves
 // only dist/, so a tag pointing at /assets/x.js answered 404 while the file sat in

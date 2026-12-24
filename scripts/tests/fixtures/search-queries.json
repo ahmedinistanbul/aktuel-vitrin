@@ -1,0 +1,26 @@
+{
+  "note": "The ten two-word queries the two-word search fix is measured on, pinned before the code changed so the goalposts cannot move. 'all' means an offer carries every word and the page must show it; 'fallback' means nothing carries every word, so the page answers on the most specific word that does and says so; 'nothing' means the catalogue has no offer carrying the word at all and the page must say that rather than invent one. min is a floor, not the exact count: the catalogue moves daily and an exact number would fail on a quiet Tuesday.",
+  "measured": {
+    "date": "2026-12-24",
+    "before_source": "the live index, intersecting the twelve rows each word file carries: bebek bezi 0, camasir deterjani 0, dis macunu 1, bulasik deterjani 6, kagit havlu 1, kahve makinesi 0, tavuk gogus 0, mutlu burgu 2",
+    "after_source": "data/offers.json (19,305 offers), the whole shelf of each word capped at 200: bebek bezi 38, camasir deterjani 46, dis macunu 74, bulasik deterjani 45, kagit havlu 19, kahve makinesi 2, tavuk gogus 1, mutlu burgu 2",
+    "live_after_deploy": "to be filled from the deployed site, same ten queries"
+  },
+  "two_word": [
+    { "q": "bebek bezi", "lang": "tr", "expect": "all", "min": 20, "why": "nothing shares the first twelve today; the shelf holds 38" },
+    { "q": "çamaşır deterjanı", "lang": "tr", "expect": "all", "min": 20, "why": "nothing in the first twelve; 46 on the shelf" },
+    { "q": "diş macunu", "lang": "tr", "expect": "all", "min": 40, "why": "one row in the first twelve against 74 on the shelf: the worst of the ten" },
+    { "q": "bulaşık deterjanı", "lang": "tr", "expect": "all", "min": 20, "why": "six in the first twelve, 45 on the shelf" },
+    { "q": "kağıt havlu", "lang": "tr", "expect": "all", "min": 10, "why": "one in the first twelve, 19 on the shelf" },
+    { "q": "kahve makinesi", "lang": "tr", "expect": "all", "min": 1, "why": "small but real: two offers carry both words" },
+    { "q": "tavuk göğüs", "lang": "tr", "expect": "all", "min": 1, "why": "one offer; the page said nothing" },
+    { "q": "mutlu burgu", "lang": "tr", "expect": "all", "min": 2, "why": "the query that surfaced the bug and already worked: the regression guard" },
+    { "q": "çay şekeri", "lang": "tr", "expect": "fallback", "min": 10, "why": "both words exist, no offer carries both: the page answers on şekeri (13 offers) and says which word it answered on" },
+    { "q": "süt fiyatı", "lang": "tr", "expect": "fallback", "min": 50, "why": "'fiyati' is not in the index at all, so the answer is süt and the page has to say so" }
+  ],
+  "single_word": [
+    { "q": "موز", "lang": "ar", "expect": "nothing", "min": 0, "why": "no fresh produce in the catalogue: bananas are honestly absent" },
+    { "q": "تفاح", "lang": "ar", "expect": "nothing", "min": 0, "why": "no fresh produce: apples are honestly absent" }
+  ],
+  "fallback_langs": ["tr", "en", "de"]
+}

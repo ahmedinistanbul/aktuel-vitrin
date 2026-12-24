@@ -203,6 +203,13 @@ jobs:
       - name: Merge carry tests
         run: node scripts/tests/mergecarry.test.mjs
 
+      # A two-word question used to answer from each word's own matches: the count line
+      # described the shelf while the cards came from the word that happened to match.
+      # site/searchmatch.js answers a two-word query from the whole shelf and says which
+      # word it answered on; this keeps that a gate rather than a comment.
+      - name: Search match tests
+        run: node scripts/tests/searchmatch.test.mjs
+
       - name: Pipeline
         if: steps.guard.outputs.skip != 'true'
         env:
