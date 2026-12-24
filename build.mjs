@@ -1,3 +1,68 @@
+{
+  let typed = 0; let unpictured = 0;
+  for (const r of shardRows.rows) {
+    const k = String(r.id);
+    const t = TYPE_OF.get(k);
+    if (t) { r.t = t; typed++; }
+    if (BAD_PIC.has(k)) { r.image = null; unpictured++; }
+  }
+  console.log(`similar: ${typed} of ${shardRows.rows.length} rows carry a product type, ${unpictured} row(s) lose a substituted picture`);
+}
+    if (BAD_PIC.has(String(id))) continue;
+// A picture that says "no picture" is not a picture, and one URL carried by a whole
+// chain's offers is a campaign banner, not a product photo. On 24 Dec 478 of 19,118
+// offers displayed one of those: tkkoop's yok.png on 70 offers, yunus's noimage2.png on
+// 14, A101's two campaign banners on 144 between them. A substituted picture is worse
+// than an absent one: the grid looks full and says nothing, which is why the related
+// strip on a water page read as blank - six cards, one identical banner.
+{
+  const key = (o) => String(o.store || '') + '|' + String(o.image || '');
+  const seen = new Map();
+  for (const o of data.offers) if (o.image) seen.set(key(o), (seen.get(key(o)) || 0) + 1);
+  const SHARED_MAX = 8;
+  for (const o of data.offers) {
+    if (!o.image) continue;
+    if (isPlaceholderPic(o.image) || (seen.get(key(o)) || 0) > SHARED_MAX) BAD_PIC.add(String(o.id));
+  }
+  console.log(`pictures: ${BAD_PIC.size} offer(s) show a placeholder or a shared banner and get the neutral tile instead`);
+}
+// Two offers are neighbours when they are the same kind of thing, not when they share an
+// aisle: on 24 Dec a Saka Su water page recommended six Nescafe coffees, because coffee
+// and water are both "drinks". The type is the most common product noun in the offer's
+// own title within its category - the word the shelf and the shopper both use. An offer
+// whose title carries no such word gets no type, and a page with no type shows no strip
+// rather than a wrong one.
+const TYPE_STOP = new Set(['adet', 'paket', 'kutu', 'tane', 'gram', 'kilo', 'litre', 'ml', 'gr', 'lt', 'kg', 'cm', 'cl', 'mm', 'indirim', 'indirimli', 'kampanya', 'firsat', 'fırsat', 'bedava', 'ikinci', 'yeni', 'buyuk', 'büyük', 'kucuk', 'küçük', 'boy', 'super', 'süper', 'gurme', 'maxi', 'mega', 'mini', 'ekonomik', 'porsiyon', 'tam', 'yarim', 'yarım', 'sade', 'ozel', 'özel', 'hediye', 'avantaj', 'combo', 'set', 'li', 'lu', 'lü', 'lı', 'hazır', 'hazir', 'bütün', 'butun', 'çekilmiş', 'cekilmis', 'çekirdeği', 'cekirdegi', 'sıvı', 'sivi', 'parça', 'parca', 'seti', 'onlu', 'dokuzlu', 'sekizli', 'yedili', 'altılı', 'altili', 'beşli', 'besli', 'dörtlü', 'dortlu', 'üçlü', 'uclu', 'ikili', 'için', 'icin', 'ile', 've', 'bir', 'adetli', 'koli', 'marka', 'no', 'numara', 'beden']);
+const TYPE_OF = (() => {
+  const words = (o) => {
+    const brand = String(o.brand || '').toLowerCase().split(/[^a-zçğıöşü0-9]+/i).filter(Boolean);
+    return [...new Set(String(o.title || '').toLowerCase()
+      .replace(/[’']/g, '')
+      .split(/[^a-zçğıöşü0-9]+/i)
+      .filter((w) => w.length >= 2 && !/^\d+$/.test(w) && !TYPE_STOP.has(w) && !brand.includes(w)))];
+  };
+  const freq = new Map();
+  for (const o of data.offers) {
+    const cat = String(o.category || 'other');
+    if (!freq.has(cat)) freq.set(cat, new Map());
+    const f = freq.get(cat);
+    for (const w of words(o)) f.set(w, (f.get(w) || 0) + 1);
+  }
+  const out = new Map();
+  for (const o of data.offers) {
+    const f = freq.get(String(o.category || 'other')) || new Map();
+    // A word shared by fewer than five offers in the category is not a shelf: it is
+    // one product's own name, and grouping on it would make a strip of one.
+    let best = ''; let bestN = 4;
+    for (const w of words(o)) {
+      const n = f.get(w) || 0;
+      if (n > bestN || (n === bestN && n >= 5 && w.length > best.length)) { best = w; bestN = n; }
+    }
+    out.set(String(o.id), best);
+  }
+  return out;
+})();
+for (const id of BAD_PIC) THUMB_MAP.delete(String(id));
 // Build the static site: node build.mjs
 import { moneyTR, countTR, setCountLang } from './pipeline/money.mjs';
 import { createHash } from 'node:crypto';
@@ -1970,10 +2035,13 @@ const NO_PHOTO = '/assets/ph.svg';
 // tkkoop.com.tr/assets/image/yok.png, which the browser fetched from the chain's CDN,
 // lazily, on our page - the LCP and a third-party request for a picture of nothing.
 // "No picture" means our own file, served from our own origin.
-const PH_PATTERN = /(?:^|\/)(?:yok|placeholder|no[-_]?image|resim[-_]?yok|bos)\.(?:png|jpe?g|webp|svg)(?:\?|$)/i;
+const PH_PATTERN = /(?:^|\/)(?:yok|placeholder|no[-_]?image|no[-_]?photo|default[-_]?image|image[-_]?default|resim[-_]?yok|bos|empty|missing[-_]?image)\d*\.(?:png|jpe?g|webp|svg)(?:\?|$)/i;
 const isPlaceholderPic = (url) => PH_PATTERN.test(String(url || ''));
+// Filled once the catalogue is loaded: an offer whose picture is a placeholder or a
+// banner shared by its whole chain renders the neutral tile, never the picture.
+const BAD_PIC = new Set();
 const imgOf = (o) => {
-  if (!o.image || isPlaceholderPic(o.image)) return NO_PHOTO;
+  if (!o.image || isPlaceholderPic(o.image) || BAD_PIC.has(String(o.id))) return NO_PHOTO;
   const local = o.store === 'vatan' ? VATAN_FILE(o.image) : null;
   if (local) return local;
   const own = thumbFileOf(o);
@@ -2132,7 +2200,7 @@ function cardModern(o, lang, opts = {}) {
   // grey icon file, which then hid the .thumb-ph tile underneath and left the card as an
   // empty grey rectangle with a picture icon in it: the one thing a shopper reads as
   // "this site is unfinished". Without the <img>, the tile shows the product's own name.
-  const realPic = o.image && !isPlaceholderPic(o.image);
+  const realPic = o.image && !isPlaceholderPic(o.image) && !BAD_PIC.has(String(o.id));
   const src = thWide ? `/assets/thumbs/${thWide}` : (realPic ? imgOf(o) : '');
   const srcset = thWide && thSmall !== thWide ? ` srcset="/assets/thumbs/${thSmall} 320w, /assets/thumbs/${thWide} 640w" sizes="(max-width: 640px) 46vw, 240px"` : '';
   const save = o.old_price && Number(o.old_price) > Number(o.price) ? Number(o.old_price) - Number(o.price) : 0;
