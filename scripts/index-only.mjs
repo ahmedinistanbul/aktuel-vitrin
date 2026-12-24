@@ -3,7 +3,7 @@
 // pages first, which is 40 minutes; a Worker fix that only needs the index cannot
 // wait for that. Everything here comes from data/published.json in the repo, the same
 // file the pipeline publishes, so the index cannot disagree with the catalogue.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
@@ -50,4 +50,13 @@ const put = (k, path) => execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '-
 put(key, '/tmp/chat-index.json');
 put(IDX_POINTER, '/tmp/chat-pointer.txt');
 put('chat:meta:v1', '/tmp/chat-meta.json');
+// The shelves the chat obeys, written by the build. Guarded: an index-only run that did
+// not build the site has no shelves file, and it should say so rather than fail.
+try {
+  const shelfBytes = statSync('dist/data/shelves.json').size;
+  if (shelfBytes > 1024 * 1024) console.log(`shelves: dist/data/shelves.json is ${Math.round(shelfBytes / 1024)} KB, past the 1 MB single-key size; shelves:v1 not written`);
+  else { put('shelves:v1', 'dist/data/shelves.json'); console.log(`shelves:v1 written (${Math.round(shelfBytes / 1024)} KB)`); }
+} catch (e) {
+  console.log('shelves: no dist/data/shelves.json in this run, shelves:v1 left as it was');
+}
 console.log(`index ${key}: ${offers.length} offers, records ${packed.r ? packed.r.length : 0}, ${Math.round(JSON.stringify(packed).length / 1024)} KB; pointer and meta written`);
