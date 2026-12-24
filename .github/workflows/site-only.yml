@@ -142,7 +142,7 @@ jobs:
         run: |
           git config user.name "aktuel-vitrin-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add data/file-budget.json releases.jsonl || true
+          git add data/file-budget.json data/compare-redirects.json releases.jsonl || git add data/file-budget.json releases.jsonl || true
           git diff --cached --quiet || git commit -m "site-only: record the file budget and the release $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && git push; then
             echo "file budget pushed"

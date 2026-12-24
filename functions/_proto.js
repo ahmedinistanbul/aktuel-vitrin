@@ -151,6 +151,22 @@ async function shellFor(env, origin) {
   return SHELL;
 }
 
+// The offer's own comparison, from the index the build publishes. One fetch per
+// isolate, kept for five minutes: it is the same ~90 KB for every request.
+let COMPARE_OF = null;
+let COMPARE_OF_AT = 0;
+async function compareIndexOf(env, origin) {
+  const now = Date.now();
+  if (COMPARE_OF && now - COMPARE_OF_AT < 300000) return COMPARE_OF;
+  const j = await jsonFrom(env, origin, '/data/compare-of.json');
+  if (j && typeof j === 'object') { COMPARE_OF = j; COMPARE_OF_AT = now; }
+  return COMPARE_OF || {};
+}
+// The four languages the compare pages are built in; anything else reads the English
+// one rather than linking to a page that does not exist.
+const CMP_TITLE = { ar: '\u0645\u0642\u0627\u0631\u0646\u0629 \u0628\u064a\u0646 \u0627\u0644\u0645\u062a\u0627\u062c\u0631', en: 'Compare the shops', tr: 'Marketleri kar\u015f\u0131la\u015ft\u0131r', ru: '\u0421\u0440\u0430\u0432\u043d\u0438\u0442\u044c \u043c\u0430\u0433\u0430\u0437\u0438\u043d\u044b' };
+const cmpPath = (slug, lang) => (lang === 'ar' ? '/compare/' : '/' + (CMP_TITLE[lang] ? lang : 'en') + '/compare/') + slug + '/';
+
 async function jsonFrom(env, origin, path) {
   const res = await env.ASSETS.fetch(new Request(new URL(path, origin).toString()));
   if (!res.ok) return null;
@@ -705,6 +721,8 @@ export async function protoOffer(request, env, id, lang, plain) {
     const shard = await jsonFrom(env, origin, `/data/shards/shard-${shardNo}.json`);
     if (!Array.isArray(shard)) return null;
     const o = shard.find((x) => String(x.id) === String(id));
+    // The comparison this offer belongs to, if any chain sells the same thing.
+    const cmp = (await compareIndexOf(env, origin))[String(id)] || null;
     if (!o) return await goneToStore(env, origin, id, lang);
     const ui = (await jsonFrom(env, origin, '/data/offer-ui.json')) || { brand: {}, stores: {}, cats: {}, catLines: {} };
     await thumbsMap(env, origin);
@@ -869,6 +887,7 @@ ${alts}
 .offer-price .price-big .cur{font-size:var(--t-lg);font-weight:700;color:var(--brand)}
 .offer-price .old{font-size:var(--t-md);color:var(--muted);text-decoration:line-through}
 .offer-price .save{background:var(--disc-bg);color:var(--disc);border-radius:8px;font-size:var(--t-sm);font-weight:800;padding:3px 7px}
+.btn-compare{display:inline-flex;align-items:center;gap:.4rem;margin:.7rem 0 .3rem .4rem;padding:.6rem 1rem;border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:999px;font:inherit;font-weight:700;font-size:var(--t-md);text-decoration:none}
 .btn-add{display:inline-flex;align-items:center;gap:.4rem;margin:.7rem 0 .3rem;padding:.6rem 1rem;border:1px solid var(--brand);background:#fff;color:var(--brand);border-radius:999px;font:inherit;font-weight:700;font-size:var(--t-md);cursor:pointer}
 .btn-add span{font-size:var(--t-lg);line-height:1}
 .btn-add.done{background:var(--brand);color:#fff}
@@ -962,6 +981,7 @@ ${head}
     ${o.brand ? `<div class="brandline">${esc(o.brand)}</div>` : ''}
     <div class="offer-price"><span class="price-big"><span class="num">${esc(money(o.price).replace(' \u20ba', ''))}</span><span class="cur">\u20ba</span></span>${o.old_price && Number(o.old_price) > Number(o.price) ? `<span class="old">${esc(money(o.old_price))}</span><span class="save">\u2212${Math.round((1 - Number(o.price) / Number(o.old_price)) * 100)}%</span>` : ''}</div>
     <button class="btn-add" type="button" data-add="${esc(o.id)}"><span aria-hidden="true">+</span> ${esc(L.add)}</button>
+    ${cmp ? `<a class="btn-compare" href="${esc(cmpPath(cmp[0], lang))}">${esc(CMP_TITLE[lang] || CMP_TITLE.en)} <span class="num">${esc(String(cmp[1]))}</span></a>` : ''}
     <a class="btn-share" href="https://wa.me/?text=${esc(encodeURIComponent(`${o.title} \u00b7 ${money(o.price)} \u00b7 ${storeName} \u00b7 ${SITE}${offerPath(o.id)}`))}" target="_blank" rel="noopener nofollow">${esc(L.share)}</a>
     <p class="offer-sentence">${esc(desc)}</p>
     <dl class="facts">

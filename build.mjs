@@ -11,7 +11,7 @@ import { readFileSync, writeFileSync, appendFileSync, mkdirSync, rmSync, copyFil
 import { fixBrandUnit, fixDiscount, brandFromTitle, brandKey } from './scripts/ingest/rowrules.mjs';
 import { parseSize, unitPrice } from './pipeline/size.mjs';
 import { freshnessFromDisk } from './scripts/ingest/freshness.mjs';
-import { compareRedirectRules } from './scripts/compare-redirects.mjs';
+import { buildCompareRedirects, compareRedirectRules } from './scripts/compare-redirects.mjs';
 import { dedupeOffers } from './scripts/ingest/dedupe.mjs';
 import { lastReadAt } from './scripts/storepage.mjs';
 import { buildPriceHistory, deltaFor } from './scripts/pricehistory.mjs';
@@ -43,6 +43,26 @@ const ICON_LINKS = `<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23E11D48'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3E%E2%82%BA%3C/text%3E%3C/svg%3E">`;
 const data = JSON.parse(readFileSync('data/offers.json', 'utf8'));
+// A paused or disabled chain's rows stay in the catalogue the pipeline keeps, but they are
+// not part of the site. They are dropped here, once, so every page, the index the edge
+// functions read and the counts all agree. On 24 Dec metro was paused: its store page went
+// to 404, and /store/metro/page/1/ still served its 10 cards from the index, because the
+// cards were filtered on the pages the build renders and not in the data those pages read.
+// Half a pause is worse than none: the shop is either covered or it is not.
+{
+  const cfg = (() => { try { return JSON.parse(readFileSync('data/chains.json', 'utf8')); } catch { return {}; } })();
+  const off = Object.entries(cfg).filter(([, c]) => c && (c.paused === true || c.enabled === false)).map(([id]) => id);
+  if (off.length) {
+    const before = data.offers.length;
+    data.offers = data.offers.filter((o) => !off.includes(o.store));
+    const dropped = before - data.offers.length;
+    if (data.counts) {
+      data.counts.total = data.offers.length;
+      for (const id of off) delete data.counts[id];
+    }
+    console.log(`paused/disabled chains left out of the build: ${off.join(', ')} (${dropped} offer(s) dropped, ${data.offers.length} published)`);
+  }
+}
 
 // A chain whose newest read is not trusted serves the last catalogue it published, with
 // the date that catalogue was read. A hold file in the repository says which rows those
@@ -3001,19 +3021,29 @@ console.log(`compare: ${COMPARE_BY_SLUG.size} groups sold by two or more chains 
 // get a 301 from data/compare-redirects.json, which this build extends and keeps, the way
 // data/id-redirects.json keeps an offer's old id.
 {
-  // Compare redirects are off in this build, on purpose. The map generated on 23-24 Dec
-  // carried an entry that pointed a live page (a 200) at a dead one (a 404) - measured
-  // 24 Dec on /compare/lay-s-lay-s-klasik-mega-boy-193-g-4mdjl/ - and it was generated
-  // against a 610-slug catalogue this build no longer has (627). A 301 from a working
-  // page to a dead one costs more than the six addresses it protects, so no rule is
-  // emitted and data/compare-redirects.json is not written. The keys are still recorded
-  // so the map can be rebuilt against this build's own catalogue, with a generator that
-  // refuses to write a pair whose source resolves and whose target does not.
+  // The map is generated here, from this build's own catalogue, and every pair is checked
+  // against the same catalogue before it is written: a source that is a live page is
+  // refused, and so is a target that does not resolve. The counts are printed, because a
+  // refusal that only shows up in a commit message is a refusal nobody reads.
+  const readJson = (f, fallback) => { try { return JSON.parse(readFileSync(f, 'utf8')) || fallback; } catch { return fallback; } };
+  const prev = readJson('data/compare-keys.json', {});
+  const map = readJson('data/compare-redirects.json', {});
+  const live = {};
+  const offerStore = {};
+  for (const c of COMPARE_BY_SLUG.values()) live[c.slug] = c.offers.map((o) => o.id);
+  for (const o of data.offers) offerStore[o.id] = o.store;
+  const liveStores = Object.fromEntries(ACTIVE_STORES().map((x) => [x.id, 1]));
+  const built = buildCompareRedirects({ prev, map, live, offers: offerStore, stores: liveStores });
+  const keys = Object.keys(built.map);
+  const kept = keys.length > 400 ? Object.fromEntries(keys.slice(keys.length - 400).map((k) => [k, built.map[k]])) : built.map;
+  writeFileSync('data/compare-redirects.json', JSON.stringify(kept, null, 0));
   const nowKeys = {};
   for (const c of COMPARE_BY_SLUG.values()) nowKeys[c.slug] = { ids: c.offers.map((o) => o.id), stores: [...c.stores] };
   writeFileSync('data/compare-keys.json', JSON.stringify(nowKeys, null, 0));
-  COMPARE_REDIRECTS = {};
-  console.log('compare redirects: off in this build - no rule emitted, data/compare-redirects.json not written');
+  COMPARE_REDIRECTS = kept;
+  console.log(`compare redirects: ${built.seen} old group address(es) seen, ${built.added} new pair(s) made, ${Object.keys(kept).length} answered, ${built.refused.length} refused`);
+  for (const r of built.refused.slice(0, 20)) console.log(`  refused /compare/${r.slug}/ - ${r.why}`);
+  if (built.refused.length > 20) console.log(`  ...and ${built.refused.length - 20} more refused`);
 }
 const COMPARE_T = {
   ar: { title: 'مقارنة بين المتاجر', store: 'المتجر', price: 'السعر', unit: 'سعر الوحدة', disc: 'الخصم', read: 'آخر تحقق', cheapest: 'الأرخص', save: 'أغلى من {s} بـ {d}', add: 'أضف للسلة', unitOnly: 'سعر الوحدة فقط (حجم مختلف)', none: 'مفيش منتج متطابق في أكتر من متجر دلوقتي.' },
@@ -4709,6 +4739,16 @@ const slimAll = data.offers.map((o) => {
   return out;
 });
 writeFileSync('dist/data/page.json', JSON.stringify(slimAll).replace(/</g, '\\u003c'));
+// The offer page is rendered at the edge (functions/_proto.js), so the group an offer
+// belongs to has to be reachable from there: id -> [slug, chains]. 627 groups on 24 Dec,
+// about 90 KB, fetched once per isolate. Without it the offer page can only link to the
+// compare hub, and the reader has to find the product again - which is what shipped
+// until 24 Dec while the built template's compare button went to pages nothing generates.
+writeFileSync('dist/data/compare-of.json', JSON.stringify((() => {
+  const m = {};
+  for (const g of COMPARE_BY_SLUG.values()) for (const o of g.offers) m[o.id] = [g.slug, g.stores.size];
+  return m;
+})()).replace(/</g, '\\u003c'));
 
 // The offers that expire today, by id. The build already leaves out anything that
 // expired before today, so these are the only rows that can go dead between two

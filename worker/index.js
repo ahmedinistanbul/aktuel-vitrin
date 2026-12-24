@@ -700,7 +700,7 @@ const STORE_CUE = /(store|shop|chain|market|markette|magaza|zincir|sube|where|ne
 const CMP_VERB = /(cheap|compare|vs\.?\b|\u0627\u0631\u062e\u0635|\u0642\u0627\u0631\u0646|\u0645\u0642\u0627\u0631\u0646|ucuz|karsilastir|kiyasla|kiyaslama)/;
 const isCompareQuestion = (q) => {
   const f = FOLD_W(q);
-  const namesChain = STORE_ALIAS.some(([, re]) => re.test(f));
+  const namesChain = storesNamed(f).length > 0;
   return (namesChain || STORE_CUE.test(f)) && CMP_VERB.test(f);
 };
 // A chain's name is not a product word: "is BİM cheaper than Şok for milk" searched
@@ -722,6 +722,38 @@ const STORE_ALIAS = [['hakmarexpress', /(hakmar\s?express)/], ['carrefoursa', /(
   ['vatan', /(vatan)/], ['ikea', /(ikea|ايكيا)/], ['metro', /(\bmetro\b)/], ['flormar', /(flormar)/],
   ['karaca', /(karaca)/], ['koctas', /(ko[çc]ta[şs])/], ['decathlon', /(decathlon)/],
   ['mediamarkt', /(media\s?markt)/]];
+// A Turkish suffix glued to a chain's name still names that chain. "bimde süt var mı"
+// asked for BİM and was answered with a Mopaş list, which is worse than not answering:
+// it is a confident claim about a shop the chain is not. The endings are the case
+// suffixes people actually type, listed rather than a general -de/-da rule, so a word
+// that merely starts with a chain's letters ("bimilyon") cannot become BİM.
+const STORE_SUFFIX = new Set(['', 'de', 'da', 'te', 'ta', 'den', 'dan', 'ten', 'tan', 'e', 'a', 'ye', 'ya',
+  'i', 'ı', 'u', 'ü', 'yi', 'yı', 'yu', 'yü', 'in', 'ın', 'un', 'ün', 'nin', 'nın', 'nun', 'nün',
+  'deki', 'daki', 'teki', 'taki', 'ler', 'lar', 'leri', 'ları', 'deydi', 'daydı', 'deyim', 'dayım']);
+const STORE_STEM = [['bim', 'bim'], ['sok', 'sok'], ['a101', 'a101'], ['migros', 'migros'], ['happy', 'happy'],
+  ['gurmar', 'gurmar'], ['mopas', 'mopas'], ['rossmann', 'rossmann'], ['gratis', 'gratis'], ['watsons', 'watsons'],
+  ['yunus', 'yunus'], ['hakmar', 'hakmar'], ['cagri', 'cagri'], ['teknosa', 'teknosa'], ['vatan', 'vatan'],
+  ['ikea', 'ikea'], ['metro', 'metro'], ['flormar', 'flormar'], ['karaca', 'karaca'], ['koctas', 'koctas'],
+  ['decathlon', 'decathlon'], ['carrefoursa', 'carrefoursa'], ['macrocenter', 'macrocenter'],
+  ['bizimtoptan', 'bizimtoptan'], ['kimmarket', 'kimmarket'], ['onurmarket', 'onurmarket'],
+  ['tarimkredi', 'tarimkredi']];
+// A chain word is not a product word either, suffix or no suffix: "şokta ne var" must
+// not search for "şokta".
+function isStoreWord(w) {
+  if (STORE_TOKEN.has(w)) return true;
+  return STORE_STEM.some(([, stem]) => w.startsWith(stem) && STORE_SUFFIX.has(w.slice(stem.length)));
+}
+function storesNamed(q) {
+  const f = FOLD_W(q);
+  const ids = new Set(STORE_ALIAS.filter(([, re]) => re.test(f)).map(([id]) => id));
+  for (const w of f.split(/[^a-z0-9]+/)) {
+    if (!w) continue;
+    for (const [id, stem] of STORE_STEM) {
+      if (w.startsWith(stem) && STORE_SUFFIX.has(w.slice(stem.length))) ids.add(id);
+    }
+  }
+  return [...ids];
+}
 // A confection shaped like a food is not that food, and a comparison names a winner:
 // the cheapest "egg" was a Haribo jelly egg at 43.95 while real eggs sat at 49.95.
 // These markers only apply when the product asked for is a fresh one, so a question
@@ -920,7 +952,7 @@ function matchProductRows(snap, targets, qualifiers) {
 async function answerForStore(env, question, lang, storeId) {
   const bare = (w) => w.replace(/^(وال|بال|كال|فال|لل|ال)/, '');
   const words = [...new Set(FOLD_W(question).split(' ')
-    .filter((w) => w.length >= 3 && !STOP.has(w) && !isStop(w) && !STORE_TOKEN.has(w)))].slice(0, 5);
+    .filter((w) => w.length >= 3 && !STOP.has(w) && !isStop(w) && !isStoreWord(w)))].slice(0, 5);
   if (!words.length) return null;
   let targets = [];
   for (let n = words.length; n >= 1; n--) {
@@ -961,7 +993,7 @@ async function answerForStore(env, question, lang, storeId) {
 async function compareByStore(env, question, lang) {
   const bare = (w) => w.replace(/^(وال|بال|كال|فال|لل|ال)/, '');
   const words = [...new Set(FOLD_W(question).split(' ')
-    .filter((w) => w.length >= 3 && !STOP.has(w) && !isStop(w) && !STORE_TOKEN.has(w)))].slice(0, 5);
+    .filter((w) => w.length >= 3 && !STOP.has(w) && !isStop(w) && !isStoreWord(w)))].slice(0, 5);
   // No product named ("which store is cheapest"): the list path asks which product,
   // which is the honest answer, so this returns null and that path speaks.
   if (!words.length) return null;
@@ -989,7 +1021,7 @@ async function compareByStore(env, question, lang) {
     url: '/offer/' + encodeURIComponent(o.id) + '/' + (lang === 'ar' ? '' : '?lang=' + lang),
   });
   const folded = FOLD_W(question);
-  const named = [...new Set(STORE_ALIAS.filter(([, re]) => re.test(folded)).map(([id]) => id))];
+  const named = storesNamed(question);
   // A question that names two chains is about those two, not about the whole market.
   if (named.length) {
     const rows = named.map((id) => [id, best.get(id)]).filter(([, o]) => o);
@@ -1713,7 +1745,7 @@ export default {
       // One chain named, and not a comparison: answer from that chain.
       {
         const foldedQ = FOLD_W(question);
-        const chainsNamed = [...new Set(STORE_ALIAS.filter(([, re]) => re.test(foldedQ)).map(([id]) => id))];
+        const chainsNamed = storesNamed(question);
         // Two chains and no "cheaper": the question is still those two shops against each
         // other, and "BİM mi Şok mu süt" was answered with eight Çağrı rows.
         if (chainsNamed.length >= 2) {

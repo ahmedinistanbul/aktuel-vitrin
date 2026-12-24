@@ -61,3 +61,6 @@
 {"at":"2026-12-24T06:59:36.176Z","key":"missing:teknosa:2026-12-24","subject":"Aktüel Vitrin: teknosa has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-24T06:59:36.282Z","key":"missing:metro:2026-12-24","subject":"Aktüel Vitrin: metro has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-24T06:59:36.433Z","key":"missing:a101:2026-12-24","subject":"Aktüel Vitrin: a101 has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-24T09:05:15.264Z","key":"drop:bim","subject":"Aktüel Vitrin: BİM dropped 51% (253 -> 124)","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-24T09:05:15.325Z","key":"stale:metro:2026-12-22","subject":"Aktüel Vitrin: metro prices are stale (2026-12-22 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-24T09:05:15.360Z","key":"stale:farmasi:never","subject":"Aktüel Vitrin: farmasi prices are stale (never read)","to":"ahmedinistanbul@gmail.com","result":"sent"}
