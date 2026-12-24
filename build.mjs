@@ -33,7 +33,11 @@ const LEX = globalThis.AVLEX;
 // interface can print is in neither shipped font.
 await import('./scripts/check-font-coverage.mjs');
 
-const SITE = process.env.SITE || 'https://aktuel-vitrin.pages.dev';
+// The origin every canonical, sitemap entry and structured-data URL names. It moved to
+// the domain when the Pages custom domain was attached: pages.dev still serves, and the
+// middleware reads this origin from dist/data/site.json, so a page served on pages.dev
+// declares oferta.com.tr as its canonical rather than itself.
+const SITE = process.env.SITE || 'https://oferta.com.tr';
 const VERIFY_META = '<meta name="google-site-verification" content="_WcVKm9TcupGXr69gLryQ_J33GqNgDW8YGEiKjmvXpo" />';
 // The icon set. The inline SVG is the mark itself and costs no request; the two
 // files answer what a browser and a phone ask for by name. /favicon.ico and
