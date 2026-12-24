@@ -297,14 +297,13 @@
    5,
    6
   ],
-  "enabled": false,
+  "enabled": true,
   "file_fed": true,
   "min_products": 10,
   "source": "https://www.koctas.com.tr/firsat-urunleri",
   "scope": "Fırsat Ürünleri listing; cash price only, installment and basket prices ignored; a row is published only when two independent reads agree on name and price",
   "group": "diverse",
-  "note": "Home-improvement chain, shown in the site under the non-grocery group.",
-  "paused_reason": "paused 22 Dec 2026: the listing refuses a plain fetch (403) and our browser is refused too (Akamai Access Denied, measured 22 Dec 2026), so the file read carries no pictures. Off the site until a read that captures images exists."
+  "note": "Home-improvement chain, shown in the site under the non-grocery group. Unpaused 24 Dec 2026: the afternoon window read all 48 products from the listing and 47 of them carry a picture from their own product page. The 48th answered HTTP 500 and stays without a picture."
  },
  "tarimkredi": {
   "name": "Tarım Kredi",
