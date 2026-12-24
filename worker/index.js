@@ -226,18 +226,32 @@ const rowOf = (row) => ({ id: row[0], title: row[1], price: row[2], store: row[3
 // The Turkish words a phrase means, from the same dictionary the site search and
 // the index build read. "زيت زيتون" is one entry with two targets; the first is the
 // product, the ones after it are what it is made of.
+// The forms a written word can stand for, longest first: "البيض" is eggs, and "للبن" is
+// ل + ال + لبن - the two-letter strip leaves "بن", which the dictionary knows as coffee,
+// so a milk question was answered with 137 Nescafe rows. The single-letter strip is
+// tried too, and the longest form the dictionary knows wins ("لحليب" is in no
+// dictionary, "حليب" is).
+function wordForms(want) {
+  const out = [want];
+  const two = want.replace(/^(وال|بال|كال|فال|لل|ال)/, '');
+  const one = /^[وفبكل]/.test(want) ? want.slice(1) : want;
+  for (const c of [two, one]) if (c !== want && c.length >= 2 && !out.includes(c)) out.push(c);
+  const [head, ...rest] = out;
+  rest.sort((a, b) => b.length - a.length);
+  return [head, ...rest];
+}
+
 function lexiconTargets(phrase) {
   const want = norm(phrase);
-  // "البيض" is eggs: the article is not part of the word, and a dictionary keyed on
-  // "بيض" never matched it, so the list fell back to the raw index rows and the
-  // cheapest row carrying "yumurta" was a chocolate toy egg.
-  const bare = want.replace(/^(وال|بال|كال|فال|لل|ال)/, '');
+  const forms = wordForms(want);
   const out = [];
-  for (const e of LEX) {
-    if (!(e.q || []).some((q) => norm(q) === want || (bare !== want && norm(q) === bare))) continue;
-    for (const t of e.tr || []) for (const w of norm(t).split(' ')) if (w && !out.includes(w)) out.push(w);
+  for (const form of forms) {
+    for (const e of LEX) {
+      if (!(e.q || []).some((q) => norm(q) === form)) continue;
+      for (const t of e.tr || []) for (const w of norm(t).split(' ')) if (w && !out.includes(w)) out.push(w);
+    }
+    if (out.length) return out;
   }
-  if (out.length) return out;
   // The question may already be the catalogue's own word - "yumurta", "süt" - and the
   // dictionary knows it as a Turkish product even though no key is written in it.
   for (const e of LEX) if ((e.tr || []).some((t) => norm(t) === want)) return [want];
@@ -250,9 +264,9 @@ function lexiconTargets(phrase) {
 // is right there and wrong for a product name: "bebek" alone is a doll.
 function lexiconName(phrase) {
   const want = norm(phrase);
-  const bare = want.replace(/^(وال|بال|كال|فال|لل|ال)/, '');
-  for (const e of LEX) {
-    if (!(e.q || []).some((q) => norm(q) === want || (bare !== want && norm(q) === bare))) continue;
+  const forms = wordForms(want);
+  for (const form of forms) for (const e of LEX) {
+    if (!(e.q || []).some((q) => norm(q) === form)) continue;
     const first = (e.tr || [])[0];
     if (first && norm(first)) return norm(first);
   }
