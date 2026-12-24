@@ -14,6 +14,7 @@
 // The price in a card is split across a span ("<div>39,<span>90</span>"), which
 // is why it is read as two halves and joined before it is parsed: reading the
 // first half alone turned 149,50 into 149.
+import { readFileSync } from 'node:fs';
 import { classifyBim } from '../../../pipeline/taxonomy.mjs';
 import { decode, trPrice } from '../../../pipeline/parse.mjs';
 
@@ -96,11 +97,16 @@ function cardOffer(block, campaign) {
   };
 }
 
+// The cadence lives in data/chains.json and nowhere else: when a module also carried
+// its own days the two disagreed (migros was Wednesday here and Mon+Thu there), and the
+// due check read one while the freshness report read the other.
+const DAYS = JSON.parse(readFileSync(new URL('../../../data/chains.json', import.meta.url), 'utf8')).tarimkredi.days;
+
 export default {
   id: 'tarimkredi',
   name: 'Tarım Kredi',
   source: INDEX,
-  days: [1, 4],
+  days: DAYS, // from data/chains.json, the only source of cadence
   async fetchCatalogue() {
     const index = await get(INDEX);
     const urls = [];

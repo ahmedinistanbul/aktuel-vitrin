@@ -5,6 +5,7 @@
 // Only rows the store itself marks down are kept. The same screen also lists
 // products whose saving hangs on a basket threshold or a coupon tag ("50 TL
 // sepette 299 TL"), and those are not a price on the card.
+import { readFileSync } from 'node:fs';
 import { classifyBim } from '../../../pipeline/taxonomy.mjs';
 import { lira } from '../../../pipeline/parse.mjs';
 
@@ -90,11 +91,16 @@ function toOffer(p) {
   };
 }
 
+// The cadence lives in data/chains.json and nowhere else: when a module also carried
+// its own days the two disagreed (migros was Wednesday here and Mon+Thu there), and the
+// due check read one while the freshness report read the other.
+const DAYS = JSON.parse(readFileSync(new URL('../../../data/chains.json', import.meta.url), 'utf8')).migros.days;
+
 export default {
   id: 'migros',
   name: 'Migros',
   source: SOURCE,
-  days: [3], // Wednesday
+  days: DAYS, // from data/chains.json, the only source of cadence
   async fetchCatalogue() {
     const first = await fetchPage(1);
     const reported = Math.min(Number(first.pageCount) || 1, MAX_PAGES);

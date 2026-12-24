@@ -219,6 +219,14 @@ for (const file of readdirSync('scripts/ingest/chains').filter((f) => f.endsWith
   const mod = (await import('./ingest/chains/' + file)).default;
   if (!mod || !mod.id) continue;
   const cfg = (readJson('data/chains.json', {}) || {})[mod.id] || {};
+  // data/chains.json is the only source of cadence. While a module could also carry its
+  // own days, the two disagreed - migros was Wednesday in the module and Mon+Thu in the
+  // file - and the due check read one while the freshness report read the other. A
+  // module that still declares days is a second table, so the run stops instead of
+  // quietly preferring one of them.
+  if (Array.isArray(mod.days) && Array.isArray(cfg.days) && JSON.stringify(mod.days) !== JSON.stringify(cfg.days)) {
+    throw new Error(`${mod.id}: the chain module declares days [${mod.days}] and data/chains.json says [${cfg.days}]. data/chains.json is the only source of cadence: change it there, and let the module read it.`);
+  }
   CHAINS[mod.id] = { ...mod, days: cfg.days || mod.days || [], enabled: cfg.enabled !== false, paused: (readJson('data/chains.json', {}) || {})[mod.id]?.paused === true };
 }
 

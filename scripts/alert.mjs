@@ -62,11 +62,20 @@ function eventsFromRun() {
       .join(', ');
     for (const f of failed.slice(0, 3)) {
       const chain = Object.keys(NAMES).find((id) => String(f.detail || '').toLowerCase().includes(id));
+      const runId = last && last.run_id ? String(last.run_id) : '';
+      const attempt = last && last.run_attempt ? String(last.run_attempt) : '';
       out.push({
         key: 'fail:' + f.step,
-        subject: `Aktüel Vitrin: ${chain ? name(chain) + ' ' : ''}run failed at ${f.step}`,
+        // The subject names the run: a phone notification that says only "run failed at
+        // pipeline" makes the reader open GitHub to find out which run, and the failing
+        // step it names is the one the workflow could see.
+        subject: `Aktüel Vitrin: ${runId ? 'run ' + runId + (attempt ? ' attempt ' + attempt : '') + ' ' : ''}failed at ${f.step}${chain ? ' (' + name(chain) + ')' : ''}`,
+        run_id: runId,
+        run_attempt: attempt,
+        step: f.step,
+        reason: String(f.detail || 'no detail recorded').slice(0, 300),
         text: [
-          `${chain ? name(chain) + ' failed' : 'The run failed'} at the ${f.step} step.`,
+          `${chain ? name(chain) + ' failed' : 'The run failed'} at the ${f.step} step${runId ? ' (run ' + runId + (attempt ? ', attempt ' + attempt : '') + ')' : ''}.`,
           `Reason: ${String(f.detail || 'no detail recorded').slice(0, 300)}`,
           reachedDeploy
             ? `Offers live now: ${state || 'no catalogue data'}.`
@@ -144,6 +153,14 @@ function eventsFromWatch() {
     const st = read(`data/state/${id}.json`, {});
     const okToday = st.last_ok_at && istDate(new Date(st.last_ok_at)) === today;
     if (okToday) continue;
+    // A chain whose own file was read after its last merge is not a chain with no read:
+    // the reader ran and the pipeline has not picked the file up yet. Those are two
+    // different facts and only one of them is alarming, so they get different subjects.
+    const readAtMs = (() => {
+      try { const d = JSON.parse(readFileSync(`data/${id}.json`, 'utf8')); return d && d.read_at ? new Date(d.read_at).getTime() : null; } catch { return null; }
+    })();
+    const mergeAtMs = st.last_ok_at ? new Date(st.last_ok_at).getTime() : null;
+    const readWaiting = readAtMs && (!mergeAtMs || readAtMs > mergeAtMs);
     // Why a chain missed its day matters as much as the fact. A file-fed chain is
     // read by a reader outside the pipeline: if that reader never ran, the run log
     // says "unchanged" and the day passes silently. The age of the chain's own file
@@ -156,16 +173,22 @@ function eventsFromWatch() {
     })();
     const fileAgeH = fileRead ? (Date.now() - new Date(fileRead).getTime()) / 3600000 : null;
     out.push({
-      key: 'missing:' + id + ':' + today,
-      subject: `Aktüel Vitrin: ${name(id)} has no successful run today`,
+      key: (readWaiting ? 'late:' : 'missing:') + id + ':' + today,
+      subject: readWaiting
+        ? `Aktüel Vitrin: ${name(id)} read at ${String(new Date(readAtMs).toISOString()).slice(11, 16)} UTC, not ingested`
+        : `Aktüel Vitrin: ${name(id)} has no successful run today`,
       text: [
-        `${name(id)} publishes on ${DAY[dow]} and has no successful run yet today (checked ${new Date().toISOString().slice(11, 16)} UTC).`,
+        readWaiting
+          ? `${name(id)} publishes on ${DAY[dow]}. Its own catalogue file was read at ${String(new Date(readAtMs).toISOString()).slice(0, 16).replace('T', ' ')} UTC, after its last merge, so the read is waiting to be ingested - this is not a missing read (checked ${new Date().toISOString().slice(11, 16)} UTC).`
+          : `${name(id)} publishes on ${DAY[dow]} and has no successful run yet today (checked ${new Date().toISOString().slice(11, 16)} UTC).`,
         st.last_ok_at
           ? `Last good run: ${ist(st.last_ok_at).toISOString().slice(0, 16).replace('T', ' ')} Istanbul, ${st.count || 0} offers.`
           : 'It has never had a successful run.',
-        fileRead
-          ? `Its own catalogue file was last read ${Number.isFinite(fileAgeH) ? Math.round(fileAgeH) + ' hours ago' : 'at an unreadable time'} (${String(fileRead).slice(0, 16).replace('T', ' ')} UTC)${cfg.file_fed ? ': the reader that writes it did not run, the pipeline only publishes what it finds' : ''}.`
-          : 'It keeps no catalogue file: the pipeline reads this chain itself.',
+        readWaiting
+          ? `That read is newer than the last merge (${mergeAtMs ? String(new Date(mergeAtMs).toISOString()).slice(0, 16).replace('T', ' ') : 'never merged'}), so the ingest owes it: the next run that reads this chain publishes it.`
+          : fileRead
+            ? `Its own catalogue file was last read ${Number.isFinite(fileAgeH) ? Math.round(fileAgeH) + ' hours ago' : 'at an unreadable time'} (${String(fileRead).slice(0, 16).replace('T', ' ')} UTC)${cfg.file_fed ? ': the reader that writes it did not run, the pipeline only publishes what it finds' : ''}.`
+            : 'It keeps no catalogue file: the pipeline reads this chain itself.',
         `Run: ${RUN_URL || 'scheduled watch, no link'}`,
       ].join('\n'),
     });
@@ -202,12 +225,18 @@ for (const ev of events) {
   try {
     await send(ev);
     sent++;
-    log({ at: new Date().toISOString(), key: ev.key, subject: ev.subject, to: TO, result: DRY ? 'dry' : 'sent' });
+    log({ at: new Date().toISOString(), key: ev.key, subject: ev.subject, to: TO, result: DRY ? 'dry' : 'sent',
+      ...(ev.run_id ? { run_id: ev.run_id, run_attempt: ev.run_attempt } : {}),
+      ...(ev.step ? { step: ev.step } : {}),
+      ...(ev.reason ? { reason: String(ev.reason).slice(0, 300) } : {}) });
   } catch (e) {
     // An alert that cannot be sent is recorded and dropped: it must never stop
     // the pipeline, and the next run raises it again if it is still true.
     console.error(`alert not sent (${ev.key}): ${(e && e.message) || e}`);
-    log({ at: new Date().toISOString(), key: ev.key, subject: ev.subject, to: TO, result: 'failed', error: String((e && e.message) || e).slice(0, 300) });
+    log({ at: new Date().toISOString(), key: ev.key, subject: ev.subject, to: TO, result: 'failed', error: String((e && e.message) || e).slice(0, 300),
+      ...(ev.run_id ? { run_id: ev.run_id, run_attempt: ev.run_attempt } : {}),
+      ...(ev.step ? { step: ev.step } : {}),
+      ...(ev.reason ? { reason: String(ev.reason).slice(0, 300) } : {}) });
   }
 }
 console.log(`alerts: ${events.length} event(s), ${sent} sent${DRY ? ' (dry run)' : ''}`);

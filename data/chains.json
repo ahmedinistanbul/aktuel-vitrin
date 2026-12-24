@@ -204,6 +204,8 @@
    6
   ],
   "enabled": true,
+  "paused": true,
+  "paused_reason": "paused 24 Dec 2026: the flyer now in circulation is priced wholesale and +KDV, so its rows are not retail prices. Off the site until Metro publishes a retail flyer again.",
   "file_fed": true,
   "min_products": 8,
   "source": "https://brosurler.metro-tr.com/",
@@ -306,6 +308,10 @@
  },
  "tarimkredi": {
   "name": "Tarım Kredi",
+  "days": [
+   1,
+   4
+  ],
   "enabled": true,
   "source": "https://www.tkkoop.com.tr/haftalik-kampanyalar",
   "scope": "prices come from the marketfiyati feed (pipeline/marketfiyati.mjs), not from a chain scraper; this entry carries the name and the source so every page prints Tarım Kredi instead of the id",
@@ -427,6 +433,16 @@
   "source": "https://kozmetik.avon.com.tr/",
   "scope": "the store own product search API (/Api/SearchApi/SearchProducts), read as a script: 25 products a request with 400 ms between pages, and the run stops on the first 405 or 429 instead of retrying. A product with no price is counted and not published",
   "min_products": 50
+ },
+ "farmasi": {
+  "name": "Farmasi",
+  "days": [
+   0,
+   3
+  ],
+  "enabled": true,
+  "source": "https://www.farmasi.com.tr/sitemap.xml",
+  "scope": "its own product sitemap, read page by page at a human pace; the reader lives in scripts/ingest/chains/farmasi.mjs"
  },
  "yvesrocher": {
   "name": "Yves Rocher",

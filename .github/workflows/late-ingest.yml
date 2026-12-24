@@ -1,0 +1,139 @@
+name: late-ingest
+
+# A file-fed chain is published from a file that a reader outside the pipeline writes:
+# the browser reads, the PDF and flyer readers, the insert readers. That read can land
+# after the morning pipeline has finished its fetch step - on 24 Dec the a101 read landed
+# at 06:01Z, 29 minutes after the only run of the day had stopped reading chains - and
+# then nothing ingested it until the evening run, so the site served the previous day's
+# offers all morning.
+#
+# A schedule for the reader is a promise about when it finishes, and the reader has
+# already broken it. A push is a fact: the file landed, so ingest it. This workflow does
+# nothing else - it dispatches pipeline.yml for the one chain whose file changed, which
+# keeps the ingest, the gates, the publish guard and the deploy in one place.
+#
+# Conditions it enforces, not remembers:
+#   1. It shares the pipeline's concurrency group, so a late ingest and a scheduled run
+#      can never be building at once.
+#   2. It is a no-op unless the chain's file is newer than its last merge, so a re-pushed
+#      file or a reader that wrote an unchanged read does not buy a second identical build.
+#   3. It refuses to dispatch while a site-only build is in flight: that build is between
+#      its deploy and its "commit what the build measured" step, and a second writer to
+#      main in that window is how that step fails.
+#   4. A failure names the chain it failed for, in an ::error annotation and in a red run.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/a101.json'
+      - 'data/carrefoursa.json'
+      - 'data/hakmarexpress.json'
+      - 'data/ikea.json'
+      - 'data/kimmarket.json'
+      - 'data/koctas.json'
+      - 'data/metro.json'
+      - 'data/onurmarket.json'
+      - 'data/teknosa.json'
+      - 'data/vatan.json'
+      - 'data/yunus.json'
+      - 'data/yvesrocher.json'
+  workflow_dispatch:
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Name the chains whose file this push changed
+        id: chains
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          node - <<'NODE' > /tmp/chains.txt
+          const { execSync } = require('child_process');
+          const fs = require('fs');
+          const cfg = JSON.parse(fs.readFileSync('data/chains.json', 'utf8'));
+          const before = process.env.BEFORE || '';
+          const after = process.env.AFTER || 'HEAD';
+          let files = [];
+          try {
+            files = execSync(`git diff --name-only ${before} ${after}`, { encoding: 'utf8' }).trim().split('\n').filter(Boolean);
+          } catch (e) {
+            console.error('could not diff ' + before + '..' + after + ': ' + e.message);
+            process.exit(1);
+          }
+          for (const f of files) {
+            const m = /^data\/([a-z0-9]+)\.json$/.exec(f);
+            if (!m) continue;
+            const id = m[1];
+            const c = cfg[id];
+            // Only a chain the pipeline publishes from a file, and only one that is on.
+            if (!c || c.file_fed !== true || c.paused === true || c.enabled === false) continue;
+            const readAt = (() => { try { return JSON.parse(fs.readFileSync(`data/${id}.json`, 'utf8')).read_at || null; } catch { return null; } })();
+            if (!readAt) continue;
+            const merged = (() => { try { return JSON.parse(fs.readFileSync(`data/state/${id}.json`, 'utf8')).last_ok_at || null; } catch { return null; } })();
+            // Already ingested: the merge is at or after the read. No second build.
+            if (merged && new Date(readAt) <= new Date(merged)) continue;
+            console.log(id);
+          }
+          NODE
+          echo "chains owing an ingest:"; sed 's/^/  /' /tmp/chains.txt || true
+          if [ -s /tmp/chains.txt ]; then echo "any=true" >> "$GITHUB_OUTPUT"; else echo "any=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Say so and stop when nothing is owed
+        if: steps.chains.outputs.any != 'true'
+        run: echo "no file-fed chain owes an ingest - every pushed read is already merged"
+
+      - name: Refuse to dispatch while a site-only build is in flight
+        if: steps.chains.outputs.any == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          busy=$(curl -s -H "authorization: Bearer $GITHUB_TOKEN" -H "accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/site-only.yml/runs?per_page=10" \
+            | jq -r '[.workflow_runs[] | select(.status == "in_progress" or .status == "queued")] | length')
+          if [ "$busy" != "0" ]; then
+            echo "::error::late ingest not dispatched: $busy site-only run(s) in flight, and one of them is between its deploy and its commit step. The read stays owed and the next run publishes it."
+            exit 1
+          fi
+
+      - name: Dispatch the pipeline for each chain that owes a read
+        if: steps.chains.outputs.any == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          while read -r id; do
+            [ -z "$id" ] && continue
+            echo "dispatching the pipeline for $id"
+            code=$(curl -s -o /tmp/dispatch.json -w '%{http_code}' -X POST \
+              -H "authorization: Bearer $GITHUB_TOKEN" -H "accept: application/vnd.github+json" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/pipeline.yml/dispatches" \
+              -d "{\"ref\":\"main\",\"inputs\":{\"chain\":\"$id\"}}")
+            if [ "$code" != "204" ]; then
+              echo "::error::late ingest failed for $id: the dispatch returned $code"
+              cat /tmp/dispatch.json || true
+              exit 1
+            fi
+            echo "dispatched for $id"
+          done < /tmp/chains.txt

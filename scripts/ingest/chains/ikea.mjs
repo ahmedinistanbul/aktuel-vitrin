@@ -9,15 +9,21 @@
 // The same rules as every file-fed chain apply: every row carries the moment it
 // was read, a file older than 48 hours publishes nothing and says why, and a row
 // without a name or a positive price is dropped and counted (fileSource.mjs).
+import { readFileSync } from 'node:fs';
 import { loadFileSource } from '../fileSource.mjs';
 
 const SOURCE = 'https://www.ikea.com.tr/sayfalar/kis-indirimi';
+
+// The cadence lives in data/chains.json and nowhere else: when a module also carried
+// its own days the two disagreed (migros was Wednesday here and Mon+Thu there), and the
+// due check read one while the freshness report read the other.
+const DAYS = JSON.parse(readFileSync(new URL('../../../data/chains.json', import.meta.url), 'utf8')).ikea.days;
 
 export default {
   id: 'ikea',
   name: 'IKEA',
   source: SOURCE,
-  days: [0, 1, 2, 3, 4, 5, 6],
+  days: DAYS, // from data/chains.json, the only source of cadence
   async fetchCatalogue() {
     const r = loadFileSource({ id: 'ikea' });
     if (r.blocker) return { offers: [], blocker: r.blocker, withhold: r.withhold };

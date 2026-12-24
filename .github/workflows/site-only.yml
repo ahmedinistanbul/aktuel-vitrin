@@ -87,6 +87,49 @@ jobs:
             echo "run title: (none) - the publish guard decides"
           fi
           node scripts/pipeline.mjs $ARGS
+      # One line per release in releases.jsonl, the same record pipeline.yml writes, so a
+      # deployment can be traced to the commit, its tree, the deploy id and the route count
+      # a year from now. Without it today's two site-only deployments were absent from the
+      # record entirely, and the only way to tell which one was live was to pin each
+      # deployment hostname and compare what it served.
+      - name: Release record
+        if: always()
+        run: |
+          node - <<'NODE'
+          const { execSync } = require('child_process');
+          const fs = require('fs');
+          const sh = (cmd) => execSync(cmd, { encoding: 'utf8' }).trim();
+          let last = {};
+          try {
+            const lines = fs.readFileSync('data/pipeline-runs.jsonl', 'utf8').trim().split('\n');
+            last = JSON.parse(lines[lines.length - 1]);
+          } catch { /* no run log yet: the line is still worth writing */ }
+          const steps = last.steps || [];
+          const detail = (name) => ((steps.find((s) => s.step === name) || {}).detail) || '';
+          const deploy = detail('deploy').match(/deploy ([0-9a-f]+), (\d+) pages/);
+          const built = detail('build').match(/(\d+) pages, (\d+) offers/);
+          const trySh = (cmd) => { try { return sh(cmd); } catch { return null; } };
+          const line = {
+            at: new Date().toISOString(),
+            run: process.env.GITHUB_RUN_ID
+              ? process.env.GITHUB_REPOSITORY + '/actions/runs/' + process.env.GITHUB_RUN_ID
+              : null,
+            kind: 'site-only',
+            commit: process.env.GITHUB_SHA || null,
+            tree: trySh('git rev-parse HEAD^{tree}'),
+            archive_sha256: trySh('git archive HEAD | sha256sum').split(' ')[0],
+            archive_input: null,
+            deploy_id: deploy ? deploy[1] : null,
+            routes: deploy ? Number(deploy[2]) : (built ? Number(built[1]) : null),
+            offers: built ? Number(built[2]) : null,
+            fingerprint: trySh("find dist -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum").split(' ')[0],
+            ok: last.ok === true,
+            dry: last.dry === true,
+          };
+          fs.appendFileSync('releases.jsonl', JSON.stringify(line) + '\n');
+          console.log('release recorded:', line.commit, line.deploy_id || '(no deploy)', line.routes || '');
+          NODE
+
       # What the build measured has to reach main, or the next build plans from a stale
       # record. data/file-budget.json is the file count the picture budget is computed
       # from, and a site-only run that does not commit it leaves the next run believing
@@ -99,8 +142,8 @@ jobs:
         run: |
           git config user.name "aktuel-vitrin-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add data/file-budget.json || true
-          git diff --cached --quiet || git commit -m "site-only: record the file budget $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git add data/file-budget.json releases.jsonl || true
+          git diff --cached --quiet || git commit -m "site-only: record the file budget and the release $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && git push; then
             echo "file budget pushed"
           else

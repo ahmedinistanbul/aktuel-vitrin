@@ -241,6 +241,9 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           ALERT_TO: ${{ secrets.ALERT_TO }}
           ALERT_FROM: ${{ secrets.ALERT_FROM }}
+          # Read only, and only to name the step this run died in: a step without an id
+          # never appears in the `steps` context, so the workflow cannot see it itself.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           node - <<'NODE'
           const fs = require('fs');
@@ -282,6 +285,27 @@ jobs:
               // of what the workflow knows. Either way it is written outside the
               // repository, as input to the alert only.
               decision.input = 'private';
+              // Name the step this run actually died in. The run's own job record knows
+              // it; the workflow context does not, because a step without an id never
+              // appears in `steps`. "Failed at pipeline" costs the reader a trip to
+              // GitHub; "failed at No-sharp build tests" is the whole answer.
+              let failedStep = null;
+              try {
+                const out = require('child_process').execSync(
+                  'curl -s -H "authorization: Bearer ' + process.env.GITHUB_TOKEN + '"'
+                  + ' -H "accept: application/vnd.github+json"'
+                  + ' "https://api.github.com/repos/' + process.env.GITHUB_REPOSITORY
+                  + '/actions/runs/' + process.env.GITHUB_RUN_ID + '/jobs"',
+                  { encoding: 'utf8' },
+                );
+                const body = JSON.parse(out);
+                for (const j of body.jobs || []) {
+                  for (const st of j.steps || []) {
+                    if (st.conclusion === 'failure') { failedStep = st.name; break; }
+                  }
+                  if (failedStep) break;
+                }
+              } catch (e) { /* the API is a nicety: the generic line below is still true */ }
               const source = mine ? last : {
                 at: (stamp && stamp.at) || new Date().toISOString(),
                 run_id: (stamp && stamp.run_id) || process.env.GITHUB_RUN_ID || '',
@@ -289,9 +313,11 @@ jobs:
                 ok: false,
                 dry: false,
                 steps: [{
-                  step: 'pipeline',
+                  step: failedStep || 'pipeline',
                   result: 'failed',
-                  detail: 'the run stopped before the pipeline recorded its own failure; the failing step is named in the run log',
+                  detail: failedStep
+                    ? 'the run failed at the "' + failedStep + '" step, before the pipeline recorded its own failure'
+                    : 'the run stopped before the pipeline recorded its own failure; the failing step is named in the run log',
                 }],
               };
               fs.writeFileSync('/tmp/alert-source.json', JSON.stringify(source));

@@ -133,9 +133,24 @@ const ASSET_V = (() => {
   // query unchanged, and the immutable copy in every browser that had loaded the site
   // still winning. A file that has to reach the reader is a file whose change has to move
   // the version, which is the whole point of hashing them.
-  const injected = readdirSync('functions/assets').filter((f) => f.endsWith('.js')).sort().map((f) => 'functions/assets/' + f);
+  // Every function the deployment runs, not only the injected assets. functions/_proto.js
+  // renders /page/N/, /store/<id>/page/N/, the category pages and the offer pages, and a
+  // fix to it left data-build exactly where it was: on 24 Dec the storeName fix shipped in
+  // deploy 03a632d8 and the build id stayed at the previous build's, so the one string that
+  // proves a deploy is live was blind to the file that caused the 404. A file that runs on
+  // a request is a file whose change has to move the version.
+  const walkFunctions = (dir) => {
+    const out = [];
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const p = dir + '/' + e.name;
+      if (e.isDirectory()) out.push(...walkFunctions(p));
+      else if (e.name.endsWith('.js')) out.push(p);
+    }
+    return out;
+  };
+  const functionsJs = walkFunctions('functions').sort();
   return createHash('sha1').update(['site/app.css', 'site/vitrin.css', 'site/app.js', 'site/lexicon.js', 'site/sheets.js', 'site/list.js', 'site/search.js', 'site/consent.js', 'scripts/unitprice.mjs', 'site/chat.css', 'site/sw.js',
-   'site/fonts/manrope-latin.woff2', 'site/fonts/manrope-latin-ext.woff2', 'site/fonts/noto-arabic-400.woff2', 'site/fonts/noto-arabic-700.woff2'].concat(injected)
+   'site/fonts/manrope-latin.woff2', 'site/fonts/manrope-latin-ext.woff2', 'site/fonts/noto-arabic-400.woff2', 'site/fonts/noto-arabic-700.woff2'].concat(functionsJs)
     .map((f) => { try { return readFileSync(f, 'utf8'); } catch { return ''; } }).join('\n')).digest('hex').slice(0, 8);
 })();
 const asset = (f) => `/assets/${f}?v=${ASSET_V}`;
