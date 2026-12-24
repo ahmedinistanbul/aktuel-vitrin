@@ -366,8 +366,21 @@ export function normalizeCategory(raw, title, store) {
   // word of one category and no word of the category the aisle claims, so a real
   // "çikolatalı süt" stays a drink.
   const DRINK_WORD = /(?<![A-ZÇĞİÖŞÜ])(SÜT|KAHVE|ÇAY|ÇAYI|SU|KOLA|GAZOZ|İÇECEK|AYRAN|LİMONATA|SODA|ŞALGAM|MEYVE SUYU)(?![A-ZÇĞİÖŞÜ])/;
-  if (mapped === 'drinks' && !DRINK_WORD.test(t)) {
+  // "Su" is a drink and also the first word of "Su Bazlı" (water-based) and "Su Geçirmez"
+  // (waterproof), which is how a Flormar lip stain and a Rossmann mascara sat in drinks
+  // and answered a water question. When the only drink word in a title is "su" used as a
+  // modifier, that is not evidence of a drink, and the cosmetic rescue below may fire.
+  const SU_AS_MODIFIER = /SU\s+(BAZLI|GEÇİRMEZ|GECIRMEZ|ISI|ITICI|PUANI|KAYNAĞI|SEVER)/;
+  const OTHER_DRINK = /(SÜT|KAHVE|ÇAY|ÇAYI|KOLA|GAZOZ|İÇECEK|AYRAN|LİMONATA|SODA|ŞALGAM|MEYVE SUYU|MADEN SUYU)/;
+  const drinkEvidence = DRINK_WORD.test(t) && !(SU_AS_MODIFIER.test(t) && !OTHER_DRINK.test(t));
+  if (mapped === 'drinks' && !drinkEvidence) {
     for (const [slug, words] of STRICT_TITLE) {
+      for (const w of words) if (hasWordStem(t, w)) return slug;
+    }
+    // The same tables "other" is rescued with: a chain that files cosmetics under its
+    // drinks aisle names them in words STRICT_TITLE does not carry (FLORMAR, DUDAK,
+    // MAKYAJ), and those rows stayed drinks.
+    for (const [slug, words] of OTHER_RESCUE) {
       for (const w of words) if (hasWordStem(t, w)) return slug;
     }
   }
