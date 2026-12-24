@@ -237,6 +237,13 @@ jobs:
       - name: Verification tag tests
         run: node scripts/tests/verifytag.test.mjs
 
+      # A word can be both an alias and something a Turkish title already says. The alias
+      # loop used to skip a key that existed, so milk kept 23 rows of hair mask and never
+      # reached the 136 on the dairy shelf. The shelf now wins; this pins the rule against
+      # the real catalogue for the words the audit named.
+      - name: Alias shelf tests
+        run: node scripts/tests/aliasmerge.test.mjs
+
       - name: Pipeline
         if: steps.guard.outputs.skip != 'true'
         env:

@@ -30,6 +30,8 @@ const LEX = globalThis.AVLEX;
 // The card-price line, from the same table the offer page and the tests read.
 createRequire(import.meta.url)('./site/cardprice.js');
 const AVCARD = globalThis.AVCARD;
+// What happens when a word is both an alias and something a Turkish title already says.
+import { mergeShadowed } from './scripts/aliasmerge.mjs';
 
 // A glyph the fonts do not carry is invisible until a shopper reads a word in a
 // fallback face, so the build refuses to run when a character the catalogue or the
@@ -4983,7 +4985,7 @@ for (const e of wordIndex.values()) e.top.sort((a, b) => a[2] - b[2]);
 // types "حليب" or "milk" or "молоко" gets the rows that "süt" already holds. Aliases
 // only add a key; they never replace a word the catalogue itself carries, and a group
 // with no offer behind it writes nothing.
-let aliasGroups = 0, aliasKeys = 0;
+let aliasGroups = 0, aliasKeys = 0, aliasMerged = 0;
 const SHELVES = [];
 try {
   const aliasFile = JSON.parse(readFileSync('data/aliases.json', 'utf8'));
@@ -5052,6 +5054,7 @@ try {
     // معكرونة opens. "cookie" and "chips" are the same test and they pass, because Eti
     // Canga Cookie really is a biscuit and Şölen Greta Chips really is a crisp - the
     // rule keeps the loanwords and drops the wrong aisle, without a hand-kept list.
+    let shelfCats = new Set();
     if (rows.size) {
       // The shelf is the part the group's Turkish names agree on. "zeytinyağı" is a
       // cooking oil and also a soap, and "yağ" is the word inside "yağ çözücü", so a
@@ -5060,9 +5063,11 @@ try {
       // that name's other trade. When the names share no category at all they keep the
       // union, because then there is nothing to agree on.
       const catSets = perName.map((mine) => new Set([...mine.keys()].map((id) => catOf.get(id))));
+      shelfCats = catSets.length ? new Set(catSets[0]) : new Set();
       let shelf = catSets.length ? new Set(catSets[0]) : new Set();
       for (const s2 of catSets.slice(1)) shelf = new Set([...shelf].filter((c) => s2.has(c)));
       if (!shelf.size) for (const s2 of catSets) for (const c of s2) shelf.add(c);
+      shelfCats = shelf;
       for (const id of [...rows.keys()]) if (!shelf.has(catOf.get(id))) rows.delete(id);
       for (const k of [...(g.ar || []), ...(g.en || []), ...(g.ru || [])]) {
         const extra = wordIndex.get(FOLD(k)) || shortLookup(k);
@@ -5088,7 +5093,21 @@ try {
     const n = rows.size;
     for (const k of [...(g.tr || []), ...(g.ar || []), ...(g.en || []), ...(g.ru || [])]) {
       for (const w of FOLD(k).split(' ').filter(Boolean)) {
-        if (wordIndex.has(w)) continue;
+        const have = wordIndex.get(w);
+        if (have) {
+          // The word is already a key because a Turkish title carries it, and it is also
+          // this group's name in another language. Skipping it kept the accident: milk
+          // held 23 rows of hair mask and never reached the 136 on the dairy shelf.
+          if (have.n < n) {
+            const merged = mergeShadowed(have, top, MORE_CAP);
+            if (merged.n !== have.n) {
+              wordIndex.set(w, { n: merged.n, top: merged.top });
+              aliasMerged++;
+              aliasKeys++;
+            }
+          }
+          continue;
+        }
         wordIndex.set(w, { n, top: top.slice() });
         aliasKeys++;
       }
@@ -5098,7 +5117,7 @@ try {
 } catch (e) {
   if (e.code !== 'ENOENT') throw e;
 }
-console.log(`aliases: ${aliasGroups} groups, ${aliasKeys} extra keys`);
+console.log(`aliases: ${aliasGroups} groups, ${aliasKeys} extra keys, ${aliasMerged} shadowed keys merged onto their shelf`);
 // dist/data/shelves.json - the chat's authority for which category a query may draw from.
 // Written after the alias loop, so it carries the shelves the index actually built.
 mkdirSync('dist/data', { recursive: true });
