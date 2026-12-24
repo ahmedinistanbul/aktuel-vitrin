@@ -196,21 +196,41 @@ async function adminData(env) {
   const descList = Object.values(descs || {});
   const described = descList.filter((d) => d && d.ar && d.en && d.tr).length;
   const now = new Date();
+  // Every chain the catalogue holds, not the five that used to be written out by hand.
+  // CHAIN_META listed bim, sok, bizimtoptan, happy and hakmar while the catalogue had
+  // 28 chains, so the three biggest - cagri 5,420, migros 2,923, ikea 1,669 - could not
+  // be paused from the panel at all, and pause/resume is the one job an owner reaches
+  // for it to do. The list is the union of what the catalogue has offers for, what the
+  // ingest log has run, and the chains this file knows by name (so a paused chain with
+  // zero live offers still appears).
+  let STORE = {};
+  try { ({ STORE_NAME: STORE } = await import('./assistant.js')); } catch (e) { STORE = {}; }
+  const chainIds = new Set([
+    ...Object.keys(byChain),
+    ...(log.chains || []).map((c) => c.chain).filter(Boolean),
+    ...CHAIN_META.map((m) => m.id),
+  ]);
+  const pausedKeys = await Promise.all([...chainIds].map(async (id) => [id, (await env.DEALS.get('chain:paused:' + id)) === '1']));
+  const pausedOf = Object.fromEntries(pausedKeys);
   const chains = [];
-  for (const meta of CHAIN_META) {
-    const st = (log.chains || []).find((x) => x.chain === meta.id) || {};
-    const runs = (log.runs || []).filter((r) => r.chain === meta.id);
+  for (const id of chainIds) {
+    const st = (log.chains || []).find((x) => x.chain === id) || {};
+    const runs = (log.runs || []).filter((r) => r.chain === id);
     const last = runs[runs.length - 1] || null;
     chains.push({
-      chain: meta.id, name: st.name || meta.name, source: st.source || null, days: st.days || [],
-      paused: (await env.DEALS.get('chain:paused:' + meta.id)) === '1',
-      products_live: byChain[meta.id] || 0,
+      chain: id, name: st.name || STORE[id] || (CHAIN_META.find((m) => m.id === id) || {}).name || id,
+      source: st.source || null, days: st.days || [],
+      paused: pausedOf[id] === true,
+      products_live: byChain[id] || 0,
       last_run: last, catalogue_id: st.catalogue_id || null,
       last_ok_at: st.last_ok_at || null,
       last_ok_products: st.count || null,
       due_today: (st.days || []).includes(istDay(now)),
     });
   }
+  // Biggest first: a chain with 5,420 offers is what the owner is looking for, and it
+  // used to be below a chain with 12.
+  chains.sort((a, b) => (b.products_live - a.products_live) || String(a.name).localeCompare(String(b.name)));
   // Every publish leaves snapshot:<deploy id> behind (the pipeline writes it), so
   // the panel can say what changed and offer a way back.
   let versions = [];
@@ -412,12 +432,23 @@ export async function handleAdmin(req, env, url, RUN_KEY) {
           result = { ok: false, dry: true, chain, error: String((e && e.message) || e).slice(0, 300), duration_ms: Date.now() - startedAt };
         }
       }
-    } else if (action === 'pause' && chain) {
-      await env.DEALS.put('chain:paused:' + chain, '1');
-      result = { ok: true, message: chain + ' paused' };
-    } else if (action === 'resume' && chain) {
-      await env.DEALS.delete('chain:paused:' + chain);
-      result = { ok: true, message: chain + ' resumed' };
+    } else if ((action === 'pause' || action === 'resume') && chain) {
+      // The chain has to be one the catalogue actually has. The list used to be five
+      // hardcoded ids and the action wrote any string it was given, so a typo made a
+      // chain:paused: key for a chain that does not exist - a pause that silently
+      // pauses nothing.
+      const known = new Set([...Object.keys(((await env.DEALS.get('chat:meta:v1', 'json')) || {}).stores || {}), ...CHAIN_META.map((m) => m.id)]);
+      const fromLog = (await env.DEALS.get('ingest:status', 'json')) || {};
+      for (const c of fromLog.chains || []) if (c && c.chain) known.add(c.chain);
+      if (!known.has(chain)) {
+        result = { ok: false, error: 'unknown chain: ' + chain };
+      } else if (action === 'pause') {
+        await env.DEALS.put('chain:paused:' + chain, '1');
+        result = { ok: true, message: chain + ' paused' };
+      } else {
+        await env.DEALS.delete('chain:paused:' + chain);
+        result = { ok: true, message: chain + ' resumed' };
+      }
     } else if (action === 'revert' && body.key) {
       const key = String(body.key);
       if (!/^snapshot:[a-z0-9-]+$/i.test(key)) {
