@@ -210,6 +210,13 @@ jobs:
       - name: Search match tests
         run: node scripts/tests/searchmatch.test.mjs
 
+      # A green run is not a gate: a chain can die on every run while the run still says
+      # success. A chain blocked or failed on two consecutive runs now marks the run
+      # degraded and shows on the status page. This pins the counting rule and the shape
+      # the status page reads, so the badge cannot become decoration.
+      - name: Degraded run tests
+        run: node scripts/tests/degraded.test.mjs
+
       - name: Pipeline
         if: steps.guard.outputs.skip != 'true'
         env:

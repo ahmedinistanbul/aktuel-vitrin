@@ -230,6 +230,11 @@ async function adminData(env) {
       last_run: last, catalogue_id: st.catalogue_id || null,
       last_ok_at: st.last_ok_at || null,
       last_ok_products: st.count || null,
+      // A chain that failed twice in a row is not working, and the panel says so in the
+      // same row as its count: a chain with 0 live offers and a green "active" pill is
+      // exactly how farmasi sat in the store count with nothing behind it.
+      failures: st.failures || 0, last_failure: st.last_failure || null, last_failure_at: st.last_failure_at || null,
+      dead: (st.failures || 0) >= 2,
       due_today: (st.days || []).includes(istDay(now)),
     });
   }
@@ -316,6 +321,7 @@ function alertsOf(d) {
       if (!ok) out.push({ level: 'warn', text: `${c.name}: catalogue day and no successful run yet today` });
     }
     if (c.paused) out.push({ level: 'skip', text: `${c.name}: paused - ${c.paused_reason || 'no reason recorded'}` });
+    if (c.dead) out.push({ level: 'bad', text: `${c.name}: not working - ${c.failures} runs in a row failed${c.last_failure ? ` (${c.last_failure})` : ''}` });
   }
   const cache = d.cache || [];
   for (const c of cache) if (c.stale) out.push({ level: 'bad', text: `${c.path} still serves withdrawn content from the edge cache` });
@@ -587,7 +593,7 @@ async function load(){
   const alerts=(DATA.alerts||[]);
   document.getElementById('alerts').innerHTML=alerts.length?alerts.map(a=>'<div class="row" style="margin:4px 0"><span class="pill '+a.level+'">'+a.level+'</span><span>'+esc(a.text)+'</span></div>').join(''):'<span class="pill ok">all clear</span>';
   document.getElementById('chains').innerHTML='<tr><th>Chain</th><th>Live products</th><th>Last run</th><th>Publication day</th><th>Catalogue</th><th>State</th><th>Actions</th></tr>'+
-    DATA.chains.map(c=>{const l=c.last_run||{};const okNewer=c.last_ok_at&&(!l.at||String(c.last_ok_at)>String(l.at));const lastLine=okNewer?('<span class="pill ok">ok</span> <span class="muted">'+esc(fmt(c.last_ok_at))+' · '+esc(c.last_ok_products||c.products_live)+' published</span>'):(pill(l.result)+' <span class="muted">'+esc(fmt(l.at))+' · '+esc(l.duration_ms||0)+'ms · '+esc(l.parsed===null||l.parsed===undefined?'—':l.parsed)+' parsed · '+esc(l.published===null||l.published===undefined?'—':l.published)+' published</span>');return '<tr><td><b>'+esc(c.name)+'</b></td><td>'+c.products_live+'</td><td>'+lastLine+'</td><td>'+c.days.map(d=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d]).join(' ')+'</td><td>'+esc(c.catalogue_id||'—')+'</td><td>'+(c.paused?'<span class="pill warn" title="'+esc(c.paused_reason||'')+'">paused</span>'+(c.paused_reason?'<div class="muted" style="max-width:260px">'+esc(c.paused_reason)+'</div>':''):'<span class="pill ok">active</span>')+'</td><td><div class="row"><button onclick="act(\\'run\\',\\''+c.chain+'\\')">Dry run</button><button onclick="act(\\''+(c.paused?'resume':'pause')+'\\',\\''+c.chain+'\\')">'+(c.paused?'Resume':'Pause')+'</button></div></td></tr>'}).join('');
+    DATA.chains.map(c=>{const l=c.last_run||{};const okNewer=c.last_ok_at&&(!l.at||String(c.last_ok_at)>String(l.at));const lastLine=okNewer?('<span class="pill ok">ok</span> <span class="muted">'+esc(fmt(c.last_ok_at))+' · '+esc(c.last_ok_products||c.products_live)+' published</span>'):(pill(l.result)+' <span class="muted">'+esc(fmt(l.at))+' · '+esc(l.duration_ms||0)+'ms · '+esc(l.parsed===null||l.parsed===undefined?'—':l.parsed)+' parsed · '+esc(l.published===null||l.published===undefined?'—':l.published)+' published</span>');return '<tr><td><b>'+esc(c.name)+'</b></td><td>'+c.products_live+(c.dead?' <span class="pill bad" title="'+esc(c.last_failure||'')+'">dead ×'+c.failures+'</span>':'')+'</td><td>'+lastLine+'</td><td>'+c.days.map(d=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d]).join(' ')+'</td><td>'+esc(c.catalogue_id||'—')+'</td><td>'+(c.paused?'<span class="pill warn" title="'+esc(c.paused_reason||'')+'">paused</span>'+(c.paused_reason?'<div class="muted" style="max-width:260px">'+esc(c.paused_reason)+'</div>':''):'<span class="pill ok">active</span>')+'</td><td><div class="row"><button onclick="act(\\'run\\',\\''+c.chain+'\\')">Dry run</button><button onclick="act(\\''+(c.paused?'resume':'pause')+'\\',\\''+c.chain+'\\')">'+(c.paused?'Resume':'Pause')+'</button></div></td></tr>'}).join('');
   document.getElementById('runs').innerHTML='<tr><th>When</th><th>Chain</th><th>Result</th><th>Parsed</th><th>Published</th><th>Reason</th></tr>'+
     DATA.runs.map(r=>'<tr><td class="muted">'+esc(fmt(r.at))+'</td><td>'+esc(r.chain)+'</td><td>'+pill(r.result)+'</td><td>'+esc(r.parsed)+'</td><td>'+esc(r.published)+'</td><td class="muted">'+esc((r.problems||[]).join('; ')||r.note||'')+'</td></tr>').join('');
   const vers=DATA.versions||[];

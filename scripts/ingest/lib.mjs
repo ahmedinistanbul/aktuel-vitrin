@@ -23,6 +23,17 @@ export const stateFile = (chain) => `${PATHS.state}/${chain}.json`;
 export const readState = (chain) => readJson(stateFile(chain), {});
 export const writeState = (chain, v) => writeJson(stateFile(chain), v);
 
+// A chain that fails twice in a row is not having a bad day, it is not working.
+// carrefoursa published nothing for a week that way while every run called itself green,
+// and farmasi sits in the site's store count with nothing behind it. The count lives in
+// the chain's state so it survives the run; a good read clears it.
+export const bumpFailure = (chainId, why) => {
+  const st = readState(chainId);
+  writeState(chainId, { ...st, failures: (st.failures || 0) + 1, last_failure_at: new Date().toISOString(), last_failure: String(why || '').slice(0, 200) });
+};
+
+export const failureCount = (chainId) => (readState(chainId).failures || 0);
+
 // The reader fingerprint. A chain module that changes - a parser fixed, a field that
 // used to be dropped - has to re-read its chain even when its state says it already
 // merged today, or the fix sits in the repo while the site keeps the rows the old

@@ -25,7 +25,7 @@ const CAT_SLUGS = new Set(CATEGORIES.map((c) => c.slug));
 // the deploy section runs.
 const BIG = { maxBuffer: 64 * 1024 * 1024 };
 import { createHash } from 'node:crypto';
-import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validate, minProductsFor, stillOnSale, lastRuns, runForStatus, isDue, readerDue, readerDueFrom, readerHash, completeness, dropCheck } from './ingest/lib.mjs';
+import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validate, minProductsFor, stillOnSale, lastRuns, runForStatus, isDue, readerDue, readerDueFrom, readerHash, bumpFailure, failureCount, completeness, dropCheck } from './ingest/lib.mjs';
 import { freshnessFromDisk } from './ingest/freshness.mjs';
 import { dedupeOffers } from './ingest/dedupe.mjs';
 import { carryPrevious } from './mergecarry.mjs';
@@ -318,8 +318,9 @@ await step('fetch-parse-validate', async () => {
     }
     // One chain's bad day must not stop the others from publishing: record it and
     // carry on, and let the run end as failed with the reason named.
-    if (!cat) { failures.push(`${chain.id}: ${(lastErr && lastErr.message) || 'no catalogue'}`); results.push(`${chain.id}: FAILED - ${(lastErr && lastErr.message) || 'no catalogue'}`); continue; }
+    if (!cat) { bumpFailure(chain.id, (lastErr && lastErr.message) || 'no catalogue'); failures.push(`${chain.id}: ${(lastErr && lastErr.message) || 'no catalogue'}`); results.push(`${chain.id}: FAILED - ${(lastErr && lastErr.message) || 'no catalogue'}`); continue; }
     if (cat.blocker) {
+      bumpFailure(chain.id, `blocked: ${cat.blocker}`);
       results.push(`${chain.id}: blocked (${cat.blocker.slice(0, 120)})`);
       // A file-fed source whose browser read is too old, or missing, publishes
       // nothing: its offers leave the site instead of sitting there as prices
@@ -345,7 +346,7 @@ await step('fetch-parse-validate', async () => {
     // A chain that failed its own completeness check has already said why. Keep that
     // sentence instead of the generic "no products parsed" it would otherwise log.
     if (cat.error) check.problems = check.problems.map((p) => (p === 'no products parsed' ? cat.error : p));
-    if (!check.ok) { failures.push(`${chain.id}: validation failed - ${check.problems.join('; ')}`); results.push(`${chain.id}: FAILED validation - ${check.problems.join('; ')}`); continue; }
+    if (!check.ok) { bumpFailure(chain.id, `validation: ${check.problems.join('; ')}`); failures.push(`${chain.id}: validation failed - ${check.problems.join('; ')}`); results.push(`${chain.id}: FAILED validation - ${check.problems.join('; ')}`); continue; }
     const live = stillOnSale(cat.offers);
     // A re-read that mints a new id for a row we already published breaks a link a
     // visitor already has and makes the publish guard count a loss that never happened:
@@ -372,7 +373,7 @@ await step('fetch-parse-validate', async () => {
       // The read happened, so the reader it ran under is current even when the rows came
       // back the same. Without this a chain re-read after a parser fix stays due on every
       // run and never settles, which is the whole failure this key exists to stop.
-      writeState(chain.id, { ...prev, reader: readerHash(chain.id), advertised: advertised || prev.advertised || null, duplicate_links: duplicateLinks, cards });
+      writeState(chain.id, { ...prev, failures: 0, last_failure_at: null, last_failure: null, reader: readerHash(chain.id), advertised: advertised || prev.advertised || null, duplicate_links: duplicateLinks, cards });
       results.push(`${chain.id}: unchanged (${live.length} on sale)${advertised ? `, advertised ${advertised}` : ''}`);
       continue;
     }
@@ -403,14 +404,17 @@ await step('fetch-parse-validate', async () => {
       const ageH = (Date.now() - new Date(cat.read_at).getTime()) / 3600000;
       return Number.isFinite(ageH) && ageH > maxAgeHoursFor(chain.id) ? new Date(cat.read_at).toISOString() : null;
     })();
-    writeState(chain.id, { ...prev, fingerprint: fp, reader: readerHash(chain.id), catalogue_id: cat.catalogueId, catalogue_date: cat.catalogueDate || null, last_ok_at: staleRead || new Date().toISOString(), count: live.length, parsed_count: cat.offers.length, expired_count: cat.offers.length - live.length, advertised: advertised, duplicate_links: duplicateLinks, cards: cards, carried_ids: carry.carried.map((o) => o.id), last_result: staleRead ? 'stale' : 'ok' });
+    writeState(chain.id, { ...prev, failures: 0, last_failure_at: null, last_failure: null, fingerprint: fp, reader: readerHash(chain.id), catalogue_id: cat.catalogueId, catalogue_date: cat.catalogueDate || null, last_ok_at: staleRead || new Date().toISOString(), count: live.length, parsed_count: cat.offers.length, expired_count: cat.offers.length - live.length, advertised: advertised, duplicate_links: duplicateLinks, cards: cards, carried_ids: carry.carried.map((o) => o.id), last_result: staleRead ? 'stale' : 'ok' });
     const carryLine = (carry.carried.length ? `, ${carry.carried.length} kept from the previous read` : '')
       + (carry.droppedSecond.length ? `, ${carry.droppedSecond.length} dropped after a second miss` : '')
       + (carry.skippedDuplicate.length ? `, ${carry.skippedDuplicate.length} duplicates in the new read` : '');
     results.push(`${chain.id}: ${live.length} published (${cat.offers.length} parsed)${carryLine}${staleRead ? `, not updated - last read ${staleRead.slice(0, 10)}` : ''}`);
   }
   const skipped = skippedWhy();
-  return results.join(' | ') + (skipped ? `  ||  ${skipped}` : '') + (failures.length ? `  ||  ${failures.length} chain(s) failed` : '');
+  // A chain that has failed twice in a row is named as degraded in the run's own line,
+  // not left for someone to notice in a list of skips.
+  const dead = targets.filter((c) => failureCount(c.id) >= 2).map((c) => `${c.id} x${failureCount(c.id)}`);
+  return results.join(' | ') + (skipped ? `  ||  ${skipped}` : '') + (failures.length ? `  ||  ${failures.length} chain(s) failed` : '') + (dead.length ? `  ||  DEGRADED: ${dead.join(', ')}` : '');
 });
 
 // ---------- build ----------
@@ -1641,7 +1645,7 @@ async function pushStatus() {
       const d = isDue(c, now);
       // The reason travels with the flag: a pause with no reason reads as a fault. Metro's
       // is dated and specific.
-      return { chain: c.id, name: c.name, source: c.source, days: c.days, paused: c.paused, paused_reason: c.paused_reason || null, last_ok_at: st.last_ok_at || null, catalogue_id: st.catalogue_id || null, count: st.count || 0, due_today: d.isDay, ran_today: d.ranToday, reader: st.reader || null, reader_changed: d.readerChanged === true };
+      return { chain: c.id, name: c.name, source: c.source, days: c.days, paused: c.paused, paused_reason: c.paused_reason || null, last_ok_at: st.last_ok_at || null, catalogue_id: st.catalogue_id || null, count: st.count || 0, due_today: d.isDay, ran_today: d.ranToday, reader: st.reader || null, reader_changed: d.readerChanged === true, failures: st.failures || 0, last_failure: st.last_failure || null, last_failure_at: st.last_failure_at || null };
     }),
     runs: log,
   };
@@ -1650,7 +1654,11 @@ async function pushStatus() {
   status.freshness = freshnessFromDisk('.');
   status.overdue = status.freshness.filter((f) => f.stale || f.never_read || (f.missed_cycles || 0) >= 1).map((f) => f.chain);
   status.stale = status.freshness.filter((f) => f.stale).map((f) => f.chain);
-  status.degraded = status.stale.length > 0;
+  // A dead chain is a degradation of the same kind as a stale one, and the page has to be
+  // able to say which: a chain that has failed twice in a row is not a chain that is
+  // working, whatever the run's conclusion says.
+  status.dead_chains = Object.values(CHAINS).filter((c) => failureCount(c.id) >= 2).map((c) => ({ chain: c.id, failures: failureCount(c.id), last_failure: readState(c.id).last_failure || null, last_failure_at: readState(c.id).last_failure_at || null }));
+  status.degraded = status.stale.length > 0 || status.dead_chains.length > 0;
   // Reverts done from the admin page write offers:v1 outside this pipeline, so the
   // history has to show them: read them back and carry them in the status.
   try {
