@@ -11,6 +11,7 @@ import { readFileSync, writeFileSync, appendFileSync, mkdirSync, rmSync, copyFil
 import { fixBrandUnit, fixDiscount, brandFromTitle, brandKey } from './scripts/ingest/rowrules.mjs';
 import { parseSize, unitPrice } from './pipeline/size.mjs';
 import { freshnessFromDisk } from './scripts/ingest/freshness.mjs';
+import { buildCompareRedirects, compareRedirectRules } from './scripts/compare-redirects.mjs';
 import { dedupeOffers } from './scripts/ingest/dedupe.mjs';
 import { lastReadAt } from './scripts/storepage.mjs';
 import { buildPriceHistory, deltaFor } from './scripts/pricehistory.mjs';
@@ -2916,6 +2917,7 @@ const cmpSlug = (key) => {
   const base = cmpFold(key).replace(/ /g, '-').slice(0, 60).replace(/-+$/, '');
   return base + '-' + h.toString(36);
 };
+let COMPARE_REDIRECTS = {};
 const COMPARE = new Map();
 for (const o of data.offers) {
   const k = compareKeyOf(o);
@@ -2973,6 +2975,32 @@ for (const c of CLUSTERS) {
   COMPARE_BY_SLUG.set(c.slug, c);
 }
 console.log(`compare: ${COMPARE_BY_SLUG.size} groups sold by two or more chains (${fromMatcher} added by the matcher)`);
+
+// A group's address is built from brand|title|unit, so filling a missing brand moves the
+// URL of the same product, and a group that loses its second chain stops existing. Both
+// get a 301 from data/compare-redirects.json, which this build extends and keeps, the way
+// data/id-redirects.json keeps an offer's old id.
+{
+  const readJson = (f, fallback) => { try { return JSON.parse(readFileSync(f, 'utf8')) || fallback; } catch { return fallback; } };
+  const prev = readJson('data/compare-keys.json', {});
+  const map = readJson('data/compare-redirects.json', {});
+  const live = {};
+  const offerStore = {};
+  for (const c of COMPARE_BY_SLUG.values()) live[c.slug] = c.offers.map((o) => o.id);
+  for (const o of data.offers) offerStore[o.id] = o.store;
+  const liveStores = Object.fromEntries(ACTIVE_STORES().map((x) => [x.id, 1]));
+  const built = buildCompareRedirects({ prev, map, live, offers: offerStore, stores: liveStores });
+  // The map only grows; 400 slugs is 1,600 rules, which with the offer rules stays inside
+  // the 2,100 a Pages _redirects file allows.
+  const keys = Object.keys(built.map);
+  const kept = keys.length > 400 ? Object.fromEntries(keys.slice(keys.length - 400).map((k) => [k, built.map[k]])) : built.map;
+  writeFileSync('data/compare-redirects.json', JSON.stringify(kept, null, 0));
+  const nowKeys = {};
+  for (const c of COMPARE_BY_SLUG.values()) nowKeys[c.slug] = { ids: c.offers.map((o) => o.id), stores: [...c.stores] };
+  writeFileSync('data/compare-keys.json', JSON.stringify(nowKeys, null, 0));
+  COMPARE_REDIRECTS = kept;
+  console.log(`compare redirects: ${Object.keys(kept).length} old group addresses answered (${built.added} new this build)`);
+}
 const COMPARE_T = {
   ar: { title: 'مقارنة بين المتاجر', store: 'المتجر', price: 'السعر', unit: 'سعر الوحدة', disc: 'الخصم', read: 'آخر تحقق', cheapest: 'الأرخص', save: 'أغلى من {s} بـ {d}', add: 'أضف للسلة', unitOnly: 'سعر الوحدة فقط (حجم مختلف)', none: 'مفيش منتج متطابق في أكتر من متجر دلوقتي.' },
   en: { title: 'Compare the shops', store: 'Shop', price: 'Price', unit: 'Unit price', disc: 'Discount', read: 'Last checked', cheapest: 'Cheapest', save: 'More than {s} by {d}', add: 'Add to basket', unitOnly: 'Unit price only (different size)', none: 'No product is sold by more than one shop right now.' },
@@ -4359,6 +4387,12 @@ for (const lang of LANGS) {
     // data/idx/cat-<slug>-<n>.json for every language, so the files are not written any
     // more. The routes stay in the list: the sitemap and the internal links read them.
     if (route.kind === 'cat' || (route.kind === 'page' && route.base === 'cat')) continue;
+    // A store's page 2..N is drawn at the edge from data/idx/store-<id>-<n>.json, the way
+    // a category page already is: the rows are written in the order the build sorts them,
+    // so the edge slices the same list the file used to hold. These pages were 5,599 of
+    // the 19,258 files in the deployment, and they are the only block that grows with a
+    // chain's catalogue - forty new offers, nine more files.
+    if (route.kind === 'page') continue;
     // fa, de, fr, es and ur carry the pages a visitor lands on, plus one page per store
     // and its pagination: an offer page in those languages exists, so a store breadcrumb
     // that 404s is a dead link on every product. Everything deeper (brand, catalogue,
@@ -4835,6 +4869,31 @@ for (const slug of Object.keys(CAT_BY_SLUG)) {
   }
 }
 writeFileSync('dist/data/idx/cats.json', JSON.stringify(catCounts));
+
+// One index per store, for the same reason a category has one: the paginated store URLs
+// are slices of it, and a slice costs no file. Rows are written in the order the store
+// page sorts them, so page 7 of a store holds the same products in the same order it
+// held when that page was a file.
+const STORE_CHUNK = 500;
+const storeCounts = {};
+for (const st of ACTIVE_STORES()) {
+  const rows = sortOffers(data.offers.filter((o) => o.store === st.id))
+    .map((o) => ({ id: o.id, t: o.title, p: o.price, w: o.old_price ?? null, d: o.discount_pct ?? null, s: o.store, u: o.unit || '', z: o.size_text || '', th: thumbFileOf(o) || '' }));
+  storeCounts[st.id] = rows.length;
+  for (let i = 0; i * STORE_CHUNK < rows.length; i += 1) {
+    writeFileSync(`dist/data/idx/store-${st.id}-${i}.json`, JSON.stringify(rows.slice(i * STORE_CHUNK, (i + 1) * STORE_CHUNK)));
+  }
+}
+writeFileSync('dist/data/idx/stores.json', JSON.stringify(storeCounts));
+
+// The global list paginates the same way: /page/2/ is a slice of one index, not a file.
+const LIST_CHUNK = 500;
+const listRows = sortOffers(data.offers)
+  .map((o) => ({ id: o.id, t: o.title, p: o.price, w: o.old_price ?? null, d: o.discount_pct ?? null, s: o.store, u: o.unit || '', z: o.size_text || '', th: thumbFileOf(o) || '' }));
+for (let i = 0; i * LIST_CHUNK < listRows.length; i += 1) {
+  writeFileSync(`dist/data/idx/all-${i}.json`, JSON.stringify(listRows.slice(i * LIST_CHUNK, (i + 1) * LIST_CHUNK)));
+}
+writeFileSync('dist/data/idx/list.json', JSON.stringify({ total: listRows.length }));
 let idxBytes = 0, idxMax = 0;
 for (const [b, obj] of [...byLetter.entries()].sort()) {
   const body = JSON.stringify(obj);
@@ -4956,6 +5015,11 @@ redir.push('/ru/offer/* /offer/:splat?lang=ru 301');
     for (const l of ['ar', 'tr', 'en', 'ru']) redir.push(`/${l}/offer/${from}/ /${l}/offer/${to}/ 301`);
   }
   if (pairs.length) console.log(`id redirects: ${pairs.length} old offer addresses keep working`);
+}
+{
+  const cmpRules = compareRedirectRules(COMPARE_REDIRECTS);
+  for (const r of cmpRules) redir.push(r);
+  if (cmpRules.length) console.log(`compare redirect rules: ${cmpRules.length}`);
 }
 writeFileSync('dist/_redirects', redir.join('\n') + '\n');
 console.log(`redirects: ${redir.length}`);
