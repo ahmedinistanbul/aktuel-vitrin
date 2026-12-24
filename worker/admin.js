@@ -1,4 +1,3 @@
-  <p class="muted" id="loadnote"></p>
 // Admin dashboard: /admin. Everything it shows comes from the same KV snapshot
 // the site and the API read, so the panel cannot drift from what visitors see.
 //
@@ -457,6 +456,7 @@ export async function handleAdmin(req, env, url, RUN_KEY) {
   if (path === '/admin') {
     return html(page('Aktüel Vitrin admin', `<header><b>Aktüel Vitrin · admin</b><a href="/admin/logout">Sign out</a></header>
 <main>
+  <p class="muted" id="loadnote"></p>
   <section><h2>Overview</h2><div class="kpis" id="kpis"></div><p class="muted" id="deployline"></p></section>
   <section><h2>Alerts</h2><div id="alerts" class="muted">loading…</div></section>
   <section><h2>Versions</h2><p class="muted">Every publish is kept as snapshot:&lt;deploy id&gt;. Restoring one puts the API and Rubi back on that catalogue; the static pages follow on the next pipeline build.</p><div style="overflow:auto"><table id="versions"></table></div></section>
