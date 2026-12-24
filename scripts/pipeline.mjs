@@ -1358,13 +1358,20 @@ await step('push-index', async () => {
   if (!token) throw new Error('no Cloudflare token in the environment');
   const env = { ...process.env, CLOUDFLARE_API_TOKEN: token };
   const ns = KV_NS;
-  // The build's own input, not the pipeline's copy: an index built from a different
-  // file is how the chat came to report 9,424 offers on a site showing 9,464.
-  const catalogue = readJson('data/offers.json', { offers: [] });
-  const published = { generated_at: catalogue.generated_at, offers: catalogue.offers || catalogue };
+  // The array that was actually published: data/published.json, the same file
+  // push-catalogue just wrote to offers:v1. It is NOT data/offers.json - that is the
+  // build input, and the publish drops what the guards reject and what is paused, so
+  // packing the input left the chat holding 18,508 rows while the site served 18,325.
+  // Measured 24 Dec 2026: 187 rows of drift, koctas 48, metro 10, bim 129 - the chat
+  // could answer with offers, and whole paused chains, that the site does not show.
+  const published = readJson('data/published.json', null);
+  if (!published || !Array.isArray(published.offers)) {
+    throw new Error('push-index: data/published.json is missing or has no offers array - refusing to pack an index the site does not serve');
+  }
   globalThis.self = globalThis;   // the worker modules register themselves on `self`
   const { dedupe, packedIndex, indexKey } = await import('../worker/assistant.js');
   const offers = dedupe(published.offers || []);
+  if (!offers.length) throw new Error('push-index: the published catalogue is empty - refusing to write an empty chat index');
   const key = indexKey(published.generated_at, offers.length);
   writeJson('/tmp/chat-index.json', packedIndex(offers));
   execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', ns, key, '--path', '/tmp/chat-index.json', '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
@@ -1374,12 +1381,22 @@ await step('push-index', async () => {
   const pointer = '/tmp/chat-pointer.txt';
   writeFileSync(pointer, key);
   execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', ns, 'chat:idx:current', '--path', pointer, '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+  // A pointer that did not land leaves the chat on the previous pack while the run
+  // still reports success - which is how a 187-row drift stayed invisible. Read it
+  // back, and fail the publish rather than finish green on yesterday's pack.
+  const back = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', 'chat:idx:current', '--namespace-id', ns, '--remote', '--text'], { env, stdio: 'pipe', maxBuffer: 4 * 1024 * 1024 }).toString().trim();
+  if (back !== key) throw new Error(`push-index: chat:idx:current reads "${back}" after writing "${key}" - the chat would keep answering from the previous pack`);
   const meta = readJson('dist/data/meta.json', null);
   if (meta) {
     writeJson('/tmp/chat-meta.json', { generated_at: meta.generated_at, offers: meta.offers, stores: meta.stores, categories: meta.categories });
     execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', ns, 'chat:meta:v1', '--path', '/tmp/chat-meta.json', '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+    // The site's own count and the array the chat answers from must be the same
+    // number. They were not on 24 Dec, and nothing in the log said so.
+    if (Number(meta.offers) !== Number(published.offers.length)) {
+      console.log(`::warning title=chat-index::the site publishes ${meta.offers} offers but the chat index was packed from ${published.offers.length} rows`);
+    }
   }
-  return `chat index ${key} packed from ${offers.length} offers, pointer and meta written (offers:v1 carries ${(published.offers || []).length} rows)`;
+  return `chat index ${key} packed from ${offers.length} offers (published array ${published.offers.length} rows, pointer verified, site meta ${meta ? meta.offers : 'missing'})`;
 });
 
 // Everything that can be judged from the built output is judged HERE, before the
