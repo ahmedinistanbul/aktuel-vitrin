@@ -4924,6 +4924,7 @@ for (const e of wordIndex.values()) e.top.sort((a, b) => a[2] - b[2]);
 // only add a key; they never replace a word the catalogue itself carries, and a group
 // with no offer behind it writes nothing.
 let aliasGroups = 0, aliasKeys = 0;
+const SHELVES = [];
 try {
   const aliasFile = JSON.parse(readFileSync('data/aliases.json', 'utf8'));
   // The search index keeps words of three letters and up, so the Turkish names that are
@@ -5010,6 +5011,17 @@ try {
       }
     }
     if (!rows.size) continue;
+    // The shelf the chat reads. Rubi scored a question's words against product names in
+    // any category, which is how an Egyptian "عندك ميه؟" came back with a shower gel and a
+    // lip balm: the English "water" inside those names. The chat must not keep its own
+    // copy of this rule, so the build publishes it - for each group, the names that open
+    // it, the categories those names agree on, and the offers on the shelf.
+    SHELVES.push({
+      keys: [...(g.tr || []), ...(g.ar || []), ...(g.en || []), ...(g.ru || [])],
+      tr: g.tr || [],
+      cats: [...new Set([...rows.keys()].map((id) => catOf.get(id)))].sort(),
+      ids: [...rows.keys()],
+    });
     // Twenty-four, not five: an Arabic word reaches the catalogue through an alias, and
     // a five-row alias made every such word look like a five-item shelf.
     const top = [...rows.values()].sort((a, b) => a[2] - b[2]).slice(0, MORE_CAP);
@@ -5027,6 +5039,15 @@ try {
   if (e.code !== 'ENOENT') throw e;
 }
 console.log(`aliases: ${aliasGroups} groups, ${aliasKeys} extra keys`);
+// dist/data/shelves.json - the chat's authority for which category a query may draw from.
+// Written after the alias loop, so it carries the shelves the index actually built.
+mkdirSync('dist/data', { recursive: true });
+writeFileSync('dist/data/shelves.json', JSON.stringify({
+  built: new Date().toISOString(),
+  rule: "a group's shelf is the categories its Turkish names agree on; a name in another language only reaches offers already on it",
+  groups: SHELVES,
+}).replace(/</g, '\\u003c'));
+console.log(`shelves: ${SHELVES.length} groups written to dist/data/shelves.json`);
 mkdirSync('dist/data/idx', { recursive: true });
 const byLetter = new Map();
 const byMore = new Map();
