@@ -1542,7 +1542,7 @@ const CHAINS = [
   { id: 'yunus', name: 'Yunus Market', acc: '#1B5FA8', url: 'https://www.yunusonline.com/' },
 ];
 
-const BRAND = (() => { try { return JSON.parse(readFileSync('data/brand.json', 'utf8')); } catch (e) { console.error('data/brand.json could not be read (' + e.message + '): falling back to the default site name'); return { ar: 'Aktüel Vitrin', en: 'Aktüel Vitrin', tr: 'Aktüel Vitrin' }; } })();
+const BRAND = (() => { try { return JSON.parse(readFileSync('data/brand.json', 'utf8')); } catch (e) { console.error('data/brand.json could not be read (' + e.message + '): falling back to the default site name'); return { ar: 'أوفيرتا', en: 'Oferta', tr: 'Oferta', ru: 'Oferta', de: 'Oferta', fr: 'Oferta', es: 'Oferta', fa: 'Oferta', ur: 'Oferta' }; } })();
 
 const CHAIN_T = {
   ar: { h: 'كل المتاجر', note: 'كل متاجر تركيا في مكان واحد. البطاقات المعلّمة بـ«صفحاتنا» تفتح صفحات العروض عندنا. بقية المتاجر قادمة قريبًا.', coming: 'قادمة قريبًا', open: 'كتالوج المتجر', ours: 'صفحاتنا', offer: 'عرضًا', all: 'كل المتاجر' },
@@ -2854,11 +2854,11 @@ window.__idxFetch=window.__idxFetch||{};window.__idxFetch[url]=fetch(url,{creden
 ${cookieBar(lang)}
 <a class="skip" href="#main">${esc(lang === 'ar' ? 'تخطَّ إلى المحتوى' : lang === 'tr' ? 'İçeriğe geç' : lang === 'ru' ? 'Перейти к содержимому' : lang === 'de' ? 'Zum Inhalt springen' : lang === 'fr' ? 'Aller au contenu' : lang === 'ur' ? 'مواد پر جائیں' : lang === 'fa' ? 'رفتن به محتوا' : 'Skip to content')}</a>
 ${MODERN ? `<header class="site-head"><div class="wrap site-head__in">
-  <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="brand__mark">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
+  <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="brand__mark">O</span>${esc(BRAND[lang] || 'Oferta')}</a>
   <div class="nav">${HEAD_NAV(lang, t)}</div>
   <div class="head-end"><div class="langs">${langLinks}</div>${NAV_TOGGLE(lang)}</div>
 </div></header>` : `<header class="site-head"><div class="wrap head-in">
-  <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
+  <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang] || 'Oferta')}</a>
   ${HEAD_NAV(lang, t)}
   <div class="lang">${langLinks}</div>
 ${NAV_TOGGLE(lang)}</div></header>`}
@@ -5485,7 +5485,7 @@ function FOOT_HTML(lang) {
   return `<footer class="foot"><div class="wrap">
   <div class="foot__in">
     <div>
-      <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="brand__mark">\u20BA</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
+      <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="brand__mark">O</span>${esc(BRAND[lang] || 'Oferta')}</a>
       <p class="note mt-3">${esc(t.sourcesNote)}</p>
       <p class="note mt-3">${esc(t.disclaimer)}</p>
     </div>
@@ -5500,14 +5500,14 @@ function FOOT_HTML(lang) {
     </ul></div>
     <div><h2>${esc(t.sources)}</h2><ul>${LEGAL_PAGES.slice(0, 5).map((lp) => `<li><a href="${esc(pathFor({ kind: 'legal', slug: lp.slug }, lang))}">${esc((lp.nav && (lp.nav[lang] || lp.nav.en)) || lp.slug)}</a></li>`).join('')}<li><button type="button" class="linklike" data-consent-open>${esc((CT[lang] || CT.en).settings)}</button></li></ul></div>
   </div>
-  <div class="foot__bar"><span>${esc(updatedLabel(lang))} · ${esc(t.footNote)}</span><span>\u00A9 2026 ${esc(BRAND[lang] || 'Aktüel Vitrin')}</span></div>
+  <div class="foot__bar"><span>${esc(updatedLabel(lang))} · ${esc(t.footNote)}</span><span>\u00A9 2026 ${esc(BRAND[lang] || 'Oferta')}</span></div>
 </div></footer>`;
 }
 
 const SHELL_HEADS = {};
 for (const lang of LANGS) {
   SHELL_HEADS[lang] = `<header class="site-head"><div class="wrap site-head__in">
-  <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="brand__mark">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
+  <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="brand__mark">O</span>${esc(BRAND[lang] || 'Oferta')}</a>
   <div class="nav">${HEAD_NAV(lang, T[lang])}</div>
   <div class="head-end"><div class="langs">__LANGS__</div>${NAV_TOGGLE(lang)}</div>
 </div></header>`;
@@ -5822,7 +5822,7 @@ ${alts}
 </head>
 <body data-api="${CHAT_API}" data-lang="${lang}">
 <header class="site-head"><div class="wrap head-in">
-  <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang] || 'Aktüel Vitrin')}</a>
+  <a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang] || 'Oferta')}</a>
   ${HEAD_NAV(lang, t)}
   <div class="lang">${langLinks}</div>
 ${NAV_TOGGLE(lang)}</div></header>

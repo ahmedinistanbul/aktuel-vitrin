@@ -319,12 +319,12 @@ function head(lang, t, canonical, build) {
   const db = build ? ` data-build="${String(build).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 16)}"` : '';
   return `<!doctype html><html lang="${lang}" dir="${DIR[lang]}"${db}><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(t.title)} — Aktüel Vitrin</title>
+<title>${esc(t.title)} — Oferta</title>
 <meta name="description" content="${esc(t.desc)}">
 <link rel="canonical" href="${canonical}">
 ${alts}
 <meta name="theme-color" content="#F6F7F4">
-<meta property="og:type" content="website"><meta property="og:title" content="${esc(t.title)} — Aktüel Vitrin">
+<meta property="og:type" content="website"><meta property="og:title" content="${esc(t.title)} — Oferta">
 <meta property="og:description" content="${esc(t.desc)}"><meta property="og:url" content="${canonical}">
 <style>${CSS}</style>
 </head><body>`;
@@ -333,7 +333,7 @@ ${alts}
 function header(lang) {
   const links = LANGS.map((l) => `<a href="/alerts/${l === 'ar' ? '' : l + '/'}" hreflang="${l}" ${l === lang ? 'aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('');
   return `<div class="wrap"><header class="site">
-  <a class="brand" href="/${lang === 'ar' ? '' : lang + '/'}"><span class="dot">₺</span>Aktüel Vitrin</a>
+  <a class="brand" href="/${lang === 'ar' ? '' : lang + '/'}"><span class="dot">₺</span>Oferta</a>
   <nav class="langs" aria-label="Language">${links}</nav>
 </header>`;
 }

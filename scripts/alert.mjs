@@ -19,7 +19,7 @@ const WATCH = flag('--watch');
 const DRY = flag('--dry-run') || !process.env.RESEND_API_KEY || !process.env.ALERT_TO;
 
 const TO = process.env.ALERT_TO;   // set by the workflow from the ALERT_TO secret
-const FROM = process.env.ALERT_FROM || 'Aktüel Vitrin <alerts@lekaa.app>';
+const FROM = process.env.ALERT_FROM || 'Oferta <alerts@lekaa.app>';
 const RUN_URL = process.env.GITHUB_REPOSITORY && process.env.GITHUB_RUN_ID
   ? `${process.env.GITHUB_SERVER_URL || 'https://github.com'}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
   : '';
@@ -73,7 +73,7 @@ function eventsFromRun() {
         // The subject names the run: a phone notification that says only "run failed at
         // pipeline" makes the reader open GitHub to find out which run, and the failing
         // step it names is the one the workflow could see.
-        subject: `Aktüel Vitrin: ${runId ? 'run ' + runId + (attempt ? ' attempt ' + attempt : '') + ' ' : ''}failed at ${f.step}${chain ? ' (' + name(chain) + ')' : ''}`,
+        subject: `Oferta: ${runId ? 'run ' + runId + (attempt ? ' attempt ' + attempt : '') + ' ' : ''}failed at ${f.step}${chain ? ' (' + name(chain) + ')' : ''}`,
         run_id: runId,
         run_attempt: attempt,
         step: f.step,
@@ -112,7 +112,7 @@ function eventsFromRun() {
     const pct = Math.round(((was - now) / was) * 100);
     out.push({
       key: 'drop:' + id,
-      subject: `Aktüel Vitrin: ${name(id)} dropped ${pct}% (${was} -> ${now})`,
+      subject: `Oferta: ${name(id)} dropped ${pct}% (${was} -> ${now})`,
       text: [
         `${name(id)} published ${money(now)} offers, down from ${money(was)} (-${pct}%).`,
         'It passed validation and is live now.',
@@ -135,7 +135,7 @@ function eventsFromStale() {
       : 'never read';
     out.push({
       key: 'stale:' + f.chain + ':' + (f.last_read_date || 'never'),
-      subject: `Aktüel Vitrin: ${name(f.chain)} prices are stale (${last})`,
+      subject: `Oferta: ${name(f.chain)} prices are stale (${last})`,
       text: [
         `${name(f.chain)} has not been read on its own publication days: ${last}.`,
         `It publishes on ${(f.days || []).map((d) => DAY[d]).join(', ')}; the last expected read was ${f.expected_read_date}.`,
@@ -189,8 +189,8 @@ function eventsFromWatch() {
     out.push({
       key: (readWaiting ? 'late:' : 'missing:') + id + ':' + today,
       subject: readWaiting
-        ? `Aktüel Vitrin: ${name(id)} read at ${String(new Date(readAtMs).toISOString()).slice(11, 16)} UTC, not ingested`
-        : `Aktüel Vitrin: ${name(id)} has no successful run today`,
+        ? `Oferta: ${name(id)} read at ${String(new Date(readAtMs).toISOString()).slice(11, 16)} UTC, not ingested`
+        : `Oferta: ${name(id)} has no successful run today`,
       text: [
         readWaiting
           ? `${name(id)} publishes on ${DAY[dow]}. Its own catalogue file was read at ${String(new Date(readAtMs).toISOString()).slice(0, 16).replace('T', ' ')} UTC, after its last merge, so the read is waiting to be ingested - this is not a missing read (checked ${new Date().toISOString().slice(11, 16)} UTC).`

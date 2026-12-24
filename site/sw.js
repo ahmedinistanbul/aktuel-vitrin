@@ -11,7 +11,7 @@ const CACHE = 'av-__BUILD__';
 // The one page the service worker may show for a URL it has never seen: a plain
 // notice, in the site's three languages, with a retry. It is deliberately not the
 // site shell, so it can never be mistaken for the page that was asked for.
-const OFFLINE = `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>غير متصل - Aktüel Vitrin</title>
+const OFFLINE = `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>غير متصل - Oferta</title>
 <body style="font:16px/1.6 system-ui,sans-serif;margin:0;padding:2rem 1.25rem;background:#FAF6F0;color:#103d2c">
 <h1 style="font-size:1.25rem;margin:0 0 .75rem">هذه الصفحة غير محفوظة على جهازك</h1>
 <p style="margin:0 0 .5rem">الاتصال انقطع قبل أن نحمّلها. أعد المحاولة بعد لحظات.</p>

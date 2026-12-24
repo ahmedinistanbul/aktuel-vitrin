@@ -71,7 +71,7 @@ const newToken = () => rand(12);
 // catalogue does.
 const T = {
   ar: {
-    confirmSubject: 'أكّد تنبيه السعر — أكتويل فيترين',
+    confirmSubject: 'أكّد تنبيه السعر — أوفيرتا',
     confirmLead: 'طلبت مننا نبلّغك لما سعر هذا المنتج ينزل تحت {threshold}. اضغط الزر ده عشان نأكد الطلب:',
     confirmBtn: 'أكّد التنبيه',
     confirmNote: 'لو مش انت اللي طلبت ده، اتجاهل الرسالة ومش هيتعمل حاجة.',
@@ -82,10 +82,10 @@ const T = {
     dropRead: 'القراءة دي من كتالوج المتجر نفسه، بتاريخ {d}.',
     seeBtn: 'شوف العرض',
     stop: 'إلغاء التنبيه',
-    foot: 'وصلتلك الرسالة دي لأن حد أدخل الإيميل ده في موقع أكتويل فيترين وطلب تنبيه سعر. لو مش انت، اضغط إلغاء ومش هيجيلك تاني.',
+    foot: 'وصلتلك الرسالة دي لأن حد أدخل الإيميل ده في موقع أوفيرتا وطلب تنبيه سعر. لو مش انت، اضغط إلغاء ومش هيجيلك تاني.',
   },
   en: {
-    confirmSubject: 'Confirm your price alert — Aktüel Vitrin',
+    confirmSubject: 'Confirm your price alert — Oferta',
     confirmLead: 'You asked us to tell you when this product falls below {threshold}. Press the button to confirm:',
     confirmBtn: 'Confirm the alert',
     confirmNote: 'If this was not you, ignore this message and nothing will happen.',
@@ -96,7 +96,7 @@ const T = {
     dropRead: 'Read from the store\u2019s own catalogue on {d}.',
     seeBtn: 'See the offer',
     stop: 'Stop this alert',
-    foot: 'You are getting this because someone entered this address on Aktüel Vitrin and asked for a price alert. If that was not you, press stop and you will not hear from us again.',
+    foot: 'You are getting this because someone entered this address on Oferta and asked for a price alert. If that was not you, press stop and you will not hear from us again.',
   },
   tr: {
     confirmSubject: 'Fiyat uyar\u0131s\u0131n\u0131 onayla — Akt\u00fcel Vitrin',
@@ -132,7 +132,7 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 function mailHTML(t, { lead, now, was, btn, url, stopUrl, read, foot, extra = '' }) {
   return `<!doctype html><html><body style="margin:0;background:#F6F7F4;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#103D2C">
 <div style="max-width:520px;margin:0 auto;padding:24px">
-  <div style="font-size:14px;letter-spacing:.06em;color:#5A6A5F">AKTÜEL VİTRİN</div>
+  <div style="font-size:14px;letter-spacing:.06em;color:#5A6A5F">OFERTA</div>
   <div style="background:#fff;border:1px solid #DCE3DC;border-radius:14px;padding:24px;margin-top:12px">
     <p style="margin:0 0 16px;font-size:16px;line-height:1.5">${esc(lead)}</p>
     ${extra}
@@ -149,7 +149,7 @@ function mailHTML(t, { lead, now, was, btn, url, stopUrl, read, foot, extra = ''
 
 async function sendMail(env, { to, subject, html, text, stopUrl, alertId }) {
   const key = env.RESEND_API_KEY;
-  const from = env.ALERT_FROM || 'Aktüel Vitrin <alerts@lekaa.app>';
+  const from = env.ALERT_FROM || 'Oferta <alerts@lekaa.app>';
   if (!key) return { ok: false, why: 'no RESEND_API_KEY' };
   // ALERTS_SEND=0 is the off switch: alerts keep being recorded and confirmed and
   // nothing is mailed. It exists so the feature can be turned off without a deploy.
@@ -456,7 +456,7 @@ export async function handleAdminAlerts(req, env, u) {
     <td class="n">${esc(r.last_fired_at ? String(r.last_fired_at).slice(0, 16).replace('T', ' ') + ' · ' + money(r.last_fired_price || 0) : '—')}</td>
   </tr>`).join('');
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>${ADMIN_T.title} — Aktüel Vitrin admin</title>
+<meta name="robots" content="noindex"><title>${ADMIN_T.title} — Oferta admin</title>
 <style>
 body{margin:0;background:#F6F7F4;color:#103D2C;font:15px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
 main{max-width:1000px;margin:0 auto;padding:24px}

@@ -1,4 +1,4 @@
-/* Aktüel Vitrin — filters, sort, load-more over the page's own offers.
+/* Oferta — filters, sort, load-more over the page's own offers.
    Filter state lives in the URL (?store=&cat=&disc=&price=&sort=&q=) so it
    survives a language switch, and is mirrored in localStorage. */
 (function () {

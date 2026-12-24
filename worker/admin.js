@@ -351,7 +351,7 @@ export async function handleAdmin(req, env, url, RUN_KEY) {
     const ip = req.headers.get('cf-connecting-ip') || 'unknown';
     if (req.method === 'GET') {
       return html(page('Admin sign-in', `<main><form class="login" method="post" id="loginform">
-        <b>Aktüel Vitrin admin</b>
+        <b>Oferta admin</b>
         <input type="password" name="password" id="password" autocomplete="current-password" required>
         <button class="primary" type="submit">Sign in</button>
         <p class="muted" id="err"></p></form></main>
@@ -525,7 +525,7 @@ export async function handleAdmin(req, env, url, RUN_KEY) {
   }
 
   if (path === '/admin') {
-    return html(page('Aktüel Vitrin admin', `<header><b>Aktüel Vitrin · admin</b><a href="/admin/logout">Sign out</a></header>
+    return html(page('Oferta admin', `<header><b>Oferta · admin</b><a href="/admin/logout">Sign out</a></header>
 <main>
   <p class="muted" id="loadnote"></p>
   <section><h2>Overview</h2><div class="kpis" id="kpis"></div><p class="muted" id="deployline"></p></section>

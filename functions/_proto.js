@@ -754,7 +754,7 @@ export async function protoOffer(request, env, id, lang, plain) {
     const storeName = (ui.stores && ui.stores[o.store]) || o.store;
     const catName = (ui.cats && ui.cats[o.category]) || null;
     const catLine = (ui.catLines && ui.catLines[o.category]) || null;
-    const brandName = (ui.brand && ui.brand[lang]) || 'Aktüel Vitrin';
+    const brandName = (ui.brand && ui.brand[lang]) || 'Oferta';
 
     // The strip is "more of the same kind of thing", not "more from the same aisle":
     // the type the build writes on each row and not the category. On 24 Dec a Saka Su

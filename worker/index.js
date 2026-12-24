@@ -1,4 +1,4 @@
-// Aktüel Vitrin refresh API.
+// Oferta refresh API.
 // A cron every 5 minutes works through a queue of catalogue pages, one page per
 // invocation, so each run stays inside the Workers CPU budget. When the queue
 // empties it publishes a fresh offers:v1 snapshot that the static site reads.
@@ -146,10 +146,10 @@ const BYE = {
   ru: 'До связи. Я здесь, когда вернётесь.',
 };
 const ABOUT = {
-  ar: 'أنا روبي، مساعد أكتويل فيترين. بجمع عروض السوبر ماركت في تركيا كل أسبوع وأقولك أرخص سعر لمنتج معين ومن أنهي متجر، وأقدر أجهزلك سلة بميزانية معينة. اكتب اسم منتج أو ميزانية.',
-  en: 'I am Rubi, the Aktüel Vitrin assistant. I collect Turkey’s supermarket offers every week and tell you the cheapest price for a product and which store has it. I can also build a basket to a budget. Type a product or a budget.',
-  tr: 'Ben Rubi, Aktüel Vitrin asistanı. Türkiye’deki market fiyatlarını her hafta toplayıp bir ürünün en ucuz fiyatını ve hangi mağazada olduğunu söylüyorum. Bütçeye göre sepet de kurabilirim. Ürün ya da bütçe yaz.',
-  ru: 'Я Руби, помощник Aktüel Vitrin. Каждую неделю собираю предложения супермаркетов Турции и говорю самую низкую цену и где она. Могу собрать корзину под бюджет. Напишите продукт или бюджет.',
+  ar: 'أنا روبي، مساعد أوفيرتا. بجمع عروض السوبر ماركت في تركيا كل أسبوع وأقولك أرخص سعر لمنتج معين ومن أنهي متجر، وأقدر أجهزلك سلة بميزانية معينة. اكتب اسم منتج أو ميزانية.',
+  en: 'I am Rubi, the Oferta assistant. I collect Turkey’s supermarket offers every week and tell you the cheapest price for a product and which store has it. I can also build a basket to a budget. Type a product or a budget.',
+  tr: 'Ben Rubi, Oferta asistanı. Türkiye’deki market fiyatlarını her hafta toplayıp bir ürünün en ucuz fiyatını ve hangi mağazada olduğunu söylüyorum. Bütçeye göre sepet de kurabilirim. Ürün ya da bütçe yaz.',
+  ru: 'Я Руби, помощник Oferta. Каждую неделю собираю предложения супермаркетов Турции и говорю самую низкую цену и где она. Могу собрать корзину под бюджет. Напишите продукт или бюджет.',
 };
 // The words of a greeting, a thank you and a goodbye, in the four languages the chat
 // serves. A message is small talk only when every word in it is one of these: "hi, how
@@ -1483,7 +1483,7 @@ async function watchdog(env) {
     const k = 'alert:slot:' + t.day + ':' + s.h + s.m;
     if (await env.DEALS.get(k).catch(() => null)) continue;
     const res = await mailAlert(env,
-      'Aktüel Vitrin: the ' + String(s.h).padStart(2, '0') + ':' + String(s.m).padStart(2, '0') + ' run did not publish',
+      'Oferta: the ' + String(s.h).padStart(2, '0') + ':' + String(s.m).padStart(2, '0') + ' run did not publish',
       'No publish since ' + (st.published_at || 'never') + '. Now ' + t.day + ' ' + t.h + ':' + String(t.m).padStart(2, '0') + ' Istanbul.\n'
       + 'Last deploy: ' + ((st.deploy && st.deploy.at) || 'unknown') + '\n'
       + 'Chains with missed cycles: ' + ((st.freshness || []).filter((f) => f.missed_cycles > 0).map((f) => f.chain + '(' + f.missed_cycles + ')').join(', ') || 'none'));
@@ -1498,7 +1498,7 @@ async function watchdog(env) {
     const k = 'alert:never:' + t.day;
     if (!(await env.DEALS.get(k).catch(() => null))) {
       const res = await mailAlert(env,
-        'Aktüel Vitrin: no publish on record',
+        'Oferta: no publish on record',
         'The status has no published_at at all, so the site is serving whatever the last deploy left.\n'
         + 'Now ' + t.day + ' ' + t.h + ':' + String(t.m).padStart(2, '0') + ' Istanbul.\n'
         + 'Last deploy: ' + ((st.deploy && st.deploy.at) || 'unknown'));
@@ -1511,7 +1511,7 @@ async function watchdog(env) {
     const k = 'alert:stale:' + bucket;
     if (!(await env.DEALS.get(k).catch(() => null))) {
       const res = await mailAlert(env,
-        'Aktüel Vitrin: prices are ' + Math.round(ageH) + ' hours old',
+        'Oferta: prices are ' + Math.round(ageH) + ' hours old',
         'The newest publish is from ' + (st.published_at || 'never') + ', which is ' + Math.round(ageH) + ' hours ago.\n'
         + 'The site is still serving them; this is the notice that nobody else sends.');
       await env.DEALS.put(k, res, { expirationTtl: 86400 }).catch(() => {});
@@ -1925,7 +1925,7 @@ export default {
     if (u.pathname.startsWith('/api/')) {
       return json({ ok: false, error: 'unknown endpoint', path: u.pathname }, 404);
     }
-    return new Response('Aktüel Vitrin refresh API. See /api/meta.json', { headers: CORS });
+    return new Response('Oferta refresh API. See /api/meta.json', { headers: CORS });
   },
 };
 

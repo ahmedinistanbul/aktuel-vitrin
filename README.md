@@ -1,4 +1,4 @@
-# Aktüel Vitrin
+# Oferta
 
 Turkish supermarket offers in Arabic, English and Turkish. Static site on
 Cloudflare Pages, data refreshed by a pipeline, plus a small Worker that serves

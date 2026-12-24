@@ -13,7 +13,7 @@ const PUBLISHED = (() => { try { return JSON.parse(readFileSync('data/published.
 const OFFER_COUNT = PUBLISHED && Array.isArray(PUBLISHED.offers) ? PUBLISHED.offers.length : data.offers.length;
 const API = 'https://aktuel-vitrin-api.ahmedinistanbul.workers.dev';
 // The same brand string the rest of the site reads, in the reader's script: the
-// Arabic page was showing the Latin "Aktüel Vitrin" in its own header.
+// Arabic page was showing the Latin "Oferta" in its own header.
 const ASSET_V = (() => {
   // The same file list build.mjs hashes. A shorter list gave the chat pages a
   // different version string from every other page (28351c7c against 41c4efee), so
@@ -66,7 +66,7 @@ const NAV_WORDS = {
   tr: { best: 'En iyi indirimler', monthly: 'Fiyat endeksi' },
   ru: { best: 'Самые большие скидки', monthly: 'Индекс цен' },
 };
-const BRAND = (() => { try { return JSON.parse(readFileSync('data/brand.json', 'utf8')); } catch { return { ar: 'أكتويل فيترين', en: 'Aktüel Vitrin', tr: 'Aktüel Vitrin' }; } })();
+const BRAND = (() => { try { return JSON.parse(readFileSync('data/brand.json', 'utf8')); } catch { return { ar: 'أوفيرتا', en: 'Oferta', tr: 'Oferta' }; } })();
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const LANGS = ['ar', 'en', 'tr', 'ru', 'de', 'fr', 'es', 'fa', 'ur'];
@@ -126,7 +126,7 @@ const T = {
   },
   ru: {
     htmlLang: 'ru', dir: 'ltr', name: 'Русский',
-    title: `Соберите корзину под свой бюджет — ${BRAND.ru || 'Aktüel Vitrin'}`,
+    title: `Соберите корзину под свой бюджет — ${BRAND.ru || 'Oferta'}`,
     h1: 'Назовите бюджет — соберём корзину из скидок этой недели',
     lead: 'Укажите бюджет и срок (день, неделя, месяц), и мы соберём корзину из реальных акций сайта, с ценами и ссылками. Продукт, которого нет в каталоге, не добавляем, цену не придумываем.',
     budget: 'Бюджет (₺)', period: 'Срок', day: 'День', week: 'Неделя', month: 'Месяц',
@@ -263,7 +263,7 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${pathFor
   </form>
   <p class="small chat-note"><bdi dir="${t.dir}"><span class="num">${countTR(OFFER_COUNT)}</span> ${t.items}</bdi> · <bdi dir="ltr">${updatedFor(lang)}</bdi></p>
 </main>
-<footer class="site-foot"><div class="wrap foot-in"><div><h2>Aktüel Vitrin</h2><p class="small">${STORES.map(([, n]) => esc(n)).join(' · ')}</p></div>${legalRow(lang)}</div></footer>
+<footer class="site-foot"><div class="wrap foot-in"><div><h2>Oferta</h2><p class="small">${STORES.map(([, n]) => esc(n)).join(' · ')}</p></div>${legalRow(lang)}</div></footer>
 <script id="ui" type="application/json">${JSON.stringify({ t, cats: Object.fromEntries(CATEGORIES.map((c) => [c.slug, c[lang]])), months: MONTHS[lang] })}</script>
 <script src="${CHAT_SRC}" defer></script>
 </body></html>`;

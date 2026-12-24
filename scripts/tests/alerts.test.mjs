@@ -13,7 +13,7 @@ const env = {
     },
   },
   RESEND_API_KEY: 'test-key',
-  ALERT_FROM: 'Aktüel Vitrin <alerts@lekaa.app>',
+  ALERT_FROM: 'Oferta <alerts@lekaa.app>',
 };
 
 const mails = [];
