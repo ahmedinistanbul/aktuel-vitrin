@@ -1150,12 +1150,16 @@ body:has(.nav.open) .rubi-fab{opacity:0;pointer-events:none}
    failed to open rather than one that did.
    Running it to the bottom of the viewport fixed that and created the opposite defect:
    the offer drawer's rows ended at y346 and 498px of white sat under them, which reads as
-   a panel that failed to fill. The panel is now anchored below the header and as tall as
-   its content, capped at the viewport, so it ends where its last row ends and scrolls
-   only when the rows are taller than the screen. The close control in the header still
-   sits directly above the first row. */
+   a panel that failed to fill. The drawer's content now fills that space - two groups,
+   fourteen rows - and the panel is anchored at both ends: below the header and at the
+   cookie bar's top edge, or the bottom of the screen when there is no bar. Anchoring the
+   bottom rather than capping the height is what makes both true: on a page with the bar
+   the panel ends exactly where the bar begins, and on a page without one it reaches the
+   bottom edge instead of stopping short of it. It scrolls only when the rows are taller
+   than the space. The close control in the header still sits directly above the first
+   row. */
 @media (max-width:900px){
-  .site-head__in .nav.open{position:fixed;inset-inline:0;top:var(--head-h);bottom:auto;height:auto;max-height:calc(100dvh - var(--head-h) - var(--cookiebar-h, 0px));
+  .site-head__in .nav.open{position:fixed;inset-inline:0;top:var(--head-h);bottom:var(--cookiebar-h, 0px);height:auto;max-height:none;
     overflow-y:auto;overscroll-behavior:contain;border-bottom:0;
     padding-block:8px calc(8px + env(safe-area-inset-bottom))}
   /* The scrim behind an open drawer is inside the header, so it was dimming the header

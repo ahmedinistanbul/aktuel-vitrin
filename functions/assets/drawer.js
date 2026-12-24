@@ -47,6 +47,19 @@
         'stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="' + d + '"/></svg>';
     }
     function mark(el, d) { el.classList.add('d-item'); el.insertAdjacentHTML('afterbegin', svg(d)); }
+    // The two headings are the ones المزيد already carries, in the page's own
+    // language: they were hardcoded Arabic, so /en/ read المتاجر over English links.
+    // The stores heading carries the count in a trailing parenthetical; the heading is
+    // the name.
+    var hs = list.querySelectorAll('.navmore-h');
+    function headText(i, fallback) {
+      var el = hs[i];
+      if (!el) return fallback;
+      var t = String(el.textContent || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+      return t || fallback;
+    }
+    var STORES_HEAD = headText(0, 'المتاجر');
+    var PAGES_HEAD = headText(1, 'الصفحات');
     function group(name, extra) {
       var g = document.createElement('div');
       g.className = 'd-head' + (extra || '');
@@ -72,7 +85,7 @@
 
     // المتاجر: the five chains, then كل المتاجر.
     var chains = [].slice.call(head.querySelectorAll(':scope > a'));
-    head.insertBefore(group('المتاجر'), head.firstChild);
+    head.insertBefore(group(STORES_HEAD), head.firstChild);
     chains.forEach(function (a) { mark(a, P.bag); });
     if (allStores) {
       allStores.parentNode.removeChild(allStores);
@@ -82,7 +95,7 @@
     }
 
     // الصفحات: the rest, inline, no second tap.
-    var rest = group('الصفحات', ' d-head--rest');
+    var rest = group(PAGES_HEAD, ' d-head--rest');
     var host = document.createElement('div');
     host.className = 'd-group';
     host.appendChild(rest);
