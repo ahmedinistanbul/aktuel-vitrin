@@ -73,6 +73,11 @@ LABELS.fr = { add: 'Ajouter à la liste', share: 'Partager sur WhatsApp', brand:
 LABELS.es = { add: 'Añadir a la lista', share: 'Compartir en WhatsApp', brand: 'Marca', pack: 'Formato', unit: 'Precio por unidad', store: 'Tienda', source: 'Página de origen', cat: 'Categoría', catalog: 'Catálogo', note: 'Abre la web de la tienda en una pestaña nueva. El precio en caja es el definitivo.' };
 LABELS.ur = { add: 'فہرست میں شامل کریں', share: 'واٹس ایپ پر شیئر کریں', brand: 'برانڈ', pack: 'پیک', unit: 'فی اکائی قیمت', store: 'اسٹور', source: 'ماخذ صفحہ', cat: 'زمرہ', catalog: 'کیٹلاگ', note: 'اسٹور کی سائٹ نئی ٹیب میں کھلتی ہے۔ کاؤنٹر پر قیمت حتمی ہے۔' };
 
+// What the shopper keeps, in the page's own words and the page's own money format:
+// the old price struck through, the price paid, then the saving and its percentage
+// side by side. A percentage alone does not say whether it is worth the trip.
+const SAVE_T = { ar: 'توفير', tr: 'Tasarruf', en: 'Save', ru: 'Экономия', de: 'Ersparnis', fr: 'Économie', es: 'Ahorro', fa: 'صرفه‌جویی', ur: 'بچت' };
+
 const fmtDate = (iso, lang) => {
   const d = new Date(iso + 'T12:00:00Z');
   return `${d.getUTCDate()} ${MONTHS[lang][d.getUTCMonth()]}`;
@@ -913,6 +918,7 @@ ${alts}
 .offer-price .price-big .cur{font-size:var(--t-lg);font-weight:700;color:var(--brand)}
 .offer-price .old{font-size:var(--t-md);color:var(--muted);text-decoration:line-through}
 .offer-price .save{background:var(--disc-bg);color:var(--disc);border-radius:8px;font-size:var(--t-sm);font-weight:800;padding:3px 7px}
+.offer-price .savelira{font-size:var(--t-sm);font-weight:700;color:var(--disc);white-space:nowrap}
 .btn-compare{display:inline-flex;align-items:center;gap:.4rem;margin:.7rem 0 .3rem .4rem;padding:.6rem 1rem;border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:999px;font:inherit;font-weight:700;font-size:var(--t-md);text-decoration:none}
 .btn-add{display:inline-flex;align-items:center;gap:.4rem;margin:.7rem 0 .3rem;padding:.6rem 1rem;border:1px solid var(--brand);background:#fff;color:var(--brand);border-radius:999px;font:inherit;font-weight:700;font-size:var(--t-md);cursor:pointer}
 .btn-add span{font-size:var(--t-lg);line-height:1}
@@ -1005,7 +1011,7 @@ ${head}
     <div class="row1"><span class="store ${esc(o.store)}">${esc(storeName)}</span>${catLabel ? `<span class="cat">${esc(catLabel)}</span>` : ''}</div>
     <h1>${esc(o.title)}</h1>
     ${o.brand ? `<div class="brandline">${esc(o.brand)}</div>` : ''}
-    <div class="offer-price"><span class="price-big"><span class="num">${esc(money(o.price).replace(' \u20ba', ''))}</span><span class="cur">\u20ba</span></span>${o.old_price && Number(o.old_price) > Number(o.price) ? `<span class="old">${esc(money(o.old_price))}</span><span class="save">\u2212${Math.round((1 - Number(o.price) / Number(o.old_price)) * 100)}%</span>` : ''}</div>
+    <div class="offer-price"><span class="price-big"><span class="num">${esc(money(o.price).replace(' \u20ba', ''))}</span><span class="cur">\u20ba</span></span>${o.old_price && Number(o.old_price) > Number(o.price) ? `<span class="old">${esc(money(o.old_price))}</span><span class="save">\u2212${Math.round((1 - Number(o.price) / Number(o.old_price)) * 100)}%</span><span class="savelira">${esc(SAVE_T[lang] || SAVE_T.en)} ${esc(money(Number(o.old_price) - Number(o.price)))}</span>` : ''}</div>
     <button class="btn-add" type="button" data-add="${esc(o.id)}"><span aria-hidden="true">+</span> ${esc(L.add)}</button>
     ${cmp ? `<a class="btn-compare" href="${esc(cmpPath(cmp[0], lang))}">${esc(CMP_TITLE[lang] || CMP_TITLE.en)} <span class="num">${esc(String(cmp[1]))}</span></a>` : ''}
     <a class="btn-share" href="https://wa.me/?text=${esc(encodeURIComponent(`${o.title} \u00b7 ${money(o.price)} \u00b7 ${storeName} \u00b7 ${SITE}${offerPath(o.id)}`))}" target="_blank" rel="noopener nofollow">${esc(L.share)}</a>
