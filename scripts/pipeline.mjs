@@ -28,6 +28,7 @@ import { createHash } from 'node:crypto';
 import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validate, minProductsFor, stillOnSale, lastRuns, runForStatus, isDue, completeness, dropCheck } from './ingest/lib.mjs';
 import { freshnessFromDisk } from './ingest/freshness.mjs';
 import { dedupeOffers } from './ingest/dedupe.mjs';
+import { carryPrevious } from './mergecarry.mjs';
 import { maxAgeHoursFor } from './ingest/fileSource.mjs';
 import { readSize, sizeText, unitPrice, brandFromTitle } from './ingest/packsize.mjs';
 import { enrichOffers } from './ingest/enrich.mjs';
@@ -373,7 +374,12 @@ await step('fetch-parse-validate', async () => {
     // publish into the site data, keeping every other chain
     const data = readJson(PATHS.offers, { offers: [], sources: [] });
     const others = (data.offers || []).filter((o) => o.store !== chain.id);
-    const mergedOffers = others.concat(live);
+    // A row that was published and is missing from this read is not a product that left
+    // the shop: it stays for one cycle and is dropped on the second consecutive miss. The
+    // rules and their measurement live in mergecarry.mjs.
+    const todayISO = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const carry = carryPrevious({ live, previous: prevPublished, carriedLastCycle: prev.carried_ids || [], today: todayISO });
+    const mergedOffers = others.concat(carry.offers);
     // The counts are derived, so they are recomputed here rather than carried over
     // from whatever the file said last time: 571 total beside 869 offers is a lie a
     // reader has no way to check.
@@ -391,8 +397,11 @@ await step('fetch-parse-validate', async () => {
       const ageH = (Date.now() - new Date(cat.read_at).getTime()) / 3600000;
       return Number.isFinite(ageH) && ageH > maxAgeHoursFor(chain.id) ? new Date(cat.read_at).toISOString() : null;
     })();
-    writeState(chain.id, { ...prev, fingerprint: fp, catalogue_id: cat.catalogueId, catalogue_date: cat.catalogueDate || null, last_ok_at: staleRead || new Date().toISOString(), count: live.length, parsed_count: cat.offers.length, expired_count: cat.offers.length - live.length, advertised: advertised, duplicate_links: duplicateLinks, cards: cards, last_result: staleRead ? 'stale' : 'ok' });
-    results.push(`${chain.id}: ${live.length} published (${cat.offers.length} parsed)${staleRead ? `, not updated - last read ${staleRead.slice(0, 10)}` : ''}`);
+    writeState(chain.id, { ...prev, fingerprint: fp, catalogue_id: cat.catalogueId, catalogue_date: cat.catalogueDate || null, last_ok_at: staleRead || new Date().toISOString(), count: live.length, parsed_count: cat.offers.length, expired_count: cat.offers.length - live.length, advertised: advertised, duplicate_links: duplicateLinks, cards: cards, carried_ids: carry.carried.map((o) => o.id), last_result: staleRead ? 'stale' : 'ok' });
+    const carryLine = (carry.carried.length ? `, ${carry.carried.length} kept from the previous read` : '')
+      + (carry.droppedSecond.length ? `, ${carry.droppedSecond.length} dropped after a second miss` : '')
+      + (carry.skippedDuplicate.length ? `, ${carry.skippedDuplicate.length} duplicates in the new read` : '');
+    results.push(`${chain.id}: ${live.length} published (${cat.offers.length} parsed)${carryLine}${staleRead ? `, not updated - last read ${staleRead.slice(0, 10)}` : ''}`);
   }
   const skipped = skippedWhy();
   return results.join(' | ') + (skipped ? `  ||  ${skipped}` : '') + (failures.length ? `  ||  ${failures.length} chain(s) failed` : '');
@@ -1130,11 +1139,12 @@ const untracedOff = keptNoTrace.filter((o) => offChains.has(o.store));
     ? ` | UNTRACED OVER 0.5% OF LIVE: ${bigChains.map(([k, n]) => `${k} ${n} (${((n / liveIds.size) * 100).toFixed(2)}%)`).join(', ')}`
     : '';
   try {
-    appendFileSync('data/untraced.jsonl', JSON.stringify({ at: new Date().toISOString(), live: liveIds.size, untraced_active: untracedActive.length, untraced_paused: untracedOff.length, by_chain: goneByChain }) + '\n');
+    appendFileSync('data/untraced.jsonl', JSON.stringify({ at: new Date().toISOString(), live: liveIds.size, untraced_active: untracedActive.length, untraced_paused: untracedOff.length, carried: builtList.filter((o) => o.from_previous_read === true).length, by_chain: goneByChain }) + '\n');
   } catch (e) { /* the history is a convenience, never a reason to fail a publish */ }
   const liveCounts = perChain(live.offers);
+  const carriedCount = builtList.filter((o) => o.from_previous_read === true).length;
   const line = Object.keys({ ...liveCounts, ...built }).map((s2) => `${s2} ${liveCounts[s2] || 0}->${built[s2] || 0}`).join(' | ')
-+ ` (${gone} of ${liveIds.size} live ids absent from this build: ${regenerated} same product under a new id, ${repriced} same title at a new price, ${expiredNoTrace.length} expired before today, ${untracedActive.length} untraced from active chains, ${untracedOff.length} dropped from paused chains, ${(pct * 100).toFixed(1)}%`;
++ ` (${gone} of ${liveIds.size} live ids absent from this build: ${regenerated} same product under a new id, ${repriced} same title at a new price, ${expiredNoTrace.length} expired before today, ${untracedActive.length} untraced from active chains, ${untracedOff.length} dropped from paused chains, ${carriedCount} carried from the previous read, ${(pct * 100).toFixed(1)}%`;
   const worst = Object.entries(goneByChain).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v} (${((v / liveIds.size) * 100).toFixed(2)}%)`).join(', ');
   // Two percent of live ids with no trace is the line between a catalogue moving on and
   // a chain that broke. Regenerated and repriced ids are reported on their own line and
