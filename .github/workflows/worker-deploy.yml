@@ -56,6 +56,26 @@ jobs:
           printf '%s' "$ALERT_TO" | npx --yes wrangler secret put ALERT_TO
           printf '%s' "$ALERT_FROM" | npx --yes wrangler secret put ALERT_FROM
 
+      # A deploy that reports success while the module it ships does not parse is a step
+      # that lies about the thing it guards. On 24 Dec a commit with a syntax error on
+      # line 1 of worker/admin.js deployed green, and only a separate check caught it.
+      # Every module the worker bundles is parsed here, and a failure stops the deploy.
+      - name: Refuse to deploy a worker that does not parse
+        run: |
+          set -euo pipefail
+          bad=0
+          for f in $(git ls-files 'worker/*.js' 'worker/**/*.js' 'worker/*.mjs' 'worker/**/*.mjs'); do
+            if ! node --check "$f"; then
+              echo "::error file=$f::does not parse - refusing to deploy"
+              bad=1
+            fi
+          done
+          if [ "$bad" -ne 0 ]; then
+            echo "the worker would not parse; nothing was deployed"
+            exit 1
+          fi
+          echo "every worker module parses"
+
       - name: Deploy the Worker
         working-directory: worker
         env:
