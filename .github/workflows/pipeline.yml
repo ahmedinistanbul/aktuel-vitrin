@@ -196,6 +196,13 @@ jobs:
       - name: Chat answer tests
         run: node scripts/tests/assistant.test.mjs
 
+      # The union merge: a row missing from one read stays for one cycle and drops on the
+      # second consecutive miss, a title that reappears under a new id loses to the new
+      # read, and an ended campaign is not a missed read. The rules and their measurement
+      # live in scripts/mergecarry.mjs; this keeps them a gate rather than a comment.
+      - name: Merge carry tests
+        run: node scripts/tests/mergecarry.test.mjs
+
       - name: Pipeline
         if: steps.guard.outputs.skip != 'true'
         env:
