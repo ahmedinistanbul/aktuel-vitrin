@@ -2985,6 +2985,7 @@ console.log(`compare: ${COMPARE_BY_SLUG.size} groups sold by two or more chains 
 // URL of the same product, and a group that loses its second chain stops existing. Both
 // get a 301 from data/compare-redirects.json, which this build extends and keeps, the way
 // data/id-redirects.json keeps an offer's old id.
+{
   // Compare redirects are off in this build, on purpose. The map generated on 23-24 Dec
   // carried an entry that pointed a live page (a 200) at a dead one (a 404) - measured
   // 24 Dec on /compare/lay-s-lay-s-klasik-mega-boy-193-g-4mdjl/ - and it was generated
