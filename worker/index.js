@@ -491,7 +491,12 @@ async function loadChatFor(env, question) {
     // two-letter word is allowed when the index really has it.
     const strip2 = raw.replace(/^(وال|بال|كال|فال|لل|ال)/, '');
     const strip1 = /^[وفبكل]/.test(raw) ? raw.slice(1) : raw;
-    const variants = [...new Set([raw, strip2, strip1])].filter((v) => v.length >= 2);
+    // "للبن" is ل + ال + لبن, and the two-letter strip leaves "بن", which is coffee:
+    // the question was answered with 137 Nescafe rows. When the two-letter strip
+    // leaves a stub, the single-letter strip is the word, so the three-letter
+    // candidates are tried first and a two-letter one only when nothing else hits.
+    const cands = [...new Set([strip2, strip1])].filter((v) => v !== raw);
+    const variants = [raw, ...cands.filter((v) => v.length >= 3), ...cands.filter((v) => v.length === 2)];
     const k = variants.find((v) => idx[v] && idx[v][1]);
     return k ? { key: k, n: Number(idx[k][0]) || 0, rows: idx[k][1] } : null;
   };
