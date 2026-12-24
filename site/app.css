@@ -1057,3 +1057,73 @@ body:has(.nav.open) .rubi-fab{opacity:0;pointer-events:none}
 .rubi-ask a{display:inline-flex;align-items:center;gap:6px;text-decoration:underline;
   text-underline-offset:2px;color:var(--ink)}
 .rubi-ask .rubi-mark{width:14px;height:14px;flex:0 0 auto;color:var(--ink)}
+
+/* ===== the compare table ===== */
+/* These rules already existed in vitrin.css, and the compare page does not load that
+   sheet: it is built as a v1 page and loads app.css, so the table rendered with nothing
+   but the browser's own table rules. Measured at 390: six columns in 358px, the header
+   cells overlapping each other, the rows 125px tall, and the table 362px wide inside a
+   358px box. They live here now, in this sheet's own names. */
+.cmp{margin:16px 0 0;overflow-x:auto}
+.cmp-table{width:100%;border-collapse:collapse;font-size:var(--t-sm)}
+.cmp-table th{text-align:start;font-weight:600;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.cmp-table td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.cmp-table tr.best{background:#F3FBD9}
+.cmp-store{font-weight:600;color:var(--ink)}
+.cmp-flag{font-size:var(--t-sm);background:var(--lime);color:var(--lime-ink);padding:1px 6px;border-radius:999px;font-weight:800}
+.cmp-price b{font-size:15px;color:var(--ink)}
+.cmp-diff{display:block;font-size:var(--t-sm);color:var(--muted)}
+.cmp-read{color:var(--muted);white-space:nowrap}
+.cmp-add{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;border-radius:10px;background:var(--ink);color:#fff;font-weight:600}
+/* The numbers are Latin and the page is not. In an Arabic paragraph the currency mark
+   jumped in front of the price, the unit price read "L/ 54,90" and the minus detached
+   from the discount, at every width. Each of those runs is isolated and left-to-right
+   now, and the header cell takes the same direction so a value still sits under its own
+   heading. Alignment is unchanged: end is the same side it was on before. */
+.cmp-price b,.cmp-table td:nth-child(3),.cmp-table td:nth-child(4),.cmp-table td:nth-child(5),
+.cmp-table th:nth-child(3),.cmp-table th:nth-child(4),.cmp-table th:nth-child(5){direction:ltr;unicode-bidi:isolate}
+.cmp-table td:nth-child(3),.cmp-table td:nth-child(4),.cmp-table td:nth-child(5),
+.cmp-table th:nth-child(3),.cmp-table th:nth-child(4),.cmp-table th:nth-child(5){text-align:end}
+
+/* ---- phone: five columns will not fit 390, so a row becomes a card ----
+   The store and the price are what the page is for, so they keep the size; the unit
+   price, the discount and the last-checked date drop to one small line under them, and
+   the "more than X by Y" note sits under the store it describes instead of inside the
+   price cell. The header row is dropped at this width rather than compressed: each
+   cell now says what it is by where it sits. */
+@media (max-width:640px){
+  .cmp{overflow-x:visible}
+  .cmp-table{display:block;width:100%}
+  .cmp-table thead{display:none}
+  .cmp-table tbody{display:block}
+  .cmp-table tr{display:grid;
+    grid-template-columns:auto auto minmax(0,1fr) auto;
+    grid-template-areas:"store store store price" "diff diff diff price" "unit disc read price" "add add add add";
+    align-items:start;gap:2px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .cmp-table tr.best{padding-inline:10px}
+  .cmp-table td{display:block;padding:0;border:0}
+  .cmp-table td:nth-child(1){grid-area:store;font-size:15px}
+  .cmp-table td.cmp-price{display:contents}
+  .cmp-table td.cmp-price b{grid-area:price;text-align:end;font-size:20px;line-height:1.15;font-weight:800}
+  .cmp-table .cmp-diff{grid-area:diff}
+  .cmp-table td:nth-child(3){grid-area:unit}
+  .cmp-table td:nth-child(4){grid-area:disc}
+  .cmp-table td:nth-child(5){grid-area:read}
+  .cmp-table td:nth-child(6){grid-area:add;margin-top:8px;margin-right:96px}
+  .cmp-table td:nth-child(3),.cmp-table td:nth-child(4),.cmp-table td:nth-child(5){font-size:var(--t-sm);color:var(--muted);white-space:nowrap}
+
+  /* Rubi is fixed to the bottom-right corner on every page, so a button that runs the
+     full width is covered at its right end whenever it sits at the bottom of the screen -
+     measured at 390 the control's left edge is at x291 and the card's right edge at x374.
+     The button stops 13px short of the control instead, at both widths. */
+  .cmp-add{width:100%;min-height:44px}
+}
+
+/* ===== the basket card's button ===== */
+/* The same corner control covers the end of the "add basket to list" button on
+   /baskets/ - measured at 390 the button ends at x360 and the control starts at x291.
+   Only below 640, where the cards are one per row; on a wide screen the control sits
+   under the last card in the grid and a fixed margin would shrink every card's button. */
+@media (max-width:640px){
+  .bbtn{margin-right:82px}
+}
