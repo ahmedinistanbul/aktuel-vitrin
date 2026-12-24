@@ -3085,7 +3085,16 @@ for (const band of [10, 20, 30, 40, 50, 60, 70, 80, 90]) routes.push({ kind: 'de
 // The catalogue decides which stores exist, not the curated list above. A chain we read
 // but never listed (cagri, flormar) had a card on /stores/ and on every store menu, and
 // no page behind it: /store/cagri/ was a 404 while cagri held 5,476 of the 17,792 offers.
-for (const s of ACTIVE_STORES()) routes.push({ kind: 'store', store: s.id });
+for (const s of ACTIVE_STORES()) {
+  // A paused or disabled chain keeps its rows in the catalogue but renders no cards, so
+  // its store page would be a live page with nothing on it. Measured 24 Dec: /store/metro/
+  // answered 200 with 0 cards after metro was paused, while /store/farmasi/, a chain that
+  // was never published, answered 404. An empty page looks like a broken site; a 404 looks
+  // like a shop we do not cover, which is the truth.
+  const cfg = CHAINS_CFG[s.id] || {};
+  if (cfg.paused === true || cfg.enabled === false) continue;
+  routes.push({ kind: 'store', store: s.id });
+}
 console.log(`store routes: ${routes.filter((r) => r.kind === 'store').length} from ${ACTIVE_STORES().length} stores in the catalogue`);
 // Real pages behind the "more" control, so the list is walkable with JavaScript off
 // and every offer is reachable by a link from the page before it.

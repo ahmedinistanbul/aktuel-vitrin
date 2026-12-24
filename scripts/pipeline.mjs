@@ -937,7 +937,13 @@ const deployStep = async () => {
   // endpoint and the admin page read.
   const snap = readJson('data/published.json', { offers: [], freshness: [] });
   const fresh = snap.freshness || [];
-  const stale = fresh.filter((f) => f.stale).map((f) => f.chain);
+  // A paused chain is a decision we made, not a fault: metro sits paused on purpose and
+  // its last read is old by definition, so counting it here would put our own decision in
+  // a list of degradations and teach us to ignore the list. Same distinction the watchdog
+  // needed on 24 Dec.
+  const chainsCfg = readJson('data/chains.json', {}) || {};
+  const isOff = (id) => !!(chainsCfg[id] && (chainsCfg[id].paused === true || chainsCfg[id].enabled === false));
+  const stale = fresh.filter((f) => f.stale && !isOff(f.chain)).map((f) => f.chain);
   writeJson('/tmp/deploy-last.json', {
     id,
     at: new Date().toISOString(),
