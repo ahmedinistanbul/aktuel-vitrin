@@ -209,8 +209,21 @@ export function runForStatus(r) {
     chain: 'pipeline',
     result: bad ? 'failed' : 'ok',
     dry: Boolean(r && r.dry),
-    parsed: steps.some((x) => x.step === 'fetch-parse-validate') ? 'parsed' : '',
-    published: '',
+    // These two were literals: parsed was the word "parsed" and published was always an
+    // empty string, so every run in the log showed "0 published" and the panel looked like
+    // a pipeline that had never published anything. The build step's own line carries the
+    // catalogue total ("N pages, M offers"); that is a measured number, so it is read back
+    // here. When there is no such step the field is null, and the table says so instead of
+    // printing a zero that was never measured.
+    parsed: typeof (r && r.parsed) === 'number' ? r.parsed : null,
+    published: (() => {
+      if (r && typeof r.published === 'number') return r.published;
+      for (const x of steps) {
+        const m = /(\d[\d,]*)\s+pages,\s+(\d[\d,]*)\s+offers/.exec(String((x && x.detail) || ''));
+        if (m) return Number(m[2].replace(/,/g, ''));
+      }
+      return null;
+    })(),
     duration_ms: (r && r.duration_ms) || null,
     problems: failed.map((x) => clip(`${x.step}: ${x.detail || ''}`, 200)),
     // The table shows the short line; the full cause is here, in the same status
