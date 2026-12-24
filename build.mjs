@@ -5419,7 +5419,10 @@ const CAT_LINE_DE = {
 writeFileSync('dist/data/offer-ui.json', JSON.stringify({
   brand: BRAND,
   stores: Object.fromEntries(STORES.map((x) => [x.id, x.name])),
-  cats: Object.fromEntries(CATEGORIES.map((c) => [c.slug, { ar: c.ar, en: c.en, tr: c.tr }])),
+  // Every language the taxonomy names, not three of them: the edge renderer draws the
+  // category page and the offer sentence from this file, and a category it had no name
+  // for came out in English on de, es, fa, fr and ur.
+  cats: Object.fromEntries(CATEGORIES.map((c) => [c.slug, Object.fromEntries(LANGS.filter((l) => c[l]).map((l) => [l, c[l]]))])),
   catLines: CAT_LINE,
 }).replace(/</g, '\\u003c'));
 // The shell every built page carries, for the one page that is no longer built. The
@@ -5515,6 +5518,10 @@ function offerSentence(o, lang) {
   if (lang === 'tr') return `${cat}: ${brand}${o.title}${unit}, ${storeName} marketlerinde ${price}${was}${when}.`;
   if (lang === 'ru') return `${cat}: ${brand}${o.title}${unit} в ${storeName} по цене ${price}${was}${when}.`;
   if (lang === 'fa') return `${cat}: ${brand}${o.title}${unit} در ${storeName} با قیمت ${price}${was}${when}.`;
+  if (lang === 'de') return `${cat}: ${brand}${o.title}${unit} bei ${storeName} für ${price}${was}${when}.`;
+  if (lang === 'fr') return `${cat} : ${brand}${o.title}${unit} chez ${storeName} à ${price}${was}${when}.`;
+  if (lang === 'es') return `${cat}: ${brand}${o.title}${unit} en ${storeName} por ${price}${was}${when}.`;
+  if (lang === 'ur') return `${cat}: ${brand}${o.title}${unit} ${storeName} پر ${price}${was}${when}۔`;
   return `${cat}: ${brand}${o.title}${unit} at ${storeName} for ${price}${was}${when}.`;
 }
 
