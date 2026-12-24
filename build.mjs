@@ -4739,6 +4739,16 @@ const slimAll = data.offers.map((o) => {
   return out;
 });
 writeFileSync('dist/data/page.json', JSON.stringify(slimAll).replace(/</g, '\\u003c'));
+// The offer page is rendered at the edge (functions/_proto.js), so the group an offer
+// belongs to has to be reachable from there: id -> [slug, chains]. 627 groups on 24 Dec,
+// about 90 KB, fetched once per isolate. Without it the offer page can only link to the
+// compare hub, and the reader has to find the product again - which is what shipped
+// until 24 Dec while the built template's compare button went to pages nothing generates.
+writeFileSync('dist/data/compare-of.json', JSON.stringify((() => {
+  const m = {};
+  for (const g of COMPARE_BY_SLUG.values()) for (const o of g.offers) m[o.id] = [g.slug, g.stores.size];
+  return m;
+})()).replace(/</g, '\\u003c'));
 
 // The offers that expire today, by id. The build already leaves out anything that
 // expired before today, so these are the only rows that can go dead between two
