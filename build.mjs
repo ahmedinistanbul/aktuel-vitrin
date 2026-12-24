@@ -4881,6 +4881,12 @@ const meta = {
   offers: data.offers.length,
   stores: byStore,
   categories: data.offers.reduce((m, o) => { const k = o.category || 'other'; m[k] = (m[k] || 0) + 1; return m; }, {}),
+  // The catalogue itself, not the build. Two builds over the same rows carry the same
+  // sha, so "did the data change" is a string compare on this small file instead of a
+  // hash of the whole page or an inference from the build stamp - and the build stamp
+  // moves on every build, including one that reads no shop, so it proves nothing about
+  // the data. data-build is ASSET_V, which is code and images; neither is a catalogue.
+  sha: createHash('sha1').update(JSON.stringify(slimAll)).digest('hex').slice(0, 16),
 };
 writeFileSync('dist/data/meta.json', JSON.stringify(meta));
 // One number, one source, and a build that fails rather than publish two answers. These
