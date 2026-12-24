@@ -5,7 +5,7 @@
 import { bimTabGroups, parseBimCatalog, parseSokList, sokProductLinks, parseTrDateLabel, parseBizimToptan } from '../pipeline/parse.mjs';
 import { SOK_CATEGORY_IDS, classifyBim } from '../pipeline/taxonomy.mjs';
 import { buildBasket, readIntent, writeSummary, fallbackSummary, parseIntentLocal } from './basket.js';
-import { describeBatch, ask, offersFromPacked, IDX_POINTER, STORE_NAME, loadShelves, shelfFor } from './assistant.js';
+import { describeBatch, ask, offersFromPacked, IDX_POINTER, STORE_NAME, loadShelves, shelfFor, shelfPool } from './assistant.js';
 import { LEX, norm, isStop, tokens } from './lexicon.js';
 import { MODEL as MODEL_FOR_DEBUG, textOf } from './basket.js';
 // Price alerts: the store/confirm/stop/send routes and the outbox the pipeline fills.
@@ -1860,20 +1860,21 @@ export default {
       // shelf wins: its own offers replace the word's, and the answer says the word the
       // shopper used.
       const shelf = shelfFor(await loadShelves(env), question);
-      if (shelf && Array.isArray(snap.offers) && snap.offers.length) {
-        const allowed = new Set(shelf.ids || []);
-        const cats = new Set(shelf.cats || []);
-        if (allowed.size || cats.size) {
-          const kept = snap.offers.filter((o) => (allowed.size ? allowed.has(o.id) : cats.has(o.category)));
-          if (kept.length) {
-            snap.offers = kept;
-            snap.total = kept.length;
-          } else {
-            const full = await loadChat(env);
-            const onShelf = full ? (full.offers || []).filter((o) => (allowed.size ? allowed.has(o.id) : cats.has(o.category))) : [];
-            if (onShelf.length) { snap.offers = onShelf; snap.total = onShelf.length; }
-          }
-        }
+      if (shelf) {
+        // The shelf decides which products this question may draw from. Its id list is
+        // only the head of that shelf - the build cuts it at forty rows per name - so
+        // the pool is those ids plus the rows in its categories that carry one of its
+        // Turkish names (assistant.js shelfPool). "عيش" said "8 of 12" while the
+        // catalogue held 28 breads; now it says 28, and every row is still bread.
+        const full = await loadChat(env);
+        const base = full && full.offers && full.offers.length ? full.offers : (snap.offers || []);
+        const pool = shelfPool(base, shelf);
+        // The count is how many offers are on the shelf, not how many the letter file
+        // happened to carry: it holds twelve rows per word, so "عيش" said "8 of 12"
+        // while the catalogue held 45 breads. The rows shown keep the ranking the list
+        // path already does - a plain price sort over the wider pool put Ülker Çizi
+        // cheese crackers first for "جبنة".
+        if (pool && pool.length) snap.total = Math.max(pool.length, (snap.offers || []).length);
       }
       if (snap.words && snap.words.length) {
         const items = snap.offers.slice(0, 8).map((o) => ({

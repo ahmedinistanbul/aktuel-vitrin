@@ -567,10 +567,47 @@ export function shelfFor(doc, question) {
       if (!kt.length) continue;
       if (!kt.every((t) => words.has(t) || words.has(stripArPrefix(t)))) continue;
       const n = kt.length;
-      if (!best || n > best.n || (n === best.n && (g.ids || []).length > (best.g.ids || []).length)) best = { g, n };
+      if (!best || n > best.n) { best = { g, n }; continue; }
+      if (n !== best.n) continue;
+      // Same key length: the narrower shelf is the one being asked about. "بيبي" is a
+      // key of the nappy group (1 category, 37 offers), of "bebek" (8 categories, 178,
+      // toys included) and of "baby" (10 categories, 478). More offers used to win, so
+      // the question came back with a fabric softener and a doll. Fewest categories
+      // first, then fewest offers.
+      const a = (g.cats || []).length, b = (best.g.cats || []).length;
+      if (a < b || (a === b && (g.ids || []).length < (best.g.ids || []).length)) best = { g, n };
     }
   }
   return best ? best.g : null;
+}
+
+// The offers a shelf allows. Its own ids are the answer it was built for; the rows in
+// its categories that carry one of its Turkish names are the rest of the same product,
+// which the build's id list cuts at forty - so "عيش" said "8 of 12" while the
+// catalogue held 28 breads. A shelf whose names agree on more than a handful of
+// categories is not precise (the water shelf carries cosmetics because "su" is inside
+// "Su Nanesi"), and there the ids are the only safe list.
+export function shelfPool(catalogue, shelf) {
+  if (!shelf || !Array.isArray(catalogue)) return catalogue;
+  const ids = new Set(shelf.ids || []);
+  const cats = new Set(shelf.cats || []);
+  if (!ids.size && !cats.size) return catalogue;
+  const onIds = ids.size ? catalogue.filter((o) => ids.has(o.id)) : [];
+  const inCats = cats.size ? catalogue.filter((o) => cats.has(o.category)) : [];
+  if (cats.size > 3) return onIds.length ? onIds : inCats;
+  const names = new Set();
+  for (const n of shelf.tr || []) for (const t of tokens(String(n))) if (t.length >= 3) names.add(t);
+  const merged = onIds.slice();
+  const seen = new Set(merged.map((o) => o.id));
+  if (names.size) {
+    for (const o of inCats) {
+      if (seen.has(o.id)) continue;
+      if (!tokens(String(o.title || '')).some((t) => names.has(t))) continue;
+      seen.add(o.id);
+      merged.push(o);
+    }
+  }
+  return merged.length ? merged : (onIds.length ? onIds : catalogue);
 }
 
 export async function ask(env, snapshot, question, lang, history, prevIds, ctx) {
@@ -582,15 +619,7 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
   // below - dictionary, ranked, fallback, comparison - can only see the shelf.
   const shelves = await loadShelves(env);
   const shelf = shelfFor(shelves, question);
-  let offers = catalogue;
-  if (shelf) {
-    const ids = new Set(shelf.ids || []);
-    const cats = new Set(shelf.cats || []);
-    // The shelf's own offers are the answer; its categories are the fallback for a
-    // shelf the build could not enumerate.
-    const onShelf = catalogue.filter((o) => (ids.size ? ids.has(o.id) : cats.has(o.category)));
-    if (onShelf.length) offers = onShelf;
-  }
+  const offers = shelf ? shelfPool(catalogue, shelf) : catalogue;
   const turns = (history || [])
     .filter((m) => m && typeof m.content === 'string' && m.content.trim())
     .slice(-4)
