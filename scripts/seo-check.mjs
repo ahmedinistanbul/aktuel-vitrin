@@ -9,6 +9,20 @@ import { join } from 'node:path';
 const args = process.argv.slice(2);
 const limit = parseInt((args[args.indexOf('--limit') + 1] || '0'), 10) || 0;
 
+// The origin this build publishes. It was hardcoded to the pages.dev address, which was
+// the origin until 24 Dec 2026: when the canonical moved to oferta.com.tr, every sitemap
+// URL stopped matching that string, so all 283,549 of them were reported as having no
+// page and the gate refused a build that was correct. The build writes the origin it
+// used to dist/data/site.json for the Functions, so the check reads the same fact from
+// the same place instead of keeping a second copy that can go stale.
+const SITE = (() => {
+  try {
+    const j = JSON.parse(readFileSync('dist/data/site.json', 'utf8'));
+    if (j && typeof j.origin === 'string' && /^https?:\/\//.test(j.origin)) return j.origin.replace(/\/+$/, '');
+  } catch { /* no site.json: fall back to the address the site had before the move */ }
+  return 'https://aktuel-vitrin.pages.dev';
+})();
+
 const walk = (dir, out = []) => {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
@@ -58,8 +72,8 @@ for (const f of files) {
       let h = a[1];
       if (!h || h.startsWith('#') || /^(mailto:|tel:|javascript:|data:)/i.test(h)) continue;
       if (/^https?:\/\//i.test(h)) {
-        if (!h.startsWith('https://aktuel-vitrin.pages.dev')) continue;
-        h = h.slice('https://aktuel-vitrin.pages.dev'.length) || '/';
+        if (!h.startsWith(SITE)) continue;
+        h = h.slice(SITE.length) || '/';
       }
       if (!h.startsWith('/')) continue;
       h = h.split('#')[0].replace(/\?.*$/, '');
@@ -165,7 +179,7 @@ try {
   }
   const missing = [];
   for (const u of urls) {
-    const path = u.replace('https://aktuel-vitrin.pages.dev', '').replace(/\?.*$/, '');
+    const path = u.replace(SITE, '').replace(/\?.*$/, '');
     const file = fileFor(path);
     try { statSync(file); } catch { missing.push(path); }
   }
@@ -179,7 +193,8 @@ try {
 // symptom, and it is one line away from the rule that points at the sitemap.
 try {
   const robots = readFileSync('dist/robots.txt', 'utf8');
-  if (!/^Sitemap:\s*https:\/\/aktuel-vitrin\.pages\.dev\/sitemap\.xml\s*$/m.test(robots)) {
+  const sitemapLine = new RegExp('^Sitemap:\\s*' + SITE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '/sitemap\\.xml\\s*$', 'm');
+  if (!sitemapLine.test(robots)) {
     problems.push({ url: '/robots.txt', problem: 'robots.txt has no Sitemap line for this site' });
   }
   if (/^Disallow:\s*\/\s*$/m.test(robots)) problems.push({ url: '/robots.txt', problem: 'robots.txt disallows the whole site' });
