@@ -29,7 +29,19 @@ const DIR = { ar: 'rtl', tr: 'ltr', en: 'ltr', ru: 'ltr' };
 DIR.fa = 'rtl'; DIR.ur = 'rtl'; DIR.de = 'ltr'; DIR.fr = 'ltr'; DIR.es = 'ltr';
 const HTML_LANG = { ar: 'ar', tr: 'tr', en: 'en', ru: 'ru' };
 HTML_LANG.fa = 'fa'; HTML_LANG.ur = 'ur'; HTML_LANG.de = 'de'; HTML_LANG.fr = 'fr'; HTML_LANG.es = 'es';
-const SITE = 'https://aktuel-vitrin.pages.dev';
+// The origin this page declares as itself comes from the build, not from the host the
+// request arrived on: a preview URL or a second host serving the same page must not
+// become its own canonical. Read once per isolate from /data/site.json.
+let SITE = 'https://aktuel-vitrin.pages.dev';
+let SITE_AT = 0;
+async function siteOrigin(env, origin) {
+  if (SITE_AT && Date.now() - SITE_AT < 300000) return SITE;
+  try {
+    const j = await jsonFrom(env, origin, '/data/site.json');
+    if (j && j.origin) { SITE = String(j.origin).replace(/\/+$/, ''); SITE_AT = Date.now(); }
+  } catch (e) { /* keep the last good origin */ }
+  return SITE;
+}
 
 // Dates the way the built pages write them: fmtDate/rangeLabel from build.mjs, with the
 // same month names. The BIM catalogue-week clause is part of the indexed description, so
@@ -285,6 +297,7 @@ export async function protoCategory(request, env, slug, lang, pageNo, plain) {
   const started = Date.now();
   try {
     const origin = new URL(request.url).origin;
+    await siteOrigin(env, origin);
     const counts = await catsCounts(env, origin);
     const total = Number(counts[slug] || 0);
     if (!total) return null;
@@ -408,6 +421,7 @@ export async function protoList(request, env, lang, pageNo, plain) {
   const started = Date.now();
   try {
     const origin = new URL(request.url).origin;
+    await siteOrigin(env, origin);
     const counts = await listCount(env, origin);
     const total = Number(counts.total || 0);
     if (!total) return null;
@@ -561,6 +575,7 @@ export async function protoStore(request, env, storeId, lang, pageNo, plain) {
   const started = Date.now();
   try {
     const origin = new URL(request.url).origin;
+    await siteOrigin(env, origin);
     const counts = await storesCounts(env, origin);
     const total = Number(counts[storeId] || 0);
     if (!total) return null;
@@ -714,6 +729,7 @@ export async function protoOffer(request, env, id, lang, plain) {
   const started = Date.now();
   try {
     const origin = new URL(request.url).origin;
+    await siteOrigin(env, origin);
     const index = await jsonFrom(env, origin, '/data/shards/index.json');
     if (!index) return null;
     const shardNo = index[String(id)];
