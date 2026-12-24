@@ -94,10 +94,20 @@ function eventsFromRun() {
   //    smaller catalogue, so this is the only thing that catches a silent shrink.
   //    Skipped when the run failed: the failure email already carries the numbers.
   if (last && last.ok === false) return out;
+  const CHAINS = read('data/chains.json', {});
   for (const id of Object.keys(before)) {
     const was = before[id] || 0;
     const now = after[id] || 0;
     if (was < 20) continue;
+    // A chain that is paused or disabled in chains.json is meant to be off sale, so
+    // its offers leaving the catalogue is the expected consequence of that decision,
+    // not a data fault. On 24 Dec this emailed "koctas dropped 100% (48 -> 0)" when
+    // the 48 rows left because we paused the chain: the alarm disagreeing with the
+    // decision. A drop is news only while the chain is meant to be live. Skipping the
+    // event also clears its key from the state file, so a real drop after the chain
+    // comes back is not suppressed by the key this one left behind.
+    const cfg = CHAINS[id];
+    if (cfg && (cfg.enabled !== true || cfg.paused === true)) continue;
     if (now >= was * 0.6) continue;
     const pct = Math.round(((was - now) / was) * 100);
     out.push({
