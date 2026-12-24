@@ -89,3 +89,18 @@ in `data/metro.json` while `data/offers.json` had none.
 
 The other way round is fine: a full pipeline run also builds the site, so it
 publishes code changes too.
+
+## Reading a build id after a deploy
+
+The site registers a service worker (`site/sw.js`), and on the first load after a deploy
+it can serve the previous document while it fetches the new one. Measured on 24 Dec 2026,
+right after deploy 7210b471: the first read of `<html data-build>` in a fresh browser
+session returned `5cbff9aa`, the build from two deploys earlier, and a second read seconds
+later returned `a8592d22`, the build that had just shipped.
+
+So a `data-build` read from a fresh session in the first seconds after a deploy can be one
+deploy behind, and a measurement taken then is measuring the old build. Two ways to be sure:
+fetch the page with `cache: 'no-store'` and read the attribute from that response, or wait a
+few seconds and read it again. `curl` is not affected - it has no service worker - which is
+why the two disagreed on 24 Dec and cost twenty minutes of believing a deploy had not
+happened.

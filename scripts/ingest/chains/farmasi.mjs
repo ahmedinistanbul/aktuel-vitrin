@@ -6,6 +6,7 @@
 // What is read here is the shelf price the site prints. Gift cards ("hediye kartı") are
 // in the same sitemap and are not products, so a pid that starts with hdy is dropped.
 // A page with no readable price is skipped and counted, never published with a guess.
+import { readFileSync } from 'node:fs';
 import { classifyBim } from '../../../pipeline/taxonomy.mjs';
 import { decode, trPrice } from '../../../pipeline/parse.mjs';
 import { readSize } from '../packsize.mjs';
@@ -66,11 +67,16 @@ function pageOffer(html, url) {
   };
 }
 
+// The cadence lives in data/chains.json and nowhere else: when a module also carried
+// its own days the two disagreed (migros was Wednesday here and Mon+Thu there), and the
+// due check read one while the freshness report read the other.
+const DAYS = JSON.parse(readFileSync(new URL('../../../data/chains.json', import.meta.url), 'utf8')).farmasi.days;
+
 export default {
   id: 'farmasi',
   name: 'Farmasi',
   source: SITEMAP,
-  days: [0, 3],
+  days: DAYS, // from data/chains.json, the only source of cadence
   async fetchCatalogue() {
     let urls;
     try { urls = productUrls(await get(SITEMAP)); }

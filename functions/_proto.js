@@ -273,7 +273,19 @@ export async function protoCategory(request, env, slug, lang, pageNo, plain) {
     const total = Number(counts[slug] || 0);
     if (!total) return null;
     const pages = Math.max(1, Math.ceil(total / CAT_PAGE));
-    const page = Math.min(Math.max(1, Number(pageNo) || 1), pages);
+    // A page number past the end and page 0 are different addresses. A number that was
+    // valid when it was linked and is not any more keeps its link: 301 to the last page,
+    // so a page that existed yesterday does not become a dead end today. Page 0 is not an
+    // address anyone linked to, so it falls through to the site's own 404. A path whose
+    // page is not a number never reaches this function: the router matches digits only.
+    const asked = pageNo == null || pageNo === '' ? 1 : Number(pageNo);
+    if (!Number.isInteger(asked) || asked < 1) return null;
+    const page = Math.min(asked, pages);
+    if (asked > pages) {
+      const u = new URL(request.url);
+      u.pathname = u.pathname.replace(/\/(\d+)\/?$/, '/' + pages + '/');
+      return Response.redirect(u.toString(), 301);
+    }
     const start = (page - 1) * CAT_PAGE;
     const chunkNo = Math.floor(start / CAT_CHUNK);
     const offset = start % CAT_CHUNK;
@@ -384,7 +396,19 @@ export async function protoList(request, env, lang, pageNo, plain) {
     const total = Number(counts.total || 0);
     if (!total) return null;
     const pages = Math.max(1, Math.ceil(total / CAT_PAGE));
-    const page = Math.min(Math.max(1, Number(pageNo) || 1), pages);
+    // A page number past the end and page 0 are different addresses. A number that was
+    // valid when it was linked and is not any more keeps its link: 301 to the last page,
+    // so a page that existed yesterday does not become a dead end today. Page 0 is not an
+    // address anyone linked to, so it falls through to the site's own 404. A path whose
+    // page is not a number never reaches this function: the router matches digits only.
+    const asked = pageNo == null || pageNo === '' ? 1 : Number(pageNo);
+    if (!Number.isInteger(asked) || asked < 1) return null;
+    const page = Math.min(asked, pages);
+    if (asked > pages) {
+      const u = new URL(request.url);
+      u.pathname = u.pathname.replace(/\/(\d+)\/?$/, '/' + pages + '/');
+      return Response.redirect(u.toString(), 301);
+    }
     const start = (page - 1) * CAT_PAGE;
     const chunkNo = Math.floor(start / CAT_CHUNK);
     const offset = start % CAT_CHUNK;
@@ -397,6 +421,10 @@ export async function protoList(request, env, lang, pageNo, plain) {
     }
 
     const ui = (await jsonFrom(env, origin, '/data/offer-ui.json')) || { brand: {}, stores: {}, cats: {}, catLines: {} };
+    // The store's display name, the way protoStore builds it. Without this line the
+    // first card threw a ReferenceError, protoList caught it and returned null, and every
+    // /page/N/ on the site answered 404 - including the home page's own next-page link.
+    const storeName = (id) => (ui.stores && ui.stores[id]) || id;
     await thumbsMap(env, origin);
     const shell = await shellFor(env, origin);
     const t = T[lang] || T.ar;
@@ -521,7 +549,19 @@ export async function protoStore(request, env, storeId, lang, pageNo, plain) {
     const total = Number(counts[storeId] || 0);
     if (!total) return null;
     const pages = Math.max(1, Math.ceil(total / CAT_PAGE));
-    const page = Math.min(Math.max(1, Number(pageNo) || 1), pages);
+    // A page number past the end and page 0 are different addresses. A number that was
+    // valid when it was linked and is not any more keeps its link: 301 to the last page,
+    // so a page that existed yesterday does not become a dead end today. Page 0 is not an
+    // address anyone linked to, so it falls through to the site's own 404. A path whose
+    // page is not a number never reaches this function: the router matches digits only.
+    const asked = pageNo == null || pageNo === '' ? 1 : Number(pageNo);
+    if (!Number.isInteger(asked) || asked < 1) return null;
+    const page = Math.min(asked, pages);
+    if (asked > pages) {
+      const u = new URL(request.url);
+      u.pathname = u.pathname.replace(/\/(\d+)\/?$/, '/' + pages + '/');
+      return Response.redirect(u.toString(), 301);
+    }
     const start = (page - 1) * CAT_PAGE;
     const chunkNo = Math.floor(start / CAT_CHUNK);
     const offset = start % CAT_CHUNK;

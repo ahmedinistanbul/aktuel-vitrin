@@ -11,7 +11,7 @@ import { readFileSync, writeFileSync, appendFileSync, mkdirSync, rmSync, copyFil
 import { fixBrandUnit, fixDiscount, brandFromTitle, brandKey } from './scripts/ingest/rowrules.mjs';
 import { parseSize, unitPrice } from './pipeline/size.mjs';
 import { freshnessFromDisk } from './scripts/ingest/freshness.mjs';
-import { buildCompareRedirects, compareRedirectRules } from './scripts/compare-redirects.mjs';
+import { compareRedirectRules } from './scripts/compare-redirects.mjs';
 import { dedupeOffers } from './scripts/ingest/dedupe.mjs';
 import { lastReadAt } from './scripts/storepage.mjs';
 import { buildPriceHistory, deltaFor } from './scripts/pricehistory.mjs';
@@ -133,9 +133,24 @@ const ASSET_V = (() => {
   // query unchanged, and the immutable copy in every browser that had loaded the site
   // still winning. A file that has to reach the reader is a file whose change has to move
   // the version, which is the whole point of hashing them.
-  const injected = readdirSync('functions/assets').filter((f) => f.endsWith('.js')).sort().map((f) => 'functions/assets/' + f);
+  // Every function the deployment runs, not only the injected assets. functions/_proto.js
+  // renders /page/N/, /store/<id>/page/N/, the category pages and the offer pages, and a
+  // fix to it left data-build exactly where it was: on 24 Dec the storeName fix shipped in
+  // deploy 03a632d8 and the build id stayed at the previous build's, so the one string that
+  // proves a deploy is live was blind to the file that caused the 404. A file that runs on
+  // a request is a file whose change has to move the version.
+  const walkFunctions = (dir) => {
+    const out = [];
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const p = dir + '/' + e.name;
+      if (e.isDirectory()) out.push(...walkFunctions(p));
+      else if (e.name.endsWith('.js')) out.push(p);
+    }
+    return out;
+  };
+  const functionsJs = walkFunctions('functions').sort();
   return createHash('sha1').update(['site/app.css', 'site/vitrin.css', 'site/app.js', 'site/lexicon.js', 'site/sheets.js', 'site/list.js', 'site/search.js', 'site/consent.js', 'scripts/unitprice.mjs', 'site/chat.css', 'site/sw.js',
-   'site/fonts/manrope-latin.woff2', 'site/fonts/manrope-latin-ext.woff2', 'site/fonts/noto-arabic-400.woff2', 'site/fonts/noto-arabic-700.woff2'].concat(injected)
+   'site/fonts/manrope-latin.woff2', 'site/fonts/manrope-latin-ext.woff2', 'site/fonts/noto-arabic-400.woff2', 'site/fonts/noto-arabic-700.woff2'].concat(functionsJs)
     .map((f) => { try { return readFileSync(f, 'utf8'); } catch { return ''; } }).join('\n')).digest('hex').slice(0, 8);
 })();
 const asset = (f) => `/assets/${f}?v=${ASSET_V}`;
@@ -2664,10 +2679,15 @@ function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead
   // keeps the stylesheet it was built with until its own stage lands.
   const MODERN = ['home', 'store', 'cat', 'search', 'best', 'deals', 'page', 'stores', 'compareHub'].includes(route.kind);
   const linkIn = (l) => (route.kind === 'search' ? staplePath(route.q, l) : pathFor(route, l));
-  const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(SITE + linkIn(l))}">`).join('\n');
+  // The languages this page exists in. A comparison page is built only for the languages
+  // that carry deep routes, so the switcher and the hreflang block named five languages
+  // whose page is a 404. One predicate, derived from LANGS and TOP_ONLY, so a language
+  // added later is either built and listed, or not built and not listed.
+  const pageLangs = route.kind === 'compare' ? COMPARE_LANGS : LANGS;
+  const alts = pageLangs.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(SITE + linkIn(l))}">`).join('\n');
   // hreflang removed: on the offer page every language resolves to the same document
   // with ?lang=, so naming four alternates tells a search engine something untrue.
-  const langLinks = LANGS.map((l) => `<a href="${esc(linkIn(l))}" data-lang-link="1" lang="${l}" ${l === lang ? 'aria-current="true"' : ''}><span class="lg-f">${T[l].switchName}</span><span class="lg-s">${l.toUpperCase()}</span></a>`).join('');
+  const langLinks = pageLangs.map((l) => `<a href="${esc(linkIn(l))}" data-lang-link="1" lang="${l}" ${l === lang ? 'aria-current="true"' : ''}><span class="lg-f">${T[l].switchName}</span><span class="lg-s">${l.toUpperCase()}</span></a>`).join('');
   const readDate = fmtDate(istDayOf(data.generated_at) || '', lang);
   // Only the fields the page's own scripts read: the full offer objects carry three
   // descriptions each and a source URL, and none of that is used in the browser.
@@ -2981,25 +3001,19 @@ console.log(`compare: ${COMPARE_BY_SLUG.size} groups sold by two or more chains 
 // get a 301 from data/compare-redirects.json, which this build extends and keeps, the way
 // data/id-redirects.json keeps an offer's old id.
 {
-  const readJson = (f, fallback) => { try { return JSON.parse(readFileSync(f, 'utf8')) || fallback; } catch { return fallback; } };
-  const prev = readJson('data/compare-keys.json', {});
-  const map = readJson('data/compare-redirects.json', {});
-  const live = {};
-  const offerStore = {};
-  for (const c of COMPARE_BY_SLUG.values()) live[c.slug] = c.offers.map((o) => o.id);
-  for (const o of data.offers) offerStore[o.id] = o.store;
-  const liveStores = Object.fromEntries(ACTIVE_STORES().map((x) => [x.id, 1]));
-  const built = buildCompareRedirects({ prev, map, live, offers: offerStore, stores: liveStores });
-  // The map only grows; 400 slugs is 1,600 rules, which with the offer rules stays inside
-  // the 2,100 a Pages _redirects file allows.
-  const keys = Object.keys(built.map);
-  const kept = keys.length > 400 ? Object.fromEntries(keys.slice(keys.length - 400).map((k) => [k, built.map[k]])) : built.map;
-  writeFileSync('data/compare-redirects.json', JSON.stringify(kept, null, 0));
+  // Compare redirects are off in this build, on purpose. The map generated on 23-24 Dec
+  // carried an entry that pointed a live page (a 200) at a dead one (a 404) - measured
+  // 24 Dec on /compare/lay-s-lay-s-klasik-mega-boy-193-g-4mdjl/ - and it was generated
+  // against a 610-slug catalogue this build no longer has (627). A 301 from a working
+  // page to a dead one costs more than the six addresses it protects, so no rule is
+  // emitted and data/compare-redirects.json is not written. The keys are still recorded
+  // so the map can be rebuilt against this build's own catalogue, with a generator that
+  // refuses to write a pair whose source resolves and whose target does not.
   const nowKeys = {};
   for (const c of COMPARE_BY_SLUG.values()) nowKeys[c.slug] = { ids: c.offers.map((o) => o.id), stores: [...c.stores] };
   writeFileSync('data/compare-keys.json', JSON.stringify(nowKeys, null, 0));
-  COMPARE_REDIRECTS = kept;
-  console.log(`compare redirects: ${Object.keys(kept).length} old group addresses answered (${built.added} new this build)`);
+  COMPARE_REDIRECTS = {};
+  console.log('compare redirects: off in this build - no rule emitted, data/compare-redirects.json not written');
 }
 const COMPARE_T = {
   ar: { title: 'مقارنة بين المتاجر', store: 'المتجر', price: 'السعر', unit: 'سعر الوحدة', disc: 'الخصم', read: 'آخر تحقق', cheapest: 'الأرخص', save: 'أغلى من {s} بـ {d}', add: 'أضف للسلة', unitOnly: 'سعر الوحدة فقط (حجم مختلف)', none: 'مفيش منتج متطابق في أكتر من متجر دلوقتي.' },
@@ -3071,7 +3085,16 @@ for (const band of [10, 20, 30, 40, 50, 60, 70, 80, 90]) routes.push({ kind: 'de
 // The catalogue decides which stores exist, not the curated list above. A chain we read
 // but never listed (cagri, flormar) had a card on /stores/ and on every store menu, and
 // no page behind it: /store/cagri/ was a 404 while cagri held 5,476 of the 17,792 offers.
-for (const s of ACTIVE_STORES()) routes.push({ kind: 'store', store: s.id });
+for (const s of ACTIVE_STORES()) {
+  // A paused or disabled chain keeps its rows in the catalogue but renders no cards, so
+  // its store page would be a live page with nothing on it. Measured 24 Dec: /store/metro/
+  // answered 200 with 0 cards after metro was paused, while /store/farmasi/, a chain that
+  // was never published, answered 404. An empty page looks like a broken site; a 404 looks
+  // like a shop we do not cover, which is the truth.
+  const cfg = CHAINS_CFG[s.id] || {};
+  if (cfg.paused === true || cfg.enabled === false) continue;
+  routes.push({ kind: 'store', store: s.id });
+}
 console.log(`store routes: ${routes.filter((r) => r.kind === 'store').length} from ${ACTIVE_STORES().length} stores in the catalogue`);
 // Real pages behind the "more" control, so the list is walkable with JavaScript off
 // and every offer is reachable by a link from the page before it.
@@ -4313,7 +4336,11 @@ const THUMBS = await (async () => {
   // compared two different units - 15,954 offers against 8,087 page files - and told the
   // picture step the deployment had no room while it had about 7,500 files of it. That is
   // why 6,356 offers read on 22-23 Dec were left without a local thumb.
-  const baseFiles = plannedBaseFiles(budget, (budget && Number(budget.pages)) || 0);
+  // Today's page documents, counted from the route list by the same predicate the page
+  // loop writes them by, so a build that adds pages plans for them before it writes one.
+  const pagesToday = LANGS.reduce((n, l) => n + routes.filter((r) => writesPage(l, r)).length, 0)
+    + LANGS.filter((l) => ONLY.includes(l)).length * LEGAL_PAGES.length;
+  const baseFiles = plannedBaseFiles(budget, pagesToday);
   // Say the number before refusing. A run that dies at the deploy wall after twenty
   // minutes of pictures costs an hour of diagnosis; the projected total on one line
   // says whether the catalogue fits before anything is written.
@@ -4374,6 +4401,21 @@ function checkInlineScripts(html, where) {
 const PHASE0 = Date.now();
 const phase = (name) => console.log(`phase ${name}: ${Math.round((Date.now() - PHASE0) / 1000)}s`);
 phase('pictures');
+// Whether a route becomes a file in a language. The page loop writes by this and the file
+// budget plans by this; while the two were separate the planner counted a different thing
+// from the build and told the picture step there was no room while there was.
+function writesPage(lang, route) {
+  if (route.lang && route.lang !== lang) return false;
+  if (route.kind === 'legal') return false;
+  // Category pages are rendered at the edge (functions/_proto.js, protoCategory) from
+  // data/idx/cat-<slug>-<n>.json for every language, so the files are not written any
+  // more. The routes stay in the list: the sitemap and the internal links read them.
+  if (route.kind === 'cat' || (route.kind === 'page' && route.base === 'cat')) return false;
+  // fa, de, fr, es and ur carry the pages a visitor lands on, plus one page per store and
+  // its pagination. Everything deeper still goes to English in pageShell.
+  if (TOP_ONLY.includes(lang) && !TOP_KINDS.has(route.kind) && !STORE_KIND(route)) return false;
+  return true;
+}
 let pages = 0;
 for (const lang of LANGS) {
   const t = T[lang];
@@ -4381,12 +4423,7 @@ for (const lang of LANGS) {
   setCountLang(lang);
   for (const route of routes) {
     IMG_SEQ = 0; CARD_SEQ = 0;
-    if (route.lang && route.lang !== lang) continue;
-    if (route.kind === 'legal') continue;
-    // Category pages are rendered at the edge (functions/_proto.js, protoCategory) from
-    // data/idx/cat-<slug>-<n>.json for every language, so the files are not written any
-    // more. The routes stay in the list: the sitemap and the internal links read them.
-    if (route.kind === 'cat' || (route.kind === 'page' && route.base === 'cat')) continue;
+    if (!writesPage(lang, route)) continue;
     // A store's page 2..N is drawn at the edge from data/idx/store-<id>-<n>.json, the way
     // a category page already is: the rows are written in the order the build sorts them,
     // so the edge slices the same list the file used to hold. These pages were 5,599 of
@@ -4399,7 +4436,6 @@ for (const lang of LANGS) {
     // deals band, compare, search) still goes to English in pageShell, because a page
     // per brand and per band in five more languages is 1,381 files a language and that
     // does not fit.
-    if (TOP_ONLY.includes(lang) && !TOP_KINDS.has(route.kind) && !STORE_KIND(route)) continue;
     const offers = route.kind === 'search' ? offersFor(route, lang) : sortOffers(offersFor(route));
     let h1 = t.h1, lead = t.lead, title, desc, scope = 'all', body;
     if (route.kind === 'deals') {

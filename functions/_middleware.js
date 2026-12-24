@@ -68,6 +68,19 @@ async function withAlertButton(res, url) {
 
 const LANGS = ['ar', 'tr', 'en', 'ru', 'fa', 'de', 'fr', 'es', 'ur'];
 const DIR = { ar: 'rtl', tr: 'ltr', en: 'ltr', ru: 'ltr', fa: 'rtl', de: 'ltr', fr: 'ltr', es: 'ltr', ur: 'rtl' };
+// The five languages that carry the pages a visitor lands on and nothing deeper. A
+// comparison page is built only for the other four, so /fa/compare/<slug>/ and its four
+// siblings never existed while every comparison page named all nine in its switcher and
+// its hreflang block. Those addresses now land on the page that does exist; the bare path
+// is the Arabic one and always has one. The pattern needs something after /compare, so the
+// bare path cannot match it and there is no loop.
+const TOP_ONLY = ['fa', 'de', 'fr', 'es', 'ur'];
+const TOP_ONLY_COMPARE = /^\/(fa|de|fr|es|ur)\/compare(?:\/(.*))?$/;
+// The 404 documents are built for the four languages that carry deep routes. A path in one
+// of the other five fell back to the root document, which is Arabic and rtl: a French
+// visitor got an Arabic error page with no French way back. English is the error page every
+// reader of this site can work with, and its search box works.
+const OWN_404 = ['ar', 'en', 'tr', 'ru'];
 
 // Every <div class="langsec" data-sec="xx"> in the document, with the offset just past
 // its closing tag. Depth-counted rather than a lazy regex: the sections nest divs.
@@ -153,8 +166,28 @@ export function renderLang(html, lang, origin) {
   return out;
 }
 
+async function withEnglish404(res, url, env) {
+  if (!res || res.status !== 404) return res;
+  const type = res.headers.get('content-type') || '';
+  if (type && !type.includes('text/html')) return res;
+  const lang = (url.pathname.match(/^\/([a-z]{2})(?:\/|$)/) || [])[1] || '';
+  // A path with no language of its own is the site's default, which has its own document.
+  if (!TOP_ONLY.includes(lang) || OWN_404.includes(lang)) return res;
+  const en = await env.ASSETS.fetch(new URL('/en/404', url).toString());
+  if (!en.ok) return res;
+  return new Response(await en.text(), {
+    status: 404,
+    headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' },
+  });
+}
+
 export async function onRequest(context) {
   const url = new URL(context.request.url);
+  // The English comparison page, not the bare one: English is the language the hubs of
+  // those five already send their own links to, so the redirect lands where the reader
+  // would have arrived from the hub, and a German speaker gets a page they can read.
+  const topCompare = url.pathname.match(TOP_ONLY_COMPARE);
+  if (topCompare) return Response.redirect(new URL('/en/compare/' + (topCompare[2] || ''), url).toString(), 301);
   // A prototype route, off unless a /data/ shard set is deployed beside it: the
   // page is rendered from the catalogue instead of read from a built file. It answers
   // nothing on production, where no shards exist, and falls through to the static site.
@@ -171,7 +204,7 @@ export async function onRequest(context) {
   // Everything else is a static page: it leaves through here too, because Rubi's
   // control has to reach the pages that do not load app.js (the alerts page and the
   // prototype pages), and this is the one place every HTML response passes.
-  if (!m) return withAlertButton(await context.next(), url);
+  if (!m) return withEnglish404(await withAlertButton(await context.next(), url), url, context.env);
   const lang = m[1];
   const assetUrl = new URL(`/offer/${m[2]}/`, url);
   const res = await context.env.ASSETS.fetch(new Request(assetUrl.toString(), { headers: context.request.headers }));

@@ -6,6 +6,7 @@
 // itself pages in. Gratis prints a second, lower price on every product ("Gratis
 // Kart ile", Gold/Platinum), but that price needs the loyalty card, so the offer
 // carries the shelf price the store charges everyone.
+import { readFileSync } from 'node:fs';
 import { classifyBim } from '../../../pipeline/taxonomy.mjs';
 import { lira } from '../../../pipeline/parse.mjs';
 
@@ -86,11 +87,16 @@ function toOffer(p) {
   };
 }
 
+// The cadence lives in data/chains.json and nowhere else: when a module also carried
+// its own days the two disagreed (migros was Wednesday here and Mon+Thu there), and the
+// due check read one while the freshness report read the other.
+const DAYS = JSON.parse(readFileSync(new URL('../../../data/chains.json', import.meta.url), 'utf8')).gratis.days;
+
 export default {
   id: 'gratis',
   name: 'Gratis',
   source: BASE,
-  days: [3], // Wednesday
+  days: DAYS, // from data/chains.json, the only source of cadence
   async fetchCatalogue() {
     const seen = new Set();
     const offers = [];

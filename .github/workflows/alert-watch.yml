@@ -19,6 +19,14 @@ on:
     # finish and before the day is old enough for a late run to look like a dead one.
     - cron: '5 6 * * *'
   workflow_dispatch:
+    inputs:
+      # A watchdog with no test mode means every test lands in his inbox: on 24 Dec a
+      # hand dispatch at 09:24 Istanbul sent two real emails about two chains. A dry run
+      # decides and prints the same events, sends nothing and commits nothing.
+      dry:
+        description: 'Decide and print, send nothing, write nothing'
+        type: boolean
+        default: false
 
 concurrency:
   group: alert-watch
@@ -44,13 +52,13 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           ALERT_TO: ${{ secrets.ALERT_TO }}
           ALERT_FROM: ${{ secrets.ALERT_FROM }}
-        run: node scripts/alert.mjs --watch
+        run: node scripts/alert.mjs --watch ${{ inputs.dry && '--dry-run' || '' }}
 
       # The alert log is the only place a failed send names its cause, and it lives in
       # the working tree, so it dies with the runner unless it is committed. The
       # pipeline's own commit step does not include it; this one does.
       - name: Keep the alert log
-        if: always()
+        if: always() && !inputs.dry
         run: |
           git config user.name "aktuel-vitrin-bot"
           git config user.email "bot@users.noreply.github.com"
