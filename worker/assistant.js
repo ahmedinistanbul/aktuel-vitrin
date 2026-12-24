@@ -608,33 +608,25 @@ export function shelfFor(doc, question) {
   return best ? best.g : null;
 }
 
-// The offers a shelf allows. Its own ids are the answer it was built for; the rows in
-// its categories that carry one of its Turkish names are the rest of the same product,
-// which the build's id list cuts at forty - so "عيش" said "8 of 12" while the
-// catalogue held 28 breads. A shelf whose names agree on more than a handful of
-// categories is not precise (the water shelf carries cosmetics because "su" is inside
-// "Su Nanesi"), and there the ids are the only safe list.
+// The offers a shelf allows: exactly the shelf, and nothing else.
+//
+// It used to merge in every row of a shelf's categories whose title carried one of its
+// Turkish names, to recover rows the build's own list cut short. That merge is what
+// defeated the tie-break: the nappy shelf holds 37 offers in one category, "bebek" is in
+// every doll title in that category, and a question that picked the nappy shelf answered
+// 147 dolls. The answer line said 147 for a shelf that holds 37.
+//
+// The build's ids are the whole shelf (it intersects the categories its names agree on,
+// then adds the rows of the other-language names inside those categories), so the pool is
+// the ids. A wider meaning - the Arabic word for baby can mean nappies or dolls - is a
+// second shelf with its own name, never a silent merge into the narrow one.
 export function shelfPool(catalogue, shelf) {
   if (!shelf || !Array.isArray(catalogue)) return catalogue;
   const ids = new Set(shelf.ids || []);
   const cats = new Set(shelf.cats || []);
   if (!ids.size && !cats.size) return catalogue;
-  const onIds = ids.size ? catalogue.filter((o) => ids.has(o.id)) : [];
-  const inCats = cats.size ? catalogue.filter((o) => cats.has(o.category)) : [];
-  if (cats.size > 3) return onIds.length ? onIds : inCats;
-  const names = new Set();
-  for (const n of shelf.tr || []) for (const t of tokens(String(n))) if (t.length >= 3) names.add(t);
-  const merged = onIds.slice();
-  const seen = new Set(merged.map((o) => o.id));
-  if (names.size) {
-    for (const o of inCats) {
-      if (seen.has(o.id)) continue;
-      if (!tokens(String(o.title || '')).some((t) => names.has(t))) continue;
-      seen.add(o.id);
-      merged.push(o);
-    }
-  }
-  return merged.length ? merged : (onIds.length ? onIds : catalogue);
+  if (ids.size) return catalogue.filter((o) => ids.has(o.id));
+  return catalogue.filter((o) => cats.has(o.category));
 }
 
 export async function ask(env, snapshot, question, lang, history, prevIds, ctx) {
