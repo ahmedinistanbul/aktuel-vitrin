@@ -145,6 +145,20 @@ const istanbul = (d = new Date()) => new Date(d.toLocaleString('en-US', { timeZo
 const istDay = (d) => istanbul(d).getDay();
 const istDate = (d) => istanbul(d).toISOString().slice(0, 10);
 
+// The publish packs one index per catalogue, keyed by that catalogue's own
+// generated_at and its deduped row count, and a newer publish does not delete the
+// old pack. So a restore can point the chat back at a version's own pack without
+// building anything - which matters, because packing 18k offers inside a request is
+// the CPU limit this worker has already hit once.
+async function packKeyFor(vs) {
+  try {
+    globalThis.self = globalThis;
+    const { dedupe, indexKey } = await import('./assistant.js');
+    const n = dedupe(vs.offers || []).length;
+    return n ? indexKey(vs.generated_at, n) : null;
+  } catch (e) { return null; }
+}
+
 async function adminData(env) {
   // Six independent keys, one round trip. Read one after another they added their
   // latency to every page view: measured 24 Dec 2026, /admin/data took 11.5-22.5 s
@@ -415,6 +429,25 @@ export async function handleAdmin(req, env, url, RUN_KEY) {
         } else {
           const cur = (await env.DEALS.get('offers:v1', 'json')) || {};
           await env.DEALS.put('offers:v1', JSON.stringify(vs));
+          // Rubi does not read offers:v1. It reads the packed index the pointer names,
+          // and this action used to leave that pointer where it was - so the panel
+          // reported the API and Rubi restored while the chat kept answering from the
+          // newer catalogue. Move the pointer to this version's own pack when it is
+          // still in KV, and say so plainly when it is not.
+          let chat = { moved: false, reason: 'not attempted' };
+          try {
+            const chatKey = await packKeyFor(vs);
+            if (!chatKey) chat = { moved: false, reason: 'this version has no generated_at to key a pack with' };
+            else {
+              const listed = await env.DEALS.list({ prefix: chatKey, limit: 1 });
+              if ((listed.keys || []).some((k) => k.name === chatKey)) {
+                await env.DEALS.put('chat:idx:current', chatKey);
+                chat = { moved: true, key: chatKey };
+              } else {
+                chat = { moved: false, reason: 'this version has no packed index in KV' };
+              }
+            }
+          } catch (e) { chat = { moved: false, reason: String((e && e.message) || e) }; }
           // A revert is the one deliberate second write of offers:v1, so it is
           // recorded where the run history reads: the next pipeline run folds this
           // list into ingest:status, and a reverted state is visible there instead
@@ -426,8 +459,10 @@ export async function handleAdmin(req, env, url, RUN_KEY) {
           } catch (e) { /* the revert itself already landed; the log is the second thing */ }
           result = {
             ok: true, restored: key, generated_at: vs.generated_at, total: vs.offers.length,
-            was: cur.generated_at || null,
-            note: 'API and chat now serve this version. The static pages still show the last deploy until the pipeline rebuilds.',
+            was: cur.generated_at || null, chat,
+            note: chat.moved
+              ? 'API and chat now serve this version. The static pages still show the last deploy until the pipeline rebuilds.'
+              : 'The API serves this version now, but Rubi does not: ' + chat.reason + '. The chat keeps answering from the pack the last publish wrote until the next publish repacks it, so a restore is not a fix for a wrong chat answer today. The static pages follow on the next pipeline build.',
           };
         }
       }
@@ -459,7 +494,7 @@ export async function handleAdmin(req, env, url, RUN_KEY) {
   <p class="muted" id="loadnote"></p>
   <section><h2>Overview</h2><div class="kpis" id="kpis"></div><p class="muted" id="deployline"></p></section>
   <section><h2>Alerts</h2><div id="alerts" class="muted">loading…</div></section>
-  <section><h2>Versions</h2><p class="muted">Every publish is kept as snapshot:&lt;deploy id&gt;. Restoring one puts the API and Rubi back on that catalogue; the static pages follow on the next pipeline build.</p><div style="overflow:auto"><table id="versions"></table></div></section>
+  <section><h2>Versions</h2><p class="muted">Every publish is kept as snapshot:&lt;deploy id&gt;. Restoring one puts the API back on that catalogue, and moves Rubi to it only if that version's packed index is still in KV - the result says which happened; the static pages follow on the next pipeline build.</p><div style="overflow:auto"><table id="versions"></table></div></section>
   <section><h2>Chains</h2><div style="overflow:auto"><table id="chains"></table></div></section>
   <section><h2>Run log (last 50)</h2><div style="overflow:auto"><table id="runs"></table></div></section>
   <section><h2>Cache</h2><p class="muted">Paths withdrawn from the site that must not still be served. The check fetches each path from the live host and looks for withdrawn content.</p>
@@ -538,9 +573,9 @@ async function act(action,chain){
   load();
 }
 async function revert(key,id){
-  if(!confirm('Restore '+id+'? The API and Rubi go back to that catalogue now; the pages follow on the next pipeline build.'))return;
+  if(!confirm('Restore '+id+'?\\n\\nThe API goes back to that catalogue now. Rubi follows only if that version still has its packed index in KV; otherwise it keeps answering from the current pack until the next publish. The pages follow on the next pipeline build.'))return;
   const r=await fetch('/admin/action',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'revert',key})});
-  const j=await r.json(); alert(j.ok?('restored '+id+' ('+j.total+' offers)'):('failed: '+(j.error||'')));
+  const j=await r.json(); alert(j.ok?('restored '+id+' ('+j.total+' offers) - '+(j.chat&&j.chat.moved?'chat index moved to this version too':'chat index NOT moved: '+((j.chat&&j.chat.reason)||'unknown')+', so Rubi still answers from the current pack')):('failed: '+(j.error||'')));
   load();
 }
 async function checkCache(){
