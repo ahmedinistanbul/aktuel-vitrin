@@ -1,91 +1,78 @@
 // The collector has one job above all others: never be the reason a visitor's page
-// fails. So every case here breaks it on purpose - no binding, a database that throws
-// on the call, a write that fails later, a write that never finishes - and the answer
-// must still be 204 and the background promise must still resolve.
+// fails. So every case here breaks it on purpose - no binding, a namespace that throws,
+// a write that fails, a write that never finishes - and the answer must still be 204 and
+// the background promise must still resolve.
+//
+// The store is tested against a real in-memory SQLite, because the queries that count
+// sessions and time on site are the part most likely to be wrong in a way no fake would
+// catch.
 import assert from 'node:assert';
-import { collectTraffic, trafficSummary, sourceOf, dayOf } from '../../worker/traffic.js';
+import { DatabaseSync } from 'node:sqlite';
+import { collectTraffic, trafficSummary, pruneTraffic, sourceOf, dayOf, visitorId, summarize, Traffic } from '../../worker/traffic.js';
 
-const hit = { p: '/', l: 'ar', r: '', t: Date.UTC(2026, 11, 25, 9, 0) };
+const T0 = Date.UTC(2026, 11, 25, 9, 0);
+const hit = { p: '/', l: 'ar', r: '', t: T0 };
 const req = (body = hit, headers = {}) => new Request('https://api.example/api/collect', {
   method: 'POST',
   headers: { 'content-type': 'application/json', 'x-v-ip': '203.0.113.9', 'x-v-ua': 'Mozilla/5.0', ...headers },
   body: JSON.stringify(body),
 });
 
-// 1. No binding at all: the deploy landed before the database, and nothing must break.
+// 1. No binding at all: the deploy landed before the object, and nothing must break.
 let waited = [];
 let res = await collectTraffic(req(), {}, { waitUntil: (p) => waited.push(p) });
 assert.equal(res.status, 204, 'no binding -> 204');
 assert.equal(waited.length, 0, 'no binding -> nothing scheduled');
 
-// 2. A database that throws the moment it is touched.
+// 2. A namespace that throws the moment it is touched.
 waited = [];
-res = await collectTraffic(req(), { TRAFFIC: { prepare() { throw new Error('D1 is down'); } } }, { waitUntil: (p) => waited.push(p) });
-assert.equal(res.status, 204, 'a throwing database -> 204');
-assert.deepEqual((await Promise.allSettled(waited)).map((s) => s.status), ['fulfilled'], 'the write promise never rejects');
+const throwing = { TRAFFIC: { idFromName() { throw new Error('no such namespace'); } } };
+res = await collectTraffic(req(), throwing, { waitUntil: (p) => waited.push(p) });
+assert.equal(res.status, 204, 'a throwing namespace -> 204');
+assert.equal(waited.length, 0, 'nothing was scheduled');
 
 // 3. The realistic failure: the write itself fails after the answer has gone out.
-const later = { prepare: () => ({ bind: () => ({ first: async () => ({ salt: 'fixed-salt' }), run: async () => { throw new Error('write quota exceeded'); } }) }) };
 waited = [];
-res = await collectTraffic(req(), { TRAFFIC: later }, { waitUntil: (p) => waited.push(p) });
+const failing = { TRAFFIC: { idFromName: () => 'id', get: () => ({ fetch: async () => { throw new Error('object unavailable'); } }) } };
+res = await collectTraffic(req(), failing, { waitUntil: (p) => waited.push(p) });
 assert.equal(res.status, 204, 'a failing write -> 204');
 assert.equal((await Promise.allSettled(waited))[0].status, 'fulfilled', 'a failed write is swallowed');
 
-// 4. A slow write must not hold the answer. The response comes back while the write is
-//    still pending, which is the whole point of waitUntil.
+// 4. A slow write must not hold the answer: that is the whole point of waitUntil.
 let release;
 const gate = new Promise((r) => { release = r; });
 let finished = false;
-const slow = { prepare: () => ({ bind: () => ({ first: async () => ({ salt: 'fixed-salt' }), run: async () => { await gate; } }) }) };
+const slow = { TRAFFIC: { idFromName: () => 'id', get: () => ({ fetch: async () => { await gate; return new Response(null, { status: 204 }); } }) } };
 waited = [];
-res = await collectTraffic(req(), { TRAFFIC: slow }, { waitUntil: (p) => waited.push(p.then(() => { finished = true; })) });
+res = await collectTraffic(req(), slow, { waitUntil: (p) => waited.push(p.then(() => { finished = true; })) });
 assert.equal(res.status, 204, 'a slow write -> 204');
 assert.equal(finished, false, 'the answer came back before the write finished');
 release();
 await Promise.allSettled(waited);
 assert.equal(finished, true, 'and the write completed on its own afterwards');
 
-// 5. A healthy write stores exactly one row, with the day and the kind worked out.
-const rows = [];
-const db = {
-  prepare(sql) {
-    return {
-      bind(...args) {
-        return {
-          first: async () => (sql.includes('FROM salts') ? { salt: 'fixed-salt' } : null),
-          run: async () => { if (sql.includes('INSERT INTO hits')) rows.push(args); return { meta: { changes: 1 } }; },
-        };
-      },
-    };
-  },
-};
+// 5. A healthy hit is forwarded once, with the day, the kind and the source worked out.
+const sent = [];
+const capturing = { TRAFFIC: { idFromName: () => 'id', get: () => ({ fetch: async (u, o) => { sent.push(JSON.parse(o.body)); return new Response(null, { status: 204 }); } }) } };
 waited = [];
-res = await collectTraffic(req({ p: '/tr/offer/sok-12345/', l: 'tr', r: 'www.google.com', t: Date.UTC(2026, 11, 25, 9, 0) }), { TRAFFIC: db }, { waitUntil: (p) => waited.push(p) });
+res = await collectTraffic(req({ p: '/tr/offer/sok-12345/', l: 'tr', r: 'www.google.com', t: T0 }), capturing, { waitUntil: (p) => waited.push(p) });
 await Promise.allSettled(waited);
 assert.equal(res.status, 204);
-assert.equal(rows.length, 1, 'one page view -> one row');
-const [day, , vid, path, kind, lang, source] = rows[0];
-assert.equal(day, '2026-12-25', 'the day is the site day, not UTC');
-assert.equal(vid.length, 16, 'the visitor id is a 16-character hash');
-assert.equal(path, '/tr/offer/sok-12345/');
-assert.equal(kind, 'offer', 'an offer path is counted as an offer');
-assert.equal(lang, 'tr');
-assert.equal(source, 'search', 'a Google referrer is search');
+assert.equal(sent.length, 1, 'one page view -> one write');
+assert.equal(sent[0].day, '2026-12-25', 'the day is the site day, not UTC');
+assert.equal(sent[0].kind, 'offer', 'an offer path is counted as an offer');
+assert.equal(sent[0].source, 'search', 'a Google referrer is search');
+assert.equal(sent[0].lang, 'tr');
 
-// 6. A visitor is a hash that cannot be read back: same day and same browser is one
-//    value, a different day is a different value.
-const vidFor = async (ts) => {
-  const seen = [];
-  await collectTraffic(req({ ...hit, t: ts }), { TRAFFIC: { prepare: () => ({ bind: (...a) => ({ first: async () => (a[0] === dayOf(ts) ? { salt: 'day-' + dayOf(ts) } : { salt: 'day-' + dayOf(ts) }), run: async () => { seen.push(a); } }) }) } }, { waitUntil: (p) => seen.push(p) });
-  await Promise.allSettled(seen);
-  const row = seen.find((x) => Array.isArray(x));
-  return row ? row[2] : '';
-};
-const sameDay = await vidFor(Date.UTC(2026, 11, 25, 9, 0));
-const sameDayLater = await vidFor(Date.UTC(2026, 11, 25, 18, 0));
-const nextDay = await vidFor(Date.UTC(2026, 11, 26, 9, 0));
-assert.equal(sameDay, sameDayLater, 'the same browser on the same day is one visitor');
-assert.notEqual(sameDay, nextDay, 'the same browser on another day is not linkable');
+// 6. A visitor is a hash that cannot be read back: same salt is one value, a new day's
+//    salt is a different one.
+const a = await visitorId('salt-25', { ip: '1.2.3.4', ua: 'UA', lang: 'ar' });
+const b = await visitorId('salt-25', { ip: '1.2.3.4', ua: 'UA', lang: 'ar' });
+const c = await visitorId('salt-26', { ip: '1.2.3.4', ua: 'UA', lang: 'ar' });
+assert.equal(a, b, 'the same browser on the same day is one visitor');
+assert.notEqual(a, c, 'the same browser on another day is not linkable');
+assert.equal(a.length, 16);
+assert.ok(!a.includes('1.2.3.4'), 'the address cannot be read out of the value');
 
 // 7. Sources, in the words the panel shows.
 assert.equal(sourceOf({ referer: 'wa.me' }), 'whatsapp');
@@ -103,9 +90,67 @@ assert.equal(sourceOf({ referer: 'example.org' }), 'other');
 assert.equal(dayOf(Date.UTC(2026, 11, 24, 20, 59)), '2026-12-24');
 assert.equal(dayOf(Date.UTC(2026, 11, 24, 21, 30)), '2026-12-25');
 
-// 9. The panel read with no binding says so instead of throwing.
-const none = await trafficSummary({});
-assert.equal(none.ok, false);
-assert.match(none.note, /TRAFFIC/);
+// 9. The object itself, against a real SQLite: four hits, two visitors, three sessions.
+const db = new DatabaseSync(':memory:');
+const sqlOf = (db) => ({
+  exec(query, ...params) {
+    const stmt = db.prepare(query);
+    if (/^\s*(select|with)/i.test(query)) return { toArray: () => stmt.all(...params) };
+    stmt.run(...params);
+    return { toArray: () => [] };
+  },
+});
+const obj = new Traffic({ storage: { sql: sqlOf(db) } });
+const send = (o) => obj.fetch(new Request('https://traffic/hit', { method: 'POST', body: JSON.stringify(o) }));
+const row = (mins, ip, path, lang, source, kind) => ({ ts: T0 + mins * 60000, day: dayOf(T0 + mins * 60000), path, kind, lang, source, ip, ua: 'UA' });
+assert.equal((await send(row(0, '1.1.1.1', '/', 'ar', 'direct', 'page'))).status, 204);
+assert.equal((await send(row(5, '1.1.1.1', '/offer/sok-1/', 'ar', 'whatsapp', 'offer'))).status, 204);
+assert.equal((await send(row(50, '1.1.1.1', '/', 'ar', 'internal', 'page'))).status, 204);
+assert.equal((await send(row(1, '2.2.2.2', '/tr/', 'tr', 'search', 'page'))).status, 204);
 
-console.log('all traffic collector tests passed (4 deliberate breakages, 1 stored row, 9 source cases)');
+const sum = await (await obj.fetch(new Request('https://traffic/summary?days=30'))).json();
+assert.equal(sum.ok, true);
+assert.equal(sum.totals.views, 4, 'four page views');
+assert.equal(sum.totals.uniques, 2, 'two visitors');
+assert.equal(sum.totals.sessions, 3, 'the 45-minute gap starts a new session');
+assert.equal(sum.totals.measuredSessions, 1, 'only one session has more than one hit');
+assert.equal(sum.totals.avgSessionMs, 300000, '5 minutes inside that session');
+assert.equal(sum.totals.avgPageMs, 300000, '5 minutes over (4 views - 3 sessions)');
+assert.equal(sum.today.views, 4, 'all four are today');
+assert.equal(sum.pages.find((p) => p.path === '/').views, 2, 'the home page was opened twice');
+assert.equal(sum.offers[0].path, '/offer/sok-1/', 'the offer page is counted as an offer');
+assert.equal(sum.sources.find((s) => s.source === 'direct').views, 1);
+assert.equal(sum.langs.find((l) => l.lang === 'ar').views, 3);
+
+// 10. The same arithmetic, fed by hand, so a wrong query cannot hide behind a right one.
+const canned = summarize({
+  daily: [{ day: '2026-12-25', views: 10, uniques: 4 }, { day: '2026-12-24', views: 6, uniques: 3 }],
+  sessions: [{ day: '2026-12-25', sessions: 5 }, { day: '2026-12-24', sessions: 4 }],
+  dwell: [{ sessions: 6, ms: 540000 }],
+  pages: [{ path: '/', c: 7 }], offers: [{ path: '/offer/sok-1/', c: 3 }],
+  sources: [{ source: 'whatsapp', c: 9 }], langs: [{ lang: 'ar', c: 12 }],
+  today: [{ views: 10, uniques: 4 }],
+}, { days: 30, today: '2026-12-25' });
+assert.equal(canned.totals.views, 16);
+assert.equal(canned.totals.sessions, 9);
+assert.equal(canned.today.views, 10);
+assert.equal(canned.totals.avgSessionMs, 90000, '540s over 6 measured sessions');
+assert.equal(canned.totals.avgPageMs, 77143, '540s over (16 views - 9 sessions) = 77142.86');
+
+// 11. Reads that fail answer ok:false instead of taking the dashboard down.
+assert.equal((await trafficSummary({})).ok, false);
+const badStatus = { TRAFFIC: { idFromName: () => 'id', get: () => ({ fetch: async () => new Response('no', { status: 500 }) }) } };
+assert.equal((await trafficSummary(badStatus, { fresh: true })).ok, false);
+const broken = { TRAFFIC: { idFromName: () => 'id', get: () => ({ fetch: async () => { throw new Error('D1 unreachable'); } }) } };
+const dead = await trafficSummary(broken, { fresh: true });
+assert.equal(dead.ok, false);
+assert.match(dead.note, /D1 unreachable/);
+
+// 12. Retention, and a prune that cannot throw.
+assert.equal(await pruneTraffic({}), 0);
+assert.equal(await pruneTraffic(broken), 0);
+await obj.fetch(new Request('https://traffic/prune', { method: 'POST' }));
+const after = await (await obj.fetch(new Request('https://traffic/summary?days=30'))).json();
+assert.equal(after.totals.views, 4, 'a prune inside the retention window deletes nothing');
+
+console.log('all traffic collector tests passed (4 deliberate breakages, a real SQLite store, 9 source cases, the panel arithmetic)');

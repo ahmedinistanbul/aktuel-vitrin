@@ -14,7 +14,10 @@ import { handleAlerts, handleAdminAlerts, sendOutbox } from './alerts.js';
 import { moneyTR } from '../pipeline/money.mjs';
 // First-party traffic counting: the collector the Pages middleware posts to, the read
 // the admin panel shows, and the retention sweep the cron runs.
-import { collectTraffic, trafficSummary, pruneTraffic } from './traffic.js';
+import { collectTraffic, trafficSummary, pruneTraffic, Traffic } from './traffic.js';
+// The Durable Object the counts live in, exported from the entry module as wrangler
+// requires for a class declared in another file.
+export { Traffic };
 
 const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: contact@aktuel-vitrin.pages.dev)';
 const BIM_URL = 'https://www.bim.com.tr/Categories/100/aktuel-urunler.aspx';

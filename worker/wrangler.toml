@@ -15,12 +15,16 @@ binding = "AI"
 
 # RUN_KEY lives in a Worker secret now (wrangler secret put RUN_KEY), never in this file.
 
-# First-party traffic counting. The id is written here by worker-deploy.yml from the
-# database name, the same way the KV id is: a public tree carries no account ids.
-[[d1_databases]]
-binding = "TRAFFIC"
-database_name = "oferta-traffic"
-database_id = "__D1_ID__"
+# First-party traffic counting: one Durable Object, one writer, exact numbers, and no
+# account-level API call at deploy time. A D1 database needs the deploy token to carry
+# D1 scope, and it does not: that failure stopped a worker deploy on 25 Dec.
+[[durable_objects.bindings]]
+name = "TRAFFIC"
+class_name = "Traffic"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Traffic"]
 
 [[kv_namespaces]]
 binding = "DEALS"
