@@ -15,6 +15,24 @@
 // unread rows, which are unproven rather than proven full price, and the owner has not
 // said what to do with them. The moment that is decided this becomes an assertion and a
 // failing count stops the build.
+//
+// Read chain by chain on 25 Dec, into each chain's own source file. The unexplained
+// bucket is not one thing and it is not a parser failure:
+//   - the source states no comparison price at all: avon (its own API answers
+//     IsOnSale false with the list price equal to the price), gratis (6 of 6 product
+//     pages sampled carry discountRate 0), carrefoursa, yunus, vatan, onurmarket and
+//     metro (no old price on any row of their files), and the flyer feeds bim, bizim
+//     toptan, decathlon, mediamarkt, hakmarexpress (one price per product);
+//   - the "was" price is not a saving: teknosa has 200 of 238 rows with old == price,
+//     ikea 20 rows with old below the price, farmasi 10 equal, a101 44 with none.
+//
+// The defect this leaves is in the data, not in this file: every reader writes
+// old_price null both when its source states no discount and when it never read one, so
+// the catalogue cannot tell the two apart. Gratis and watsons write null
+// unconditionally, so they cannot report a discount even if their pages show one, and
+// watsons answers a plain fetch with a block. Until a reader records whether its source
+// carries a comparison price at all, "no-comparison" and "unexplained" are a guess about
+// the source rather than a fact about it - and no row may be dropped on that guess.
 import { readFileSync } from 'node:fs';
 import CARD from '../cardprice-shim.mjs';
 import assert from 'node:assert/strict';

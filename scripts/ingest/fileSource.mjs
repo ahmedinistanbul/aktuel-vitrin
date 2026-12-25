@@ -127,6 +127,8 @@ export function loadFileSource({ id, now = new Date(), maxAgeHours = maxAgeHours
       problems.push(`"${title.slice(0, 30)}" without a usable price`);
       continue;
     }
+    // A null below means either "the source states no old price" or "this file was never
+    // read for one" - the catalogue cannot tell them apart (scripts/tests/discount.test.mjs).
     const old = num(it.old_price != null ? it.old_price : it.was);
     const cp = num(it.card_price);
     const cardOf = cp && cp > 0 && cp < price ? cp : null;
