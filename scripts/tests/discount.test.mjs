@@ -6,33 +6,34 @@
 // This file does two things. It pins the classification on fixtures, so the rule cannot
 // drift. And it counts the real catalogue into four buckets, so the number is in every
 // run log instead of in an audit nobody re-runs:
-//   saving        old price above the price: the card carries a saving line
-//   card-price    no saving, but a card price below the shelf price: a named reason
-//   no-comparison the chain states no old price anywhere: a named reason
-//   unexplained   neither, on a chain that does state old prices elsewhere: the gap
+//   saving      old price above the price: the card carries a saving line
+//   card-price  no saving, but a card price below the shelf price: a named reason
+//   no-discount the chain publishes one price, or its reader reads the comparison price
+//               and the source states none for that product: a price, not a gap
+//   unread      the reader cannot see a comparison price, or the source is unverified:
+//               a gap in the reading, and never evidence that the product is full price
 //
-// Unexplained rows are reported, not asserted to zero yet: 3,779 of them are Cagri's
-// unread rows, which are unproven rather than proven full price, and the owner has not
-// said what to do with them. The moment that is decided this becomes an assertion and a
-// failing count stops the build.
+// The chain declares which case it is in, in data/chains.json as "comparison":
+//   read   the source carries a comparison price and the reader maps it
+//   none   the source publishes one price per product
+//   unread the reader cannot see one, or the source is unverified (the default)
+// build.mjs copies that into meta.json so the site filters on the same flag the rule uses.
 //
-// Read chain by chain on 25 Dec, into each chain's own source file. The unexplained
-// bucket is not one thing and it is not a parser failure:
+// Read chain by chain on 25 Dec, into each chain's own source file. The rows that used to
+// be called "unexplained" are not one thing:
 //   - the source states no comparison price at all: avon (its own API answers
-//     IsOnSale false with the list price equal to the price), gratis (6 of 6 product
-//     pages sampled carry discountRate 0), carrefoursa, yunus, vatan, onurmarket and
-//     metro (no old price on any row of their files), and the flyer feeds bim, bizim
-//     toptan, decathlon, mediamarkt, hakmarexpress (one price per product);
+//     IsOnSale false with the list price equal to the price), and the flyer feeds bim and
+//     sok, which publish one price per product;
 //   - the "was" price is not a saving: teknosa has 200 of 238 rows with old == price,
-//     ikea 20 rows with old below the price, farmasi 10 equal, a101 44 with none.
-//
-// The defect this leaves is in the data, not in this file: every reader writes
-// old_price null both when its source states no discount and when it never read one, so
-// the catalogue cannot tell the two apart. Gratis and watsons write null
-// unconditionally, so they cannot report a discount even if their pages show one, and
-// watsons answers a plain fetch with a block. Until a reader records whether its source
-// carries a comparison price at all, "no-comparison" and "unexplained" are a guess about
-// the source rather than a fact about it - and no row may be dropped on that guess.
+//     ikea 20 rows with old below the price, farmasi 10 equal, a101 44 with none;
+//   - the reader cannot see a comparison price at all: gratis writes old_price null
+//     unconditionally although its pages carry normalPrice and a discountRate (6 of 6
+//     sampled at rate 0, so nothing lost there yet), watsons likewise and it blocks a
+//     plain fetch, tarimkredi writes null unconditionally, cagri maps a list price only
+//     when its own discount check passes, and the file-fed chains whose capture reader
+//     never looks for a struck price (carrefoursa, vatan, yunus, onurmarket, metro,
+//     koctas, bizimtoptan, decathlon, mediamarkt) stay unread until their readers say
+//     otherwise. Those are the number that has to come down by reading, not by deleting.
 import { readFileSync } from 'node:fs';
 import CARD from '../cardprice-shim.mjs';
 import assert from 'node:assert/strict';
@@ -46,17 +47,17 @@ const saving = (o) => o.old_price != null && Number(o.old_price) > Number(o.pric
 // repeats that comparison - a second copy is how a card price ends up winning a sort.
 const cardOnly = (o) => !saving(o) && CARD.applies(o);
 
-// A chain "states an old price" when any of its rows carries one above the price. That
-// is a property of the chain, measured from the same catalogue, not a hand-kept list.
-function classify(offers) {
-  const states = new Map();
-  for (const o of offers) if (saving(o)) states.set(o.store, true);
-  const out = { saving: [], card: [], noComparison: [], unexplained: [] };
+// Which case a chain is in comes from data/chains.json, not from a guess over its rows:
+// a chain that discounts one product and not the next cannot be classified by looking at
+// the rows, because a row without an old price looks the same whether the source stated
+// none or the reader never looked. A store the file does not name counts as unread.
+function classify(offers, flagOf) {
+  const out = { saving: [], card: [], noDiscount: [], unread: [] };
   for (const o of offers) {
     if (saving(o)) out.saving.push(o);
     else if (cardOnly(o)) out.card.push(o);
-    else if (!states.get(o.store)) out.noComparison.push(o);
-    else out.unexplained.push(o);
+    else if (flagOf(o.store) === 'unread') out.unread.push(o);
+    else out.noDiscount.push(o);
   }
   return out;
 }
@@ -64,45 +65,72 @@ function classify(offers) {
 // Fixtures: the rule, not the catalogue.
 const row = (store, price, old_price, card_price) => ({ store, price, old_price: old_price ?? null, card_price: card_price ?? null, id: store + price });
 {
+  const flags = { a: 'read', b: 'none', c: 'read', d: 'unread' };
+  const flagOf = (store) => flags[store] || 'unread';
   const got = classify([
     row('a', 10, 20),           // a saving
     row('a', 10, null, 8),      // card price only
     row('a', 10, 10),           // old price equal to the price is not a saving
-    row('b', 10, null),         // chain b states no old price anywhere
-    row('c', 10, null),         // chain c states one elsewhere -> unexplained
+    row('b', 10, null),         // a chain that publishes one price per product
+    row('c', 10, null),         // its reader reads the comparison price; the source states none
     row('c', 10, 20),
-  ]);
+    row('d', 10, null),         // the reader cannot see one: a gap, not a full price
+  ], flagOf);
   check('a saving is a saving', got.saving.length, 2);
   check('a card price below the price is its own reason', got.card.length, 1);
-  check('a chain that states no old price is a reason', got.noComparison.length, 1);
-  // Two rows are the gap: chain c's full price, and chain a's old price that equals its
-  // price - a "was" the same as the price is a full price with a crossed-out line drawn on.
-  check('a full price on a chain that does discount is the gap', got.unexplained.length, 2);
-  check('every offer lands in exactly one bucket', got.saving.length + got.card.length + got.noComparison.length + got.unexplained.length, 6);
+  check('a full price on a chain that publishes one price, or states none, is a price',
+    got.noDiscount.length, 3);
+  check('a row on a chain whose reader cannot see a comparison price is the gap',
+    got.unread.length, 1);
+  check('every offer lands in exactly one bucket',
+    got.saving.length + got.card.length + got.noDiscount.length + got.unread.length, 7);
+  check('a chain declared none never lands in the gap',
+    got.unread.filter((o) => o.store === 'b').length, 0);
+  check('an unread row is never counted as a full price',
+    got.noDiscount.filter((o) => o.store === 'd').length, 0);
+  check('a store the file does not name counts as unread',
+    classify([row('zz', 10, null)], flagOf).unread.length, 1);
   check('an old price equal to the price is not a saving', saving(row('a', 10, 10)), false);
   check('a card price above the price is not a card price', cardOnly(row('a', 10, null, 12)), false);
   check('a card price equal to the price is not a card price', cardOnly(row('a', 10, null, 10)), false);
   check('the renderer decides what a card price is', CARD.applies({ price: 10, card_price: 8 }), true);
 }
 
-// The real catalogue, counted.
+// The real catalogue, counted. The flag comes from data/chains.json, the same file the
+// build copies into meta.json, so the rule, the run log and the site read one answer.
+const CHAINS = JSON.parse(readFileSync(new URL('../../data/chains.json', import.meta.url)));
+const declared = (store) => (CHAINS[store] && CHAINS[store].comparison) || 'unread';
 const offers = JSON.parse(readFileSync(new URL('../../data/offers.json', import.meta.url))).offers;
-const real = classify(offers);
-const byStore = {};
-for (const o of real.unexplained) byStore[o.store] = (byStore[o.store] || 0) + 1;
-const top = Object.entries(byStore).sort((a, b) => b[1] - a[1]).slice(0, 6)
-  .map(([s, n]) => `${s} ${n}`).join(', ');
+const real = classify(offers, declared);
 console.log(`discounts: ${offers.length} offers - ${real.saving.length} with a saving, `
-  + `${real.card.length} with a card price, ${real.noComparison.length} on a chain that states no old price, `
-  + `${real.unexplained.length} unexplained${top ? ` (${top})` : ''}`);
+  + `${real.card.length} with a card price, ${real.noDiscount.length} with no discount stated, `
+  + `${real.unread.length} unread`);
+{
+  const per = {};
+  for (const o of offers) {
+    const r = per[o.store] || (per[o.store] = { flag: declared(o.store), offers: 0, saving: 0, card: 0, noDiscount: 0, unread: 0 });
+    r.offers++;
+  }
+  for (const b of ['saving', 'card', 'noDiscount', 'unread']) for (const o of real[b]) per[o.store][b]++;
+  const rows = Object.entries(per).sort((a, b) => b[1].unread - a[1].unread || b[1].offers - a[1].offers);
+  for (const [st, r] of rows) {
+    console.log(`  ${st.padEnd(13)} ${r.flag.padEnd(6)} ${String(r.offers).padStart(5)} offers: `
+      + `saving ${r.saving}, card ${r.card}, no discount ${r.noDiscount}, unread ${r.unread}`);
+  }
+  check('every chain in the catalogue declares a comparison flag', Object.keys(per).filter((st) => !CHAINS[st]).length, 0);
+  check('every declared flag is one the rule knows',
+    Object.values(CHAINS).filter((c) => !['read', 'none', 'unread'].includes(c.comparison)).map((c) => c.name), []);
+  check('a chain declared none carries no saving row',
+    real.saving.filter((o) => declared(o.store) === 'none').length, 0);
+  check('no unread row is counted as a full price',
+    real.noDiscount.filter((o) => declared(o.store) === 'unread').length, 0);
+}
 
 check('the catalogue splits into the four buckets with nothing lost',
-  real.saving.length + real.card.length + real.noComparison.length + real.unexplained.length, offers.length);
+  real.saving.length + real.card.length + real.noDiscount.length + real.unread.length, offers.length);
 check('every card-price row is one the renderer would show',
   real.card.filter((o) => !CARD.applies(o)).length, 0);
 check('every saving row really has an old price above it',
   real.saving.filter((o) => !(Number(o.old_price) > Number(o.price))).length, 0);
-check('a chain counted as stating no old price has no saving row at all',
-  real.noComparison.filter((o) => saving(o)).length, 0);
 
 console.log(`discount: ${pass} checks passed`);
