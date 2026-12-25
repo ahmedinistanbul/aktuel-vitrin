@@ -25,7 +25,7 @@ const CAT_SLUGS = new Set(CATEGORIES.map((c) => c.slug));
 // the deploy section runs.
 const BIG = { maxBuffer: 64 * 1024 * 1024 };
 import { createHash } from 'node:crypto';
-import { PATHS, readJson, writeJson, readState, writeState, fingerprint, validate, minProductsFor, stillOnSale, lastRuns, runForStatus, isDue, readerDue, readerDueFrom, readerHash, bumpFailure, failureCount, completeness, dropCheck } from './ingest/lib.mjs';
+import { PATHS, readJson, writeJson, readState, writeState, fingerprint, picturesGained, validate, minProductsFor, stillOnSale, lastRuns, runForStatus, isDue, readerDue, readerDueFrom, readerHash, bumpFailure, failureCount, completeness, dropCheck } from './ingest/lib.mjs';
 import { freshnessFromDisk } from './ingest/freshness.mjs';
 import { dedupeOffers } from './ingest/dedupe.mjs';
 import { carryPrevious } from './mergecarry.mjs';
@@ -366,7 +366,12 @@ await step('fetch-parse-validate', async () => {
     const duplicateLinks = cat.duplicates != null ? cat.duplicates : (prev.duplicate_links || 0);
     const cards = cat.cards != null ? cat.cards : (prev.cards || null);
     const fp = fingerprint(live);
-    if (fp === prev.fingerprint && !flag('force')) {
+    // Same rows at the same prices is not always the same catalogue: a read can bring
+    // pictures the last one did not carry (Koctas, 24 Dec: 47 photos at unchanged ids and
+    // prices). The picture count is what the price fingerprint cannot see.
+    const gainedPictures = picturesGained(live, prevPublished);
+    if (gainedPictures) results.push(`${chain.id}: the read carries ${live.filter((o) => o.image).length} pictures, ${prevPublished.filter((o) => o.image).length} published - republishing so the pictures reach the site`);
+    if (fp === prev.fingerprint && !gainedPictures && !flag('force')) {
       // Same catalogue, but we may have learned the chain's total or its card count
       // since the last publish. Keep both, so the completeness gate can compare
       // them - a chain with no published total is proven by cards, not by a number.

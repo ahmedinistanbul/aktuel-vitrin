@@ -84,6 +84,16 @@ export const fingerprint = (offers) => {
   return createHash('sha1').update(parts.join('|')).digest('hex').slice(0, 16);
 };
 
+// The price fingerprint cannot see a picture, and that cost a week of blank cards.
+// Koctas was re-read on 24 Dec with 47 product photos it had not carried on 22 Dec, at
+// the same ids and the same prices: the run called the catalogue unchanged, and the
+// photos never reached the site, so 48 offers sat on the neutral tile until someone
+// counted them by hand. A gain in pictures is always worth a publish; a picture that
+// moves to another address is not a change, which is why this counts pictures rather
+// than comparing their URLs.
+export const picturesGained = (live, published) =>
+  (live || []).filter((o) => o && o.image).length > (published || []).filter((o) => o && o.image).length;
+
 // Every rule here exists because a broken parse must never reach the site.
 // A chain's floor comes from data/chains.json; a small chain that publishes 12
 // real offers is allowed a floor of 10, and the count stays in the run log.
