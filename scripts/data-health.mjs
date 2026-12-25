@@ -77,7 +77,8 @@ for (const o of offers) {
     // a single trailing letter is a unit (g, l, m for metre) or a cut word
     // a lone trailing character is a cut word unless it is a unit (g/l/m) or a
     // closing bracket: "( Törpü - Cımbız - Makas )" is the store's own name.
-    if (last.length === 1 && !/^[glm)]$/i.test(last) && !/^\d$/.test(last)) badName.push(o);
+    // v, w and a are units on a real name ("12 V", "500 w"), not a cut word.
+    if (last.length === 1 && !/^[glmwa)]$/i.test(last) && !/^\d$/.test(last)) badName.push(o);
   }
 
   const old = o.old_price;
