@@ -109,6 +109,7 @@ const T = {
     h1: 'قل ميزانيتك، ونبني لك سلة من عروض هذا الأسبوع',
     lead: 'اكتب ميزانيتك والمدة (يوم، أسبوع، شهر) وسنجمع لك سلة من العروض الحقيقية في الموقع، بأسعارها وروابطها. لا نضيف منتجاً غير موجود ولا سعراً غير منشور.',
     budget: 'الميزانية (₺)', period: 'المدة', day: 'يوم', week: 'أسبوع', month: 'شهر',
+    people: 'عدد الأشخاص',
     placeholder: 'مثال: ٥٠٠ ليرة لأسبوع، بدون لحوم', send: 'ابنِ السلة', thinking: 'أبني السلة…',
     total: 'الإجمالي', budgetWord: 'الميزانية', left: 'باقي', items: 'منتج', leftOut: 'لم يتسع له',
     empty: 'لا توجد منتجات بهذه الميزانية.', needBudget: 'اكتب الميزانية أولاً.',
@@ -122,6 +123,7 @@ const T = {
     h1: 'Tell me your budget, and I build a basket from this week’s offers',
     lead: 'Give a budget and a period (a day, a week, a month) and you get a basket of real offers from this site, with their prices and links. Nothing is added that is not in the catalogue, and no price is invented.',
     budget: 'Budget (₺)', period: 'Period', day: 'Day', week: 'Week', month: 'Month',
+    people: 'People',
     placeholder: 'e.g. 500 lira for a week, no meat', send: 'Build the basket', thinking: 'Building…',
     total: 'Total', budgetWord: 'Budget', left: 'Left', items: 'items', leftOut: 'Did not fit',
     empty: 'Nothing fits that budget.', needBudget: 'Enter a budget first.',
@@ -135,6 +137,7 @@ const T = {
     h1: 'Bütçeni söyle, bu haftanın fırsatlarından sepet kuralım',
     lead: 'Bütçeni ve süreyi (gün, hafta, ay) yaz; sitede yayınlanan gerçek fırsatlardan, fiyatları ve bağlantılarıyla bir sepet kuruyoruz. Katalogda olmayan ürün eklenmez, fiyat uydurulmaz.',
     budget: 'Bütçe (₺)', period: 'Süre', day: 'Gün', week: 'Hafta', month: 'Ay',
+    people: 'Kişi',
     placeholder: 'örn. bir hafta için 500 lira, etsiz', send: 'Sepeti kur', thinking: 'Kuruyorum…',
     total: 'Toplam', budgetWord: 'Bütçe', left: 'Kalan', items: 'ürün', leftOut: 'Sığmayanlar',
     empty: 'Bu bütçeye ürün yok.', needBudget: 'Önce bütçeyi yaz.',
@@ -148,6 +151,7 @@ const T = {
     h1: 'Назовите бюджет — соберём корзину из скидок этой недели',
     lead: 'Укажите бюджет и срок (день, неделя, месяц), и мы соберём корзину из реальных акций сайта, с ценами и ссылками. Продукт, которого нет в каталоге, не добавляем, цену не придумываем.',
     budget: 'Бюджет (₺)', period: 'Срок', day: 'День', week: 'Неделя', month: 'Месяц',
+    people: 'Человек',
     placeholder: 'например: 500 лир на неделю, без мяса', send: 'Собрать корзину', thinking: 'Собираю…',
     total: 'Итого', budgetWord: 'Бюджет', left: 'Остаток', items: 'товаров', leftOut: 'Не поместилось',
     empty: 'Под этот бюджет товаров нет.', needBudget: 'Сначала укажите бюджет.',
@@ -161,6 +165,7 @@ const T = {
     h1: 'Sagen Sie Ihr Budget, und wir bauen einen Korb aus den Angeboten dieser Woche',
     lead: 'Geben Sie ein Budget und einen Zeitraum an (ein Tag, eine Woche, ein Monat) und Sie bekommen einen Korb aus echten Angeboten dieser Seite, mit Preisen und Links. Nichts wird hinzugefügt, was nicht im Katalog steht, und kein Preis wird erfunden.',
     budget: 'Budget (₺)', period: 'Zeitraum', day: 'Tag', week: 'Woche', month: 'Monat',
+    people: 'Personen',
     placeholder: 'z. B. 500 Lira für eine Woche, ohne Fleisch', send: 'Korb bauen', thinking: 'Wird gebaut…',
     total: 'Summe', budgetWord: 'Budget', left: 'Übrig', items: 'Artikel', leftOut: 'Passte nicht',
     empty: 'Für dieses Budget passt nichts.', needBudget: 'Geben Sie zuerst ein Budget ein.',
@@ -174,6 +179,7 @@ const T = {
     h1: 'Donnez votre budget, nous construisons un panier avec les offres de la semaine',
     lead: 'Indiquez un budget et une période (un jour, une semaine, un mois) et vous obtenez un panier d’offres réelles de ce site, avec leurs prix et leurs liens. Rien n’est ajouté qui ne figure au catalogue, et aucun prix n’est inventé.',
     budget: 'Budget (₺)', period: 'Période', day: 'Jour', week: 'Semaine', month: 'Mois',
+    people: 'Personnes',
     placeholder: 'ex. 500 lires pour une semaine, sans viande', send: 'Construire le panier', thinking: 'Construction…',
     total: 'Total', budgetWord: 'Budget', left: 'Reste', items: 'articles', leftOut: 'N’est pas entré',
     empty: 'Rien ne rentre dans ce budget.', needBudget: 'Indiquez d’abord un budget.',
@@ -187,6 +193,7 @@ const T = {
     h1: 'Diga su presupuesto y armamos una cesta con las ofertas de esta semana',
     lead: 'Indique un presupuesto y un periodo (un día, una semana, un mes) y recibe una cesta de ofertas reales de este sitio, con sus precios y enlaces. No se añade nada que no esté en el catálogo ni se inventa ningún precio.',
     budget: 'Presupuesto (₺)', period: 'Periodo', day: 'Día', week: 'Semana', month: 'Mes',
+    people: 'Personas',
     placeholder: 'p. ej. 500 liras para una semana, sin carne', send: 'Armar la cesta', thinking: 'Armando…',
     total: 'Total', budgetWord: 'Presupuesto', left: 'Queda', items: 'artículos', leftOut: 'No entró',
     empty: 'Nada entra en ese presupuesto.', needBudget: 'Escriba primero un presupuesto.',
@@ -200,6 +207,7 @@ const T = {
     h1: 'بودجه‌تان را بگویید، از پیشنهادهای همین هفته سبد می‌بندیم',
     lead: 'بودجه و بازه را بنویسید (یک روز، یک هفته، یک ماه) تا از پیشنهادهای واقعی همین سایت، با قیمت‌ها و پیوندهایشان، سبدی برایتان ببندیم. چیزی که در کاتالوگ نیست اضافه نمی‌شود و هیچ قیمتی ساخته نمی‌شود.',
     budget: 'بودجه (₺)', period: 'بازه', day: 'روز', week: 'هفته', month: 'ماه',
+    people: 'نفر',
     placeholder: 'مثلاً ۵۰۰ لیر برای یک هفته، بدون گوشت', send: 'بساز سبد را', thinking: 'در حال ساختن…',
     total: 'جمع', budgetWord: 'بودجه', left: 'باقی', items: 'کالا', leftOut: 'جا نشد',
     empty: 'با این بودجه چیزی جا نمی‌شود.', needBudget: 'اول بودجه را بنویسید.',
@@ -213,6 +221,7 @@ const T = {
     h1: 'اپنا بجٹ بتائیں، اسی ہفتے کی پیشکشوں سے ٹوکری بناتے ہیں',
     lead: 'بجٹ اور مدت لکھیں (ایک دن، ایک ہفتہ، ایک مہینہ) اور اسی سائٹ کی اصل پیشکشوں سے، اُن کی قیمتوں اور لنکس کے ساتھ، ٹوکری ملے گی۔ جو کیٹلاگ میں نہیں وہ شامل نہیں ہوتا اور کوئی قیمت بنائی نہیں جاتی۔',
     budget: 'بجٹ (₺)', period: 'مدت', day: 'دن', week: 'ہفتہ', month: 'مہینہ',
+    people: 'افراد',
     placeholder: 'مثلاً 500 لیرا ایک ہفتے کے لیے، گوشت کے بغیر', send: 'ٹوکری بنائیں', thinking: 'بن رہی ہے…',
     total: 'کل', budgetWord: 'بجٹ', left: 'باقی', items: 'اشیاء', leftOut: 'جگہ نہ ملی',
     empty: 'اس بجٹ میں کچھ نہیں آتا۔', needBudget: 'پہلے بجٹ لکھیں۔',
@@ -266,6 +275,9 @@ ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${pathFor
         <button type="button" class="chip" data-period="day">${t.day}</button>
         <button type="button" class="chip" data-period="week" aria-pressed="true">${t.week}</button>
         <button type="button" class="chip" data-period="month">${t.month}</button>
+      </div></div>
+      <div class="field"><span>${t.people}</span><div class="chips period" id="people" role="group" aria-label="${t.people}">
+        ${[1, 2, 3, 4, 5, 6].map((n) => `<button type="button" class="chip" data-people="${n}"${n === 1 ? ' aria-pressed="true"' : ''}>${n === 6 ? '6+' : n}</button>`).join('')}
       </div></div>
     </div>
     <div class="sayrow">

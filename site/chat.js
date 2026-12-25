@@ -55,6 +55,15 @@
   }
   function label(l) { return l && (l[LANG] || l.en) || ''; }
 
+  // How many people the basket is for. Without it the only way to say "four" was to
+  // type it in the note, which is also the path where the model wrote the sentence.
+  var people = 1;
+  document.querySelectorAll('[data-people]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      people = Number(b.getAttribute('data-people')) || 1;
+      document.querySelectorAll('[data-people]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    });
+  });
   document.querySelectorAll('[data-period]').forEach(function (b) {
     b.addEventListener('click', function () {
       period = b.getAttribute('data-period');
@@ -144,7 +153,7 @@
     fetch(API + '/api/basket', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ message: text, lang: LANG, budget: b, period: period, history: history.slice(-6), prev_ids: lastIds, deterministic: !text }),
+      body: JSON.stringify({ message: text, lang: LANG, budget: b, period: period, people: people, history: history.slice(-6), prev_ids: lastIds, deterministic: !text }),
     })
       .then(function (r) { return r.json(); })
       .then(function (res) {

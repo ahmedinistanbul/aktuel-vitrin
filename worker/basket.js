@@ -223,7 +223,7 @@ export function buildBasket(offers, opts) {
   };
 
   const pushQty = (o, line, qty) => {
-    const base = o.unit || '1';
+    const base = o.unit || (pieces(o) ? `${pieces(o)} Adet` : '1 Adet');
     picked.push({
       ...o, group: line.group, key: line.key, qty, unit_base: base,
       unit: qty > 1 ? `${base} x ${qty}` : base,
