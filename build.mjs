@@ -5602,6 +5602,11 @@ writeFileSync('dist/data/offer-ui.json', JSON.stringify({
   // for came out in English on de, es, fa, fr and ur.
   cats: Object.fromEntries(CATEGORIES.map((c) => [c.slug, Object.fromEntries(LANGS.filter((l) => c[l]).map((l) => [l, c[l]]))])),
   catLines: CAT_LINE,
+  // The card-price sentence, per language, from the one table in site/cardprice.js. The
+  // offer page is rendered by functions/_proto.js, whose bundle carries only functions/,
+  // so it cannot import that file: the strings travel as data like every other string
+  // the generated page needs.
+  cardNote: Object.fromEntries(LANGS.map((l) => [l, AVCARD.sentence(l)])),
 }).replace(/</g, '\\u003c'));
 // The shell every built page carries, for the one page that is no longer built. The
 // offer page is rendered at the edge now (functions/_proto.js), so the header, its

@@ -22,11 +22,12 @@
 //   6. the full og: and twitter: set.
 // Names and opening lines are read from /data/offer-ui.json, which the build writes from
 // the same tables it uses for the built pages: one source, so the two cannot disagree.
-// The card-price renderer, the same file the browser loads. It owns the nine labels
-// and the nine sentences; this module reads the global it installs rather than keeping
-// a second copy of the owner's wording, which is how two versions of a label appear.
-import '../site/cardprice.js';
-const AVCARD = globalThis.AVCARD || null;
+// The card-price sentence arrives as data from /data/offer-ui.json, which the build
+// writes from the one table in site/cardprice.js. It cannot be imported: the Pages
+// Functions bundle carries only functions/, so a relative import out of it fails at
+// deploy time with "Could not resolve ../site/cardprice.js" - which is exactly how the
+// first version of this page failed (run 51694885388). Data, like every other string
+// the generated page needs.
 
 const LANGS = ['ar', 'en', 'tr', 'ru', 'fa', 'de', 'fr', 'es', 'ur'];
 // The five codes the offer page carries on top of the four the site is built in.
@@ -87,13 +88,15 @@ const SAVE_T = { ar: 'توفير', tr: 'Tasarruf', en: 'Save', ru: 'Эконом
 // card, and the owner's instruction was to publish it and make it clear (24 Dec). It is
 // a sentence on this page, not a badge: this is the page someone checks before driving
 // to the shop, and it must say what the price needs in order to be paid.
-const cardNote = (o, lang) => {
+// The card price, in a full sentence, on the page someone checks before driving to the
+// shop. It is not a saving and never a badge: the sentence says what it is and the amount
+// follows it.
+const cardNote = (o, lang, ui) => {
   const card = Number(o && o.card_price);
   if (!(card > 0) || !(card < Number(o.price || 0))) return '';
-  if (!AVCARD || !AVCARD.pageNote) return '';
-  // pageNote appends the lira sign itself, so it gets the number without one.
-  const num = (v) => { const t = money(v); return t.endsWith(' \u20ba') ? t.slice(0, -2) : t; };
-  return AVCARD.pageNote(o, lang, num);
+  const sentence = ((ui && ui.cardNote) || {})[lang] || ((ui && ui.cardNote) || {}).en;
+  if (!sentence) return '';
+  return `<p class="cardprice-note">${esc(sentence)} <b>${esc(money(card))}</b></p>`;
 };
 
 const fmtDate = (iso, lang) => {
@@ -1030,7 +1033,7 @@ ${head}
     <h1>${esc(o.title)}</h1>
     ${o.brand ? `<div class="brandline">${esc(o.brand)}</div>` : ''}
     <div class="offer-price"><span class="price-big"><span class="num">${esc(money(o.price).replace(' \u20ba', ''))}</span><span class="cur">\u20ba</span></span>${o.old_price && Number(o.old_price) > Number(o.price) ? `<span class="old">${esc(money(o.old_price))}</span><span class="save">\u2212${Math.round((1 - Number(o.price) / Number(o.old_price)) * 100)}%</span><span class="savelira">${esc(SAVE_T[lang] || SAVE_T.en)} ${esc(money(Number(o.old_price) - Number(o.price)))}</span>` : ''}</div>
-    ${cardNote(o, lang)}
+    ${cardNote(o, lang, ui)}
     <button class="btn-add" type="button" data-add="${esc(o.id)}"><span aria-hidden="true">+</span> ${esc(L.add)}</button>
     ${cmp ? `<a class="btn-compare" href="${esc(cmpPath(cmp[0], lang))}">${esc(CMP_TITLE[lang] || CMP_TITLE.en)} <span class="num">${esc(String(cmp[1]))}</span></a>` : ''}
     <a class="btn-share" href="https://wa.me/?text=${esc(encodeURIComponent(`${o.title} \u00b7 ${money(o.price)} \u00b7 ${storeName} \u00b7 ${SITE}${offerPath(o.id)}`))}" target="_blank" rel="noopener nofollow">${esc(L.share)}</a>

@@ -90,6 +90,11 @@ jobs:
           cp site/app.css proto-dist/assets/ 2>/dev/null || true
           cp site/chat.css proto-dist/assets/ 2>/dev/null || true
           ls -la proto-dist/assets
+      # The bundle carries functions/ and nothing else, so an import that reaches out of
+      # it resolves on a disk that has the rest of the repo and fails right here. This is
+      # the check that would have caught ../site/cardprice.js before the deploy did.
+      - name: Every function import resolves inside the bundle
+        run: node scripts/check-functions.mjs
       - name: Deploy the preview branch
         # Deployed from inside the output directory with functions/ beside the assets:
         # that is the layout wrangler compiles Pages Functions from. Deploying the

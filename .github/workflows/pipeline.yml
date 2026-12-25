@@ -256,6 +256,12 @@ jobs:
       - name: Farmasi read tests
         run: node scripts/tests/farmasi.test.mjs
 
+      # The Pages Functions bundle carries only functions/. An import that reaches
+      # outside it resolves in Node and fails at deploy time, which is how the card-price
+      # page shipped a red build: "Could not resolve ../site/cardprice.js".
+      - name: Functions bundle check
+        run: node scripts/check-functions.mjs
+
       - name: Pipeline
         if: steps.guard.outputs.skip != 'true'
         env:

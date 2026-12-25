@@ -156,16 +156,18 @@ const tags = [...buildSrc.matchAll(/<script src="\$\{asset\('cardprice\.js'\)\}"
 check('both page templates load the renderer', tags.length, 2);
 const appTags = [...buildSrc.matchAll(/<script src="\$\{asset\('app\.js'\)\}" defer><\/script>/g)].map((m) => m.index);
 check('the renderer loads before app.js on every page', tags.filter((t) => appTags.some((a) => a > t)).length, 2);
-check('functions/_proto.js imports the renderer', /import '\.\.\/site\/cardprice\.js';/.test(files.find((f) => f.rel === 'functions/_proto.js').src), true);
 
-// 5f. And it works at runtime: the offer page's module is imported here, so a bundle
-// that drops the side effect or a UMD that cannot find its root fails this test rather
-// than the offer page.
-const proto = await import('../../functions/_proto.js');
-check('functions/_proto.js exports its routes', typeof proto.protoOffer, 'function');
-check('the import installed the card-price table', typeof globalThis.AVCARD, 'object');
-check('the table answers the owner\'s Arabic label', globalThis.AVCARD && globalThis.AVCARD.label('ar'), 'سعر الكارت');
-check('the table answers the Arabic sentence', globalThis.AVCARD && globalThis.AVCARD.sentence('ar'), 'سعر الكارت: يُدفع هذا السعر ببطاقة المتجر، وهو ليس عرضاً ولا خصماً.');
+
+// 5f. And the offer page can actually get the sentence where it runs. The Functions
+// bundle carries only functions/, so the first version of this page failed at deploy
+// time with "Could not resolve ../site/cardprice.js" while every Node test passed. The
+// sentence now travels as data: the build writes it into /data/offer-ui.json from the
+// one table, and the page reads that file.
+const protoSrc = files.find((f) => f.rel === 'functions/_proto.js').src;
+const escaping = [...protoSrc.matchAll(/^\s*import\s+[^'"]*['"](\.\.[^'"]+)['"]/gm)].map((m) => m[1]);
+check('functions/_proto.js imports nothing from outside the bundle', escaping, []);
+check('the offer page reads the sentence from the data file', /ui\.cardNote|cardNote\)\s*\|\|/.test(protoSrc) && /\(ui && ui\.cardNote\)/.test(protoSrc), true);
+check('and the build writes it there from the one table', /cardNote: Object\.fromEntries\(LANGS\.map\(\(l\) => \[l, AVCARD\.sentence\(l\)\]\)\)/.test(buildSrc), true);
 
 if (fail.length) {
   console.log(`cardprice: ${pass} passed, ${fail.length} FAILED`);
