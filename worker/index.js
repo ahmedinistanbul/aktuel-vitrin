@@ -5,7 +5,7 @@
 import { foldWord, idxBucket, idxShard, indexRows, shelfIdsFor, shelfFirst } from './searchindex.js';
 import { bimTabGroups, parseBimCatalog, parseSokList, sokProductLinks, parseTrDateLabel, parseBizimToptan } from '../pipeline/parse.mjs';
 import { SOK_CATEGORY_IDS, classifyBim } from '../pipeline/taxonomy.mjs';
-import { buildBasket, readIntent, writeSummary, fallbackSummary, parseIntentLocal } from './basket.js';
+import { buildBasket, readIntent, writeSummary, fallbackSummary, parseIntentLocal, parsePeople } from './basket.js';
 import { describeBatch, ask, offersFromPacked, IDX_POINTER, STORE_NAME, loadShelves, loadShelfIds, shelfFor, shelfPool } from './assistant.js';
 import { LEX, norm, isStop, tokens } from './lexicon.js';
 import { MODEL as MODEL_FOR_DEBUG, textOf } from './basket.js';
@@ -1612,6 +1612,7 @@ function reinforce(intent, message) {
   if (/atıştırma|atistirma|snack|سناك/.test(t)) { if (!out.drop_groups.includes('snacks')) out.drop_groups.push('snacks'); }
   if (/kahvaltı|kahvalti|breakfast|فطار|إفطار/.test(t)) { if (!out.add_groups.includes('dairy')) out.add_groups.push('dairy'); }
   if (/etsiz|et yok|no meat|بدون لحوم|بدون لحم/.test(t)) { if (!out.avoid.includes('meat-deli')) out.avoid.push('meat-deli'); }
+  if (!out.people) out.people = parsePeople(message);
   return out;
 }
 
@@ -1941,13 +1942,14 @@ export default {
       intent = reinforce(intent, message);
       const budget = Number((intent && intent.budget) || body.budget) || 0;
       const period = (intent && intent.period) || body.period || 'week';
+      const people = Math.min(12, Math.max(1, Math.round(Number((intent && intent.people) || body.people) || 1)));
       const avoid = Array.isArray(intent && intent.avoid) ? intent.avoid : [];
       const cheaper = !!(intent && intent.cheaper);
       const only_store = (intent && intent.only_store) || null;
       const add_groups = Array.isArray(intent && intent.add_groups) ? intent.add_groups : [];
       const drop_groups = Array.isArray(intent && intent.drop_groups) ? intent.drop_groups : [];
       const prev_ids = Array.isArray(body.prev_ids) ? body.prev_ids : [];
-      const basket = buildBasket(snap.offers, { budget, period, avoid, cheaper, only_store, add_groups, drop_groups, prev_ids });
+      const basket = buildBasket(snap.offers, { budget, period, people, avoid, cheaper, only_store, add_groups, drop_groups, prev_ids });
       basket.generated_at = snap.generated_at;
       if (!basket.budget) return json({ ok: true, ai, basket, summary: '', need_budget: true });
       if (!basket.items.length) {
@@ -2109,7 +2111,7 @@ export default {
           return json({ ok: true, mode: 'basket', answer: REFRESHING[lang] || REFRESHING.en, items: [], model: false, generated_at: null });
         }
         const basket = buildBasket(liveOffers(full), {
-          budget, period, avoid: intent.avoid, cheaper: intent.cheaper, only_store: intent.only_store,
+          budget, period, people: intent.people || parsePeople(question), avoid: intent.avoid, cheaper: intent.cheaper, only_store: intent.only_store,
           add_groups: intent.add_groups, drop_groups: intent.drop_groups,
           prev_ids: Array.isArray(body.prev_ids) ? body.prev_ids : [],
         });
