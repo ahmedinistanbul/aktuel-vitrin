@@ -2774,7 +2774,7 @@ function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead
   // entries on each of 917 brand pages were 404s, 4,585 links a visitor could click,
   // measured 25 Dec. A language a page is not built in is not offered.
   const pageLangs = route.kind === 'compare' ? COMPARE_LANGS
-    : route.kind === 'brand' ? LANGS.filter((l) => writesPage(l, route))
+    : route.kind === 'brand' || route.kind === 'catalog' ? LANGS.filter((l) => writesPage(l, route))
     : LANGS;
   const alts = pageLangs.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(SITE + linkIn(l))}">`).join('\n');
   // hreflang removed: on the offer page every language resolves to the same document
@@ -2961,7 +2961,7 @@ ${NAV_TOGGLE(lang)}</div></header>`}
     <div class="rail__h">${esc(t.stores)} <span>${countTR(ACTIVE_STORES().length)}</span></div>
     <div class="chk" role="checkbox" aria-checked="true" data-f-store=""><span class="chk__box"></span>${esc(t.allOffers)}<span class="chk__n num">${countTR(data.offers.length)}</span></div>
     ${ACTIVE_STORES().map((st) => `<div class="chk" role="checkbox" aria-checked="false" data-f-store="${esc(st.id)}"><span class="chk__box"></span>${esc(st.name)}<span class="chk__n num">${countTR(data.offers.filter((o) => o.store === st.id).length)}</span></div>`).join('')}
-    <div class="rail__block">
+    <div class="rail__block" id="cats">
       <div class="rail__h">${esc(t.categories)} <span>${countTR(topCats.length)}</span></div>
       ${topCats.map((c) => `<div class="chk" role="checkbox" aria-checked="false" data-f-cat="${esc(c.slug)}"><span class="chk__box"></span><a class="chk__link" href="${esc(pathFor({ kind: 'cat', slug: c.slug }, lang))}">${esc(c[lang])}</a><span class="chk__n num">${countTR(catCounts[c.slug])}</span></div>`).join('')}
     </div>`}
@@ -2984,7 +2984,7 @@ ${NAV_TOGGLE(lang)}</div></header>`}
   ${MODERN || !isHome ? '' : `<div class="chips dealrow">${[30, 40, 50].map((b) => `<a class="chip" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `خصم \u2066${b}%\u2069 وأكثر` : lang === 'tr' ? `%${b} ve üzeri` : lang === 'ru' ? `скидка ${b}% и больше` : lang === 'de' ? `${b} % Rabatt und mehr` : lang === 'fr' ? `à partir de ${b} % de remise` : lang === 'es' ? `${b}% de descuento o más` : lang === 'ur' ? `\u2066${b}%\u2069 یا زیادہ رعایت` : lang === 'fa' ? `تخفیف \u2066${b}%\u2069 و بیشتر` : `${b}% off and more`)}</a>`).join('')}</div>`}
   ${MODERN || !isHome ? '' : `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi"${isHome ? ' aria-controls="rubi-sheet"' : ''}><span class="rubi-badge" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>`}
   ${(BLOCKED_PAGE || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets' || scope === 'stores' || scope === 'compareHub' || scope === 'compare') || scope === 'catalog' ? '' : `<div class="${MODERN ? 'shead' : 'sectrow'}"><h2 class="${MODERN ? 'h2' : ''}">${esc(t.allOffers)}${MODERN ? ` <span class="shead__count num">${countTR((allOffers || offers).length)}</span>` : ''}</h2>${MODERN ? `<button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet">${esc(t.filter)}</button><div class="sorts" role="group" aria-label="${esc(t.sortBy)}">${[['smart', t.sortSmart], ['disc', t.sortDisc], ['asc', t.sortAsc], ['desc', t.sortDesc]].map(([k, lab], i) => `<button type="button" data-sort="${k}"${i === 0 ? ' aria-current="true"' : ''}>${esc(lab)}</button>`).join('')}</div>` : `<span class="sortnote">${esc(t.sortSmart)}</span>`}</div>`}
-  ${NO_LIST ? '' : (first.length ? `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => (MODERN ? cardModern : cardHTML)(o, lang, { link: scope === 'catalog' ? OFFER_BY_ID.has(o.id) : true })).join('\n')}</div>` : `<div class="empty empty-page"><p><b>${esc(t.noOffersHere || t.empty)}</b></p><p>${esc(t.noOffersHint || '')}</p><p><a class="chip" href="${esc((lang === 'ar' ? '' : '/' + lang) + '/category/')}">${esc(t.categories)}</a> <a class="chip" href="${esc(pathFor({ kind: 'home' }, lang))}">${esc(t.allOffers)}</a></p></div>`)}
+  ${NO_LIST ? '' : (first.length ? `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => (MODERN ? cardModern : cardHTML)(o, lang, { link: scope === 'catalog' ? OFFER_BY_ID.has(o.id) : true })).join('\n')}</div>` : `<div class="empty empty-page"><p><b>${esc(t.noOffersHere || t.empty)}</b></p><p>${esc(t.noOffersHint || '')}</p><p><a class="chip" href="${esc(pathFor({ kind: 'home' }, lang) + '#cats')}">${esc(t.categories)}</a> <a class="chip" href="${esc(pathFor({ kind: 'home' }, lang))}">${esc(t.allOffers)}</a></p></div>`)}
   ${NO_LIST ? '' : `<div id="empty" class="empty" style="display:none"><p id="empty-msg">${esc(t.noResults)}</p><button class="chip" type="button" data-clear="all">${esc(t.clearAll)}</button></div>`}
   ${(BLOCKED_PAGE || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets' || scope === 'stores' || scope === 'compareHub' || scope === 'compare') || scope === 'catalog' ? '' : `<div class="count" id="count">${esc(t.shown.replace('{n}', countTR(Math.min(40, offers.length))).replace('{m}', countTR((allOffers || offers).length)))}</div>
   <div class="more"><button id="more-btn" type="button">${esc(t.loadMore)}</button>${moreRoute ? `<noscript><style>.morelink{display:inline-block}</style></noscript><a class="morelink" href="${esc(pathFor(moreRoute, lang))}" rel="next">${esc(t.loadMore)}</a>` : ''}</div>`}
@@ -5474,7 +5474,7 @@ for (const route of routes) {
   // The same list the page itself offers: a brand page's alternates named the five
   // top-only languages, whose URLs answer 404.
   const langs = route.kind === 'compare' ? COMPARE_LANGS
-    : route.kind === 'brand' ? LANGS.filter((l) => writesPage(l, route))
+    : route.kind === 'brand' || route.kind === 'catalog' ? LANGS.filter((l) => writesPage(l, route))
     : LANGS;
   // A staple page in Arabic keeps its own word in the path (/search/حليب/), and a raw
   // Arabic path inside <loc> is not a URL a sitemap consumer will fetch: measured on
@@ -6295,7 +6295,7 @@ for (const route of routes) {
   // The same list the page itself offers: a brand page's alternates named the five
   // top-only languages, whose URLs answer 404.
   const langs = route.kind === 'compare' ? COMPARE_LANGS
-    : route.kind === 'brand' ? LANGS.filter((l) => writesPage(l, route))
+    : route.kind === 'brand' || route.kind === 'catalog' ? LANGS.filter((l) => writesPage(l, route))
     : LANGS;
   // A staple page in Arabic keeps its own word in the path (/search/حليب/), and a raw
   // Arabic path inside <loc> is not a URL a sitemap consumer will fetch: measured on

@@ -36,4 +36,33 @@ check('a fridge stays an appliance', cat('electronics', 'Buzdolabı No Frost 400
 check('a bag of pickles stays food',
   cat('fruits-vegetables', 'Aysan Plastik Torba Salatalık Turşusu 700 gr'), 'fruits-vegetables');
 
+// The same rule read on the other side, found by the visitor gate on 25 Dec: 20 rows whose
+// name contradicted the aisle they were published under. A cologne is not a lemon, a body
+// lotion is not the pantry, a laundry detergent named after vinegar is not a drink, and a
+// bag of crisps is a snack wherever the chain filed it.
+check('a lemon cologne is personal care, not fruit',
+  cat('fruits-vegetables', 'Eyüp Sabri Tuncer Limon Kolonyası 400 ml'), 'personal-care');
+check('a cocoa body lotion is personal care, not the pantry',
+  cat('pantry', 'Nivea Kakao Vücut Losyonu 200 Ml'), 'personal-care');
+check('a foot lotion is personal care, not a drink',
+  cat('drinks', 'Fusswohl Ayak Bakım Losyonu Çay Ağacı Yağı İçerikli 75 ml'), 'personal-care');
+check('a laundry detergent named after vinegar is cleaning',
+  cat('drinks', 'Rinso Toz Çamaşır Deterjanı Beyaz Sirke ve Çamaşır Soda 8 Kg'), 'cleaning');
+check('a bag of crisps in personal care is a snack',
+  cat('personal-care', 'Patos Taco Baharatlı Mısır Cipsi 185 G'), 'snacks');
+check('"Taco" in a name is not the hairband word',
+  cat('personal-care', 'Ülker Go Ahead Protein Cipsi Taco Aromalı 55 g'), 'snacks');
+
+// And the cases the new words must not claim.
+check('a baby cologne stays in the baby aisle',
+  cat('baby-kids', 'Dalin Bebek Kolonyası Çiçek Bahçesi 150 ml'), 'baby-kids');
+check('a bag of frozen fries is not a bag of crisps',
+  cat('frozen', 'SuperFresh Patates Cips Kesim Patates 400 G'), 'frozen');
+check('a pan for crisps is not a bag of crisps',
+  cat('home-living', 'Mehtap Granit Cips Tencere 22 cm'), 'home-living');
+check('a lotioned tissue stays paper',
+  cat('paper', "Selpak Losyonlu Mendil 10'lu"), 'paper');
+check('a dish soap named after lotion stays cleaning',
+  cat('cleaning', 'Pril Losyon Aloe Vera 1.405 L'), 'cleaning');
+
 console.log(`category: ${pass} checks passed`);

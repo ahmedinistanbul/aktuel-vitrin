@@ -301,7 +301,11 @@ const META_OVERRIDE = [
   // "DİŞ FIRÇA", which would also claim a "diş fırçalık" (a holder, home) and a baby
   // brushing set (baby-kids): measured 25 Dec, those three rows were the over-fire.
   ['personal-care', ['SAÇ BOYASI', 'S.BOYA', 'KOLESTON', 'EXCELLENCE CREME', 'PALETTE DELUXE', 'DİŞ FIRÇASI', 'DİŞ FIRÇASO',
-    'DİŞ MACUNU', 'ŞARJLI DİŞ', 'GÖZ KALEMİ', 'LIP OIL', 'EDP', 'EDT', 'PARFÜM', 'TOKA', 'TAÇ', 'GILLETTE',
+    'DİŞ MACUNU', 'ŞARJLI DİŞ', 'GÖZ KALEMİ', 'LIP OIL', 'EDP', 'EDT', 'PARFÜM', 'TOKA', 'GILLETTE',
+    // "TAÇ" was a hairband, and the suffix allowance that lets "taç" answer to "tacı"
+    // also let it answer to "TACO": four bags of crisps were filed under personal care
+    // because their name said "Taco". The hairband is named in full instead.
+    'SAÇ TACI',
     'MASKESİ', 'MEDICUBE', 'KOZMETİK']],
   // A bag is not what is printed on it. "Sera Çöp Torbası Büzgülü Büyük Limon" is a lemon-
   // scented rubbish bag and it sat in fruit and veg because of "Limon", and a fridge bag
@@ -317,6 +321,16 @@ const META_OVERRIDE = [
   ['toys', ['OYUN HAMURU', 'PLAY-DOH', 'OYUNCAK']],
 ];
 
+// Read before the aisle, after the chains' own override table. A row whose name says what
+// it is does not need the aisle to agree. "Cips kesim patates" is a bag of frozen fries,
+// not a bag of crisps, so the frozen forms are named and left where they are.
+const OBJECT_OVERRIDE = [
+  ['personal-care', ['KOLONYA', 'VÜCUT LOSYON', 'AYAK BAKIM LOSYON']],
+  ['cleaning', ['DETERJAN', 'ÇAMAŞIR SUYU']],
+  ['snacks', ['CİPS', 'CIPS', 'CHIPS']],
+];
+const FROZEN_FORM = /KESIM|DONUK|DONDURULMUS|TENCERE|TAVA|KASE/;
+
 export function normalizeCategory(raw, title, store) {
   const r = String(raw == null ? '' : raw).trim();
   const t = ' ' + foldTr(decodeEnt(title)) + ' ';
@@ -328,6 +342,20 @@ export function normalizeCategory(raw, title, store) {
   // charge. A title that names the product decides those, whatever the aisle says.
   for (const [slug, words] of META_OVERRIDE) {
     for (const w of words) if (hasWordStem(t, w)) return slug;
+  }
+  // The object in the name decides a row the aisle filed by its scent or its ingredient:
+  // "Limon Kolonyası" is a cologne, not a lemon; "Kakao Vücut Losyonu" is a lotion, not
+  // the pantry; a laundry detergent named after vinegar is still a detergent. The words
+  // are the object, never the flavour, so they are read before the aisle is trusted.
+  // Measured 25 Dec against the 19,910 live rows: 25 rows move, each one to where a
+  // shopper would look for it.
+  if (mapped !== 'baby-kids') {
+    // A parent looks for a baby's cologne and lotion in the baby aisle, so a name that
+    // says "Bebek" keeps the aisle it came from: 23 rows stay in baby-kids.
+    for (const [slug, words] of OBJECT_OVERRIDE) {
+      if (slug === 'snacks' && FROZEN_FORM.test(t)) continue;
+      for (const w of words) if (hasWordStem(t, w)) return slug;
+    }
   }
   if (mapped === 'electronics') return mapped;
   // Toys are their own aisle, and the chains file them under stationery, baby and home.
