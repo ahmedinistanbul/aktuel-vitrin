@@ -197,14 +197,19 @@ for (const o of realOffers) {
 }
 const shelfRows = (w) => (realIndex.get(w) || []).map((id) => [id, id, 10, 's', '', '']);
 const basmati = shelfRows('basmati');
-check('the basmati shelf is 14', basmati.length, 14);
+// Not a literal. The shelf is however many basmati offers the catalogue holds, and that
+// number moves: on 25 Dec A101 published a fourth one (Yayla Basmati 1 kg, 189.50) and
+// this line failed the 07:30 run on a number that was never the rule. The rule is that
+// the Arabic phrase answers the whole shelf rather than the intersection of its words,
+// and that is true whether the shelf holds 14 or 140.
+check('the basmati shelf has offers in it', basmati.length > 0, true);
 const rice = MATCH.decide(['ارز', 'بسمتي'], {
   'ارز': { top: shelfRows('pirinc'), all: shelfRows('pirinc') },
   'بسمتي': { top: basmati.slice(0, 12), all: basmati },
 }, { 'ارز': shelfRows('pirinc').length, 'بسمتي': basmati.length }, { 'ارز': 'pantry', 'بسمتي': 'pantry' }, 'ar');
-check('أرز بسمتي answers the 14, not the 8 the intersection held', rice.rows.length, 14);
+check('أرز بسمتي answers the whole basmati shelf, not the intersection', rice.rows.length, basmati.length);
 const withoutName = MATCH.intersect([shelfRows('pirinc'), basmati]);
-check('and the intersection it replaces really was smaller', withoutName.length < 14, true);
+check('and the intersection it replaces really was smaller', withoutName.length < basmati.length, true);
 
 // The Arabic article arrives attached, and the page used to look it up as typed: للبن
 // answered nothing on /search/ while Rubi answered milk, because the stripping lived

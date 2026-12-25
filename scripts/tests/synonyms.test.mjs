@@ -66,7 +66,9 @@ const resolved = resolveSynonyms(doc.words, real, 200);
 check('every reviewed row resolves against the real catalogue', resolved.skipped.map((s) => s.word), []);
 const by = new Map(resolved.resolved.map((s) => [s.word, s]));
 check('بسمتي opens the basmati shelf', by.get('بسمتي').n, (index.get('basmati') || new Set()).size);
-check('and that shelf is the 14 the English query returns', by.get('بسمتي').n, 14);
+// The same shelf the English word opens, whatever it holds: a literal here failed the
+// 07:30 run the day A101 published one more basmati, and the literal was never the rule.
+check('and that shelf is the one the English query returns', by.get('بسمتي').n, (index.get('basmati') || new Set()).size);
 check('كيتشب opens the ketchup shelf', by.get('كيتشب').n >= 40, true);
 check('معجون اسنان opens the toothpaste shelf through its two words', by.get('معجون اسنان').n >= 100, true);
 check('هوت دوج opens a sausage shelf', by.get('هوت دوج').n >= 30, true);
