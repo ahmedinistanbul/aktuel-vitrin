@@ -1053,7 +1053,15 @@ async function checkNotFoundMode(token) {
   if (mode === 'single-page-application') {
     throw new Error('the Pages project is set to the single-page-application fallback: every missing path, /sitemap.xml included, would answer 200 with the home page (set not_found_handling back to ' + NOT_FOUND_MODE + ' in the Pages project settings)');
   }
-  return mode ? `not_found_handling ${mode}` : `not_found_handling unset: the top-level 404.html disables the fallback`;
+  // An unset project setting is not a fault, and it is not something this repository can
+  // set: measured 26 Dec, the Pages API answered success to not_found_handling 404-page
+  // and to none, and stored neither, while the site itself answered 404 for an unknown
+  // path, 404 for a missing .xml and 200 XML for /sitemap.xml. The top-level dist/404.html
+  // is what decides it, and the deploy's own probes below are what proves it. The note
+  // says that instead of calling the deploy degraded for a setting nobody can change.
+  return mode
+    ? `not_found_handling ${mode}`
+    : 'unknown paths answer 404 from dist/404.html (project fallback setting not set, and the API will not store it; the probes after deploy enforce it)';
 }
 
 // The sitemap is a sitemapindex: sitemap.xml names child files and the URLs live in
@@ -1113,7 +1121,9 @@ const deployStep = async () => {
     freshness: fresh,
   });
   deployed = true;
-  return { detail: `deploy ${id}, ${pages} pages, ${(snap.offers || []).length} offers${stale.length ? ', DEGRADED: ' + stale.join(',') : ''}, ${modeNote}` };
+  // The mode note is not a chain: a comma after the DEGRADED list read as if the fallback
+  // setting were one more degraded chain. A semicolon keeps the two claims apart.
+  return { detail: `deploy ${id}, ${pages} pages, ${(snap.offers || []).length} offers${stale.length ? ', DEGRADED: ' + stale.join(',') : ''}; ${modeNote}` };
 };
 const perChain = (list) => list.reduce((m, o) => ({ ...m, [o.store]: (m[o.store] || 0) + 1 }), {});
 
