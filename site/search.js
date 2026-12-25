@@ -402,7 +402,15 @@
       // before answering, because the answer is usually sitting in it.
       return Promise.all(keys.map(fetchShelf)).then(function (shelves) {
         for (var i = 0; i < keys.length; i++) {
-          if (shelves[i] && shelves[i].length) s.shelves[keys[i]].all = AVMATCH.mergeShelf(s.shelves[keys[i]].top, shelves[i]);
+          var shard = shelves[i] || [];
+          var held = (s.shelves[keys[i]].top || []).length;
+          var total = s.counts && s.counts[keys[i]] != null ? Number(s.counts[keys[i]]) : held;
+          // A word the index says holds no more than the file already carries has no
+          // shard to fetch, and a word with no shard used to stay "not read" forever: the
+          // intersection never ran and the page answered nothing. "süt laktozsuz yağsız"
+          // was exactly that - yağsız has four offers, all four in its word file.
+          if (!shard.length && total > held) continue;
+          s.shelves[keys[i]].all = AVMATCH.mergeShelf(s.shelves[keys[i]].top, shard);
         }
         return AVMATCH.decide(keys, s.shelves, s.counts, names, LANG);
       });

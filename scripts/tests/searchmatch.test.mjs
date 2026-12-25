@@ -95,6 +95,20 @@ check('a known word beside an unknown one still answers', MATCH.decide(['süt', 
   check('and the answer is the full shelves talking', got.kind, 'all');
 }
 
+// A word whose whole shelf is already in its word file has no shard, and it used to stay
+// "not read" forever, so a query carrying it never intersected and answered nothing:
+// "süt laktozsuz yağsız" was 0 results while four offers carry all three words. The page
+// marks such a word complete; here is the rule that made that necessary.
+{
+  const full = [['a', 'Yağsız süt', 10, 'm'], ['b', 'Yağsız süt 2', 10, 'm']];
+  const shelves = {
+    sut: { top: [['a', 'Süt', 10, 'm'], ['b', 'Süt 2', 10, 'm'], ['c', 'Süt 3', 10, 'm']], all: null },
+    yagsiz: { top: full, all: full }, // nothing more to fetch
+  };
+  const got = MATCH.decide(['sut', 'yagsiz'], shelves, { sut: 3, yagsiz: 2 }, {}, 'tr');
+  check('a word with no shard still takes part in the intersection', got.rows.length, 2);
+}
+
 // The pinned queries, against the catalogue in the repo. The shelves are built the way
 // the build builds them: the title's words, three letters and up, cheapest first.
 const FOLD = (v) => String(v == null ? '' : v).toLowerCase()
