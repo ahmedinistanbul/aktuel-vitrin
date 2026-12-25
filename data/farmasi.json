@@ -1,0 +1,567 @@
+{
+ "read_at": "2026-12-25T00:19:29.243Z",
+ "source": "https://www.farmasi.com.tr/farmasi/product-list/f%C4%B1rsatlar?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+ "build_id": "5qBgW8cn6MGacPjt3rKWg",
+ "stated_total": 62,
+ "partial": false,
+ "items": [
+  {
+   "id": "1002893",
+   "code": "1002893",
+   "title": "White Lily Şampuan & Duş Jeli & Banyo Köpüğü 500ml",
+   "price": 232.7,
+   "old_price": 269,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/white-lily-%C5%9Fampuan-du%C5%9F-jeli-banyo-k%C3%B6p%C3%BC%C4%9F%C3%BC-500ml?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "PK65038",
+   "code": "PK65038",
+   "title": "5'li Nutriplus Çıtır Kurabiye Aromalı Kilo Verme Amaçlı Enerjisi Kısıtlanmış Gıda Sachet",
+   "price": 295,
+   "old_price": 295,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/5li-nutriplus-%C3%A7%C4%B1t%C4%B1r-kurabiye-aromal%C4%B1-kilo-verme-ama%C3%A7l%C4%B1-enerjisi-k%C4%B1s%C4%B1tlanm%C4%B1%C5%9F-g%C4%B1da-sachet?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": true
+  },
+  {
+   "id": "PK65037",
+   "code": "PK65037",
+   "title": "5'li Nutriplus Krem Karamel Aromalı Kilo Verme Amaçlı Enerjisi Kısıtlanmış Gıda Sachet",
+   "price": 295,
+   "old_price": 295,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/5li-nutriplus-krem-karamel-aromal%C4%B1-kilo-verme-ama%C3%A7l%C4%B1-enerjisi-k%C4%B1s%C4%B1tlanm%C4%B1%C5%9F-g%C4%B1da-sachet?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": true
+  },
+  {
+   "id": "1002895",
+   "code": "1002895",
+   "title": "Rose Garden Şampuan & Duş Jeli & Banyo Köpüğü 500ml",
+   "price": 232.7,
+   "old_price": 269,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/rose-garden-%C5%9Fampuan-du%C5%9F-jeli-banyo-k%C3%B6p%C3%BC%C4%9F%C3%BC-500ml?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1002894",
+   "code": "1002894",
+   "title": "Sea Therapy Şampuan & Duş Jeli & Banyo Köpüğü 500ml",
+   "price": 232.7,
+   "old_price": 269,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/sea-therapy-%C5%9Fampuan-du%C5%9F-jeli-banyo-k%C3%B6p%C3%BC%C4%9F%C3%BC-500ml?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1002855",
+   "code": "1002855",
+   "title": "Dr. C. Tuna Paprika Masaj Sabunu 110gr",
+   "price": 167.7,
+   "old_price": 259,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/dr-c-tuna-paprika-masaj-sabunu-110gr?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1002598",
+   "code": "1002598",
+   "title": "Kaş Kalemi - Soft Brown",
+   "price": 297.7,
+   "old_price": 369,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/ka%C5%9F-kalemi-soft-brown?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1000787",
+   "code": "1000787",
+   "title": "Anti-Perspirant Deo Roll On Kadın Pure 50 ml",
+   "price": 219.7,
+   "old_price": 239,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/anti-perspirant-deo-roll-on-kad%C4%B1n-pure-50-ml?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "PK65127",
+   "code": "PK65127",
+   "title": "Morning Glow Seti",
+   "price": 3750.5,
+   "old_price": 4555,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/morning-glow-seti?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": true
+  },
+  {
+   "id": "1000416",
+   "code": "1000416",
+   "title": "Nutriplus Vitamin B12 Sprey Çilek Aromalı 20 ml",
+   "price": 388.7,
+   "old_price": 449,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/nutriplus-vitamin-b12-sprey-%C3%A7ilek-aromal%C4%B1-20-ml?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1000789",
+   "code": "1000789",
+   "title": "Anti-Perspirant Erkek Deo Roll On Day Control 50 ml",
+   "price": 219.7,
+   "old_price": 239,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/anti-perspirant-erkek-deo-roll-on-day-control-50-ml?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1001320",
+   "code": "1001320",
+   "title": "Nutriplus Omega 3 Balık Yağı 30 Kapsül",
+   "price": 648.7,
+   "old_price": 769,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/nutriplus-omega-3-bal%C4%B1k-ya%C4%9F%C4%B1-30-kaps%C3%BCl?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "PK65089",
+   "code": "PK65089",
+   "title": "Resurface 3'lü Set",
+   "price": 2388.1,
+   "old_price": 3667,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/resurface-3l%C3%BC-set?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": true
+  },
+  {
+   "id": "PK65043",
+   "code": "PK65043",
+   "title": "2'li Zen Extension Lash Maskara",
+   "price": 517.4,
+   "old_price": 598,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/2li-zen-extension-lash-maskara?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": true
+  },
+  {
+   "id": "1000490",
+   "code": "1000490",
+   "title": "Her Passion Kadın Parfümü Edp 60 ml",
+   "price": 1103.7,
+   "old_price": 1429,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/her-passion-kad%C4%B1n-parf%C3%BCm%C3%BC-edp-60-ml?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1000277",
+   "code": "1000277",
+   "title": "Dr. C. Tuna Resurface Arındırıcı Krem Temizleyici 100 ml",
+   "price": 557.7,
+   "old_price": 769,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/dr-c-tuna-resurface-ar%C4%B1nd%C4%B1r%C4%B1c%C4%B1-krem-temizleyici-100-ml?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "PK65126",
+   "code": "PK65126",
+   "title": "4'lü El Kremi Seti",
+   "price": 414.7,
+   "old_price": 636,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/4l%C3%BC-el-kremi-seti?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": true
+  },
+  {
+   "id": "1001423",
+   "code": "1001423",
+   "title": "Bb Glaze Ruj 01 Neutral Nude 4 gr",
+   "price": 419,
+   "old_price": 419,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/bb-glaze-ruj-01-neutral-nude-4-gr?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1001637",
+   "code": "1001637",
+   "title": "Nutriplus Elma Sirkesi Aromalı Gummy 60 Adet",
+   "price": 518.7,
+   "old_price": 649,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/nutriplus-elma-sirkesi-aromal%C4%B1-gummy-60-adet?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1002156",
+   "code": "1002156",
+   "title": "Peach Perfect Yüz Paleti",
+   "price": 699,
+   "old_price": 699,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/peach-perfect-y%C3%BCz-paleti?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1000666",
+   "code": "1000666",
+   "title": "Dr. C. Tuna Vitalizing Sarımsaklı Şampuan 225 ml",
+   "price": 141.7,
+   "old_price": 199,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/dr-c-tuna-vitalizing-sar%C4%B1msakl%C4%B1-%C5%9Fampuan-225-ml?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "PK65128",
+   "code": "PK65128",
+   "title": "Farmasi'nin Enleri Paketi",
+   "price": 750.1,
+   "old_price": 887,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/farmasinin-enleri-paketi?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": true
+  },
+  {
+   "id": "1001544",
+   "code": "1001544",
+   "title": "Sabitleyici Transparan Pudra 5 gr",
+   "price": 599,
+   "old_price": 599,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/sabitleyici-transparan-pudra-5-gr?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "PK65078",
+   "code": "PK65078",
+   "title": "3'lü Roll On Paketi",
+   "price": 542.1,
+   "old_price": 717,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/3l%C3%BC-roll-on-paketi?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": true
+  },
+  {
+   "id": "1002300",
+   "code": "1002300",
+   "title": "Nutriplus Aloe Glow - Mandalina Aromalı Aloe Veralı İçecek",
+   "price": 648.7,
+   "old_price": 799,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/nutriplus-aloe-glow-mandalina-aromal%C4%B1-aloe-veral%C4%B1-%C4%B0%C3%A7ecek?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1000295",
+   "code": "1000295",
+   "title": "Dr. C. Tuna Lumi Cilt Aydınlatıcı Tonik 125 ml",
+   "price": 297.7,
+   "old_price": 389,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/dr-c-tuna-lumi-cilt-ayd%C4%B1nlat%C4%B1c%C4%B1-tonik-125-ml?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1000786",
+   "code": "1000786",
+   "title": "Anti-Perspirant Kadın Deo Roll On Cotton 50 Ml",
+   "price": 219.7,
+   "old_price": 239,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/anti-perspirant-kad%C4%B1n-deo-roll-on-cotton-50-ml?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1000759",
+   "code": "1000759",
+   "title": "Nutriplus Aloe Glow - Mango Aromalı Aloe Veralı İçecek",
+   "price": 648.7,
+   "old_price": 799,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/nutriplus-aloe-glow-mango-aromal%C4%B1-aloe-veral%C4%B1-%C4%B0%C3%A7ecek?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1002161",
+   "code": "1002161",
+   "title": "All in One Yüz Paleti - Medium to Deep",
+   "price": 699,
+   "old_price": 699,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/all-in-one-y%C3%BCz-paleti-medium-to-deep?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1000282",
+   "code": "1000282",
+   "title": "Dr. C. Tuna Resurface Göz Çevresi Bakım Kremi 15 ml",
+   "price": 778.7,
+   "old_price": 1069,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/dr-c-tuna-resurface-g%C3%B6z-%C3%A7evresi-bak%C4%B1m-kremi-15-ml?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "PK65132",
+   "code": "PK65132",
+   "title": "1 Alana 1 Bedava Infinilash Maskara",
+   "price": 599,
+   "old_price": 1198,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/1-alana-1-bedava-infinilash-maskara?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": true
+  },
+  {
+   "id": "1104058",
+   "code": "1104058",
+   "title": "BB Krem - 02 Light to Medium 50 ml",
+   "price": 453.7,
+   "old_price": 589,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/bb-krem-02-light-to-medium-50-ml?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1001834",
+   "code": "1001834",
+   "title": "Masculine Erkek Parfümü​ Edp 100 ml​",
+   "price": 1103.7,
+   "old_price": 1319,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/masculine-erkek-parf%C3%BCm%C3%BC%E2%80%8B-edp-100-ml%E2%80%8B?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "PK65077",
+   "code": "PK65077",
+   "title": "2'li Roll On Paketi",
+   "price": 413.4,
+   "old_price": 478,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/2li-roll-on-paketi?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": true
+  },
+  {
+   "id": "1000667",
+   "code": "1000667",
+   "title": "Dr. C. Tuna Vitalizing Sarımsak & Capixyl Koparak Dökülen Saçlar İçin Canlandırıcı Şampuan 500 ml",
+   "price": 258.7,
+   "old_price": 299,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/dr-c-tuna-vitalizing-sar%C4%B1msak-capixyl-koparak-d%C3%B6k%C3%BClen-sa%C3%A7lar-%C4%B0%C3%A7in-canland%C4%B1r%C4%B1c%C4%B1-%C5%9Fampuan-500-ml?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1000310",
+   "code": "1000310",
+   "title": "Dr. C. Tuna Reviving Canlandırıcı Saç Maskesi 200 ml",
+   "price": 336.7,
+   "old_price": 469,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/dr-c-tuna-reviving-canland%C4%B1r%C4%B1c%C4%B1-sa%C3%A7-maskesi-200-ml?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1000405",
+   "code": "1000405",
+   "title": "Nutriplus Vitamin C Efervesan Tablet 15 Adet",
+   "price": 232.7,
+   "old_price": 319,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/nutriplus-vitamin-c-efervesan-tablet-15-adet?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "PK65044",
+   "code": "PK65044",
+   "title": "3'lü Zen Extension Lash Maskara",
+   "price": 659.1,
+   "old_price": 897,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/3l%C3%BC-zen-extension-lash-maskara?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": true
+  },
+  {
+   "id": "1000286",
+   "code": "1000286",
+   "title": "Dr. C. Tuna Aynısefa Yağı Krem Balsam 80 ml",
+   "price": 362.7,
+   "old_price": 449,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/dr-c-tuna-ayn%C4%B1sefa-ya%C4%9F%C4%B1-krem-balsam-80-ml?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1000841",
+   "code": "1000841",
+   "title": "Nutriplus Kara Mürver 15 Efervesan Tablet",
+   "price": 297.7,
+   "old_price": 389,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/nutriplus-kara-m%C3%BCrver-15-efervesan-tablet?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1001451",
+   "code": "1001451",
+   "title": "Asansörlü Göz Kalemi 01 Black",
+   "price": 206.7,
+   "old_price": 249,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/asans%C3%B6rl%C3%BC-g%C3%B6z-kalemi-01-black?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1001957",
+   "code": "1001957",
+   "title": "BB Pudra - 00 Fair 12 gr",
+   "price": 713.7,
+   "old_price": 799,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/bb-pudra-00-fair-12-gr?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1001612",
+   "code": "1001612",
+   "title": "Nutriplus Çikolatalı Kolajen 210 gr",
+   "price": 1298.7,
+   "old_price": 1649,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/nutriplus-%C3%A7ikolatal%C4%B1-kolajen-210-gr?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1000332",
+   "code": "1000332",
+   "title": "Lavanta Sabun 50 gr",
+   "price": 89.7,
+   "old_price": 189,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/lavanta-sabun-50-gr?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1107522",
+   "code": "1107522",
+   "title": "Baoli Erkek Parfümü Edp 90 ml",
+   "price": 973.7,
+   "old_price": 1210,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/baoli-erkek-parf%C3%BCm%C3%BC-edp-90-ml?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1002163",
+   "code": "1002163",
+   "title": "Effortless Glow Yüz Paleti",
+   "price": 699,
+   "old_price": 699,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/effortless-glow-y%C3%BCz-paleti?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1002171",
+   "code": "1002171",
+   "title": "Mat Likit Ruj- Merlot",
+   "price": 539,
+   "old_price": 539,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/mat-likit-ruj-merlot?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1000790",
+   "code": "1000790",
+   "title": "Anti-Perspirant Erkek Deo Roll On Invisible 50 ml",
+   "price": 219.7,
+   "old_price": 239,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/anti-perspirant-erkek-deo-roll-on-invisible-50-ml?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1000788",
+   "code": "1000788",
+   "title": "Anti-Perspirant Kadın Deo Roll On Soft 50 ml",
+   "price": 219.7,
+   "old_price": 239,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/anti-perspirant-kad%C4%B1n-deo-roll-on-soft-50-ml?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1000269",
+   "code": "1000269",
+   "title": "Dr. C. Tuna Age Reversist Gece Güzellik Maskesi 50 ml",
+   "price": 934.7,
+   "old_price": 1169,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/dr-c-tuna-age-reversist-gece-g%C3%BCzellik-maskesi-50-ml?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1001434",
+   "code": "1001434",
+   "title": "Toz Allık 02 Goddess Glow",
+   "price": 453.7,
+   "old_price": 529,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/toz-all%C4%B1k-02-goddess-glow?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1001516",
+   "code": "1001516",
+   "title": "VFX Pro Blur Makyaj Bazı 25 ml",
+   "price": 518.7,
+   "old_price": 589,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/vfx-pro-blur-makyaj-baz%C4%B1-25-ml?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1000415",
+   "code": "1000415",
+   "title": "Nutriplus Vitamin D3 Sprey Limon Aromalı 20 ml",
+   "price": 388.7,
+   "old_price": 429,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/nutriplus-vitamin-d3-sprey-limon-aromal%C4%B1-20-ml?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1001517",
+   "code": "1001517",
+   "title": "Vfx Pro Illuminating Makyaj Bazı 25 ml",
+   "price": 492.7,
+   "old_price": 589,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/vfx-pro-illuminating-makyaj-baz%C4%B1-25-ml?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1000885",
+   "code": "1000885",
+   "title": "Dr. C. Tuna Yoğun Onarıcı Şampuan 225 ml",
+   "price": 388.7,
+   "old_price": 499,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/dr-c-tuna-yo%C4%9Fun-onar%C4%B1c%C4%B1-%C5%9Fampuan-225-ml?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1113015",
+   "code": "1113015",
+   "title": "Eurofresh Aloe Veralı Misvaklı Beyazlatıcı Diş Macunu 112 gr",
+   "price": 128.7,
+   "old_price": 169,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/eurofresh-aloe-veral%C4%B1-misvakl%C4%B1-beyazlat%C4%B1c%C4%B1-di%C5%9F-macunu-112-gr?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1001924",
+   "code": "1001924",
+   "title": "Mat Likit Ruj Fall Edition - Venus",
+   "price": 539,
+   "old_price": 539,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/mat-likit-ruj-fall-edition-venus?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1001833",
+   "code": "1001833",
+   "title": "Masculine Anti-Perspirant Erkek Deo Roll On​ 50 ml​",
+   "price": 219.7,
+   "old_price": 239,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/masculine-anti-perspirant-erkek-deo-roll-on%E2%80%8B-50-ml%E2%80%8B?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1001589",
+   "code": "1001589",
+   "title": "Mr. Wipes Konsantre Çok Amaçlı Temizleyici Saf Sabun Kokulu 1000 ml",
+   "price": 362.7,
+   "old_price": 409,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/mr-wipes-konsantre-%C3%A7ok-ama%C3%A7l%C4%B1-temizleyici-saf-sabun-kokulu-1000-ml?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1001923",
+   "code": "1001923",
+   "title": "Mat Likit Ruj - Rich Mocha",
+   "price": 539,
+   "old_price": 539,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/mat-likit-ruj-rich-mocha?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1103011",
+   "code": "1103011",
+   "title": "Dr. C. Tuna At Kestanesi Masaj Jeli 500 ml",
+   "price": 362.7,
+   "old_price": 419,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/dr-c-tuna-at-kestanesi-masaj-jeli-500-ml?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  },
+  {
+   "id": "1000762",
+   "code": "1000762",
+   "title": "Nutriplus Serenity Şeftali Aromalı Çay 30 Adet",
+   "price": 323.7,
+   "old_price": 399,
+   "url": "https://www.farmasi.com.tr/farmasi/product-list/nutriplus-serenity-%C5%9Feftali-aromal%C4%B1-%C3%A7ay-30-adet?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+   "bundle": false
+  }
+ ]
+}

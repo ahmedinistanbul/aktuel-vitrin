@@ -250,6 +250,12 @@ jobs:
       - name: Synonym tests
         run: node scripts/tests/synonyms.test.mjs
 
+      # Farmasi's read has two ways to fail quietly: a stale Next buildId keeps answering
+      # the old route, and two identical pages collapse 62 offers into 12. Both must throw
+      # rather than publish.
+      - name: Farmasi read tests
+        run: node scripts/tests/farmasi.test.mjs
+
       - name: Pipeline
         if: steps.guard.outputs.skip != 'true'
         env:

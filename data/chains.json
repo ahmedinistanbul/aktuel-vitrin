@@ -440,8 +440,8 @@
    3
   ],
   "enabled": true,
-  "source": "https://www.farmasi.com.tr/sitemap.xml",
-  "scope": "its own product sitemap, read page by page at a human pace; the reader lives in scripts/ingest/chains/farmasi.mjs"
+  "source": "https://www.farmasi.com.tr/farmasi/product-list/f%C4%B1rsatlar?cid=52fd8666-b087-ee11-83bb-000d3a71539d",
+  "scope": "its offers page, twelve rows a page through the page's own Next data route; the read is written to data/farmasi.json by scripts/read/capture-farmasi.mjs and the chain reads that file"
  },
  "yvesrocher": {
   "name": "Yves Rocher",
