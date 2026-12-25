@@ -1713,6 +1713,14 @@ export default {
           expected_read_date: f.expected_read_date || null,
           overdue: stale || (missed !== null && missed >= 1) || Boolean(dueToday && !ranToday),
           stale_hours: lastIso ? Math.round((now - new Date(c.last_ok_at)) / 36e5) : null,
+          // The age in the chain's own terms, because "stale" alone is an argument and
+          // "read 98 hours ago, expected every 168" is something a person can judge. A
+          // chain is stale when it has missed two of its own cycles - that rule lives in
+          // scripts/ingest/freshness.mjs and is not repeated here.
+          cycle_hours: (c.days || []).length ? Math.round(168 / (c.days || []).length) : null,
+          reading: (c.days || []).length && lastIso
+            ? `read ${Math.round((now - new Date(c.last_ok_at)) / 36e5)} hours ago, expected every ${Math.round(168 / (c.days || []).length)}`
+            : null,
           stored: { due_today: c.due_today, ran_today: c.ran_today, as_of: st.updated_at || null },
         };
       });
@@ -1720,6 +1728,14 @@ export default {
       const deploy = await env.DEALS.get('deploy:last', 'json');
       return json({
         ok: true, updated_at: st.updated_at, published_at: deploy ? deploy.at : null, deploy: deploy || null,
+        // Was this deploy degraded, and which chains made it so. A boolean at the top
+        // and the chains named under it: the old record carried a comma string in
+        // deploy.degraded, and a reader had to parse a string to answer a yes/no.
+        degraded: {
+          any: deploy ? (deploy.degraded_any === true || Boolean(deploy.degraded)) : false,
+          chains: deploy ? (Array.isArray(deploy.degraded_chains) ? deploy.degraded_chains : String(deploy.degraded || '').split(',').filter(Boolean)) : [],
+          stale_reads: deploy && Array.isArray(deploy.stale_reads) ? deploy.stale_reads : [],
+        },
         // What each part of the payload is, so nothing has to be guessed: the chain
         // rows are live, the snapshot they were built from is not.
         provenance: { chains: 'mixed', freshness: 'stored', runs: 'stored', heartbeat: 'live', deploy: 'stored', as_of: st.updated_at || null },

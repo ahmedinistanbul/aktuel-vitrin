@@ -761,6 +761,44 @@ await step('packsize', () => {
   return `${sized} offers carry a size, ${priced} gained a unit price, ${filledUnit} units and ${branded} brands read from the title`;
 });
 
+// A chain that publishes a fraction of its own catalogue is not publishing its
+// catalogue, and a label saying so is not a gate. Karaca shipped 30 of the 4,575 offers
+// its page advertises (0.7%) behind a PARTIAL READ line and a status of ok: the gate
+// computed the flag and let the publish through, which is the same hole carrefoursa
+// found with a bigger number. So the floor is enforced here, before the build, because
+// after it the pages are already made.
+//
+// The line is 60% of what the chain itself advertises, the number the partial flag has
+// always used. A chain under it publishes nothing and shows as blocked with both numbers;
+// a chain with no advertised total is left alone, because "unknown" is not "short".
+await step('publish-floor', () => {
+  const data = readJson(PATHS.offers, { offers: [], sources: [] });
+  const offers = Array.isArray(data.offers) ? data.offers : [];
+  const sources = Array.isArray(data.sources) ? data.sources : [];
+  const counts = new Map();
+  for (const o of offers) counts.set(o.store, (counts.get(o.store) || 0) + 1);
+  const dropped = new Map();
+  for (const [store, count] of counts) {
+    // The advertised total is the chain's own counter, kept in its state by the reader.
+    const st = readState(store) || {};
+    const adv = Number(st.advertised);
+    if (!Number.isFinite(adv) || adv <= 0) continue;
+    if (count < adv * 0.6) dropped.set(store, { count, adv });
+  }
+  if (!dropped.size) return 'every chain publishes at least 60% of what it advertises';
+  const held = [];
+  for (const [store, { count, adv }] of dropped) {
+    const why = `read ${count} of ${adv} the chain advertises (${Math.round((count / adv) * 100)}%) - under the 60% floor, so it publishes nothing`;
+    held.push(`${store}: ${why}`);
+    const src = sources.find((x) => x.store === store);
+    if (src) { src.status = 'blocked'; src.blocker = why; src.offers = 0; }
+    const st = readState(store) || {};
+    writeState(store, { ...st, blocked: why });
+  }
+  writeJson(PATHS.offers, { ...data, offers: offers.filter((o) => !dropped.has(o.store)), sources });
+  return 'blocked: ' + held.join(' | ');
+});
+
 await step('build', buildStep);
 
 // Cloudflare Pages refuses a deploy past 20,000 files, and a build that crosses the
@@ -963,12 +1001,21 @@ const deployStep = async () => {
   const chainsCfg = readJson('data/chains.json', {}) || {};
   const isOff = (id) => !!(chainsCfg[id] && (chainsCfg[id].paused === true || chainsCfg[id].enabled === false));
   const stale = fresh.filter((f) => f.stale && !isOff(f.chain)).map((f) => f.chain);
+  // One shape for "was this deploy degraded": a boolean at the top, the chains named
+  // under it. The old comma string stays where it was, so a reader written against it
+  // keeps working while the status page moves to the object.
+  const staleReads = fresh
+    .filter((f) => f.stale && !isOff(f.chain))
+    .map((f) => ({ chain: f.chain, read_at: f.read_at || f.last_ok_at || null, hours: f.stale_hours || null }));
   writeJson('/tmp/deploy-last.json', {
     id,
     at: new Date().toISOString(),
     pages: Number(pages),
     offers: (snap.offers || []).length,
     degraded: stale.join(','),
+    degraded_any: stale.length > 0,
+    degraded_chains: stale,
+    stale_reads: staleReads,
     freshness: fresh,
   });
   return { detail: `deploy ${id}, ${pages} pages, ${(snap.offers || []).length} offers${stale.length ? ', DEGRADED: ' + stale.join(',') : ''}, ${modeNote}` };

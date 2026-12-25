@@ -47,6 +47,36 @@ try {
   rmSync(dir, { recursive: true, force: true });
 }
 
+// --- the publish floor, and the degraded shape ------------------------------
+// Karaca published 30 of the 4,575 offers its page advertises, behind a PARTIAL READ
+// line and a status of ok: the flag was computed and the publish went through anyway.
+// A chain under 60% of its own advertised total now publishes nothing and shows as
+// blocked with both numbers.
+import { readFileSync as readSrc } from 'node:fs';
+const pipe = readSrc(new URL('../pipeline.mjs', import.meta.url), 'utf8');
+check('the floor runs before the build', pipe.indexOf("step('publish-floor'") > 0 && pipe.indexOf("step('publish-floor'") < pipe.indexOf("step('build'"), true);
+check('the floor uses the chain\'s own advertised total', /const adv = Number\(st\.advertised\)/.test(pipe), true);
+check('and the same 60% line the partial flag used', /count < adv \* 0\.6/.test(pipe), true);
+check('a blocked chain publishes no offers', /offers: offers\.filter\(\(o\) => !dropped\.has\(o\.store\)\)/.test(pipe), true);
+check('and says both numbers', /read \$\{count\} of \$\{adv\}/.test(pipe), true);
+
+// The status record answers "was this deploy degraded" with a boolean and the chains
+// named under it, not with a comma string a reader has to parse.
+check('the deploy record carries the boolean', /degraded_any: stale\.length > 0/.test(pipe), true);
+check('and the chains by name', /degraded_chains: stale/.test(pipe), true);
+check('and the old string stays for existing readers', /degraded: stale\.join\(','\)/.test(pipe), true);
+const workerSrc = readSrc(new URL('../../worker/index.js', import.meta.url), 'utf8');
+check('the status endpoint exposes degraded.any', /degraded: \{\s*\n\s*any:/.test(workerSrc), true);
+check('and degraded.chains', /chains: deploy \? \(Array\.isArray\(deploy\.degraded_chains\)/.test(workerSrc), true);
+
+// The age of a read is shown in the chain's own terms: "read 98 hours ago, expected
+// every 168" is judgeable, where "stale" alone is an argument. The rule itself - stale
+// when two of its own cycles are missed - lives in freshness.mjs and is not repeated.
+const freshSrc = readSrc(new URL('../ingest/freshness.mjs', import.meta.url), 'utf8');
+check('stale is two missed cycles of its own schedule', /missedCycles >= 2/.test(freshSrc), true);
+check('the status row carries the cycle length', /cycle_hours:/.test(workerSrc), true);
+check('and the age in its own terms', /read \$\{Math\.round\(\(now - new Date\(c\.last_ok_at\)\) \/ 36e5\)\} hours ago, expected every/.test(workerSrc), true);
+
 if (fail.length) {
   console.log(`degraded: ${pass} passed, ${fail.length} FAILED`);
   for (const f of fail) console.log('  ' + f);
