@@ -54,7 +54,9 @@ const RULES = [
   ['baby-kids', ['BEBEK', 'ÇOCUK', 'MAMA', 'BEBEK BEZİ', 'EMZİK', 'BİBERON', 'ISLAK HAVLU']],
   ['personal-care', ['MASCARA', 'MASKARA', 'EYELINER', 'LIP BALM', 'LIP CARE', 'CONCEALER', 'ROLL ON', 'ROLL-ON', 'BODY MIST', 'DEO SPREY', 'PREZERVATİF', 'VAZELİN', 'BANYO LİFİ', 'YÜZ TAŞI', 'KAĞIT TÖRPÜ', 'TIRNAK MAKASI', 'CIMBIZ', 'SAÇ FIRÇA', 'SAÇ TARAĞI', 'KETEN TAÇ', 'YILBAŞI TACI', 'HİDROFİL PAMUK', 'AĞIZ BAKIM SUYU', 'MAKYAJ TEMİZLEME', 'ERİYEN MASKE', 'SAÇ KÖPÜĞÜ', 'SAÇ YAĞI', 'WAX', 'PUTTY', 'JÖLE',
     'ŞAMPUAN', 'DUŞ JELİ', 'DİŞ MACUNU', 'DİŞ FIRÇA', 'PARFÜM', 'DEODORANT', 'TRAŞ', 'JİLET', 'PED ', 'HİJYENİK PED', 'KREM', 'RUJ', 'MASKARA', 'SAÇ BOYASI', 'EL KREMİ', 'YÜZ TEMİZLE', 'GÜNEŞ KREMİ', 'TIRAŞ']],
-  ['cleaning', ['ASPEROX', 'KİR VE YAĞ', 'LAVABO', 'FAYANS', 'DETERJAN', 'ÇAMAŞIR SUYU', 'BULAŞIK', 'YUMUŞATICI', 'TEMİZLİK', 'OVMA', 'CAM SİL', 'KİREÇ ÇÖZ', 'YAĞ ÇÖZ', 'ÇAMAŞIR SABUNU', 'BULAŞIK MAKİNESİ TABLET']],
+  ['cleaning', ['ASPEROX', 'KİR VE YAĞ', 'LAVABO', 'FAYANS', 'DETERJAN', 'ÇAMAŞIR SUYU', 'BULAŞIK', 'YUMUŞATICI', 'TEMİZLİK', 'OVMA', 'CAM SİL', 'KİREÇ ÇÖZ', 'YAĞ ÇÖZ', 'ÇAMAŞIR SABUNU', 'BULAŞIK MAKİNESİ TABLET',
+    // The bag, not what is printed on it: a lemon-scented rubbish bag is not fruit.
+    'ÇÖP TORBA', 'ÇÖP POŞET', 'BUZDOLABI POŞET', 'BÜZGÜLÜ TORBA']],
   ['paper', ['PEÇETE', 'TUVALET KAĞIDI', 'KAĞIT HAVLU', 'HAVLU KAĞIT', 'RULO KAĞIT', 'KAĞIT HAVLU']],
   ['home-living', ['TENCERE', 'TAVA', 'SAHAN', 'RONDO', 'KASE', 'BARDAK', 'TABAK', 'ÇATAL', 'KAŞIK', 'BIÇAK', 'MUTFAK', 'HALI', 'YASTIK', 'YATAK', 'BATTANİYE', 'AMPUL', 'MUM', 'SÜPÜRGE', 'ÜTÜ', 'SAKLAMA KABI', 'NEVRESİM']],
   ['clothing', ['TİŞÖRT', 'PANTOLON', 'ÇORAP', 'ÇORABI', 'AYAKKABI', 'MONT', 'KAZAK', 'ELBİSE', 'PİJAMA', 'İÇ ÇAMAŞIR', 'EŞOFMAN', 'GÖMLEK', 'TERLİK', 'BERE', 'ATKI', 'ŞORT']],
@@ -293,9 +295,20 @@ const OTHER_RESCUE = [
 ];
 
 const META_OVERRIDE = [
-  ['personal-care', ['SAÇ BOYASI', 'S.BOYA', 'KOLESTON', 'EXCELLENCE CREME', 'PALETTE DELUXE', 'DİŞ FIRÇASI',
+  // A toothbrush is personal care, and Mopaş spells one "Diş Fırçaso": the full word did
+  // not match it, so the row fell through to the aisle - cleaning, because the name also
+  // says "Derinlemesine Temizlik". The typo form is listed rather than the bare stem
+  // "DİŞ FIRÇA", which would also claim a "diş fırçalık" (a holder, home) and a baby
+  // brushing set (baby-kids): measured 25 Dec, those three rows were the over-fire.
+  ['personal-care', ['SAÇ BOYASI', 'S.BOYA', 'KOLESTON', 'EXCELLENCE CREME', 'PALETTE DELUXE', 'DİŞ FIRÇASI', 'DİŞ FIRÇASO',
     'DİŞ MACUNU', 'ŞARJLI DİŞ', 'GÖZ KALEMİ', 'LIP OIL', 'EDP', 'EDT', 'PARFÜM', 'TOKA', 'TAÇ', 'GILLETTE',
     'MASKESİ', 'MEDICUBE', 'KOZMETİK']],
+  // A bag is not what is printed on it. "Sera Çöp Torbası Büzgülü Büyük Limon" is a lemon-
+  // scented rubbish bag and it sat in fruit and veg because of "Limon", and a fridge bag
+  // ("Buzdolabı Poşeti") sat in electronics. The object in the title decides, whatever
+  // scent or benefit the name also carries.
+  ['cleaning', ['ÇÖP TORBA', 'ÇÖP POŞET', 'BUZDOLABI POŞET', 'BÜZGÜLÜ TORBA', 'PİŞİRME TORBA']],
+  ['home-living', ['ÇÖP KOVA']],
   // A lollipop is candy wherever the chain files it: Şok had it under fruit and veg.
   ['snacks', ['ÇİKOLATA', 'CİKOLATA', 'GODIVA', 'ÇOKOKREM', 'FISTIK', 'LOLİPOP', 'LOLIPOP', 'LOLLIPOP']],
   ['paper', ['RULO HAVLU', 'KAĞIT HAVLU', 'TUVALET KAĞIDI']],
