@@ -1924,7 +1924,7 @@ export default {
       const snap = await loadChat(env);
       if (!snap || !snap.offers || !snap.offers.length) return json({ ok: false, error: 'catalogue refreshing, try again in a minute' }, 503);
       snap.offers = liveOffers(snap);
-      const lang = ['ar', 'en', 'tr', 'de', 'fr', 'es', 'fa', 'ur'].includes(body.lang) ? body.lang : 'en';
+      const lang = ['ar', 'en', 'tr', 'ru', 'de', 'fr', 'es', 'fa', 'ur'].includes(body.lang) ? body.lang : 'en';
       const message = String(body.message || '').slice(0, 400);
       // The structured form never needs the model: budget and period are given.
       const deterministic = body.deterministic === true || (!message.trim() && Number(body.budget) > 0);
@@ -1963,18 +1963,12 @@ export default {
         const cheapest = snap.offers.reduce((m, o) => (o.price > 0 && o.price < m ? o.price : m), Infinity);
         basket.cheapest = Number.isFinite(cheapest) ? cheapest : null;
       }
-      let summary = '';
-      if (ai) { try { summary = await withTimeout(writeSummary(env, basket, lang, message), 12000, 'summary'); } catch (e) { summary = ''; } }
-      // The model answered a Turkish basket in English ("The shopper's weekly basket is
-      // 486.29 lira with 12 items"). A summary in the wrong language is worse than the
-      // plain sentence the code can write, so the language is checked, not trusted.
-      if (summary) {
-        const wrongLang = (lang === 'ar' && !/[\u0600-\u06FF]/.test(summary))
-          || (lang === 'tr' && !/[ığüşöçİĞÜŞÖÇ]/.test(summary))
-          || (lang === 'en' && /[\u0600-\u06FF]/.test(summary));
-        if (wrongLang) summary = '';
-      }
-      if (!summary) summary = fallbackSummary(basket, lang);
+      // The basket's sentence is written by the code, not the model. Measured on the
+      // deployed worker: with a note typed, the model's sentence replaced the code one
+      // and the "you save" line disappeared with it, and one run printed the raw facts
+      // ("left_out: None cheaper_elsewhere: None"). Every number in the sentence is the
+      // code's, so the sentence is the code's too.
+      let summary = fallbackSummary(basket, lang);
       // Every price on the site is Turkish lira, and the model wrote the Arabic
       // summary in "ريال" (a riyal). The words for other currencies are corrected
       // rather than shown.

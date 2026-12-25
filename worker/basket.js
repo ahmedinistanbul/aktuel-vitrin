@@ -14,18 +14,18 @@ const GROUPS = {
 };
 
 const GROUP_LABEL = {
-  protein: { ar: 'اللحوم', en: 'meat', tr: 'et', de: 'Fleisch', fr: 'viande', es: 'carne', fa: 'گوشت', ur: 'گوشت' },
-  dairy: { ar: 'الألبان', en: 'dairy', tr: 'süt ürünleri', de: 'Milchprodukte', fr: 'produits laitiers', es: 'lácteos', fa: 'لبنیات', ur: 'ڈیری' },
-  produce: { ar: 'الخضار والفواكه', en: 'fruit and veg', tr: 'meyve sebze', de: 'Obst und Gemüse', fr: 'fruits et légumes', es: 'frutas y verduras', fa: 'میوه و سبزی', ur: 'پھل اور سبزی' },
-  pantry: { ar: 'المواد الأساسية', en: 'pantry staples', tr: 'temel gıda', de: 'Vorräte', fr: 'épicerie', es: 'despensa', fa: 'خواروبار', ur: 'بنیادی اشیاء' },
-  snacks: { ar: 'السناكس', en: 'snacks', tr: 'atıştırmalık', de: 'Snacks', fr: 'snacks', es: 'aperitivos', fa: 'تنقلات', ur: 'اسنیکس' },
-  drinks: { ar: 'المشروبات', en: 'drinks', tr: 'içecek', de: 'Getränke', fr: 'boissons', es: 'bebidas', fa: 'نوشیدنی', ur: 'مشروبات' },
-  household: { ar: 'التنظيف', en: 'cleaning', tr: 'temizlik', de: 'Reinigung', fr: 'entretien', es: 'limpieza', fa: 'نظافت', ur: 'صفائی' },
-  bakery: { ar: 'المخبوزات', en: 'bakery', tr: 'fırın', de: 'Backwaren', fr: 'boulangerie', es: 'panadería', fa: 'نان', ur: 'بیکری' },
-  cleaning: { ar: 'التنظيف', en: 'cleaning', tr: 'temizlik', de: 'Reinigung', fr: 'entretien', es: 'limpieza', fa: 'نظافت', ur: 'صفائی' },
-  paper: { ar: 'الورقيات', en: 'paper', tr: 'kağıt', de: 'Papier', fr: 'papier', es: 'papel', fa: 'کاغذ', ur: 'کاغذ' },
-  personal: { ar: 'العناية الشخصية', en: 'personal care', tr: 'kişisel bakım', de: 'Körperpflege', fr: 'soins', es: 'cuidado personal', fa: 'مراقبت شخصی', ur: 'ذاتی دیکھ بھال' },
-  treats: { ar: 'الحلويات', en: 'treats', tr: 'atıştırmalık', de: 'Süßes', fr: 'plaisirs', es: 'dulces', fa: 'تنقلات', ur: 'اسنیکس' },
+  protein: { ar: 'اللحوم', en: 'meat', tr: 'et', de: 'Fleisch', fr: 'viande', es: 'carne', fa: 'گوشت', ur: 'گوشت', ru: 'мясо' },
+  dairy: { ar: 'الألبان', en: 'dairy', tr: 'süt ürünleri', de: 'Milchprodukte', fr: 'produits laitiers', es: 'lácteos', fa: 'لبنیات', ur: 'ڈیری', ru: 'молочное' },
+  produce: { ar: 'الخضار والفواكه', en: 'fruit and veg', tr: 'meyve sebze', de: 'Obst und Gemüse', fr: 'fruits et légumes', es: 'frutas y verduras', fa: 'میوه و سبزی', ur: 'پھل اور سبزی', ru: 'овощи и фрукты' },
+  pantry: { ar: 'المواد الأساسية', en: 'pantry staples', tr: 'temel gıda', de: 'Vorräte', fr: 'épicerie', es: 'despensa', fa: 'خواروبار', ur: 'بنیادی اشیاء', ru: 'бакалея' },
+  snacks: { ar: 'السناكس', en: 'snacks', tr: 'atıştırmalık', de: 'Snacks', fr: 'snacks', es: 'aperitivos', fa: 'تنقلات', ur: 'اسنیکس', ru: 'снеки' },
+  drinks: { ar: 'المشروبات', en: 'drinks', tr: 'içecek', de: 'Getränke', fr: 'boissons', es: 'bebidas', fa: 'نوشیدنی', ur: 'مشروبات', ru: 'напитки' },
+  household: { ar: 'التنظيف', en: 'cleaning', tr: 'temizlik', de: 'Reinigung', fr: 'entretien', es: 'limpieza', fa: 'نظافت', ur: 'صفائی', ru: 'уборка' },
+  bakery: { ar: 'المخبوزات', en: 'bakery', tr: 'fırın', de: 'Backwaren', fr: 'boulangerie', es: 'panadería', fa: 'نان', ur: 'بیکری', ru: 'хлеб' },
+  cleaning: { ar: 'التنظيف', en: 'cleaning', tr: 'temizlik', de: 'Reinigung', fr: 'entretien', es: 'limpieza', fa: 'نظافت', ur: 'صفائی', ru: 'уборка' },
+  paper: { ar: 'الورقيات', en: 'paper', tr: 'kağıt', de: 'Papier', fr: 'papier', es: 'papel', fa: 'کاغذ', ur: 'کاغذ', ru: 'бумага' },
+  personal: { ar: 'العناية الشخصية', en: 'personal care', tr: 'kişisel bakım', de: 'Körperpflege', fr: 'soins', es: 'cuidado personal', fa: 'مراقبت شخصی', ur: 'ذاتی دیکھ بھال', ru: 'уход за собой' },
+  treats: { ar: 'الحلويات', en: 'treats', tr: 'atıştırmalık', de: 'Süßes', fr: 'plaisirs', es: 'dulces', fa: 'تنقلات', ur: 'اسنیکس', ru: 'сладости' },
 };
 
 // The basket is a grocery plan, not a knapsack. It used to take the biggest
@@ -53,6 +53,14 @@ function sizeOf(o) {
 const grams = (o) => Number(sizeOf(o).grams || 0);
 const litres = (o) => Number(sizeOf(o).litres || 0);
 const pieces = (o) => Number(sizeOf(o).pieces || 0);
+
+// What the household needs of a line, in the line's own unit, and what the packs
+// picked so far already cover. A family of four needs four times the milk of one
+// person; the pack it buys is the one nearest that need, not the one with the
+// lowest unit price in the whole shelf.
+const PERIOD_NEED = { day: 1 / 30, week: 1 / 4, month: 1 };
+const sizeIn = (o, line) => (line.unit === 'g' ? grams(o) : line.unit === 'l' ? litres(o) : line.unit === 'p' ? pieces(o) : 1);
+const needOf = (line, people, period) => Math.max(line.unit === 'k' ? 1 : 0, line.need * people * (PERIOD_NEED[period] || 0.25));
 // Turkish letters fold to ASCII before a product name is matched: the catalogue
 // writes "ÇİPSİ" and "Çıtır" in the same shelf, and a plain /cips/ missed both.
 const FOLD = { 'İ': 'i', 'I': 'i', 'ı': 'i', 'Ş': 's', 'ş': 's', 'Ğ': 'g', 'ğ': 'g', 'Ü': 'u', 'ü': 'u', 'Ö': 'o', 'ö': 'o', 'Ç': 'c', 'ç': 'c' };
@@ -63,45 +71,45 @@ const fold = (t) => String(t || '').replace(/[İIıŞşĞğÜüÖöÇç]/g, (c) 
 // cracker: matching the word alone filled a grocery basket with all four. Each line
 // says what it is and what it is not, and the size has to be a size a household buys.
 const PLAN_LINES = [
-  { key: 'bread', group: 'bakery', cats: ['bakery'], qty: 8, min: 'day',
+  { key: 'bread', group: 'bakery', cats: ['bakery'], qty: 8, min: 'day', unit: 'g', need: 3000,
     test: (o) => /ekmek|pide|simit|lavas/.test(fold(o.title)) && !/bruschette|kizartilmis|cubuk|kraker|galeta|burger/.test(fold(o.title)) && (grams(o) >= 200 || pieces(o) >= 2 || (!grams(o) && !pieces(o))) },
-  { key: 'egg', group: 'dairy', cats: ['dairy-breakfast'], qty: 4, min: 'day',
+  { key: 'egg', group: 'dairy', cats: ['dairy-breakfast'], qty: 4, min: 'day', unit: 'p', need: 15,
     // A holder is not the eggs: "Gondol System Yumurta Kutusu 30lu" was picked as the
     // eggs of a four-person basket. The words that name a container take it out.
     test: (o) => /yumurta/.test(fold(o.title)) && !/cikolata|supriz|surpriz|kafalar|toybox|jelly|schok|ozmo|draje|oyuncak|kutusu|kabi|tutucu|viyol|saklama/.test(fold(o.title)) && (pieces(o) >= 6 || grams(o) >= 200) },
-  { key: 'milk', group: 'dairy', cats: ['dairy-breakfast'], qty: 8, min: 'day',
+  { key: 'milk', group: 'dairy', cats: ['dairy-breakfast'], qty: 8, min: 'day', unit: 'l', need: 6,
     test: (o) => /sut/.test(fold(o.title)) && !/ayran|yogurt|burger|cikolata|kek|biskuvi|dondurma|puding|krem|sabun/.test(fold(o.title)) && litres(o) >= 0.5 },
-  { key: 'cheese', group: 'dairy', cats: ['dairy-breakfast'], qty: 4, min: 'day',
+  { key: 'cheese', group: 'dairy', cats: ['dairy-breakfast'], qty: 4, min: 'day', unit: 'g', need: 500,
     test: (o) => /labne|beyaz peynir|kasar|tulum peynir|lor peynir|ezine|cokelek|suzme peynir|hellim|gravyer|mozzarella|cheddar|dil peyniri|ucgen peynir/.test(fold(o.title)) && !/cizi|citir|doritos|ruffles|parti|cips|cerez|aromali|sos/.test(fold(o.title)) && grams(o) >= 150 },
-  { key: 'yogurt', group: 'dairy', cats: ['dairy-breakfast'], qty: 4, min: 'week',
+  { key: 'yogurt', group: 'dairy', cats: ['dairy-breakfast'], qty: 4, min: 'week', unit: 'g', need: 1000,
     test: (o) => /yogurt/.test(fold(o.title)) && !/cips|aromas|misir patlagi|cerez/.test(fold(o.title)) && grams(o) >= 400 },
-  { key: 'produce', group: 'produce', cats: ['fruits-vegetables'], qty: 4, min: 'day',
+  { key: 'produce', group: 'produce', cats: ['fruits-vegetables'], qty: 4, min: 'day', unit: 'g', need: 3000,
     test: (o) => /kuru sogan|patates|domates salca|salca|konserve|bezelye/.test(fold(o.title)) && !/corba|cerez|cips|aromali|ketcap/.test(fold(o.title)) },
-  { key: 'chicken', group: 'protein', cats: ['meat-deli', 'frozen'], qty: 4, min: 'day',
+  { key: 'chicken', group: 'protein', cats: ['meat-deli', 'frozen'], qty: 4, min: 'day', unit: 'g', need: 1500,
     test: (o) => /tavuk|pilic|hindi/.test(fold(o.title)) && !/corba|suyu|gogsu|salam|sosis|sucuk|kofte|nugget|dondurma|puding|krem|bulyon/.test(fold(o.title)) && grams(o) >= 400 },
-  { key: 'deli', group: 'protein', cats: ['meat-deli'], qty: 2, min: 'week',
+  { key: 'deli', group: 'protein', cats: ['meat-deli'], qty: 2, min: 'week', unit: 'g', need: 200,
     test: (o) => /salam|sosis|sucuk|pastirma|kiyma/.test(fold(o.title)) && !/corba|pizza|borek/.test(fold(o.title)) && grams(o) >= 50 },
-  { key: 'pasta', group: 'pantry', cats: ['pantry'], qty: 4, min: 'week',
+  { key: 'pasta', group: 'pantry', cats: ['pantry'], qty: 4, min: 'week', unit: 'g', need: 1500,
     test: (o) => /makarna|sehriye|eriste/.test(fold(o.title)) && grams(o) >= 400 },
-  { key: 'rice', group: 'pantry', cats: ['pantry'], qty: 2, min: 'week',
+  { key: 'rice', group: 'pantry', cats: ['pantry'], qty: 2, min: 'week', unit: 'g', need: 1000,
     test: (o) => /pirinc/.test(fold(o.title)) && !/patlagi|unu|fusilli|risoni|elbow|cips|cerez/.test(fold(o.title)) && grams(o) >= 500 },
-  { key: 'legume', group: 'pantry', cats: ['pantry'], qty: 2, min: 'week',
+  { key: 'legume', group: 'pantry', cats: ['pantry'], qty: 2, min: 'week', unit: 'g', need: 1000,
     test: (o) => /mercimek|nohut|kuru fasulye|barbunya|bulgur/.test(fold(o.title)) && !/corba|cabuk|anali/.test(fold(o.title)) && grams(o) >= 400 },
-  { key: 'oil', group: 'pantry', cats: ['pantry'], qty: 2, min: 'week',
+  { key: 'oil', group: 'pantry', cats: ['pantry'], qty: 2, min: 'week', unit: 'l', need: 1,
     test: (o) => /aycicek yag|zeytinyag/.test(fold(o.title)) && !/sardalya|zeytinyagli|salata/.test(fold(o.title)) && litres(o) >= 0.7 },
-  { key: 'water', group: 'drinks', cats: ['drinks'], qty: 8, min: 'day',
+  { key: 'water', group: 'drinks', cats: ['drinks'], qty: 8, min: 'day', unit: 'l', need: 6,
     test: (o) => /(^|\s)su(\s|$)/.test(fold(o.title)) && !/maden|aromali|cay|icecek|sabun|krem|kolonya|sampuan|sut/.test(fold(o.title)) && litres(o) >= 1 },
-  { key: 'sugar', group: 'pantry', cats: ['pantry'], qty: 1, min: 'month',
+  { key: 'sugar', group: 'pantry', cats: ['pantry'], qty: 1, min: 'month', unit: 'g', need: 1000,
     test: (o) => /toz seker|kup seker|pudra seker/.test(fold(o.title)) && !/vanilin|vanilya|sert seker|polo|susu|draje|cikolata/.test(fold(o.title)) && grams(o) >= 400 },
-  { key: 'flour', group: 'pantry', cats: ['pantry'], qty: 1, min: 'month',
+  { key: 'flour', group: 'pantry', cats: ['pantry'], qty: 1, min: 'month', unit: 'g', need: 1000,
     test: (o) => /(^|\s)un(\s|$)/.test(fold(o.title)) && !/makarna|sirke|corba|unu|sut|krem/.test(fold(o.title)) && grams(o) >= 500 },
-  { key: 'paste', group: 'pantry', cats: ['pantry', 'fruits-vegetables'], qty: 1, min: 'month',
+  { key: 'paste', group: 'pantry', cats: ['pantry', 'fruits-vegetables'], qty: 1, min: 'month', unit: 'g', need: 500,
     test: (o) => /salca/.test(fold(o.title)) && grams(o) >= 300 },
-  { key: 'clean', group: 'cleaning', cats: ['cleaning'], qty: 1, min: 'month',
+  { key: 'clean', group: 'cleaning', cats: ['cleaning'], qty: 1, min: 'month', unit: 'k', need: 1,
     test: (o) => /deterjan|camasir suyu|bulasik|yumusatici|cop torbasi|yuzey temiz/.test(fold(o.title)) && !/sunger|ipi|firca|masrapa|kova|eldiven|tutucu/.test(fold(o.title)) },
-  { key: 'paper', group: 'paper', cats: ['paper'], qty: 1, min: 'month',
+  { key: 'paper', group: 'paper', cats: ['paper'], qty: 1, min: 'month', unit: 'k', need: 1,
     test: (o) => /tuvalet kagidi|kagit havlu|pecete/.test(fold(o.title)) && (pieces(o) >= 6 || grams(o) >= 200) },
-  { key: 'care', group: 'personal', cats: ['personal-care'], qty: 1, min: 'month',
+  { key: 'care', group: 'personal', cats: ['personal-care'], qty: 1, min: 'month', unit: 'k', need: 1,
     test: (o) => /dis macunu|sampuan|dus jeli|sabun|deodorant/.test(fold(o.title)) && (litres(o) >= 0.25 || grams(o) >= 100) },
 ];
 
@@ -208,12 +216,23 @@ export function buildBasket(offers, opts) {
   let total = 0;
 
   const push = (o, line) => {
-    picked.push({ ...o, group: line.group });
+    picked.push({ ...o, group: line.group, key: line.key });
     used.add(o.id);
     total = round(total + o.price);
     filled[line.key] = (filled[line.key] || 0) + 1;
   };
 
+  const pushQty = (o, line, qty) => {
+    const base = o.unit || '1';
+    picked.push({
+      ...o, group: line.group, key: line.key, qty, unit_base: base,
+      unit: qty > 1 ? `${base} x ${qty}` : base,
+      pack_price: round(o.price), price: round(o.price * qty),
+    });
+    used.add(o.id);
+    total = round(total + o.price * qty);
+    filled[line.key] = (filled[line.key] || 0) + 1;
+  };
   const allowed = (line) => PERIOD_ORDER[period] >= PERIOD_ORDER[line.min];
   const want = (line) => {
     let n = Math.round(line.qty * people * (PERIOD_SCALE[period] || 0.25));
@@ -234,7 +253,32 @@ export function buildBasket(offers, opts) {
   };
   const candidates = (line) => usable
     .filter((o) => line.cats.includes(o.category) && line.test(o) && !used.has(o.id) && o.price <= itemCap)
-    .sort((a, b) => (people >= 3 && !cheaper ? perUnit(a) - perUnit(b) : a.price - b.price) || a.price - b.price);
+    .sort((a, b) => (cheaper ? a.price - b.price : perUnit(a) - perUnit(b)) || a.price - b.price);
+
+  // The pack nearest what is still missing, and among packs of that size the one
+  // with the best price per gram, litre or piece. One person buys the 1 kg bag of
+  // sugar and a 500 ml milk; four people buy the 5 kg bag and the 5 L water.
+  // No line may take more than its share of the budget: a month's milk need is
+  // 12 litres and the nearest pack to that is a 3 litre bottle, which on its own
+  // used to decide a whole one-person basket.
+  // A share per line, not per group: one pot per group let four salça jars empty the
+  // pantry share and leave the oil and the lentils out of a family basket.
+  const lineShare = (line) => (line.group === 'cleaning' || line.group === 'paper' || line.group === 'personal' ? 0.04 : 0.05);
+  const spentOn = (line) => picked.reduce((t, x) => (x.key === line.key ? t + x.price : t), 0);
+  const pickFor = (line, remaining) => {
+    const list = candidates(line).filter((o) => o.price <= itemCap);
+    if (!list.length) return null;
+    const sized = list.map((o) => ({ o, s: sizeIn(o, line) })).filter((x) => x.s > 0);
+    if (!sized.length) return list[0];
+    const target = Math.max(remaining, line.unit === 'k' ? 1 : 0.0001);
+    const score = (x) => Math.abs(x.s - target) / target;
+    const best = Math.min(...sized.map(score));
+    const near = sized.filter((x) => score(x) <= best + 0.15);
+    near.sort((a, b) => a.o.price / a.s - b.o.price / b.s);
+    return near[0].o;
+  };
+  const covered = {};
+  const cover = (line, o) => { covered[line.key] = (covered[line.key] || 0) + sizeIn(o, line); };
 
   // keep what the shopper already had, as long as it is still allowed
   for (const id of prevIds) {
@@ -246,51 +290,74 @@ export function buildBasket(offers, opts) {
     push(o, line);
   }
 
-  // Stage 1: the food a household needs, in the order it is needed. One product
-  // per line first, then a second, and so on: a household with 2000 TL gets bread
-  // and eggs before it gets a fourth brand of yoghurt.
-  const foodCap = budget ? budget * 0.9 : 0;
-  for (let round = 0; round < 8; round += 1) {
-    let added = false;
-    for (const line of PLAN_LINES) {
-      if (line.group === 'cleaning' || line.group === 'paper' || line.group === 'personal') continue;
-      if (!allowed(line)) continue;
-      if ((filled[line.key] || 0) >= want(line)) continue;
-      const o = candidates(line)[0];
-      if (!o) continue;
-      if (budget && total + o.price > foodCap) continue;
-      push(o, line);
-      added = true;
-    }
-    if (!added) break;
-  }
-
-  // Stage 2: cleaning, paper and personal care once the food is in the trolley.
+  // One line at a time, in the order a household needs it. The pack is the one
+  // nearest a single person's share of the need, and the quantity is how many of
+  // that pack the household needs: one person gets "1 L x 6" of milk, four people
+  // get "1 L x 24". At a fixed budget a bigger household keeps the basics and loses
+  // the lower lines, which is what the money actually allows; no line may take more
+  // than its share, so the bread cannot eat the basket.
+  // Cleaning, paper and personal care come out of the budget before the food plan:
+  // a family basket that ends with no soap and no toilet paper is not a shop.
   for (const line of PLAN_LINES) {
     if (line.group !== 'cleaning' && line.group !== 'paper' && line.group !== 'personal') continue;
     if (!allowed(line)) continue;
-    const need = want(line);
-    for (const o of candidates(line)) {
-      if ((filled[line.key] || 0) >= need) break;
-      if (budget && total + o.price > budget * 0.97) break;
-      push(o, line);
+    // The cheapest pack that fits the reserve, not the best price per litre: a
+    // 300 TL drum of soap is cheap per litre and still empties the reserve.
+    const room = budget ? budget * 0.1 - total : Infinity;
+    const pack = candidates(line).filter((o) => o.price <= room).sort((a, b) => a.price - b.price)[0];
+    if (!pack) continue;
+    let n = people > 2 ? 2 : 1;
+    if (budget) {
+      while (n > 0 && total + n * pack.price > budget * 0.1) n -= 1;
+      if (n < 1) continue;
     }
+    pushQty(pack, line, n);
   }
 
-  // Stage 3: more of what is already in the trolley before anything new.
-  const topup = PLAN_LINES.filter((l) => allowed(l) && l.group !== 'personal' && l.group !== 'cleaning' && l.group !== 'paper');
-  const topupRounds = period === 'day' ? 1 : period === 'week' ? 2 : 4;
-  for (let round = 0; round < topupRounds && picked.length < maxItems; round += 1) {
-    // The thinnest line grows first, and no line grows more than one past its share:
-    // the top-up used to stack four brands of the same eggs into a one-person basket.
-    const order = topup.slice().sort((a, b) => (filled[a.key] || 0) - (filled[b.key] || 0));
-    for (const line of order) {
-      if (picked.length >= maxItems) break;
-      if ((filled[line.key] || 0) >= want(line) + 1) continue;
-      const o = candidates(line)[0];
-      if (!o) continue;
-      if (budget && total + o.price > budget * 0.94) continue;
-      push(o, line);
+  const plan = [];
+  for (const line of PLAN_LINES) {
+    if (line.group === 'cleaning' || line.group === 'paper' || line.group === 'personal') continue;
+    if (!allowed(line)) continue;
+    const need = needOf(line, people, period);
+    const pack = pickFor(line, need / people);
+    if (!pack) continue;
+    const packSize = sizeIn(pack, line);
+    let qty = line.unit === 'k' ? Math.max(1, Math.round(need)) : Math.max(1, Math.round(need / (packSize > 0 ? packSize : 1)));
+    if (budget) {
+      const household = line.group === 'cleaning' || line.group === 'paper' || line.group === 'personal';
+      const lineCap = budget * (household ? 0.05 : 0.12);
+      let chosen = pack;
+      let n = Math.min(qty, Math.max(0, Math.floor(lineCap / chosen.price)));
+      // The pack nearest the need is sometimes a 2.5 kg bag that eats the line's
+      // share. The cheapest pack that fits is still that line's answer.
+      if (n < 1) {
+        const alt = candidates(line).filter((o) => o.price <= lineCap && o.price <= budget * 0.97 - total)[0];
+        if (alt) { chosen = alt; n = 1; }
+      }
+      while (n > 0 && total + n * chosen.price > budget * 0.97) n -= 1;
+      if (n < 1) continue;
+      pushQty(chosen, line, n);
+      continue;
+    }
+    pushQty(pack, line, qty);
+  }
+
+  // What is left after the needs are covered buys more of the food that is already
+  // in the trolley, before anything else is added.
+  if (budget) {
+    for (let pass = 0; pass < 3; pass += 1) {
+      let added = false;
+      for (const it of picked.slice()) {
+        if (it.group === 'cleaning' || it.group === 'paper' || it.group === 'personal') continue;
+        if (total + it.pack_price > budget * 0.97) continue;
+        if (it.qty >= 12) continue;
+        it.qty += 1;
+        it.price = round(it.pack_price * it.qty);
+        it.unit = it.unit_base ? `${it.unit_base} x ${it.qty}` : it.unit;
+        total = round(total + it.pack_price);
+        added = true;
+      }
+      if (!added) break;
     }
   }
 
@@ -312,8 +379,12 @@ export function buildBasket(offers, opts) {
   }
 
   const items = picked.map((o) => ({
-    id: o.id, title: o.title, brand: o.brand || '', unit: o.unit || '',
-    price: round(o.price), old_price: o.old_price ? round(o.old_price) : null,
+    id: o.id, title: o.title, brand: o.brand || '',
+    // A row is one product at a quantity, and the quantity is what a bigger
+    // household changes. The price shown is what that quantity costs.
+    unit: o.unit || '',
+    qty: o.qty || 1, pack_price: o.pack_price || round(o.price),
+    price: round(o.price), old_price: o.old_price ? round(o.old_price * (o.qty || 1)) : null,
     discount_pct: o.discount_pct || null, store: o.store, category: o.category,
     type: TYPE_OF[o.category] || 'other', image: o.image, url: o.url, group: o.group,
     group_label: GROUP_LABEL[o.group] || null,
@@ -429,6 +500,7 @@ export function fallbackSummary(basket, lang) {
     es: (b) => `Tu cesta tiene ${b.items.length} artículos por ${b.total.toFixed(2)} ₺ dentro de un presupuesto de ${b.budget.toFixed(2)} ₺.` + (b.left_out.length ? ` Fuera: ${b.left_out.map((x) => x.es || x.en).join(', ')}.` : ''),
     fa: (b) => `سبد شما ${b.items.length} قلم دارد، در مجموع ${b.total.toFixed(2)} ₺ در بودجه ${b.budget.toFixed(2)} ₺.` + (b.left_out.length ? ` جا نشد: ${b.left_out.map((x) => x.fa || x.en).join('، ')}.` : ''),
     ur: (b) => `آپ کی ٹوکری میں ${b.items.length} اشیاء ہیں، کل ${b.total.toFixed(2)} ₺، بجٹ ${b.budget.toFixed(2)} ₺ کے اندر۔` + (b.left_out.length ? ` شامل نہیں: ${b.left_out.map((x) => x.ur || x.en).join('، ')}۔` : ''),
+    ru: (b) => `В вашей корзине ${b.items.length} товаров на ${b.total.toFixed(2)} ₺ в рамках бюджета ${b.budget.toFixed(2)} ₺.` + (b.left_out.length ? ` Не вошло: ${b.left_out.map((x) => x.ru || x.en).join(', ')}.` : ''),
   };
   // The saving is real only where the catalogue lists a price before the discount,
   // and the sentence says how many items that is, so it is never read as a claim
@@ -442,9 +514,25 @@ export function fallbackSummary(basket, lang) {
     es: (b) => ` Ahorra ${b.savings.toFixed(2)} ₺ frente al precio de catálogo antes del descuento, en ${b.savings_items} artículos.`,
     fa: (b) => ` در ${b.savings_items} قلم، ${b.savings.toFixed(2)} ₺ نسبت به قیمت کاتالوگ پیش از تخفیف صرفه‌جویی می‌شود.`,
     ur: (b) => ` ${b.savings_items} اشیاء پر ${b.savings.toFixed(2)} ₺ کی بچت، کیٹلاگ کی رعایت سے پہلے کی قیمت کے مقابلے میں۔`,
+    ru: (b) => ` Экономия ${b.savings.toFixed(2)} ₺ по сравнению с ценой каталога до скидки, на ${b.savings_items} товарах.`,
   };
-  const body = (t[lang] || t.en)(basket);
-  return basket.savings > 0 ? body + (save[lang] || save.en)(basket) : body;
+  // Four people on 2,000 ₺ is 500 ₺ each, and the basket is thin because of it. Say
+  // the arithmetic instead of letting a thin basket read as a bug.
+  const per = {
+    ar: (b) => ` الميزانية لكل شخص: ${(b.budget / b.people).toFixed(2)} ₺.`,
+    en: (b) => ` That is ${(b.budget / b.people).toFixed(2)} ₺ per person.`,
+    tr: (b) => ` Kişi başı ${(b.budget / b.people).toFixed(2)} ₺.`,
+    ru: (b) => ` Это ${(b.budget / b.people).toFixed(2)} ₺ на человека.`,
+    de: (b) => ` Das sind ${(b.budget / b.people).toFixed(2)} ₺ pro Person.`,
+    fr: (b) => ` Soit ${(b.budget / b.people).toFixed(2)} ₺ par personne.`,
+    es: (b) => ` Son ${(b.budget / b.people).toFixed(2)} ₺ por persona.`,
+    fa: (b) => ` برای هر نفر ${(b.budget / b.people).toFixed(2)} ₺.`,
+    ur: (b) => ` فی کس ${(b.budget / b.people).toFixed(2)} ₺۔`,
+  };
+  let body = (t[lang] || t.en)(basket);
+  if (basket.people > 1 && basket.budget) body += (per[lang] || per.en)(basket);
+  if (basket.savings > 0) body += (save[lang] || save.en)(basket);
+  return body;
 }
 
 // Arabic and Persian digits, which is what an Arabic keyboard types by default:
