@@ -2986,10 +2986,10 @@ ${NAV_TOGGLE(lang)}</div></header>`}
       <div class="rail__h">${esc(t.categories)} <span>${countTR(topCats.length)}</span></div>
       ${topCats.map((c) => `<div class="chk" role="checkbox" aria-checked="false" data-f-cat="${esc(c.slug)}"><span class="chk__box"></span><a class="chk__link" href="${esc(pathFor({ kind: 'cat', slug: c.slug }, lang))}">${esc(c[lang])}</a><span class="chk__n num">${countTR(catCounts[c.slug])}</span></div>`).join('')}
     </div>`}
-    <div class="rail__block">
+    ${TOP_ONLY.includes(lang) ? '' : `<div class="rail__block">
       <div class="rail__h">${esc(DISC_T[lang] || DISC_T.en)}</div>
       ${[30, 40, 50].map((b) => `<a class="rail__link" href="${esc(dealsRailHref(lang, b))}">${esc(lang === 'ar' ? `\u2066${b}%\u2069+` : lang === 'de' ? `ab ${b} %` : lang === 'fr' ? `dès ${b} %` : lang === 'es' ? `${b}%+` : lang === 'ur' ? `\u2066${b}%\u2069+` : lang === 'fa' ? `\u2066${b}%\u2069+` : `%${b}+`)}<span class="num">${countTR(data.offers.filter((o) => Number(o.discount_pct) >= b).length)}</span></a>`).join('')}
-    </div>
+    </div>`}
     <div class="rubi">
       <div class="rubi__t"><span class="rubi__av"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span>${esc(t.rubiStrip)}</div>
       <p>${esc(RUBI_T[lang] || RUBI_T.en)}</p>

@@ -113,6 +113,10 @@ function checkLinks(dist) {
   }
   const examples = [...shapes].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v} distinct dead path(s) of shape ${k}`)
     .concat([...dead].slice(0, 6).map(([p, d]) => `${p}  (${d.n} link(s), e.g. from /${d.from})`));
+  // Every dead path on its own line. The summary line is what the pipeline quotes in its
+  // error, and it clips: two runs in a row failed with the paths cut off, and finding
+  // them cost a build each time. The log is the place they cannot be clipped.
+  for (const [p, d] of dead) console.log(`   dead link ${p}  (${d.n} link(s), from /${d.from})`);
   report('links', dead.size === 0, {
     n: links,
     note: `${links} same-origin links over ${pages.length} built page(s), ${dead.size} distinct path(s) resolve to nothing`,
