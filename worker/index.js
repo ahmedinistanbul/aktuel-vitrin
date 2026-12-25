@@ -12,6 +12,9 @@ import { MODEL as MODEL_FOR_DEBUG, textOf } from './basket.js';
 // Price alerts: the store/confirm/stop/send routes and the outbox the pipeline fills.
 import { handleAlerts, handleAdminAlerts, sendOutbox } from './alerts.js';
 import { moneyTR } from '../pipeline/money.mjs';
+// First-party traffic counting: the collector the Pages middleware posts to, the read
+// the admin panel shows, and the retention sweep the cron runs.
+import { collectTraffic, trafficSummary, pruneTraffic } from './traffic.js';
 
 const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: contact@aktuel-vitrin.pages.dev)';
 const BIM_URL = 'https://www.bim.com.tr/Categories/100/aktuel-urunler.aspx';
@@ -1829,6 +1832,7 @@ export default {
       try { await describeTick(env, 6, 8); } catch (e) { /* backfill is best effort */ }
       // A heartbeat every tick, so "nothing happened" can be told apart from
       // "the cron stopped running".
+      try { await pruneTraffic(env); } catch (e) { /* retention is best effort */ }
       try { await flushRubi(env); } catch (e) { /* the buffer is best effort */ }
       try { await env.DEALS.put('heartbeat', JSON.stringify({ at: new Date().toISOString() })); } catch (e) { /* KV hiccup */ }
       try { await watchdog(env); } catch (e) { /* a watchdog must never break the cron */ }
@@ -1847,6 +1851,9 @@ export default {
     // Price alerts: /api/alerts, /api/alerts/confirm, /api/alerts/stop, /api/alerts/one.
     // Matched before everything else because they are the only routes that write to KV
     // on behalf of a visitor.
+    // A page view, counted on the server. Answers 204 immediately and writes in the
+    // background: see worker/traffic.js.
+    if (u.pathname === '/api/collect') return collectTraffic(req, env, ctx);
     if (u.pathname === '/api/alerts' || u.pathname.startsWith('/api/alerts/')) return handleAlerts(req, env, u);
     // The admin's own view of them sits in front of the /admin catch-all below.
     if (u.pathname === '/admin/alerts') return handleAdminAlerts(req, env, u);

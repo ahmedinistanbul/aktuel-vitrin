@@ -7,6 +7,48 @@
 // Pages limit. So the language is resolved here, at the edge: the same file is read, only
 // the requested language is sent, and the head says what the page actually is.
 import { handleProto } from './_proto.js';
+// Traffic counting. One line per page view, sent to the worker, answered 204 before it
+// writes anything (worker/traffic.js). The visitor's page never waits for it: the call
+// goes into waitUntil, so it runs after the response has been handed back, and every
+// failure in it is swallowed. Nothing is written in the browser for this, so there is
+// no cookie and no identifier on the reader's side at all.
+//
+// The referring URL is reduced to its host here, and only the classified category is
+// stored there. No path is sent for an asset, an API call, the admin, or a bot.
+const TRAFFIC_API = 'https://aktuel-vitrin-api.ahmedinistanbul.workers.dev';
+const NOT_COUNTED = /^\/(?:assets|data|api|admin|cdn-cgi)\b|\.[a-z0-9]{2,5}$/i;
+const BOT = /bot|crawler|spider|crawl|slurp|preview|facebookexternalhit|embedly|headless|lighthouse|pagespeed|monitor|uptime|curl\/|wget|python-requests|axios|go-http-client|okhttp/i;
+
+function countView(context, url, request) {
+  try {
+    if (!context || typeof context.waitUntil !== 'function') return;
+    if (request.method !== 'GET') return;
+    if (NOT_COUNTED.test(url.pathname)) return;
+    const ua = request.headers.get('user-agent') || '';
+    if (!ua || BOT.test(ua)) return;
+    let ref = '';
+    try { ref = new URL(request.headers.get('referer') || '').hostname.toLowerCase().replace(/^www\./, ''); } catch (e) { ref = ''; }
+    const lang = (url.pathname.match(/^\/([a-z]{2})(?:\/|$)/) || [])[1] || 'ar';
+    const line = JSON.stringify({
+      p: url.pathname,
+      l: lang,
+      r: ref,
+      u: url.searchParams.get('utm_source') || '',
+      h: url.hostname,
+      t: Date.now(),
+    });
+    context.waitUntil(fetch(`${TRAFFIC_API}/api/collect`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-v-ip': request.headers.get('cf-connecting-ip') || '',
+        'x-v-ua': ua.slice(0, 300),
+      },
+      body: line,
+    }).catch(() => { /* a counter never breaks a page */ }));
+  } catch (e) { /* a counter never breaks a page */ }
+}
+
 
 // The origin the page declares as itself is the one the build configured, not the host
 // the request arrived on. A preview deployment, a workers.dev alias or a second domain
@@ -201,6 +243,7 @@ async function withEnglish404(res, url, env) {
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
+  countView(context, url, context.request);
   // The English comparison page, not the bare one: English is the language the hubs of
   // those five already send their own links to, so the redirect lands where the reader
   // would have arrived from the hub, and a German speaker gets a page they can read.

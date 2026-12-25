@@ -56,6 +56,35 @@ jobs:
           printf '%s' "$ALERT_TO" | npx --yes wrangler secret put ALERT_TO
           printf '%s' "$ALERT_FROM" | npx --yes wrangler secret put ALERT_FROM
 
+      # The traffic database is looked up by name at deploy time and created only when it
+      # is missing, so no database id sits in the repo, and the schema is applied before
+      # the worker that writes to it is live. Both are idempotent: CREATE TABLE IF NOT
+      # EXISTS, and a create that is skipped once the database exists.
+      - name: Resolve the traffic database and apply its schema
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          pick_id() {
+            npx --yes wrangler d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{let a=[];try{a=JSON.parse(s)}catch(e){};const r=(Array.isArray(a)?a:[]).find(x=>x&&x.name==="oferta-traffic");process.stdout.write(r&&(r.uuid||r.id)||"")})'
+          }
+          ID="$(pick_id)"
+          if [ -z "$ID" ]; then
+            echo "creating the oferta-traffic database"
+            npx --yes wrangler d1 create oferta-traffic
+            ID="$(pick_id)"
+          fi
+          if [ -z "$ID" ]; then
+            echo "::error::the oferta-traffic database could not be resolved; refusing to deploy a counter with no store"
+            exit 1
+          fi
+          sed -i "s|__D1_ID__|$ID|" wrangler.toml
+          grep -q "$ID" wrangler.toml
+          npx --yes wrangler d1 execute oferta-traffic --remote --yes --file=traffic.sql
+          echo "traffic database ready: $ID"
+
       # A deploy that reports success while the module it ships does not parse is a step
       # that lies about the thing it guards. On 24 Dec a commit with a syntax error on
       # line 1 of worker/admin.js deployed green, and only a separate check caught it.

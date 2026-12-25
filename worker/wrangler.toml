@@ -15,6 +15,13 @@ binding = "AI"
 
 # RUN_KEY lives in a Worker secret now (wrangler secret put RUN_KEY), never in this file.
 
+# First-party traffic counting. The id is written here by worker-deploy.yml from the
+# database name, the same way the KV id is: a public tree carries no account ids.
+[[d1_databases]]
+binding = "TRAFFIC"
+database_name = "oferta-traffic"
+database_id = "__D1_ID__"
+
 [[kv_namespaces]]
 binding = "DEALS"
 # The id is not in the repo: worker-deploy.yml writes it here from the
