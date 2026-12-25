@@ -3,7 +3,7 @@
 // deployed worker answered ?q=milk with 63 rows of hair mask and a lipgloss first.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { foldWord, idxBucket, idxShard, indexRows, shelfIdsFor } from '../../worker/searchindex.js';
+import { foldWord, idxBucket, idxShard, indexRows, shelfIdsFor, articleCandidates } from '../../worker/searchindex.js';
 
 let checks = 0;
 const ok = (c, m) => { checks++; assert.ok(c, m); };
@@ -17,6 +17,10 @@ const FILES = {
     krem: [2, [['r1', 'Krem Peynir', 80], ['r2', 'El Kremi', 60]]],
   },
   'more/k/k.json': { kahve: [13, [['k3', 'Filtre Kahve 500 g', 200]]] },
+  'w-ar.json': {
+    'لبن': [2, [['l1', 'Pınar Süt 1 L', 100], ['l2', 'Sütaş Süt 1 L', 110]]],
+    'بن': [1, [['b1', 'Kurukahve 100 g', 90]]],
+  },
 };
 let fetched = [];
 const fakeFetch = async (url) => {
@@ -69,6 +73,29 @@ eq(idxShard('молоко'), 'u43c', 'cyrillic shard is its code point, unpadded
   eq(ids, null, 'a phrase with a word outside the index falls back too');
   const ids2 = await shelfIdsFor({}, 'kahve krem');
   eq([...ids2], [], 'two known words with nothing shared answer nothing, not everything');
+}
+
+
+// Arabic glues its article on, and the alert path has no lexicon to strip it with: the
+// index decides. "للبن" is "ل"+"ال"+"لبن", and it also reads as "بن" (coffee) - the
+// longer reading wins, because a shopper asking for milk does not want coffee.
+{
+  eq(articleCandidates('للبن')[0], 'للبن', 'the typed word is tried first');
+  eq(articleCandidates('للبن')[1], 'لبن', 'the longer strip comes before the shorter one');
+  eq(articleCandidates('للبن')[2], 'بن', 'the shorter strip is the last resort');
+  eq(articleCandidates('حليب'), ['حليب'], 'a word with no article is left alone');
+  eq(articleCandidates('سو'), ['سو'], 'a short word is never stripped');
+
+  const rows = await indexRows({}, 'للبن');
+  eq(rows.map((r) => r[0]), ['l1', 'l2'], 'للبن answers the milk shelf, not the coffee one');
+
+  const ids = await shelfIdsFor({}, 'للبن');
+  eq([...ids].sort(), ['l1', 'l2'], 'the alert path answers the same shelf the chat does');
+
+  // The failure this guards: the word was not in the index at all, so the caller fell
+  // back to a substring match that no Arabic title satisfies and the answer was zero.
+  const before = await shelfIdsFor({}, 'لبن');
+  eq([...before].sort(), ['l1', 'l2'], 'the bare word answers the same rows as the article form');
 }
 
 // A network failure is the fallback, never a thrown error in the request path.

@@ -29,7 +29,38 @@ export const idxShard = (w) => {
   if ((cp >= 0x600 && cp <= 0x6ff) || (cp >= 0x400 && cp <= 0x4ff)) return 'u' + cp.toString(16);
   return 'xx';
 };
+// Arabic glues its article and its prepositions onto the word: "للبن" is "ل"+"ال"+"لبن".
+// The chat knows this through its lexicon; this path has no lexicon, so the index
+// decides - every reading is tried, longest first, and the first one the index has is
+// the word. "للبن" reads two ways, "بن" (coffee) and "لبن" (milk), and the longer one
+// wins: a shopper asking for milk does not want coffee.
+//
+// The bug this fixes, measured on the deployed worker: /api/offers.json?q=للبن answered
+// 0 rows while the chat answered 159 for the same word, because the index key is لبن.
+export const articleCandidates = (word) => {
+  const w = String(word || '');
+  if (w.length <= 3) return [w];
+  const out = [w];
+  if (/^(ال|لل|بال|كال|فال|وال)/.test(w)) {
+    out.push(w.slice(1));
+    out.push(w.slice(2));
+  } else if (/^[وفبكل]/.test(w)) {
+    out.push(w.slice(1));
+  }
+  // Longest first, and the word itself keeps its place at the front: it is the reading
+  // the shopper typed.
+  return [out[0], ...out.slice(1).sort((a, b) => b.length - a.length)];
+};
+
 export async function indexRows(env, word) {
+  for (const cand of articleCandidates(word)) {
+    const rows = await readWord(env, cand);
+    if (rows) return rows;
+  }
+  return null;
+}
+
+async function readWord(env, word) {
   const bucket = idxBucket(word);
   try {
     const r = await fetch(`${SITE_ORIGIN}/data/idx/w-${bucket}.json`, { cf: { cacheTtl: 3600 } });
