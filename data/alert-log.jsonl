@@ -83,3 +83,4 @@
 {"at":"2026-12-25T07:00:43.543Z","key":"missing:vatan:2026-12-25","subject":"Oferta: vatan has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-25T07:00:43.658Z","key":"missing:hakmarexpress:2026-12-25","subject":"Oferta: hakmarexpress has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-25T07:00:43.790Z","key":"missing:avon:2026-12-25","subject":"Oferta: avon has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-25T08:01:25.501Z","key":"stale:metro:2026-12-22","subject":"Oferta: metro prices are stale (2026-12-22 (3 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
