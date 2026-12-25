@@ -13,6 +13,7 @@ import { parseSize, unitPrice } from './pipeline/size.mjs';
 import { freshnessFromDisk } from './scripts/ingest/freshness.mjs';
 import { buildCompareRedirects, compareRedirectRules } from './scripts/compare-redirects.mjs';
 import { dedupeOffers } from './scripts/ingest/dedupe.mjs';
+import { cleanTitle } from './scripts/ingest/titles.mjs';
 import { lastReadAt } from './scripts/storepage.mjs';
 import { buildPriceHistory, deltaFor } from './scripts/pricehistory.mjs';
 import { enrich as enrichOfferRows } from './scripts/offerextras.mjs';
@@ -322,11 +323,13 @@ const staleBar = (chainId, lang) => {
 
 let decodedTitles = 0;
 for (const o of data.offers) {
-  const t2 = decodeEnt(o.title); const b2 = decodeEnt(o.brand);
+  // cleanTitle decodes entities and drops a separator left dangling at the end of the
+  // name, so a chain's own list punctuation never reaches the card or the health report.
+  const t2 = cleanTitle(o.title); const b2 = decodeEnt(o.brand);
   if (t2 !== o.title || b2 !== o.brand) decodedTitles++;
   o.title = t2; if (o.brand) o.brand = b2;
 }
-if (decodedTitles) console.log('decoded entities in', decodedTitles, 'titles');
+if (decodedTitles) console.log('cleaned', decodedTitles, 'titles (entities, trailing separators)');
 
 // Live shelf prices from Market Fiyatı (marketfiyati.org.tr). These are not
 // weekly catalogue offers: each one carries the timestamp the source reports

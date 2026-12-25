@@ -28,6 +28,7 @@ import { createHash } from 'node:crypto';
 import { PATHS, readJson, writeJson, readState, writeState, fingerprint, picturesGained, validate, minProductsFor, stillOnSale, lastRuns, runForStatus, isDue, readerDue, readerDueFrom, readerHash, bumpFailure, failureCount, completeness, dropCheck } from './ingest/lib.mjs';
 import { freshnessFromDisk } from './ingest/freshness.mjs';
 import { dedupeOffers } from './ingest/dedupe.mjs';
+import { cleanTitle } from './ingest/titles.mjs';
 import { carryPrevious } from './mergecarry.mjs';
 import { maxAgeHoursFor } from './ingest/fileSource.mjs';
 import { readSize, sizeText, unitPrice, brandFromTitle } from './ingest/packsize.mjs';
@@ -754,6 +755,23 @@ await step('merge-descriptions', () => {
 // the 20 Dec 13:53 run red with "ikea built 47 vs on sale 48". (This step was lost
 // from main once already by a push that did not start from the current file; it is
 // back, and the live catalogue is the deduped one.)
+// A chain's own list punctuation and HTML entities are cleaned off every name here, once
+// per run, before anything reads the catalogue: data/offers.json, the built pages and the
+// health report then agree on one name per product. The rule lives in
+// scripts/ingest/titles.mjs; a name the source cut short is left as it is and reported.
+await step('titles', () => {
+  if (DRY) return 'skipped (dry run)';
+  const data = readJson(PATHS.offers, { offers: [], sources: [] });
+  let changed = 0;
+  for (const o of data.offers || []) {
+    const t = cleanTitle(o.title);
+    if (t !== o.title) { o.title = t; changed++; }
+    if (o.brand) { const b = cleanTitle(o.brand); if (b !== o.brand) o.brand = b; }
+  }
+  if (!changed) return 'no malformed names';
+  writeJson(PATHS.offers, data);
+  return `${changed} name(s) cleaned`;
+});
 await step('dedupe', () => {
   if (DRY) return 'skipped (dry run)';
   const data = readJson(PATHS.offers, { offers: [], sources: [] });
