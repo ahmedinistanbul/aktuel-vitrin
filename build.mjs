@@ -201,7 +201,7 @@ const ASSET_V = (() => {
     return out;
   };
   const functionsJs = walkFunctions('functions').sort();
-  return createHash('sha1').update(['site/app.css', 'site/vitrin.css', 'site/app.js', 'site/lexicon.js', 'site/sheets.js', 'site/list.js', 'site/searchmatch.js', 'site/search.js', 'site/cardprice.js', 'site/consent.js', 'scripts/unitprice.mjs', 'site/chat.css', 'site/sw.js',
+  return createHash('sha1').update(['site/app.css', 'site/vitrin.css', 'site/app.js', 'site/lexicon.js', 'site/sheets.js', 'site/list.js', 'site/searchmatch.js', 'site/search.js', 'site/cardprice.js', 'site/consent.js', 'site/install.js', 'scripts/unitprice.mjs', 'site/chat.css', 'site/sw.js',
    'site/fonts/manrope-latin.woff2', 'site/fonts/manrope-latin-ext.woff2', 'site/fonts/noto-arabic-400.woff2', 'site/fonts/noto-arabic-700.woff2'].concat(functionsJs)
     .map((f) => { try { return readFileSync(f, 'utf8'); } catch { return ''; } }).join('\n')).digest('hex').slice(0, 8);
 })();
@@ -3032,6 +3032,7 @@ ${scope === 'cat' ? '' : `<div class="chips">${catChips}</div>`}
 <script src="${asset('cardprice.js')}" defer></script>
 <script type="module" src="${asset('unitprice.js')}"></script>
 <script src="${asset('app.js')}" defer></script>
+<script src="${asset('install.js')}" defer></script>
 <script src="${asset('searchmatch.js')}" defer></script>
 <script src="${asset('search.js')}" defer></script>
 <script src="${asset('sheets.js')}" defer></script>
@@ -4203,6 +4204,7 @@ copyFileSync('site/ph.svg', 'dist/assets/ph.svg');
 copyFileSync('site/app.css', 'dist/assets/app.css');
 copyFileSync('site/vitrin.css', 'dist/assets/vitrin.css');
 copyFileSync('site/app.js', 'dist/assets/app.js');
+copyFileSync('site/install.js', 'dist/assets/install.js');
 copyFileSync('site/lexicon.js', 'dist/assets/lexicon.js');
 // The card-price renderer, so the card and the offer page read one table of labels
 // instead of a copy each.
@@ -6219,6 +6221,7 @@ ${legalLinks(lang)}
 <script src="${asset('lexicon.js')}" defer></script>
 <script src="${asset('cardprice.js')}" defer></script>
 <script src="${asset('app.js')}" defer></script>
+<script src="${asset('install.js')}" defer></script>
 <script src="${asset('sheets.js')}" defer></script>
 <script src="${asset('list.js')}" defer></script>
 <div class="listbar" id="listbar" hidden><a href="${esc(pathFor({ kind: 'list' }, lang))}"><span class="listbar-n">0</span></a></div>
