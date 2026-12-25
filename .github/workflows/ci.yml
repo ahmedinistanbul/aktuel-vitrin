@@ -55,6 +55,9 @@ jobs:
       - name: Farmasi reader tests
         run: node scripts/tests/farmasi.test.mjs
 
+      - name: A101 capture
+        run: node scripts/tests/a101capture.test.mjs
+
       - name: Run history tests
         run: node scripts/tests/runs.test.mjs
 
