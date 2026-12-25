@@ -96,6 +96,23 @@ export const dedupe = (offers) => {
   return [...seen.values()];
 };
 
+// A model that fills its sentence with one word has stopped answering: "لدينا بيبي
+// بيبي بيبي بيبي" is what a shopper screenshots, and the eight nappies behind it do not
+// save it. Three of the same word in a row is not a sentence in any of the nine
+// languages this answers in, so the answer is thrown away and the code-built one -
+// which names the products and their prices - takes its place.
+export const repeatsWord = (text) => {
+  const words = String(text || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  let run = 1;
+  for (let i = 1; i < words.length; i += 1) {
+    if (words[i] === words[i - 1]) {
+      run += 1;
+      if (run >= 3) return words[i];
+    } else run = 1;
+  }
+  return '';
+};
+
 const NOT_COVERED = {
   ar: 'ما لقيت في عروض هذا الأسبوع حاجة مطابقة لسؤالك. أنا بجاوب من كتالوجات الأسبوع بس.',
   en: "I couldn't find a match in this week's offers. I answer only from this week's catalogues.",
@@ -1202,6 +1219,14 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
     });
     if (invented.length) {
       modelError = 'answer quoted a price that is not in the data: ' + invented.join(', ');
+      answer = '';
+      model = false;
+    }
+    // A sentence that loops is the same kind of wrong as a price nobody offered: it is
+    // not an answer, and the code can say something true instead.
+    const loop = repeatsWord(answer);
+    if (loop) {
+      modelError = 'answer repeated the word "' + loop + '" until it filled the sentence';
       answer = '';
       model = false;
     }

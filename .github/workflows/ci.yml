@@ -104,6 +104,11 @@ jobs:
       - name: Shelf tests
         run: node scripts/tests/shelf.test.mjs
 
+      # A generated sentence that loops is not an answer: the nappies were right and
+      # the sentence repeated the query word until it filled.
+      - name: Rubi sentence tests
+        run: node scripts/tests/rubisentence.test.mjs
+
       # One language, from the committed data, with no network and no secrets.
       - name: Build one language
         run: PAGES=ar node build.mjs
