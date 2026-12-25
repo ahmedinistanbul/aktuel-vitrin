@@ -402,7 +402,7 @@
       // before answering, because the answer is usually sitting in it.
       return Promise.all(keys.map(fetchShelf)).then(function (shelves) {
         for (var i = 0; i < keys.length; i++) {
-          if (shelves[i] && shelves[i].length) s.shelves[keys[i]].all = shelves[i];
+          if (shelves[i] && shelves[i].length) s.shelves[keys[i]].all = AVMATCH.mergeShelf(s.shelves[keys[i]].top, shelves[i]);
         }
         return AVMATCH.decide(keys, s.shelves, s.counts, names, LANG);
       });
@@ -451,7 +451,10 @@
       }
       // No match for the word: say so, and show what is close by in the same letter.
       var suggestions = nearWords(idx, words).map(function (x) { return x[1]; });
-      var none = (strings.qNone || '').replace('{q}', q);
+      // A word the index has no entry for is named: "nothing for çikolata bitter" reads
+      // as if the catalogue held no chocolate, when the truth may be that one typed word
+      // is not in it at all.
+      var none = (strings.qNone || '').replace('{q}', (got.kind === 'unknown' && got.word) ? got.word : q);
       if (!suggestions.length) {
         // No result at all: the placeholder cards must go too, or they sit on top of
         // the "nothing found" line and the page looks like it is still loading.

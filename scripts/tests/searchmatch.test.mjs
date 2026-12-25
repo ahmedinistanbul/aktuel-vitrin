@@ -60,8 +60,40 @@ const missing = MATCH.decide(['süt', 'fiyatı'], {
 check('a word missing from the index still answers', missing.kind, 'one');
 check('it answers on the word that exists', missing.word, 'süt');
 
-// Nothing anywhere: no invented answer.
-check('no word with rows answers nothing', MATCH.decide(['zzz', 'qqq'], { zzz: { top: [], all: [] }, qqq: { top: [], all: [] } }, {}).kind, 'none');
+// Nothing anywhere: no invented answer, and the answer says the words are not in the
+// index rather than that the catalogue has nothing matching them.
+const nothing = MATCH.decide(['zzz', 'qqq'], { zzz: { top: [], all: [] }, qqq: { top: [], all: [] } }, {});
+check('a query with no known word says so', nothing.kind, 'unknown');
+check('and names a word we do not carry', nothing.word, 'zzz');
+check('and answers with nothing', nothing.rows.length, 0);
+// One known word and one the index never heard of still answers on the known one.
+check('a known word beside an unknown one still answers', MATCH.decide(['süt', 'zzz'], { süt: { top: [['a', 'Süt', 10, 'migros']], all: [['a', 'Süt', 10, 'migros']] }, zzz: { top: [], all: [] } }, { süt: 1 }).kind, 'one');
+
+// The shard is the rest of a shelf, not the shelf. The page used to replace a word's
+// twelve rows with its shard the moment the shard arrived, so every row that lived in
+// both files vanished: "süt" answered 148 of its 160, and "süt laktozsuz" answered 7 of
+// the 12 offers carrying both words.
+{
+  const top = [['a', 'A', 1, 's'], ['b', 'B', 1, 's']];
+  const shard = [['b', 'B', 1, 's'], ['c', 'C', 1, 's']];
+  const joined = MATCH.mergeShelf(top, shard);
+  check('a shelf is its word file and its shard, joined', joined.map((r) => r[0]), ['a', 'b', 'c']);
+  check('and a row in both files is one row', joined.filter((r) => r[0] === 'b').length, 1);
+  check('an empty shard leaves the word file alone', MATCH.mergeShelf(top, []).map((r) => r[0]), ['a', 'b']);
+  check('an empty word file still answers with the shard', MATCH.mergeShelf([], shard).map((r) => r[0]), ['b', 'c']);
+
+  // The whole point: the intersection is taken over full shelves. Twelve rows each with
+  // one shared row, and the real answer sitting in the shards.
+  const sutTop = [], sutShard = [], lakTop = [], lakShard = [];
+  for (let i = 0; i < 12; i++) { sutTop.push(['s' + i, 'Süt ' + i, 10, 'm']); lakTop.push(['l' + i, 'Laktozsuz ' + i, 10, 'm']); }
+  for (let i = 0; i < 12; i++) { sutShard.push(['x' + i, 'Süt ' + i, 10, 'm']); }
+  for (let i = 0; i < 12; i++) { lakShard.push(['x' + i, 'Laktozsuz ' + i, 10, 'm']); }
+  sutShard.push(['s0', 'Süt 0', 10, 'm']); // one row in both files, as the real index has
+  const shelves = { sut: { top: sutTop, all: MATCH.mergeShelf(sutTop, sutShard) }, laktozsuz: { top: lakTop, all: MATCH.mergeShelf(lakTop, lakShard) } };
+  const got = MATCH.decide(['sut', 'laktozsuz'], shelves, { sut: 25, laktozsuz: 24 }, {}, 'tr');
+  check('two words answer on every offer carrying both', got.rows.length, 12);
+  check('and the answer is the full shelves talking', got.kind, 'all');
+}
 
 // The pinned queries, against the catalogue in the repo. The shelves are built the way
 // the build builds them: the title's words, three letters and up, cheapest first.

@@ -75,6 +75,27 @@
     return out;
   }
 
+  // The shard is the rest of a shelf, not the shelf. A word file carries the first
+  // twelve rows and the build writes the remainder to more/<bucket>/<shard>.json, so the
+  // whole shelf is the two files joined. Treating the shard as the whole shelf dropped
+  // every row that lived in both: "süt" answered 148 of its 160 offers, and "süt
+  // laktozsuz" answered 7 of the 12 offers that carry both words.
+  function mergeShelf(top, shard) {
+    var out = [], seen = {};
+    var lists = [top || [], shard || []];
+    for (var i = 0; i < lists.length; i++) {
+      for (var k = 0; k < lists[i].length; k++) {
+        var row = lists[i][k];
+        if (!row || row[0] == null) continue;
+        var id = String(row[0]);
+        if (seen[id]) continue;
+        seen[id] = 1;
+        out.push(row);
+      }
+    }
+    return out;
+  }
+
   function intersect(lists) {
     if (!lists.length) return [];
     var first = lists[0];
@@ -124,6 +145,18 @@
     // not enough for the intersection to be non-empty: "dis macunu" shared one row in
     // the first twelve while the shelves held seventy-four, and the page answered with
     // the one.
+    // A query where not one word is in the index is not a query that matched nothing:
+    // "çikolata bitter" and "zzzz qqqq" used to read the same. If some word is known, the
+    // rules below answer on it and the page says which word it answered on; if none is,
+    // the answer names a word the catalogue does not carry.
+    var known = 0;
+    for (var u = 0; u < list.length; u++) {
+      var su = shelves[list[u]];
+      var cu = counts && counts[list[u]] != null ? Number(counts[list[u]]) : 0;
+      if (cu || (su && ((su.top && su.top.length) || (su.all && su.all.length)))) known++;
+    }
+    if (!known) return { kind: 'unknown', rows: [], word: list[0], needsFull: false };
+
     var smallest = Infinity;
     for (var m = 0; m < list.length; m++) {
       var c = counts && counts[list[m]] != null ? Number(counts[list[m]]) : tops[m].length;
@@ -183,5 +216,5 @@
     return { kind: 'one', rows: bestRows, word: best, needsFull: false };
   }
 
-  return { decide: decide, intersect: intersect, ids: ids, bareForms: bareForms, resolveWord: resolveWord };
+  return { decide: decide, intersect: intersect, mergeShelf: mergeShelf, ids: ids, bareForms: bareForms, resolveWord: resolveWord };
 });
