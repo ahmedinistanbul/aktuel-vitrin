@@ -237,6 +237,12 @@ jobs:
       - name: Verification tag tests
         run: node scripts/tests/verifytag.test.mjs
 
+      # The pipeline is where a picture reaches the site, and the price fingerprint
+      # cannot see one: Koctas carried 47 product photos in a read the run called
+      # "unchanged" for a week. This is the rule that publishes them.
+      - name: Picture tests
+        run: node scripts/tests/pictures.test.mjs
+
       # A word can be both an alias and something a Turkish title already says. The alias
       # loop used to skip a key that existed, so milk kept 23 rows of hair mask and never
       # reached the 136 on the dairy shelf. The shelf now wins; this pins the rule against
