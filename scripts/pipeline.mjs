@@ -183,6 +183,15 @@ async function step(name, fn, opts = {}) {
         entry.rolled_back = true;
       }
     } catch { /* the log line records the failure either way */ }
+    // The state comes back with the data, and only while nothing has been deployed: a run
+    // that dies before its deploy published nothing, so a state that says it merged is a
+    // claim about rows that never reached the catalogue.
+    if (!deployed && STATE_BEFORE) {
+      try {
+        execFileSync('bash', ['-lc', `rm -rf data/state && cp -a ${STATE_BEFORE} data/state`]);
+        entry.state_rolled_back = true;
+      } catch { /* the log line records the failure either way */ }
+    }
     // A failed step still ends with a status push and an alert. This used to push
     // the status here and exit on the spot, so a red run never reached the alert
     // step: the run history filled with failures and the inbox stayed empty. A
@@ -239,6 +248,31 @@ function chainReadAt(chain) {
   return at && !Number.isNaN(at.getTime()) ? at : null;
 }
 
+// The catalogue id the published site data says it was built from. The fetch step writes
+// it into data/offers.json's own sources line at the same moment it merges the rows, so
+// state and catalogue agreeing is what "this read reached the site" actually means.
+// On 25 Dec they stopped agreeing: the 15:40 run merged Onur's 15:15 read (28 struck
+// prices the previous read did not have), then failed at the visitor gate, and the
+// workflow committed the run log - which carries data/state - while deliberately not
+// committing the catalogue. Every run after that read the state's "merged at 15:40Z" as
+// done work and skipped the chain, so the site kept serving the 22 Dec read and the 28
+// struck prices were never published.
+let publishedSources = null;
+function publishedCatalogue(chain) {
+  if (!publishedSources) publishedSources = readJson(PATHS.offers, { offers: [], sources: [] }).sources || [];
+  const src = publishedSources.find((s) => s && s.store === chain.id);
+  return src && src.catalog != null ? String(src.catalog) : null;
+}
+
+// A chain whose state records a read the catalogue does not carry still owes that
+// publish, whatever the calendar says. This is the one condition that cannot be read
+// off the chain's own state, because the state is the thing that is wrong.
+function owesPublish(chain) {
+  const st = readState(chain.id);
+  const merged = st && st.catalogue_id != null ? String(st.catalogue_id) : null;
+  return merged !== publishedCatalogue(chain);
+}
+
 // A chain is due on its publication day, and also when its last published
 // catalogue is older than its cadence - a missed day is caught up, not skipped.
 //
@@ -251,6 +285,9 @@ function dueToday(chain, now) {
   if (!chain.enabled || chain.paused) return false;
   // A module that changed since the last merge owes a read, whatever the calendar says.
   if (readerDue(chain.id).due) return true;
+  // So does a read that was merged into a catalogue that never shipped (see owesPublish):
+  // "already merged today" is only true when the site is actually serving that merge.
+  if (owesPublish(chain)) return true;
   const st = readState(chain.id);
   const today = istDate(now);
   const mergedAt = st.last_ok_at ? new Date(st.last_ok_at) : null;
@@ -294,6 +331,22 @@ const skippedWhy = () => dueNow.filter((x) => !x.due).map(({ chain }) => {
 }).join(' | ');
 
 const failures = [];
+
+// The chain state is part of what a run publishes, so it is part of what a failed run has
+// to put back. Taken here, before the first write of the run: the failure path restores
+// this directory with the data, and the next run then sees the read as still owed instead
+// of as done work whose rows never shipped (25 Dec, Onur). /tmp, so the copy is never
+// something the workflow's `git add -A data` can commit.
+const STATE_BEFORE = (() => {
+  if (DRY) return null;
+  try {
+    execFileSync('bash', ['-lc', 'rm -rf /tmp/av-state-before-run && cp -a data/state /tmp/av-state-before-run']);
+    return '/tmp/av-state-before-run';
+  } catch { return null; }
+})();
+// Set by the deploy step: after a deployment the site really does carry this run's
+// catalogue, so the state that describes it is the truth and must not be rolled back.
+let deployed = false;
 
 await step('fetch-parse-validate', async () => {
   // SITE_ONLY builds the site from the catalogue already in the repo: a code change
@@ -371,7 +424,12 @@ await step('fetch-parse-validate', async () => {
     // prices). The picture count is what the price fingerprint cannot see.
     const gainedPictures = picturesGained(live, prevPublished);
     if (gainedPictures) results.push(`${chain.id}: the read carries ${live.filter((o) => o.image).length} pictures, ${prevPublished.filter((o) => o.image).length} published - republishing so the pictures reach the site`);
-    if (fp === prev.fingerprint && !gainedPictures && !flag('force')) {
+    // A fingerprint equal to the state's proves only that this is the same read the state
+    // remembers. It cannot prove those rows are on the site, and when state and catalogue
+    // disagree (see owesPublish) "unchanged" is the one answer that must not be given.
+    const owed = owesPublish(chain);
+    if (owed) results.push(`${chain.id}: the catalogue carries ${publishedCatalogue(chain) || 'nothing from this chain'}, the last merge recorded ${prev.catalogue_id || 'no catalogue'} - publishing the read that never landed`);
+    if (fp === prev.fingerprint && !gainedPictures && !owed && !flag('force')) {
       // Same catalogue, but we may have learned the chain's total or its card count
       // since the last publish. Keep both, so the completeness gate can compare
       // them - a chain with no published total is proven by cards, not by a number.
@@ -401,6 +459,9 @@ await step('fetch-parse-validate', async () => {
     merged.sources = (data.sources || []).filter((s) => s.store !== chain.id)
       .concat([{ store: chain.id, name: chain.name, url: chain.source, status: 'ok', offers: mergedOffers.filter((o) => o.store === chain.id).length, catalog: cat.catalogueId, read_stats: cat.stats || null, partial: cat.partial === true }]);
     writeJson(PATHS.offers, merged);
+    // The published sources just changed under the cache: a later chain in this run must
+    // read the file again rather than the copy taken before this merge.
+    publishedSources = null;
     // A file-fed chain serving an old read is not a chain we read today: its state keeps
     // the date the rows were actually read, so the status page and the store page say
     // "not updated" instead of resetting the clock on a catalogue nobody re-read.
@@ -1023,6 +1084,7 @@ const deployStep = async () => {
     stale_reads: staleReads,
     freshness: fresh,
   });
+  deployed = true;
   return { detail: `deploy ${id}, ${pages} pages, ${(snap.offers || []).length} offers${stale.length ? ', DEGRADED: ' + stale.join(',') : ''}, ${modeNote}` };
 };
 const perChain = (list) => list.reduce((m, o) => ({ ...m, [o.store]: (m[o.store] || 0) + 1 }), {});
