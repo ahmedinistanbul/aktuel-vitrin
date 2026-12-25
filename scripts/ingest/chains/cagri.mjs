@@ -67,8 +67,22 @@ function offerOf(p) {
   const derived = listPrice ? Math.round((off / listPrice) * 100) : null;
   const discountOk = !!(listPrice && rate > 0 && Math.abs(derived - rate) <= 1);
   const per = String(p.unit_price_info || '').trim();
-  const unitPrice = per && Number(p.purchase_price) > 0
-    ? { value: Math.round(Number(p.purchase_price) * 100) / 100, unit: per === 'Kg' ? 'kg' : per === 'Lt' || per === 'L' ? 'L' : 'adet' }
+  // The feed's own purchase_price is right for a kilo or a litre and wrong for a
+  // multipack: on "Pakmaya Şekerli Vanilin 5'li" at 12,50 it publishes 500,00 per adet,
+  // and on "Davidoff 10'lu" at 349,95 it publishes 63.627,27. Measured on the live site
+  // on 26 Dec: 43 rows like that. For a piece count the honest number is the price of
+  // the pack divided by the pieces in it - 2,50 and 34,99 - so a multipack is divided
+  // and a single item keeps the feed's number.
+  const pieces = (() => {
+    const m = String(title || '').match(/(\d{1,3})\s*(?:'|\u2019)?\s*(?:li|lı|lu|lü|adetli|adet)(?![a-zçğıöşü0-9])/);
+    return m ? Number(m[1]) : 0;
+  })();
+  const feedPer = Number(p.purchase_price);
+  const unitPrice = per
+    ? per === 'Kg' ? (feedPer > 0 ? { value: Math.round(feedPer * 100) / 100, unit: 'kg' } : null)
+      : per === 'Lt' || per === 'L' ? (feedPer > 0 ? { value: Math.round(feedPer * 100) / 100, unit: 'L' } : null)
+        : pieces > 1 ? { value: Math.round((price / pieces) * 100) / 100, unit: 'adet' }
+          : feedPer > 0 ? { value: Math.round(feedPer * 100) / 100, unit: 'adet' } : null
     : null;
   return {
     id: 'cagri-' + p.id,
