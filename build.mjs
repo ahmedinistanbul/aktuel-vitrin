@@ -5216,7 +5216,8 @@ const shardOf = (w) => {
   const c = w[0] || '_';
   if (/[a-z0-9]/.test(c)) return c;
   // Arabic and Cyrillic letters are not safe as file names on every host, so the shard
-  // is named by its code point instead: u062d for ح.
+  // is named by its code point instead: u62d for ح, unpadded, which is what the
+  // worker's idxShard produces and what the deployed files are named.
   const cp = c.codePointAt(0);
   if ((cp >= 0x600 && cp <= 0x6ff) || (cp >= 0x400 && cp <= 0x4ff)) return 'u' + cp.toString(16);
   return 'xx';

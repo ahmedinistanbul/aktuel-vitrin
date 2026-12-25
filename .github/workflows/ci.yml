@@ -93,6 +93,17 @@ jobs:
       - name: Price alert tests
         run: node scripts/tests/alerts.test.mjs
 
+      # The alert path answers ?q= from the index files the build writes. It mails a
+      # shopper, so it is tested against a fake index rather than by hand: the deployed
+      # worker once answered "milk" with 63 rows of hair mask and a lipgloss first.
+      - name: Alert path tests
+        run: node scripts/tests/alertpath.test.mjs
+
+      # A word's shelf is its own aisle. This is the rule, not the index it is applied
+      # to: dominant category, plus a reviewed exception row.
+      - name: Shelf tests
+        run: node scripts/tests/shelf.test.mjs
+
       # One language, from the committed data, with no network and no secrets.
       - name: Build one language
         run: PAGES=ar node build.mjs
