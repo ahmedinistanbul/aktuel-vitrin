@@ -331,6 +331,8 @@ html[dir="rtl"] body { font-family: Manrope, 'Manrope fallback', "Noto Sans Arab
 .card .price .cur { font-size: var(--t-md); line-height: 18px; font-weight: 700; color: var(--brand); }
 .card .old { font-size: var(--t-sm); line-height: 16px; color: var(--muted); }
 .endline { display: flex; align-items: center; gap: 4px; margin-top: 6px; font-size: var(--t-sm); line-height: 15px; color: var(--muted); font-weight: 500; }
+/* Same line, same job: a price older than 48 hours is marked on the card itself. */
+.card__stale { display: inline-block; margin-top: 6px; padding: 2px 6px; background: #FFF6E0; border: 1px solid #F3DEC0; color: #8A5A00; border-radius: 6px; font-size: var(--t-sm); line-height: 15px; font-weight: 600; }
 html[dir="rtl"] .card .title { line-height: 23px; min-height: 46px; }
 
 /* sheets */

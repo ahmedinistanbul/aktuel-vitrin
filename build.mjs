@@ -2149,6 +2149,7 @@ ${(() => {
   const st6 = STORE_BY_ID[xc.store];
   return `<div class="xchip">${esc(t.xChip.replace('{store}', STORE_BADGE[xc.store] || storeMeta(xc.store).name).replace('{price}', money(xc.price, lang)))}</div>`;
 })()}
+${staleRowBar(o, lang)}
 ${endTxt ? `<div class="meta endline"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(endTxt)}</div>` : ''}</div></${wrap}>`;
 }
 
@@ -2166,6 +2167,23 @@ const DISC_T = { ar: 'الخصم', tr: 'İndirim', en: 'Discount', ru: 'Скид
 // side by side on the same card, so each carries its own word: "−17%" is the chain's
 // discount, "↓ 8% نزل" is our own reading against the last price we saw.
 const DROP_WORD = { ar: 'نزل', en: 'fell', tr: 'düştü', ru: 'упал', de: 'gesunken', fr: 'baisse', es: 'bajó', fa: 'کاهش', ur: 'کمی' };
+// A price we read two days ago is not today's price, and the small read date under the
+// card did not say that out loud. A row whose own read_at is older than 48 hours carries
+// a line of its own, naming the date we read it. Only the three languages the site is
+// written in; the rest read the English line rather than an invented translation.
+const STALE_ROW_T = {
+  ar: 'آخر قراءة للسعر في {d}، وليس سعر اليوم',
+  en: "Price last read on {d}, not today's price",
+  tr: 'Fiyat {d} tarihinde okundu, bugünün fiyatı değil',
+};
+const STALE_MS = 48 * 60 * 60 * 1000;
+const staleRowBar = (o, lang) => {
+  const ts = Date.parse(String((o && o.read_at) || ''));
+  if (Number.isNaN(ts) || Date.now() - ts <= STALE_MS) return '';
+  const d = fmtDate(String(o.read_at).slice(0, 10), lang);
+  const txt = (STALE_ROW_T[lang] || STALE_ROW_T.en).replace('{d}', d);
+  return `<div class="card__stale" role="note">${esc(txt)}</div>`;
+};
 const STORES_T = {
   ar: 'في {n} متاجر', en: 'in {n} shops', tr: '{n} markette', ru: 'в {n} магазинах',
   de: 'in {n} Märkten', fr: 'dans {n} magasins', es: 'en {n} tiendas', fa: 'در {n} فروشگاه', ur: '{n} اسٹورز میں',
@@ -2266,6 +2284,7 @@ function cardModern(o, lang, opts = {}) {
       </div>
       <button class="add" type="button" data-add="${esc(o.id)}" aria-label="${esc(t.addToList)}">+</button>
     </div>
+    ${staleRowBar(o, lang)}
   </div>
 </article>`;
 }
