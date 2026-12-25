@@ -373,32 +373,38 @@
   }
   function answer(idx, words) {
     if (!words.length) return Promise.resolve({ kind: 'none', rows: [], word: '' });
-    var phrase = idx[words.join(' ')];
-    if (words.length > 1 && phrase && phrase[1] && phrase[1].length) {
-      return Promise.resolve({ kind: 'all', rows: phrase[1], word: words.join(' ') });
+    // للبن is ل + ال + لبن: the index has no key for the typed form, so the page asked it
+    // and got nothing while the chat answered milk. Each word is looked up as the longest
+    // form the index knows with the article stripped, and the resolved keys are what the
+    // phrase check, the shelves and the matcher all use.
+    var has = function (w) { return !!(idx && idx[w]); };
+    var keys = words.map(function (w) { return AVMATCH.resolveWord ? AVMATCH.resolveWord(w, has) : w; });
+    var phrase = idx[keys.join(' ')];
+    if (keys.length > 1 && phrase && phrase[1] && phrase[1].length) {
+      return Promise.resolve({ kind: 'all', rows: phrase[1], word: keys.join(' ') });
     }
     // A reviewed phrase row is the whole query's answer, before any word rule runs: the
     // build writes data/synonyms.json to /data/idx/phrases.json, and until this read
     // existed those rows were written and never used.
-    var joined = words.join(' ');
+    var joined = keys.join(' ');
     var phr = words.length > 1 ? fetchPhrases().then(function (p) { return p[joined]; }) : Promise.resolve(null);
     return phr.then(function (hit) {
       if (hit && hit.top && hit.top.length) return { kind: 'all', rows: hit.top, word: joined };
-      return answerWords(idx, words);
+      return answerWords(idx, keys);
     });
   }
-  function answerWords(idx, words) {
-    var s = shelvesOf(idx, words);
+  function answerWords(idx, keys) {
+    var s = shelvesOf(idx, keys);
     return fetchNames().then(function (names) {
-      var got = AVMATCH.decide(words, s.shelves, s.counts, names, LANG);
+      var got = AVMATCH.decide(keys, s.shelves, s.counts, names, LANG);
       if (!got.needsFull) return got;
       // Nothing shared in the first twelve rows. Read the rest of every word's shelf
       // before answering, because the answer is usually sitting in it.
-      return Promise.all(words.map(fetchShelf)).then(function (shelves) {
-        for (var i = 0; i < words.length; i++) {
-          if (shelves[i] && shelves[i].length) s.shelves[words[i]].all = shelves[i];
+      return Promise.all(keys.map(fetchShelf)).then(function (shelves) {
+        for (var i = 0; i < keys.length; i++) {
+          if (shelves[i] && shelves[i].length) s.shelves[keys[i]].all = shelves[i];
         }
-        return AVMATCH.decide(words, s.shelves, s.counts, names, LANG);
+        return AVMATCH.decide(keys, s.shelves, s.counts, names, LANG);
       });
     });
   }

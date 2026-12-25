@@ -144,7 +144,8 @@
    "expect": "all",
    "min": 150,
    "why": "reaches milk through the article fallback; must keep working",
-   "fallback": "article"
+   "fallback": "article",
+   "bare": "لبن"
   },
   {
    "q": "milk",

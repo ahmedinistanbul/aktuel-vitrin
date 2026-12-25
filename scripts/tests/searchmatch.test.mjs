@@ -206,6 +206,20 @@ check('أرز بسمتي answers the 14, not the 8 the intersection held', rice.
 const withoutName = MATCH.intersect([shelfRows('pirinc'), basmati]);
 check('and the intersection it replaces really was smaller', withoutName.length < 14, true);
 
+// The Arabic article arrives attached, and the page used to look it up as typed: للبن
+// answered nothing on /search/ while Rubi answered milk, because the stripping lived
+// only in the chat. These pin the page's own rule.
+const knows = (set) => (w) => set.indexOf(w) >= 0;
+check('the article is stripped when the bare word is known', MATCH.resolveWord('للبن', knows(['لبن'])), 'لبن');
+check('and الحليب finds حليب', MATCH.resolveWord('الحليب', knows(['حليب'])), 'حليب');
+check('a word the index knows is left alone', MATCH.resolveWord('حليب', knows(['حليب'])), 'حليب');
+check('a word with no known bare form is left alone', MATCH.resolveWord('كيلو', knows([])), 'كيلو');
+check('a word with no known form is returned as typed', MATCH.resolveWord('ززز', knows([])), 'ززز');
+check('the article with a preposition strips to the word', MATCH.bareForms('باللبن').indexOf('لبن') > 0, true);
+check('a form that still carries the article is not offered', MATCH.bareForms('باللبن').indexOf('اللبن'), -1);
+check('للبن reaches the milk when milk is known', MATCH.resolveWord('للبن', knows(['لبن'])), 'لبن');
+check('and reaches the coffee when only that is known', MATCH.resolveWord('للبن', knows(['بن'])), 'بن');
+
 // --- the regression list --------------------------------------------------
 // Every row here is a query that was wrong on the live site, with the shelf it must
 // answer and the count that shelf holds. The names are the keys the build writes as
@@ -259,8 +273,15 @@ const rowsOf = (ids) => ids.map((id) => [id, id, 10, 's', '', '']);
 for (const c of regressions) {
   // للبن reaches milk through the Arabic article, which lives in site/search.js, not in
   // this matcher: it is checked on the live site rather than pretended here.
-  if (c.fallback === 'article' || c.live_only) continue;
-  const words = fold(c.q).split(' ').filter(Boolean);
+  if (c.live_only) continue;
+  const typed = fold(c.q).split(' ').filter(Boolean);
+  const words = typed.map((w) => MATCH.resolveWord(w, (x) => shelfOfWord(x).length > 0));
+  if (c.fallback === 'article') {
+    const bare = fold(c.bare || 'لبن');
+    check(`regression "${c.q}" resolves to the same shelf as "${bare}"`,
+      shelfOfWord(words[0]).length, shelfOfWord(bare).length);
+    continue;
+  }
   const shelves = {}, counts = {};
   for (const w of words) {
     const ids = shelfOfWord(w);

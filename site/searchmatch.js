@@ -31,6 +31,44 @@
   };
 
   // rows are [id, title, price, store, unit, thumb], the shape both index files use.
+  // The Arabic article and its prepositions arrive attached: للبن is ل + ال + لبن, and
+  // حليب may arrive as الحليب or بالحليب. The chat has stripped them for weeks; the page
+  // never did, so للبن answered nothing on /search/ while Rubi answered milk. Same rule,
+  // one implementation, so the two paths cannot disagree again.
+  function bareForms(word) {
+    var w = String(word || '');
+    var alts = [];
+    // The article with a preposition in front of it: باللبن, كالحليب.
+    var prep = w.match(/^(وال|بال|كال|فال)/);
+    if (prep && w.length > prep[0].length + 2) alts.push(w.slice(prep[0].length));
+    // The article on its own: الحليب.
+    if (/^ال/.test(w) && w.length > 3) alts.push(w.slice(2));
+    // A preposition glued straight onto the word: وحليب. This is also how للبن is built -
+    // ل + ال + لبن - so stripping the first letter is what reaches the milk.
+    if (/^[وفبكل]/.test(w) && w.length > 3) alts.push(w.slice(1));
+    // للبن also reads as بن, which is coffee: kept last, so it answers only when nothing
+    // longer is a word.
+    if (/^لل/.test(w) && w.length > 3) alts.push(w.slice(2));
+    // A form that still starts with the article is not a word: باللبن gave اللبن as well
+    // as لبن, and the longer of the two is not the answer.
+    var out = [w];
+    for (var i = 0; i < alts.length; i++) {
+      var a = alts[i];
+      if (!a || out.indexOf(a) >= 0) continue;
+      if (/^ال/.test(a) && alts.some(function (b) { return b && b !== a && !/^ال/.test(b); })) continue;
+      out.push(a);
+    }
+    return out;
+  }
+
+  // Which key a typed word should be looked up as: the word itself when the index knows
+  // it, otherwise the longest form with the article stripped that the index does know.
+  function resolveWord(word, has) {
+    var forms = bareForms(word);
+    for (var i = 0; i < forms.length; i++) if (has(forms[i])) return forms[i];
+    return word;
+  }
+
   function ids(rows) {
     var out = [];
     for (var i = 0; i < rows.length; i++) out.push(rows[i][0]);
@@ -137,5 +175,5 @@
     return { kind: 'one', rows: bestRows, word: best, needsFull: false };
   }
 
-  return { decide: decide, intersect: intersect, ids: ids };
+  return { decide: decide, intersect: intersect, ids: ids, bareForms: bareForms, resolveWord: resolveWord };
 });
