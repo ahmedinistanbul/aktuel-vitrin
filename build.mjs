@@ -33,6 +33,7 @@ const AVCARD = globalThis.AVCARD;
 // What happens when a word is both an alias and something a Turkish title already says.
 import { mergeShadowed } from './scripts/aliasmerge.mjs';
 import { resolveSynonyms } from './scripts/synonyms.mjs';
+import { blockedChains } from './scripts/blocked.mjs';
 
 // A glyph the fonts do not carry is invisible until a shopper reads a word in a
 // fallback face, so the build refuses to run when a character the catalogue or the
@@ -1515,6 +1516,25 @@ const badgeName = (o) => STORE_BADGE[o.store] || storeMeta(o.store).name;
 // missing from STORES was counted in meta.json and not on the page, and the two drifted
 // every time a chain was added. Deriving the set from the offers means a new chain is
 // counted the day its first offer is read, whatever this file says about it.
+// A chain we could not read this week keeps its page: see scripts/blocked.mjs for the
+// rule and for what the numbers mean.
+const PIPELINE_LAST = (() => {
+  try { return JSON.parse(readFileSync('data/pipeline-last.json', 'utf8')); } catch (e) { return null; }
+})();
+// The history, not one run: a chain that published before and publishes nothing now is a
+// chain we lost, and only the history knows it ever published.
+const PIPELINE_RUNS = (() => {
+  const out = [];
+  try {
+    for (const line of readFileSync('data/pipeline-runs.jsonl', 'utf8').split('\n')) {
+      if (!line.trim()) continue;
+      try { out.push(JSON.parse(line)); } catch (e) { /* one bad line must not stop the build */ }
+    }
+  } catch (e) { /* no history is a build with nothing blocked */ }
+  if (PIPELINE_LAST) out.push(PIPELINE_LAST);
+  return out;
+})();
+const BLOCKED_CHAINS = () => blockedChains({ offers: data.offers, chains: CHAINS_CFG, runs: PIPELINE_RUNS });
 const ACTIVE_STORES = () => {
   const seen = new Set();
   const out = [];
@@ -3174,6 +3194,10 @@ for (const s of ACTIVE_STORES()) {
   if (cfg.paused === true || cfg.enabled === false) continue;
   routes.push({ kind: 'store', store: s.id });
 }
+// The chains we read and lost keep a page that says so, with both numbers on it.
+const BLOCKED = BLOCKED_CHAINS();
+for (const b of BLOCKED) routes.push({ kind: 'store', store: b.id, blocked: true });
+console.log(`blocked store pages: ${BLOCKED.map((b) => b.id).join(', ') || 'none'}`);
 console.log(`store routes: ${routes.filter((r) => r.kind === 'store').length} from ${ACTIVE_STORES().length} stores in the catalogue`);
 // Real pages behind the "more" control, so the list is walkable with JavaScript off
 // and every offer is reachable by a link from the page before it.
@@ -4528,7 +4552,32 @@ for (const lang of LANGS) {
     // does not fit.
     const offers = route.kind === 'search' ? offersFor(route, lang) : sortOffers(offersFor(route));
     let h1 = t.h1, lead = t.lead, title, desc, scope = 'all', body;
-    if (route.kind === 'deals') {
+    if (route.kind === 'store' && route.blocked) {
+      const b = BLOCKED.find((x) => x.id === route.store) || { name: route.store, read: null, stated: null };
+      scope = 'store';
+      h1 = t.h1store(b.name);
+      const nums = b.read != null && b.stated != null;
+      lead = lang === 'ar'
+        ? (nums ? `قرأنا ${b.read} من ${b.stated} منتجاً ينشرها كتالوج ${b.name} هذا الأسبوع، وهذا لا يكفي لنشر الأسعار. المتجر موجود؛ نحن الذين لم نستطع قراءته هذه المرة.` : `لم نستطع قراءة كتالوج ${b.name} هذا الأسبوع، فلا نعرض له أسعاراً. المتجر موجود؛ نحن الذين لم نستطع قراءته هذه المرة.`)
+        : lang === 'tr'
+          ? (nums ? `${b.name} kataloğunun bu hafta yayınladığı ${b.stated} üründen ${b.read} tanesini okuyabildik; bu fiyat yayınlamak için yeterli değil. Mağaza yerinde; bu hafta onu okuyamayan biziz.` : `${b.name} kataloğunu bu hafta okuyamadık, bu yüzden fiyat yayınlamıyoruz. Mağaza yerinde; bu hafta onu okuyamayan biziz.`)
+          : lang === 'ru'
+            ? (nums ? `Мы прочитали ${b.read} из ${b.stated} товаров, которые каталог ${b.name} публикует на этой неделе; этого мало, чтобы публиковать цены. Магазин на месте - прочитать его не удалось нам.` : `Мы не смогли прочитать каталог ${b.name} на этой неделе, поэтому не публикуем его цены. Магазин на месте - прочитать его не удалось нам.`)
+            : lang === 'de'
+              ? (nums ? `Wir konnten ${b.read} der ${b.stated} Produkte lesen, die der Katalog von ${b.name} diese Woche nennt; das reicht nicht, um Preise zu veröffentlichen. Der Markt ist da - lesen konnten wir ihn nicht.` : `Wir konnten den Katalog von ${b.name} diese Woche nicht lesen und veröffentlichen deshalb keine Preise. Der Markt ist da - lesen konnten wir ihn nicht.`)
+              : lang === 'fr'
+                ? (nums ? `Nous avons pu lire ${b.read} des ${b.stated} produits annoncés par le catalogue de ${b.name} cette semaine ; ce n'est pas assez pour publier des prix. Le magasin existe - c'est nous qui n'avons pas pu le lire.` : `Nous n'avons pas pu lire le catalogue de ${b.name} cette semaine, donc nous ne publions pas ses prix. Le magasin existe - c'est nous qui n'avons pas pu le lire.`)
+                : lang === 'es'
+                  ? (nums ? `Pudimos leer ${b.read} de los ${b.stated} productos que anuncia el catálogo de ${b.name} esta semana; no basta para publicar precios. La tienda existe: no pudimos leerla nosotros.` : `No pudimos leer el catálogo de ${b.name} esta semana, así que no publicamos sus precios. La tienda existe: no pudimos leerla nosotros.`)
+                  : lang === 'ur'
+                    ? (nums ? `${b.name} کے کیٹلاگ نے اس ہفتے جو ${b.stated} پروڈکٹس بتائے ہیں اُن میں سے ${b.read} پڑھ سکے؛ یہ قیمتیں شائع کرنے کے لیے کافی نہیں۔ دکان موجود ہے، نہ پڑھ سکنے والے ہم ہیں۔` : `ہم اس ہفتے ${b.name} کا کیٹلاگ نہیں پڑھ سکے، اس لیے اُس کی قیمتیں شائع نہیں کر رہے۔ دکان موجود ہے، نہ پڑھ سکنے والے ہم ہیں۔`)
+                    : lang === 'fa'
+                      ? (nums ? `از ${b.stated} محصولی که کاتالوگ ${b.name} این هفته اعلام کرده، ${b.read} مورد را خواندیم؛ این برای انتشار قیمت کافی نیست. فروشگاه هست - ما نتوانستیم بخوانیم.` : `کاتالوگ ${b.name} را این هفته نتوانستیم بخوانیم، پس قیمتی منتشر نمی‌کنیم. فروشگاه هست - ما نتوانستیم بخوانیم.`)
+                      : (nums ? `We read ${b.read} of the ${b.stated} products ${b.name}'s own catalogue states this week, which is not enough to publish prices. The shop is there; we are the ones who could not read it.` : `We could not read ${b.name}'s catalogue this week, so we are not publishing its prices. The shop is there; we are the ones who could not read it.`);
+      title = `${h1} — ${BRAND[lang]}`;
+      desc = lead;
+      body = `<p class="lead">${esc(lead)}</p>`;
+    } else if (route.kind === 'deals') {
       scope = 'deals';
       h1 = lang === 'ar' ? `خصومات \u2066${route.band}%\u2069 وأكثر` : lang === 'tr' ? `%${route.band} ve üzeri indirimler` : lang === 'ru' ? `Скидки ${route.band}% и больше` : lang === 'de' ? `${route.band} % Rabatt und mehr` : lang === 'fr' ? `À partir de ${route.band} % de remise` : lang === 'es' ? `${route.band}% de descuento o más` : lang === 'ur' ? `\u2066${route.band}%\u2069 یا زیادہ رعایت` : lang === 'fa' ? `تخفیف‌های \u2066${route.band}%\u2069 و بیشتر` : `${route.band}% off and more`;
       lead = lang === 'ar'

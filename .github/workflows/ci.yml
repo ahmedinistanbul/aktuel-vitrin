@@ -109,6 +109,11 @@ jobs:
       - name: Rubi sentence tests
         run: node scripts/tests/rubisentence.test.mjs
 
+      # A chain we could not read keeps its page and carries both numbers; a 404 tells a
+      # shopper the shop does not exist, which is not what happened.
+      - name: Blocked chain tests
+        run: node scripts/tests/blocked.test.mjs
+
       # One language, from the committed data, with no network and no secrets.
       - name: Build one language
         run: PAGES=ar node build.mjs
