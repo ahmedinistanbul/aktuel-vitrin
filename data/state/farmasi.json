@@ -1,1 +1,1 @@
-{"failures":1,"last_failure_at":"2026-12-25T00:01:54.637Z","last_failure":"blocked: farmasi is throttling the reader: HTTP 403 on https://www.farmasi.com.tr/sitemap.xml"}
+{"failures":0,"last_failure_at":null,"last_failure":null,"fingerprint":"00253528bae58692","reader":"e711e17ca14ccbd3","catalogue_id":"farmasi-2026-12-25","catalogue_date":"2026-12-25","last_ok_at":"2026-12-25T00:44:47.078Z","count":62,"parsed_count":62,"expired_count":0,"advertised":null,"duplicate_links":0,"cards":62,"carried_ids":[],"last_result":"ok"}
