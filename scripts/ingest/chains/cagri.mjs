@@ -33,6 +33,9 @@ const GAP_MS = 60;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 class Throttled extends Error {}
+// Unit labels the feed sent that this module does not recognise, counted per read so a
+// new one shows up in the log instead of becoming a silent 'adet'.
+const UNKNOWN_UNITS = {};
 
 async function page(n, tries = 3) {
   for (let attempt = 1; ; attempt++) {
@@ -79,10 +82,16 @@ function offerOf(p) {
   })();
   const feedPer = Number(p.purchase_price);
   const unitPrice = per
+    // The feed's own three values, read from the API on 26 Dec: 'Kg', 'Adet' and
+    // 'Litre'. 'Litre' was falling through to 'adet' - that is the 1,092 rows whose
+    // number is per litre and whose label said per piece.
     ? per === 'Kg' ? (feedPer > 0 ? { value: Math.round(feedPer * 100) / 100, unit: 'kg' } : null)
-      : per === 'Lt' || per === 'L' ? (feedPer > 0 ? { value: Math.round(feedPer * 100) / 100, unit: 'L' } : null)
-        : pieces > 1 ? { value: Math.round((price / pieces) * 100) / 100, unit: 'adet' }
-          : feedPer > 0 ? { value: Math.round(feedPer * 100) / 100, unit: 'adet' } : null
+      : per === 'Litre' || per === 'Lt' || per === 'L' ? (feedPer > 0 ? { value: Math.round(feedPer * 100) / 100, unit: 'L' } : null)
+        : per === 'Adet' ? (pieces > 1 ? { value: Math.round((price / pieces) * 100) / 100, unit: 'adet' }
+          : feedPer > 0 ? { value: Math.round(feedPer * 100) / 100, unit: 'adet' } : null)
+          // A unit this module has not seen: the row keeps no unit price rather than a
+          // label it cannot justify, and it is counted so the next read can look at it.
+          : (UNKNOWN_UNITS[per] = (UNKNOWN_UNITS[per] || 0) + 1, null)
     : null;
   return {
     id: 'cagri-' + p.id,
@@ -138,8 +147,11 @@ export default {
       await sleep(GAP_MS);
     }
     if (!offers.length) throw new Error('no priced products read from ' + API);
+    const unknownUnits = Object.entries(UNKNOWN_UNITS);
+    if (unknownUnits.length) console.log(`cagri: unit labels this module does not know, published without a unit price: ${unknownUnits.map(([u, n]) => `${u || '(empty)'} x${n}`).join(', ')}`);
     return {
       catalogueId: 'cagri-online-market',
+      unknown_units: unknownUnits.length ? Object.fromEntries(unknownUnits) : undefined,
       offers,
       cards: count,
       skipped,
