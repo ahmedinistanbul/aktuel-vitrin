@@ -2753,6 +2753,13 @@ const HEAD_NAV = (lang, t) => {
   return `<nav class="head-nav" id="head-nav">${top.map(link).join('')}${more}</nav>`;
 };
 
+// A deals rail link. The five top-only languages build the deals hub and not the band
+// pages, so their rail points at the hub: a German front page whose discount strip is
+// three 404s is what the visitor gate found on 25 Dec, 15 links, five front pages.
+const dealsRailHref = (lang, band) => (TOP_ONLY.includes(lang)
+  ? (lang === 'ar' ? '/' : `/${lang}/`) + 'deals/'
+  : pathFor({ kind: 'deals', band }, lang));
+
 function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead, scope }) {
   // A top-only language has no brand, catalogue, deals-band, compare or search page. Its
   // links to those point at the English page, which exists: a German homepage whose
@@ -2981,7 +2988,7 @@ ${NAV_TOGGLE(lang)}</div></header>`}
     </div>`}
     <div class="rail__block">
       <div class="rail__h">${esc(DISC_T[lang] || DISC_T.en)}</div>
-      ${[30, 40, 50].map((b) => `<a class="rail__link" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `\u2066${b}%\u2069+` : lang === 'de' ? `ab ${b} %` : lang === 'fr' ? `dès ${b} %` : lang === 'es' ? `${b}%+` : lang === 'ur' ? `\u2066${b}%\u2069+` : lang === 'fa' ? `\u2066${b}%\u2069+` : `%${b}+`)}<span class="num">${countTR(data.offers.filter((o) => Number(o.discount_pct) >= b).length)}</span></a>`).join('')}
+      ${[30, 40, 50].map((b) => `<a class="rail__link" href="${esc(dealsRailHref(lang, b))}">${esc(lang === 'ar' ? `\u2066${b}%\u2069+` : lang === 'de' ? `ab ${b} %` : lang === 'fr' ? `dès ${b} %` : lang === 'es' ? `${b}%+` : lang === 'ur' ? `\u2066${b}%\u2069+` : lang === 'fa' ? `\u2066${b}%\u2069+` : `%${b}+`)}<span class="num">${countTR(data.offers.filter((o) => Number(o.discount_pct) >= b).length)}</span></a>`).join('')}
     </div>
     <div class="rubi">
       <div class="rubi__t"><span class="rubi__av"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span>${esc(t.rubiStrip)}</div>
