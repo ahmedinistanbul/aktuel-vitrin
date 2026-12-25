@@ -5108,21 +5108,37 @@ try {
   // only for alias groups; the search index itself is unchanged.
   const catOf = new Map(data.offers.map((o) => [o.id, o.category]));
   let shortIndex = null;
+  // A two-letter name is a word of its own ("su" water, "et" meat, "un" flour) and also
+  // a word inside longer ones, so this index matched it anywhere in a title: "Su Nanesi"
+  // shampoo, "Misel Su" micellar water and "Su Bazlı" cleaner each put themselves on the
+  // water shelf, which is how the shelf carried rows that are not water. A Turkish
+  // product name carries its head noun last - "Badem Pınarı Su", "Saka Su 0,5 L" - so a
+  // short name counts only where the head is, and the ingredient and the adjective stop
+  // reaching the shelf. Sizes and pack words are not the head.
+  const SHORT_HEAD_STOP = new Set(['ml', 'cl', 'gr', 'g', 'kg', 'lt', 'l', 'adet', 'paket', 'kutu', 'li', 'lu', 'lü', 'lı', 'cm', 'mm', 'x']);
+  const headWordOf = (title) => {
+    const toks = FOLD(title).split(' ').filter((t) => t && !/^\d+([.,]\d+)?$/.test(t) && !SHORT_HEAD_STOP.has(t));
+    return toks.length ? toks[toks.length - 1] : '';
+  };
   const shortLookup = (w) => {
     const k = FOLD(w);
     if (!k) return null;
     if (shortIndex === null) {
       shortIndex = new Map();
       for (const o of data.offers) {
-        const toks = new Set(FOLD([o.title, o.brand, o.category].filter(Boolean).join(' ')).split(' ').filter((x) => x.length > 0 && x.length < 3));
-        for (const t of toks) {
-          if (!shortIndex.has(t)) shortIndex.set(t, { n: 0, ids: [] });
-          const e = shortIndex.get(t);
-          e.n++;
-          e.ids.push(o.id);
-        }
+        const t = headWordOf(o.title);
+        if (!t) continue;
+        if (!shortIndex.has(t)) shortIndex.set(t, { n: 0, ids: [] });
+        const e = shortIndex.get(t);
+        e.n++;
+        e.ids.push(o.id);
       }
     }
+    // "İçme Suyu" is water and "meyve suyu" is juice, "çamaşır suyu" is bleach and "ağız
+    // suyu" is mouthwash: the possessive of "su" is the head of 195 titles and almost none
+    // of them is water, so this lookup stays on the bare head word. A water whose title
+    // ends in a container ("Erikli Su Cam Şişe") is reached through the "içme suyu" shelf
+    // and the search index, not through this one.
     const hit = shortIndex.get(k);
     return hit ? { n: hit.n, top: hit.ids.map((id) => { const o = data.offers.find((x) => x.id === id); return [id, o.title, o.price, o.store, o.unit || '', thumbFileOf(o) || '']; }) } : null;
   };
@@ -5181,6 +5197,20 @@ try {
       if (!shelf.size) for (const s2 of catSets) for (const c of s2) shelf.add(c);
       shelfCats = shelf;
       for (const id of [...rows.keys()]) if (!shelf.has(catOf.get(id))) rows.delete(id);
+      // A group named by a single Turkish word has nothing to agree with itself: "su" is
+      // water, and the rows it brought also sat in cosmetics, toys and clothes, so the
+      // agreement above had nothing to remove and the water shelf kept rows that are not
+      // water. The shelf keeps the categories that hold at least a fifth of its rows. A
+      // group genuinely split across categories - napkins are paper and cleaning, close to
+      // even - keeps them both, because no single meaning dominates it.
+      const catRows = new Map();
+      for (const id of rows.keys()) { const c = catOf.get(id); catRows.set(c, (catRows.get(c) || 0) + 1); }
+      const dominant = new Set([...catRows].filter(([, n]) => n / rows.size >= 0.2).map(([c]) => c));
+      if (dominant.size && dominant.size < catRows.size) {
+        for (const id of [...rows.keys()]) if (!dominant.has(catOf.get(id))) rows.delete(id);
+        shelfCats = dominant;
+        shelf = dominant;
+      }
       for (const k of [...(g.ar || []), ...(g.en || []), ...(g.ru || [])]) {
         const extra = wordIndex.get(FOLD(k)) || shortLookup(k);
         if (!extra) continue;
