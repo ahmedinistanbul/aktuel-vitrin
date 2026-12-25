@@ -43,7 +43,7 @@
    4
   ],
   "enabled": true,
-  "comparison": "unread",
+  "comparison": "none",
   "source": "https://www.bizimtoptan.com.tr/",
   "scope": "deal products from its own pages, plain HTML",
   "min_products": 20,
@@ -104,7 +104,7 @@
    4
   ],
   "enabled": true,
-  "comparison": "unread",
+  "comparison": "card",
   "source": "https://www.carrefoursa.com/firsatlar/indirimli-urunlerr",
   "scope": "all discounted products from the İndirimli Ürünler listing (713 rows read 22 Dec 2026), read in our browser with a full scroll to the end and kept in data/carrefoursa.json; a server fetch is refused (403, measured 2026-12-18). Weekly: the listing changes once a week, and the dated catalogue https://www.carrefoursa.com/firsatlar/17-aralik-4-ocak-katalog-urunleri is the fallback if the listing path moves. Prices are the shelf price: a row whose store-card price is lower keeps that number in card_price and is never published as a discount until the site can say 'with the store card' beside it.",
   "min_products": 10,
@@ -334,7 +334,7 @@
    4
   ],
   "enabled": true,
-  "comparison": "unread",
+  "comparison": "read",
   "source": "https://www.tkkoop.com.tr/haftalik-kampanyalar",
   "scope": "prices come from the marketfiyati feed (pipeline/marketfiyati.mjs), not from a chain scraper; this entry carries the name and the source so every page prints Tarım Kredi instead of the id",
   "min_products": 20
@@ -370,7 +370,7 @@
    6
   ],
   "enabled": true,
-  "comparison": "unread",
+  "comparison": "none",
   "source": "https://www.mediamarkt.com.tr/",
   "scope": "own site is a JavaScript storefront and yields no product listing to the pipeline; rows come from the aggregator (akakce.com/magaza/...) and are marked indirect",
   "min_products": 10,
@@ -389,7 +389,7 @@
    6
   ],
   "enabled": true,
-  "comparison": "unread",
+  "comparison": "none",
   "source": "https://www.decathlon.com.tr/",
   "scope": "own site is a JavaScript storefront and yields no product listing to the pipeline; rows come from the aggregator (akakce.com/magaza/...) and are marked indirect",
   "min_products": 10,
@@ -408,7 +408,7 @@
    6
   ],
   "enabled": true,
-  "comparison": "unread",
+  "comparison": "none",
   "source": "https://www.yunusonline.com/",
   "scope": "online store pages read in our browser at a human pace and kept in data/yunus.json; the corporate site publishes no prices [read every day: a browser-fed file goes stale in 48h]",
   "min_products": 20,

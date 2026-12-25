@@ -4975,7 +4975,12 @@ for (const o of data.offers) byStore[o.store] = (byStore[o.store] || 0) + 1;
 //          one is the source saying there is no discount on that product;
 //   none   the source publishes one price per product, so a row without one is a price;
 //   unread the reader cannot see a comparison price, or the source is unverified - these
-//          rows are a gap in the reading, never evidence of a full price.
+//          rows are a gap in the reading, never evidence of a full price;
+//   card   the source states a card price instead of a list price (CarrefourSA: "Kartsız
+//          249,90 / Kart ile 139,95"). A card price is a saving a shopper can get and the
+//          card already says so, but it is not a list-price discount, so a row without one
+//          is a row with no saving rather than a row we failed to read. Measured 25 Dec:
+//          458 of its 728 rows carry one.
 // Anything unset counts as unread: a chain is never assumed to have no discounts.
 const COMPARISON = (() => {
   const out = {};

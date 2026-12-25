@@ -118,8 +118,15 @@ console.log(`discounts: ${offers.length} offers - ${real.saving.length} with a s
       + `saving ${r.saving}, card ${r.card}, no discount ${r.noDiscount}, unread ${r.unread}`);
   }
   check('every chain in the catalogue declares a comparison flag', Object.keys(per).filter((st) => !CHAINS[st]).length, 0);
+  // card: the source states a card price instead of a list price (CarrefourSA). It is a
+  // saving a shopper can get, so it is not a gap in the reading, and a row without one is
+  // a row with no saving - never an unread row.
   check('every declared flag is one the rule knows',
-    Object.values(CHAINS).filter((c) => !['read', 'none', 'unread'].includes(c.comparison)).map((c) => c.name), []);
+    Object.values(CHAINS).filter((c) => !['read', 'none', 'card', 'unread'].includes(c.comparison)).map((c) => c.name), []);
+  check('a chain declared card is never a gap in the reading',
+    real.unread.filter((o) => declared(o.store) === 'card').length, 0);
+  check('a chain declared card keeps its card prices as card prices',
+    real.card.filter((o) => declared(o.store) === 'card').length > 0, true);
   check('a chain declared none carries no saving row',
     real.saving.filter((o) => declared(o.store) === 'none').length, 0);
   check('no unread row is counted as a full price',
