@@ -89,9 +89,14 @@ export async function buildThumbs(items, outDir, widths = THUMB_WIDTHS, opts = {
       map.set(id, { hash, files });
       stats.ok++;
       stats.bytes += buf.length;
-    } catch {
-      // keep the chain's URL for this one
+    } catch (e) {
+      // keep the chain's URL for this one. The reason is kept too: a run that reported
+      // "475 failed (HTTP 403 x4)" said nothing about the other 464, and a fetch that
+      // never got an HTTP answer is a different fault from one the server refused.
       stats.failed++;
+      const why = `${(e && e.name) || 'Error'}:${(e && e.cause && (e.cause.code || e.cause.message)) || (e && e.message) || 'no detail'}`;
+      stats.reasons = stats.reasons || {};
+      stats.reasons[why] = (stats.reasons[why] || 0) + 1;
     }
   };
   const lane = async () => {
