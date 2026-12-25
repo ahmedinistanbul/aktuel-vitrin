@@ -225,7 +225,10 @@
       '<div class="store"><span class="store__dot" style="background:' + (DOT[o.store] || '#103D2C') + '"></span><b>' + esc(BADGE[o.store] || o.store) + '</b></div>' +
       (o.brand ? '<div class="brandline">' + esc(o.brand) + '</div>' : '<div class="brandline"></div>') +
       '<h3 class="card__title"><a href="' + esc(href) + '">' + esc(o.title) + '</a></h3>' +
-      '<div class="card__sub num">' + (o.unit ? '\u2066' + esc(o.unit) + '\u2069' : '') + '</div>' +
+      // The size the pipeline parsed from the title wins over the store's unit field:
+      // "1 Adet" under a 300 g sausage is a wrong line, and the server-rendered cards
+      // already draw the parsed size. A card without one falls back to the unit.
+      '<div class="card__sub num">' + ((o.size_text || o.unit) ? '\u2066' + esc(o.size_text || o.unit) + '\u2069' : '') + '</div>' +
       '<div class="price"><div class="price__l">' +
       (save > 0 ? '<div class="saving num">' + esc((SAVE_L[lang] || SAVE_L.en) + ' ' + money(save)) + '</div>' : '') +
       '<div class="price__row"><span class="price__now num">' + esc(moneyNum(o.price)) + '</span><span class="price__cur">\u20BA</span>' +

@@ -4918,6 +4918,14 @@ const PAGE_FIELDS = ['id', 'title', 'brand', 'unit', 'price', 'old_price', 'disc
 const slimAll = data.offers.map((o) => {
   const out = {};
   for (const k of PAGE_FIELDS) if (o[k] !== undefined && o[k] !== null) out[k] = o[k];
+  // The size the pipeline parsed from the title, and only when it says something the
+  // store's own unit field does not. The server-rendered cards have drawn it since 24 Dec
+  // (sizeOf below), but the client that redraws the grid on a filter or a sort had only
+  // unit: a card read "1 Adet" for a 300 g sausage, 1,923 of them measured on 25 Dec.
+  // Repeating "25 ml" as both unit and size would be 4,484 rows of noise, so the field
+  // travels only where it differs.
+  const sizeText = String(o.size_text || '').trim();
+  if (sizeText && sizeText !== String(o.unit || '').trim()) out.size_text = sizeText;
   // This file is what the listing and search pages draw from, so a picture that is a
   // placeholder or a chain-wide banner is dropped here too: the neutral tile is the
   // honest answer, and leaving the URL in one payload puts it back on the page.
@@ -4951,12 +4959,37 @@ console.log(`offers file: ${Math.round(Buffer.byteLength(JSON.stringify(slimAll)
 // status line ask for, with no catalogue inside it.
 const byStore = {};
 for (const o of data.offers) byStore[o.store] = (byStore[o.store] || 0) + 1;
+// Does each chain's own source state a comparison price at all, and does its reader read
+// one? A null old_price meant two different things - the chain publishes one price per
+// product, or we never looked - and the catalogue could not tell them apart, so the
+// discount rule counted unread rows as if they were full-price rows and the drop question
+// rested on a guess. Declared per chain in data/chains.json:
+//   read   the source carries a comparison price and the reader maps it, so a row without
+//          one is the source saying there is no discount on that product;
+//   none   the source publishes one price per product, so a row without one is a price;
+//   unread the reader cannot see a comparison price, or the source is unverified - these
+//          rows are a gap in the reading, never evidence of a full price.
+// Anything unset counts as unread: a chain is never assumed to have no discounts.
+const COMPARISON = (() => {
+  const out = {};
+  try {
+    const cfg = JSON.parse(readFileSync('data/chains.json', 'utf8')) || {};
+    for (const [id, c] of Object.entries(cfg)) out[id] = (c && c.comparison) || 'unread';
+  } catch (e) {
+    console.error('data/chains.json could not be read for the comparison flags: ' + e.message);
+  }
+  return out;
+})();
+
 const meta = {
   // The build stamp: /api/meta.json is the freshness figure a visitor sees, and it was
   // reporting the catalogue's stamp two hours behind the pages it described.
   generated_at: BUILT_AT,
   offers: data.offers.length,
   stores: byStore,
+  // The per-chain flag the site filters on: the catalogue cannot tell "no discount" from
+  // "not read" without it, and both the store pages and the discount rule need the answer.
+  comparison: COMPARISON,
   categories: data.offers.reduce((m, o) => { const k = o.category || 'other'; m[k] = (m[k] || 0) + 1; return m; }, {}),
   // The catalogue itself, not the build. Two builds over the same rows carry the same
   // sha, so "did the data change" is a string compare on this small file instead of a
