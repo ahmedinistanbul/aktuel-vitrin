@@ -588,8 +588,18 @@ table{border-collapse:collapse;width:100%}
   .cookiebar-link{flex:0 1 auto;order:0;margin-top:0;white-space:normal;display:inline-flex;align-items:center;min-width:0;text-align:end}
 }
 .linklike{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
-/* the floating list bar and the chat button keep their behaviour */
-.listbar{position:fixed;inset-inline-end:16px;bottom:16px;z-index:55}
+/* The floating list bar. On the modern pages this file is the only stylesheet, and the
+   rule that gave the pill its shape lived in app.css, which they do not load: the count
+   rendered as a bare link in the corner - no background, no shape, dark green on whatever
+   was behind it - and under the cookie bar, which sits at z-index 60. Measured on a phone
+   at 390px in Arabic on 25 Dec: "صنف واحد" and "2 صنف" were unreadable on the home page.
+   The pill is drawn here, and it clears the cookie bar the way the chat button does. */
+.listbar{position:fixed;inset-inline-end:16px;bottom:calc(var(--cookiebar-h,0px) + 16px);z-index:55}
+.listbar a{display:inline-flex;align-items:center;justify-content:center;min-width:46px;height:46px;padding:0 14px;
+  border-radius:999px;background:var(--ink);color:#fff;font:inherit;font-size:var(--t-sm);font-weight:var(--w-b);
+  text-decoration:none;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.listbar a:hover{background:#0B2E21}
+.listbar a:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
 .foot{background:var(--n-0);border-top:1px solid var(--n-3);margin-top:var(--s-9);padding-block:var(--s-7) var(--s-5)}
 .foot__in{display:grid;grid-template-columns:1.6fr repeat(3,minmax(0,1fr));gap:var(--s-6)}
 .foot h2,.foot h4{font-size:var(--t-sm);font-weight:var(--w-b);letter-spacing:.09em;text-transform:uppercase;color:var(--n-4);margin-bottom:var(--s-3)}
