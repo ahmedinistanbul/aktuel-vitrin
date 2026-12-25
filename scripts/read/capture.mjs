@@ -9,6 +9,7 @@
 //   node scripts/read/capture.mjs --chain carrefoursa --rows /tmp/rows.json --read-at 2026-12-19T07:40:00Z
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { parseCarrefoursa } from './parse-carrefoursa.mjs';
+import { parseVatan } from './parse-vatan.mjs';
 
 const args = process.argv.slice(2);
 const arg = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
@@ -21,7 +22,10 @@ if (!chain || (!htmlPath && !rowsPath)) {
   process.exit(2);
 }
 
-const PARSERS = { carrefoursa: parseCarrefoursa };
+// Vatan's campaign page prints the price it is reduced from beside the price to pay, and a
+// "Web'e Özel" card prints one price only: parse-vatan.mjs reads both cases from the
+// markup, so the chain no longer depends on an extraction that takes one number per card.
+const PARSERS = { carrefoursa: parseCarrefoursa, vatan: parseVatan };
 const SOURCES = {
   carrefoursa: 'https://www.carrefoursa.com/firsatlar/indirimli-urunlerr',
   teknosa: 'https://www.teknosa.com/tekno-firsat',
