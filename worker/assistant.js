@@ -140,6 +140,26 @@ const NO_EXACT = {
   ar: (list) => `ما فيش مطابقة بالظبط لسؤالك في عروض الأسبوع. أقرب اللي موجود: ${list}.`,
   en: (list) => `I don't have an exact match for that this week. The closest offers are: ${list}.`,
   tr: (list) => `Sorunuza tam uyan bir ürün bu hafta yok. En yakın fırsatlar: ${list}.`,
+  // The five languages the chat took on 25 Dec. Without these the whole no-exact-match
+  // answer fell through to English: a Persian "شیر دارید؟" listed süt offers under an
+  // English sentence, which is the same defect the language whitelist had.
+  de: (list) => `Dafür gibt es diese Woche keine genaue Übereinstimmung. Die nächsten Angebote sind: ${list}.`,
+  fr: (list) => `Je n’ai pas de correspondance exacte cette semaine. Les offres les plus proches : ${list}.`,
+  es: (list) => `No tengo una coincidencia exacta esta semana. Las ofertas más cercanas: ${list}.`,
+  fa: (list) => `این هفته تطابق دقیقی ندارم. نزدیک‌ترین پیشنهادها: ${list}.`,
+  ur: (list) => `اس ہفتے کوئی بالکل مطابق نہیں ملا۔ قریب ترین پیشکشیں: ${list}۔`,
+};
+
+// The same sentence when a store was named: "Migros does not have that this week".
+const STORE_MISS = {
+  ar: (w, l) => `ما فيش ${w} في عروض هذا الأسبوع. أقرب اللي موجود: ${l}.`,
+  en: (w, l) => `${w} does not have that this week. The closest offers are: ${l}.`,
+  tr: (w, l) => `${w} bu hafta bunu getirmemiş. En yakın fırsatlar: ${l}.`,
+  de: (w, l) => `${w} hat das diese Woche nicht. Die nächsten Angebote sind: ${l}.`,
+  fr: (w, l) => `${w} ne l’a pas cette semaine. Les offres les plus proches : ${l}.`,
+  es: (w, l) => `${w} no lo tiene esta semana. Las ofertas más cercanas: ${l}.`,
+  fa: (w, l) => `${w} این هفته آن را ندارد. نزدیک‌ترین پیشنهادها: ${l}.`,
+  ur: (w, l) => `${w} کے پاس یہ اس ہفتے نہیں ہے۔ قریب ترین پیشکشیں: ${l}۔`,
 };
 
 // --- What the question is actually about ------------------------------------
@@ -198,6 +218,11 @@ const NO_ATTRIBUTE = {
   ar: (l) => `ما لقيت خيار ${l.ar} في عروض هذا الأسبوع.`,
   en: (l) => `There is no ${l.en} option in this week's offers.`,
   tr: (l) => `Bu haftanın fırsatlarında ${l.tr} bir ürün yok.`,
+  de: (l) => `In den Angeboten dieser Woche gibt es keine Option ${l.de}.`,
+  fr: (l) => `Il n’y a pas d’option ${l.fr} dans les offres de cette semaine.`,
+  es: (l) => `No hay ninguna opción ${l.es} en las ofertas de esta semana.`,
+  fa: (l) => `در پیشنهادهای این هفته گزینه‌ای ${l.fa} نیست.`,
+  ur: (l) => `اس ہفتے کی پیشکشوں میں ${l.ur} کوئی آپشن نہیں ہے۔`,
 };
 
 // What shelf the asked product sits on. The catalogue's own categories are not
@@ -1092,12 +1117,12 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
   if (primary && !shortlist.some(primaryHit)) {
     const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${tl(o.price)}`;
     const near = shortlist.slice().sort((a, b) => (primaryHit(b) ? 1 : 0) - (primaryHit(a) ? 1 : 0)).slice(0, 3);
-    const list = near.map(line).join(lang === 'ar' ? '، ' : ', ');
+    // The comma follows the language, not only Arabic: Persian and Urdu write it the
+    // same way, and a German sentence with an Arabic comma reads as a bug.
+    const list = near.map(line).join(lang === 'ar' || lang === 'fa' || lang === 'ur' ? '، ' : ', ');
     const where = storeAsked ? (STORE_NAME[storeAsked] || storeAsked) : '';
     const msg = storeAsked
-      ? (lang === 'ar' ? `ما فيش ${where} في عروض هذا الأسبوع. أقرب اللي موجود: ${list}.`
-        : lang === 'tr' ? `${where} bu hafta bunu getirmemiş. En yakın fırsatlar: ${list}.`
-        : `${where} does not have that this week. The closest offers are: ${list}.`)
+      ? (STORE_MISS[lang] || STORE_MISS.en)(where, list)
       : (NO_EXACT[lang] || NO_EXACT.en)(list);
     return {
       answer: msg,

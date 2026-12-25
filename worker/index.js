@@ -204,12 +204,22 @@ const BYE = {
   en: 'Bye for now. I will be here when you come back.',
   tr: 'Görüşürüz. Döndüğünde buradayım.',
   ru: 'До связи. Я здесь, когда вернётесь.',
+  de: 'Bis bald. Ich bin hier, wenn Sie zurückkommen.',
+  fr: 'À bientôt. Je serai là quand vous reviendrez.',
+  es: 'Hasta pronto. Estaré aquí cuando vuelvas.',
+  fa: 'فعلاً خداحافظ. هر وقت برگردید، من اینجا هستم.',
+  ur: 'ابھی کے لیے خدا حافظ۔ جب آپ واپس آئیں، میں یہیں ہوں گا۔',
 };
 const ABOUT = {
   ar: 'أنا روبي، مساعد أوفيرتا. بجمع عروض السوبر ماركت في تركيا كل أسبوع وأقولك أرخص سعر لمنتج معين ومن أنهي متجر، وأقدر أجهزلك سلة بميزانية معينة. اكتب اسم منتج أو ميزانية.',
   en: 'I am Rubi, the Oferta assistant. I collect Turkey’s supermarket offers every week and tell you the cheapest price for a product and which store has it. I can also build a basket to a budget. Type a product or a budget.',
   tr: 'Ben Rubi, Oferta asistanı. Türkiye’deki market fiyatlarını her hafta toplayıp bir ürünün en ucuz fiyatını ve hangi mağazada olduğunu söylüyorum. Bütçeye göre sepet de kurabilirim. Ürün ya da bütçe yaz.',
   ru: 'Я Руби, помощник Oferta. Каждую неделю собираю предложения супермаркетов Турции и говорю самую низкую цену и где она. Могу собрать корзину под бюджет. Напишите продукт или бюджет.',
+  de: 'Ich bin Rubi, der Oferta-Assistent. Ich sammle jede Woche die Supermarktangebote der Türkei und sage Ihnen den günstigsten Preis und in welchem Markt. Ich baue auch einen Korb nach Budget. Schreiben Sie ein Produkt oder ein Budget.',
+  fr: 'Je suis Rubi, l’assistant Oferta. Je rassemble chaque semaine les offres des supermarchés de Turquie et je vous donne le prix le plus bas et le magasin. Je peux aussi composer un panier selon votre budget. Écrivez un produit ou un budget.',
+  es: 'Soy Rubi, el asistente de Oferta. Cada semana reúno las ofertas de supermercados de Turquía y te digo el precio más bajo y en qué tienda. También armo una cesta según tu presupuesto. Escribe un producto o un presupuesto.',
+  fa: 'من روبی هستم، دستیار اوفرتا. هر هفته پیشنهادهای سوپرمارکت‌های ترکیه را جمع می‌کنم و ارزان‌ترین قیمت و فروشگاه را می‌گویم. سبد را هم بر اساس بودجه می‌سازم. نام محصول یا بودجه را بنویسید.',
+  ur: 'میں روبی ہوں، اوفرتا کا معاون۔ ہر ہفتے ترکی کی سپر مارکیٹ پیشکشیں جمع کر کے سب سے کم قیمت اور دکان بتاتا ہوں۔ بجٹ کے مطابق ٹوکری بھی بناتا ہوں۔ پروڈکٹ یا بجٹ لکھیں۔',
 };
 // The words of a greeting, a thank you and a goodbye, in the four languages the chat
 // serves. A message is small talk only when every word in it is one of these: "hi, how
@@ -218,12 +228,22 @@ const HELLO_W = new Set(['ازيك', 'ازيكم', 'ازيكو', 'عامل', 'ع
   'السلام', 'عليكم', 'سلام', 'صباح', 'مساء', 'الخير', 'النور', 'روبي', 'روبى', 'يا',
   'hi', 'hello', 'hey', 'hiya', 'yo', 'good', 'morning', 'evening', 'afternoon', 'there', 'rubi',
   'merhaba', 'selam', 'merhabalar', 'gunaydin', 'iyi', 'aksamlar', 'aksam', 'hoş', 'geldin',
-  'привет', 'здравствуйте', 'добрый', 'день', 'вечер', 'руби']);
+  'привет', 'здравствуйте', 'добрый', 'день', 'вечер', 'руби',
+  // The five languages the chat took on 25 Dec. Without these a German "hallo" was not
+  // small talk at all: it went to the catalogue as a product and came back "I could not
+  // find hallo".
+  'hallo', 'guten', 'tag', 'morgen', 'abend', 'servus', 'moin', 'gruss',
+  'bonjour', 'salut', 'bonsoir', 'coucou',
+  'hola', 'buenos', 'buenas', 'dias', 'tardes', 'noches',
+  'درود', 'سلام', 'ہیلو', 'علیکم', 'صبح', 'بخیر']);
 const THANKS_W = new Set(['شكرا', 'شكراً', 'متشكر', 'متشكرة', 'متشكرين', 'ربنا', 'يكرمك', 'خير', 'جزاك', 'الله',
   'thanks', 'thank', 'you', 'thx', 'much', 'so', 'tesekkur', 'tesekkurler', 'sağol', 'sagol', 'eyvallah', 'cok', 'çok',
-  'спасибо', 'благодарю', 'большое']);
+  'спасибо', 'благодарю', 'большое',
+  'danke', 'dank', 'vielen', 'merci', 'gracias', 'مرسی', 'ممنون', 'متشکرم', 'شکریہ', 'تشکر']);
 const BYE_W = new Set(['باي', 'سلام', 'مع', 'السلامة', 'بخاطرك', 'bye', 'goodbye', 'see', 'you', 'later', 'soon',
-  'gorusuruz', 'hoşca', 'hosca', 'kal', 'пока', 'до', 'свидания', 'всего', 'доброго']);
+  'gorusuruz', 'hoşca', 'hosca', 'kal', 'пока', 'до', 'свидания', 'всего', 'доброго',
+  'tschuss', 'wiedersehen', 'spater', 'revoir', 'adieu', 'adios', 'hasta', 'luego',
+  'خداحافظ', 'حافظ', 'اللہ', 'ملتے', 'پھر']);
 const SITE_Q = /(?:^|\s)(?:ايه الموقع|الموقع ده|موقعكم|بتعمل ايه|بتقدم ايه|انت مين|مين انت|what is this site|what is rubi|who are you|what can you do|how does (?:it|this|rubi) work|bu site|site ne|nasıl çalışıyor|nasil calisiyor|ne yapıyorsun|что это за сайт|кто ты|что ты умеешь)(?:\s|\?|$)/;
 function smallTalk(question, lang) {
   const folded = FOLD_W(question).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
