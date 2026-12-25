@@ -19,3 +19,4 @@
 {"at":"2026-12-25T05:12:38.513Z","live":18891,"untraced_active":0,"untraced_paused":0,"carried":195,"by_chain":{}}
 {"at":"2026-12-25T05:50:45.639Z","live":18896,"untraced_active":0,"untraced_paused":0,"carried":195,"by_chain":{}}
 {"at":"2026-12-25T06:46:31.633Z","live":18896,"untraced_active":0,"untraced_paused":0,"carried":195,"by_chain":{}}
+{"at":"2026-12-25T07:17:56.155Z","live":18896,"untraced_active":29,"untraced_paused":0,"carried":177,"by_chain":{"a101":29}}
