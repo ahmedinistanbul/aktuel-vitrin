@@ -72,7 +72,8 @@ export async function buildThumbs(items, outDir, widths = THUMB_WIDTHS, opts = {
           referer: origin + '/',
         },
       });
-      if (!res.ok) { stats.failed++; return; }
+      if (!res.ok) { stats.failed++; stats.codes = stats.codes || {}; stats.codes[res.status] = (stats.codes[res.status] || 0) + 1; return; }
+      stats.codes = stats.codes || {}; stats.codes[res.status] = (stats.codes[res.status] || 0) + 1;
       const buf = Buffer.from(await res.arrayBuffer());
       if (buf.length < 200) { stats.failed++; return; } // a 1-byte placeholder is not a picture
       const hash = createHash('sha1').update(buf).digest('hex').slice(0, 12);
