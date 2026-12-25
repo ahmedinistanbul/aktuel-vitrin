@@ -256,9 +256,12 @@
       '</div></a>';
   }
 
+  function isCardOnly(o) { return !!o.card_price; }
+  function hasSaving(o) { return !!(o.old_price || o.discount_pct) || isCardOnly(o); }
+
   function discLabel(v) {
     if (v === 'any') return T.discAny || 'With a discount';
-    if (v === 'card') return T.discCard || 'Card price only';
+    if (v === 'card') return T.discCard || 'Card-only price';
     return T.disc + ' ' + v + '%+';
   }
 
@@ -269,14 +272,13 @@
       if (state.store && o.store !== state.store) return false;
       if (state.cat && o.category !== state.cat) return false;
       // Three states, then the percentage steps. "any" is a row that carries a saving at
-      // all - a struck price, a card price, or a printed percentage - because a chain can
-      // print a card price with no percentage and those rows were disappearing from every
-      // discount view. "card" is the card price on its own.
-      if (state.disc) {
-        if (state.disc === 'card') { if (!o.card_price) return false; }
-        else if (state.disc === 'any') { if (!(o.old_price || o.card_price || o.discount_pct)) return false; }
-        else if (!((o.discount_pct || 0) >= Number(state.disc))) return false;
-      }
+      // all, because a chain can print a card price with no printed percentage and those
+      // rows were disappearing from every discount view. This is a yes/no question, never
+      // a comparison: cardprice.js keeps the card price out of every ranking, and a card
+      // price that wins a sort is a price a shopper cannot pay.
+      if (state.disc === 'card') { if (!isCardOnly(o)) return false; }
+      else if (state.disc === 'any') { if (!hasSaving(o)) return false; }
+      else if (state.disc && !((o.discount_pct || 0) >= Number(state.disc))) return false;
       if (band && !band(o.price)) return false;
       if (q) {
         var L = window.AVLEX;
