@@ -796,7 +796,7 @@ await step('packsize', () => {
     const b = String(o.brand || '').trim().toLowerCase();
     if (b) vocab.add(b);
   }
-  let sized = 0, priced = 0, branded = 0, filledUnit = 0;
+  let sized = 0, priced = 0, branded = 0, filledUnit = 0, hiddenPerPiece = 0;
   for (const o of offers) {
     const size = readSize(o.title, o.unit);
     if (size) {
@@ -818,13 +818,23 @@ await step('packsize', () => {
       const up = unitPrice(o.price, size);
       if (up) { o.unit_price = up; priced++; }
     }
+    // A pack of N pieces cannot cost less than one piece, so a per-piece figure above the
+    // pack price is arithmetic that cannot be true - 47 Çağrı rows on 26 Dec, every one of
+    // them a feed that labels a per-litre price "Adet". The number is not shown rather
+    // than shown wrong. Only per-piece: a 100 g or 100 ml figure is larger than a small
+    // pack by definition (2,182 rows at 100g, 1,302 at 100ml, all correct).
+    if (o.unit_price && o.unit_price.unit === 'adet' && Number(o.unit_price.value) > Number(o.price)) {
+      delete o.unit_price;
+      hiddenPerPiece += 1;
+    }
     if (!String(o.brand || '').trim()) {
       const b = brandFromTitle(o.title, vocab);
       if (b) { o.brand = b; o.brand_from = 'title'; branded++; }
     }
   }
   writeJson(PATHS.offers, data);
-  return `${sized} offers carry a size, ${priced} gained a unit price, ${filledUnit} units and ${branded} brands read from the title`;
+  return `${sized} offers carry a size, ${priced} gained a unit price, ${filledUnit} units and ${branded} brands read from the title`
+    + (hiddenPerPiece ? `, ${hiddenPerPiece} per-piece figure(s) hidden because they were larger than the pack price` : '');
 });
 
 // A chain that publishes a fraction of its own catalogue is not publishing its
