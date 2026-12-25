@@ -33,6 +33,7 @@ const AVCARD = globalThis.AVCARD;
 // What happens when a word is both an alias and something a Turkish title already says.
 import { mergeShadowed } from './scripts/aliasmerge.mjs';
 import { resolveSynonyms } from './scripts/synonyms.mjs';
+import { narrowShelf } from './pipeline/shelf.mjs';
 
 // A glyph the fonts do not carry is invisible until a shopper reads a word in a
 // fallback face, so the build refuses to run when a character the catalogue or the
@@ -4994,6 +4995,22 @@ const NAME_KEYS = {};
 // The shelf's dominant category, per name key: the search uses it to tell a phrase that
 // names two aisles from one that narrows a single aisle.
 const CAT_OF = new Map(data.offers.map((o) => [o.id, o.category]));
+// A shelf is its dominant category (pipeline/shelf.mjs). The exceptions are data, not
+// code, so a second category on a shelf is a reviewable row with a reason.
+const SHELF_EXC = new Map();
+const SHELF_EXC_ROWS = [];
+try {
+  const f = JSON.parse(readFileSync('data/shelf-exceptions.json', 'utf8'));
+  for (const r of f.rows || []) {
+    if (!r || !r.key || !Array.isArray(r.extra) || !r.extra.length) continue;
+    SHELF_EXC.set(FOLD(r.key), { extra: r.extra, reason: r.reason || '' });
+    SHELF_EXC_ROWS.push(r);
+  }
+} catch (e) {
+  if (e.code !== 'ENOENT') throw e;
+}
+const SHELF_LEAVING = [];
+const narrow = (key, rows) => narrowShelf(FOLD(key), rows, { catOf: CAT_OF, exceptions: SHELF_EXC, leaving: SHELF_LEAVING });
 const dominantCat = (ids) => {
   const c = new Map();
   for (const id of ids) { const k = CAT_OF.get(id); c.set(k, (c.get(k) || 0) + 1); }
@@ -5088,6 +5105,13 @@ try {
         const extra = wordIndex.get(FOLD(k)) || shortLookup(k);
         if (!extra) continue;
         for (const row of extra.top) if (shelf.has(catOf.get(row[0]))) rows.set(row[0], row);
+      }
+      // The group's shelf is one aisle too: "su" reaches water, a water pistol and a
+      // mineral-water supplement, and the shopper asked for water.
+      const kept = narrow((g.tr || [])[0] || (g.ar || [])[0] || (g.en || [])[0] || '', [...rows.values()]);
+      if (kept.length !== rows.size) {
+        rows.clear();
+        for (const row of kept) rows.set(row[0], row);
       }
     }
     if (!rows.size) continue;
@@ -5201,6 +5225,18 @@ writeFileSync('dist/data/shelves.json', JSON.stringify({
 }).replace(/</g, '\\u003c'));
 console.log(`shelves: ${SHELVES.length} groups written to dist/data/shelves.json`);
 mkdirSync('dist/data/idx', { recursive: true });
+// Every key the index carries goes through the same rule, so a word a shopper types and
+// a word an alias points at answer with the same shelf.
+let narrowed = 0, narrowedRows = 0;
+for (const [w, e] of wordIndex) {
+  const kept = narrow(w, e.top);
+  if (kept.length !== e.top.length) {
+    narrowedRows += e.top.length - kept.length;
+    narrowed++;
+    e.top = kept;
+    e.n = kept.length;
+  }
+}
 const byLetter = new Map();
 const byMore = new Map();
 // Two files per letter: the first ten of each word travel with the page (small enough
@@ -5285,6 +5321,14 @@ for (const [b, obj] of [...byLetter.entries()].sort()) {
   idxMax = Math.max(idxMax, Buffer.byteLength(body));
 }
 writeFileSync('dist/data/idx/names.json', JSON.stringify(NAME_KEYS));
+SHELF_LEAVING.sort((a, b) => b.count - a.count || String(a.key).localeCompare(String(b.key)));
+writeFileSync('dist/data/shelf-leaving.json', JSON.stringify({
+  rule: "a row belongs to a shelf only if the offer's own category is the shelf's dominant category or a reviewed exception in data/shelf-exceptions.json",
+  exceptions: SHELF_EXC_ROWS,
+  leaving: SHELF_LEAVING,
+}).replace(/</g, '\\u003c'));
+console.log(`shelf: ${narrowed} words narrowed, ${narrowedRows} rows left their word, ${SHELF_LEAVING.length} leaving rows recorded`);
+for (const r of SHELF_LEAVING.slice(0, 20)) console.log(`shelf leaving: ${r.key} keeps ${r.kept} of ${r.was}, drops ${r.count} ${r.category} e.g. ${String(r.sample).slice(0, 60)}`);
 phase('data');
 console.log(`search index: ${byLetter.size} files, ${Math.round(idxBytes / 1024)} KB, largest ${Math.round(idxMax / 1024)} KB, ${wordIndex.size} words, ${Object.keys(NAME_KEYS).length} of them names for a shelf`);
 let moreBytes = 0, moreMax = 0;
