@@ -7,6 +7,8 @@
 // sessions and time on site are the part most likely to be wrong in a way no fake would
 // catch.
 import assert from 'node:assert';
+import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { collectTraffic, trafficSummary, pruneTraffic, sourceOf, dayOf, visitorId, summarize, Traffic } from '../../worker/traffic.js';
 
@@ -153,4 +155,15 @@ await obj.fetch(new Request('https://traffic/prune', { method: 'POST' }));
 const after = await (await obj.fetch(new Request('https://traffic/summary?days=30'))).json();
 assert.equal(after.totals.views, 4, 'a prune inside the retention window deletes nothing');
 
-console.log('all traffic collector tests passed (4 deliberate breakages, a real SQLite store, 9 source cases, the panel arithmetic)');
+// 13. The panel's client script must parse: it is a template string inside the worker,
+//     where one stray backslash is invisible until a browser refuses the whole script.
+const adminSrc = readFileSync(new URL('../../worker/admin.js', import.meta.url), 'utf8');
+const scripts = [...adminSrc.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+assert.ok(scripts.length >= 1, 'the admin page carries a client script');
+// The page is a template literal, so a backslash is written twice in the source and
+// arrives once in the browser. Undo that before parsing.
+for (const code of scripts) new vm.Script(code.replace(/\\\\/g, '\\'));
+assert.match(adminSrc, /id="traffic-kpis"/, 'the panel has a traffic section');
+assert.match(adminSrc, /trafficSummary/, 'and the panel reads the counter');
+
+console.log('all traffic collector tests passed (4 deliberate breakages, a real SQLite store, 9 source cases, the panel arithmetic, and a parsed admin script)');

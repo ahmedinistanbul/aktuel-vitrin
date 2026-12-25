@@ -5,6 +5,8 @@
 // only its PBKDF2 hash is stored. The session cookie is an HMAC over the expiry,
 // keyed by that hash. No password is ever written to a log or returned.
 
+import { trafficSummary } from './traffic.js';
+
 const enc = new TextEncoder();
 const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const ub64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -305,6 +307,10 @@ async function adminData(env) {
     delta: deltaOf(prev),
     delta_day: deltaOf(dayAgo),
   };
+  // First-party traffic, counted by this site on this server (worker/traffic.js).
+  // Read last and on its own: a counter that fails answers {ok:false} and the panel
+  // says so, rather than taking the rest of the dashboard down with it.
+  out.traffic = await trafficSummary(env);
   out.alerts = alertsOf(out);
   return out;
 }
@@ -535,6 +541,15 @@ export async function handleAdmin(req, env, url, RUN_KEY) {
 <main>
   <p class="muted" id="loadnote"></p>
   <section><h2>Overview</h2><div class="kpis" id="kpis"></div><p class="muted" id="deployline"></p></section>
+  <section><h2>Traffic</h2><p class="muted">Counted here, on this server, by this site: no cookie, no identifier in the reader's browser, no third party. A visit is a row with the page, the language, the source and a hash that changes every day. Cloudflare Web Analytics counts separately and its numbers will differ; these are the numbers this site counts itself.</p>
+    <div class="kpis" id="traffic-kpis"></div>
+    <div style="overflow:auto"><table id="traffic-days"></table></div>
+    <div class="row" style="gap:28px;flex-wrap:wrap;align-items:flex-start;margin-top:14px">
+      <div style="overflow:auto;min-width:280px"><table id="traffic-pages"></table></div>
+      <div style="overflow:auto;min-width:280px"><table id="traffic-offers"></table></div>
+      <div style="overflow:auto;min-width:200px"><table id="traffic-sources"></table></div>
+      <div style="overflow:auto;min-width:160px"><table id="traffic-langs"></table></div>
+    </div></section>
   <section><h2>Alerts</h2><div id="alerts" class="muted">loading…</div></section>
   <section><h2>Versions</h2><p class="muted">Every publish is kept as snapshot:&lt;deploy id&gt;. Restoring one puts the API back on that catalogue, and moves Rubi to it only if that version's packed index is still in KV - the result says which happened; the static pages follow on the next pipeline build.</p><div style="overflow:auto"><table id="versions"></table></div></section>
   <section><h2>Chains</h2><div style="overflow:auto"><table id="chains"></table></div></section>
@@ -590,6 +605,26 @@ async function load(){
           ? ' · no earlier snapshot to compare with yet (every version so far carries the same catalogue)'
           : ' · the live catalogue is not among the versioned snapshots - nothing to restore to it')
         : ' · no versioned snapshots in KV yet'));
+  const tr=DATA.traffic||{ok:false,note:'no traffic data'};
+  const dur=(ms)=>{const sec=Math.round((ms||0)/1000);if(!sec)return '—';const m=Math.floor(sec/60);return m?(m+'m '+(sec%60)+'s'):(sec+'s')};
+  const tbody=(rows,head)=>'<tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr>'+(rows.length?rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join(''):'<tr><td class="muted" colspan="'+head.length+'">nothing yet</td></tr>');
+  if(document.getElementById('traffic-kpis')){
+    if(!tr.ok){
+      document.getElementById('traffic-kpis').innerHTML='<span class="pill bad">'+esc(tr.note||'not counting')+'</span>';
+    }else{
+      const t0=tr.today||{},tt=tr.totals||{};
+      document.getElementById('traffic-kpis').innerHTML=[
+        ['Today · views',t0.views],['Today · visitors',t0.uniques],['Today · sessions',t0.sessions],
+        ['Last '+tr.days+' days · views',tt.views],['Last '+tr.days+' days · visitors',tt.uniques],['Last '+tr.days+' days · sessions',tt.sessions],
+        ['Average time on site',dur(tt.avgSessionMs)],['Average per page',dur(tt.avgPageMs)],
+      ].map(([k,v])=>'<div class="kpi"><b>'+esc(v==null?'—':v)+'</b><span>'+esc(k)+'</span></div>').join('');
+      document.getElementById('traffic-days').innerHTML=tbody((tr.days||[]).map(d=>[esc(d.day),d.views,d.uniques,d.sessions]),['Day','Views','Visitors','Sessions']);
+      document.getElementById('traffic-pages').innerHTML=tbody((tr.pages||[]).map(x=>['<span class="muted">'+esc(x.path)+'</span>',x.views]),['Top pages','Views']);
+      document.getElementById('traffic-offers').innerHTML=tbody((tr.offers||[]).map(x=>['<a href="'+esc(x.path)+'" target="_blank" rel="noopener">'+esc(String(x.path).replace(/^.*?\/offer\//,'').replace(/\/$/,''))+'</a>',x.views]),['Top offers opened','Views']);
+      document.getElementById('traffic-sources').innerHTML=tbody((tr.sources||[]).map(x=>[esc(x.source),x.views]),['Source','Views']);
+      document.getElementById('traffic-langs').innerHTML=tbody((tr.langs||[]).map(x=>[esc(x.lang),x.views]),['Language','Views']);
+    }
+  }
   const alerts=(DATA.alerts||[]);
   document.getElementById('alerts').innerHTML=alerts.length?alerts.map(a=>'<div class="row" style="margin:4px 0"><span class="pill '+a.level+'">'+a.level+'</span><span>'+esc(a.text)+'</span></div>').join(''):'<span class="pill ok">all clear</span>';
   document.getElementById('chains').innerHTML='<tr><th>Chain</th><th>Live products</th><th>Last run</th><th>Publication day</th><th>Catalogue</th><th>State</th><th>Actions</th></tr>'+
