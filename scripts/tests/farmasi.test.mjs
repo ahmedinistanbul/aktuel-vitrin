@@ -57,4 +57,24 @@ try {
   check('and is not marked partial', out.partial, false);
 } finally { globalThis.fetch = realFetch; }
 
+
+// The picture. The reader kept none until 25 Dec, so all 62 Farmasi cards showed the
+// neutral tile while the page was carrying the product's own file all along.
+try {
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    if (!u.includes('pageNumber')) return page('<html><script src="/_next/static/abc12345/main.js"></script></html>');
+    if (u.includes('pageNumber=1')) {
+      return page(payload([
+        { code: '1002893', name: 'White Lily', price: 10, retailPrice: 12, images: [{ imageUrl: 'https://content-tr.farmasi.com.tr/Product/1002893_250_1.webp', uri: 'https://content-tr.farmasi.com.tr/Product/1002893_250_1.webp' }] },
+        { code: 'PK65038', name: 'No picture row', price: 20, retailPrice: 25 },
+      ], 2, 2));
+    }
+    return page(payload([], 2, 2));
+  };
+  const out = await readFarmasi({ log: () => {} });
+  check('the picture the page carries is kept', out.items[0].image, 'https://content-tr.farmasi.com.tr/Product/1002893_250_1.webp');
+  check('a row without one falls back to the code-addressed file', out.items[1].image, 'https://content-tr.farmasi.com.tr/Product/PK65038_250_1.webp');
+} finally { globalThis.fetch = realFetch; }
+
 console.log(`farmasi: ${pass} checks passed`);

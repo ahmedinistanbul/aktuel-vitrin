@@ -48,6 +48,13 @@ jobs:
       - name: Row rules tests
         run: node scripts/tests/rowrules.test.mjs
 
+      # The Farmasi reader addresses a Next data route whose buildId changes: a stale one
+      # answers last week's catalogue without erroring, and a repeating page collapses 62
+      # rows into 12. Both must throw, and the product picture the page already carries
+      # must be kept - the reader dropped it, so all 62 cards showed the neutral tile.
+      - name: Farmasi reader tests
+        run: node scripts/tests/farmasi.test.mjs
+
       - name: Run history tests
         run: node scripts/tests/runs.test.mjs
 

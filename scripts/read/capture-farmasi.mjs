@@ -41,6 +41,21 @@ const num = (v) => {
   return Number.isFinite(n) ? n : null;
 };
 
+// The picture. The offers page carries the product's own file in images[0], and the same
+// file is addressable from the product code alone: content-tr.farmasi.com.tr/Product/
+// <code>_250_1.webp. Measured 25 Dec 2026: all 62 rows carry images[0].imageUrl, and six
+// codes fetched from that path answer 200 with a 9 to 19 KB webp. The payload's own URL
+// wins; the constructed one is the fallback for a row that arrives without one; a row
+// with neither stays empty rather than pointing at a picture nobody checked. Until now
+// the reader kept no picture at all, which is why all 62 Farmasi cards showed the
+// neutral tile.
+const pictureOf = (p, code) => {
+  const list = Array.isArray(p.images) ? p.images : [];
+  const own = list.find((i) => i && (i.imageUrl || i.uri));
+  if (own) return String(own.imageUrl || own.uri);
+  return code ? `https://content-tr.farmasi.com.tr/Product/${code}_250_1.webp` : '';
+};
+
 export async function readFarmasi({ now = new Date(), log = console.log } = {}) {
   const html = await get(PAGE);
   const buildId = buildIdOf(html);
@@ -75,6 +90,7 @@ export async function readFarmasi({ now = new Date(), log = console.log } = {}) 
         price: num(p.price),
         old_price: num(p.retailPrice),
         url: p.baseUrl ? new URL(p.baseUrl, BASE).toString() : null,
+        image: pictureOf(p, code),
         bundle: p.isBundle === true,
       });
     }
