@@ -334,6 +334,139 @@ function checkSentences(dist) {
   });
 }
 
+// ---- 7. a label that is there and still unreadable --------------------------
+// The defect that reached Ahmed's phone on 25 Dec: the basket count rendered as a bare
+// anchor, dark green on whatever was behind it, because the rule that drew the pill lived
+// in app.css and the modern pages load vitrin.css only - and the cookie bar sat on top of
+// it. Every existing check passed: the string was there and translated.
+//
+// So this one reads what the page actually loads. For each page, the stylesheets it links
+// are parsed, the custom properties they define are resolved, and for every component that
+// floats over the page and carries text the check asks three things: does a rule give it
+// both a colour and a background, is the contrast between them at least 4.5:1, and does its
+// longest label fit a 390px phone with the insets its own rule declares.
+const OVERLAYS = [
+  { name: 'list pill', sel: '.listbar a', re: /<div class="listbar"[^>]*>([\s\S]*?)<\/div>/ },
+  { name: 'chat button', sel: '.rubi-fab', re: /<(?:a|div)[^>]*class="[^"]*rubi-fab[^"]*"[^>]*>([\s\S]*?)<\/(?:a|div)>/ },
+  { name: 'discount badge', sel: '.badge-off', re: /<span class="badge-off[^"]*"[^>]*>([^<]*)<\/span>/ },
+  { name: 'chip', sel: '.chip', re: /<button[^>]*class="chip[^"]*"[^>]*>([^<]*)</ },
+  { name: 'card price', sel: '.cardprice', re: /<[^>]*class="[^"]*cardprice[^"]*"[^>]*>([\s\S]*?)<\/(?:span|div|p)>/ },
+  { name: 'filter button', sel: '.filterbtn', re: /<button[^>]*class="[^"]*filterbtn[^"]*"[^>]*>([\s\S]*?)<\/button>/ },
+  { name: 'language button', sel: '.langpick-btn', re: /<button[^>]*class="[^"]*langpick-btn[^"]*"[^>]*>([\s\S]*?)<\/button>/ },
+  { name: 'sort button', sel: '.sortmenu-btn', re: /<button[^>]*class="[^"]*sortmenu-btn[^"]*"[^>]*>([\s\S]*?)<\/button>/ },
+];
+const PHONE = 390;
+function cssOf(files) {
+  const vars = {};
+  const rules = [];
+  for (const f of files) {
+    const src = readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const m of src.matchAll(/:root\s*\{([^}]*)\}/g)) {
+      for (const d of m[1].split(';')) {
+        const i = d.indexOf(':');
+        if (i > 0) vars[d.slice(0, i).trim()] = d.slice(i + 1).trim();
+      }
+    }
+    for (const m of src.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const sel = m[1].trim().replace(/\s+/g, ' ');
+      if (sel.startsWith('@') || sel.includes('%')) continue;
+      const decl = {};
+      for (const d of m[2].split(';')) {
+        const i = d.indexOf(':');
+        if (i > 0) decl[d.slice(0, i).trim()] = d.slice(i + 1).trim();
+      }
+      rules.push({ sel, decl, file: f.split('/').pop() });
+    }
+  }
+  return { vars, rules };
+}
+const resolve = (v, vars, depth = 0) => {
+  if (!v || depth > 6) return v || '';
+  const m = String(v).match(/var\((--[\w-]+)(?:,\s*([^)]*))?\)/);
+  if (!m) return v;
+  const rep = vars[m[1]] != null ? vars[m[1]] : (m[2] || '');
+  return resolve(String(v).replace(m[0], rep), vars, depth + 1);
+};
+const rgbOf = (v) => {
+  const s = String(v || '').trim().toLowerCase();
+  if (!s || s === 'transparent' || s === 'none') return null;
+  let m = s.match(/^#([0-9a-f]{6})$/);
+  if (m) return [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16));
+  m = s.match(/^#([0-9a-f]{3})$/);
+  if (m) return m[1].split('').map((c) => parseInt(c + c, 16));
+  m = s.match(/rgba?\(([^)]+)\)/);
+  if (m) {
+    const p = m[1].split(/[,/]/).map((x) => Number(x.trim()));
+    if (p.length > 3 && p[3] === 0) return null;
+    return p.slice(0, 3).map((x) => Math.round(x));
+  }
+  const named = { white: [255, 255, 255], black: [0, 0, 0] };
+  return named[s] || null;
+};
+const lum = (c) => {
+  const f = (x) => { const v = x / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+};
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+function checkLabels(dist) {
+  const pages = htmlPages(dist).filter((f) => /(^|\/)(index)\.html$/.test(f) && !/\/(offer|brand|catalog)\//.test(f));
+  const bad = [];
+  let checked = 0;
+  for (const page of pages) {
+    const html = readFileSync(page, 'utf8');
+    const files = [...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)]
+      .map((m) => join(dist, m[1].split('?')[0].replace(/^\//, '')))
+      .filter((f) => existsSync(f));
+    if (!files.length) continue;
+    const { vars, rules } = cssOf(files);
+    const from = page.replace(dist + '/', '');
+    for (const o of OVERLAYS) {
+      const mm = html.match(o.re);
+      const label = mm ? (mm[1] != null ? mm[1] : mm[0]) : '';
+      if (!String(label).trim()) continue;
+      checked++;
+      const mine = rules.filter((r) => r.sel.split(',').some((x) => x.trim().endsWith(o.sel)));
+      if (!mine.length) { bad.push(`${from}: ${o.name} (${o.sel}) has no rule in the stylesheets this page loads`); continue; }
+      // The rule that names the component itself wins; a rule that only happens to end
+      // with the same selector (.cookiebar .chip) is a variant, not the base. A value that
+      // still holds a var() after resolution names a token this page never defines, so it
+      // cannot answer for the colour and the next rule is asked instead.
+      const exact = mine.filter((r) => r.sel.split(',').some((x) => x.trim() === o.sel));
+      const get = (prop) => {
+        for (const set of [exact, mine]) {
+          for (let i = set.length - 1; i >= 0; i--) {
+            const v = set[i].decl[prop];
+            if (v == null) continue;
+            const rv = resolve(v, vars);
+            if (/var\(/.test(rv)) continue;
+            return rv;
+          }
+        }
+        return '';
+      };
+      const fg = rgbOf(get('color'));
+      // A label that floats over the page must carry its own background: that is exactly
+      // what the list pill lost. A label inside a card sits on the card, and the card is
+      // white on every page, so an inherited background is the answer there.
+      const floats = /^(fixed|absolute|sticky)$/.test(get('position'));
+      const bg = rgbOf(get('background-color') || get('background')) || (floats ? null : [255, 255, 255]);
+      if (!fg || !bg) { bad.push(`${from}: ${o.name} has no ${!fg ? 'colour' : 'background'} of its own (a label on nothing is the bug)`); continue; }
+      const ratio = contrast(fg, bg);
+      if (ratio < 4.5) bad.push(`${from}: ${o.name} ${ratio.toFixed(2)}:1 contrast, under 4.5`);
+      const text = String(label).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      const fs = parseFloat(get('font-size')) || 14;
+      const pad = (get('padding') || '').split(/\s+/).reduce((n, x) => n + (parseFloat(x) || 0), 0);
+      const inset = parseFloat(get('inset-inline-end') || get('right') || get('left')) || 0;
+      const width = Math.ceil(text.length * fs * 0.62 + pad);
+      if (width > PHONE - inset * 2) bad.push(`${from}: ${o.name} "${text}" needs about ${width}px at ${fs}px type, over the ${PHONE - inset * 2}px it has`);
+    }
+  }
+  report('labels', bad.length === 0, {
+    note: `${checked} rendered label(s) across ${pages.length} page(s): colour, background, 4.5:1 contrast and a 390px box`,
+    examples: bad.slice(0, 10),
+  });
+}
+
 // ---- 5. a category that contradicts the name -------------------------------
 // A thing that is not food, in the words a grocery catalogue uses for it.
 const NOT_FOOD = /(çöp torbası|çöp poşeti|buzdolabı poşeti|deterjan|çamaşır suyu|bulaşık deterjan|yumuşatıcı|şampuan|duş jeli|diş macunu|diş fırça|deodorant|parfüm|kolonya|losyon|hijyenik ped|ıslak mendil|tuvalet kağıdı|kağıt havlu|peçete)/i;
@@ -371,5 +504,6 @@ checkStrings(dist);
 checkNumbers(root);
 checkSentences(dist);
 checkCategories(dist);
+checkLabels(dist);
 console.log(`visitor gate: ${out.checks.length} checks, ${out.failures} failed`);
 process.exit(out.failures ? 1 : 0);
