@@ -2768,7 +2768,14 @@ function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead
   // that carry deep routes, so the switcher and the hreflang block named five languages
   // whose page is a 404. One predicate, derived from LANGS and TOP_ONLY, so a language
   // added later is either built and listed, or not built and not listed.
-  const pageLangs = route.kind === 'compare' ? COMPARE_LANGS : LANGS;
+  // The languages this page exists in, from the same predicate that writes the files. A
+  // comparison page is built for four. A brand page is built for the four deep-route
+  // languages and not for the five top-only ones, and its switcher named all nine: five
+  // entries on each of 917 brand pages were 404s, 4,585 links a visitor could click,
+  // measured 25 Dec. A language a page is not built in is not offered.
+  const pageLangs = route.kind === 'compare' ? COMPARE_LANGS
+    : route.kind === 'brand' ? LANGS.filter((l) => writesPage(l, route))
+    : LANGS;
   const alts = pageLangs.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(SITE + linkIn(l))}">`).join('\n');
   // hreflang removed: on the offer page every language resolves to the same document
   // with ?lang=, so naming four alternates tells a search engine something untrue.
@@ -5434,7 +5441,11 @@ for (const route of routes) {
   // 14,795 URLs and every one of them is a duplicate of the offers it lists.
   if (route.kind === 'search' || route.kind === 'searchIndex') continue;
   // A comparison page is built for four languages, so its alternates are those four.
-  const langs = route.kind === 'compare' ? COMPARE_LANGS : LANGS;
+  // The same list the page itself offers: a brand page's alternates named the five
+  // top-only languages, whose URLs answer 404.
+  const langs = route.kind === 'compare' ? COMPARE_LANGS
+    : route.kind === 'brand' ? LANGS.filter((l) => writesPage(l, route))
+    : LANGS;
   // A staple page in Arabic keeps its own word in the path (/search/حليب/), and a raw
   // Arabic path inside <loc> is not a URL a sitemap consumer will fetch: measured on
   // 24 Dec, 11 Arabic links in the sitemap returned 400 until they were encoded. The
@@ -6251,7 +6262,11 @@ for (const route of routes) {
   // are the only pages that answer "which chains carry this product, at what price",
   // the hub links every one of them, and a page nothing indexes is a page nobody
   // arrives at: measured 23 Dec, 0 of the sitemap's 256,743 URLs were a comparison.
-  const langs = route.kind === 'compare' ? COMPARE_LANGS : LANGS;
+  // The same list the page itself offers: a brand page's alternates named the five
+  // top-only languages, whose URLs answer 404.
+  const langs = route.kind === 'compare' ? COMPARE_LANGS
+    : route.kind === 'brand' ? LANGS.filter((l) => writesPage(l, route))
+    : LANGS;
   // A staple page in Arabic keeps its own word in the path (/search/حليب/), and a raw
   // Arabic path inside <loc> is not a URL a sitemap consumer will fetch: measured on
   // 24 Dec, 11 Arabic links in the sitemap returned 400 until they were encoded. The
