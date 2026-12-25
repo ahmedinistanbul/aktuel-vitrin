@@ -526,6 +526,7 @@ const T = {
     notFoundTitle: 'الصفحة غير موجودة', notFoundLead: 'الرابط الذي فتحته لم يعد موجوداً، أو لم يكن موجوداً أصلاً. ابحث عن المنتج، أو ابدأ من أحد المتاجر.',
     search: 'ابحث عن منتج…', sortSmart: 'الأنسب أولاً', sortDisc: 'أعلى خصم', sortAsc: 'الأرخص أولاً', sortDesc: 'الأغلى أولاً',
     loadMore: 'عرض المزيد', shown: 'عرض {n} من {m}', noResults: 'لا توجد عروض مطابقة.',
+  discAny: 'مع خصم', discCard: 'سعر بطاقة فقط',
     disc: 'خصم', price: 'السعر', any: 'الكل', activeFilters: 'فلاتر مفعّلة', clearAll: 'مسح الكل',
     emptyWhy: 'لا توجد عروض تطابق {f}. جرّب تخفيف الفلاتر أو مسحها.', noOffersHere: 'لا توجد عروض هنا هذا الأسبوع.', noOffersHint: 'الفئات والمتاجر تحت، وفيها كل ما هو معروض الآن.',
     noSize: 'الحجم غير مذكور',
@@ -610,6 +611,7 @@ const T = {
     notFoundTitle: 'Page not found', notFoundLead: 'The link you opened is gone, or it never existed. Search for the product, or start from one of the stores.',
     search: 'Search a product…', sortSmart: 'Best matches first', sortDisc: 'Biggest discount', sortAsc: 'Price: low to high', sortDesc: 'Price: high to low',
     loadMore: 'Show more', shown: 'Showing {n} of {m}', noResults: 'No offers match.',
+  discAny: 'With a discount', discCard: 'Card price only',
     disc: 'Discount', price: 'Price', any: 'Any', activeFilters: 'Active filters', clearAll: 'Clear all',
     emptyWhy: 'No offers match {f}. Try loosening or clearing the filters.', noOffersHere: 'Nothing here this week.', noOffersHint: 'The categories and stores below hold everything on offer right now.',
     noSize: 'Size not stated',
@@ -694,6 +696,7 @@ const T = {
     notFoundTitle: 'Sayfa bulunamadı', notFoundLead: 'Açtığınız bağlantı artık yok ya da hiç var olmadı. Ürünü arayın veya marketlerden birinden başlayın.',
     search: 'Ürün ara…', sortSmart: 'Öne çıkanlar', sortDisc: 'En yüksek indirim', sortAsc: 'Fiyat: artan', sortDesc: 'Fiyat: azalan',
     loadMore: 'Daha fazla', shown: '{n} / {m} gösteriliyor', noResults: 'Eşleşen fırsat yok.',
+  discAny: 'İndirimli', discCard: 'Sadece kart fiyatı',
     disc: 'İndirim', price: 'Fiyat', any: 'Tümü', activeFilters: 'Aktif filtreler', clearAll: 'Tümünü temizle',
     emptyWhy: '{f} için fırsat yok. Filtreleri gevşetmeyi veya temizlemeyi deneyin.', noOffersHere: 'Bu hafta burada fırsat yok.', noOffersHint: 'Aşağıdaki kategoriler ve marketler şu anda satışta olan her şeyi taşıyor.',
     noSize: 'Boyut belirtilmemiş',
@@ -790,6 +793,7 @@ T.ru = {
  "loadMore": "Показать ещё",
  "shown": "Показано {n} из {m}",
  "noResults": "Подходящих акций нет.",
+  discAny: "Со скидкой", discCard: "Только цена по карте",
  "disc": "Скидка",
  "price": "Цена",
  "any": "Любая",
@@ -899,6 +903,7 @@ T.fa = {
   notFoundTitle: 'صفحه پیدا نشد', notFoundLead: 'پیوندی که باز کردید دیگر نیست یا از اول نبوده. محصول را جست‌وجو کنید یا از یکی از فروشگاه‌ها شروع کنید.',
   search: 'جست‌وجوی محصول…', sortSmart: 'بهترین تطابق', sortDisc: 'بیشترین تخفیف', sortAsc: 'ارزان‌ترین اول', sortDesc: 'گران‌ترین اول',
   loadMore: 'بیشتر نشان بده', shown: '{n} از {m} نمایش داده شد', noResults: 'پیشنهادی مطابقت ندارد.',
+  discAny: 'با تخفیف', discCard: 'فقط قیمت کارت',
   disc: 'تخفیف', price: 'قیمت', any: 'همه', activeFilters: 'فیلترهای فعال', clearAll: 'پاک کردن همه',
   emptyWhy: 'هیچ پیشنهادی با {f} مطابقت ندارد. فیلترها را بازتر کنید یا پاک کنید.', noOffersHere: 'این هفته اینجا چیزی نیست.', noOffersHint: 'دسته‌ها و فروشگاه‌های زیر هر چیزی را که الان عرضه می‌شود دارند.',
   noSize: 'حجم اعلام نشده',
@@ -984,6 +989,7 @@ T.ur = {
   notFoundTitle: 'صفحہ نہیں ملا', notFoundLead: 'آپ نے جو لنک کھولا وہ اب موجود نہیں، یا کبھی تھا ہی نہیں۔ پروڈکٹ تلاش کریں یا کسی اسٹور سے شروع کریں۔',
   search: 'پروڈکٹ تلاش کریں…', sortSmart: 'بہترین مماثلت', sortDisc: 'سب سے زیادہ رعایت', sortAsc: 'قیمت: کم سے زیادہ', sortDesc: 'قیمت: زیادہ سے کم',
   loadMore: 'مزید دکھائیں', shown: '{m} میں سے {n} دکھائے جا رہے ہیں', noResults: 'کوئی آفر مماثل نہیں۔',
+  discAny: 'رعایت کے ساتھ', discCard: 'صرف کارڈ قیمت',
   disc: 'رعایت', price: 'قیمت', any: 'تمام', activeFilters: 'فعال فلٹرز', clearAll: 'سب صاف کریں',
   emptyWhy: '{f} سے کوئی آفر مماثل نہیں۔ فلٹرز ہلکے کریں یا صاف کر دیں۔', noOffersHere: 'اس ہفتے یہاں کچھ نہیں۔', noOffersHint: 'نیچے کے زمرے اور اسٹورز وہ سب کچھ رکھتے ہیں جو ابھی پیش کیا جا رہا ہے۔',
   noSize: 'حجم درج نہیں',
@@ -1070,6 +1076,7 @@ T.es = {
   notFoundTitle: 'Página no encontrada', notFoundLead: 'El enlace que abrió ya no existe, o nunca existió. Busque el producto o empiece por una de las tiendas.',
   search: 'Buscar un producto…', sortSmart: 'Mejor coincidencia', sortDisc: 'Mayor descuento', sortAsc: 'Precio: de menor a mayor', sortDesc: 'Precio: de mayor a menor',
   loadMore: 'Ver más', shown: 'Mostrando {n} de {m}', noResults: 'Ninguna oferta coincide.',
+  discAny: 'Con descuento', discCard: 'Solo precio de tarjeta',
   disc: 'Descuento', price: 'Precio', any: 'Todas', activeFilters: 'Filtros activos', clearAll: 'Borrar todo',
   emptyWhy: 'Ninguna oferta coincide con {f}. Pruebe a aflojar o borrar los filtros.', noOffersHere: 'Aquí no hay nada esta semana.', noOffersHint: 'Las categorías y tiendas de abajo tienen todo lo que está en oferta ahora mismo.',
   noSize: 'Tamaño no indicado',
@@ -1167,6 +1174,7 @@ T.fr = {
   loadMore: 'Afficher plus',
   shown: '{n} sur {m} affichés',
   noResults: 'Aucune offre ne correspond.',
+  discAny: 'Avec remise', discCard: 'Prix carte uniquement',
   disc: 'Remise',
   price: 'Prix',
   any: 'Tous',
@@ -1286,6 +1294,7 @@ T.de = {
   loadMore: 'Mehr anzeigen',
   shown: '{n} von {m} angezeigt',
   noResults: 'Keine passenden Angebote.',
+  discAny: 'Mit Rabatt', discCard: 'Nur Kartenpreis',
   disc: 'Rabatt',
   price: 'Preis',
   any: 'Alle',
@@ -2801,7 +2810,7 @@ function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead
   const ui = JSON.stringify({
     cats: Object.fromEntries(CATEGORIES.map((c) => [c.slug, c[lang]])),
     months: MONTHS[lang], catalogue: t.catalogue, weekDeals: t.weekDeals, shown: t.shown, loadMore: t.loadMore,
-    noResults: t.noResults, disc: t.disc, price: t.price, any: t.any, priceBands: t.priceBands,
+    noResults: t.noResults, disc: t.disc, discAny: t.discAny, discCard: t.discCard, price: t.price, any: t.any, priceBands: t.priceBands,
     activeFilters: t.activeFilters, clearAll: t.clearAll, emptyWhy: t.emptyWhy,
     endsOn: t.endsOn, priceReadOn: t.priceReadOn, weekEnd: WEEK_END, filterWord: t.filter, addToList: t.addToList, noSize: t.noSize,
     qTitle: t.qTitle, qCount: t.qCount, qShown: t.qShown, qNone: t.qNone, qMore: t.qMore, qMoreBtn: t.qMoreBtn,
@@ -2837,7 +2846,12 @@ const NO_LIST = NO_GRID || BLOCKED_PAGE;
   const topCats = CATEGORIES.filter((c) => catCounts[c.slug]).sort((a, b) => catCounts[b.slug] - catCounts[a.slug]);
   const catChips = `<button class="chip" data-f-cat="" aria-pressed="true">${esc(t.allCats)}</button>` +
     topCats.map((c) => `<button class="chip" data-f-cat="${c.slug}" aria-pressed="false">${esc(c[lang])}<span class="n">${catCounts[c.slug]}</span></button>`).join('');
+  // The three states the reader actually thinks in, then the percentage steps as extra
+  // precision. A row with a card price but no printed percentage is still a saving, and
+  // the percentage chips alone were hiding every one of them.
   const discChips = `<button class="chip" data-f-disc="" aria-pressed="true">${esc(t.disc)}: ${esc(t.any)}</button>` +
+    `<button class="chip" data-f-disc="any" aria-pressed="false">${esc(t.discAny)}</button>` +
+    `<button class="chip" data-f-disc="card" aria-pressed="false">${esc(t.discCard)}</button>` +
     [20, 30, 50].map((d) => `<button class="chip" data-f-disc="${d}" aria-pressed="false">${d}%+</button>`).join('');
   const priceChips = `<button class="chip" data-f-price="" aria-pressed="true">${esc(t.price)}: ${esc(t.any)}</button>` +
     ['u50', '50-100', '100-200', '200p'].map((k) => `<button class="chip" data-f-price="${k}" aria-pressed="false">${esc(t.priceBands[k])}</button>`).join('');

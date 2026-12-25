@@ -256,13 +256,27 @@
       '</div></a>';
   }
 
+  function discLabel(v) {
+    if (v === 'any') return T.discAny || 'With a discount';
+    if (v === 'card') return T.discCard || 'Card price only';
+    return T.disc + ' ' + v + '%+';
+  }
+
   function filtered() {
     var q = state.q.trim().toLowerCase();
     var band = PRICE_BANDS[state.price];
     var out = ALL.filter(function (o) {
       if (state.store && o.store !== state.store) return false;
       if (state.cat && o.category !== state.cat) return false;
-      if (state.disc && !((o.discount_pct || 0) >= Number(state.disc))) return false;
+      // Three states, then the percentage steps. "any" is a row that carries a saving at
+      // all - a struck price, a card price, or a printed percentage - because a chain can
+      // print a card price with no percentage and those rows were disappearing from every
+      // discount view. "card" is the card price on its own.
+      if (state.disc) {
+        if (state.disc === 'card') { if (!o.card_price) return false; }
+        else if (state.disc === 'any') { if (!(o.old_price || o.card_price || o.discount_pct)) return false; }
+        else if (!((o.discount_pct || 0) >= Number(state.disc))) return false;
+      }
       if (band && !band(o.price)) return false;
       if (q) {
         var L = window.AVLEX;
@@ -299,7 +313,7 @@
     }
     if (state.store) pill('store', state.store, (BADGE[state.store] || state.store));
     if (state.cat) pill('cat', state.cat, catName(state.cat));
-    if (state.disc) pill('disc', state.disc, T.disc + ' ' + state.disc + '%+');
+    if (state.disc) pill('disc', state.disc, discLabel(state.disc));
     if (state.price) pill('price', state.price, T.price + ' ' + T.priceBands[state.price]);
     if (state.q) pill('q', state.q, '\u201c' + state.q + '\u201d');
     box.innerHTML = pills.length
@@ -360,7 +374,7 @@
         var bits = [];
         if (state.store) bits.push(BADGE[state.store] || state.store);
         if (state.cat) bits.push(catName(state.cat));
-        if (state.disc) bits.push(T.disc + ' ' + state.disc + '%+');
+        if (state.disc) bits.push(discLabel(state.disc));
         if (state.price) bits.push(T.price + ' ' + T.priceBands[state.price]);
         if (state.q) bits.push('\u201c' + state.q + '\u201d');
         msg.textContent = bits.length ? T.emptyWhy.replace('{f}', bits.join(' + ')) : T.noResults;
