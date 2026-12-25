@@ -1581,7 +1581,7 @@ export default {
           : rows.filter((o) => (String(o.title || '') + ' ' + String(o.brand || '')).toLowerCase().includes(q));
         // The shelf first, when the key really is a shelf. Nothing is dropped: a row that
         // is not on the shelf keeps its place under it.
-        if (ids) rows = shelfFirst(rows);
+        if (ids) rows = shelfFirst(rows, foldWord(q));
       }
       const perPage = Math.min(200, Math.max(1, parseInt(qp.get('per_page') || '50', 10) || 50));
       const pages = Math.max(1, Math.ceil(rows.length / perPage));

@@ -120,6 +120,13 @@ eq(idxShard('молоко'), 'u43c', 'cyrillic shard is its code point, unpadded
   const spread = ['personal-care', 'dairy-breakfast', 'snacks', 'pantry', 'drinks', 'fruits-vegetables'];
   for (let i = 0; i < 12; i++) organik.push(row(spread[i % spread.length], 'o' + i));
   eq(shelfFirst(organik), organik, 'a modifier keeps catalogue order');
+  // A unit or a generic noun is not a product, however lopsided its rows look.
+  const units = [];
+  for (let i = 0; i < 3; i++) units.push(row('toys', 't' + i));
+  for (let i = 0; i < 9; i++) units.push(row('personal-care', 'u' + i));
+  eq(shelfFirst(units, 'adet'), units, 'adet is a unit, not a shelf');
+  eq(shelfFirst(units, 'parca'), units, 'parca is a generic noun, not a shelf');
+  ok(shelfFirst(units, 'peynir').map((r) => r.category).join() !== units.map((r) => r.category).join(), 'a real product word still sorts');
   // Two rows are not a shelf.
   const two = [row('personal-care', 'a'), row('dairy-breakfast', 'b')];
   eq(shelfFirst(two), two, 'two rows are left alone');

@@ -104,8 +104,17 @@ export async function shelfIdsFor(env, q) {
 // Measured over the index: 4,490 of 5,815 keys with three or more rows clear 55%, and
 // 3,413 clear 70%.
 export const SHELF_MAJORITY = 0.55;
-export const shelfFirst = (rows, threshold = SHELF_MAJORITY) => {
+
+// Words that are not products: a unit of measure or a generic noun. Their "dominant
+// category" is only where most rows happen to sit - adet is 75% personal care because
+// that is the biggest aisle, parca is 82% stationery because most of it is Lego filed
+// under the library category - so the shelf sort has nothing to say about them.
+export const NOT_A_SHELF = new Set(['adet', 'parca', 'seti', 'takim', 'boy', 'li', 'gr', 'kg', 'ml', 'lt']);
+
+export const shelfFirst = (rows, key = '', threshold = SHELF_MAJORITY) => {
   if (!Array.isArray(rows) || rows.length < 3) return rows;
+  const words = String(key).split(' ').filter(Boolean);
+  if (words.length && words.every((w) => NOT_A_SHELF.has(w))) return rows;
   const c = new Map();
   for (const r of rows) c.set(r.category, (c.get(r.category) || 0) + 1);
   let dom = null, n = -1;
