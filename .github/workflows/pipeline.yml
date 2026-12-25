@@ -243,6 +243,11 @@ jobs:
       - name: Picture tests
         run: node scripts/tests/pictures.test.mjs
 
+      # What the grid is allowed to show: a saving line or a named reason, counted on the
+      # catalogue this run is about to publish.
+      - name: Discount rule tests
+        run: node scripts/tests/discount.test.mjs
+
       # A word can be both an alias and something a Turkish title already says. The alias
       # loop used to skip a key that existed, so milk kept 23 rows of hair mask and never
       # reached the 136 on the dairy shelf. The shelf now wins; this pins the rule against

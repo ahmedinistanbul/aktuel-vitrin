@@ -2249,6 +2249,7 @@ function cardModern(o, lang, opts = {}) {
       <div class="price__l">
         ${save > 0 ? `<div class="saving num">${esc((SAVE_T[lang] || SAVE_T.en) + ' ' + money(save, lang))}</div>` : ''}
         <div class="price__row"><span class="price__now num">${esc(pr.num)}</span><span class="price__cur">${esc(pr.cur)}</span>${o.old_price ? `<span class="price__was num">${esc(moneyParts(o.old_price, lang).num)} ${esc(moneyParts(o.old_price, lang).cur)}</span>` : ''}</div>
+        ${AVCARD.cardLine(o, lang, (v) => moneyParts(v, lang).num)}
         ${per ? `<div class="price__unit num">${esc(unitLine(per, lang))}</div>` : ''}
       </div>
       <button class="add" type="button" data-add="${esc(o.id)}" aria-label="${esc(t.addToList)}">+</button>

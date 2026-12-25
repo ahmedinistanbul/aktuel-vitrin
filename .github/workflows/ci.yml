@@ -55,6 +55,12 @@ jobs:
       - name: Farmasi reader tests
         run: node scripts/tests/farmasi.test.mjs
 
+      # The grid's rule, in Ahmed's words: if there is no discount we do not need it on the
+      # site. This counts the catalogue into saving / card price / chain states no old
+      # price / unexplained, so the number is in every run instead of in an audit.
+      - name: Discount rule tests
+        run: node scripts/tests/discount.test.mjs
+
       - name: A101 capture
         run: node scripts/tests/a101capture.test.mjs
 
