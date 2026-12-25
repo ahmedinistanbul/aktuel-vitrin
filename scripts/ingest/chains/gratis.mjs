@@ -63,10 +63,24 @@ const categoryOf = (a, brand) => {
 const sizeTail = (name) => (String(name).match(/(\d+(?:[.,]\d+)?\s*(?:kg|gr|g|l|lt|ml|cl|adet|li|lu)\b.*)$/i) || [])[1] || '';
 const imageOf = (p) => ((p.imageUrls || [])[0] || {}).fileUrl || '';
 
-function toOffer(p) {
+// Gratis prints one shelf price and, under it, a card price ("Gratis Kart ile") on every
+// product. The card price is not a discount on the shelf price and needs the card, so it
+// is not read here: the shelf price is what the store charges everyone. What the reader
+// did not do until 25 Dec was look for a discount on the shelf price at all - old_price
+// was null unconditionally, so "the store states no discount" and "nobody looked" were the
+// same row. It reads the comparison now. Measured that day on 168 products across seven
+// categories: normalPrice equalled discountedPrice on every one, so the shelf price still
+// stands alone and the null is now the store's answer rather than ours.
+export function toOffer(p) {
   const a = p.attributes || {};
   const prices = p.prices || {};
-  const price = lira(prices.normalPrice || prices.discountedPrice);
+  const before = lira(prices.normalPrice);
+  const after = lira(prices.discountedPrice);
+  const shelf = before || after;
+  const oldPrice = before && after && before > after ? before : null;
+  const price = oldPrice ? after : shelf;
+  const rate = Number(prices.discountRate);
+  const discount = oldPrice ? (rate > 0 ? rate : Math.round((1 - after / before) * 100)) : null;
   const brand = a.brand || '';
   const cats = a.categories || [];
   return {
@@ -76,8 +90,8 @@ function toOffer(p) {
     brand,
     unit: sizeTail(a.displayName),
     price,
-    old_price: null,
-    discount_pct: null,
+    old_price: oldPrice,
+    discount_pct: discount,
     image: imageOf(p),
     url: p.shareLink || SITE,
     source_url: BASE,
