@@ -2,7 +2,7 @@
 // A cron every 5 minutes works through a queue of catalogue pages, one page per
 // invocation, so each run stays inside the Workers CPU budget. When the queue
 // empties it publishes a fresh offers:v1 snapshot that the static site reads.
-import { foldWord, idxBucket, idxShard, indexRows, shelfIdsFor } from './searchindex.js';
+import { foldWord, idxBucket, idxShard, indexRows, shelfIdsFor, shelfFirst } from './searchindex.js';
 import { bimTabGroups, parseBimCatalog, parseSokList, sokProductLinks, parseTrDateLabel, parseBizimToptan } from '../pipeline/parse.mjs';
 import { SOK_CATEGORY_IDS, classifyBim } from '../pipeline/taxonomy.mjs';
 import { buildBasket, readIntent, writeSummary, fallbackSummary, parseIntentLocal } from './basket.js';
@@ -1579,6 +1579,9 @@ export default {
         rows = ids
           ? rows.filter((o) => ids.has(String(o.id)))
           : rows.filter((o) => (String(o.title || '') + ' ' + String(o.brand || '')).toLowerCase().includes(q));
+        // The shelf first, when the key really is a shelf. Nothing is dropped: a row that
+        // is not on the shelf keeps its place under it.
+        if (ids) rows = shelfFirst(rows);
       }
       const perPage = Math.min(200, Math.max(1, parseInt(qp.get('per_page') || '50', 10) || 50));
       const pages = Math.max(1, Math.ceil(rows.length / perPage));

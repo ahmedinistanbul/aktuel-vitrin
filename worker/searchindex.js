@@ -94,3 +94,24 @@ export async function shelfIdsFor(env, q) {
   return ids;
 }
 
+// The answer's order, not its contents. A key whose dominant category holds at least
+// 55% of its rows is a shelf, and the shelf comes first: /api/offers.json?q=milk opened
+// on a Rossmann shower gel because the endpoint kept catalogue order. Below the gate the
+// word is a modifier and the order is left exactly as it was - organik is 16% personal
+// care, beyaz 20% snacks, toz 31% personal care, and promoting those is how a shopper
+// looking for organic food meets deodorant first.
+//
+// Measured over the index: 4,490 of 5,815 keys with three or more rows clear 55%, and
+// 3,413 clear 70%.
+export const SHELF_MAJORITY = 0.55;
+export const shelfFirst = (rows, threshold = SHELF_MAJORITY) => {
+  if (!Array.isArray(rows) || rows.length < 3) return rows;
+  const c = new Map();
+  for (const r of rows) c.set(r.category, (c.get(r.category) || 0) + 1);
+  let dom = null, n = -1;
+  for (const [k, v] of c) if (v > n) { dom = k; n = v; }
+  if (!dom || n / rows.length < threshold) return rows;
+  const on = [], off = [];
+  for (const r of rows) (r.category === dom ? on : off).push(r);
+  return on.concat(off);
+};

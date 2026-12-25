@@ -3,7 +3,7 @@
 // deployed worker answered ?q=milk with 63 rows of hair mask and a lipgloss first.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { foldWord, idxBucket, idxShard, indexRows, shelfIdsFor, articleCandidates } from '../../worker/searchindex.js';
+import { foldWord, idxBucket, idxShard, indexRows, shelfIdsFor, articleCandidates, shelfFirst, SHELF_MAJORITY } from '../../worker/searchindex.js';
 
 let checks = 0;
 const ok = (c, m) => { checks++; assert.ok(c, m); };
@@ -96,6 +96,38 @@ eq(idxShard('молоко'), 'u43c', 'cyrillic shard is its code point, unpadded
   // back to a substring match that no Arabic title satisfies and the answer was zero.
   const before = await shelfIdsFor({}, 'لبن');
   eq([...before].sort(), ['l1', 'l2'], 'the bare word answers the same rows as the article form');
+}
+
+
+// The order of the answer. A shelf comes first only when it really is a shelf: the
+// dominant category holding at least 55% of the rows. /api/offers.json?q=milk opened on
+// a Rossmann shower gel because the endpoint kept catalogue order; organik must not open
+// on deodorant because 21 of 129 rows are personal care.
+{
+  eq(SHELF_MAJORITY, 0.55, 'the gate is 55%');
+  const row = (cat, id) => ({ id, category: cat, title: id });
+  // milk: 8 of 10 dairy, so the shelf clears the gate and comes first.
+  const milk = [row('personal-care', 'p1'), row('dairy-breakfast', 'd1'), row('dairy-breakfast', 'd2'),
+    row('personal-care', 'p2'), row('dairy-breakfast', 'd3'), row('dairy-breakfast', 'd4'),
+    row('dairy-breakfast', 'd5'), row('dairy-breakfast', 'd6'), row('dairy-breakfast', 'd7'), row('snacks', 's1')];
+  const m = shelfFirst(milk);
+  eq(m.slice(0, 7).map((r) => r.id), ['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7'], 'the dairy shelf opens the answer');
+  eq(m.length, milk.length, 'nothing is dropped');
+  eq(m.slice(7).map((r) => r.id), ['p1', 'p2', 's1'], 'the strays keep their own order under it');
+  // organik: 2 of 12 personal care is 17%, under the gate, so the order is untouched.
+  // organik's real shape: no category holds more than a fifth, so nothing is a shelf.
+  const organik = [];
+  const spread = ['personal-care', 'dairy-breakfast', 'snacks', 'pantry', 'drinks', 'fruits-vegetables'];
+  for (let i = 0; i < 12; i++) organik.push(row(spread[i % spread.length], 'o' + i));
+  eq(shelfFirst(organik), organik, 'a modifier keeps catalogue order');
+  // Two rows are not a shelf.
+  const two = [row('personal-care', 'a'), row('dairy-breakfast', 'b')];
+  eq(shelfFirst(two), two, 'two rows are left alone');
+  // Exactly at the gate it applies: 11 of 20 is 55%.
+  const edge = [];
+  for (let i = 0; i < 11; i++) edge.push(row('drinks', 'd' + i));
+  for (let i = 0; i < 9; i++) edge.push(row('snacks', 's' + i));
+  eq(shelfFirst(edge)[0].id, 'd0', '55% exactly clears the gate');
 }
 
 // A network failure is the fallback, never a thrown error in the request path.
