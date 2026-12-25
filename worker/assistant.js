@@ -117,6 +117,12 @@ const NOT_COVERED = {
   ar: 'ما لقيت في عروض هذا الأسبوع حاجة مطابقة لسؤالك. أنا بجاوب من كتالوجات الأسبوع بس.',
   en: "I couldn't find a match in this week's offers. I answer only from this week's catalogues.",
   tr: 'Bu haftanın fırsatlarında sorunuza uyan bir ürün bulamadım. Yalnızca bu haftanın kataloglarından yanıt veriyorum.',
+
+  de: 'In den Angeboten dieser Woche passt nichts zu Ihrer Frage. Ich antworte nur aus den Katalogen dieser Woche.',
+  fr: 'Rien ne correspond à votre question dans les offres de cette semaine. Je réponds uniquement à partir des catalogues de cette semaine.',
+  es: 'No hay nada que coincida con tu pregunta en las ofertas de esta semana. Solo respondo con los catálogos de esta semana.',
+  fa: 'در پیشنهادهای این هفته چیزی مطابق پرسش شما نیست. من فقط از کاتالوگ‌های این هفته پاسخ می‌دهم.',
+  ur: 'اس ہفتے کی پیشکشوں میں آپ کے سوال سے کچھ مطابق نہیں۔ میں صرف اسی ہفتے کے کیٹلاگ سے جواب دیتا ہوں۔',
 };
 
 // Asked for something the catalogue does not carry at all (chicken breast, when

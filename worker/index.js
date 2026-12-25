@@ -83,18 +83,36 @@ const BASKET_ASK = {
   en: 'Tell me your budget and the period (day, week, month) and I will build the basket from this week\'s offers.',
   tr: 'Bütçeni ve süreyi yaz (gün, hafta, ay), sepeti bu haftanın fırsatlarından kurayım.',
   ru: 'Укажите бюджет и срок (день, неделя, месяц) — соберу корзину из акций этой недели.',
+
+  de: 'Nennen Sie mir Ihr Budget und den Zeitraum (Tag, Woche, Monat) und ich baue den Korb aus den Angeboten dieser Woche.',
+  fr: 'Donnez-moi votre budget et la période (jour, semaine, mois) et je construis le panier avec les offres de cette semaine.',
+  es: 'Dime tu presupuesto y el periodo (día, semana, mes) y armo la cesta con las ofertas de esta semana.',
+  fa: 'بودجه و بازه (روز، هفته، ماه) را بگویید تا سبد را از پیشنهادهای این هفته بسازم.',
+  ur: 'اپنا بجٹ اور مدت بتائیں (دن، ہفتہ، مہینہ) اور میں اس ہفتے کی پیشکشوں سے ٹوکری بنا دوں گا۔',
 };
 const REFRESHING = {
   ar: 'الكتالوج بيتحدّث دلوقتي. جرّب تاني بعد دقيقة.',
   en: 'The catalogue is being refreshed. Try again in a minute.',
   tr: 'Katalog şu anda güncelleniyor. Bir dakika sonra tekrar deneyin.',
   ru: 'Каталог обновляется. Попробуйте через минуту.',
+
+  de: 'Der Katalog wird gerade aktualisiert. Versuchen Sie es in einer Minute noch einmal.',
+  fr: 'Le catalogue est en cours de mise à jour. Réessayez dans une minute.',
+  es: 'El catálogo se está actualizando. Inténtalo de nuevo en un minuto.',
+  fa: 'کاتالوگ در حال به‌روزرسانی است. یک دقیقه بعد دوباره امتحان کنید.',
+  ur: 'کیٹلاگ اپ ڈیٹ ہو رہا ہے۔ ایک منٹ بعد دوبارہ کوشش کریں۔',
 };
 const FOUND = {
   ar: 'أرخص {n} عرض لـ«{w}»:',
   en: 'The {n} cheapest offers for “{w}”:',
   tr: '“{w}” için en ucuz {n} fırsat:',
   ru: 'Самые дешёвые предложения по «{w}» ({n}):',
+
+  de: 'Die {n} günstigsten Angebote für „{w}“:',
+  fr: 'Les {n} offres les moins chères pour « {w} » :',
+  es: 'Las {n} ofertas más baratas de «{w}»:',
+  fa: '{n} پیشنهاد ارزان‌تر برای «{w}»:',
+  ur: '«{w}» کی {n} سب سے سستی پیشکشیں:',
 };
 // The number in the sentence has to be the number of cards under it: the reply said
 // "the cheapest 62 offers" above five cards. When the index knows more than the reply
@@ -104,6 +122,12 @@ const FOUND_OF = {
   en: '{n} of the {t} cheapest offers for “{w}”:',
   tr: '“{w}” için en ucuz {t} fırsattan {n} tanesi:',
   ru: '{n} из {t} самых дешёвых предложений по «{w}»:',
+
+  de: '{n} von {t} günstigsten Angeboten für „{w}“:',
+  fr: '{n} des {t} offres les moins chères pour « {w} » :',
+  es: '{n} de las {t} ofertas más baratas de «{w}»:',
+  fa: '{n} از {t} پیشنهاد ارزان‌تر «{w}»:',
+  ur: '«{w}» کی {t} میں سے {n} سستی پیشکشیں:',
 };
 // The index is there and the word is simply not in it: that is not "the catalogue is
 // being refreshed", which the chat said while the next question answered normally.
@@ -115,18 +139,36 @@ const DEARER = {
   en: 'The index runs cheapest first. The most expensive “{w}” I have is {p} ₺ — there may be dearer ones it does not cover.',
   tr: 'Dizin en ucuzdan başlar. “{w}” için elimdeki en pahalısı {p} ₺ — daha pahalıları dizinde olmayabilir.',
   ru: 'Индекс идёт от дешёвых. Самое дорогое «{w}» у меня — {p} ₺; возможно, есть дороже, чего в индексе нет.',
+
+  de: 'Der Index sortiert ab dem günstigsten. Das teuerste „{w}“, das ich habe, ist {p} ₺ — es kann teurere geben, die er nicht abdeckt.',
+  fr: 'L’index commence par le moins cher. Le « {w} » le plus cher que j’aie est {p} ₺ — il peut y en avoir de plus chers qu’il ne couvre pas.',
+  es: 'El índice va de más barato a más caro. El «{w}» más caro que tengo es {p} ₺; puede haber otros más caros que no cubre.',
+  fa: 'فهرست از ارزان‌ترین شروع می‌شود. گران‌ترین «{w}» که دارم {p} ₺ است — ممکن است گران‌تر هم باشد که در فهرست نیست.',
+  ur: 'فہرست سب سے سستے سے شروع ہوتی ہے۔ «{w}» میں سب سے مہنگا جو میرے پاس ہے {p} ₺ ہے — ممکن ہے اس سے مہنگے بھی ہوں جو فہرست میں نہ ہوں۔',
 };
 const ASK_WHAT = {
   ar: 'عايز أرخص إيه؟ اكتب اسم المنتج (زيت، أرز، حليب…) وأنا أجيبلك أرخص عروضه.',
   en: 'What should I find for you? Type the product (oil, rice, milk…) and I will list its cheapest offers.',
   tr: 'Ne aramamı istersin? Ürünü yaz (yağ, pirinç, süt…), en ucuz fırsatları listeleyeyim.',
   ru: 'Что найти? Напишите продукт (масло, рис, молоко…) — покажу самые дешёвые предложения.',
+
+  de: 'Was soll ich suchen? Schreiben Sie das Produkt (Öl, Reis, Milch …) und ich zeige die günstigsten Angebote.',
+  fr: 'Que dois-je chercher ? Écrivez le produit (huile, riz, lait…) et je montre les offres les moins chères.',
+  es: '¿Qué busco? Escribe el producto (aceite, arroz, leche…) y te muestro las ofertas más baratas.',
+  fa: 'چه چیزی را پیدا کنم؟ نام محصول را بنویسید (روغن، برنج، شیر…) تا ارزان‌ترین پیشنهادها را نشان دهم.',
+  ur: 'کیا ڈھونڈوں؟ پروڈکٹ کا نام لکھیں (تیل، چاول، دودھ…) اور میں سب سے سستی پیشکشیں دکھاؤں گا۔',
 };
 const NOT_FOUND = {
   ar: 'مش لاقي «{w}» في عروض الأسبوع ده. جرّب اسم منتج تاني (زيت، أرز، حليب…) أو اسألني عن سعر حاجة معينة.',
   en: 'I could not find “{w}” in this week’s offers. Try another product name (oil, rice, milk…), or ask me the price of something.',
   tr: 'Bu hafta “{w}” bulamadım. Başka bir ürün adı dene (yağ, pirinç, süt…) ya da belirli bir şeyin fiyatını sor.',
   ru: 'На этой неделе я не нашёл «{w}». Попробуйте другое название (масло, рис, молоко…) или спросите цену конкретного товара.',
+
+  de: 'Ich habe „{w}“ in den Angeboten dieser Woche nicht gefunden. Versuchen Sie einen anderen Produktnamen (Öl, Reis, Milch …) oder fragen Sie nach dem Preis von etwas Bestimmtem.',
+  fr: 'Je n’ai pas trouvé « {w} » dans les offres de cette semaine. Essayez un autre nom de produit (huile, riz, lait…) ou demandez-moi le prix de quelque chose.',
+  es: 'No he encontrado «{w}» en las ofertas de esta semana. Prueba otro nombre de producto (aceite, arroz, leche…) o pregúntame el precio de algo concreto.',
+  fa: '«{w}» را در پیشنهادهای این هفته پیدا نکردم. نام محصول دیگری را امتحان کنید (روغن، برنج، شیر…) یا قیمت یک چیز مشخص را بپرسید.',
+  ur: 'اس ہفتے کی پیشکشوں میں «{w}» نہیں ملا۔ کوئی دوسرا پروڈکٹ نام لکھیں (تیل، چاول، دودھ…) یا کسی خاص چیز کی قیمت پوچھیں۔',
 };
 
 // Rubi is a chat before it is a search box. A greeting is not a product, and answering
@@ -138,12 +180,24 @@ const HELLO = {
   en: 'Hi! I am Rubi. I compare this week’s supermarket offers and tell you the cheapest price and which store has it. What would you like the price of?',
   tr: 'Merhaba! Ben Rubi. Bu haftanın market fiyatlarını karşılaştırıp en ucuzunu ve hangi mağazada olduğunu söylüyorum. Neyin fiyatını merak ediyorsun?',
   ru: 'Здравствуйте! Я Руби. Сравниваю цены в супермаркетах на этой неделе и говорю, где дешевле. Что посмотреть?',
+
+  de: 'Hallo! Ich bin Rubi. Ich vergleiche die Supermarktangebote dieser Woche und sage Ihnen den günstigsten Preis und in welchem Markt. Wovon möchten Sie den Preis wissen?',
+  fr: 'Bonjour ! Je suis Rubi. Je compare les offres des supermarchés de cette semaine et je vous donne le prix le plus bas et le magasin. Le prix de quoi ?',
+  es: '¡Hola! Soy Rubi. Comparo las ofertas de supermercado de esta semana y te digo el precio más bajo y en qué tienda. ¿De qué quieres saber el precio?',
+  fa: 'سلام! من روبی هستم. پیشنهادهای سوپرمارکت‌ها را این هفته مقایسه می‌کنم و ارزان‌ترین قیمت و فروشگاه را می‌گویم. قیمت چه چیزی را می‌خواهید؟',
+  ur: 'ہیلو! میں روبی ہوں۔ اس ہفتے سپر مارکیٹ کی پیشکشیں موازنہ کر کے سب سے کم قیمت اور دکان بتاتا ہوں۔ کس چیز کی قیمت چاہیے؟',
 };
 const THANKS = {
   ar: 'العفو! لو محتاج حاجة تانية، اكتب اسم منتج وأنا أدور عليه.',
   en: 'You are welcome. If you need anything else, type a product and I will look it up.',
   tr: 'Rica ederim. Başka bir şey istersen ürün adını yaz, bakayım.',
   ru: 'Пожалуйста. Если нужно что-то ещё, напишите название продукта.',
+
+  de: 'Gern geschehen. Wenn Sie noch etwas brauchen, schreiben Sie ein Produkt und ich schaue nach.',
+  fr: 'Avec plaisir. Si vous avez besoin d’autre chose, écrivez un produit et je regarde.',
+  es: 'De nada. Si necesitas algo más, escribe un producto y lo busco.',
+  fa: 'خواهش می‌کنم. اگر چیز دیگری لازم دارید، نام محصول را بنویسید تا نگاه کنم.',
+  ur: 'کوئی بات نہیں۔ اگر کچھ اور چاہیے تو پروڈکٹ کا نام لکھیں، میں دیکھتا ہوں۔',
 };
 const BYE = {
   ar: 'سلام! لو رجعت، أنا هنا.',
@@ -199,6 +253,158 @@ const words0 = (q) => (FOLD_W(q).split(' ').find((w) => w.length >= 3 && !STOP.h
 const looksLikeQuestion = (q) => /[?؟]/.test(q) || String(q).trim().split(/\s+/).length >= 4;
 
 // Question words are not product words: "do you have coffee" answered on "you".
+
+// The chat speaks nine languages, the catalogue is Turkish. A shopper in German, French,
+// Spanish, Persian or Urdu typed a real question and got "I could not find 'haben'" -
+// the endpoint fell back to English and the English rules took the first word of the
+// question as the product. These are the product words in those five languages, mapped
+// onto the Turkish word the catalogue uses, so the same path that answers "milk"
+// answers "Milch", "lait", "leche", "شیر" and "دودھ".
+const LANG_WORDS = {
+  en: {
+    // English already reaches the catalogue through the index, but a few words land on
+    // the wrong thing: "charger" found a Lego Dodge Charger, "pen" an eyebrow pencil.
+    charger: 'şarj aleti', 'phone charger': 'şarj aleti', headphones: 'kulaklık', cable: 'kablo',
+    bulb: 'ampul', 'light bulb': 'ampul', pen: 'kalem', soap: 'sabun', 'dish soap': 'bulaşık deterjanı',
+    'laundry detergent': 'deterjan', 'washing powder': 'deterjan', tissues: 'peçete',
+    'garbage bags': 'çöp torbası', nappies: 'bebek bezi', 'phone case': 'telefon kılıfı',
+  },
+  de: {
+    milch: 'süt', wasser: 'su', brot: 'ekmek', ei: 'yumurta', eier: 'yumurta', käse: 'peynir',
+    joghurt: 'yoğurt', butter: 'tereyağı', zucker: 'şeker', salz: 'tuz', mehl: 'un',
+    nudeln: 'makarna', reis: 'pirinç', tee: 'çay', kaffee: 'kahve',
+    öl: 'ayçiçek', sonnenblumenöl: 'ayçiçek', olivenöl: 'zeytinyağı', honig: 'bal',
+    marmelade: 'reçel', schokolade: 'çikolata', kekse: 'bisküvi', ketchup: 'ketçap',
+    mayonnaise: 'mayonez', thunfisch: 'ton', wurst: 'sosis', fleisch: 'et', hähnchen: 'tavuk',
+    lammfleisch: 'kuzu', tomate: 'domates', tomaten: 'domates', gurke: 'salatalık',
+    kartoffel: 'patates', kartoffeln: 'patates', zwiebel: 'soğan', banane: 'muz',
+    äpfel: 'elma', apfel: 'elma', orangen: 'portakal', orange: 'portakal', zitrone: 'limon',
+    saft: 'meyve suyu', cola: 'cola', waschmittel: 'deterjan', spülmittel: 'bulaşık deterjanı',
+    shampoo: 'şampuan', windeln: 'bebek bezi', toilettenpapier: 'tuvalet kağıdı',
+    taschentücher: 'peçete', seife: 'sabun', zahnpasta: 'diş macunu', deo: 'deodorant',
+    rasierer: 'jilet', eis: 'dondurma', tiefkühl: 'donuk', müsli: 'gevrek', bleichmittel: 'çamaşır suyu',
+    linsen: 'mercimek', kichererbsen: 'nohut', bohnen: 'fasulye', nüsse: 'fındık',
+    grieß: 'irmik', katzenfutter: 'kedi', hundefutter: 'köpek', tierfutter: 'mama',
+    baby: 'bebek', fernseher: 'tv', ladegerät: 'şarj aleti', kabel: 'kablo', kopfhörer: 'kulaklık',
+    glühbirne: 'ampul', spielzeug: 'oyuncak', kugelschreiber: 'kalem', telefon: 'telefon',
+  },
+  fr: {
+    lait: 'süt', eau: 'su', pain: 'ekmek', oeuf: 'yumurta', oeufs: 'yumurta', fromage: 'peynir',
+    yaourt: 'yoğurt', beurre: 'tereyağı', sucre: 'şeker', sel: 'tuz', farine: 'un',
+    pâtes: 'makarna', pates: 'makarna', riz: 'pirinç', thé: 'çay', the: 'çay', café: 'kahve', cafe: 'kahve',
+    huile: 'ayçiçek', "huile d'olive": 'zeytinyağı', miel: 'bal', confiture: 'reçel',
+    chocolat: 'çikolata', biscuits: 'bisküvi', ketchup: 'ketçap', mayonnaise: 'mayonez',
+    thon: 'ton', saucisse: 'sosis', viande: 'et', poulet: 'tavuk', agneau: 'kuzu',
+    tomate: 'domates', concombre: 'salatalık', pomme: 'elma', pommes: 'elma',
+    "pomme de terre": 'patates', oignon: 'soğan', banane: 'muz', orange: 'portakal',
+    citron: 'limon', jus: 'meyve suyu', cola: 'cola', lessive: 'deterjan',
+    "liquide vaisselle": 'bulaşık deterjanı', shampoing: 'şampuan', couches: 'bebek bezi',
+    "papier toilette": 'tuvalet kağıdı', mouchoirs: 'peçete', savon: 'sabun',
+    dentifrice: 'diş macunu', déodorant: 'deodorant', deodorant: 'deodorant', rasoir: 'jilet',
+    glace: 'dondurma', surgelés: 'donuk', surgeles: 'donuk', céréales: 'gevrek', cereales: 'gevrek',
+    javel: 'çamaşır suyu', lentilles: 'mercimek', "pois chiches": 'nohut', haricots: 'fasulye',
+    noix: 'fındık', semoule: 'irmik', "nourriture pour chat": 'kedi', "nourriture pour chien": 'köpek',
+    bébé: 'bebek', bebe: 'bebek', télévision: 'tv', television: 'tv', chargeur: 'şarj aleti',
+    câble: 'kablo', cable: 'kablo', écouteurs: 'kulaklık', ecouteurs: 'kulaklık',
+    ampoule: 'ampul', jouet: 'oyuncak', stylo: 'kalem', téléphone: 'telefon', telephone: 'telefon',
+  },
+  es: {
+    leche: 'süt', agua: 'su', pan: 'ekmek', huevo: 'yumurta', huevos: 'yumurta', queso: 'peynir',
+    yogur: 'yoğurt', mantequilla: 'tereyağı', azúcar: 'şeker', azucar: 'şeker', sal: 'tuz',
+    harina: 'un', pasta: 'makarna', arroz: 'pirinç', té: 'çay', te: 'çay', café: 'kahve', cafe: 'kahve',
+    aceite: 'ayçiçek', "aceite de oliva": 'zeytinyağı', miel: 'bal', mermelada: 'reçel',
+    chocolate: 'çikolata', galletas: 'bisküvi', kétchup: 'ketçap', ketchup: 'ketçap',
+    mayonesa: 'mayonez', atún: 'ton', atun: 'ton', salchicha: 'sosis', carne: 'et',
+    pollo: 'tavuk', cordero: 'kuzu', tomate: 'domates', pepino: 'salatalık', patata: 'patates',
+    patatas: 'patates', cebolla: 'soğan', plátano: 'muz', platano: 'muz', manzana: 'elma',
+    naranja: 'portakal', limón: 'limon', limon: 'limon', zumo: 'meyve suyu', jugo: 'meyve suyu',
+    cola: 'cola', detergente: 'deterjan', champú: 'şampuan', champu: 'şampuan',
+    pañales: 'bebek bezi', panales: 'bebek bezi', "papel higiénico": 'tuvalet kağıdı',
+    "papel higienico": 'tuvalet kağıdı', pañuelos: 'peçete', panuelos: 'peçete', jabón: 'sabun',
+    jabon: 'sabun', "pasta de dientes": 'diş macunu', desodorante: 'deodorant',
+    maquinilla: 'jilet', helado: 'dondurma', congelado: 'donuk', cereales: 'gevrek',
+    lejía: 'çamaşır suyu', lejia: 'çamaşır suyu', lentejas: 'mercimek', garbanzos: 'nohut',
+    judías: 'fasulye', judias: 'fasulye', "frutos secos": 'fındık', sémola: 'irmik',
+    semola: 'irmik', "comida para gato": 'kedi', "comida para perro": 'köpek', bebé: 'bebek',
+    bebe: 'bebek', televisión: 'tv', television: 'tv', cargador: 'şarj aleti', cable: 'kablo',
+    auriculares: 'kulaklık', bombilla: 'ampul', juguete: 'oyuncak', bolígrafo: 'kalem',
+    boligrafo: 'kalem', teléfono: 'telefon', telefono: 'telefon',
+  },
+  fa: {
+    'شیر': 'süt', 'آب': 'su', 'نان': 'ekmek', 'تخم مرغ': 'yumurta', 'پنیر': 'peynir',
+    'ماست': 'yoğurt', 'کره': 'tereyağı', 'شکر': 'şeker', 'نمک': 'tuz', 'آرد': 'un',
+    'ماکارونی': 'makarna', 'برنج': 'pirinç', 'چای': 'çay', 'قهوه': 'kahve',
+    'روغن': 'ayçiçek', 'روغن زیتون': 'zeytinyağı', 'عسل': 'bal', 'مربا': 'reçel',
+    'شکلات': 'çikolata', 'بیسکویت': 'bisküvi', 'سس گوجه': 'ketçap', 'سس مایونز': 'mayonez',
+    'تن ماهی': 'ton', 'سوسیس': 'sosis', 'گوشت': 'et', 'مرغ': 'tavuk', 'گوشت بره': 'kuzu',
+    'گوجه فرنگی': 'domates', 'خیار': 'salatalık', 'سیب زمینی': 'patates', 'پیاز': 'soğan',
+    'موز': 'muz', 'سیب': 'elma', 'پرتقال': 'portakal', 'لیمو': 'limon', 'آب میوه': 'meyve suyu',
+    'کولا': 'cola', 'مواد شوینده': 'deterjan', 'شامپو': 'şampuan', 'پوشک': 'bebek bezi',
+    'دستمال توالت': 'tuvalet kağıdı', 'دستمال کاغذی': 'peçete', 'صابون': 'sabun',
+    'خمیر دندان': 'diş macunu', 'دئودورانت': 'deodorant', 'تیغ': 'jilet', 'بستنی': 'dondurma',
+    'منجمد': 'donuk', 'غلات صبحانه': 'gevrek', 'سفید کننده': 'çamaşır suyu', 'عدس': 'mercimek',
+    'نخود': 'nohut', 'لوبیا': 'fasulye', 'آجیل': 'fındık', 'سمولینا': 'irmik',
+    'غذای گربه': 'kedi', 'غذای سگ': 'köpek', 'نوزاد': 'bebek', 'تلویزیون': 'tv',
+    'شارژر': 'şarj aleti', 'کابل': 'kablo', 'هدفون': 'kulaklık', 'لامپ': 'ampul',
+    'اسباب بازی': 'oyuncak', 'خودکار': 'kalem', 'تلفن': 'telefon',
+  },
+  ru: {
+    'зарядка': 'şarj aleti', 'зарядное': 'şarj aleti', 'телефон': 'telefon',
+    'наушники': 'kulaklık', 'кабель': 'kablo', 'лампочка': 'ampul',
+    'игрушка': 'oyuncak', 'ручка': 'kalem', 'стиральный порошок': 'deterjan',
+    'мыло': 'sabun', 'зубная паста': 'diş macunu', 'туалетная бумага': 'tuvalet kağıdı',
+    'подгузники': 'bebek bezi', 'шампунь': 'şampuan', 'дезодорант': 'deodorant',
+    'бритва': 'jilet', 'мороженое': 'dondurma', 'корм для кошек': 'kedi',
+    'корм для собак': 'köpek', 'телевизор': 'tv',
+  },
+  ur: {
+    'دودھ': 'süt', 'پانی': 'su', 'روٹی': 'ekmek', 'انڈا': 'yumurta', 'انڈے': 'yumurta',
+    'پنیر': 'peynir', 'دہی': 'yoğurt', 'مکھن': 'tereyağı', 'چینی': 'şeker', 'نمک': 'tuz',
+    'آٹا': 'un', 'پاستا': 'makarna', 'چاول': 'pirinç', 'چائے': 'çay', 'کافی': 'kahve',
+    'تیل': 'ayçiçek', 'زیتون کا تیل': 'zeytinyağı', 'شہد': 'bal', 'جیم': 'reçel',
+    'چاکلیٹ': 'çikolata', 'بسکٹ': 'bisküvi', 'کیچپ': 'ketçap', 'میونیز': 'mayonez',
+    'ٹونا': 'ton', 'سوسیج': 'sosis', 'گوشت': 'et', 'مرغی': 'tavuk', 'بھیڑ کا گوشت': 'kuzu',
+    'ٹماٹر': 'domates', 'کھیرا': 'salatalık', 'آلو': 'patates', 'پیاز': 'soğan',
+    'کیلا': 'muz', 'سیب': 'elma', 'مالٹا': 'portakal', 'لیموں': 'limon', 'جوس': 'meyve suyu',
+    'کولا': 'cola', 'صابن پاؤڈر': 'deterjan', 'شیمپو': 'şampuan', 'ڈائپر': 'bebek bezi',
+    'ٹوائلٹ پیپر': 'tuvalet kağıdı', 'ٹشو': 'peçete', 'صابن': 'sabun',
+    'ٹوتھ پیسٹ': 'diş macunu', 'ڈیوڈرنٹ': 'deodorant', 'ریزر': 'jilet', 'آئس کریم': 'dondurma',
+    'منجمد': 'donuk', 'اناج': 'gevrek', 'بلیچ': 'çamaşır suyu', 'دال': 'mercimek',
+    'چنے': 'nohut', 'پھلیاں': 'fasulye', 'خشک میوہ': 'fındık', 'سوجی': 'irmik',
+    'بلی کی خوراک': 'kedi', 'کتے کی خوراک': 'köpek', 'بچہ': 'bebek', 'ٹی وی': 'tv',
+    'چارجر': 'şarj aleti', 'کیبل': 'kablo', 'ہیڈ فون': 'kulaklık', 'بلب': 'ampul',
+    'کھلونا': 'oyuncak', 'قلم': 'kalem', 'فون': 'telefon',
+  },
+};
+// One lookup for every language: the word, folded the way the index folds it.
+const LANG_WORD = (() => {
+  const m = new Map();
+  // A shopper types "Ladegerät" and the question is folded to "ladegerat": the key has
+  // to be the same on both sides, so every form of the word is registered.
+  const plain = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/\u00df/g, 'ss');
+  for (const table of Object.values(LANG_WORDS)) for (const [w, tr] of Object.entries(table)) {
+    for (const k of [norm(w), plain(w)]) if (k && !m.has(k)) m.set(k, tr);
+  }
+  return m;
+})();
+
+// German, French, Spanish, Persian and Urdu question words. Without these the first
+// word of the question became the product: "haben Sie Milch?" searched for "haben",
+// "avez-vous du lait ?" for "avez", "tiene leche" for "tiene".
+const STOP_LANG = ['у', 'вас', 'тебя', 'есть', 'мне', 'нужен', 'нужна', 'нужно', 'сколько', 'стоит',
+  'цена', 'почём', 'почем', 'можно', 'дайте', 'пожалуйста', 'какой', 'какая', 'какие', 'это', 'на',
+  'haben', 'habe', 'hast', 'sie', 'du', 'ein', 'eine', 'einen', 'gibt', 'es', 'was',
+  'kostet', 'kosten', 'wie', 'viel', 'bitte', 'ich', 'brauche', 'möchte', 'der', 'die',
+  'das', 'ist', 'sind', 'im', 'für', 'und', 'oder', 'mit', 'ohne', 'von', 'zu', 'dem', 'den',
+  'avez', 'vous', 'tu', 'as', 'un', 'une', 'des', 'du', 'de', 'le', 'la', 'les', 'est', 'sont',
+  'combien', 'coûte', 'coute', 'je', 'voudrais', 'pour', 'et', 'ou', 'avec', 'sans', 'il', 'y', 'a',
+  'tiene', 'tienes', 'hay', 'una', 'unos', 'unas', 'el', 'los', 'las', 'del', 'cuánto', 'cuanto',
+  'cuesta', 'quiero', 'para', 'con', 'sin', 'son', 'me', 'das', 'que',
+  'آیا', 'دارید', 'داری', 'داره', 'هست', 'است', 'یک', 'از', 'برای', 'با', 'بدون', 'چه', 'چند',
+  'قیمت', 'چقدر', 'میخواهم', 'و', 'یا', 'در', 'که', 'این', 'آن',
+  'کیا', 'آپ', 'کے', 'پاس', 'ہے', 'ہیں', 'ایک', 'کی', 'کا', 'میں', 'اور', 'سے', 'قیمت', 'کتنے',
+  'کتنا', 'چاہیے', 'دو', 'کوئی'];
 const STOP = new Set(['the', 'you', 'have', 'any', 'for', 'and', 'are', 'there', 'what', 'which', 'with',
     'where', 'who', 'whom', 'when', 'why', 'whose', 'sells', 'sell',
     // Which shop, not which product: "أي متجر أرخص في الحليب" looked up "متجر حليب",
@@ -224,6 +430,7 @@ const STOP = new Set(['the', 'you', 'have', 'any', 'for', 'and', 'are', 'there',
     'indirim', 'indirimi', 'indirimli', 'indirimde', 'kampanya', 'kampanyali',
     'discount', 'discounts', 'deal', 'deals', 'cheap', 'cheapest', 'price', 'prices',
     'خصم', 'خصومات']);
+for (const w of STOP_LANG) STOP.add(norm(w));
 
 const rowOf = (row) => ({ id: row[0], title: row[1], price: row[2], store: row[3], unit: row[4] || '',
   brand: '', category: '', old_price: null, discount_pct: null, valid: null,
@@ -257,6 +464,10 @@ function lexiconTargets(phrase) {
       for (const t of e.tr || []) for (const w of norm(t).split(' ')) if (w && !out.includes(w)) out.push(w);
     }
     if (out.length) return out;
+    // German, French, Spanish, Persian and Urdu: the word maps straight onto the
+    // Turkish product the catalogue uses (see LANG_WORDS).
+    const via = LANG_WORD.get(form);
+    if (via) return via.split(' ').filter(Boolean);
   }
   // The question may already be the catalogue's own word - "yumurta", "süt" - and the
   // dictionary knows it as a Turkish product even though no key is written in it.
@@ -271,10 +482,14 @@ function lexiconTargets(phrase) {
 function lexiconName(phrase) {
   const want = norm(phrase);
   const forms = wordForms(want);
-  for (const form of forms) for (const e of LEX) {
-    if (!(e.q || []).some((q) => norm(q) === form)) continue;
-    const first = (e.tr || [])[0];
-    if (first && norm(first)) return norm(first);
+  for (const form of forms) {
+    for (const e of LEX) {
+      if (!(e.q || []).some((q) => norm(q) === form)) continue;
+      const first = (e.tr || [])[0];
+      if (first && norm(first)) return norm(first);
+    }
+    const via = LANG_WORD.get(form);
+    if (via) return norm(via);
   }
   return '';
 }
@@ -500,7 +715,7 @@ async function loadChatFor(env, question) {
     files.set(l, idx);
     return idx;
   };
-  const entryOf = async (raw) => {
+  const lookup = async (raw) => {
     const idx = await fileOf(bucketOf(raw));
     if (!idx) return null;
     // Arabic writes the article and the preposition onto the word: "للفطار" and
@@ -519,6 +734,20 @@ async function loadChatFor(env, question) {
     const variants = [raw, ...cands.filter((v) => v.length >= 3), ...cands.filter((v) => v.length === 2)];
     const k = variants.find((v) => idx[v] && idx[v][1]);
     return k ? { key: k, n: Number(idx[k][0]) || 0, rows: idx[k][1] } : null;
+  };
+  // A German, French, Spanish, Persian or Urdu word has no key in the Turkish index:
+  // it maps onto the Turkish product first (LANG_WORDS), and each word of that name is
+  // tried. "Milch" is süt, "lait" is süt, "Ladegerät" is "şarj aleti" and "şarj" is the
+  // key the index holds.
+  const entryOf = async (raw) => {
+    const via = LANG_WORD.get(raw);
+    if (!via) return lookup(raw);
+    for (const w of [via, ...via.split(' ')]) {
+      const hit = await lookup(FOLD_W(w));
+      // The reply names the word the shopper used, not the Turkish word it resolved to.
+      if (hit) return { ...hit, label: raw };
+    }
+    return null;
   };
   // The rest of a word's shelf: the letter file stops at twelve, and the build
   // writes the rows past that per first letter of the word (scripts/build.mjs).
@@ -548,7 +777,8 @@ async function loadChatFor(env, question) {
   for (const w of words) {
     const e = await entryOf(w);
     if (!e) continue;
-    if (!hitWords.includes(e.key)) hitWords.push(e.key);
+    const label = e.label || e.key;
+    if (!hitWords.includes(label)) hitWords.push(label);
     total += e.n;
     perWord.push({ w, key: e.key, n: e.n, rows: e.rows });
     for (const row of e.rows) { if (seen.has(row[0])) continue; seen.add(row[0]); rows.push(rowOf(row)); }
@@ -924,6 +1154,52 @@ const CMP_T = {
     missing: (w, s) => `Bu hafta ${s} için eşleşen “${w}” bulamadım.`,
     atStore: (w, s, n, p, t) => `${s} bu hafta ${n} eşleşen “${w}” sunuyor, en ucuzu ${p} (${t}).`,
     unit: (s, v, s2, v2, kind) => `${kind === 'kg' ? 'Kilosu' : 'Litresi'} ${s} daha ucuz: ${v}, ${s2} ${v2}.`,
+  },
+
+  de: {
+    lead: (w, n, s, p, t) => `Günstigstes „${w}“ nach Kette: ${n} Ketten haben es, ${s} führt mit ${p} (${t}).`,
+    found1: (w, s, p, t) => `${s}: „${w}“ für ${p} (${t}).`,
+    one: (w, s, p, t) => `Nur eine Kette hatte „${w}“ diese Woche: ${s} für ${p} (${t}).`,
+    pair: (w, a, pa, b, pb, win) => win ? `„${w}“: ${a} für ${pa}, ${b} für ${pb}. ${win} ist günstiger.` : `„${w}“: ${a} und ${b} beide für ${pa}.`,
+    missing: (w, s) => `Bei ${s} habe ich diese Woche kein „${w}“ gefunden.`,
+    atStore: (w, s, n, p, t) => `${s} hat diese Woche ${n} passende „${w}“-Angebote, das günstigste ${p} (${t}).`,
+    unit: (s, v, s2, v2, kind) => `Pro ${kind === 'kg' ? 'Kilo' : 'Liter'} ist ${s} günstiger: ${v} gegen ${v2} bei ${s2}.`,
+  },
+  fr: {
+    lead: (w, n, s, p, t) => `« ${w} » le moins cher par enseigne : ${n} enseignes l’ont, ${s} mène à ${p} (${t}).`,
+    found1: (w, s, p, t) => `${s} : « ${w} » à ${p} (${t}).`,
+    one: (w, s, p, t) => `Une seule enseigne avait « ${w} » cette semaine : ${s} à ${p} (${t}).`,
+    pair: (w, a, pa, b, pb, win) => win ? `« ${w} » : ${a} à ${pa}, ${b} à ${pb}. ${win} est moins cher.` : `« ${w} » : ${a} et ${b} au même prix, ${pa}.`,
+    missing: (w, s) => `Je n’ai trouvé aucune offre « ${w} » chez ${s} cette semaine.`,
+    atStore: (w, s, n, p, t) => `${s} a ${n} offres « ${w} » cette semaine, la moins chère ${p} (${t}).`,
+    unit: (s, v, s2, v2, kind) => `Au ${kind === 'kg' ? 'kilo' : 'litre'}, ${s} est moins cher : ${v} contre ${v2} chez ${s2}.`,
+  },
+  es: {
+    lead: (w, n, s, p, t) => `«${w}» más barato por cadena: lo tienen ${n} cadenas, ${s} lidera con ${p} (${t}).`,
+    found1: (w, s, p, t) => `${s}: «${w}» a ${p} (${t}).`,
+    one: (w, s, p, t) => `Solo una cadena tenía «${w}» esta semana: ${s} a ${p} (${t}).`,
+    pair: (w, a, pa, b, pb, win) => win ? `«${w}»: ${a} a ${pa}, ${b} a ${pb}. ${win} es más barato.` : `«${w}»: ${a} y ${b} al mismo precio, ${pa}.`,
+    missing: (w, s) => `No encontré ninguna oferta de «${w}» en ${s} esta semana.`,
+    atStore: (w, s, n, p, t) => `${s} tiene ${n} ofertas de «${w}» esta semana, la más barata ${p} (${t}).`,
+    unit: (s, v, s2, v2, kind) => `Por ${kind === 'kg' ? 'kilo' : 'litro'}, ${s} es más barato: ${v} frente a ${v2} en ${s2}.`,
+  },
+  fa: {
+    lead: (w, n, s, p, t) => `ارزان‌ترین «${w}» به تفکیک فروشگاه: ${n} فروشگاه دارد، ${s} با ${p} جلوتر است (${t}).`,
+    found1: (w, s, p, t) => `${s}: «${w}» با ${p} (${t}).`,
+    one: (w, s, p, t) => `این هفته فقط یک فروشگاه «${w}» داشت: ${s} با ${p} (${t}).`,
+    pair: (w, a, pa, b, pb, win) => win ? `«${w}»: ${a} با ${pa}، ${b} با ${pb}. ${win} ارزان‌تر است.` : `«${w}»: ${a} و ${b} هر دو ${pa}.`,
+    missing: (w, s) => `این هفته در ${s} پیشنهادی برای «${w}» پیدا نکردم.`,
+    atStore: (w, s, n, p, t) => `${s} این هفته ${n} پیشنهاد «${w}» دارد، ارزان‌ترین ${p} (${t}).`,
+    unit: (s, v, s2, v2, kind) => `به ${kind === 'kg' ? 'کیلو' : 'لیتر'}، ${s} ارزان‌تر است: ${v} در برابر ${v2} در ${s2}.`,
+  },
+  ur: {
+    lead: (w, n, s, p, t) => `«${w}» سب سے سستا کس سلسلے میں: ${n} سلسلوں کے پاس ہے، ${s} ${p} پر آگے ہے (${t})۔`,
+    found1: (w, s, p, t) => `${s}: «${w}» ${p} پر (${t})۔`,
+    one: (w, s, p, t) => `اس ہفتے صرف ایک سلسلے کے پاس «${w}» تھا: ${s} ${p} پر (${t})۔`,
+    pair: (w, a, pa, b, pb, win) => win ? `«${w}»: ${a} ${pa} پر، ${b} ${pb} پر۔ ${win} سستا ہے۔` : `«${w}»: ${a} اور ${b} دونوں ${pa} پر۔`,
+    missing: (w, s) => `اس ہفتے ${s} میں «${w}» کی کوئی پیشکش نہیں ملی۔`,
+    atStore: (w, s, n, p, t) => `${s} کے پاس اس ہفتے «${w}» کی ${n} پیشکشیں ہیں، سب سے سستی ${p} (${t})۔`,
+    unit: (s, v, s2, v2, kind) => `فی ${kind === 'kg' ? 'کلو' : 'لیٹر'}، ${s} سستا ہے: ${v} بمقابلہ ${v2} ${s2} پر۔`,
   },
 };
 // Every offer that really is the product asked for, across the whole catalogue. The
@@ -1627,7 +1903,7 @@ export default {
       const snap = await loadChat(env);
       if (!snap || !snap.offers || !snap.offers.length) return json({ ok: false, error: 'catalogue refreshing, try again in a minute' }, 503);
       snap.offers = liveOffers(snap);
-      const lang = ['ar', 'en', 'tr'].includes(body.lang) ? body.lang : 'en';
+      const lang = ['ar', 'en', 'tr', 'de', 'fr', 'es', 'fa', 'ur'].includes(body.lang) ? body.lang : 'en';
       const message = String(body.message || '').slice(0, 400);
       // The structured form never needs the model: budget and period are given.
       const deterministic = body.deterministic === true || (!message.trim() && Number(body.budget) > 0);
@@ -1777,7 +2053,9 @@ export default {
       // The question decides the slice: a few dozen rows from the letter files, never
       // the whole catalogue. This is the path that has to fit inside 10ms.
       const q0 = String(body.message || '');
-      const lang = ['ar', 'en', 'tr', 'ru'].includes(body.lang) ? body.lang : 'en';
+      // Nine languages on the site, four in the chat: a German or Persian question was
+      // answered in English, by English rules that took the first word as the product.
+      const lang = ['ar', 'en', 'tr', 'ru', 'de', 'fr', 'es', 'fa', 'ur'].includes(body.lang) ? body.lang : 'en';
       const question = q0.slice(0, 300);
       if (!question.trim()) return json({ ok: false, error: 'empty question' }, 400);
       // A greeting, a thank you or a question about the site is answered as talk, not

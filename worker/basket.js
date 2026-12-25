@@ -14,13 +14,13 @@ const GROUPS = {
 };
 
 const GROUP_LABEL = {
-  protein: { ar: 'اللحوم', en: 'meat', tr: 'et' },
-  dairy: { ar: 'الألبان', en: 'dairy', tr: 'süt ürünleri' },
-  produce: { ar: 'الخضار والفواكه', en: 'fruit and veg', tr: 'meyve sebze' },
-  pantry: { ar: 'المواد الأساسية', en: 'pantry staples', tr: 'temel gıda' },
-  snacks: { ar: 'السناكس', en: 'snacks', tr: 'atıştırmalık' },
-  drinks: { ar: 'المشروبات', en: 'drinks', tr: 'içecek' },
-  household: { ar: 'التنظيف', en: 'cleaning', tr: 'temizlik' },
+  protein: { ar: 'اللحوم', en: 'meat', tr: 'et', de: 'Fleisch', fr: 'viande', es: 'carne', fa: 'گوشت', ur: 'گوشت' },
+  dairy: { ar: 'الألبان', en: 'dairy', tr: 'süt ürünleri', de: 'Milchprodukte', fr: 'produits laitiers', es: 'lácteos', fa: 'لبنیات', ur: 'ڈیری' },
+  produce: { ar: 'الخضار والفواكه', en: 'fruit and veg', tr: 'meyve sebze', de: 'Obst und Gemüse', fr: 'fruits et légumes', es: 'frutas y verduras', fa: 'میوه و سبزی', ur: 'پھل اور سبزی' },
+  pantry: { ar: 'المواد الأساسية', en: 'pantry staples', tr: 'temel gıda', de: 'Vorräte', fr: 'épicerie', es: 'despensa', fa: 'خواروبار', ur: 'بنیادی اشیاء' },
+  snacks: { ar: 'السناكس', en: 'snacks', tr: 'atıştırmalık', de: 'Snacks', fr: 'snacks', es: 'aperitivos', fa: 'تنقلات', ur: 'اسنیکس' },
+  drinks: { ar: 'المشروبات', en: 'drinks', tr: 'içecek', de: 'Getränke', fr: 'boissons', es: 'bebidas', fa: 'نوشیدنی', ur: 'مشروبات' },
+  household: { ar: 'التنظيف', en: 'cleaning', tr: 'temizlik', de: 'Reinigung', fr: 'entretien', es: 'limpieza', fa: 'نظافت', ur: 'صفائی' },
 };
 
 // A grocery basket is not a beauty counter. A 2000 TL monthly basket spent 1,100 TL of
@@ -212,7 +212,7 @@ export async function readIntent(env, message, lang, history) {
 }
 
 export async function writeSummary(env, basket, lang, message) {
-  const names = { ar: 'Arabic', en: 'English', tr: 'Turkish' };
+  const names = { ar: 'Arabic', en: 'English', tr: 'Turkish', de: 'German', fr: 'French', es: 'Spanish', fa: 'Persian', ur: 'Urdu' };
   const facts = {
     budget: basket.budget,
     total: basket.total,
@@ -241,6 +241,11 @@ export function fallbackSummary(basket, lang) {
     ar: (b) => `سلتك فيها ${arCount(b.items.length)} بإجمالي ${b.total.toFixed(2)} ₺ داخل ميزانية ${b.budget.toFixed(2)} ₺.` + (b.left_out.length ? ` ما لم يتسع له: ${b.left_out.map((x) => x.ar).join('، ')}.` : ''),
     en: (b) => `Your basket has ${b.items.length} items totalling ${b.total.toFixed(2)} ₺ inside a ${b.budget.toFixed(2)} ₺ budget.` + (b.left_out.length ? ` Left out: ${b.left_out.map((x) => x.en).join(', ')}.` : ''),
     tr: (b) => `Sepetinizde ${b.items.length} ürün var, toplam ${b.total.toFixed(2)} ₺ ve ${b.budget.toFixed(2)} ₺ bütçe içinde.` + (b.left_out.length ? ` Sığmayanlar: ${b.left_out.map((x) => x.tr).join(', ')}.` : ''),
+    de: (b) => `Ihr Korb hat ${b.items.length} Artikel für insgesamt ${b.total.toFixed(2)} ₺ innerhalb eines Budgets von ${b.budget.toFixed(2)} ₺.` + (b.left_out.length ? ` Nicht enthalten: ${b.left_out.map((x) => x.de || x.en).join(', ')}.` : ''),
+    fr: (b) => `Votre panier contient ${b.items.length} articles pour ${b.total.toFixed(2)} ₺ dans un budget de ${b.budget.toFixed(2)} ₺.` + (b.left_out.length ? ` Non retenus : ${b.left_out.map((x) => x.fr || x.en).join(', ')}.` : ''),
+    es: (b) => `Tu cesta tiene ${b.items.length} artículos por ${b.total.toFixed(2)} ₺ dentro de un presupuesto de ${b.budget.toFixed(2)} ₺.` + (b.left_out.length ? ` Fuera: ${b.left_out.map((x) => x.es || x.en).join(', ')}.` : ''),
+    fa: (b) => `سبد شما ${b.items.length} قلم دارد، در مجموع ${b.total.toFixed(2)} ₺ در بودجه ${b.budget.toFixed(2)} ₺.` + (b.left_out.length ? ` جا نشد: ${b.left_out.map((x) => x.fa || x.en).join('، ')}.` : ''),
+    ur: (b) => `آپ کی ٹوکری میں ${b.items.length} اشیاء ہیں، کل ${b.total.toFixed(2)} ₺، بجٹ ${b.budget.toFixed(2)} ₺ کے اندر۔` + (b.left_out.length ? ` شامل نہیں: ${b.left_out.map((x) => x.ur || x.en).join('، ')}۔` : ''),
   };
   return (t[lang] || t.en)(basket);
 }
