@@ -1325,6 +1325,21 @@ await step('asset-gate', () => {
   return `${r.injected.length} injected and ${r.refs.length} referenced asset(s) resolve in dist, checked across ${r.pagesChecked} of ${r.pagesTotal} built page(s)`;
 });
 
+// The five classes a person found by hand on 25 Dec, checked against the built output the
+// way a visitor meets it: a link that resolves (the locale switcher and the hreflang
+// alternates included), a language a page offers that is really translated, a count the
+// code computed rather than a person typing it, a basket sentence that carries its own
+// numbers, a product filed under the category its name belongs to. scripts/visitorgate.mjs
+// owns the rules and exits non-zero on any of them; this step refuses to deploy on that,
+// and prints what it caught so the run log carries the evidence rather than a bare exit.
+await step('visitor-gate', () => {
+  if (!existsSync('dist/data/offers.json')) return 'skipped (no dist to check)';
+  const r = spawnSync('node', ['scripts/visitorgate.mjs', 'dist'], { encoding: 'utf8', ...BIG });
+  const lines = String(r.stdout || '').trim().split('\n').filter((l) => /^(FAIL|ok |visitor gate)/.test(l));
+  if (r.status !== 0) throw new Error(`visitor gate failed:\n${lines.join('\n')}\n${String(r.stderr || '').slice(0, 600)}`);
+  return lines.join(' | ');
+});
+
 await step('reconcile-state', () => {
   // A state file is a cache of the snapshot it came from, so a stale one can be
   // rebuilt from that snapshot - but only when the snapshot itself proves the
