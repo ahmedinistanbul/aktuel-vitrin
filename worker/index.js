@@ -1941,8 +1941,15 @@ export default {
       // reinforce with plain words, so a follow-up works whatever the model returns
       intent = reinforce(intent, message);
       const budget = Number((intent && intent.budget) || body.budget) || 0;
-      const period = (intent && intent.period) || body.period || 'week';
-      const people = Math.min(12, Math.max(1, Math.round(Number((intent && intent.people) || body.people) || 1)));
+      // The form sends a budget, a period and a household size, and the local parser
+      // defaults a period to "week" and a household to one. So an empty message - the
+      // form's own path - let those defaults override the visitor's choices: a 2,000 TL
+      // month for four people came back as the one-person week, byte for byte the same
+      // basket. When there is no message the body is the only thing that was said, and it
+      // wins; when there is a message, the words win and the body is the fallback.
+      const fromForm = !message.trim();
+      const period = (fromForm ? body.period : ((intent && intent.period) || body.period)) || 'week';
+      const people = Math.min(12, Math.max(1, Math.round(Number(fromForm ? body.people : ((intent && intent.people) || body.people)) || 1)));
       const avoid = Array.isArray(intent && intent.avoid) ? intent.avoid : [];
       const cheaper = !!(intent && intent.cheaper);
       const only_store = (intent && intent.only_store) || null;
