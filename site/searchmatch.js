@@ -216,5 +216,15 @@
     return { kind: 'one', rows: bestRows, word: best, needsFull: false };
   }
 
-  return { decide: decide, intersect: intersect, mergeShelf: mergeShelf, ids: ids, bareForms: bareForms, resolveWord: resolveWord };
+  // What a search page prints for the question it was asked. The URL carries one page
+  // per word in its folded form - ASCII, hyphens where the spaces were - so a visitor who
+  // arrives from a link or from Google sees the path segment, and the heading used to
+  // print it as it stood: "sut-laktozsuz-yagsiz", reading like a URL rather than a
+  // question. The words go back for the copy; the fold that matches them is downstream
+  // and treats a hyphen and a space the same, so nothing about the answer moves.
+  function displayTerm(v) {
+    return String(v == null ? '' : v).replace(/[-_+]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  return { decide: decide, intersect: intersect, mergeShelf: mergeShelf, ids: ids, bareForms: bareForms, resolveWord: resolveWord, displayTerm: displayTerm };
 });

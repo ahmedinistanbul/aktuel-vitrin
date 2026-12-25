@@ -82,7 +82,14 @@
     if (!m) return '';
     var raw = m[1];
     try { raw = decodeURIComponent(raw); } catch (e) {}
-    return raw.replace(/[+_]/g, ' ').trim();
+    // A page reached by URL shows what the path says, and the path is folded: one page
+    // per word, ASCII, hyphens where the spaces were. The heading used to print that
+    // segment as it stood - "sut-laktozsuz-yagsiz" - on every search page a link or a
+    // search result sends someone to. The words go back for the copy only; the fold
+    // below turns a hyphen into a space anyway, so the answer does not move.
+    return (typeof AVMATCH !== 'undefined' && AVMATCH.displayTerm)
+      ? AVMATCH.displayTerm(raw)
+      : raw.replace(/[-+_]+/g, ' ').trim();
   }
 
   // The same folding the build uses, so the word in the URL lands in the same file and

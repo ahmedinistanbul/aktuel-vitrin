@@ -374,4 +374,49 @@ if (fail.length) {
     MATCH.decide(['zzz'], { 'zzz': { top: [], all: null } }, {}, {}, 'tr').needsFull, false);
 }
 
+// A search page is reached by URL as often as it is typed: the sitemap submits those
+// URLs and a search result sends people to them. The path is folded on purpose - one page
+// per word, ASCII, hyphens where the spaces were - so the page used to print the segment
+// as it stood, "sut-laktozsuz-yagsiz", in the heading and in the fallback line. It read
+// like a URL rather than a question. The words go back for the copy, and the copy must
+// carry no path punctuation; matching is untouched because the fold the page matches
+// with turns a hyphen into a space anyway.
+{
+  check('a path segment reads as words', MATCH.displayTerm('sut-laktozsuz-yagsiz'), 'sut laktozsuz yagsiz');
+  check('underscores and pluses are spaces too', MATCH.displayTerm('bebek_bezi+'), 'bebek bezi');
+  check('a word typed with Turkish letters keeps them', MATCH.displayTerm('süt'), 'süt');
+  check('an empty term stays empty', MATCH.displayTerm(null), '');
+  check('runs of separators leave no gaps', MATCH.displayTerm('--a--b--'), 'a b');
+
+  // The lines a visitor reads, filled the way the page fills them, from the copy the
+  // build actually ships for Turkish.
+  const build = readFileSync('build.mjs', 'utf8');
+  const from = build.indexOf("qTitle: '\u201c{q}\u201d i\u00e7in sonu\u00e7lar'");
+  const at = build.indexOf('qFallback:', from);
+  const to = build.indexOf('\n', at);
+  const tr = build.slice(from, to);
+  const pick = (k) => {
+    const m = tr.match(new RegExp(k + ": '((?:[^'\\\\]|\\\\.)*)'"));
+    if (!m) throw new Error('build.mjs no longer carries ' + k + ' in the Turkish block');
+    return m[1];
+  };
+  const words = MATCH.displayTerm('sut-laktozsuz-yagsiz');
+  const lines = [
+    ['the heading', pick('qTitle').replace('{q}', words)],
+    ['the empty answer', pick('qNone').replace('{q}', words)],
+    ['the fallback line', pick('qFallback').replace('{q}', words).replace('{w}', 'yagsiz')],
+  ];
+  for (const [name, line] of lines) {
+    check(name + ' prints the words', line.includes('sut laktozsuz yagsiz'), true);
+    check(name + ' carries no path punctuation', /[-_+]/.test(line), false);
+  }
+
+  // And the page has to send the path segment through it: the rule is worth nothing if
+  // the display copy is built from the raw path.
+  const searchSrc = readFileSync('site/search.js', 'utf8');
+  check('the path segment goes through displayTerm', /AVMATCH\.displayTerm\(raw\)/.test(searchSrc), true);
+  check('the raw segment is no longer returned as the question',
+    /return raw\.replace\(\/\[\+_\]\/g, ' '\)\.trim\(\);/.test(searchSrc), false);
+}
+
 console.log(`searchmatch: ${pass} checks passed`);
