@@ -143,6 +143,40 @@ def read_price(img, box):
     return float(a)
 
 
+def read_struck(img, box, price):
+    """The list price struck through above the badge's own price, or None.
+
+    The flash is a yellow shield with a black chevron on top of it: the chevron holds the
+    price the product used to cost, in grey with a yellow line struck across it, and the
+    shield holds the price to pay. read_price reads the shield only - it starts at 35% of
+    the badge's height, which is why every row published so far carried one price.
+
+    RapidOCR reads the pair of numbers in one pass on a 3x crop of the badge and the
+    chevron, and it reads the struck one whole where tesseract loses it to the strike
+    line: measured on the 15 Dec insert, "50" at 1.00 and "110" at 0.92 against the true
+    50 and 110. A number counts only when it sits in the chevron (the top half of the
+    crop), is larger than the price to pay, and is at most ten times it - a pack size or a
+    weight printed above the badge is neither. Most Onur cards carry no chevron at all,
+    and those rows keep old_price null, which is the source saying there is no discount.
+    """
+    x0, y0, x1, y1 = box
+    h = y1 - y0
+    crop = img.crop((x0, max(0, y0 - int(0.75 * h)), x1, y1))
+    crop = crop.resize((crop.width * 3, crop.height * 3), Image.LANCZOS)
+    best = None
+    for ln in sorted(ocr_lines(crop), key=lambda l: l['y0']):
+        if ln['score'] < 0.85 or ln['y1'] > crop.height * 0.5:
+            continue
+        digits = re.sub(r'[^0-9]', '', ln['text'])
+        if not digits or len(digits) > 5:
+            continue
+        val = float(digits)
+        if price < val <= price * 10:
+            best = val
+            break
+    return best
+
+
 _OCR = None
 
 
@@ -237,6 +271,9 @@ def main():
                 if price is None:
                     stats['no_price'] += 1
                     continue
+                old_price = read_struck(img, box, price)
+                if old_price is not None:
+                    stats['with_old_price'] = stats.get('with_old_price', 0) + 1
                 cb = card_box(box, img.width, img.height)
                 card = img.crop(cb)
                 # The name is read twice, from two OCR passes of the page, and kept
@@ -255,7 +292,7 @@ def main():
                 pic.save(buf, 'JPEG', quality=80)
                 key = f'onurmarket-p{pi:02d}-{len(rows) + 1:03d}'
                 images[key] = dict(b64=base64.b64encode(buf.getvalue()).decode(), page=pi)
-                rows.append(dict(title=title, price=price, page=pi,
+                rows.append(dict(title=title, price=price, old_price=old_price, page=pi,
                                  image=f'/assets/onurmarket/{key}.jpg'))
 
     now = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace('+00:00', 'Z')
@@ -265,10 +302,10 @@ def main():
     stats['pictures'] = len(images)
     out = dict(chain='onurmarket', source_url=args.source_url, catalog=args.catalog,
                read_at=now,
-               read_by='OCR from the insert pages, two reads of the price and of the name',
+               read_by='OCR from the insert pages, two reads of the price and of the name, and the struck list price read from the badge chevron',
                method='ocr', partial=stats['dropped_unreadable'] > 0, stats=stats,
                count=len(rows),
-               items=[dict(title=r['title'], price=r['price'], page=r['page'],
+               items=[dict(title=r['title'], price=r['price'], old_price=r['old_price'], page=r['page'],
                            image=r['image'], read_at=now) for r in rows])
     if args.dry:
         print(json.dumps({**stats, 'rows': rows[:8]}, indent=1, ensure_ascii=False))
