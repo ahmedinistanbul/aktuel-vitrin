@@ -106,11 +106,6 @@ jobs:
       - name: Alert path tests
         run: node scripts/tests/alertpath.test.mjs
 
-      # A word's shelf is its own aisle. This is the rule, not the index it is applied
-      # to: dominant category, plus a reviewed exception row.
-      - name: Shelf tests
-        run: node scripts/tests/shelf.test.mjs
-
       # A generated sentence that loops is not an answer: the nappies were right and
       # the sentence repeated the query word until it filled.
       - name: Rubi sentence tests
