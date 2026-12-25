@@ -302,4 +302,25 @@ if (fail.length) {
   for (const f of fail) console.log('  ' + f);
   process.exit(1);
 }
+
+// A single word answers with its whole shelf. "süt" carries 136 offers; the word file
+// holds twelve, and the page answered with twelve with no way to reach the other 124.
+{
+  const rows12 = [];
+  for (let i = 0; i < 12; i++) rows12.push(['s' + i, 'Süt ' + i, 10 + i, 'migros', '1 L', '']);
+  const all136 = rows12.slice();
+  for (let i = 12; i < 136; i++) all136.push(['s' + i, 'Süt ' + i, 10 + i, 'migros', '1 L', '']);
+  const got = MATCH.decide(['süt'], { 'süt': { top: rows12, all: null } }, { 'süt': 136 }, {}, 'tr');
+  check('a word with more rows than we hold asks for the shard', got.needsFull, true);
+  check('and answers with what it has while it waits', got.rows.length, 12);
+  const got2 = MATCH.decide(['süt'], { 'süt': { top: rows12, all: all136 } }, { 'süt': 136 }, {}, 'tr');
+  check('once the shard is read the whole shelf answers', got2.rows.length, 136);
+  check('and it asks for nothing more', got2.needsFull, false);
+  const few = [['k1', 'Kola 1 L', 20, 'migros', '1 L', '']];
+  check('a word that carries only what its file holds is answered at once',
+    MATCH.decide(['kola'], { 'kola': { top: few, all: null } }, { 'kola': 1 }, {}, 'tr').needsFull, false);
+  check('a word with no rows at all still asks nothing',
+    MATCH.decide(['zzz'], { 'zzz': { top: [], all: null } }, {}, {}, 'tr').needsFull, false);
+}
+
 console.log(`searchmatch: ${pass} checks passed`);

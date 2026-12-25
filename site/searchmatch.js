@@ -107,8 +107,16 @@
     }
 
     if (list.length === 1) {
-      var one = tops[0];
-      return { kind: one.length ? 'all' : 'none', rows: one, word: list[0], needsFull: !one.length && !shelves[list[0]] };
+      // The first twelve of a word file are not the word. "süt" carries 136 offers and
+      // the page answered with the twelve the file carries, with no control to reach the
+      // rest and no hint that 124 were missing: the shard was read only for a two-word
+      // query or when the twelve shared nothing. When the index says the word has more
+      // rows than we hold, the answer asks for the shard through the same path the
+      // two-word case already uses.
+      var s0 = shelves[list[0]] || {};
+      var have = (s0.all && s0.all.length) ? s0.all : (s0.top || []);
+      var total = (counts && counts[list[0]] != null) ? Number(counts[list[0]]) : have.length;
+      return { kind: have.length ? 'all' : 'none', rows: have, word: list[0], needsFull: have.length > 0 && total > have.length };
     }
 
     // How many offers the smallest word carries. When the intersection already holds
