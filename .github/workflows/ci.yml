@@ -177,5 +177,10 @@ jobs:
       - name: Nothing broken reaches a page
         run: node scripts/render-gate.mjs dist
 
+      # A note that exists in three languages and falls back to English on the other six
+      # is how the English sentence above reached 1,142 Spanish and German pages.
+      - name: Every language carries every note
+        run: node scripts/tests/langcoverage.test.mjs
+
 
 

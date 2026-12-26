@@ -317,7 +317,35 @@ STALE_T.ru = {
  "never": "Мы ещё не читали каталог этого магазина. Цены показаны по прошлому чтению, сверьте их в магазине.",
  "mark": "позднее чтение"
 };
-;
+// Same gap as the two row notes below: five languages fell back to the English bar, so a
+// stale store on a Spanish page explained itself in English.
+Object.assign(STALE_T, {
+  de: {
+    bar: 'Dieser Markt wurde zuletzt am {d} gelesen. Der nächste Katalog ist noch nicht gelesen, prüfen Sie den Preis im Markt.',
+    never: 'Der Katalog dieses Markts wurde noch nie gelesen. Prüfen Sie den Preis im Markt.',
+    mark: 'veraltete Lesung',
+  },
+  fr: {
+    bar: 'Ce magasin a été lu pour la dernière fois le {d}. Le prochain catalogue n’a pas encore été lu, vérifiez le prix en magasin.',
+    never: 'Le catalogue de ce magasin n’a jamais été lu. Vérifiez le prix en magasin.',
+    mark: 'lecture ancienne',
+  },
+  es: {
+    bar: 'Este comercio se leyó por última vez el {d}. El próximo catálogo aún no se ha leído, comprueba el precio en la tienda.',
+    never: 'El catálogo de este comercio nunca se ha leído. Comprueba el precio en la tienda.',
+    mark: 'lectura antigua',
+  },
+  fa: {
+    bar: 'این فروشگاه آخرین بار در {d} خوانده شد. کاتالوگ بعدی هنوز خوانده نشده است؛ قیمت را در فروشگاه بررسی کنید.',
+    never: 'کاتالوگ این فروشگاه هرگز خوانده نشده است. قیمت را در فروشگاه بررسی کنید.',
+    mark: 'خوانش قدیمی',
+  },
+  ur: {
+    bar: 'یہ اسٹور آخری بار {d} کو پڑھا گیا تھا۔ اگلا کیٹلاگ ابھی نہیں پڑھا گیا، قیمت اسٹور میں دیکھیں۔',
+    never: 'اس اسٹور کا کیٹلاگ کبھی نہیں پڑھا گیا۔ قیمت اسٹور میں دیکھیں۔',
+    mark: 'پرانی قراءت',
+  },
+});
 // The read date that is already on the page, never a new timestamp to trust.
 const staleBar = (chainId, lang) => {
   const f = STALE.get(chainId);
@@ -2196,6 +2224,26 @@ const STALE_ROW_NODATE_T = {
   en: 'We have no recorded date for this price, so check it in the store',
   tr: 'Bu fiyatın okunduğu tarih kayıtlı değil, fiyatı mağazada doğrulayın',
 };
+// The six languages the two notes above were missing. They fell back to English, so a
+// Spanish store page carried the sentence "We have no recorded date for this price, so
+// check it in the store" in the middle of Spanish copy - found by the render gate on
+// 26 Dec, on 1,142 pages.
+Object.assign(STALE_ROW_T, {
+  ru: 'Цена прочитана {d}, это не сегодняшняя цена',
+  de: 'Preis am {d} gelesen, nicht der heutige Preis',
+  fr: 'Prix lu le {d}, ce n’est pas le prix du jour',
+  es: 'Precio leído el {d}, no es el precio de hoy',
+  fa: 'قیمت در {d} خوانده شد، نه قیمت امروز',
+  ur: 'قیمت {d} کو پڑھی گئی، آج کی قیمت نہیں',
+});
+Object.assign(STALE_ROW_NODATE_T, {
+  ru: 'Дата прочтения этой цены не записана — проверьте её в магазине',
+  de: 'Für diesen Preis ist kein Lesedatum gespeichert – prüfen Sie ihn im Markt',
+  fr: 'Aucune date de lecture n’est enregistrée pour ce prix ; vérifiez-le en magasin',
+  es: 'No tenemos fecha de lectura de este precio; compruébalo en la tienda',
+  fa: 'تاریخ خواندن این قیمت ثبت نشده است؛ آن را در فروشگاه بررسی کنید',
+  ur: 'اس قیمت کی پڑھنے کی تاریخ درج نہیں؛ اسے اسٹور میں دیکھیں',
+});
 const STALE_MS = 48 * 60 * 60 * 1000;
 const staleRowBar = (o, lang) => {
   // One rule, shared with the pipeline: a row is stale when the last read that saw this
