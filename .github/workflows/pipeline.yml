@@ -317,6 +317,45 @@ jobs:
           # --kill-after is the backstop if the handler itself hangs.
           timeout --signal=TERM --kill-after=60 5100 node scripts/pipeline.mjs $ARGS
 
+      # Onur Market publishes its insert as flat pictures with no text layer, so the
+      # read is OCR over 17 rendered pages and takes longer than one shell call is
+      # allowed here. It is deliberately non-fatal: the day's catalogue publishes
+      # whether or not this reads, and a failure is named in the log and leaves the
+      # chain on its last good file instead of stopping the run.
+      - name: Onur insert read (non-fatal)
+        if: always() && steps.guard.outputs.skip != 'true'
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          PDF=/tmp/onur-insert.pdf
+          URL="https://kurumsal.onurmarket.com/download/1022_yeni-yil-firsatlari-onurda..pdf"
+          echo "onur: reading the insert at $URL"
+          if ! curl -fsSL --max-time 240 "$URL" -o "$PDF"; then
+            echo "::warning title=onur insert::the insert PDF did not download; onurmarket keeps its last read"
+            exit 0
+          fi
+          python3 -m pip install --quiet pymupdf pillow numpy
+          if ! python3 scripts/read/onur_insert.py --pdf "$PDF" --source-url "$URL" --catalog "Yeni Yıl Fırsatları"; then
+            echo "::warning title=onur insert::the reader failed; onurmarket keeps its last read and the run continues"
+            exit 0
+          fi
+          ROWS=$(node -e 'try{process.stdout.write(String(require("./data/onurmarket.json").count))}catch(e){process.stdout.write("unknown")}')
+          echo "onur: ${ROWS} rows read"
+          if git diff --quiet -- data/onurmarket.json data/onurmarket-images.json; then
+            echo "onur: the read matches what main already holds"
+            exit 0
+          fi
+          git config user.name "aktuel-vitrin-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/onurmarket.json data/onurmarket-images.json
+          git commit -m "onurmarket: insert read in run ${GITHUB_RUN_ID} (${ROWS} rows)"
+          if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && git push; then
+            echo "onur: ${ROWS} rows committed"
+          else
+            git rebase --abort 2>/dev/null || true
+            echo "::warning title=onur insert::the read could not be pushed; onurmarket keeps its last published read"
+          fi
+
       # The fallback alert, and only the fallback.
       # scripts/pipeline.mjs alerts from its own tail on every run it reaches, and it
       # writes this run's record before it does. alert.mjs has no cross-run dedupe, so
