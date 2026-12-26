@@ -5984,6 +5984,18 @@ writeFileSync('dist/data/offer-ui.json', JSON.stringify({
 // with no way to a store, a legal page or the site itself - because shell.json carried the
 // header and nothing else. The markup is the built pages' own, unchanged, so the two
 // cannot drift: build.mjs writes it into shell.json from this one function.
+const OPS_LINE = {
+  en: 'Owned and operated by M919 Group',
+  ar: 'مملوكة ومُدارة بواسطة M919 Group',
+  tr: "M919 Group'a aittir ve M919 Group tarafından işletilir",
+  ru: 'Принадлежит и управляется M919 Group',
+  fa: 'متعلق به M919 Group و توسط آن اداره می‌شود',
+  de: 'Im Besitz der M919 Group und von ihr betrieben',
+  fr: 'Détenu et exploité par M919 Group',
+  es: 'Propiedad y gestión de M919 Group',
+  ur: 'M919 Group کی ملکیت اور اس کے زیرِ انتظام',
+};
+
 function FOOT_HTML(lang) {
   const t = T[lang] || T.en;
   return `<footer class="foot"><div class="wrap">
@@ -6004,7 +6016,7 @@ function FOOT_HTML(lang) {
     </ul></div>
     <div><h2>${esc(t.sources)}</h2><ul>${LEGAL_PAGES.slice(0, 5).map((lp) => `<li><a href="${esc(pathFor({ kind: 'legal', slug: lp.slug }, lang))}">${esc((lp.nav && (lp.nav[lang] || lp.nav.en)) || lp.slug)}</a></li>`).join('')}<li><button type="button" class="linklike" data-consent-open>${esc((CT[lang] || CT.en).settings)}</button></li></ul></div>
   </div>
-  <div class="foot__bar"><span>${esc(updatedLabel(lang))} · ${esc(t.footNote)}</span><span>\u00A9 2026 ${esc(BRAND[lang] || 'Oferta')}</span></div>
+  <div class="foot__bar"><span>${esc(updatedLabel(lang))} · ${esc(t.footNote)}</span><span><a href="https://m919ltd.com/" rel="noopener">${esc(OPS_LINE[lang] || OPS_LINE.en)}</a></span><span>\u00A9 2026 ${esc(BRAND[lang] || 'Oferta')}</span></div>
 </div></footer>`;
 }
 
