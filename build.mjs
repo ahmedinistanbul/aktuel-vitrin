@@ -3675,6 +3675,7 @@ const CAT_HUB_T = {
 };
 function pageCatHub(lang) {
   const t = T[lang];
+  if (!t) return null;   // an unknown language has no page to write; the caller skips it
   const route = { kind: 'catHub' };
   const here = url(route, lang);
   const [title, desc] = CAT_HUB_T[lang] || CAT_HUB_T.en;
@@ -6154,6 +6155,11 @@ for (const lang of LANGS) {
 // site actually has instead of a 404. Written here, after the footer and the shell exist,
 // because the page carries the site footer and the footer reads OPS_LINE.
 for (const lang of ONLY) {
+  // PAGES carries what to build, and the pipeline passes PAGES=none for a pass that only
+  // prepares data. "none" is not a language: T['none'] is undefined and pageCatHub read
+  // .htmlLang off it, which took down a 66-minute run at the build step on 27 Dec. A
+  // language the build does not know is skipped with a line saying so, never a crash.
+  if (!T[lang]) { console.log(`category index: skipped ${lang} (not a language this build writes)`); continue; }
   const dir = 'dist/' + (lang === 'ar' ? '' : lang + '/') + 'category';
   mkdirSync(dir, { recursive: true });
   writeFileSync(dir + '/index.html', pageCatHub(lang));
