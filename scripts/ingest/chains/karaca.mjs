@@ -33,7 +33,7 @@ const text = (s) => String(s || '').replace(/&amp;/g, '&').replace(/&#39;/g, "'"
   .replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 
 // One card: <li data-product-id="7291418"> ... <img alt="name"> ... aria-label="Eski fiyat 2.499 TL, sepette %20 indirim, indirimli fiyat 1.999 TL"
-function parseListing(html) {
+export function parseListing(html) {
   const cards = [];
   for (const b of html.split('<li data-product-id="').slice(1)) {
     const id = (b.match(/^(\d+)/) || [])[1];
@@ -44,7 +44,15 @@ function parseListing(html) {
     const image = (b.match(/<img[^>]*src="([^"]+)"/) || [])[1] || '';
     const label = (b.match(/aria-label="([^"]*Eski fiyat[^"]*)"/) || [])[1] || '';
     const oldRaw = (label.match(/Eski fiyat\s*([\d.,]+)\s*TL/i) || [])[1];
-    const priceRaw = (label.match(/indirimli fiyat\s*([\d.,]+)\s*TL/i) || [])[1];
+    let priceRaw = (label.match(/indirimli fiyat\s*([\d.,]+)\s*TL/i) || [])[1];
+    if (!priceRaw) {
+      // A card with no struck old price carries no price label at all: 11 of the 40 cards
+      // on page 5 stated one amount and no "Eski fiyat" (measured 26 Dec). One amount in
+      // the card is that price; two or more is a card we cannot read with certainty (an
+      // installment line, a basket price), and it stays out rather than guessed at.
+      const amounts = [...new Set((text(b).match(/\d[\d.]*(?:,\d{1,2})?\s*TL/g) || []).map((x) => x.trim()))];
+      if (amounts.length === 1) priceRaw = amounts[0];
+    }
     if (!name || !priceRaw) continue;
     cards.push({
       id, name,
@@ -63,17 +71,52 @@ export default {
   source: SOURCE,
   days: [0, 1, 2, 3, 4, 5, 6],
   async fetchCatalogue() {
-    const html = await get(SOURCE);
-    // The listing states its own size in the header ("(4.184 ürün)") and is paginated
-    // on the server: page one carries 40 cards, and ?page=2 answers with 40 different
-    // ids (measured 22 Dec 2026). This read takes page one only, because publishing
-    // 4,184 products means 4,184 offer pages against a 20,000-file Pages limit - the
-    // build is at 18,776. So the number the page states travels with the result: the
-    // completeness gate sees 25 of 4,184 and marks the chain a partial read instead of
-    // presenting a fortieth of Karaca's catalogue as the whole selection.
+    const first = await get(SOURCE);
+    // The listing states its own size in the header ("(4.689 ürün)") and is paginated on
+    // the server: page one carries 40 cards, and ?page=2 answers with 40 different ids
+    // (measured 26 Dec: pages 1 and 2 share none, page 118 carries 12, page 200 is empty,
+    // so the listing is ~118 pages for the 4.689 it states). robots.txt allows ?page=; it
+    // disallows ?limit, ?sort, ?filter and ?q, and this read uses none of them.
+    //
+    // This used to read page one only, because the comment here said publishing 4,184
+    // products meant 4,184 offer pages against the 20,000-file Pages limit. That is no
+    // longer true: offer pages are rendered on request by functions/_proto.js, the deploy
+    // builds 0 of them, and the 26 Dec build says "built 7063 pages, 20222 offers". So the
+    // whole listing is read now, and the completeness gate sees the real number.
+    let html = first;
     const advMatch = html.match(/\(([\d.]+)\s*ürün\)/i);
     const advertised = advMatch ? Number(advMatch[1].replace(/\./g, '')) : null;
     const cards = parseListing(html);
+    const seenIds = new Set(cards.map((c) => c.id));
+    const perPage = cards.length || 40;
+    // The stated size decides how many pages to ask for. Without it the loop keeps going
+    // until two batches in a row bring nothing new, with a hard cap so a page that answers
+    // forever cannot turn this read into a crawl.
+    const lastPage = advertised ? Math.ceil(advertised / perPage) + 1 : 200;
+    const pageFailures = [];
+    const PAGE_BATCH = 4;
+    let empties = 0;
+    for (let from = 2; from <= lastPage; from += PAGE_BATCH) {
+      const batch = [];
+      for (let p = from; p < Math.min(from + PAGE_BATCH, lastPage + 1); p++) batch.push(p);
+      const answers = await Promise.all(batch.map(async (p) => {
+        try { return parseListing(await get(SOURCE + '?page=' + p)); }
+        catch (e) { pageFailures.push(`${p}: ${e.message}`); return []; }
+      }));
+      let added = 0;
+      for (const pageCards of answers) {
+        for (const c of pageCards) {
+          if (seenIds.has(c.id)) continue;
+          seenIds.add(c.id);
+          cards.push(c);
+          added++;
+        }
+      }
+      if (!advertised) {
+        empties = added ? 0 : empties + 1;
+        if (empties >= 2) break;
+      }
+    }
     const seen = new Set();
     const offers = [];
     for (const c of cards) {
@@ -99,12 +142,17 @@ export default {
       });
     }
     if (!offers.length) throw new Error(`no priced cards parsed from ${cards.length} Karaca cards`);
+    if (pageFailures.length) {
+      // Named, not swallowed: a read that lost pages is a read that lost rows, and the
+      // number it reports has to say so rather than look complete.
+      console.error(`karaca: ${pageFailures.length} listing page(s) failed - ${pageFailures.slice(0, 5).join(' | ')}`);
+    }
     return {
       catalogueId: 'karaca-indirimli-' + new Date().toISOString().slice(0, 10),
       offers,
       cards: cards.length,
       advertised,
-      note: `${cards.length} cards on page one of the listing, ${offers.length} priced offers${advertised ? `, the page states ${advertised} in the whole listing` : ''}`,
+      note: `${cards.length} cards read across ${lastPage} listing pages, ${offers.length} priced offers${advertised ? `, the page states ${advertised} in the whole listing` : ''}${pageFailures.length ? `, ${pageFailures.length} page(s) failed` : ''}`,
     };
   },
 };
