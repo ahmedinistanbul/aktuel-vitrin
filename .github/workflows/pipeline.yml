@@ -79,6 +79,12 @@ jobs:
           # The release record and the run log name the commit they built, so the steps
           # that write them have to see the commit this run is actually on.
           echo "GITHUB_SHA=$AFTER" >> "$GITHUB_ENV"
+          # The commit this run resolved, pinned for the guard below. Without the pin the
+          # guard fetches main again and compares a commit resolved seconds ago with a
+          # main that may have moved in between - on 26 Dec that refused the whole day's
+          # run before it read a single chain, and no chain was read again until a
+          # single-chain dispatch happened to cover it.
+          echo "BUILD_SHA=$AFTER" >> "$GITHUB_ENV"
       # Same guard as site-only: a dispatched run builds the ref the dispatch names, so a
       # stale ref silently rebuilds what is already live and still reports success.
       - name: Refuse to build a commit that is not main
@@ -86,9 +92,17 @@ jobs:
           git fetch --quiet --no-tags origin main
           HEAD_SHA="$(git rev-parse HEAD)"
           MAIN_SHA="$(git rev-parse origin/main)"
-          echo "HEAD $HEAD_SHA / main $MAIN_SHA"
-          if [ "$HEAD_SHA" != "$MAIN_SHA" ]; then
-            echo "::error::refusing to build: HEAD $HEAD_SHA is not main $MAIN_SHA"
+          # What this guard must refuse is building a commit that was never main. A
+          # scheduled run resolved main one step ago and reset to it, and that commit is
+          # pinned in BUILD_SHA: comparing it with a main fetched again here is a race,
+          # not a check. On 26 Dec the run reset to main at 05:09:33Z and main moved at
+          # 05:09:41Z, so the guard refused the day's whole cycle and avon was not read
+          # for a third day. A dispatched run names its ref on purpose, so it has no pin
+          # and keeps the strict comparison.
+          WANT="${BUILD_SHA:-$MAIN_SHA}"
+          echo "HEAD $HEAD_SHA / want $WANT (main now $MAIN_SHA)"
+          if [ "$HEAD_SHA" != "$WANT" ]; then
+            echo "::error::refusing to build: HEAD $HEAD_SHA is not $WANT"
             exit 1
           fi
 
@@ -675,6 +689,11 @@ jobs:
       # run when either is older than 1.5x the chain's own schedule. It runs last, after
       # the deploy and after the catalogue commit, so the data that did get read still
       # ships: what fails here is the claim that the whole catalogue is current.
+      # A scheduled run refused to build on 26 Dec because main moved between its reset
+      # and the guard's own fetch, and the day's reads were lost with the run.
+      - name: Main lock tests
+        run: node scripts/tests/mainlock.test.mjs
+
       - name: Freshness gate
         if: always() && steps.guard.outputs.skip != 'true'
         run: node scripts/freshness-gate.mjs
