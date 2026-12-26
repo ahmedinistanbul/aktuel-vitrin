@@ -1,0 +1,130 @@
+name: readers
+
+# The chains whose catalogue comes from a file a reader writes were the ones nobody
+# noticed going quiet. Hakmar Express publishes its flyers as PDFs behind an index on its
+# own site: scripts/read/hakmar_express.py finds the catalogues running today, downloads
+# them and reads each one twice. It had no schedule at all - it was run by hand, last on
+# 24 Dec - so for two days every pipeline run called the catalogue "unchanged" while the
+# file it was comparing had not moved, and the site served prices from the 24th.
+#
+# This workflow runs that reader on a schedule. It writes data/hakmarexpress.json, commits
+# it, and the push is what triggers late-ingest: the ingest, the gates and the deploy stay
+# in one place, in pipeline.yml.
+#
+# A reader that fails here does not fail the workflow and does not stop the other readers:
+# the failure is printed with its chain name and the run continues, because a chain that
+# is down for a day must not cost the chains that are up. What it does cost is a warning
+# in the run summary and a named line in the log, so silence is never the signal.
+#
+# Readers that need a browser are not here. IKEA and Yves Rocher are read from our own
+# browser session, and Kim Market's insert PDF is only reachable from its page in a
+# browser; those need the browser runner, not a cron on this box.
+
+on:
+  schedule:
+    # 03:20 UTC = 06:20 in Istanbul. Hakmar's flyers start on Tuesday, Thursday and
+    # Monday and run for a week, so a daily read catches every start the morning it
+    # happens, before the 07:35 pipeline run would have used the previous file.
+    - cron: '20 3 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: aktuel-vitrin-readers
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  readers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # PyMuPDF reads the PDF's own text layer; poppler is the second, independent reader
+      # the PDF readers compare against, and it is what makes a row trustworthy.
+      - name: Reader dependencies
+        run: |
+          python3 -m pip install --quiet pymupdf pillow
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+
+      - name: Hakmar Express flyer reader
+        id: hakmar
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 scripts/read/hakmar_express.py 2>&1 | tee /tmp/hakmar.log | tail -40
+          python3 - <<'PY'
+          import json, sys
+          d = json.load(open('data/hakmarexpress.json'))
+          print(f"hakmarexpress: read_at {d.get('read_at')} rows {d.get('count')}")
+          PY
+
+      # The state of every file-fed chain, read from the files themselves, so a reader
+      # that has stopped is named on the day it stops instead of a week later.
+      - name: Reader freshness
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, os, datetime
+          now = datetime.datetime.now(datetime.timezone.utc)
+          chains = json.load(open('data/chains.json'))
+          rows = []
+          for cid, cfg in chains.items():
+              if not isinstance(cfg, dict) or cfg.get('paused') or cfg.get('enabled') is False:
+                  continue
+              if not cfg.get('file_fed'):
+                  continue
+              path = f'data/{cid}.json'
+              at = None
+              if os.path.exists(path):
+                  try:
+                      at = json.load(open(path)).get('read_at')
+                  except Exception:
+                      at = None
+              hours = None
+              if at:
+                  try:
+                      t = datetime.datetime.fromisoformat(at.replace('Z', '+00:00'))
+                      hours = (now - t).total_seconds() / 3600
+                  except Exception:
+                      hours = None
+              days = cfg.get('days') or []
+              cadence = 24 * (7 / len(days)) if days else 24 * 7
+              rows.append((cid, at, hours, cadence))
+          print(f"{'chain':16}{'file read_at':22}{'age h':>8}{'cadence h':>11}  verdict")
+          late = []
+          for cid, at, hours, cadence in sorted(rows, key=lambda r: -(r[2] or 1e9)):
+              verdict = 'ok'
+              if hours is None:
+                  verdict = 'NO READ DATE'
+              elif hours > 1.5 * cadence:
+                  verdict = 'LATE'
+              if verdict != 'ok':
+                  late.append(f'{cid} ({verdict})')
+              print(f"{cid:16}{str(at)[:19]:22}{(f'{hours:.1f}' if hours is not None else '?'):>8}{cadence:>11.0f}  {verdict}")
+          if late:
+              print(f'::warning title=readers behind schedule::{", ".join(late)}')
+          PY
+
+      - name: Commit the reads
+        run: |
+          if git diff --quiet -- data/hakmarexpress.json data/hakmarexpress-images.json; then
+            echo "no reader changed its file"
+            exit 0
+          fi
+          git config user.name "aktuel-vitrin readers"
+          git config user.email "readers@aktuel-vitrin.pages.dev"
+          git add data/hakmarexpress.json data/hakmarexpress-images.json
+          ROWS=$(python3 -c 'import json;print(json.load(open("data/hakmarexpress.json")).get("count"))')
+          git commit -q -m "read $(date -u +%Y-%m-%d): hakmar express $ROWS published"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push && exit 0
+            sleep 5
+          done
+          echo "::error::the reader commit could not be pushed after three attempts"
+          exit 1
