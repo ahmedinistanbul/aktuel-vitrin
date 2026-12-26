@@ -453,7 +453,15 @@ await step('fetch-parse-validate', async () => {
           results.push(`${chain.id}: ${changedU} row(s) dated with the time of this read`);
         }
       }
-      writeState(chain.id, { ...prev, failures: 0, last_failure_at: null, last_failure: null, reader: readerHash(chain.id), advertised: advertised || prev.advertised || null, duplicate_links: duplicateLinks, cards });
+      // A read that changes nothing is still a read, and the freshness gate has to be
+      // able to see it. last_ok_at dates the catalogue and only moves when a read is
+      // merged, so a chain whose prices come back the same never moves it: on 26 Dec
+      // avon was read on every run and still read as 60h stale, because its last merge
+      // was on the 24th. last_read_at is the read itself, written on this path too.
+      // blocked is cleared here for the same reason: a read that succeeded ends whatever
+      // blocked the chain, and a stale reason string outlives the condition.
+      const readAt = cat.read_at || new Date().toISOString();
+      writeState(chain.id, { ...prev, failures: 0, last_failure_at: null, last_failure: null, last_read_at: readAt, blocked: null, reader: readerHash(chain.id), advertised: advertised || prev.advertised || null, duplicate_links: duplicateLinks, cards });
       results.push(`${chain.id}: unchanged (${live.length} on sale)${advertised ? `, advertised ${advertised}` : ''}`);
       continue;
     }
@@ -493,7 +501,7 @@ await step('fetch-parse-validate', async () => {
       const ageH = (Date.now() - new Date(cat.read_at).getTime()) / 3600000;
       return Number.isFinite(ageH) && ageH > maxAgeHoursFor(chain.id) ? new Date(cat.read_at).toISOString() : null;
     })();
-    writeState(chain.id, { ...prev, failures: 0, last_failure_at: null, last_failure: null, fingerprint: fp, reader: readerHash(chain.id), catalogue_id: cat.catalogueId, catalogue_date: cat.catalogueDate || null, last_ok_at: staleRead || new Date().toISOString(), count: live.length, parsed_count: cat.offers.length, expired_count: cat.offers.length - live.length, advertised: advertised, duplicate_links: duplicateLinks, cards: cards, carried_ids: carry.carried.map((o) => o.id), last_result: staleRead ? 'stale' : 'ok' });
+    writeState(chain.id, { ...prev, failures: 0, last_failure_at: null, last_failure: null, fingerprint: fp, reader: readerHash(chain.id), catalogue_id: cat.catalogueId, catalogue_date: cat.catalogueDate || null, last_ok_at: staleRead || new Date().toISOString(), last_read_at: cat.read_at || new Date().toISOString(), blocked: null, count: live.length, parsed_count: cat.offers.length, expired_count: cat.offers.length - live.length, advertised: advertised, duplicate_links: duplicateLinks, cards: cards, carried_ids: carry.carried.map((o) => o.id), last_result: staleRead ? 'stale' : 'ok' });
     const carryLine = (carry.carried.length ? `, ${carry.carried.length} kept from the previous read` : '')
       + (carry.droppedSecond.length ? `, ${carry.droppedSecond.length} dropped after a second miss` : '')
       + (carry.skippedDuplicate.length ? `, ${carry.skippedDuplicate.length} duplicates in the new read` : '');

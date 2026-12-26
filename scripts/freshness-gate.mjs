@@ -44,10 +44,15 @@ export function judge({ chains, stateOf, fileOf, now = new Date(), limit = LIMIT
     const st = stateOf(id) || {};
     const file = fileOf(id) || null;
     const fileRead = file && file.read_at ? file.read_at : null;
-    const stateRead = st.last_ok_at || null;
     // A file-fed chain is judged on the file's own date: that is the read. Everything
     // else is judged on the pipeline's last successful read.
     const fileFed = cfg.file_fed === true;
+    // last_ok_at is when a read was MERGED, and the pipeline skips the write on a read
+    // that changed nothing, so a chain whose prices are stable never moves it: on 26 Dec
+    // avon was read on every run and still read as 60h stale. last_read_at is written on
+    // every successful read, changed or not; last_ok_at stays as the fallback for state
+    // written before that key existed.
+    const stateRead = st.last_read_at || st.last_ok_at || null;
     const readAt = fileFed ? (fileRead || stateRead) : (stateRead || fileRead);
     const cadence_h = cadenceHours(cfg.days);
     const limit_h = cadence_h * limit;

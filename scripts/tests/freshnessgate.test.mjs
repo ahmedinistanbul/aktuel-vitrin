@@ -37,6 +37,18 @@ check('a fetched chain uses its own last read',
   one({ days: [1] }, { last_ok_at: ago(100) }).read_source, 'state');
 check('and a weekly chain read 100h ago is fine', one({ days: [1] }, { last_ok_at: ago(100) }).verdict, 'ok');
 
+// A fetched chain whose prices never change is read on every run and merged on none:
+// the pipeline skips the write when the fingerprint is the same, so last_ok_at stays at
+// the last merge for ever. On 26 Dec that made avon fail this gate on every run while it
+// was being read each time. last_read_at is written on the unchanged path too, and it is
+// what the gate must judge.
+check('a chain read today whose last merge is old passes',
+  one({ days: [0, 1, 2, 3, 4, 5, 6] }, { last_ok_at: ago(60), last_read_at: ago(2) }).verdict, 'ok');
+check('and it is still a state date, not a file date',
+  one({ days: [0, 1, 2, 3, 4, 5, 6] }, { last_ok_at: ago(60), last_read_at: ago(2) }).read_source, 'state');
+check('an old read still fails when last_read_at is the old one',
+  one({ days: [0, 1, 2, 3, 4, 5, 6] }, { last_ok_at: ago(60), last_read_at: ago(60) }).verdict, 'overdue');
+
 // No read at all is not "old": it is a different verdict, and it fails too.
 check('a chain that was never read fails', one({ days: [0, 1, 2, 3, 4, 5, 6] }, {}).verdict, 'never read');
 check('a disabled chain is left out', judge({ chains: { c: { days: [1], enabled: false } }, stateOf: () => ({}), fileOf: () => null, now }).length, 0);
