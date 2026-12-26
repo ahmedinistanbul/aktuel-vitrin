@@ -6072,12 +6072,20 @@ function pageOfferAll(o, related, langs) {
     .replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${url}">`)
     .replace(/<link rel="alternate"[^>]*>\n?/g, '')
     .replace(/<meta property="og:url"[^>]*>/, `<meta property="og:url" content="${url}">`);
-  // One URL, every language inside it: the file carries all four and picks one in
-  // the browser, so ?lang=en is the same document, not a second version of it.
-  // Declaring ?lang= as hreflang alternates told a search engine there were four
-  // language URLs when there is one Arabic-by-default document. The canonical is
-  // the page and there is nothing else to declare.
-  const alts = '';
+  // One file, every language inside it, and the middleware serves each language at its
+  // own address: /<lang>/offer/<id>/ with a canonical of its own and the same ten
+  // alternates. This unprefixed address is the Arabic default (langBase('ar') is '/'),
+  // and it declared no alternates at all - so the Arabic page existed twice, once here
+  // with a self-canonical and once at /ar/ with ten alternates, and nothing said the two
+  // were the same document in the same language.
+  //
+  // The alternates below are the ones the middleware writes, so the default address and
+  // the nine language addresses agree. The middleware strips this block before writing
+  // its own, so a /<lang>/ page still carries exactly ten.
+  const alts = [
+    ...LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}/${l}/offer/${o.id}/">`),
+    `<link rel="alternate" hreflang="x-default" href="${SITE}/ar/offer/${o.id}/">`,
+  ].join('\n');
   const secs = [];
   const scripts = {};
   for (const l of langs) {

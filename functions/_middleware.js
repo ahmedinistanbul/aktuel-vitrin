@@ -221,7 +221,10 @@ export function renderLang(html, lang, origin) {
   ].join('\n');
   out = out.replace(/<\/head>/, `${alts}\n</head>`);
   // The ?lang= address this used to need is no longer how a language is chosen.
-  out = out.replace(/<link rel="alternate" hreflang="[a-z]{2}" href="[^"]*\?lang=[^"]*">\n?/g, '');
+  // The document now carries the same ten alternates this function writes (the default
+  // address declares them too), so every alternate is dropped before the block below is
+  // added: a page must not name each language twice.
+  out = out.replace(/<link rel="alternate" hreflang="[^"]*" href="[^"]*">\n?/g, '');
   void pageUrl;
   return out;
 }
