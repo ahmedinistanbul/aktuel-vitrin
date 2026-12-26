@@ -4423,7 +4423,7 @@ const THUMBS = await (async () => {
   const { map, stats } = await buildThumbs(items, THUMB_OUT, [480]);
   for (const [id, v] of aliasThumbWidths(map)) THUMB_MAP.set(id, v);
   if (stats) {
-    console.log(`thumbs: ${stats.ok} of ${stats.attempted} pictures copied, ${stats.cached || 0} already on disk (not fetched), ${stats.failed} failed${stats.codes ? ' (' + Object.entries(stats.codes).map(([c, n]) => 'HTTP ' + c + ' x' + n).join(', ') + ')' : ''}, ${(stats.bytes / 1048576).toFixed(1)} MB downloaded, ${Math.round((Date.now() - thumbStart) / 1000)}s${stats.reasons ? ' (' + Object.entries(stats.reasons).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([r, n]) => r + ' x' + n).join(', ') + ')' : ''}${stats.budgetHit ? ' (budget reached)' : ''}`);
+    console.log(`thumbs: ${stats.ok} of ${stats.attempted} pictures copied, ${stats.cached || 0} already on disk (not fetched), ${stats.local || 0} already ours, ${stats.noPicture || 0} without a picture, ${stats.failed} failed${stats.codes ? ' (' + Object.entries(stats.codes).map(([c, n]) => 'HTTP ' + c + ' x' + n).join(', ') + ')' : ''}, ${(stats.bytes / 1048576).toFixed(1)} MB downloaded, ${Math.round((Date.now() - thumbStart) / 1000)}s${stats.reasons ? ' (' + Object.entries(stats.reasons).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([r, n]) => r + ' x' + n).join(', ') + ')' : ''}${stats.budgetHit ? ' (budget reached)' : ''}`);
   }
   // The picture on a product page is the LCP element there, and a measured one was
   // a 188 KB 600x600 PNG on a chain's own slow host taking 6.7 s of an 8 s LCP. The

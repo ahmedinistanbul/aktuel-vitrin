@@ -52,7 +52,12 @@ export async function buildThumbs(items, outDir, widths = THUMB_WIDTHS, opts = {
   let next = 0;
   const one = async ({ id, url }) => {
     stats.attempted++;
-    if (!id || !url || !/^https?:/.test(url)) { stats.failed++; return; }
+    // A picture that is already ours, or an offer that has none, is not a failure. The
+    // caller hands this step whatever the card would draw, and a card that already
+    // points at a local thumb passes a path, not a URL. Counting those as failures is
+    // what made a run report "475 failed" while the site was showing 462 of them.
+    if (!id || !url) { stats.noPicture = (stats.noPicture || 0) + 1; return; }
+    if (!/^https?:/.test(url)) { stats.local = (stats.local || 0) + 1; return; }
     const had = prev[id];
     if (had && had.files && widths.every((w) => had.files[w] && existsSync(`${outDir}/${had.files[w]}`))) {
       map.set(id, had);
