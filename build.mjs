@@ -2290,7 +2290,7 @@ function cardModern(o, lang, opts = {}) {
   <a class="card__plate"${link ? ` href="${esc(href)}" aria-label="${esc(plateName)}"` : ''} tabindex="-1">
     ${o.discount_pct ? `<span class="badge-off num">\u2212${esc(String(o.discount_pct))}%</span>` : ''}
     ${fallPct !== null ? `<span class="badge-drop num">\u2193 ${esc(String(fallPct).replace('.', ','))}% <b>${esc(DROP_WORD[lang] || DROP_WORD.en)}</b></span>` : ''}
-    ${src ? `<img src="${esc(src)}"${srcset} alt="" width="400" height="300"${cardSeq >= 0 && cardSeq < 2 ? ' loading="eager" fetchpriority="high"' : ' loading="lazy"'} decoding="async" onerror="this.onerror=null;this.classList.add('broken')">` : ''}
+    ${src ? `<img src="${esc(src)}"${srcset} alt="${esc(o.title)}" width="400" height="300"${cardSeq >= 0 && cardSeq < 2 ? ' loading="eager" fetchpriority="high"' : ' loading="lazy"'} decoding="async" onerror="this.onerror=null;this.classList.add('broken')">` : ''}
     <span class="thumb-ph"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21 3 16.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg><b>${esc(o.title)}</b></span>
   </a>
   <div class="card__body">
@@ -4219,6 +4219,9 @@ for (const lang of LANGS) {
 }
 
 copyFileSync('site/_headers', 'dist/_headers');
+// llms.txt: what the site is and how to read an offer page, written for answer engines.
+// A static file in the publish root, served as text/plain, next to robots.txt.
+copyFileSync('site/llms.txt', 'dist/llms.txt');
   // Same short path for the two read-only API endpoints the health checks name.
   copyFileSync('site/_redirects', 'dist/_redirects');
 // Deep links: a link shared from the site should open the app when it is installed.
@@ -5555,7 +5558,34 @@ console.log(`image index: ${imgByLetter.size} files, ${Math.round(imgBytes / 102
 // configured origin, not the host the request happened to arrive on. Without this a
 // preview URL or a second host declares itself canonical and splits the index.
 writeFileSync('dist/data/site.json', JSON.stringify({ origin: SITE }).replace(/</g, '\\u003c'));
-writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+// One wildcard line is enough for today's crawlers and says nothing about tomorrow's: a
+// change to how a bot group is parsed, or a default that stops treating * as permission,
+// silently locks the AI answer engines out. Named, the permission is a decision on record.
+writeFileSync('dist/robots.txt', [
+  'User-agent: *',
+  'Allow: /',
+  '',
+  '# Search engines',
+  'User-agent: Googlebot', 'Allow: /',
+  'User-agent: Bingbot', 'Allow: /',
+  'User-agent: YandexBot', 'Allow: /',
+  '',
+  '# AI answer engines - allowed on purpose',
+  'User-agent: GPTBot', 'Allow: /',
+  'User-agent: OAI-SearchBot', 'Allow: /',
+  'User-agent: ChatGPT-User', 'Allow: /',
+  'User-agent: PerplexityBot', 'Allow: /',
+  'User-agent: Perplexity-User', 'Allow: /',
+  'User-agent: ClaudeBot', 'Allow: /',
+  'User-agent: Claude-User', 'Allow: /',
+  'User-agent: Claude-SearchBot', 'Allow: /',
+  'User-agent: Google-Extended', 'Allow: /',
+  'User-agent: Applebot-Extended', 'Allow: /',
+  'User-agent: CCBot', 'Allow: /',
+  '',
+  `Sitemap: ${SITE}/sitemap.xml`,
+  '',
+].join('\n'));
 // IndexNow proves control of the host with a key file at the root, and the pipeline posts
 // the URLs that changed to the engines that take it (scripts/indexnow.mjs). Written here,
 // with robots.txt, so every build ships it - a site-only build included.
@@ -5588,6 +5618,10 @@ for (const route of routes) {
   // path a browser builds is encoded for it, so the sitemap encodes the same way.
   const sitemapLink = (l) => encodeURI(route.kind === 'search' ? SITE + staplePath(route.q, l) : url(route, l));
   const alts = langs.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${sitemapLink(l)}"/>`).join('\n');
+  // A search result page is noindex,follow with a canonical to /search/ (see the page
+  // itself), so submitting it can only earn "Submitted URL marked noindex" in Search
+  // Console. Measured 26 Dec: 11 such URLs sat in the sitemap.
+  if (route.kind === 'search') continue;
   for (const l of langs) {
     if (route.kind === 'search' && route.lang !== l) continue;
     urls.push(`  <url>\n    <loc>${sitemapLink(l)}</loc>\n    <lastmod>${lastmodOf(route)}</lastmod>\n${alts}\n  </url>`);

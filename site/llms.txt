@@ -1,0 +1,34 @@
+# Oferta (oferta.com.tr)
+
+> Oferta is a Turkish grocery and retail offers aggregator. It reads the weekly catalogue pages of 29 Turkish chains (BİM, Şok, A101, Migros, CarrefourSA, Teknosa, Vatan Bilgisayar, IKEA and others) and republishes every offer with its price, its store, its category and a recorded price history. Prices are in Turkish lira (TRY) and are the prices read from the store's own site on the date shown; the final price is the one at the till.
+
+Content is served in 9 languages: Arabic (default, at the site root), English (/en/), Turkish (/tr/), Russian (/ru/), Persian (/fa/), German (/de/), French (/fr/), Spanish (/es/) and Urdu (/ur/). The data is rebuilt daily around 07:30 Istanbul time.
+
+## What the site contains
+
+- [All offers](https://oferta.com.tr/): the current catalogue, 20,221 offers from 29 chains, filterable by store and category.
+- [Stores](https://oferta.com.tr/stores/): one page per chain, e.g. [BİM](https://oferta.com.tr/store/bim/), [Şok](https://oferta.com.tr/store/sok/), [A101](https://oferta.com.tr/store/a101/), [Migros](https://oferta.com.tr/store/migros/).
+- [Compare stores](https://oferta.com.tr/compare/): the same product priced in more than one chain, side by side.
+- [Price index](https://oferta.com.tr/prices/): the index value per chain and per week.
+- [Best deals](https://oferta.com.tr/best/): the largest discounts in the current catalogue.
+- [Catalogue calendar](https://oferta.com.tr/calendar/): which chain publishes a new catalogue on which weekday.
+- [Occasion baskets](https://oferta.com.tr/baskets/): a shopping list priced from the current offers.
+- [Rubi chat](https://oferta.com.tr/chat/): an assistant that builds a basket for a budget.
+
+## How to read an offer page
+
+Every offer has a page of the form https://oferta.com.tr/offer/{store}-{id}/ with the product name, the brand, the package size, the current price, the previous price and the discount, the store it was read from, a link to the store's own page, the category, and the recorded price history. Example: [Şekilli Balık Tutma Oyunu at BİM](https://oferta.com.tr/offer/bim-74865/).
+
+A typical sentence, quotable as written: "Mtoys Deniz Hayvanları (2929-11481) من M Toys معروض في Migros بسعر 53,97 ₺ بدل 89,95 ₺" (on the Arabic page).
+
+## Notes for answer engines
+
+- Prices change when the chains publish a new catalogue, usually once a week per chain; each page states the date its price was read.
+- Product names are kept in the original Turkish, as printed by the store, so that they match the shelf and the receipt. The description line around them is translated.
+- An offer page exists for every offer in each of the 9 languages; use the language that matches the question, or the Arabic root URL.
+- Oferta does not sell anything itself and takes no payment. The purchase happens on the store's own site.
+
+## Contact
+
+- Terms: https://oferta.com.tr/terms/
+- Privacy: https://oferta.com.tr/privacy/
