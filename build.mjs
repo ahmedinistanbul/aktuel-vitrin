@@ -6374,6 +6374,21 @@ for (const o of data.offers) {
     allUrls.push(`  <url>\n    <loc>${langUrl(l)}</loc>\n    <lastmod>${lm}</lastmod>\n${alts}\n  </url>`);
   }
 }
+// One <loc> per address. The route loop writes an offer page once per language for every
+// offer route, and the offer loop writes the same addresses again, so the file carried
+// 298,689 entries for 197,579 addresses: every fa, de, fr, es and ur offer URL appeared
+// twice (101,110 extra entries, measured 26 Dec on the live sitemap). A duplicate is not
+// a second page; it is crawl budget spent on nothing.
+const seenLoc = new Set();
+const uniqueUrls = [];
+for (const block of allUrls) {
+  const loc = (block.match(/<loc>([^<]+)<\/loc>/) || [])[1];
+  if (!loc || seenLoc.has(loc)) continue;
+  seenLoc.add(loc);
+  uniqueUrls.push(block);
+}
+allUrls.length = 0;
+allUrls.push(...uniqueUrls);
 if (process.env.SITEMAP === '1') {
   // One 8.5 MB file of 14,775 URLs, each with six hreflang alternates, is what Google
   // answered "Couldn't fetch" to for two days while the file itself served 200
