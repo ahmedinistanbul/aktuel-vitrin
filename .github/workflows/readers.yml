@@ -37,7 +37,13 @@ permissions:
 
 jobs:
   readers:
-    runs-on: ubuntu-latest
+    # Pinned to the image whose poppler is the one the reads were measured against.
+    # ubuntu-latest (24.04) ships poppler 24.02, and with it the same PDF published 133
+    # rows where poppler 22.02 publishes 208: the second reader disagrees with the first
+    # on 75 more cards, and the reader drops every row the two do not agree on. The
+    # catalogue did not change between those two runs - measured 26 Dec, twelve minutes
+    # apart, same seven catalogues and the same 226 rows read.
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v5
 
@@ -51,6 +57,15 @@ jobs:
         run: |
           python3 -m pip install --quiet pymupdf pillow
           sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          # The version is part of the read: a different poppler silently publishes a
+          # smaller catalogue. If an image ever moves off 22.02 this step fails loudly
+          # instead, rather than a reader that disagrees with itself becoming a catalogue
+          # that quietly lost rows.
+          pdftotext -v 2>&1 | head -1
+          if ! pdftotext -v 2>&1 | head -1 | grep -q '22\.02'; then
+            echo "::error::poppler is not 22.02 - the PDF readers were measured against 22.02, and another version publishes a smaller catalogue"
+            exit 1
+          fi
 
       - name: Hakmar Express flyer reader
         id: hakmar
