@@ -14,6 +14,7 @@ import { freshnessFromDisk } from './scripts/ingest/freshness.mjs';
 import { buildCompareRedirects, compareRedirectRules } from './scripts/compare-redirects.mjs';
 import { dedupeOffers } from './scripts/ingest/dedupe.mjs';
 import { cleanTitle } from './scripts/ingest/titles.mjs';
+import { isOlderThan } from './scripts/ingest/readstamp.mjs';
 import { lastReadAt } from './scripts/storepage.mjs';
 import { buildPriceHistory, deltaFor } from './scripts/pricehistory.mjs';
 import { enrich as enrichOfferRows } from './scripts/offerextras.mjs';
@@ -2178,8 +2179,9 @@ const STALE_ROW_T = {
 };
 const STALE_MS = 48 * 60 * 60 * 1000;
 const staleRowBar = (o, lang) => {
-  const ts = Date.parse(String((o && o.read_at) || ''));
-  if (Number.isNaN(ts) || Date.now() - ts <= STALE_MS) return '';
+  // One rule, shared with the pipeline: a row is stale when the last read that saw this
+  // price is older than 48 hours, and a row with no date at all is stale too.
+  if (!isOlderThan(o && o.read_at, STALE_MS / 3600000)) return '';
   const d = fmtDate(String(o.read_at).slice(0, 10), lang);
   const txt = (STALE_ROW_T[lang] || STALE_ROW_T.en).replace('{d}', d);
   return `<div class="card__stale" role="note">${esc(txt)}</div>`;

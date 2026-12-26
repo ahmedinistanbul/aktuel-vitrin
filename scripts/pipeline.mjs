@@ -29,6 +29,7 @@ import { PATHS, readJson, writeJson, readState, writeState, fingerprint, picture
 import { freshnessFromDisk } from './ingest/freshness.mjs';
 import { dedupeOffers } from './ingest/dedupe.mjs';
 import { cleanTitle } from './ingest/titles.mjs';
+import { stampReadAt } from './ingest/readstamp.mjs';
 import { carryPrevious } from './mergecarry.mjs';
 import { maxAgeHoursFor } from './ingest/fileSource.mjs';
 import { readSize, sizeText, unitPrice, brandFromTitle } from './ingest/packsize.mjs';
@@ -437,6 +438,19 @@ await step('fetch-parse-validate', async () => {
       // The read happened, so the reader it ran under is current even when the rows came
       // back the same. Without this a chain re-read after a parser fix stays due on every
       // run and never settles, which is the whole failure this key exists to stop.
+      // The same catalogue is still a read: the prices were looked at again, so every row
+      // this read returned carries that time. A file-fed chain whose reader has not run
+      // brings its own older read_at with it, and then the rows keep it - which is what
+      // makes the 48-hour marker mean "we could not re-read this chain".
+      if (!DRY) {
+        const dataU = readJson(PATHS.offers, { offers: [], sources: [] });
+        const changedU = stampReadAt(dataU.offers || [], chain.id, cat.read_at || new Date().toISOString(), live.map((o) => o.id));
+        if (changedU) {
+          writeJson(PATHS.offers, dataU);
+          publishedSources = null;
+          results.push(`${chain.id}: ${changedU} row(s) dated with the time of this read`);
+        }
+      }
       writeState(chain.id, { ...prev, failures: 0, last_failure_at: null, last_failure: null, reader: readerHash(chain.id), advertised: advertised || prev.advertised || null, duplicate_links: duplicateLinks, cards });
       results.push(`${chain.id}: unchanged (${live.length} on sale)${advertised ? `, advertised ${advertised}` : ''}`);
       continue;
@@ -449,6 +463,12 @@ await step('fetch-parse-validate', async () => {
     // the shop: it stays for one cycle and is dropped on the second consecutive miss. The
     // rules and their measurement live in mergecarry.mjs.
     const todayISO = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    // Every row this read returned is dated with the time of the read, before it is
+    // merged: a row that arrived without a date (Avon's search API never set one) stops
+    // being undated the next time its chain is read.
+    const readAtISO = cat.read_at ? new Date(cat.read_at).toISOString() : new Date().toISOString();
+    const stamped = stampReadAt(live, chain.id, readAtISO, live.map((o) => o.id));
+    if (stamped) results.push(`${chain.id}: ${stamped} row(s) dated ${readAtISO.slice(0, 16).replace('T', ' ')}`);
     const carry = carryPrevious({ live, previous: prevPublished, carriedLastCycle: prev.carried_ids || [], today: todayISO });
     const mergedOffers = others.concat(carry.offers);
     // The counts are derived, so they are recomputed here rather than carried over

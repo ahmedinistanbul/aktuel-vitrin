@@ -61,6 +61,11 @@ jobs:
       - name: Discount rule tests
         run: node scripts/tests/discount.test.mjs
 
+      # read_at is what the card's 48-hour line is built from: a chain read today must
+      # not carry the marker, and a chain whose reader has not run must keep it.
+      - name: Read stamp tests
+        run: node scripts/tests/readstamp.test.mjs
+
       - name: A101 capture
         run: node scripts/tests/a101capture.test.mjs
 
