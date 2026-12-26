@@ -12,7 +12,9 @@ ok(/function pageCatHub\(lang\) \{\n  const t = T\[lang\];\n  if \(!t\) return n
   'pageCatHub returns nothing for a language it does not know');
 ok(/if \(!T\[lang\]\) \{ console\.log\(`category index: skipped \$\{lang\}/.test(src),
   'and the writer skips that language with a line saying so');
-ok(/for \(const lang of ONLY\)/.test(src), 'the writer still walks what PAGES asked for');
+// Every pass writes all nine, because the pipeline cleans dist between passes and a hub
+// written only by the pass that owned its language went missing from the published dist.
+ok(/for \(const lang of LANGS\) \{\n  \/\/ PAGES carries what to build/.test(src), 'the writer walks every language, not only this pass');
 // The guard has to come before anything reads the language table, inside the function.
 const fnAt = src.indexOf('function pageCatHub(lang) {');
 const guardAt = src.indexOf('if (!t) return null;', fnAt);
