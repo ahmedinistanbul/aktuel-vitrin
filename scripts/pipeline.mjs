@@ -1456,7 +1456,14 @@ await step('visitor-gate', () => {
   if (!existsSync('dist/data/offers.json')) return 'skipped (no dist to check)';
   const r = spawnSync('node', ['scripts/visitorgate.mjs', 'dist'], { encoding: 'utf8', ...BIG });
   const lines = String(r.stdout || '').trim().split('\n').filter((l) => /^(FAIL|ok |visitor gate)/.test(l));
-  if (r.status !== 0) throw new Error(`visitor gate failed:\n${lines.join('\n')}\n${String(r.stderr || '').slice(0, 600)}`);
+  if (r.status !== 0) {
+    // The gate prints the offending paths under each FAIL, indented, and this filter used
+    // to drop every one of them: run #241 failed on "16 distinct path(s) resolve to
+    // nothing" and the log named none of the sixteen, so the failure could not be acted
+    // on without rebuilding the whole site locally. Keep the indented lines, bounded.
+    const examples = String(r.stdout || '').split('\n').filter((l) => /^\s{4,}\S/.test(l)).slice(0, 40);
+    throw new Error(`visitor gate failed:\n${lines.join('\n')}\n${examples.join('\n')}\n${String(r.stderr || '').slice(0, 600)}`);
+  }
   return lines.join(' | ');
 });
 
