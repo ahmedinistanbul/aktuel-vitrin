@@ -12,6 +12,7 @@ import { readFileSync, writeFileSync, existsSync, appendFileSync, readdirSync, s
 import { execFileSync, spawnSync } from 'node:child_process';
 import { evaluateFloors } from './chainfloors.mjs';
 import { imageGuard } from './pictures.mjs';
+import { changedUrls, submitIndexNow, INDEXNOW_KEY } from './indexnow.mjs';
 import { assetGate } from './assetgate.mjs';
 import { gunzipSync } from 'node:zlib';
 import { normalizeCategory, CATEGORIES } from '../pipeline/taxonomy.mjs';
@@ -1793,6 +1794,12 @@ await step('verify', async () => {
     smUrls = sitemapLocs(sm.body);
   }
   if (smUrls < 100) throw new Error(`/sitemap.xml holds ${smUrls} URLs`);
+  // The IndexNow key file is how a search engine proves this site controls the host it
+  // submits for. A missing or mis-typed key file is a silent refusal, so it is checked
+  // here with the rest of what a crawler reads.
+  const keyProbe = await probe('/' + INDEXNOW_KEY + '.txt');
+  if (keyProbe.status !== 200 || keyProbe.body.trim() !== INDEXNOW_KEY) throw new Error(`/${INDEXNOW_KEY}.txt answered ${keyProbe.status} with "${keyProbe.body.slice(0, 40)}"`);
+  if (!/text\/plain/.test(keyProbe.type)) throw new Error(`/${INDEXNOW_KEY}.txt is served as ${keyProbe.type}, not text/plain`);
   const rb = await probe('/robots.txt');
   const rbSitemap = /^Sitemap:/m.test(rb.body);
   if (rb.status !== 200 || !rbSitemap) throw new Error(`/robots.txt answered ${rb.status} and ${rbSitemap ? 'names' : 'does not name'} a sitemap`);
@@ -1801,7 +1808,33 @@ await step('verify', async () => {
     const r = await probe(path);
     if (r.status !== 404) throw new Error(`${path} answered ${r.status} ${r.type}, not 404: the fallback is being served at asset URLs (not_found_handling has to be ${NOT_FOUND_MODE})`);
   }
-  return `css real, deploy serves build ${built}, 404 ok, sitemap ${smUrls} URLs as XML${smChildren ? ` (${smChildren} child files)` : ''}, missing .xml/.txt 404`;
+  return `css real, deploy serves build ${built}, 404 ok, sitemap ${smUrls} URLs as XML${smChildren ? ` (${smChildren} child files)` : ''}, missing .xml/.txt 404, indexnow key served`;
+});
+
+// IndexNow tells Bing, Yandex, Seznam and Naver which URLs changed, with no account and no
+// Webmaster Tools: the site proves control with a key file at its root. Measured in Search
+// Console on 26 Dec 2026, Google had indexed the home page and crawled none of the offer or
+// store pages, while Bing - which takes IndexNow - sent 15 visits to Google's 3.
+//
+// It runs after the deploy, so it only ever announces URLs that are live, and it sends the
+// pages that changed in this run, never the whole catalogue: a submission that repeats
+// seventy thousand unchanged URLs teaches the engine to ignore the ones that did change.
+// A refusal from the endpoint is reported in the line, not thrown: a search engine's bad
+// minute must not fail a publish.
+await step('indexnow', async () => {
+  if (NO_DEPLOY || DRY) return 'skipped';
+  const now = readJson('data/offers.json', { offers: [] }).offers;
+  const prev = readJson('data/offers.prev.json', { offers: [] }).offers;
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date());
+  const { urls, total, capped } = changedUrls({ now, prev, today });
+  if (!urls.length) return 'nothing changed since the previous catalogue';
+  let res;
+  try {
+    res = await submitIndexNow(urls);
+  } catch (e) {
+    return `${urls.length} of ${total} changed URL(s) could not be sent (${e.message}); the deploy stands`;
+  }
+  return `${res.sent} of ${total} changed URL(s) sent, status ${res.status}${capped ? ', capped at the protocol limit' : ''}${res.ok ? '' : ' (not accepted; the deploy stands)'}`;
 });
 
 // The status push is a function, not just a step: a run that fails after it has

@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import vm from 'node:vm';
 import { buildThumbs } from './scripts/thumbs.mjs';
+import { keyFile } from './scripts/indexnow.mjs';
 import { matchAll, sameProduct } from './pipeline/match.mjs';
 import { plannedBaseFiles } from './scripts/budget.mjs';
 import { largeImage, chainMaxWidth } from './pipeline/images.mjs';
@@ -5539,6 +5540,13 @@ console.log(`image index: ${imgByLetter.size} files, ${Math.round(imgBytes / 102
 // preview URL or a second host declares itself canonical and splits the index.
 writeFileSync('dist/data/site.json', JSON.stringify({ origin: SITE }).replace(/</g, '\\u003c'));
 writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+// IndexNow proves control of the host with a key file at the root, and the pipeline posts
+// the URLs that changed to the engines that take it (scripts/indexnow.mjs). Written here,
+// with robots.txt, so every build ships it - a site-only build included.
+{
+  const kf = keyFile();
+  writeFileSync('dist/' + kf.path, kf.body);
+}
 const lastmodOf = (route) => {
   if (route && route.kind === 'store') return String(lastReadAtOf(route.store) || data.generated_at).slice(0, 10);
   return data.generated_at.slice(0, 10);
