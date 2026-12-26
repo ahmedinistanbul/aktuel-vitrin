@@ -173,14 +173,38 @@ const DENIAL = {
   ur: ['بالکل مطابق نہیں', 'کوئی مطابق نہیں'],
   ru: ['точного совпадения', 'нет совпадений'],
 };
-const looksLike = (lang, text) => {
-  const t = String(text || '');
-  const cyr = (t.match(/[\u0400-\u04ff]/g) || []).length;
-  const ara = (t.match(/[\u0600-\u06ff]/g) || []).length;
-  const lat = (t.match(/[A-Za-zÀ-ÿ]/g) || []).length;
-  if (lang === 'ru') return cyr > 2 && cyr >= lat;
-  if (lang === 'ar' || lang === 'fa' || lang === 'ur') return ara > 2 && ara >= lat;
-  return lat > 2 && cyr === 0 && ara === 0;
+// A script is not a language: English, Spanish and French are all Latin, so a model that
+// answered a Spanish question in English passed the old check. The words that carry a
+// language are its function words - the small ones a sentence cannot avoid - so each
+// language is scored by how many of its own appear, and the answer has to score in the
+// language that was asked and not lose to another one.
+const FUNCTION_WORDS = {
+  en: ['the', 'of', 'and', 'is', 'are', 'costs', 'cost', 'price', 'this', 'week', 'at', 'for', 'with', 'from', 'also', 'offer'],
+  es: ['el', 'la', 'los', 'las', 'de', 'del', 'que', 'y', 'es', 'cuesta', 'precio', 'esta', 'semana', 'en', 'con', 'tambien', 'oferta'],
+  fr: ['le', 'la', 'les', 'des', 'de', 'et', 'est', 'coute', 'coûte', 'prix', 'cette', 'semaine', 'pour', 'avec', 'aussi', 'offre'],
+  de: ['der', 'die', 'das', 'und', 'ist', 'kostet', 'preis', 'diese', 'woche', 'fur', 'für', 'mit', 'bei', 'auch', 'angebot'],
+  tr: ['ve', 'bir', 'icin', 'için', 'bu', 'hafta', 'fiyat', 'ile', 'en', 'ucuz', 'ayrica', 'ayrıca', 'teklif', 'tl'],
+  ru: ['и', 'в', 'на', 'это', 'что', 'по', 'за', 'этой', 'недели', 'цена', 'стоит', 'ещё', 'еще', 'также', 'предложение'],
+  ar: ['و', 'في', 'من', 'على', 'هذا', 'هذه', 'الأسبوع', 'سعر', 'بسعر', 'مع', 'كمان', 'عرض'],
+  fa: ['و', 'در', 'از', 'این', 'است', 'قیمت', 'هفته', 'با', 'همچنین', 'پیشنهاد'],
+  ur: ['اور', 'میں', 'کی', 'کا', 'ہے', 'قیمت', 'ہفتے', 'سے', 'نیز', 'پیشکش'],
+};
+export const langScore = (text, lang) => {
+  const t = ' ' + String(text || '').toLowerCase().replace(/[^\p{L}\s]/gu, ' ').replace(/\s+/g, ' ') + ' ';
+  return (FUNCTION_WORDS[lang] || []).reduce((n, w) => n + (t.includes(' ' + w + ' ') ? 1 : 0), 0);
+};
+export const looksLike = (lang, text) => {
+  const mine = langScore(text, lang);
+  const others = Object.keys(FUNCTION_WORDS).filter((l) => l !== lang).map((l) => langScore(text, l));
+  const best = others.length ? Math.max(...others) : 0;
+  // Another language scoring strictly higher is the case worth replacing: a Spanish
+  // question answered in English.
+  if (best > mine) return false;
+  // Nothing scored anywhere - a bare "Isana Kürü 122 ₺, Rossmann." is Turkish and has no
+  // function word to prove it. Keeping a sentence we cannot fault is better than
+  // replacing a correct one; the check only speaks when it has evidence.
+  if (mine === 0 && best === 0) return true;
+  return mine >= best;
 };
 
 // Never deny a match and then list it: these say what the offers are, not that the
