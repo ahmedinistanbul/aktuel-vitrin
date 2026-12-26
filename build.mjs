@@ -483,6 +483,14 @@ const LANGS = ['ar', 'en', 'tr', 'ru', 'fa', 'de', 'fr', 'es', 'ur'];
 // 576 brand pages, 439 paginated pages, 47 catalogue pages, 11 search pages, 9 deal
 // bands, 449 category pages, 12 top-level pages.
 const TOP_ONLY = ['fa', 'de', 'fr', 'es', 'ur'];
+// The languages the sitemap lists. The other six keep their pages and their hreflang
+// alternates on the page itself; they leave the sitemap because nine languages of the
+// same 20,221 offers made 182,000 of the sitemap's 197,568 URLs, and Google's crawl
+// budget for a new domain went to none of them: measured in Search Console on 26 Dec,
+// the home page was indexed, a store page was "Discovered - currently not indexed" with
+// no crawl at all, and an offer page was "URL is unknown to Google". Three languages
+// put 70,362 URLs in the sitemap instead of 197,568.
+const SITEMAP_LANGS = ['ar', 'en', 'tr'];
 // The languages a comparison page exists in. The five top-only languages render the
 // pages a visitor lands on and nothing deeper, so /fa/compare/<slug>/ is a 404: the
 // sitemap and every hreflang alternate must name only the four that are built.
@@ -5547,9 +5555,9 @@ for (const route of routes) {
   // A comparison page is built for four languages, so its alternates are those four.
   // The same list the page itself offers: a brand page's alternates named the five
   // top-only languages, whose URLs answer 404.
-  const langs = route.kind === 'compare' ? COMPARE_LANGS
+  const langs = (route.kind === 'compare' ? COMPARE_LANGS
     : route.kind === 'brand' || route.kind === 'catalog' ? LANGS.filter((l) => writesPage(l, route))
-    : LANGS;
+    : LANGS).filter((l) => SITEMAP_LANGS.includes(l));
   // A staple page in Arabic keeps its own word in the path (/search/حليب/), and a raw
   // Arabic path inside <loc> is not a URL a sitemap consumer will fetch: measured on
   // 24 Dec, 11 Arabic links in the sitemap returned 400 until they were encoded. The
@@ -6393,10 +6401,11 @@ for (const route of routes) {
 // one document in four languages when there were four documents to index.
 for (const o of data.offers) {
   const langUrl = (l) => SITE + '/' + l + '/offer/' + o.id + '/';
-  const alts = OFFER_LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${langUrl(l)}"/>`).join('\n')
+  const offerLangs = OFFER_LANGS.filter((l) => SITEMAP_LANGS.includes(l));
+  const alts = offerLangs.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${langUrl(l)}"/>`).join('\n')
     + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${langUrl('ar')}"/>`;
   const lm = String(o.read_at || data.generated_at).slice(0, 10);
-  for (const l of OFFER_LANGS) {
+  for (const l of offerLangs) {
     allUrls.push(`  <url>\n    <loc>${langUrl(l)}</loc>\n    <lastmod>${lm}</lastmod>\n${alts}\n  </url>`);
   }
 }
