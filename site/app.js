@@ -405,12 +405,16 @@
   // worse than no counter, so nothing here is allowed to throw.
   function countFilter(v) {
     try {
-      var body = JSON.stringify({ e: 'filter', v: v == null ? '' : v, l: LANG });
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon('/api/event', new Blob([body], { type: 'application/json' }));
-      } else {
-        fetch('/api/event', { method: 'POST', headers: { 'content-type': 'application/json' }, body: body, keepalive: true }).catch(function () {});
-      }
+      // The counter is the Worker, not this origin: /api/* on the site answers 405 to a
+      // POST (measured 26 Dec), and the Worker allows this origin with a preflight it
+      // answers itself. keepalive so a tap that navigates away still lands.
+      fetch(API + '/api/event', {
+        method: 'POST',
+        mode: 'cors',
+        keepalive: true,
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ e: 'filter', v: v == null ? '' : v, l: LANG })
+      }).catch(function () {});
     } catch (e) { /* a counter never breaks a filter */ }
   }
   document.querySelectorAll('[data-f-disc]').forEach(function (b) {

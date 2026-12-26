@@ -59,8 +59,12 @@ check('with presses and the people behind them', [canned.events[0].value, canned
 const app = readFileSync('site/app.js', 'utf8');
 check('the page sends the chip that was pressed, not a fixed one',
   app.includes("countFilter(state.disc);") && app.includes("e: 'filter', v: v == null ? '' : v, l: LANG"), true);
-check('and it sends it to our own server, with no third party',
-  app.includes("navigator.sendBeacon('/api/event'") && !app.includes('googletagmanager'), true);
+check('and it sends it to our own counter, with no third party',
+  app.includes("fetch(API + '/api/event'") && !app.includes('googletagmanager'), true);
+// Measured 26 Dec: POST /api/event on the site's own origin answers 405 - /api/* is the
+// Worker's, reached at its own host with a preflight it answers.
+check('and never to the site origin, which answers 405 to that POST',
+  app.includes("fetch('/api/event'") || app.includes("sendBeacon('/api/event'"), false);
 check('the chip handler counts every chip, including the one that clears the filter',
   /\[data-f-disc\]'\)\.forEach\(function \(b\) \{\s*b\.addEventListener\('click', function \(\) \{\s*state\.disc = b\.getAttribute\('data-f-disc'\);\s*countFilter\(state\.disc\);/.test(app), true);
 
