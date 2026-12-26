@@ -5528,6 +5528,10 @@ for (const route of routes) {
   // A search result page is a way in, not a page to index: it was 83 of the sitemap's
   // 14,795 URLs and every one of them is a duplicate of the offers it lists.
   if (route.kind === 'search' || route.kind === 'searchIndex') continue;
+  // A store page with nothing on it is noindex (scripts/storeempty.mjs). Submitting a
+  // noindex URL is a contradiction Search Console reports back as an error, so it stays
+  // reachable from the stores index and leaves the sitemap until it has offers again.
+  if (route.kind === 'store' && isEmptyStorePage(route, offersFor(route), route.blocked === true)) continue;
   // A comparison page is built for four languages, so its alternates are those four.
   // The same list the page itself offers: a brand page's alternates named the five
   // top-only languages, whose URLs answer 404.
@@ -6356,6 +6360,10 @@ for (const route of routes) {
   const langs = route.kind === 'compare' ? COMPARE_LANGS
     : route.kind === 'brand' || route.kind === 'catalog' ? LANGS.filter((l) => writesPage(l, route))
     : LANGS;
+  // A store page with nothing on it is noindex (scripts/storeempty.mjs). Submitting a
+  // noindex URL is a contradiction Search Console reports back as an error, so it stays
+  // reachable from the stores index and leaves the sitemap until it has offers again.
+  if (route.kind === 'store' && isEmptyStorePage(route, offersFor(route), route.blocked === true)) continue;
   // A staple page in Arabic keeps its own word in the path (/search/حليب/), and a raw
   // Arabic path inside <loc> is not a URL a sitemap consumer will fetch: measured on
   // 24 Dec, 11 Arabic links in the sitemap returned 400 until they were encoded. The
