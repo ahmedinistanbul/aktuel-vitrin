@@ -117,8 +117,27 @@ jobs:
             exit 1
           fi
 
-      - name: Dispatch the pipeline for each chain that owes a read
+      # Three reader files pushed within thirty seconds used to buy three dispatches: the
+      # concurrency group cancelled two, and the third failed at "refusing to build: HEAD
+      # is not main" because main had moved under it. A run already in flight is the same
+      # reason to wait - the read stays owed, and the next run publishes it.
+      - name: Skip the dispatch while a pipeline run is already in flight
+        id: inflight
         if: steps.chains.outputs.any == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          busy=$(curl -s -H "authorization: Bearer $GITHUB_TOKEN" -H "accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/pipeline.yml/runs?per_page=10" \
+            | jq -r '[.workflow_runs[] | select(.status == "in_progress" or .status == "queued")] | length')
+          if [ "$busy" != "0" ]; then
+            echo "::notice::a pipeline run is already in flight ($busy) - not dispatching another; the read stays owed and the next run publishes it"
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Dispatch the pipeline for each chain that owes a read
+        if: steps.chains.outputs.any == 'true' && steps.inflight.outputs.skip != '1'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
