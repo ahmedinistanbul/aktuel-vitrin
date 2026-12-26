@@ -1242,7 +1242,12 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
     && !inSet(covered, w) && !inSet(FILLER, w)
     && !STORE_WORDS.some(([id, re]) => id && re.test(w))
     && !shortlist.some((o) => titleOf(o).some((x) => wordMatch(x, w))));
-  if (unmatched.length && !shortlist.some(covers)) {
+  // Only when the lexicon recognised nothing. A shopper asks in Spanish about "la leche"
+  // and the titles are Turkish ("Süt"), so every word of the question is missing from
+  // every title and the answer denied a match on every Spanish question - even one whose
+  // offers were found and listed. When a lexicon entry matched, the shortlist is what the
+  // question asked for, and a word the titles do not carry is the translation, not a gap.
+  if (unmatched.length && !entries.length && !shortlist.some(covers)) {
     const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${tl(o.price)}`;
     // The closest offers are the ones on the right shelf first: for "tavuk göğüs"
     // that is the chicken counter, not a chicken-shaped chocolate.
@@ -1327,7 +1332,9 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
   if (answer) {
     const priceSet = new Set(shortlist.map((o) => (Math.round(o.price * 100) / 100).toFixed(2)));
     const money = [];
-    const re = /(?:\u20ba\s*(\d[\d.,]*))|(?:(\d[\d.,]*)\s*(?:\u20ba|TL|tl|lira))/g;
+    // The model also writes the currency it prefers: asked in German it printed "1.22 €"
+    // for a 122 TL product, and a check that only knew the lira never saw the number.
+    const re = /(?:\u20ba|\u20ac|\$)\s*(\d[\d.,]*)|(?:(\d[\d.,]*)\s*(?:\u20ba|\u20ac|TL|tl|lira|EUR|euro))/g;
     let mm;
     while ((mm = re.exec(answer))) money.push(mm[1] || mm[2]);
     // "1.22" is not 122. The old parse stripped every dot as a thousands separator, so a
