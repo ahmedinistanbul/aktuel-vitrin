@@ -4617,7 +4617,24 @@ const THUMBS = await (async () => {
   // second width would pass the line. If the measurement says 480 is not enough for a
   // card, the width goes up - a second size does not come back.
   const thumbStart = Date.now();
-  const { map, stats } = await buildThumbs(items, THUMB_OUT, [480]);
+  // One picture budget for the whole run, not one per language pass. The pipeline builds
+  // each language in its own process, and each of those processes fetched pictures with
+  // its own ten-minute budget: nine passes, ninety minutes of fetching. On 26 Dec a
+  // chain whose CDN answered 403 to every thumbnail kept the build step running past the
+  // job's hour and run 51988725787 died at "build.mjs (PAGES=ru) exited null" with
+  // nothing deployed. The first pass writes the deadline, the rest spend what is left,
+  // and a pass with none left draws from the cache and says so instead of waiting.
+  const WIDE_DEADLINE = '/tmp/aktuel-wide-deadline';
+  const WIDE_BUDGET_MS = 10 * 60 * 1000;
+  let wideDeadline = 0;
+  try { wideDeadline = Number(readFileSync(WIDE_DEADLINE, 'utf8')) || 0; } catch (e) { wideDeadline = 0; }
+  if (!wideDeadline) {
+    wideDeadline = Date.now() + WIDE_BUDGET_MS;
+    try { writeFileSync(WIDE_DEADLINE, String(wideDeadline)); } catch (e) { /* a read-only box just gets the old behaviour */ }
+  }
+  // The first pass spends what the run has left; the wide pass below spends the rest.
+  const firstLeft = Math.max(0, wideDeadline - Date.now());
+  const { map, stats } = await buildThumbs(items, THUMB_OUT, [480], firstLeft > 5000 ? { budgetMs: firstLeft } : { budgetMs: 0 });
   for (const [id, v] of aliasThumbWidths(map)) THUMB_MAP.set(id, v);
   if (stats) {
     console.log(`thumbs: ${stats.ok} of ${stats.attempted} pictures copied, ${stats.cached || 0} already on disk (not fetched), ${stats.local || 0} already ours, ${stats.noPicture || 0} without a picture, ${stats.failed} failed${stats.codes ? ' (' + Object.entries(stats.codes).map(([c, n]) => 'HTTP ' + c + ' x' + n).join(', ') + ')' : ''}, ${(stats.bytes / 1048576).toFixed(1)} MB downloaded, ${Math.round((Date.now() - thumbStart) / 1000)}s${stats.reasons ? ' (' + Object.entries(stats.reasons).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([r, n]) => r + ' x' + n).join(', ') + ')' : ''}${stats.budgetHit ? ' (budget reached)' : ''}`);
@@ -4734,9 +4751,14 @@ const THUMBS = await (async () => {
     console.log(`wide pictures: ${wide.length - room} left out, the deployment is at its ${IMAGE_CAP}-file picture line (base ${baseFiles} files + ${alreadyPics} pictures)`);
     wide.length = room;
   }
+  const wideLeft = Math.max(0, wideDeadline - Date.now());
+  if (wide.length && wideLeft < 5000) {
+    console.log(`wide pictures: ${wide.length} skipped, the run's shared picture budget is spent (${Math.round((Date.now() - wideDeadline) / 1000)}s over) - cards keep the chain's own URL`);
+    wide.length = 0;
+  }
   if (wide.length) {
     const t0 = Date.now();
-    const res = await buildThumbs(wide, THUMB_OUT, [480], { concurrency: 8, budgetMs: 10 * 60 * 1000 });
+    const res = await buildThumbs(wide, THUMB_OUT, [480], { concurrency: 8, budgetMs: wideLeft });
     for (const [id, v] of res.map) map.set(id, v);
     // Merge, do not replace: THUMB_MAP was seeded from the cache manifest before this
     // block ran, and assigning the local map here threw away every cached picture on
