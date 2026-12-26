@@ -4523,7 +4523,13 @@ const THUMBS = await (async () => {
   // why 6,356 offers read on 22-23 Dec were left without a local thumb.
   // Today's page documents, counted from the route list by the same predicate the page
   // loop writes them by, so a build that adds pages plans for them before it writes one.
-  const pagesToday = LANGS.reduce((n, l) => n + routes.filter((r) => writesPage(l, r)).length, 0)
+  // The loop skips the pagination routes (`if (route.kind === 'page') continue;`): a
+  // store's page 2..N is drawn at the edge from data/idx/store-<id>-<n>.json and no file
+  // is written for it. writesPage() accepts them, so counting by writesPage() alone
+  // planned 13,473 page files for a build that writes 7,099 - 6,374 files of room that
+  // did not exist, which is why the picture step was told there was room for nothing and
+  // 12,000 pictures were left out of every run from 24 Dec.
+  const pagesToday = LANGS.reduce((n, l) => n + routes.filter((r) => writesPage(l, r) && r.kind !== 'page').length, 0)
     + LANGS.length * LEGAL_PAGES.length;
   const baseFiles = plannedBaseFiles(budget, pagesToday);
   // Say the number before refusing. A run that dies at the deploy wall after twenty
