@@ -65,4 +65,23 @@ check('a lotioned tissue stays paper',
 check('a dish soap named after lotion stays cleaning',
   cat('cleaning', 'Pril Losyon Aloe Vera 1.405 L'), 'cleaning');
 
+// A shaker is not the thing it shakes. Karaca's "Peçetelikli Tuzluk & Biberlik" was filed
+// under fruit and veg - the object word read "Biber" and, on other rows, the fruit in the
+// product's own name ("Karaca Grape Tuzluk Biberlik") - and the visitor gate refused the
+// build on 26 Dec because the name also says "Peçetelikli", a napkin holder.
+check('a salt and pepper shaker is not a vegetable',
+  cat('other', 'Bambum Elcoda - Peçetelikli Tuzluk & Biberlik'), 'home-living');
+check('the fruit in a shaker name does not make it fruit',
+  cat('other', 'Karaca Grape Tuzluk Biberlik 7 cm'), 'home-living');
+check('a napkin holder is not paper',
+  cat('paper', 'Bambum Lola Peçetelik'), 'home-living');
+// And the case the whole-word rule exists for: salt sold with a shaker is still salt, so
+// "Tuzluklu" must not match "Tuzluk" and drag it into the housewares.
+check('salt sold with a shaker is not the shaker',
+  cat('other', 'Billur Tuz Tuzluklu 500 gr'), 'other');
+check('a jar of baby food stays in the baby aisle',
+  cat('baby-kids', 'Hero Kavanoz Bebek Maması Kayısılı 120 G'), 'baby-kids');
+check('a spoon-fed baby food is not a spoon',
+  cat('baby-kids', 'Hipp Organik İyi Geceler Elmalı Sütlü Kaşık Maması 250 gr'), 'baby-kids');
+
 console.log(`category: ${pass} checks passed`);

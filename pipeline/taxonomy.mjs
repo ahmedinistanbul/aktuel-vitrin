@@ -202,6 +202,9 @@ const KNOWN = new Set(CATEGORIES.map((c) => c.slug));
 // a monitor is not a snack.
 // Toys first: "LEGO City Patates Kızartması Kamyonu" is a toy that happens to be
 // named after food, and it must not be read as an electronic either.
+// Tableware and kitchenware: the words that end a food word and change what the object is.
+const KITCHENWARE = ['TUZLUK', 'BİBERLİK', 'KARABİBERLİK', 'PEÇETELİK'];
+
 const NEVER_FOOD = [
   ['stationery', ['LEGO', 'OYUNCAK', 'KIRTASİYE', 'KITAP', 'KİTAP', 'PUZZLE', 'BOYA KALEMİ', 'DEFTER', 'BEBEK OYUNCAĞI']],
   ['electronics', ['MONITOR', 'MONİTÖR', 'TELEFON', 'BILGISAYAR', 'BİLGİSAYAR', 'TELEVIZYON', 'TELEVİZYON',
@@ -336,6 +339,15 @@ export function normalizeCategory(raw, title, store) {
   const t = ' ' + foldTr(decodeEnt(title)) + ' ';
   // An oven in an electronics chain is an oven; the same word in a bakery is bread.
   if (r === 'Fırın') return /teknosa|vatan/.test(String(store || '')) ? 'electronics' : 'bakery';
+  // The container a thing comes in, or the thing itself? "Biberlik" is a pepper shaker and
+  // the title rule read it as pepper: Karaca's "Peçetelikli Tuzluk & Biberlik" was filed
+  // under fruit and veg and the visitor gate refused the build on 26 Dec, because the name
+  // also says "Peçetelikli" - a napkin holder is not food. The suffix is what collides
+  // (BİBER -> BİBERLİK, TUZ -> TUZLUK), so the ware word is read before any aisle rule.
+  // Whole words only: "Tuzluk" is a shaker, "Tuzluklu" is salt sold with one, and
+  // "Kaşık Maması" is a baby food that names the spoon it is eaten with. A stem match
+  // moved 579 rows, most of them wrongly; these four words move only the ware itself.
+  for (const w of KITCHENWARE) if (hasWord(t, w)) return 'home-living';
   const mapped = KNOWN.has(r) ? r : (RAW_CATEGORY_MAP[r] || 'other');
   // Some chains file by a rule of their own: Macrocenter puts hair dye in "drinks"
   // because of the shade name "kahve", and toothbrushes in "electronics" because they
