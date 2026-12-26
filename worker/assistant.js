@@ -1255,7 +1255,11 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
   // every title and the answer denied a match on every Spanish question - even one whose
   // offers were found and listed. When a lexicon entry matched, the shortlist is what the
   // question asked for, and a word the titles do not carry is the translation, not a gap.
-  if (unmatched.length && !entries.length && !shortlist.some(covers)) {
+  // And only in Turkish, the catalogue's own language. In any other language the words
+  // the titles do not carry are the translation - "leche" against "Süt" - so the check
+  // cannot tell a product we lack from a product we simply call something else. It was
+  // denying the Spanish answer to a question whose offers it had already found.
+  if (unmatched.length && !entries.length && lang === 'tr' && !shortlist.some(covers)) {
     const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${tl(o.price)}`;
     // The closest offers are the ones on the right shelf first: for "tavuk göğüs"
     // that is the chicken counter, not a chicken-shaped chocolate.
