@@ -685,6 +685,21 @@ jobs:
           if [ ! -s /tmp/deploy-last.json ]; then
             echo "::notice title=catalogue not committed::this run made no deployment, so main keeps the last published catalogue"
             git status --short data/offers.json data/published.json || true
+            # The read still happened. data/state/<chain>.json carries last_read_at, and
+            # the freshness gate judges a chain on it: a run that read every chain and
+            # then failed at the build left the gate red on a chain that had just been
+            # read (26 Dec, run 51988725787, 68 minutes in). The state goes in on its own
+            # even when nothing deployed, because it is the record of the read, not of
+            # the deploy.
+            git add data/state 2>/dev/null || true
+            if ! git diff --cached --quiet; then
+              git commit -m "state: reads from run ${GITHUB_RUN_ID}, which did not deploy"
+              if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && git push; then
+                echo "::notice title=state committed::the reads are on main even though this run did not deploy"
+              else
+                echo "::error::state push failed after a rebase - the reads are NOT on main"
+              fi
+            fi
             exit 0
           fi
           DEPLOY_ID=$(node -e 'try{process.stdout.write(String(require("/tmp/deploy-last.json").id||"unknown"))}catch(e){process.stdout.write("unknown")}')
