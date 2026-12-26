@@ -66,6 +66,10 @@ jobs:
       - name: Read stamp tests
         run: node scripts/tests/readstamp.test.mjs
 
+      # A meal for a household is a basket, and a meal word on its own is still a product.
+      - name: Basket intent tests
+        run: node scripts/tests/basketintent.test.mjs
+
       - name: A101 capture
         run: node scripts/tests/a101capture.test.mjs
 

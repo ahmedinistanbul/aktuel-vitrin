@@ -5,7 +5,7 @@
 import { foldWord, idxBucket, idxShard, indexRows, shelfIdsFor, shelfFirst } from './searchindex.js';
 import { bimTabGroups, parseBimCatalog, parseSokList, sokProductLinks, parseTrDateLabel, parseBizimToptan } from '../pipeline/parse.mjs';
 import { SOK_CATEGORY_IDS, classifyBim } from '../pipeline/taxonomy.mjs';
-import { buildBasket, readIntent, writeSummary, fallbackSummary, parseIntentLocal, parsePeople } from './basket.js';
+import { buildBasket, readIntent, writeSummary, fallbackSummary, parseIntentLocal, parsePeople, looksLikeBasket } from './basket.js';
 import { describeBatch, ask, offersFromPacked, IDX_POINTER, STORE_NAME, loadShelves, loadShelfIds, shelfFor, shelfPool } from './assistant.js';
 import { LEX, norm, isStop, tokens } from './lexicon.js';
 import { MODEL as MODEL_FOR_DEBUG, textOf } from './basket.js';
@@ -2107,7 +2107,10 @@ export default {
       // question: 'корзин' and 'бюджет' folded to nothing, so this test matched
       // everything and the chat answered "send me your budget" to every product
       // question. An empty or one-letter fold never counts as a match.
-      if (BASKET_WORDS.some((w) => { const f = FOLD_W(w); return f.length >= 2 && FOLD_W(question).includes(f); })) {
+      // A meal for a household is a basket too: the router knows the basket words, and
+      // looksLikeBasket adds the meal words when the question also names the people or a
+      // budget. "عايز أعمل فطار لعيلة ٤" used to be answered as a search for the phrase.
+      if (looksLikeBasket(question, BASKET_WORDS, FOLD_W)) {
         // A basket question that already carries a budget is a basket to build, not a
         // request to repeat the budget: "breakfast basket for 300 lira" answered "send
         // me your budget" while the payload held both fields.

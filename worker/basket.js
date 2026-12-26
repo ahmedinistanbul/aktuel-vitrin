@@ -553,10 +553,32 @@ export function parsePeople(message) {
   if (arWord && PEOPLE_AR[arWord[1]]) return PEOPLE_AR[arWord[1]];
   const en = t.match(/(?:for|ل|لـ|for a)?\s*(one|single|two|couple|three|four|five|six|tek|bir|iki|uc|dort|bes)\s*(?:kişi|kisi|kişilik|kisilik|people|person|persons|adults?|personnes?|personas?|أشخاص|اشخاص|أفراد|افراد)/);
   if (en && PEOPLE_WORDS[en[1]]) return PEOPLE_WORDS[en[1]];
+  // "breakfast for 4" and "dinner for two" name the household without a unit word
+  // ("for 4 people" was the only shape that counted), so a meal asked for four people
+  // was built for one. A number right after for/ل is a head count unless it is a pack
+  // size: "for 2 lt milk" is a bottle, not two people.
+  const bare = t.match(/(?:for|ل|لـ)\s*(\d{1,2})(?!\s*(?:li|kg|g|gr|ml|l|lt|adet|pack|kişi|kisi))/);
+  if (bare) return Math.min(12, Math.max(1, Number(bare[1])));
+  const bareWord = t.match(/(?:for|ل|لـ)\s*(one|single|two|couple|three|four|five|six|iki|uc|dort|bes)\b/);
+  if (bareWord && PEOPLE_WORDS[bareWord[1]]) return PEOPLE_WORDS[bareWord[1]];
   const fam = t.match(/(?:عيلة|عائلة|أسرة|اسرة|family|aile)\D{0,6}(\d{1,2})/);
   if (fam) return Math.min(12, Math.max(1, Number(fam[1])));
   if (/(عيلة|عائلة|أسرة|اسرة|family|aile)/.test(t)) return 4;
   return 1;
+}
+
+// A meal for a household is a basket, even when the word "basket" is not there.
+// "عايز أعمل فطار لعيلة ٤" was answered as a product search - 837 offers, the first an
+// ayran - because the router only knew the words sepet/basket/سلة/budget. A meal word on
+// its own is still a product search ("جبنة فطار" is a cheese): it becomes a basket only
+// when the question also says who it is for or what it may spend.
+const MEAL_WORDS = /(فطار|فطور|إفطار|افطار|غدا|غداء|عشا|عشاء|breakfast|lunch|dinner|kahvalt|ogle|öğle|aksam|akşam|завтрак|обед|ужин)/;
+export function looksLikeBasket(message, basketWords, fold) {
+  const f = fold(String(message || ''));
+  if (basketWords.some((w) => { const x = fold(w); return x.length >= 2 && f.includes(x); })) return true;
+  if (!MEAL_WORDS.test(f)) return false;
+  const intent = parseIntentLocal(message);
+  return (intent.people || parsePeople(message)) > 1 || Number(intent.budget) > 0;
 }
 
 export function parseIntentLocal(message) {

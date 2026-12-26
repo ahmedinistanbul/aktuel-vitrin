@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "pipeline": "node scripts/pipeline.mjs",
-    "test": "node scripts/tests/parse.test.mjs && node scripts/tests/search.test.mjs && node scripts/tests/rowrules.test.mjs && node scripts/tests/farmasi.test.mjs && node scripts/tests/nosharp.test.mjs && node scripts/tests/chatcompound.test.mjs && node scripts/tests/tokens.test.mjs && node scripts/tests/css.test.mjs && node scripts/tests/alerts.test.mjs && node scripts/tests/compare-redirects.test.mjs && node scripts/tests/assetgate.test.mjs && node scripts/tests/chaindays.test.mjs && node scripts/tests/alertpath.test.mjs && node scripts/tests/rubisentence.test.mjs && node scripts/tests/blocked.test.mjs && node scripts/tests/a101capture.test.mjs && node scripts/tests/discount.test.mjs && node scripts/tests/readstamp.test.mjs",
+    "test": "node scripts/tests/parse.test.mjs && node scripts/tests/search.test.mjs && node scripts/tests/rowrules.test.mjs && node scripts/tests/farmasi.test.mjs && node scripts/tests/nosharp.test.mjs && node scripts/tests/chatcompound.test.mjs && node scripts/tests/tokens.test.mjs && node scripts/tests/css.test.mjs && node scripts/tests/alerts.test.mjs && node scripts/tests/compare-redirects.test.mjs && node scripts/tests/assetgate.test.mjs && node scripts/tests/chaindays.test.mjs && node scripts/tests/alertpath.test.mjs && node scripts/tests/rubisentence.test.mjs && node scripts/tests/blocked.test.mjs && node scripts/tests/a101capture.test.mjs && node scripts/tests/discount.test.mjs && node scripts/tests/readstamp.test.mjs && node scripts/tests/basketintent.test.mjs",
     "seo": "node scripts/seo-check.mjs"
   },
   "dependencies": {
