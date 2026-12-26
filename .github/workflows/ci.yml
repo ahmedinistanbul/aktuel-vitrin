@@ -12,6 +12,14 @@ name: ci
 
 on:
   pull_request:
+  # A push to main used to be the one moment nothing checked: on 26 Dec six commits
+  # landed on main after the last pipeline run and the only thing that tested them was
+  # the next scheduled run - so a broken main waited a whole cycle to be found, at the
+  # worst possible moment. This runs the same checks on the push that lands the code.
+  # The bot's own catalogue and run-log commits are skipped: they are data, and the
+  # pipeline runs these same tests over that data before it builds.
+  push:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -20,6 +28,7 @@ concurrency:
 
 jobs:
   test:
+    if: github.actor != 'aktuel-vitrin-bot'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -138,6 +147,18 @@ jobs:
       # shopper the shop does not exist, which is not what happened.
       - name: Blocked chain tests
         run: node scripts/tests/blocked.test.mjs
+
+      # The tests the pipeline runs that this workflow did not: the freshness gate, the
+      # main lock, the slot watchdog, the filter counts and event, and the sitemap
+      # languages. They are all in `npm test` too, so one command covers the whole suite.
+      - name: The gates the pipeline added
+        run: |
+          node scripts/tests/freshnessgate.test.mjs
+          node scripts/tests/mainlock.test.mjs
+          node scripts/tests/slotwatch.test.mjs
+          node scripts/tests/filtercounts.test.mjs
+          node scripts/tests/filterevent.test.mjs
+          node scripts/tests/sitemaplangs.test.mjs
 
       # One language, from the committed data, with no network and no secrets.
       - name: Build one language
