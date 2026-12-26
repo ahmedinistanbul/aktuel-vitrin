@@ -481,7 +481,11 @@ const TOP_ONLY = ['fa', 'de', 'fr', 'es', 'ur'];
 // the home page was indexed, a store page was "Discovered - currently not indexed" with
 // no crawl at all, and an offer page was "URL is unknown to Google". Three languages
 // put 70,362 URLs in the sitemap instead of 197,568.
-const SITEMAP_LANGS = ['ar', 'en', 'tr'];
+// Four, not three: Russian is built, linked from every page and indexable - /ru/, /ru/offer/,
+// /ru/compare/ all answer 200 - so leaving it out of the sitemap throws away real pages for
+// no gain. The five top-only languages stay out, and that is also what keeps their compare
+// hub URLs (which 301 to /en/) from being listed as if they were canonical.
+const SITEMAP_LANGS = ['ar', 'en', 'tr', 'ru'];
 // The languages a comparison page exists in. The five top-only languages render the
 // pages a visitor lands on and nothing deeper, so /fa/compare/<slug>/ is a 404: the
 // sitemap and every hreflang alternate must name only the four that are built.

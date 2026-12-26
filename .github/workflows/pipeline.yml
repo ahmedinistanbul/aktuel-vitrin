@@ -312,6 +312,10 @@ jobs:
       - name: Filter event tests
         run: node scripts/tests/filterevent.test.mjs
 
+      # The sitemap lists the four built languages and never a top-only hub that 301s.
+      - name: Sitemap language tests
+        run: node scripts/tests/sitemaplangs.test.mjs
+
       # What the grid is allowed to show: a saving line or a named reason, counted on the
       # catalogue this run is about to publish.
       - name: Discount rule tests

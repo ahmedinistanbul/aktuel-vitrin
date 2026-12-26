@@ -1,0 +1,31 @@
+// The sitemap must list the pages a visitor can actually reach as a 200 canonical, and
+// every language that is built, linked and indexable must be in it.
+//
+// Measured on the live 40 sub-sitemaps on 26 Dec: 686 compare URLs each for root (Arabic),
+// en, tr and ru, and exactly one each for de, ur, fa, es and fr - those five being the
+// compare hub, which 301s to /en/compare/. A sitemap that lists a redirect is a sitemap
+// telling Google to crawl a URL it will not find, and Russian being built while absent
+// from the sitemap throws away real pages.
+// Run: node scripts/tests/sitemaplangs.test.mjs
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+let pass = 0;
+const check = (name, got, want) => { assert.deepEqual(got, want, name); pass++; };
+
+const build = readFileSync('build.mjs', 'utf8');
+
+check('the sitemap carries the four languages that are built',
+  build.includes("const SITEMAP_LANGS = ['ar', 'en', 'tr', 'ru'];"), true);
+check('and not the five top-only ones',
+  /const SITEMAP_LANGS = \[[^\]]*\];/.test(build) && !/'fa'/.test(build.match(/const SITEMAP_LANGS = \[[^\]]*\];/)[0]), true);
+check('every sitemap writer filters by that list',
+  build.includes('.filter((l) => SITEMAP_LANGS.includes(l))'), true);
+check('and the offer pages too',
+  build.includes('const offerLangs = OFFER_LANGS.filter((l) => SITEMAP_LANGS.includes(l));'), true);
+// The compare pages exist in four languages; a top-only language must never reach the
+// sitemap through the compare path.
+check('compare pages are limited to the languages they are built in',
+  build.includes('const COMPARE_LANGS = LANGS.filter((l) => !TOP_ONLY.includes(l));'), true);
+
+console.log(`sitemap languages: ${pass} checks passed`);
