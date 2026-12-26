@@ -1825,6 +1825,11 @@ const checkedLabel = (store, lang) => {
     timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', numberingSystem: 'latn',
   }).format(d);
 };
+// The deal chips are drawn only where the page behind them exists: a deal band is a deep
+// page, and fa, de, fr, es and ur do not build it, so linking it in those five languages
+// was 35 dead links (measured 26 Dec on the live site: /de/{10..70}/deals/ all 404).
+// This note lives here, in code. It was written inside the page template once and every
+// visitor to the home page read it as a paragraph of English above the filter row.
 const PRICE_CHECK_T = { ar: 'آخر تحقق من السعر', en: 'Price last checked', tr: 'Fiyat son kontrol', ru: 'Цена проверена',
 };
 
@@ -3097,9 +3102,6 @@ ${NAV_TOGGLE(lang)}</div></header>`}
     ${NO_GRID ? '' : `<button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>${esc(t.filter)}</span><span class="fcount" id="fcount" hidden>0</span></button>`}
   </section>`}
   ${MODERN || (scope === 'store' || scope === 'catalog' || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets' || scope === 'compare') ? '' : `<div class="chips storerow">${storeChips}</div>`}
-  // A deal band is a deep page: fa, de, fr, es and ur do not build it, so linking it in
-  // those five languages was 35 dead links (measured 26 Dec on the live site: /de/{10..70}
-  // /deals/ all 404). The chips are drawn only where the page behind them exists.
   ${MODERN || !isHome ? '' : `<div class="chips dealrow">${[30, 40, 50].filter((b) => writesPage(lang, { kind: 'deals', band: b })).map((b) => `<a class="chip" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `خصم \u2066${b}%\u2069 وأكثر` : lang === 'tr' ? `%${b} ve üzeri` : lang === 'ru' ? `скидка ${b}% и больше` : lang === 'de' ? `${b} % Rabatt und mehr` : lang === 'fr' ? `à partir de ${b} % de remise` : lang === 'es' ? `${b}% de descuento o más` : lang === 'ur' ? `\u2066${b}%\u2069 یا زیادہ رعایت` : lang === 'fa' ? `تخفیف \u2066${b}%\u2069 و بیشتر` : `${b}% off and more`)}</a>`).join('')}</div>`}
   ${MODERN || !isHome ? '' : `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi"${isHome ? ' aria-controls="rubi-sheet"' : ''}><span class="rubi-badge" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>`}
   ${(BLOCKED_PAGE || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets' || scope === 'stores' || scope === 'compareHub' || scope === 'compare') || scope === 'catalog' ? '' : `<div class="${MODERN ? 'shead' : 'sectrow'}"><h2 class="${MODERN ? 'h2' : ''}">${esc(t.allOffers)}${MODERN ? ` <span class="shead__count num" id="topcount">${countTR((allOffers || offers).length)}</span>` : ''}</h2>${MODERN ? `<button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet">${esc(t.filter)}</button><div class="sorts" role="group" aria-label="${esc(t.sortBy)}">${[['smart', t.sortSmart], ['disc', t.sortDisc], ['asc', t.sortAsc], ['desc', t.sortDesc]].map(([k, lab], i) => `<button type="button" data-sort="${k}"${i === 0 ? ' aria-current="true"' : ''}>${esc(lab)}</button>`).join('')}</div>` : `<span class="sortnote">${esc(t.sortSmart)}</span>`}</div>`}
