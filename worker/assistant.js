@@ -1114,6 +1114,22 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
     shortlist = pool.filter((o) => hintCats.has(o.category) && allowed(o)).slice(0, 40);
   }
 
+  // A question word is not a product word. "بكم Isana Saç Bakım Kürü?" asked in Arabic
+  // about a title we carry answered "no exact match" because "بكم" appears in no title:
+  // the same sentence then listed the very product it had just denied. The nine
+  // languages' price and question words are stripped before the check, so the answer is
+  // decided by the offers, not by the phrasing of the question.
+  const QUESTION_WORDS = ['بكم', 'كم', 'بكام', 'سعر', 'السعر', 'how', 'much', 'is', 'the', 'price', 'cost',
+    'ne', 'kadar', 'fiyat', 'fiyatı', 'kaç', 'сколько', 'стоит', 'цена', 'wie', 'viel', 'kostet', 'preis',
+    'combien', 'coûte', 'prix', 'cuánto', 'cuesta', 'precio', 'قیمت', 'چقدر', 'چند', 'است', 'کتنی', 'کتنے', 'کی', 'ہے'];
+  const isQuestionWord = (w) => QUESTION_WORDS.some((q) => sameToken(q, w) || q === w);
+  // The size in a title is not a product word. "Isana Saç Bakım Kürü Argan Yağı 25 ml"
+  // is a title we carry word for word, and asking for it answered "no exact match"
+  // because "ml" and "25" are stripped from the title the matcher compares against -
+  // the size lives in the unit field. A shopper who types the pack size is naming the
+  // product, not asking for something we do not have.
+  const SIZE_WORDS = ['ml', 'l', 'lt', 'cl', 'g', 'gr', 'kg', 'mg', 'adet', 'parca', 'parça', 'li', 'lı', 'lu', 'lü', 'x', 'cm', 'mm', 'mt', 'm2', 'lü'];
+  const isSizeWord = (w) => SIZE_WORDS.includes(String(w).toLowerCase()) || /^\d+([.,]\d+)?$/.test(String(w));
   // What the shopper actually named, and whether an offer we are about to list carries it.
   // A Turkish title keeps its suffixes ("Kürü" against a lexicon entry "kür"), so a word
   // counts as carried when one is a prefix of the other; a question word, a pack size and
@@ -1170,22 +1186,6 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
   for (const e of entries) { for (const t of e.pt) covered.add(t); for (const ph of e.phrases) for (const t of ph) covered.add(t); }
   for (const [, re] of STORE_WORDS) if (re.test(String(question))) covered.add('store');
   const inSet = (set, w) => [...set].some((x) => sameToken(x, w));
-  // A question word is not a product word. "بكم Isana Saç Bakım Kürü?" asked in Arabic
-  // about a title we carry answered "no exact match" because "بكم" appears in no title:
-  // the same sentence then listed the very product it had just denied. The nine
-  // languages' price and question words are stripped before the check, so the answer is
-  // decided by the offers, not by the phrasing of the question.
-  const QUESTION_WORDS = ['بكم', 'كم', 'بكام', 'سعر', 'السعر', 'how', 'much', 'is', 'the', 'price', 'cost',
-    'ne', 'kadar', 'fiyat', 'fiyatı', 'kaç', 'сколько', 'стоит', 'цена', 'wie', 'viel', 'kostet', 'preis',
-    'combien', 'coûte', 'prix', 'cuánto', 'cuesta', 'precio', 'قیمت', 'چقدر', 'چند', 'است', 'کتنی', 'کتنے', 'کی', 'ہے'];
-  const isQuestionWord = (w) => QUESTION_WORDS.some((q) => sameToken(q, w) || q === w);
-  // The size in a title is not a product word. "Isana Saç Bakım Kürü Argan Yağı 25 ml"
-  // is a title we carry word for word, and asking for it answered "no exact match"
-  // because "ml" and "25" are stripped from the title the matcher compares against -
-  // the size lives in the unit field. A shopper who types the pack size is naming the
-  // product, not asking for something we do not have.
-  const SIZE_WORDS = ['ml', 'l', 'lt', 'cl', 'g', 'gr', 'kg', 'mg', 'adet', 'parca', 'parça', 'li', 'lı', 'lu', 'lü', 'x', 'cm', 'mm', 'mt', 'm2', 'lü'];
-  const isSizeWord = (w) => SIZE_WORDS.includes(String(w).toLowerCase()) || /^\d+([.,]\d+)?$/.test(String(w));
   const unmatched = qWords.filter((w) => !isQuantityWord(w) && !correctWord(w) && !isQuestionWord(w) && !isSizeWord(w)
     && !inSet(covered, w) && !inSet(FILLER, w)
     && !STORE_WORDS.some(([id, re]) => id && re.test(w))
