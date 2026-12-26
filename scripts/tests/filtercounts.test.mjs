@@ -43,3 +43,15 @@ check('the counter formatter is the one that keeps a number a number',
   app.includes('function countNum(') && /countNum\s*\(\s*list\.length\s*\)/.test(app), true);
 
 console.log(`filter counts: ${pass} checks passed`);
+
+// The catalogue is 1.14 MB over the wire in brotli, and the page used to fetch it four
+// seconds after load whether or not anyone touched anything - so a reader who looked at
+// one page and left paid for the whole file. The only triggers are a pointer down and a
+// key press, which is what every route to the filter passes through first.
+const app2 = readFileSync('site/app.js', 'utf8');
+check('nothing fetches the catalogue on a timer', /setTimeout\(\s*warm/.test(app2), false);
+check('a pointer starts it', app2.includes("document.addEventListener('pointerdown', warm, { once: true, passive: true });"), true);
+check('and so does a key press', app2.includes("document.addEventListener('keydown', warm, { once: true });"), true);
+check('an offer page never pulls the catalogue at all', app2.includes("if (document.body && document.body.hasAttribute('data-offer')) return;"), true);
+
+console.log(`catalogue load: ${pass} checks passed`);

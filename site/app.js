@@ -454,13 +454,13 @@
   var wantsView = !!(state.q || state.store !== (scopeStore || '') || state.cat !== (scopeCat || '') || state.disc || state.price || state.sort !== 'smart');
   if (loaded) render(true);
   else if (wantsView) render(true);          // a filtered URL renders once the file lands
-  // The offers file is the whole catalogue: about 3 MB of JSON, 527 KB over the wire,
-  // and a second of parsing on a phone. Pulling it while the first screen was still
-  // painting took bandwidth from the product image that is the LCP and showed up in
-  // TBT (measured 1,020 ms on a throttled phone). Nothing above the fold needs it -
-  // the first cards are already in the HTML - so the first real interaction starts
-  // it, and a visitor who only reads gets it once the page has settled. "Show more"
-  // and every filter wait for the same request, so nothing changes for them.
+  // The offers file is the whole catalogue: 6.4 MB of JSON, 1.14 MB over the wire in
+  // brotli (measured 26 Dec - the 527 KB in this comment was from a smaller catalogue),
+  // and about a second of parsing on a phone. Pulling it while the first screen was
+  // still painting took bandwidth from the product image that is the LCP and showed up
+  // in TBT (measured 1,020 ms on a throttled phone). Nothing above the fold needs it:
+  // the first cards are already in the HTML. So the first real interaction starts it -
+  // a pointer down or a key press, which is what a tap on the filter button is.
   function warm() {
     if (loaded || loading) return;
     // A product page carries its own offer in the HTML and shows nothing that comes
@@ -471,7 +471,10 @@
   }
   document.addEventListener('pointerdown', warm, { once: true, passive: true });
   document.addEventListener('keydown', warm, { once: true });
-  window.addEventListener('load', function () { setTimeout(warm, 4000); });
+  // There used to be a fourth trigger: four seconds after load, warm() regardless. That
+  // gave the whole catalogue to every visitor, including the ones who read one page and
+  // left - the exact cost this was meant to avoid. Every way of reaching the filter goes
+  // through a pointer or a key press first, so the timer bought nothing.
 
   function refreshFromApi() {
     if (!API || !window.fetch) return;
