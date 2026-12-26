@@ -8,7 +8,7 @@
 // the store's own default order (most relevant), so the same request returns the
 // same products tomorrow and the price comparison stays honest.
 import { classifyBim } from '../../../pipeline/taxonomy.mjs';
-import { parseSize, unitPrice } from '../../../pipeline/size.mjs';
+import { unitPrice } from '../../../pipeline/size.mjs';
 import { decode } from '../../../pipeline/parse.mjs';
 
 // The edge in front of this API refuses a request whose User-Agent says it is a
@@ -41,6 +41,32 @@ async function readPage(code, page) {
   return res.json();
 }
 
+// The name is the only place this API gives a size, and a name is not a spec sheet.
+// A unit price is computed from an unambiguous size and nothing else: one number with one
+// unit ("500 ml", "1 lt", "250 g"). A name carrying two sizes ("500 ml + 200 ml"), a coded
+// multipack ("4x30"), a piece count, or no unit at all gets no unit price - a number
+// computed from a guessed size is worse than no number, because a shopper compares on it.
+export function strictSize(name) {
+  const text = String(name || '').toLowerCase().replace(/(\d),(\d)/g, '$1.$2');
+  if (/\d+\s*[x×*]\s*\d+/.test(text)) return null;                       // 4x30, 2 x 500 ml
+  if (/\d+\s*(?:'|\u2019)?\s*(?:li|lı|lu|lü)\b/.test(text)) return null;   // 10'lu, 6'lı: a count written as a suffix
+  const tokens = [...text.matchAll(/(\d+(?:\.\d+)?)\s*(kg|gr|g|lt|l|ml|cl|adet)(?![a-zçğıöşü0-9])/g)];
+  if (tokens.length !== 1) return null;                                     // two sizes, or none
+  const n = Number(tokens[0][1]);
+  const unit = tokens[0][2];
+  if (!(n > 0)) return null;
+  if (unit === 'kg') return { grams: n * 1000 };
+  if (unit === 'g' || unit === 'gr') return { grams: n };
+  if (unit === 'lt' || unit === 'l') return { litres: n };
+  if (unit === 'ml') return { litres: n / 1000 };
+  if (unit === 'cl') return { litres: n / 100 };
+  // "30 adet" is one number and one unit: the pack states how many pieces it holds, so a
+  // per-piece price is the pack price over that count. A count written as a suffix
+  // (6'lı) or as a product (4x30) is not read, above.
+  if (unit === 'adet') return n >= 2 && n <= 500 ? { pieces: n } : null;
+  return null;
+}
+
 export default {
   id: 'watsons',
   name: 'Watsons',
@@ -69,8 +95,10 @@ export default {
           if (seen.has(code0)) continue;
           seen.add(code0);
           const brand = decode(p?.masterBrand?.name || '').trim();
-          const size = parseSize(name, '');
-          const per = unitPrice(price, size);
+          const size = strictSize(name);
+          const per = size && size.pieces
+            ? { value: Math.round((price / size.pieces) * 100) / 100, unit: 'adet' }
+            : unitPrice(price, size);
           const img = (p.images || []).find((i) => i && i.url);
           offers.push({
             id: 'watsons-' + code0,
