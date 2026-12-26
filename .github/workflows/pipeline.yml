@@ -57,6 +57,25 @@ jobs:
       KV_NAMESPACE_ID: ${{ secrets.KV_NAMESPACE_ID }}
     steps:
       - uses: actions/checkout@v5
+      # A scheduled run opens on whatever main was when the clock fired. Every failing run
+      # still commits its own run log, so a run that ends while this one is queued moves
+      # main - and then the guard below refuses the whole cycle for a commit that is no
+      # longer head. That is what killed run #242 on 26 Dec: it opened on 86e83a8 at
+      # 05:09:32Z and #241 committed 39a011d at 05:19:42Z, so the day's automatic run
+      # failed before it read a single chain. A schedule has no intent to build a
+      # particular commit - it is the clock saying "run the day's pipeline" - so it builds
+      # current main. A dispatched run keeps the guard: there the ref IS the intent.
+      - name: A scheduled run builds current main, not the commit the clock opened
+        if: github.event_name == 'schedule'
+        run: |
+          git fetch --quiet --no-tags origin main
+          BEFORE="$(git rev-parse HEAD)"
+          git reset --hard origin/main
+          AFTER="$(git rev-parse HEAD)"
+          echo "scheduled run: opened on $BEFORE, building $AFTER (main)"
+          # The release record and the run log name the commit they built, so the steps
+          # that write them have to see the commit this run is actually on.
+          echo "GITHUB_SHA=$AFTER" >> "$GITHUB_ENV"
       # Same guard as site-only: a dispatched run builds the ref the dispatch names, so a
       # stale ref silently rebuilds what is already live and still reports success.
       - name: Refuse to build a commit that is not main
