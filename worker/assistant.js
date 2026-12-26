@@ -140,7 +140,7 @@ const tl = (v) => {
 // the only way to be sure of a number is to print it from the catalogue ourselves.
 // Decimals follow the language: comma in tr/de/es/fr/ru/fa/ur, dot in en, and a whole
 // lira is printed without a decimal part at all.
-const moneyFor = (lang, v) => {
+export const moneyFor = (lang, v) => {
   const n = Math.round(Number(v) * 100) / 100;
   if (!Number.isFinite(n)) return '';
   const whole = Number.isInteger(n);
@@ -149,7 +149,7 @@ const moneyFor = (lang, v) => {
   return body + ' \u20BA';   // the same lira sign every card and every code-built answer prints
 };
 // One sentence per language: the product, its price and the chain it was read from.
-const PRICE_LINE = {
+export const PRICE_LINE = {
   ar: (t, p, st) => `${t} بسعر ${p}${st ? ` في ${st}` : ''}.`,
   en: (t, p, st) => `${t} costs ${p}${st ? ` at ${st}` : ''}.`,
   tr: (t, p, st) => `${t} ${p}${st ? `, ${st}` : ''}.`,

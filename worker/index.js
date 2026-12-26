@@ -6,7 +6,7 @@ import { foldWord, idxBucket, idxShard, indexRows, shelfIdsFor, shelfFirst } fro
 import { bimTabGroups, parseBimCatalog, parseSokList, sokProductLinks, parseTrDateLabel, parseBizimToptan } from '../pipeline/parse.mjs';
 import { SOK_CATEGORY_IDS, classifyBim } from '../pipeline/taxonomy.mjs';
 import { buildBasket, readIntent, writeSummary, fallbackSummary, parseIntentLocal, parsePeople, looksLikeBasket } from './basket.js';
-import { describeBatch, ask, offersFromPacked, IDX_POINTER, STORE_NAME, loadShelves, loadShelfIds, shelfFor, shelfPool } from './assistant.js';
+import { describeBatch, ask, offersFromPacked, IDX_POINTER, STORE_NAME, loadShelves, loadShelfIds, shelfFor, shelfPool, PRICE_LINE, moneyFor } from './assistant.js';
 import { LEX, norm, isStop, tokens } from './lexicon.js';
 import { MODEL as MODEL_FOR_DEBUG, textOf } from './basket.js';
 // Price alerts: the store/confirm/stop/send routes and the outbox the pipeline fills.
@@ -2273,9 +2273,15 @@ export default {
         const head = totalN > shown
           ? (FOUND_OF[lang] || FOUND_OF.en).replace('{n}', String(shown)).replace('{t}', String(totalN)).replace('{w}', w)
           : (FOUND[lang] || FOUND.en).replace('{n}', String(shown)).replace('{w}', w);
+        // The price comes first, in the asked language, printed from the row; the list of
+        // cheapest offers follows it as an addition. "2 of the 26 cheapest offers" is not
+        // an answer to "how much", it is a table of contents.
         const cheapest = items[0];
+        const priceLine = cheapest && cheapest.price > 0
+          ? (PRICE_LINE[lang] || PRICE_LINE.en)(cheapest.title, moneyFor(lang, cheapest.price), STORE_NAME[cheapest.store] || '')
+          : '';
         const answer = cheapest && cheapest.price > 0
-          ? head + ' ' + (lang === 'ar' ? `${cheapest.title} بـ${moneyTR(cheapest.price)}.`
+          ? (priceLine + ' ' + head) + ' ' + (lang === 'ar' ? `${cheapest.title} بـ${moneyTR(cheapest.price)}.`
             : lang === 'tr' ? `${cheapest.title} ${moneyTR(cheapest.price)}.`
             : lang === 'ru' ? `${cheapest.title} — ${moneyTR(cheapest.price)}.`
             : lang === 'de' ? `${cheapest.title} kostet ${moneyTR(cheapest.price)}.`
