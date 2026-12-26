@@ -4,7 +4,7 @@
 // copy, and that its failure names the page and the string.
 // Run: node scripts/tests/rendergate.test.mjs
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { scanPage, scanDist, visibleText, pageLang } from '../render-gate.mjs';
@@ -30,7 +30,7 @@ check('and the finding names the string', scanPage(nanCard, { path: 'x.html' })[
 
 // ---- the other shapes -----------------------------------------------------------
 check('a bare null in visible text is caught', rules('<html lang="ar"><p>السعر null</p></html>').includes('token'), true);
-check('Infinity is caught', rules('<html lang="tr"><p>Toplam Infinity TL</p></html>').includes('token'), true);
+check('Infinity in running text is caught', rules('<html lang="tr"><p>Toplam tutar Infinity TL oldu</p></html>').includes('token'), true);
 check('an English paragraph on an Arabic page is caught',
   rules('<html lang="ar"><p>This paragraph was written in English and never translated for the reader at all.</p></html>').includes('language'), true);
 check('an English paragraph on a Turkish page is caught',
@@ -70,5 +70,30 @@ const res = scanDist(dir);
 check('the dist scan reads every page', res.files, 2);
 check('and fails on the one that is broken', res.findings.length > 0, true);
 check('naming the file that carries it', res.findings[0].path, 'ar/bad.html');
+
+
+// ---- two false positives the first real build found, now pinned -------------------
+// A product is called "Golden Rose Infinity Lash Volume&Length Mascara". The word is in a
+// title, beside other capitalised words, and is not a value nobody formatted.
+check('a product called Infinity is not a broken value',
+  scanPage('<html lang="ar"><p>Golden Rose Infinity Lash Volume&Length Mascara Black</p></html>', { path: 'b.html' }).map((f) => f.rule), []);
+check('but Infinity in running text is', scanPage('<html lang="tr"><p>Toplam tutar Infinity TL oldu</p></html>').map((f) => f.rule).includes('token'), true);
+// A Spanish listing page has no punctuation between its blocks, so the first version of
+// this gate read the whole page as one sentence and called Spanish copy English on 1,142
+// pages. The window is what makes it local.
+check('Spanish UI copy on a Spanish page is not English',
+  scanPage('<html lang="es"><p>Pregunta a Rubi Todas las ofertas 808 Filtrar Mejor coincidencia Mayor descuento Precio de menor a mayor Ömür Tam Yağlı Ayran 170 ml</p></html>').map((f) => f.rule), []);
+check('an English sentence on a Spanish page still is',
+  scanPage('<html lang="es"><p>We have no recorded date for this price, so check it in the store</p></html>').map((f) => f.rule).includes('language'), true);
+
+// ---- and the bug that finding led to --------------------------------------------
+// The two stale-price notes existed in three languages and fell back to English, so the
+// sentence above was on 1,142 Spanish, German, French, Persian, Urdu and Russian pages.
+const build = readFileSync('build.mjs', 'utf8');
+for (const lang of ['ru', 'de', 'fr', 'es', 'fa', 'ur']) {
+  const at = build.indexOf('Object.assign(STALE_ROW_T');
+  check(`${lang} now has its own stale-price note`, at > 0 && build.slice(at, at + 900).includes(`${lang}:`), true);
+}
+check('and its own no-date note', build.slice(build.indexOf('Object.assign(STALE_ROW_NODATE_T'), build.indexOf('Object.assign(STALE_ROW_NODATE_T') + 900).includes('es:'), true);
 
 console.log(`render gate: ${pass} checks passed`);
