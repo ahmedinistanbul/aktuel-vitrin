@@ -28,4 +28,10 @@ check('and the offer pages too',
 check('compare pages are limited to the languages they are built in',
   build.includes('const COMPARE_LANGS = LANGS.filter((l) => !TOP_ONLY.includes(l));'), true);
 
+// The five foreign compare hubs are still in the live sitemap on 26 Dec and still 301 to
+// /en/compare/: /de/compare/, /fr/compare/, /es/compare/, /fa/compare/, /ur/compare/.
+// They are compareHub routes, which the top-only rule lets through, so they need their own.
+check('the five top-only compare hubs stay out of the sitemap',
+  build.includes("if (route.kind === 'compareHub' && TOP_ONLY.includes(l)) continue;"), true);
+
 console.log(`sitemap languages: ${pass} checks passed`);

@@ -6567,6 +6567,12 @@ for (const route of routes) {
   const alts = langs.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${sitemapLink(l)}"/>`).join('\n');
   for (const l of langs) {
     if (route.kind === 'search' && route.lang !== l) continue;
+    // /de/compare/, /fr/compare/ and the other three top-only compare hubs answer 301 to
+    // /en/compare/. A sitemap that lists a redirect asks a search engine to index a URL
+    // that moves, so the hub stays out for those five languages even though the rest of
+    // their top-level pages are real and stay in. It is a compareHub route, not a
+    // compare page: the compare pages themselves are already limited to four languages.
+    if (route.kind === 'compareHub' && TOP_ONLY.includes(l)) continue;
     if (TOP_ONLY.includes(l) && !TOP_KINDS.has(route.kind) && !STORE_KIND(route)) continue;
     allUrls.push(`  <url>\n    <loc>${sitemapLink(l)}</loc>\n    <lastmod>${lastmodOf(route)}</lastmod>\n${alts}\n  </url>`);
   }
