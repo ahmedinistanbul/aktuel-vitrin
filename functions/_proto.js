@@ -789,6 +789,15 @@ export async function protoOffer(request, env, id, lang, plain) {
     // The comparison this offer belongs to, if any chain sells the same thing.
     const cmp = (await compareIndexOf(env, origin))[String(id)] || null;
     if (!o) return await goneToStore(env, origin, id, lang);
+    // The prose the build wrote for this offer (pipeline/offertext.mjs), one entry per
+    // sentence, in the language it was written in. That generator is Arabic today: its
+    // sentences and its audience line exist in Arabic only, and Arabic prose on a
+    // Turkish page would be worse than the short sentence the page already carries, so
+    // the other languages keep what they have. Absent file, absent key or a failed read
+    // means no section at all - the page is complete without it.
+    const offerParas = lang === 'ar'
+      ? (((await jsonFrom(env, origin, `/data/offertext-${shardNo}.json`)) || {})[String(id)] || [])
+      : [];
     const ui = (await jsonFrom(env, origin, '/data/offer-ui.json')) || { brand: {}, stores: {}, cats: {}, catLines: {} };
     await thumbsMap(env, origin);
 
@@ -985,6 +994,11 @@ main>h2{font-size:var(--t-xl)}
 .phist-note{font-size:var(--t-sm);margin:6px 0 0;color:var(--muted)}
 .phist-note.down{color:#0b6b4f}
 .phist-note.up{color:#b42318}
+/* The paragraphs the build writes from catalogue fields. Arabic body text needs a
+   taller line than the fact table: 1.75 rather than 1.45, and a lighter colour so it
+   reads as prose and not as another row of facts. */
+.pv-text{margin:16px 0 0;text-align:start}
+.pv-text p{color:#374151;font-size:var(--t-md);line-height:1.75;margin:0 0 10px}
 .altline{font-size:var(--t-md);margin:14px 0 0;line-height:1.55}
 .altline a{color:var(--brand);font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .altline .muted{color:var(--muted);font-size:var(--t-sm);white-space:nowrap}
@@ -1070,6 +1084,7 @@ ${head}
       ${catLabel ? `<div><dt>${esc(L.cat)}</dt><dd><a href="${esc(pathFor({ kind: 'cat', slug: o.category }, lang))}">${esc(catLabel)}</a></dd></div>` : ''}
       ${catLineLabel ? `<div><dt>${esc(L.catalog)}</dt><dd>${esc(catLineLabel)}</dd></div>` : ''}
     </dl>
+    ${offerParas.length ? `<section class="pv-text">${offerParas.map((p) => `<p>${esc(p)}</p>`).join('')}</section>` : ''}
     ${(() => {
       const h = o.hist;
       if (!h || !Array.isArray(h.points) || !h.points.length) return '';

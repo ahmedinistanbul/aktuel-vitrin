@@ -11,6 +11,7 @@ import { MF_CAT as MFCATS } from './pipeline/mfcats.mjs';
 import { largeImage, chainMaxWidth } from './pipeline/images.mjs';
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, rmSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
 import { fixBrandUnit, fixDiscount, brandFromTitle, brandKey } from './scripts/ingest/rowrules.mjs';
+import { offerText } from './pipeline/offertext.mjs';
 import { parseSize, unitPrice } from './pipeline/size.mjs';
 import { freshnessFromDisk } from './scripts/ingest/freshness.mjs';
 import { buildCompareRedirects, compareRedirectRules } from './scripts/compare-redirects.mjs';
@@ -5228,6 +5229,74 @@ const shardRows = enrichOfferRows(data.offers, { history: PRICE_FILES, today: PR
 writeFileSync('dist/data/shard-rows.json', JSON.stringify(shardRows.rows));
 console.log(`offer extras: ${shardRows.withHist} rows with price history, ${shardRows.withAlt} with a cheaper alternative`);
 execFileSync('node', ['scripts/shards.mjs', 'dist/data/shards', 'dist/data/shard-rows.json'], { stdio: 'inherit' });
+// The words on an offer page, written beside the shards instead of inside them: a shard
+// is cut to 120 KB so a Function can parse one per request, and half a kilobyte of prose
+// per row would double it. Each shard gets its own text file, fetched only when an offer
+// page is rendered from that shard.
+try {
+  const shardIndex = JSON.parse(readFileSync('dist/data/shards/index.json', 'utf8'));
+  const cmp = (() => { try { return JSON.parse(readFileSync('data/compare-keys.json', 'utf8')); } catch (e) { return {}; } })();
+  const idGroup = new Map();
+  for (const [k, v] of Object.entries(cmp)) for (const id of (v.ids || [])) idGroup.set(String(id), k);
+  const groupRows = new Map();
+  for (const o of data.offers) {
+    const g = idGroup.get(String(o.id)); if (!g) continue;
+    if (!groupRows.has(g)) groupRows.set(g, []);
+    groupRows.get(g).push(o);
+  }
+  const byStore = new Map();
+  const byBrand = new Map();
+  const catUnits = new Map();
+  for (const o of data.offers) {
+    byStore.set(o.store, (byStore.get(o.store) || 0) + 1);
+    if (o.brand) { const k = o.store + '|' + o.brand; byBrand.set(k, (byBrand.get(k) || 0) + 1); }
+    const u = o.unit_price && Number(o.unit_price.value);
+    if (u) { if (!catUnits.has(o.category)) catUnits.set(o.category, new Map()); const m = catUnits.get(o.category); const unit = o.unit_price.unit; if (!m.has(unit)) m.set(unit, []); m.get(unit).push(u); }
+  }
+  const catMedian = new Map();
+  for (const [c, units] of catUnits) {
+    const best = [...units.entries()].sort((a, b) => b[1].length - a[1].length)[0];
+    if (!best || best[1].length < 20) continue;
+    const sorted = [...best[1]].sort((a, b) => a - b);
+    catMedian.set(c, { unit: best[0], value: sorted[Math.floor(sorted.length / 2)] });
+  }
+  const hist = new Map();
+  for (const f of PRICE_FILES) for (const r of (f.rows || [])) {
+    const id = String(r.id || ''); if (!id) continue;
+    if (!hist.has(id)) hist.set(id, []);
+    hist.get(id).push({ date: r.day || f.day || '', price: Number(r.price) });
+  }
+  const storeNames = (() => { try { return JSON.parse(readFileSync('data/chains.json', 'utf8')); } catch (e) { return {}; } })();
+  const perShard = new Map();
+  let written = 0; let words = 0;
+  for (const o of data.offers) {
+    const n = shardIndex[String(o.id)];
+    if (n == null) continue;
+    const group = idGroup.get(String(o.id));
+    const others = group ? (groupRows.get(group) || []).filter((x) => x.store !== o.store && Number(x.price) > 0) : [];
+    const med = catMedian.get(o.category);
+    const t = offerText(o, {
+      storeName: (storeNames[o.store] && storeNames[o.store].name) || o.store,
+      catName: null,
+      otherChains: others.map((x) => ({ store: (storeNames[x.store] && storeNames[x.store].name) || x.store, price: Number(x.price) })),
+      othersCount: others.length,
+      history: hist.get(String(o.id)) || [],
+      catMedianUnit: med && (!o.unit_price || med.unit === o.unit_price.unit) ? med.value : null,
+      brandCount: o.brand ? (byBrand.get(o.store + '|' + o.brand) || 0) : 0,
+      catCount: byStore.get(o.store) || 0,
+      readDate: o.read_at || data.generated_at,
+    });
+    if (!t.paragraphs.length) continue;
+    if (!perShard.has(n)) perShard.set(n, {});
+    perShard.get(n)[String(o.id)] = t.paragraphs;
+    written++; words += t.words;
+  }
+  for (const [n, map] of perShard) writeFileSync(`dist/data/offertext-${n}.json`, JSON.stringify(map));
+  console.log(`offer text: ${written} rows across ${perShard.size} shard file(s), ${Math.round(words / Math.max(1, written))} words on average`);
+} catch (e) {
+  // Text is an addition to the page, not a reason to fail a build.
+  console.log('offer text: skipped (' + (e && e.message) + ')');
+}
 const SHARDS_READY = existsSync('dist/data/shards/index.json');
 if (!SHARDS_READY) console.log('offer pages: no shard set was written, writing the documents as before');
 

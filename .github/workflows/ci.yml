@@ -192,5 +192,10 @@ jobs:
       - name: The paginated pages match page 1
         run: node scripts/tests/paginated.test.mjs
 
+      # The offer page's prose, written by the build from catalogue fields and read by the
+      # edge function. The generator existed on 26 Dec and nothing published it.
+      - name: The offer page's words reach it
+        run: node scripts/tests/offertext.test.mjs
+
 
 
