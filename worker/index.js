@@ -14,7 +14,7 @@ import { handleAlerts, handleAdminAlerts, sendOutbox } from './alerts.js';
 import { moneyTR } from '../pipeline/money.mjs';
 // First-party traffic counting: the collector the Pages middleware posts to, the read
 // the admin panel shows, and the retention sweep the cron runs.
-import { collectTraffic, trafficSummary, pruneTraffic, Traffic } from './traffic.js';
+import { collectTraffic, collectEvent, trafficSummary, pruneTraffic, Traffic } from './traffic.js';
 // The Durable Object the counts live in, exported from the entry module as wrangler
 // requires for a class declared in another file.
 export { Traffic };
@@ -1857,6 +1857,9 @@ export default {
     // A page view, counted on the server. Answers 204 immediately and writes in the
     // background: see worker/traffic.js.
     if (u.pathname === '/api/collect') return collectTraffic(req, env, ctx);
+    // A named event from the page itself - today only the discount chips. Same first-party
+    // counter, same daily-salted hash, no cookie: see worker/traffic.js.
+    if (u.pathname === '/api/event') return collectEvent(req, env, ctx);
     if (u.pathname === '/api/alerts' || u.pathname.startsWith('/api/alerts/')) return handleAlerts(req, env, u);
     // The admin's own view of them sits in front of the /admin catch-all below.
     if (u.pathname === '/admin/alerts') return handleAdminAlerts(req, env, u);

@@ -307,6 +307,11 @@ jobs:
       - name: Filter count tests
         run: node scripts/tests/filtercounts.test.mjs
 
+      # One event, six chips, no cookie: the client, the Worker's allowlist and the
+      # privacy sentence in all nine languages have to agree.
+      - name: Filter event tests
+        run: node scripts/tests/filterevent.test.mjs
+
       # What the grid is allowed to show: a saving line or a named reason, counted on the
       # catalogue this run is about to publish.
       - name: Discount rule tests

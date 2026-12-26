@@ -399,8 +399,26 @@
       state.cat = b.getAttribute('data-f-cat'); syncChips(); render(true);
     });
   });
+  // One event per chip press, counted on our own server: no cookie, no third party, and
+  // nothing that names a person (see /privacy/). sendBeacon so a tap never waits on the
+  // network; fetch keepalive where it is missing. A counter that can break a filter is
+  // worse than no counter, so nothing here is allowed to throw.
+  function countFilter(v) {
+    try {
+      var body = JSON.stringify({ e: 'filter', v: v == null ? '' : v, l: LANG });
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon('/api/event', new Blob([body], { type: 'application/json' }));
+      } else {
+        fetch('/api/event', { method: 'POST', headers: { 'content-type': 'application/json' }, body: body, keepalive: true }).catch(function () {});
+      }
+    } catch (e) { /* a counter never breaks a filter */ }
+  }
   document.querySelectorAll('[data-f-disc]').forEach(function (b) {
-    b.addEventListener('click', function () { state.disc = b.getAttribute('data-f-disc'); syncChips(); render(true); });
+    b.addEventListener('click', function () {
+      state.disc = b.getAttribute('data-f-disc');
+      countFilter(state.disc);
+      syncChips(); render(true);
+    });
   });
   document.querySelectorAll('[data-f-price]').forEach(function (b) {
     b.addEventListener('click', function () { state.price = b.getAttribute('data-f-price'); syncChips(); render(true); });

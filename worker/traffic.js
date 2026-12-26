@@ -32,6 +32,11 @@ export function dayOf(ts) {
   return new Date(Number(ts) + DAY_SHIFT_MS).toISOString().slice(0, 10);
 }
 
+// The chips, by name and value, with the number of distinct visitors behind each: a
+// press count alone cannot tell one person pressing six chips from six people pressing
+// one, and "does anyone use this filter" is a question about people.
+const EVENTS = `SELECT name, value, COUNT(*) AS presses, COUNT(DISTINCT vid) AS uniques
+  FROM events WHERE day >= ? GROUP BY name, value ORDER BY presses DESC`;
 const SEARCH = /(^|\.)(google|bing|yandex|duckduckgo|brave|ecosia|qwant|startpage|search|yahoo)\.[a-z.]+$/i;
 const WHATSAPP = /(^|\.)(whatsapp\.com|wa\.me|whatsapp\.net)$/i;
 
@@ -128,6 +133,8 @@ export function summarize(q, { days = 30, today = dayOf(Date.now()) } = {}) {
     offers: (q.offers || []).map((r) => ({ path: r.path, views: Number(r.c) || 0 })),
     sources: (q.sources || []).map((r) => ({ source: r.source, views: Number(r.c) || 0 })),
     langs: (q.langs || []).map((r) => ({ lang: r.lang, views: Number(r.c) || 0 })),
+    // Every named event, with its presses and the people behind them.
+    events: (q.events || []).map((r) => ({ name: r.name, value: r.value, presses: Number(r.presses) || 0, uniques: Number(r.uniques) || 0 })),
     note: 'counted here, on this server: no cookie, no third-party script. Cloudflare Web Analytics counts separately and its numbers will differ.',
   };
 }
@@ -145,6 +152,12 @@ export class Traffic {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS hits (
       day TEXT NOT NULL, ts INTEGER NOT NULL, vid TEXT NOT NULL,
       path TEXT NOT NULL, kind TEXT NOT NULL, lang TEXT NOT NULL, source TEXT NOT NULL)`);
+    // One row per named event a visitor causes: the discount chips, and whatever is added
+    // next. Same shape as a hit, and the same hashed visitor id, so "how many people used
+    // it" is answerable without storing anything that names a person.
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS events (
+      day TEXT NOT NULL, ts INTEGER NOT NULL, vid TEXT NOT NULL,
+      name TEXT NOT NULL, value TEXT NOT NULL, lang TEXT NOT NULL)`);
     this.sql.exec('CREATE TABLE IF NOT EXISTS salts (day TEXT PRIMARY KEY, salt TEXT NOT NULL)');
     this.ready = true;
   }
@@ -176,6 +189,17 @@ export class Traffic {
       );
       return new Response(null, { status: 204 });
     }
+    if (url.pathname === '/event') {
+      const body = await request.json().catch(() => null);
+      if (!body || !body.name) return new Response('no', { status: 204 });
+      const day = body.day || dayOf(body.ts || Date.now());
+      const vid = await visitorId(this.saltFor(day), { ip: body.ip, ua: body.ua, lang: body.lang });
+      this.sql.exec(
+        'INSERT INTO events (day, ts, vid, name, value, lang) VALUES (?, ?, ?, ?, ?, ?)',
+        day, Number(body.ts) || Date.now(), vid, String(body.name).slice(0, 40), String(body.value || '').slice(0, 20), String(body.lang || 'ar').slice(0, 5),
+      );
+      return new Response(null, { status: 204 });
+    }
     if (url.pathname === '/summary') {
       const days = Number(url.searchParams.get('days')) || 30;
       const since = dayOf(Date.now() - days * 86400000);
@@ -190,11 +214,13 @@ export class Traffic {
         sources: rows(SOURCES, since),
         langs: rows(LANGS, since),
         today: rows(TODAY, today),
+        events: rows(EVENTS, since),
       }, { days, today }));
     }
     if (url.pathname === '/prune') {
       const cutoff = dayOf(Date.now() - KEEP_DAYS * 86400000);
       this.sql.exec('DELETE FROM hits WHERE day < ?', cutoff);
+      this.sql.exec('DELETE FROM events WHERE day < ?', cutoff);
       return Response.json({ ok: true });
     }
     return new Response('no', { status: 404 });
@@ -227,6 +253,45 @@ export async function collectTraffic(req, env, ctx) {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(hit),
+    }).catch(() => { /* a counter never breaks anything */ });
+    if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(write);
+    else await write;
+  } catch (e) { /* a counter never breaks anything */ }
+  return noContent();
+}
+
+// The discount chips: one event, six values. '' is the chip that clears the filter, and it
+// is worth counting too - a visitor who presses "with a discount" and then clears it has
+// told us the filter did not help them.
+//
+// The allowlist is the whole schema. An unknown name or value is not stored, so a stray
+// request cannot invent a metric, and the row keeps only the chip, the language and the
+// daily-salted visitor hash - never an address, a page, or a session.
+export const FILTER_VALUES = ['', 'any', 'card', '20', '30', '50'];
+export function eventRow(body, { ts = Date.now(), ip = '', ua = '' } = {}) {
+  if (!body || String(body.e || '') !== 'filter') return null;
+  const value = String(body.v == null ? '' : body.v);
+  if (!FILTER_VALUES.includes(value)) return null;
+  return { ts, day: dayOf(ts), name: 'filter', value, lang: String(body.l || 'ar').slice(0, 5), ip, ua };
+}
+
+// POST /api/event. Same contract as the page counter: 204 first, write in the background,
+// and nothing in here can reach the visitor.
+export async function collectEvent(req, env, ctx) {
+  const noContent = () => new Response(null, { status: 204 });
+  try {
+    if (!env || !env.TRAFFIC) return noContent();
+    if (req.method !== 'POST') return noContent();
+    const body = await req.json().catch(() => null);
+    const row = eventRow(body, {
+      ip: req.headers.get('cf-connecting-ip') || req.headers.get('x-v-ip') || '',
+      ua: (req.headers.get('x-v-ua') || req.headers.get('user-agent') || '').slice(0, 300),
+    });
+    if (!row) return noContent();
+    const write = stubOf(env).fetch('https://traffic/event', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(row),
     }).catch(() => { /* a counter never breaks anything */ });
     if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(write);
     else await write;
