@@ -525,6 +525,26 @@ function checkUnreadable(dist) {
   });
 }
 
+// ---- 9. structured data that parses ----------------------------------------
+// A malformed ld+json block is invisible on the page and a hard error to a search engine,
+// and a Product snippet error is worse than no snippet at all. Every block on every page
+// is parsed here, so a title carrying a quote or a tag can never ship a broken graph.
+function checkJsonLd(dist) {
+  const bad = [];
+  let blocks = 0;
+  for (const page of htmlPages(dist)) {
+    const h = readFileSync(page, 'utf8');
+    for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+      blocks++;
+      try { JSON.parse(m[1]); } catch (e) { bad.push(`${page.replace(/^dist\/?/, '/')}: ${e.message}`); }
+    }
+  }
+  report('json-ld', bad.length === 0, {
+    note: `${blocks} block(s) over ${htmlPages(dist).length} page(s), ${bad.length} that do not parse`,
+    examples: bad.slice(0, 10),
+  });
+}
+
 const dist = process.argv[2] || 'dist';
 if (!existsSync(dist)) { console.error(`visitor gate: no ${dist}/ to check`); process.exit(2); }
 const root = process.cwd();
@@ -536,5 +556,6 @@ checkSentences(dist);
 checkCategories(dist);
 checkLabels(dist);
 checkUnreadable(dist);
+checkJsonLd(dist);
 console.log(`visitor gate: ${out.checks.length} checks, ${out.failures} failed`);
 process.exit(out.failures ? 1 : 0);

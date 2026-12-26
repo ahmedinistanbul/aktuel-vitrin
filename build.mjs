@@ -2831,6 +2831,51 @@ function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead
   // keeps the stylesheet it was built with until its own stage lands.
   const MODERN = ['home', 'store', 'cat', 'search', 'best', 'deals', 'page', 'stores', 'compareHub'].includes(route.kind);
   const linkIn = (l) => (route.kind === 'search' ? staplePath(route.q, l) : pathFor(route, l));
+  // The cards are on the page and the structured data said nothing about them: a listing
+  // page declared a WebSite and an Organization, and not one product. An ItemList of the
+  // first twenty cards is what the page is, and it is what lets a search engine read a
+  // page of products as a page of products. A comparison page gets the same list from
+  // its own group - the one page that answers "which chains sell this, at what price" had
+  // no structured data at all.
+  const ITEM_LIST = (() => {
+    const ld = (obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
+    const item = (o, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: o.title,
+      url: `${SITE}/${lang}/offer/${o.id}/`,
+      offers: {
+        '@type': 'Offer',
+        price: Number(o.price).toFixed(2),
+        priceCurrency: 'TRY',
+        availability: 'https://schema.org/InStock',
+        url: `${SITE}/${lang}/offer/${o.id}/`,
+      },
+    });
+    const list = (rows) => {
+      const clean = (rows || []).filter((o) => o && o.id && Number(o.price) > 0).slice(0, 20);
+      if (clean.length < 2) return '';
+      return ld({ '@context': 'https://schema.org', '@type': 'ItemList', numberOfItems: clean.length, itemListElement: clean.map(item) });
+    };
+    if (['home', 'store', 'cat', 'best', 'deals'].includes(route.kind)) return list(offers);
+    if (route.kind === 'compare') return list((COMPARE_BY_SLUG.get(route.slug) || { offers: [] }).offers);
+    if (route.kind === 'compareHub') {
+      const groups = [...COMPARE_BY_SLUG.values()].slice(0, 20);
+      if (groups.length < 2) return '';
+      return ld({
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        numberOfItems: groups.length,
+        itemListElement: groups.map((g, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: (g.offers && g.offers[0] && g.offers[0].title) || g.slug,
+          url: SITE + pathFor({ kind: 'compare', slug: g.slug }, lang),
+        })),
+      });
+    }
+    return '';
+  })();
   // The languages this page exists in. A comparison page is built only for the languages
   // that carry deep routes, so the switcher and the hreflang block named five languages
   // whose page is a 404. One predicate, derived from LANGS and TOP_ONLY, so a language
@@ -2974,6 +3019,7 @@ ${isHome ? '<link rel="stylesheet" href="' + asset('chat.css') + '">' : ''}
 ${ICON_LINKS}
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"${esc(BRAND[lang])}","url":"${esc(SITE)}","inLanguage":["ar","en","tr","ru"],"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"${esc(SITE)}/search/{search_term_string}/"},"query-input":"required name=search_term_string"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"${esc(BRAND[lang])}","url":"${esc(SITE)}","logo":"${esc(SITE)}/apple-touch-icon.png"}</script>
+${ITEM_LIST}
 ${scope === 'searchIndex' || scope === 'search' ? `<script>(function(){var q='';try{q=(new URLSearchParams(location.search).get('q')||'').trim();}catch(e){}if(!q){var m=/\\/search\\/(.+)$/.exec(location.pathname.replace(/\\/+$/,''));if(m){try{q=decodeURIComponent(m[1]);}catch(e){q=m[1];}}}
 if(!q)return;var f=function(v){return String(v==null?'':v).toLowerCase().replace(/\u0131/g,'i').replace(/\u0130/g,'i').replace(/\u015f/g,'s').replace(/\u011f/g,'g').replace(/\u00fc/g,'u').replace(/\u00f6/g,'o').replace(/\u00e7/g,'c').replace(/\u00e2/g,'a').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\u0600-\u06FF\u0400-\u04FF]+/g,' ').trim();};
 var t=f(q).split(' ')[0]||'_';var c=t.charAt(0)||'_';var cp=c.codePointAt(0);var b=/[a-z0-9]/.test(c)?c:(cp>=0x600&&cp<=0x6ff?'ar':(cp>=0x400&&cp<=0x4ff?'ru':'_'));
