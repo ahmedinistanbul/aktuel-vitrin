@@ -4,6 +4,10 @@
 // hour on them, then died at the build step with nothing deployed. The picture step now
 // retries once and gives up, and this test proves both halves without a network: a fetch
 // that answers 403 is called twice, counted as a failure, and the step still resolves.
+// The workflow runs a no-sharp step earlier in the same job, and AV_NO_SHARP in the
+// environment sends buildThumbs down the path that copies nothing and fetches nothing:
+// the stub was never called and the test measured its own setup. Cleared here.
+delete process.env.AV_NO_SHARP;
 import { buildThumbs } from '../thumbs.mjs';
 
 let failures = 0;
