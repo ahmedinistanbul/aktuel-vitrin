@@ -382,11 +382,16 @@ export async function protoCategory(request, env, slug, lang, pageNo, plain) {
       // The chunk row carries its picture, so a category page needs no second lookup.
       // The manifest stays as the fallback for a chunk written before the field existed.
       const thumb = o.th || THUMBS_JSON[String(o.id)] || '';
-      const img = thumb ? '/assets/thumbs/' + thumb : '';
+      // A row whose picture the build never copied carries the catalogue's own image URL
+      // and shows it, the way the built page 1 does. Measured on 26 Dec: 17,017 of 24,469
+      // rows have no local copy, and page 2 of a store was rendering 40 cards with no
+      // picture at all while page 1 of the same store had all 40. A row with neither a
+      // local copy nor an image gets the neutral tile, never an empty box.
+      const img = thumb ? '/assets/thumbs/' + thumb : (o.i || '/assets/ph.svg');
       const href = lang === 'ar' ? offerPath(o.id) : `/${lang}/offer/${encodeURIComponent(o.id)}/`;
       const was = o.w != null && Number(o.w) > Number(o.p) ? `<s>${esc(money(o.w))}</s>` : '';
       const off = o.d ? `<span class="pv-off">%${String(o.d).replace('.', ',')}</span>` : '';
-      return `<li class="pv-card"><a href="${esc(href)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" width="420" height="420">` : ''}<b>${esc(o.t)}</b><span class="pv-price">${esc(money(o.p))} ${was} ${off}</span><span class="pv-store">${esc(storeName(o.s))}</span></a></li>`;
+      return `<li class="pv-card"><a href="${esc(href)}">${img ? `<img src="${esc(img)}" alt="${esc(o.t)}" loading="lazy" width="420" height="420">` : ''}<b>${esc(o.t)}</b><span class="pv-price">${esc(money(o.p))} ${was} ${off}</span><span class="pv-store">${esc(storeName(o.s))}</span></a></li>`;
     }).join('');
 
     const nav = [];
@@ -510,11 +515,16 @@ export async function protoList(request, env, lang, pageNo, plain) {
       // The chunk row carries its picture, so a store page needs no second lookup.
       // The manifest stays as the fallback for a chunk written before the field existed.
       const thumb = o.th || THUMBS_JSON[String(o.id)] || '';
-      const img = thumb ? '/assets/thumbs/' + thumb : '';
+      // A row whose picture the build never copied carries the catalogue's own image URL
+      // and shows it, the way the built page 1 does. Measured on 26 Dec: 17,017 of 24,469
+      // rows have no local copy, and page 2 of a store was rendering 40 cards with no
+      // picture at all while page 1 of the same store had all 40. A row with neither a
+      // local copy nor an image gets the neutral tile, never an empty box.
+      const img = thumb ? '/assets/thumbs/' + thumb : (o.i || '/assets/ph.svg');
       const href = lang === 'ar' ? offerPath(o.id) : `/${lang}/offer/${encodeURIComponent(o.id)}/`;
       const was = o.w != null && Number(o.w) > Number(o.p) ? `<s>${esc(money(o.w))}</s>` : '';
       const off = o.d ? `<span class="pv-off">%${String(o.d).replace('.', ',')}</span>` : '';
-      return `<li class="pv-card"><a href="${esc(href)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" width="420" height="420">` : ''}<b>${esc(o.t)}</b><span class="pv-price">${esc(money(o.p))} ${was} ${off}</span><span class="pv-store">${esc(storeName(o.s))}</span></a></li>`;
+      return `<li class="pv-card"><a href="${esc(href)}">${img ? `<img src="${esc(img)}" alt="${esc(o.t)}" loading="lazy" width="420" height="420">` : ''}<b>${esc(o.t)}</b><span class="pv-price">${esc(money(o.p))} ${was} ${off}</span><span class="pv-store">${esc(storeName(o.s))}</span></a></li>`;
     }).join('');
 
     const nav = [];
@@ -661,11 +671,16 @@ export async function protoStore(request, env, storeId, lang, pageNo, plain) {
       // The chunk row carries its picture, so a store page needs no second lookup.
       // The manifest stays as the fallback for a chunk written before the field existed.
       const thumb = o.th || THUMBS_JSON[String(o.id)] || '';
-      const img = thumb ? '/assets/thumbs/' + thumb : '';
+      // A row whose picture the build never copied carries the catalogue's own image URL
+      // and shows it, the way the built page 1 does. Measured on 26 Dec: 17,017 of 24,469
+      // rows have no local copy, and page 2 of a store was rendering 40 cards with no
+      // picture at all while page 1 of the same store had all 40. A row with neither a
+      // local copy nor an image gets the neutral tile, never an empty box.
+      const img = thumb ? '/assets/thumbs/' + thumb : (o.i || '/assets/ph.svg');
       const href = lang === 'ar' ? offerPath(o.id) : `/${lang}/offer/${encodeURIComponent(o.id)}/`;
       const was = o.w != null && Number(o.w) > Number(o.p) ? `<s>${esc(money(o.w))}</s>` : '';
       const off = o.d ? `<span class="pv-off">%${String(o.d).replace('.', ',')}</span>` : '';
-      return `<li class="pv-card"><a href="${esc(href)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" width="420" height="420">` : ''}<b>${esc(o.t)}</b><span class="pv-price">${esc(money(o.p))} ${was} ${off}</span><span class="pv-store">${esc(storeName(o.s))}</span></a></li>`;
+      return `<li class="pv-card"><a href="${esc(href)}">${img ? `<img src="${esc(img)}" alt="${esc(o.t)}" loading="lazy" width="420" height="420">` : ''}<b>${esc(o.t)}</b><span class="pv-price">${esc(money(o.p))} ${was} ${off}</span><span class="pv-store">${esc(storeName(o.s))}</span></a></li>`;
     }).join('');
 
     const nav = [];

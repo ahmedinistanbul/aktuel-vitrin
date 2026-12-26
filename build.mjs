@@ -24,6 +24,7 @@ import { enrich as enrichOfferRows } from './scripts/offerextras.mjs';
 import { perUnitOf, sameProductElsewhere as sameProductIn } from './scripts/unitprice.mjs';
 import { topTerms, termSlug } from './scripts/searchterms.mjs';
 import { CATEGORIES, CAT_BY_SLUG, normalizeCategory } from './pipeline/taxonomy.mjs';
+import { chunkRow } from './pipeline/chunkrow.mjs';
 import STAPLES from './pipeline/staples.mjs';
 import { createRequire } from 'node:module';
 import { gunzipSync } from 'node:zlib';
@@ -5562,7 +5563,7 @@ const CAT_CHUNK = 500;
 const catCounts = {};
 for (const slug of Object.keys(CAT_BY_SLUG)) {
   const rows = sortOffers(data.offers.filter((o) => o.category === slug))
-    .map((o) => ({ id: o.id, t: o.title, p: o.price, w: o.old_price ?? null, d: o.discount_pct ?? null, s: o.store, u: o.unit || '', z: o.size_text || '', th: thumbFileOf(o) || '' }));
+    .map((o) => (chunkRow(o, thumbFileOf(o), isPlaceholderPic(o.image) || BAD_PIC.has(String(o.id)))));
   catCounts[slug] = rows.length;
   for (let i = 0; i * CAT_CHUNK < rows.length; i += 1) {
     writeFileSync(`dist/data/idx/cat-${slug}-${i}.json`, JSON.stringify(rows.slice(i * CAT_CHUNK, (i + 1) * CAT_CHUNK)));
@@ -5578,7 +5579,7 @@ const STORE_CHUNK = 500;
 const storeCounts = {};
 for (const st of ACTIVE_STORES()) {
   const rows = sortOffers(data.offers.filter((o) => o.store === st.id))
-    .map((o) => ({ id: o.id, t: o.title, p: o.price, w: o.old_price ?? null, d: o.discount_pct ?? null, s: o.store, u: o.unit || '', z: o.size_text || '', th: thumbFileOf(o) || '' }));
+    .map((o) => (chunkRow(o, thumbFileOf(o), isPlaceholderPic(o.image) || BAD_PIC.has(String(o.id)))));
   storeCounts[st.id] = rows.length;
   for (let i = 0; i * STORE_CHUNK < rows.length; i += 1) {
     writeFileSync(`dist/data/idx/store-${st.id}-${i}.json`, JSON.stringify(rows.slice(i * STORE_CHUNK, (i + 1) * STORE_CHUNK)));
@@ -5589,7 +5590,7 @@ writeFileSync('dist/data/idx/stores.json', JSON.stringify(storeCounts));
 // The global list paginates the same way: /page/2/ is a slice of one index, not a file.
 const LIST_CHUNK = 500;
 const listRows = sortOffers(data.offers)
-  .map((o) => ({ id: o.id, t: o.title, p: o.price, w: o.old_price ?? null, d: o.discount_pct ?? null, s: o.store, u: o.unit || '', z: o.size_text || '', th: thumbFileOf(o) || '' }));
+  .map((o) => (chunkRow(o, thumbFileOf(o), isPlaceholderPic(o.image) || BAD_PIC.has(String(o.id)))));
 for (let i = 0; i * LIST_CHUNK < listRows.length; i += 1) {
   writeFileSync(`dist/data/idx/all-${i}.json`, JSON.stringify(listRows.slice(i * LIST_CHUNK, (i + 1) * LIST_CHUNK)));
 }
