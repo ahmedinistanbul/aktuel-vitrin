@@ -1434,6 +1434,19 @@ async function compareByStore(env, question, lang) {
 }
 
 let CHAT_MEMO = null;
+// The published catalogue (KV offers:v1, the same file the site serves), kept per
+// isolate so a page load does not parse it again. It is the authority for "what the site
+// publishes": the chat pack beside it is a deduped view and must never answer for it.
+let CATALOGUE_MEMO = null;
+async function loadCatalogue(env) {
+  try {
+    const snap = await env.DEALS.get('offers:v1', 'json');
+    if (!snap || !Array.isArray(snap.offers) || !snap.offers.length) return null;
+    if (CATALOGUE_MEMO && CATALOGUE_MEMO.at === snap.generated_at && CATALOGUE_MEMO.n === snap.offers.length) return CATALOGUE_MEMO.snap;
+    CATALOGUE_MEMO = { at: snap.generated_at, n: snap.offers.length, snap };
+    return snap;
+  } catch (e) { return null; }
+}
 async function loadChat(env) {
   try {
     const key = await env.DEALS.get(IDX_POINTER, 'text');
@@ -1864,9 +1877,13 @@ export default {
     // The admin's own view of them sits in front of the /admin catch-all below.
     if (u.pathname === '/admin/alerts') return handleAdminAlerts(req, env, u);
     if (u.pathname === '/api/offers.json' || u.pathname === '/data/offers.json') {
-      // The same packed catalogue the chat reads: this route answered 503 to every
-      // request because it parsed the whole snapshot first.
-      const snap = await loadChat(env);
+      // The published catalogue, not the chat's packed one. The pack is deduped for the
+      // chat - two rows for the same product in the same store collapse - and this route
+      // served that deduped array as if it were the catalogue: on 26 Dec the site
+      // published 24,469 offers and this route answered 23,659, so 810 offers (ikea and
+      // karaca among them) were on the site and invisible to the search box and to every
+      // filter chip. A shopper looking for a product we publish must find it.
+      const snap = (await loadCatalogue(env)) || (await loadChat(env));
       const headers = { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300' };
       const qp = u.searchParams;
       const asked = ['page', 'per_page', 'store', 'cat', 'q'].some((k) => qp.has(k));

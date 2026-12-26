@@ -1792,6 +1792,23 @@ await step('verify', async () => {
   if (liveStamp !== builtStamp || livePage !== builtPage) {
     throw new Error(`the live page is not this build: live data-build ${liveStamp || '(none)'} / page ${livePage || '(none)'}, built ${builtStamp} / ${builtPage}`);
   }
+  // The API is what the site's own search box and filter chips read, and on 26 Dec it
+  // answered 23,659 offers while the site published 24,469: 810 offers were on the site
+  // and invisible to search and to every filter. A catalogue that disagrees with itself
+  // is a shopper who cannot find what we publish, so the run fails when the two counts
+  // differ. KV is eventually consistent, so it waits the same window as the checks above.
+  const API_URL = 'https://aktuel-vitrin-api.ahmedinistanbul.workers.dev';
+  let apiTotal = -1;
+  for (let i = 0; i < 12; i++) {
+    if (i) await new Promise((r) => setTimeout(r, 5000));
+    try {
+      const r = await fetch(API_URL + '/api/offers.json?cb=' + Date.now(), { cache: 'no-store', headers: { 'cache-control': 'no-cache' } });
+      const j = await r.json();
+      apiTotal = Array.isArray(j.offers) ? j.offers.length : -1;
+      if (apiTotal === built) break;
+    } catch (e) { apiTotal = -1; }
+  }
+  if (apiTotal !== built) throw new Error(`the API serves ${apiTotal} offers but the site publishes ${built}: the search and the filters would miss ${built - apiTotal} of them`);
   const idx = await probe('/data/idx/w-s.json?build-check=' + Date.now());
   if (idx.status !== 200) throw new Error(`the search index answered ${idx.status}`);
   let idxOk = false;
