@@ -12,7 +12,7 @@ import { readFileSync, writeFileSync, existsSync, appendFileSync, readdirSync, s
 import { execFileSync, spawnSync } from 'node:child_process';
 import { evaluateFloors } from './chainfloors.mjs';
 import { imageGuard } from './pictures.mjs';
-import { changedUrls, submitIndexNow, INDEXNOW_KEY } from './indexnow.mjs';
+import { changedUrls, submitWithRetry, INDEXNOW_KEY } from './indexnow.mjs';
 import { assetGate } from './assetgate.mjs';
 import { gunzipSync } from 'node:zlib';
 import { normalizeCategory, CATEGORIES } from '../pipeline/taxonomy.mjs';
@@ -1847,11 +1847,17 @@ await step('indexnow', async () => {
   if (!urls.length) return 'nothing changed since the previous catalogue';
   let res;
   try {
-    res = await submitIndexNow(urls);
+    res = await submitWithRetry(urls);
   } catch (e) {
     return `${urls.length} of ${total} changed URL(s) could not be sent (${e.message}); the deploy stands`;
   }
-  return `${res.sent} of ${total} changed URL(s) sent, status ${res.status}${capped ? ', capped at the protocol limit' : ''}${res.ok ? '' : ' (not accepted; the deploy stands)'}`;
+  // What was sent, what came back, and what the endpoint said when it said no: on 26 Dec
+  // the line carried "status 403" and nothing else, so the reason had to be guessed at.
+  const how = res.batches
+    ? `${res.sent} of ${total} accepted in ${res.batches} batch(es) of ${res.batchSize}, statuses ${res.batchStatuses.join(',')}`
+    : `${res.sent} of ${total} changed URL(s) sent, status ${res.status}${res.retried ? ' (after one retry a minute later)' : ''}`;
+  const why = res.ok ? '' : `; refused: ${String(res.answer || 'no answer').slice(0, 200)}; first URL ${(res.sample || [])[0] || 'none'}; the deploy stands`;
+  return `${how}${capped ? ', capped at the protocol limit' : ''}${why}`;
 });
 
 // The status push is a function, not just a step: a run that fails after it has

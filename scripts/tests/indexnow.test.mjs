@@ -1,7 +1,7 @@
 // IndexNow is a publish step, so both halves are proved here: which URLs it picks (the
 // changed ones, never the whole catalogue) and what it does with the endpoint's answer.
 import assert from 'node:assert/strict';
-import { changedUrls, submitIndexNow, keyFile, INDEXNOW_KEY, MAX_URLS, SITE } from '../indexnow.mjs';
+import { changedUrls, submitIndexNow, submitWithRetry, keyFile, INDEXNOW_KEY, MAX_URLS, SITE } from '../indexnow.mjs';
 
 let pass = 0;
 const check = (name, got, want) => { assert.deepEqual(got, want, name); pass++; };
@@ -56,5 +56,44 @@ await submitIndexNow([`${SITE}/tr/offer/bim-1/`], { fetchImpl: async (url, init)
 check('the body names host, key, keyLocation and the URLs',
   [seen.body.host, seen.body.key, seen.body.keyLocation, seen.body.urlList.length],
   ['oferta.com.tr', INDEXNOW_KEY, `${SITE}/${INDEXNOW_KEY}.txt`, 1]);
+
+// 9. What the endpoint answered, not only that it said no. On 26 Dec the run reported
+//    "status 403" and the reason had to be guessed; the answer carries it, and the first
+//    five URLs say which request it was about.
+const answerFake = (status, text) => async () => ({ status, text: async () => text });
+const refused = await submitIndexNow([`${SITE}/tr/offer/bim-1/`, `${SITE}/tr/offer/bim-2/`], {
+  fetchImpl: answerFake(403, '{"error":"Too many URLs"}\n'),
+});
+check('the answer is kept', refused.answer, '{"error":"Too many URLs"} ');
+check('and the first five URLs are kept', refused.sample.length, 2);
+
+// 10. One retry after a minute, then batches of a thousand. Measured 26 Dec: 2,000 URLs
+//     came back 403 while 1,000 came back 200 in the same test.
+let waits = [];
+const okAfterWait = await submitWithRetry(['u1', 'u2'], {
+  fetchImpl: (() => { let n = 0; return async () => (++n === 1 ? { status: 403, text: async () => 'no' } : { status: 200, text: async () => 'ok' }); })(),
+  sleep: async (ms) => { waits.push(ms); },
+});
+check('a refusal is retried once', [okAfterWait.attempts, okAfterWait.retried, okAfterWait.ok], [2, true, true]);
+check('and the wait is a minute', waits, [60000]);
+
+let sentSizes = [];
+const big = Array.from({ length: 2500 }, (_, i) => `${SITE}/tr/offer/bim-${i}/`);
+const batched = await submitWithRetry(big, {
+  fetchImpl: async (url, init) => {
+    const n = JSON.parse(init.body).urlList.length;
+    sentSizes.push(n);
+    return n > 1000 ? { status: 403, text: async () => 'too many' } : { status: 200, text: async () => 'ok' };
+  },
+  sleep: async () => {},
+});
+check('a refusal that survives the retry is split into thousands',
+  [sentSizes[0], sentSizes[1], sentSizes.slice(2)], [2500, 2500, [1000, 1000, 500]]);
+check('and the batches that were accepted are the ones counted',
+  [batched.ok, batched.sent, batched.batches, batched.batchStatuses.join(',')], [true, 2500, 3, '200,200,200']);
+
+const allRefused = await submitWithRetry(['u'], { fetchImpl: async () => ({ status: 403, text: async () => 'no' }), sleep: async () => {} });
+check('a refusal on every batch is reported, not thrown', [allRefused.ok, allRefused.status], [false, 403]);
+check('nothing changed is still no request', (await submitWithRetry([])).attempts, 0);
 
 console.log(`indexnow: ${pass} checks passed`);

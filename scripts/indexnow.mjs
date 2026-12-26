@@ -59,7 +59,60 @@ export async function submitIndexNow(urls, { site = SITE, key = INDEXNOW_KEY, fe
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(timeoutMs),
   });
-  return { status: res.status, ok: res.status === 200 || res.status === 202, sent: urls.length };
+  // What the endpoint said, not just that it said no. On 26 Dec the pipeline reported
+  // "status 403" and the reason had to be guessed at; the answer carries it.
+  let answer = '';
+  try { answer = String(await res.text()).replace(/\s+/g, ' ').slice(0, 300); } catch (e) { answer = `(no readable body: ${e.message})`; }
+  return { status: res.status, ok: res.status === 200 || res.status === 202, sent: urls.length, answer, sample: urls.slice(0, 5) };
+}
+
+const sleepDefault = (ms) => new Promise((r) => setTimeout(r, ms));
+const chunk = (list, size) => {
+  const out = [];
+  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
+  return out;
+};
+
+// A submit that does not give up on the first no, and does not hammer the endpoint either.
+//
+// Measured 26 Dec: a 2,000-URL post came back 403 while a 1,000-URL post in the same test
+// came back 200, so the refusal was about the size and not about the key. The sequence is
+// therefore: send, and if it is refused wait a minute and send once more (a bad minute at
+// the endpoint is not a policy); if it is still refused, send the same URLs in batches of
+// a thousand and report every batch's status. Nothing here throws: a search engine's
+// answer must not fail a publish that has already deployed.
+export async function submitWithRetry(urls, {
+  fetchImpl = fetch, sleep = sleepDefault, waitMs = 60000, batchSize = 1000, ...opts
+} = {}) {
+  if (!urls || !urls.length) return { status: 0, ok: true, sent: 0, attempts: 0, note: 'nothing changed' };
+  const first = await submitIndexNow(urls, { fetchImpl, ...opts });
+  if (first.ok) return { ...first, attempts: 1 };
+  await sleep(waitMs);
+  const second = await submitIndexNow(urls, { fetchImpl, ...opts });
+  if (second.ok) return { ...second, attempts: 2, retried: true, firstStatus: first.status, firstAnswer: first.answer };
+  // Still refused: the size was the problem, so the size is what changes.
+  const batches = [];
+  for (const part of chunk(urls, batchSize)) {
+    const r = await submitIndexNow(part, { fetchImpl, ...opts });
+    batches.push({ sent: r.sent, status: r.status, ok: r.ok, answer: r.answer });
+  }
+  const sent = batches.filter((b) => b.ok).reduce((n, b) => n + b.sent, 0);
+  const last = batches[batches.length - 1] || { status: second.status, answer: second.answer };
+  return {
+    status: last.status,
+    ok: batches.every((b) => b.ok),
+    sent,
+    attempts: 2,
+    retried: true,
+    firstStatus: first.status,
+    firstAnswer: first.answer,
+    secondAnswer: second.answer,
+    batches: batches.length,
+    batchSize,
+    batchStatuses: batches.map((b) => b.status),
+    answer: last.answer,
+    sample: urls.slice(0, 5),
+  };
 }
 
 export function keyFile() {
