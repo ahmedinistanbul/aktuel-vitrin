@@ -666,6 +666,19 @@ jobs:
             exit 1
           fi
 
+      # The run must not end green while it published a chain nobody read. On 26 Dec the
+      # deploy line already said "DEGRADED: avon" and the alert fired, and the run was
+      # still green; and the freshness the pipeline reports is the MERGE time, which a
+      # file-fed chain keeps renewing without ever being read again - that is how Hakmar
+      # Express slept for two days. This gate reads the file a reader wrote for a
+      # file-fed chain and the last successful read for everything else, and fails the
+      # run when either is older than 1.5x the chain's own schedule. It runs last, after
+      # the deploy and after the catalogue commit, so the data that did get read still
+      # ships: what fails here is the claim that the whole catalogue is current.
+      - name: Freshness gate
+        if: always() && steps.guard.outputs.skip != 'true'
+        run: node scripts/freshness-gate.mjs
+
       - name: Upload the run log
         if: always() && steps.guard.outputs.skip != 'true'
         uses: actions/upload-artifact@v7
