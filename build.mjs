@@ -4779,8 +4779,8 @@ function checkInlineScripts(html, where) {
 // phases as they end: pictures, pages, data, sitemap. Nothing here changes what is
 // written, and each number is wall clock in seconds.
 // The footer's operator line, declared here because the page loop below renders the
-// footer for the modern layout, and a const declared after that loop is still in its
-// temporal dead zone when the first page is written: CI's build died on it on 26 Dec.
+// footer for the modern layout and a const declared after that loop is still in its
+// temporal dead zone when the first page is written: the build died on it on 26 Dec.
 const OPS_LINE = {
   en: 'Owned and operated by M919 Group',
   ar: 'مملوكة ومُدارة بواسطة M919 Group',
@@ -6652,7 +6652,7 @@ for (const route of routes) {
   // 24 Dec, 11 Arabic links in the sitemap returned 400 until they were encoded. The
   // path a browser builds is encoded for it, so the sitemap encodes the same way.
   const sitemapLink = (l) => encodeURI(route.kind === 'search' ? SITE + staplePath(route.q, l) : url(route, l));
-  const alts = langs.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${sitemapLink(l)}"/>`).join('\n');
+  const alts = langs.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${sitemapLink(l)}"/>`).join('\n')
     + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${sitemapLink('ar')}"/>`;
   // Three kinds of URL leave the sitemap, decided 26 Dec on their own numbers: a search
   // page is noindex (88 URLs), a comparison page carries under 150 words (2,813), and a
@@ -6674,6 +6674,24 @@ for (const route of routes) {
     // are not, because those really are 404 there.
     if (TOP_ONLY.includes(l) && !TOP_KINDS.has(route.kind) && !STORE_KIND(route) && route.kind !== 'cat') continue;
     allUrls.push(`  <url>\n    <loc>${sitemapLink(l)}</loc>\n    <lastmod>${lastmodOf(route)}</lastmod>\n${alts}\n  </url>`);
+  }
+}
+// The five top-only languages serve a category page for every category - the edge renders
+// it from the same index, and /es/category/paper/ answers 200 - but the routes only exist
+// for the four main languages, so the sitemap never named them. Listed here with the same
+// ten alternates every other entry carries, and the category index beside them.
+{
+  const catUrl = (l, slug) => SITE + '/' + (l === 'ar' ? '' : l + '/') + 'category/' + (slug ? slug + '/' : '');
+  // The same slugs the route list built, so the sitemap cannot name a category the rest of
+  // the build does not treat as a page.
+  const catSlugs = [...new Set(routes.filter((r) => r.kind === 'cat').map((r) => r.slug))];
+  const lm = data.generated_at.slice(0, 10);
+  for (const l of TOP_ONLY) {
+    for (const slug of [''].concat(catSlugs)) {
+      const alts = LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${catUrl(x, slug)}"/>`).join('\n')
+        + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${catUrl('ar', slug)}"/>`;
+      allUrls.push(`  <url>\n    <loc>${catUrl(l, slug)}</loc>\n    <lastmod>${lm}</lastmod>\n${alts}\n  </url>`);
+    }
   }
 }
 // One address per language, once each. The four used to be one Arabic URL with the
