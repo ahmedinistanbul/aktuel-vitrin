@@ -123,6 +123,7 @@ const NOT_COVERED = {
   es: 'No hay nada que coincida con tu pregunta en las ofertas de esta semana. Solo respondo con los catálogos de esta semana.',
   fa: 'در پیشنهادهای این هفته چیزی مطابق پرسش شما نیست. من فقط از کاتالوگ‌های این هفته پاسخ می‌دهم.',
   ur: 'اس ہفتے کی پیشکشوں میں آپ کے سوال سے کچھ مطابق نہیں۔ میں صرف اسی ہفتے کے کیٹلاگ سے جواب دیتا ہوں۔',
+  ru: 'В предложениях этой недели нет ничего похожего на ваш вопрос. Я отвечаю только по каталогам этой недели.',
 };
 
 // Asked for something the catalogue does not carry at all (chicken breast, when
@@ -148,6 +149,10 @@ const NO_EXACT = {
   es: (list) => `No tengo una coincidencia exacta esta semana. Las ofertas más cercanas: ${list}.`,
   fa: (list) => `این هفته تطابق دقیقی ندارم. نزدیک‌ترین پیشنهادها: ${list}.`,
   ur: (list) => `اس ہفتے کوئی بالکل مطابق نہیں ملا۔ قریب ترین پیشکشیں: ${list}۔`,
+  // Russian was the one language with no line here, so it fell through to the English
+  // fallback: asked in Russian about a product we carry, the answer opened with
+  // "I don't have an exact match". Measured 26 Dec on /api/ask.
+  ru: (list) => `Точного совпадения на этой неделе нет. Ближайшие предложения: ${list}.`,
 };
 
 // The same sentence when a store was named: "Migros does not have that this week".
@@ -160,6 +165,7 @@ const STORE_MISS = {
   es: (w, l) => `${w} no lo tiene esta semana. Las ofertas más cercanas: ${l}.`,
   fa: (w, l) => `${w} این هفته آن را ندارد. نزدیک‌ترین پیشنهادها: ${l}.`,
   ur: (w, l) => `${w} کے پاس یہ اس ہفتے نہیں ہے۔ قریب ترین پیشکشیں: ${l}۔`,
+  ru: (w, l) => `В ${w} этого нет на этой неделе. Ближайшие предложения: ${l}.`,
 };
 
 // --- What the question is actually about ------------------------------------
@@ -223,6 +229,7 @@ const NO_ATTRIBUTE = {
   es: (l) => `No hay ninguna opción ${l.es} en las ofertas de esta semana.`,
   fa: (l) => `در پیشنهادهای این هفته گزینه‌ای ${l.fa} نیست.`,
   ur: (l) => `اس ہفتے کی پیشکشوں میں ${l.ur} کوئی آپشن نہیں ہے۔`,
+  ru: (l) => `В предложениях этой недели нет варианта «${l.ru}».`,
 };
 
 // What shelf the asked product sits on. The catalogue's own categories are not
@@ -1152,7 +1159,16 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
   for (const e of entries) { for (const t of e.pt) covered.add(t); for (const ph of e.phrases) for (const t of ph) covered.add(t); }
   for (const [, re] of STORE_WORDS) if (re.test(String(question))) covered.add('store');
   const inSet = (set, w) => [...set].some((x) => sameToken(x, w));
-  const unmatched = qWords.filter((w) => !isQuantityWord(w) && !correctWord(w)
+  // A question word is not a product word. "بكم Isana Saç Bakım Kürü?" asked in Arabic
+  // about a title we carry answered "no exact match" because "بكم" appears in no title:
+  // the same sentence then listed the very product it had just denied. The nine
+  // languages' price and question words are stripped before the check, so the answer is
+  // decided by the offers, not by the phrasing of the question.
+  const QUESTION_WORDS = ['بكم', 'كم', 'بكام', 'سعر', 'السعر', 'how', 'much', 'is', 'the', 'price', 'cost',
+    'ne', 'kadar', 'fiyat', 'fiyatı', 'kaç', 'сколько', 'стоит', 'цена', 'wie', 'viel', 'kostet', 'preis',
+    'combien', 'coûte', 'prix', 'cuánto', 'cuesta', 'precio', 'قیمت', 'چقدر', 'چند', 'است', 'کتنی', 'کتنے', 'کی', 'ہے'];
+  const isQuestionWord = (w) => QUESTION_WORDS.some((q) => sameToken(q, w) || q === w);
+  const unmatched = qWords.filter((w) => !isQuantityWord(w) && !correctWord(w) && !isQuestionWord(w)
     && !inSet(covered, w) && !inSet(FILLER, w)
     && !STORE_WORDS.some(([id, re]) => id && re.test(w))
     && !shortlist.some((o) => titleOf(o).some((x) => wordMatch(x, w))));
