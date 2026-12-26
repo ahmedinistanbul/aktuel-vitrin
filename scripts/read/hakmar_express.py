@@ -31,32 +31,161 @@ from PIL import Image
 import base64
 import io
 
-MIN_AREA, MIN_SIDE, MAX_WIDTH = 12000, 60, 420
+MAX_WIDTH = 420
+# A card photo on this chain's flyers is a small placed image: the page itself is
+# one full-page background, and the ribbons, wordmarks and hairlines are wide and
+# short. Anything that clears those shapes and sits within reach of the card's own
+# text is the card's photo; nothing further away is borrowed.
+MAX_MATCH_DISTANCE = 60
 
 
 def product_images(page):
-    """The card photos on a page, without the page's own decoration.
-
-    A flyer page also places its background, its festive frame and its logo as
-    images. Those are recognised by size: decoration covers a large share of the
-    page, a card photo does not.
-    """
+    """Every placed image on a page that could be a card photo."""
+    pw, ph = page.rect.width, page.rect.height
     out = []
-    page_area = page.rect.width * page.rect.height
     for im in page.get_images(full=True):
         try:
             bb = page.get_image_bbox(im)
         except Exception:
             continue
-        if bb.width < MIN_SIDE or bb.height < MIN_SIDE or bb.width * bb.height < MIN_AREA:
+        w, h = bb.width, bb.height
+        if w < 22 or h < 22 or w * h < 500:
             continue
-        if bb.width * bb.height > 0.18 * page_area:
-            continue
-        if bb.width > 0.55 * page.rect.width:
-            continue
+        if w > 0.85 * pw and h > 0.85 * ph:
+            continue  # the page's own background
+        if w * h > 0.30 * pw * ph:
+            continue  # a photo this large is the page's decoration, not a card's
+        if w / h > 2.2 or h / w > 3.0:
+            continue  # wordmarks, ribbons, hairlines
         out.append((im[0], bb))
-    out.sort(key=lambda x: (round(x[1].y0 / 40), x[1].x0))
     return out
+
+
+def _probes(title, price):
+    """The strings a flyer may print for a card's name, strongest first.
+
+    A flyer sets a name in its own spacing and may split it across lines, so the
+    first three words are tried first; two words and then the longest single word
+    catch a card whose text layer shortened it.
+    """
+    words = [w for w in re.split(r'\s+', (title or '').strip()) if len(w) > 1]
+    out = []
+    if len(words) >= 3:
+        out.append((' '.join(words[:3]), 'three_words'))
+    if len(words) >= 2:
+        out.append((' '.join(words[:2]), 'two_words'))
+    longest = max(words, key=len, default='')
+    if len(longest) >= 4:
+        out.append((longest, 'longest_word'))
+    return out
+
+
+def _price_probes(price):
+    """The ways this flyer prints one price, Turkish separators first."""
+    try:
+        value = float(price)
+    except (TypeError, ValueError):
+        return []
+    plain = f'{value:,.2f}'
+    tr = plain.replace(',', '\x00').replace('.', ',').replace('\x00', '.')
+    out = [tr]
+    if tr.endswith(',00'):
+        out.append(tr[:-3])
+    if tr.endswith('0'):
+        out.append(tr[:-1])
+    seen, uniq = set(), []
+    for s in out:
+        if s and s not in seen:
+            seen.add(s)
+            uniq.append(s)
+    return uniq
+
+
+def assign_images(doc, page, page_no, prows, images, match_stats, catalog):
+    """Give each row the photo that sits on its own card, or leave it empty.
+
+    A photo is never reused and never borrowed from a neighbouring card: the
+    name's own position picks the nearest unused photo, the price is an anchor
+    only when the page prints that price exactly once, and the last resort (a page
+    whose photos and rows are the same count) pairs what is left in reading order.
+    Every row left without a photo carries the reason it was left empty.
+    """
+    photos = product_images(page)
+    if not photos:
+        for r in prows:
+            r['no_image_reason'] = 'page carries no product photo'
+        match_stats['no_photo_on_page'] = match_stats.get('no_photo_on_page', 0) + len(prows)
+        return
+    used = set()
+
+    def nearest(hx, hy, max_distance=None):
+        """The closest unused photo, measured as the gap between the text point and
+        the photo's own box: a tall card photo reaches its name even when its centre
+        is far away, and a photo across the page never wins on centre distance."""
+        free = [p for p in photos if p[0] not in used]
+        if not free:
+            return None
+        def gap(p):
+            bb = p[1]
+            return max(bb.x0 - hx, 0, hx - bb.x1) + max(bb.y0 - hy, 0, hy - bb.y1)
+        best = min(free, key=lambda p: (gap(p), p[0]))
+        if max_distance is not None and gap(best) > max_distance:
+            return None
+        return best
+
+    unmatched = []
+    for r in prows:
+        hit = None
+        for probe, how in _probes(r.get('title'), r.get('price')):
+            hits = page.search_for(probe)
+            if not hits:
+                continue
+            hx = (hits[0].x0 + hits[0].x1) / 2
+            hy = (hits[0].y0 + hits[0].y1) / 2
+            found = nearest(hx, hy, MAX_MATCH_DISTANCE)
+            if found is None:
+                break
+            hit = (found, how)
+            break
+        if hit is None:
+            for txt in _price_probes(r.get('price')):
+                hits = page.search_for(txt)
+                if len(hits) != 1:
+                    continue
+                found = nearest((hits[0].x0 + hits[0].x1) / 2, (hits[0].y0 + hits[0].y1) / 2, MAX_MATCH_DISTANCE)
+                if found is not None:
+                    hit = (found, 'price')
+                    break
+        if hit is None:
+            unmatched.append(r)
+            continue
+        (xref, _bb), how = hit
+        b64 = jpeg_b64(doc, xref)
+        if not b64:
+            unmatched.append(r)
+            continue
+        used.add(xref)
+        name = f"hakmarexpress-{len(images) + 1:03d}"
+        images[name] = dict(b64=b64, page=page_no, catalog=catalog)
+        r['image'] = f'/assets/hakmarexpress/{name}.jpg'
+        match_stats[how] = match_stats.get(how, 0) + 1
+
+    if unmatched and len(photos) == len(prows):
+        free = sorted([p for p in photos if p[0] not in used], key=lambda p: (round(p[1].y0 / 40), p[1].x0))
+        if len(free) == len(unmatched):
+            for r, (xref, _bb) in zip(unmatched, free):
+                b64 = jpeg_b64(doc, xref)
+                if not b64:
+                    continue
+                used.add(xref)
+                name = f"hakmarexpress-{len(images) + 1:03d}"
+                images[name] = dict(b64=b64, page=page_no, catalog=catalog)
+                r['image'] = f'/assets/hakmarexpress/{name}.jpg'
+                match_stats['leftover_pairing'] = match_stats.get('leftover_pairing', 0) + 1
+            unmatched = [r for r in unmatched if not r.get('image')]
+    for r in unmatched:
+        r['no_image_reason'] = 'no photo on the page matched its name or price'
+    match_stats['no_match'] = match_stats.get('no_match', 0) + len(unmatched)
 
 
 def jpeg_b64(doc, xref):
@@ -137,6 +266,7 @@ def main():
         raise SystemExit(3)
 
     rows, per_catalogue, read_total, images = [], [], 0, {}
+    match_stats = {}
     with tempfile.TemporaryDirectory() as td:
         for e in live:
             path = os.path.join(td, re.sub(r'[^a-z0-9]+', '-', e['pdf'].split('/')[-1].lower()) + '.pdf')
@@ -169,28 +299,10 @@ def main():
                 by_page.setdefault(int(r.get('page') or 1), []).append(r)
             for page_no, prows in by_page.items():
                 if not (1 <= page_no <= doc.page_count):
+                    for r in prows:
+                        r['no_image_reason'] = 'row names a page the file does not have'
                     continue
-                page = doc[page_no - 1]
-                photos = product_images(page)
-                if not photos:
-                    continue
-                for r in prows:
-                    # Where the card's name sits decides which photo is its own: the
-                    # name is set above its picture, so the nearest photo to the name
-                    # text is the card's.
-                    probe = ' '.join(r['title'].split()[:3])
-                    hits = page.search_for(probe) if probe else []
-                    if not hits:
-                        continue
-                    hx = (hits[0].x0 + hits[0].x1) / 2
-                    hy = (hits[0].y0 + hits[0].y1) / 2
-                    xref, bb = min(photos, key=lambda p: abs((p[1].x0 + p[1].x1) / 2 - hx) + abs((p[1].y0 + p[1].y1) / 2 - hy))
-                    b64 = jpeg_b64(doc, xref)
-                    if not b64:
-                        continue
-                    name = f"hakmarexpress-{len(images) + 1:03d}"
-                    images[name] = dict(b64=b64, page=page_no, catalog=e['header'])
-                    r['image'] = f'/assets/hakmarexpress/{name}.jpg'
+                assign_images(doc, doc[page_no - 1], page_no, prows, images, match_stats, e['header'])
             doc.close()
             rows += kept
             per_catalogue.append(dict(header=e['header'], group=e['group'], read=max(len(ra), len(rb)),
@@ -208,6 +320,8 @@ def main():
     now_iso = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace('+00:00', 'Z')
     stats = dict(offers_read=read_total, published=len(unique),
                  dropped_unreadable=read_total - len(unique), pictures=len(images),
+                 without_picture=sum(1 for r in unique if not r.get('image')),
+                 picture_match=match_stats,
                  catalogues=per_catalogue)
     out = dict(chain='hakmarexpress', source_url=INDEX,
                catalog='; '.join(f"{c['header']}" for c in per_catalogue),
@@ -219,7 +333,9 @@ def main():
                method='pdf-text', partial=stats['dropped_unreadable'] > 0, stats=stats,
                count=len(unique),
                items=[dict(title=r['title'], price=r['price'], old_price=r['old'],
-                           page=r['page'], image=r.get('image'), read_at=now_iso) for r in unique])
+                           page=r['page'], image=r.get('image'),
+                           image_missing_reason=None if r.get('image') else r.get('no_image_reason'),
+                           read_at=now_iso) for r in unique])
     if args.dry:
         print(json.dumps({**stats, 'rows': unique[:12]}, indent=1, ensure_ascii=False))
         return
