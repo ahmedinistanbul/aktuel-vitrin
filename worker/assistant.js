@@ -1170,7 +1170,11 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
   const QUESTION_WORDS = ['بكم', 'كم', 'بكام', 'سعر', 'السعر', 'how', 'much', 'is', 'the', 'price', 'cost',
     'ne', 'kadar', 'fiyat', 'fiyatı', 'kaç', 'сколько', 'стоит', 'цена', 'wie', 'viel', 'kostet', 'preis',
     'combien', 'coûte', 'prix', 'cuánto', 'cuesta', 'precio', 'قیمت', 'چقدر', 'چند', 'است', 'کتنی', 'کتنے', 'کی', 'ہے'];
-  const isQuestionWord = (w) => QUESTION_WORDS.some((q) => sameToken(q, w) || q === w);
+  // "¿Cuánto cuesta?" carries an accent, and the table has it too, but the question's own
+  // tokenizer may fold it: compare without diacritics so an accented question word is
+  // never mistaken for a product word.
+  const fold = (x) => String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
+  const isQuestionWord = (w) => QUESTION_WORDS.some((q) => sameToken(q, w) || q === w || fold(q) === fold(w));
   // The size in a title is not a product word. "Isana Saç Bakım Kürü Argan Yağı 25 ml"
   // is a title we carry word for word, and asking for it answered "no exact match"
   // because "ml" and "25" are stripped from the title the matcher compares against -
@@ -1332,8 +1336,12 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
     const readings = (raw) => {
       const t = String(raw).trim();
       const out = new Set();
-      out.add(Number(t.replace(/\s/g, '').replace(',', '.')));
-      out.add(Number(t.replace(/[.,]/g, '')));
+      // "1.22" is one lira twenty-two, not a hundred and twenty-two. Only a token whose
+      // separators group three digits is read as thousands; anything else has a decimal
+      // separator and exactly one reading.
+      const grouped = /^\d{1,3}([.,]\d{3})+([.,]\d{1,2})?$/.test(t.replace(/\s/g, ''));
+      const bare = t.replace(/\s/g, '');
+      out.add(Number(grouped ? bare.replace(/[.,]/g, '') : bare.replace(',', '.')));
       if (/^\d{1,3}(\.\d{3})+,\d{1,2}$/.test(t) || /^\d{1,3}(,\d{3})+\.\d{1,2}$/.test(t)) {
         const last = Math.max(t.lastIndexOf('.'), t.lastIndexOf(','));
         out.add(Number(t.slice(0, last).replace(/[.,]/g, '') + '.' + t.slice(last + 1)));
