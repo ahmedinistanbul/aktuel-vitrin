@@ -417,6 +417,32 @@
       }).catch(function () {});
     } catch (e) { /* a counter never breaks a filter */ }
   }
+  // The three other things worth counting, on the same endpoint and the same rules: 204
+  // first, nothing that names a person, and a counter that can never break the page.
+  // Basket add, chat opened, product page opened.
+  function countEvent(name) {
+    try {
+      fetch(API + '/api/event', {
+        method: 'POST',
+        mode: 'cors',
+        keepalive: true,
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ e: name, l: LANG })
+      }).catch(function () {});
+    } catch (e) { /* a counter never breaks anything */ }
+  }
+  // One delegation, so a list re-rendered after a filter still counts: the handler is on
+  // the document, not on the button that was there when the page loaded.
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var add = t && t.closest ? t.closest('[data-add]') : null;
+    if (add) countEvent('basket');
+    var fab = t && t.closest ? t.closest('.rubi-fab, .rubi-ask') : null;
+    if (fab) countEvent('chat');
+  }, true);
+  // An offer page is a product opened. Once per page view, not once per interaction.
+  try { if (/\/offer\//.test(location.pathname)) countEvent('product'); } catch (e) { /* nothing */ }
+
   document.querySelectorAll('[data-f-disc]').forEach(function (b) {
     b.addEventListener('click', function () {
       state.disc = b.getAttribute('data-f-disc');

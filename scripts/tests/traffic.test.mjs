@@ -10,9 +10,12 @@ import assert from 'node:assert';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { collectTraffic, trafficSummary, pruneTraffic, sourceOf, dayOf, visitorId, summarize, Traffic } from '../../worker/traffic.js';
+import { collectTraffic, collectEvent, eventRow, EVENT_NAMES, isInternal, trafficSummary, pruneTraffic, sourceOf, dayOf, visitorId, summarize, Traffic } from '../../worker/traffic.js';
 
-const T0 = Date.UTC(2026, 11, 25, 9, 0);
+// Today at 09:00 UTC, not a fixed date: the summary's "today" is the day the clock says,
+// and a hardcoded 25 Dec made this file fail on its own arithmetic the next morning - it
+// asserted "all four are today" against a day that had stopped being today.
+const T0 = (() => { const d = new Date(); d.setUTCHours(9, 0, 0, 0); return d.getTime(); })();
 const hit = { p: '/', l: 'ar', r: '', t: T0 };
 const req = (body = hit, headers = {}) => new Request('https://api.example/api/collect', {
   method: 'POST',
@@ -61,7 +64,7 @@ res = await collectTraffic(req({ p: '/tr/offer/sok-12345/', l: 'tr', r: 'www.goo
 await Promise.allSettled(waited);
 assert.equal(res.status, 204);
 assert.equal(sent.length, 1, 'one page view -> one write');
-assert.equal(sent[0].day, '2026-12-25', 'the day is the site day, not UTC');
+assert.equal(sent[0].day, dayOf(T0), 'the day is the site day, not UTC');
 assert.equal(sent[0].kind, 'offer', 'an offer path is counted as an offer');
 assert.equal(sent[0].source, 'search', 'a Google referrer is search');
 assert.equal(sent[0].lang, 'tr');
@@ -167,3 +170,51 @@ assert.match(adminSrc, /id="traffic-kpis"/, 'the panel has a traffic section');
 assert.match(adminSrc, /trafficSummary/, 'and the panel reads the counter');
 
 console.log('all traffic collector tests passed (4 deliberate breakages, a real SQLite store, 9 source cases, the panel arithmetic, and a parsed admin script)');
+
+// 12. The four named events, and the whole schema of each: a name that is not on the list
+// is not stored, so a stray request cannot invent a metric.
+assert.deepEqual(EVENT_NAMES, ['filter', 'basket', 'chat', 'product']);
+assert.equal(eventRow({ e: 'basket', l: 'tr' }).name, 'basket', 'basket add is counted');
+assert.equal(eventRow({ e: 'chat' }).name, 'chat', 'chat opened is counted');
+assert.equal(eventRow({ e: 'product' }).name, 'product', 'product page opened is counted');
+assert.equal(eventRow({ e: 'filter', v: '30' }).value, '30', 'a chip keeps its value');
+assert.equal(eventRow({ e: 'pwn' }), null, 'an unknown name is refused');
+assert.equal(eventRow({ e: 'filter', v: '99' }), null, 'an unknown chip value is refused');
+assert.equal(eventRow({ e: 'basket', v: 'anything' }).value, '', 'a press carries no value');
+
+// 13. The owner's own browser is marked by signing in to the panel and is not counted.
+assert.equal(isInternal('a=1; ov_i=1; b=2'), true);
+assert.equal(isInternal('ov_i=1'), true);
+assert.equal(isInternal('a=1'), false);
+assert.equal(isInternal(''), false);
+assert.equal(isInternal('ov_i=0'), false);
+
+let internalWrites = 0;
+const counting = { TRAFFIC: { idFromName: () => 'id', get: () => ({ fetch: async () => { internalWrites++; return new Response(null, { status: 204 }); } }) } };
+const internalReq = new Request('https://api.example/api/event', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json', cookie: 'ov_i=1' },
+  body: JSON.stringify({ e: 'basket', l: 'ar' }),
+});
+const internalWaited = [];
+const internalRes = await collectEvent(internalReq, counting, { waitUntil: (p) => internalWaited.push(p) });
+await Promise.all(internalWaited);
+assert.equal(internalRes.status, 204, 'an internal visit still answers 204');
+assert.equal(internalWrites, 0, 'and writes nothing');
+
+const countedReq = new Request('https://api.example/api/event', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ e: 'basket', l: 'ar' }),
+});
+const countedWaited = [];
+const countedRes = await collectEvent(countedReq, counting, { waitUntil: (p) => countedWaited.push(p) });
+await Promise.all(countedWaited);
+assert.equal(countedRes.status, 204);
+assert.equal(internalWrites, 1, 'a visitor press is written in the background');
+
+// 14. A broken store still answers 204 for an event.
+const brokenRes = await collectEvent(countedReq, { TRAFFIC: { idFromName() { throw new Error('gone'); } } }, { waitUntil: () => {} });
+assert.equal(brokenRes.status, 204, 'a broken store never fails a visitor');
+
+console.log('traffic: all checks passed');

@@ -268,12 +268,27 @@ export async function collectTraffic(req, env, ctx) {
 // request cannot invent a metric, and the row keeps only the chip, the language and the
 // daily-salted visitor hash - never an address, a page, or a session.
 export const FILTER_VALUES = ['', 'any', 'card', '20', '30', '50'];
+// The named events this site counts, and the whole schema of each. A name that is not here
+// is not stored, so a stray request cannot invent a metric. `filter` carries a value from
+// its own allowlist; the other three are a press and nothing else.
+export const EVENT_NAMES = ['filter', 'basket', 'chat', 'product'];
 export function eventRow(body, { ts = Date.now(), ip = '', ua = '' } = {}) {
-  if (!body || String(body.e || '') !== 'filter') return null;
-  const value = String(body.v == null ? '' : body.v);
-  if (!FILTER_VALUES.includes(value)) return null;
-  return { ts, day: dayOf(ts), name: 'filter', value, lang: String(body.l || 'ar').slice(0, 5), ip, ua };
+  if (!body) return null;
+  const name = String(body.e || '');
+  if (!EVENT_NAMES.includes(name)) return null;
+  let value = '';
+  if (name === 'filter') {
+    value = String(body.v == null ? '' : body.v);
+    if (!FILTER_VALUES.includes(value)) return null;
+  }
+  return { ts, day: dayOf(ts), name, value, lang: String(body.l || 'ar').slice(0, 5), ip, ua };
 }
+
+// The owner's own browser is marked by signing in to the panel, and a marked browser is not
+// counted: an owner refreshing his own site all evening is not traffic. It is a cookie
+// because the counter is first-party and the cookie carries nothing but the mark.
+export const INTERNAL_COOKIE = 'ov_i';
+export const isInternal = (cookie) => new RegExp('(^|;\\s*)' + INTERNAL_COOKIE + '=1(;|$)').test(String(cookie || ''));
 
 // POST /api/event. Same contract as the page counter: 204 first, write in the background,
 // and nothing in here can reach the visitor.
@@ -282,6 +297,7 @@ export async function collectEvent(req, env, ctx) {
   try {
     if (!env || !env.TRAFFIC) return noContent();
     if (req.method !== 'POST') return noContent();
+    if (isInternal(req.headers.get('cookie'))) return noContent();
     const body = await req.json().catch(() => null);
     const row = eventRow(body, {
       ip: req.headers.get('cf-connecting-ip') || req.headers.get('x-v-ip') || '',

@@ -393,7 +393,14 @@ export async function handleAdmin(req, env, url, RUN_KEY) {
     }
     const exp = Date.now() + 8 * 3600e3;
     const mac = await sign(env, exp);
-    return json({ ok: true }, 200, { 'set-cookie': `av_admin=${exp}.${mac}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=28800` });
+    // Two cookies: the session, and a mark that this browser belongs to the owner. The
+    // counter reads the mark and stores nothing for it - an owner refreshing his own site
+    // all evening is not traffic. The mark is not HttpOnly because nothing secret is in it.
+    // Appended rather than passed in the headers object: two Set-Cookie values in one
+    // object literal collapse into one, and the browser would get only the last.
+    const signedIn = json({ ok: true }, 200, { 'set-cookie': `av_admin=${exp}.${mac}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=28800` });
+    signedIn.headers.append('set-cookie', 'ov_i=1; Path=/; Secure; SameSite=Lax; Max-Age=31536000');
+    return signedIn;
   }
 
   if (!(await authed(req, env))) {
@@ -549,7 +556,9 @@ export async function handleAdmin(req, env, url, RUN_KEY) {
       <div style="overflow:auto;min-width:280px"><table id="traffic-offers"></table></div>
       <div style="overflow:auto;min-width:200px"><table id="traffic-sources"></table></div>
       <div style="overflow:auto;min-width:160px"><table id="traffic-langs"></table></div>
-    </div></section>
+      <div style="overflow:auto;min-width:220px"><table id="traffic-events"></table></div>
+    </div>
+    <p class="muted">What visitors did, not only what they read: a basket add, the chat opened, a product page opened, a discount chip pressed. Same endpoint, same rules, and the same hashed daily visitor, so "how many people" is answerable without storing who.</p></section>
   <section><h2>Alerts</h2><div id="alerts" class="muted">loading…</div></section>
   <section><h2>Versions</h2><p class="muted">Every publish is kept as snapshot:&lt;deploy id&gt;. Restoring one puts the API back on that catalogue, and moves Rubi to it only if that version's packed index is still in KV - the result says which happened; the static pages follow on the next pipeline build.</p><div style="overflow:auto"><table id="versions"></table></div></section>
   <section><h2>Chains</h2><div style="overflow:auto"><table id="chains"></table></div></section>
@@ -623,6 +632,7 @@ async function load(){
       document.getElementById('traffic-offers').innerHTML=tbody((tr.offers||[]).map(x=>['<a href="'+esc(x.path)+'" target="_blank" rel="noopener">'+esc(String(x.path).replace(/^.*?\/offer\//,'').replace(/\/$/,''))+'</a>',x.views]),['Top offers opened','Views']);
       document.getElementById('traffic-sources').innerHTML=tbody((tr.sources||[]).map(x=>[esc(x.source),x.views]),['Source','Views']);
       document.getElementById('traffic-langs').innerHTML=tbody((tr.langs||[]).map(x=>[esc(x.lang),x.views]),['Language','Views']);
+      if(document.getElementById('traffic-events')) document.getElementById('traffic-events').innerHTML=tbody((tr.events||[]).map(x=>[esc(x.name)+(x.value?' · '+esc(x.value):''),x.presses,x.uniques]),['What they did','Presses','Visitors']);
     }
   }
   const alerts=(DATA.alerts||[]);
