@@ -376,7 +376,11 @@ export async function protoCategory(request, env, slug, lang, pageNo, plain) {
     const cssHref = (shell && shell.css) || '/assets/vitrin.css';
     const buildId = (shell && shell.build) || '';
     const canonical = plain ? SITE + '/category/' + slug + '/' : SITE + path(page);
-    const alts = plain ? '' : LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}/${l}/category/${slug}/${page > 1 ? 'page/' + page + '/' : ''}">`).join('\n');
+    const alts = plain ? '' : LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}/${l}/category/${slug}/${page > 1 ? 'page/' + page + '/' : ''}">`).join('\n')
+      // The Arabic page is the x-default: it is the one the root serves, and every
+      // category page carried nine alternates and no default, which is the one entry a
+      // search engine uses when it has no better match.
+      + `\n<link rel="alternate" hreflang="x-default" href="${SITE}/category/${slug}/"` + '>';
 
     const cards = rows.map((o) => {
       // The chunk row carries its picture, so a category page needs no second lookup.
@@ -509,7 +513,8 @@ export async function protoList(request, env, lang, pageNo, plain) {
     // path(page) is already the language-free address when lang is ar, so a page-2 URL
     // canonicalises to itself rather than to page 1.
     const canonical = SITE + path(page);
-    const alts = plain ? '' : LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}/${l}/${page > 1 ? 'page/' + page + '/' : ''}">`).join('\n');
+    const alts = plain ? '' : LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}/${l}/${page > 1 ? 'page/' + page + '/' : ''}">`).join('\n')
+      + `\n<link rel="alternate" hreflang="x-default" href="${SITE}/${page > 1 ? 'page/' + page + '/' : ''}"` + '>';
 
     const cards = rows.map((o) => {
       // The chunk row carries its picture, so a store page needs no second lookup.
@@ -665,7 +670,8 @@ export async function protoStore(request, env, storeId, lang, pageNo, plain) {
     // path(page) is already the language-free address when lang is ar, so a page-2 URL
     // canonicalises to itself rather than to page 1.
     const canonical = SITE + path(page);
-    const alts = plain ? '' : LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}/${l}/store/${storeId}/${page > 1 ? 'page/' + page + '/' : ''}">`).join('\n');
+    const alts = plain ? '' : LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}/${l}/store/${storeId}/${page > 1 ? 'page/' + page + '/' : ''}">`).join('\n')
+      + `\n<link rel="alternate" hreflang="x-default" href="${SITE}/store/${storeId}/${page > 1 ? 'page/' + page + '/' : ''}"` + '>';
 
     const cards = rows.map((o) => {
       // The chunk row carries its picture, so a store page needs no second lookup.

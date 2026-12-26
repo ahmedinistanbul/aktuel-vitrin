@@ -34,4 +34,14 @@ check('compare pages are limited to the languages they are built in',
 check('the five top-only compare hubs stay out of the sitemap',
   build.includes("if (route.kind === 'compareHub' && TOP_ONLY.includes(l)) continue;"), true);
 
+// 26 Dec: three kinds of URL leave the sitemap on their own numbers, and every entry keeps
+// an x-default.
+check('search pages leave the sitemap', build.includes("if (route.kind === 'search' || route.kind === 'compare' || route.kind === 'page') continue;"), true);
+check('every entry carries an x-default',
+  build.includes("+ `\\n    <xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"${sitemapLink('ar')}\"/>`;"), true);
+check('category pages are listed for the five top-only languages',
+  build.includes("&& route.kind !== 'cat') continue;"), true);
+check('and a category index exists in every language',
+  build.includes('writeFileSync(dir + \'/index.html\', pageCatHub(lang));'), true);
+
 console.log(`sitemap languages: ${pass} checks passed`);

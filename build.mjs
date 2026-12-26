@@ -520,7 +520,7 @@ const SITEMAP_LANGS = ['ar', 'en', 'tr', 'ru'];
 // pages a visitor lands on and nothing deeper, so /fa/compare/<slug>/ is a 404: the
 // sitemap and every hreflang alternate must name only the four that are built.
 const COMPARE_LANGS = LANGS.filter((l) => !TOP_ONLY.includes(l));
-const TOP_KINDS = new Set(['home', 'stores', 'compareHub', 'legal', 'calendar', 'list', 'monthly', 'best', 'drops', 'baskets', 'searchIndex', 'chat']);
+const TOP_KINDS = new Set(['home', 'stores', 'compareHub', 'catHub', 'legal', 'calendar', 'list', 'monthly', 'best', 'drops', 'baskets', 'searchIndex', 'chat']);
 const DEEP_KINDS = 'store|brand|page|catalog|deals|search|compare|category';
 // A store page and its pagination, the two kinds the top-only languages do build.
 const STORE_KIND = (route) => route.kind === 'store' || (route.kind === 'page' && route.base === 'store');
@@ -1909,6 +1909,7 @@ const pathFor = (route, lang) => {
   if (route.kind === 'home') return base;
   if (route.kind === 'store') return `${base}store/${route.store}/`;
   if (route.kind === 'cat') return `${base}category/${route.slug}/`;
+  if (route.kind === 'catHub') return `${base}category/`;
   if (route.kind === 'catalog') return `${base}catalog/${route.store}/${route.week}/`;
   if (route.kind === 'calendar') return `${base}calendar/`;
   if (route.kind === 'monthly') return `${base}prices/`;
@@ -3397,6 +3398,7 @@ for (const base of routes.slice()) {
 }
 const catCountsAll = {};
 data.offers.forEach((o) => { catCountsAll[o.category] = (catCountsAll[o.category] || 0) + 1; });
+routes.push({ kind: 'catHub' });
 for (const c of CATEGORIES) if ((catCountsAll[c.slug] || 0) >= 3) routes.push({ kind: 'cat', slug: c.slug });
 // A category that holds more than one page of offers gets its own page 2, 3 and so
 // on: the aisle is browsable to its end, not only through the client-side list.
@@ -3646,6 +3648,70 @@ ${HEAD_NAV(lang, t)}${NAV_TOGGLE(lang)}</div></header>
 ${updated}
 ${body}
 <p class="backlink"><a href="${esc(pathFor({ kind: 'home' }, lang))}"><svg class="icon-back" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg> ${esc(lang === 'ar' ? 'العودة إلى العروض' : lang === 'tr' ? 'Fırsatlara dön' : lang === 'de' ? 'Zurück zu den Angeboten' : lang === 'fr' ? 'Retour aux offres' : lang === 'es' ? 'Volver a las ofertas' : lang === 'ur' ? 'آفرز پر واپس' : lang === 'fa' ? 'بازگشت به پیشنهادها' : 'Back to the deals')}</a></p>
+</main>
+<footer class="site-foot"><div class="wrap foot-in">
+  <div><h2>${esc(t.sources)}</h2><ul>${ACTIVE_STORES().map((st) => `<li><a href="${esc(st.url)}" target="_blank" rel="noopener nofollow">${esc(st.name)}</a></li>`).join('')}</ul></div>
+  <div><h2>${esc(t.updated)}</h2><p>${esc(updatedLabel(lang))} · ${esc(t.lastChecked)}</p><p class="small">${esc(t.disclaimer)}</p></div>
+  ${legalLinks(lang)}
+</div></footer>
+</body></html>`;
+}
+
+
+// ---- the category index -----------------------------------------------------
+// /category/ answered 404 in every language on 26 Dec. The site had 84 category pages and
+// no page that listed them, so a visitor reached a category only through a filter chip and
+// a crawler reached it only through the same chips. One page per language, nine files.
+const CAT_HUB_T = {
+  ar: ['التصنيفات', 'كل تصنيفات العروض في الموقع، بعدد العروض الحيّة في كل واحد منها.'],
+  en: ['Categories', 'Every offer category on the site, with the number of live offers in each.'],
+  tr: ['Kategoriler', 'Sitedeki tüm fırsat kategorileri ve her birindeki canlı fırsat sayısı.'],
+  ru: ['Категории', 'Все категории предложений на сайте с числом живых предложений в каждой.'],
+  de: ['Kategorien', 'Alle Angebotskategorien der Seite mit der Zahl der aktuell gültigen Angebote.'],
+  fr: ['Catégories', 'Toutes les catégories d’offres du site, avec le nombre d’offres en cours.'],
+  es: ['Categorías', 'Todas las categorías de ofertas del sitio, con el número de ofertas vigentes.'],
+  fa: ['دسته‌بندی‌ها', 'همه دسته‌های پیشنهاد در سایت، با شمار پیشنهادهای فعال در هر کدام.'],
+  ur: ['زمرے', 'سائٹ کی تمام آفر کیٹیگریاں، ہر ایک میں فعال آفرز کی تعداد کے ساتھ۔'],
+};
+function pageCatHub(lang) {
+  const t = T[lang];
+  const route = { kind: 'catHub' };
+  const here = url(route, lang);
+  const [title, desc] = CAT_HUB_T[lang] || CAT_HUB_T.en;
+  const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(url(route, l))}">`).join('\n')
+    + `\n<link rel="alternate" hreflang="x-default" href="${esc(url(route, 'ar'))}">`;
+  const cats = CATEGORIES.filter((c) => (catCountsAll[c.slug] || 0) > 0)
+    .sort((a, b) => (catCountsAll[b.slug] || 0) - (catCountsAll[a.slug] || 0));
+  const body = `<ul class="catlist">${cats.map((c) => `<li><a href="${esc(pathFor({ kind: 'cat', slug: c.slug }, lang))}">${esc(c[lang] || c.en || c.slug)}</a> <span class="num">${countTR(catCountsAll[c.slug])}</span></li>`).join('')}</ul>`;
+  return `<!doctype html>
+<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-build="${ASSET_V}" data-generated="${BUILT_AT}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)} — ${esc(BRAND[lang])}</title>
+<meta name="description" content="${esc(desc)}">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(title)} — ${esc(BRAND[lang])}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${esc(here)}">
+<meta property="og:site_name" content="${esc(BRAND[lang])}">
+<meta property="og:image" content="${SITE}/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="${esc(here)}">
+${alts}
+${ICON_LINKS}
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/manrope-latin.woff2" crossorigin>
+<link rel="stylesheet" href="${asset('app.css')}">
+<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description: desc, url: here, inLanguage: lang, isPartOf: { '@type': 'WebSite', name: BRAND[lang], url: SITE } })}</script>
+</head>
+<body data-lang="${lang}">
+<header class="site-head"><div class="wrap head-in"><a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang])}</a>
+${HEAD_NAV(lang, t)}${NAV_TOGGLE(lang)}</div></header>
+<main class="wrap legal" id="main">
+<h1>${esc(title)}</h1>
+<p>${esc(desc)}</p>
+${body}
 </main>
 <footer class="site-foot"><div class="wrap foot-in">
   <div><h2>${esc(t.sources)}</h2><ul>${ACTIVE_STORES().map((st) => `<li><a href="${esc(st.url)}" target="_blank" rel="noopener nofollow">${esc(st.name)}</a></li>`).join('')}</ul></div>
@@ -4725,6 +4791,9 @@ function writesPage(lang, route) {
   // data/idx/cat-<slug>-<n>.json for every language, so the files are not written any
   // more. The routes stay in the list: the sitemap and the internal links read them.
   if (route.kind === 'cat' || (route.kind === 'page' && route.base === 'cat')) return false;
+  // The category index is written once, later, by pageCatHub; the route stays in the list
+  // so the sitemap and the internal links find it.
+  if (route.kind === 'catHub') return false;
   // fa, de, fr, es and ur carry the pages a visitor lands on, plus one page per store and
   // its pagination. Everything deeper still goes to English in pageShell.
   if (TOP_ONLY.includes(lang) && !TOP_KINDS.has(route.kind) && !STORE_KIND(route)) return false;
@@ -5709,7 +5778,14 @@ for (const route of routes) {
   // 24 Dec, 11 Arabic links in the sitemap returned 400 until they were encoded. The
   // path a browser builds is encoded for it, so the sitemap encodes the same way.
   const sitemapLink = (l) => encodeURI(route.kind === 'search' ? SITE + staplePath(route.q, l) : url(route, l));
-  const alts = langs.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${sitemapLink(l)}"/>`).join('\n');
+  const alts = langs.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${sitemapLink(l)}"/>`).join('\n')
+    + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${sitemapLink('ar')}"/>`;
+  // Three kinds of URL leave the sitemap, decided 26 Dec on their own numbers: a search
+  // page is noindex (88 URLs), a comparison page carries under 150 words (2,813), and a
+  // paginated page is a slice of a list whose page 1 is already listed (10,216). Listing a
+  // noindex URL is a contradiction Search Console reports back; listing a slice spends
+  // crawl budget on a page that says nothing page 1 does not.
+  if (route.kind === 'search' || route.kind === 'compare' || route.kind === 'page') continue;
   // A search result page is noindex,follow with a canonical to /search/ (see the page
   // itself), so submitting it can only earn "Submitted URL marked noindex" in Search
   // Console. Measured 26 Dec: 11 such URLs sat in the sitemap.
@@ -6027,6 +6103,14 @@ for (const lang of LANGS) {
   <div class="nav">${HEAD_NAV(lang, T[lang])}</div>
   <div class="head-end"><div class="langs">__LANGS__</div>${NAV_TOGGLE(lang)}</div>
 </div></header>`;
+}
+// The category index: one page per language, nine files, and a page that lists what the
+// site actually has instead of a 404. Written here, after the footer and the shell exist,
+// because the page carries the site footer and the footer reads OPS_LINE.
+for (const lang of ONLY) {
+  const dir = 'dist/' + (lang === 'ar' ? '' : lang + '/') + 'category';
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(dir + '/index.html', pageCatHub(lang));
 }
 writeFileSync('dist/data/shell.json', JSON.stringify({
   build: ASSET_V,
@@ -6565,6 +6649,13 @@ for (const route of routes) {
   // path a browser builds is encoded for it, so the sitemap encodes the same way.
   const sitemapLink = (l) => encodeURI(route.kind === 'search' ? SITE + staplePath(route.q, l) : url(route, l));
   const alts = langs.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${sitemapLink(l)}"/>`).join('\n');
+    + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${sitemapLink('ar')}"/>`;
+  // Three kinds of URL leave the sitemap, decided 26 Dec on their own numbers: a search
+  // page is noindex (88 URLs), a comparison page carries under 150 words (2,813), and a
+  // paginated page is a slice of a list whose page 1 is already listed (10,216). Listing a
+  // noindex URL is a contradiction Search Console reports back; listing a slice spends
+  // crawl budget on a page that says nothing page 1 does not.
+  if (route.kind === 'search' || route.kind === 'compare' || route.kind === 'page') continue;
   for (const l of langs) {
     if (route.kind === 'search' && route.lang !== l) continue;
     // /de/compare/, /fr/compare/ and the other three top-only compare hubs answer 301 to
@@ -6573,7 +6664,11 @@ for (const route of routes) {
     // their top-level pages are real and stay in. It is a compareHub route, not a
     // compare page: the compare pages themselves are already limited to four languages.
     if (route.kind === 'compareHub' && TOP_ONLY.includes(l)) continue;
-    if (TOP_ONLY.includes(l) && !TOP_KINDS.has(route.kind) && !STORE_KIND(route)) continue;
+    // A category page is built for every language the site publishes (the edge renders it
+    // from the same index), and /es/category/paper/ answers 200 while it was absent from
+    // the sitemap. Categories are listed for the five top-only languages too; brand pages
+    // are not, because those really are 404 there.
+    if (TOP_ONLY.includes(l) && !TOP_KINDS.has(route.kind) && !STORE_KIND(route) && route.kind !== 'cat') continue;
     allUrls.push(`  <url>\n    <loc>${sitemapLink(l)}</loc>\n    <lastmod>${lastmodOf(route)}</lastmod>\n${alts}\n  </url>`);
   }
 }
