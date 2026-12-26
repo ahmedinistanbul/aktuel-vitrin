@@ -334,7 +334,9 @@ jobs:
             echo "::warning title=onur insert::the insert PDF did not download; onurmarket keeps its last read"
             exit 0
           fi
-          python3 -m pip install --quiet pymupdf pillow numpy
+          # scipy is what the reader uses to find the price badge; the import is at
+          # the top of the file, so without it the read never starts.
+          python3 -m pip install --quiet pymupdf pillow numpy scipy
           if ! python3 scripts/read/onur_insert.py --pdf "$PDF" --source-url "$URL" --catalog "Yeni Yıl Fırsatları"; then
             echo "::warning title=onur insert::the reader failed; onurmarket keeps its last read and the run continues"
             exit 0
