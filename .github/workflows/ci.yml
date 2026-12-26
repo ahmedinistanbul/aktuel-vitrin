@@ -182,5 +182,10 @@ jobs:
       - name: Every language carries every note
         run: node scripts/tests/langcoverage.test.mjs
 
+      # Pages after the first are drawn by functions/_proto.js, not by the build: the
+      # row shape, the picture fallback and the stylesheet that styles them.
+      - name: The paginated pages match page 1
+        run: node scripts/tests/paginated.test.mjs
+
 
 

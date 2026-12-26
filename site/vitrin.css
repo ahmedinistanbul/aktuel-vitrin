@@ -1210,3 +1210,26 @@ body:has(.nav.open) .rubi-fab{opacity:0;pointer-events:none}
 .cardprice-label{background:#eef2ef;border-radius:5px;padding:1px 6px;font-weight:600;color:#33463c;white-space:nowrap}
 .cardprice-num{font-weight:700;color:#33463c}
 .cardprice-note{margin:8px 0 0;padding:8px 10px;background:#f4f7f4;border-radius:8px;font-size:13.5px;line-height:1.45;color:#33463c}
+
+/* ---- paginated pages (page 2 and after) ----------------------------------
+   Pages after the first are rendered by functions/_proto.js, not by the build, and
+   its markup is ul.pv-grid > li.pv-card. Those classes had no rules at all, so every
+   one of the 10,216 paginated URLs in the sitemap drew a 924px card holding a 420px
+   picture with the product names overlapping the row below - measured on 26 Dec at
+   390 and 1440, on /store/hakmar/page/2/, /store/bim/page/2/ and /page/2/.
+   These rules give the paginated list the same measurements as .grid/.card above.
+   Page 1 keeps its own markup and its own rules; nothing here touches it. */
+.pv-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-4);list-style:none;margin:0;padding:0;align-items:stretch}
+.pv-card{background:var(--n-0);border:1px solid var(--n-3);border-radius:var(--r-lg);overflow:hidden;height:100%}
+.pv-card>a{display:flex;flex-direction:column;height:100%;color:inherit;text-decoration:none}
+.pv-card img{display:block;width:100%;height:200px;object-fit:contain;background:var(--n-2)}
+.pv-card b{display:block;padding:var(--s-3) var(--s-3) 0;font-size:var(--t-md);line-height:1.4;font-weight:var(--w-m);color:var(--ink-2)}
+.pv-price{display:block;padding:4px var(--s-3) 0;font-size:var(--t-md);font-weight:var(--w-b);color:var(--ink)}
+.pv-price s{font-size:var(--t-sm);color:var(--n-4);margin-inline-start:6px}
+.pv-off{display:inline-block;margin-inline-start:6px;padding:1px 6px;border-radius:var(--r-md);background:var(--n-2);font-size:var(--t-sm);color:var(--ink)}
+.pv-store{display:block;padding:2px var(--s-3) var(--s-3);font-size:var(--t-sm);color:var(--n-4)}
+.pv-pages{display:flex;gap:var(--s-2);justify-content:center;align-items:center;padding:var(--s-5) 0}
+.pv-pages a,.pv-pages b{min-width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--n-3);border-radius:var(--r-md);font-size:var(--t-sm);color:var(--ink-2);text-decoration:none}
+.pv-pages b{background:var(--ink);color:var(--n-0);border-color:var(--ink)}
+@media (max-width:1180px){.pv-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){.pv-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3)}.pv-card img{height:140px}}
