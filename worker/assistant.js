@@ -1168,7 +1168,14 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
     'ne', 'kadar', 'fiyat', 'fiyatı', 'kaç', 'сколько', 'стоит', 'цена', 'wie', 'viel', 'kostet', 'preis',
     'combien', 'coûte', 'prix', 'cuánto', 'cuesta', 'precio', 'قیمت', 'چقدر', 'چند', 'است', 'کتنی', 'کتنے', 'کی', 'ہے'];
   const isQuestionWord = (w) => QUESTION_WORDS.some((q) => sameToken(q, w) || q === w);
-  const unmatched = qWords.filter((w) => !isQuantityWord(w) && !correctWord(w) && !isQuestionWord(w)
+  // The size in a title is not a product word. "Isana Saç Bakım Kürü Argan Yağı 25 ml"
+  // is a title we carry word for word, and asking for it answered "no exact match"
+  // because "ml" and "25" are stripped from the title the matcher compares against -
+  // the size lives in the unit field. A shopper who types the pack size is naming the
+  // product, not asking for something we do not have.
+  const SIZE_WORDS = ['ml', 'l', 'lt', 'cl', 'g', 'gr', 'kg', 'mg', 'adet', 'parca', 'parça', 'li', 'lı', 'lu', 'lü', 'x', 'cm', 'mm', 'mt', 'm2', 'lü'];
+  const isSizeWord = (w) => SIZE_WORDS.includes(String(w).toLowerCase()) || /^\d+([.,]\d+)?$/.test(String(w));
+  const unmatched = qWords.filter((w) => !isQuantityWord(w) && !correctWord(w) && !isQuestionWord(w) && !isSizeWord(w)
     && !inSet(covered, w) && !inSet(FILLER, w)
     && !STORE_WORDS.some(([id, re]) => id && re.test(w))
     && !shortlist.some((o) => titleOf(o).some((x) => wordMatch(x, w))));
