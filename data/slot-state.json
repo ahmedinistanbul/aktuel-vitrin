@@ -1,0 +1,105 @@
+{
+ "slots": {
+  "2026-12-25:evening": {
+   "slot": "evening",
+   "day": "2026-12-25",
+   "window": {
+    "open": "2026-12-25T14:30:00.000Z",
+    "closes": "2026-12-25T17:00:00.000Z"
+   },
+   "runs": 1,
+   "ok": false,
+   "kind": "reliability",
+   "cause": "cancelled at step \"Pipeline\" after 10 minutes, actor unknown",
+   "run_id": "51812575985",
+   "runs_detail": [
+    {
+     "id": "51812575985",
+     "conclusion": "cancelled",
+     "created_at": "2026-12-25T16:12:16Z",
+     "started_at": "2026-12-25T16:12:25Z",
+     "updated_at": "2026-12-25T16:22:07Z",
+     "step": "Pipeline",
+     "error": null
+    }
+   ]
+  },
+  "2026-12-25:morning": {
+   "slot": "morning",
+   "day": "2026-12-25",
+   "window": {
+    "open": "2026-12-25T03:30:00.000Z",
+    "closes": "2026-12-25T06:00:00.000Z"
+   },
+   "runs": 1,
+   "ok": true,
+   "kind": "ok",
+   "cause": null,
+   "run_id": "51731250001",
+   "runs_detail": [
+    {
+     "id": "51731250001",
+     "conclusion": "success",
+     "created_at": "2026-12-25T05:21:58Z",
+     "started_at": "2026-12-25T05:22:05Z",
+     "updated_at": "2026-12-25T05:53:19Z",
+     "step": null,
+     "error": null
+    }
+   ]
+  },
+  "2026-12-26:evening": {
+   "slot": "evening",
+   "day": "2026-12-26",
+   "window": {
+    "open": "2026-12-26T14:30:00.000Z",
+    "closes": "2026-12-26T17:00:00.000Z"
+   },
+   "runs": 1,
+   "ok": false,
+   "kind": "reliability",
+   "cause": "failed at step \"Pipeline\"",
+   "run_id": "51966720838",
+   "runs_detail": [
+    {
+     "id": "51966720838",
+     "conclusion": "failure",
+     "created_at": "2026-12-26T15:15:39Z",
+     "started_at": "2026-12-26T15:15:46Z",
+     "updated_at": "2026-12-26T16:02:09Z",
+     "step": "Pipeline",
+     "error": null
+    }
+   ]
+  },
+  "2026-12-26:morning": {
+   "slot": "morning",
+   "day": "2026-12-26",
+   "window": {
+    "open": "2026-12-26T03:30:00.000Z",
+    "closes": "2026-12-26T06:00:00.000Z"
+   },
+   "runs": 1,
+   "ok": false,
+   "kind": "reliability",
+   "cause": "failed at step \"Refuse to build a commit that is not main\"",
+   "run_id": "51901036821",
+   "runs_detail": [
+    {
+     "id": "51901036821",
+     "conclusion": "failure",
+     "created_at": "2026-12-26T05:09:32Z",
+     "started_at": "2026-12-26T05:19:34Z",
+     "updated_at": "2026-12-26T05:19:48Z",
+     "step": "Refuse to build a commit that is not main",
+     "error": null
+    }
+   ]
+  }
+ },
+ "updated_at": "2026-12-26T17:34:15.239Z",
+ "sent": {
+  "slot:2026-12-26:evening": "2026-12-26T17:34:15.351Z",
+  "slot:2026-12-26:morning": "2026-12-26T17:34:15.425Z"
+ }
+}
