@@ -73,7 +73,10 @@ export async function buildThumbs(items, outDir, widths = THUMB_WIDTHS, opts = {
       // Watsons and Vatan answer 403 to a plain fetch and 200 to a browser asking for
       // an image from their own page, so the request looks like that one.
       const origin = new URL(url).origin;
-      const res = await fetch(url, {
+      // One retry, a second apart, and then the picture is skipped. A CDN that answers 403
+      // to one thumbnail answered 403 to the next twenty on 26 Dec, and the run that kept
+      // asking spent its whole hour on them: a picture is never worth a build.
+      const grab = () => fetch(url, {
         signal: AbortSignal.timeout(timeoutMs),
         headers: {
           'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
@@ -82,6 +85,11 @@ export async function buildThumbs(items, outDir, widths = THUMB_WIDTHS, opts = {
           referer: origin + '/',
         },
       });
+      let res = await grab();
+      if (!res.ok) {
+        await new Promise((r) => setTimeout(r, 1000));
+        res = await grab();
+      }
       if (!res.ok) {
         stats.failed++; stats.codes = stats.codes || {}; stats.codes[res.status] = (stats.codes[res.status] || 0) + 1;
         note(id, url, `HTTP ${res.status}`);

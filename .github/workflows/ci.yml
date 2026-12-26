@@ -161,6 +161,7 @@ jobs:
           node scripts/tests/sitemaplangs.test.mjs
           node scripts/tests/buildorder.test.mjs
           node scripts/tests/apicatalogue.test.mjs
+          node scripts/tests/picturesoft.test.mjs
 
       # One language, from the committed data, with no network and no secrets.
       - name: Build one language

@@ -4768,6 +4768,26 @@ const THUMBS = await (async () => {
     // Which picture failed and why, not only how many: a failure count cannot be acted
     // on, and the ones that answer 200 are the ones worth looking at.
     for (const f of (res.stats.failures || [])) console.log(`wide picture failed: ${f.id} ${f.why} ${f.url}`);
+    // A chain whose pictures mostly failed is a fact about the chain, not about the run:
+    // its page is real and its prices are real, only the thumbnails are missing, and the
+    // card keeps the chain's own URL. It is named here and written to a report the run
+    // carries, so the next reader sees "vatan pictures: 41 of 60 failed" instead of a red
+    // build with no reason. A single failed picture never stops a build.
+    try {
+      const per = {};
+      for (const w of wide) { const st = String(w.id || '').split('-')[0]; if (!per[st]) per[st] = { tried: 0, failed: 0 }; per[st].tried++; }
+      for (const f of (res.stats.failures || [])) { const st = String(f.id || '').split('-')[0]; if (!per[st]) per[st] = { tried: 0, failed: 0 }; per[st].failed++; }
+      const bad = Object.entries(per).filter(([, v]) => v.tried >= 5 && v.failed / v.tried > 0.5)
+        .map(([store, v]) => ({ store, tried: v.tried, failed: v.failed, pct: Math.round((v.failed / v.tried) * 100) }));
+      for (const b of bad) console.log(`pictures DEGRADED: ${b.store} ${b.failed} of ${b.tried} failed (${b.pct}%) - the cards keep the chain's own URL`);
+      if (res.stats.failures && res.stats.failures.length) {
+        writeFileSync('data/picture-report.json', JSON.stringify({
+          at: new Date().toISOString(),
+          tried: res.stats.attempted, ok: res.stats.ok, failed: res.stats.failed,
+          codes: res.stats.codes || {}, degraded: bad,
+        }, null, 2));
+      }
+    } catch (e) { console.log('picture report: ' + (e && e.message)); }
   }
   thumbCacheOut();
   return map;
