@@ -37,6 +37,33 @@ class Throttled extends Error {}
 // new one shows up in the log instead of becoming a silent 'adet'.
 const UNKNOWN_UNITS = {};
 
+// The unit price a row publishes, from the two numbers the feed sends and nothing else.
+// Published as printed; hidden when the feed's number is above the pack price (that is
+// not a unit price); nothing when the feed sends no number, because this API carries no
+// pack count and a divisor guessed from the title is arithmetic of ours, not theirs.
+export function feedUnitPrice({ per, price, feedPer, unknown = () => {} }) {
+  const round2 = (n) => Math.round(n * 100) / 100;
+  // The labels this feed sends, read from the API on 26 Dec. 'Litre' used to fall through
+  // to 'adet', which is the 1,092 rows whose number was per litre and whose label said
+  // per piece; '100g' and '100ml' fell through to nothing at all.
+  const unitOf = { kg: 'kg', kilo: 'kg', litre: 'L', lt: 'L', l: 'L', adet: 'adet', '100g': '100g', '100ml': '100ml' };
+  const unit = unitOf[String(per || '').trim().toLowerCase()];
+  if (!unit) {
+    // A unit this module has not seen: the row keeps no unit price rather than a label it
+    // cannot justify, and it is counted so the next read can look at it.
+    if (per) unknown(per);
+    return null;
+  }
+  if (!(feedPer > 0)) return null;
+  // Per piece is the one label where a number above the pack price cannot be true: one
+  // piece of a pack never costs more than the pack. Per kilo, per litre and per 100 g can
+  // be above a small pack's price and still be right (a 50 g pack at 50 TL is 100 TL per
+  // 100 g), so those are published as printed. Measured 26 Dec: all 60 hidden rows are
+  // per-piece and no published row has a source number above its pack price.
+  if (unit === 'adet' && feedPer > price) return null;
+  return { value: round2(feedPer), unit };
+}
+
 async function page(n, tries = 3) {
   for (let attempt = 1; ; attempt++) {
     const res = await fetch(`${API}?page=${n}`, {
@@ -76,23 +103,20 @@ function offerOf(p) {
   // on 26 Dec: 43 rows like that. For a piece count the honest number is the price of
   // the pack divided by the pieces in it - 2,50 and 34,99 - so a multipack is divided
   // and a single item keeps the feed's number.
-  const pieces = (() => {
-    const m = String(title || '').match(/(\d{1,3})\s*(?:'|\u2019)?\s*(?:li|lı|lu|lü|adetli|adet)(?![a-zçğıöşü0-9])/);
-    return m ? Number(m[1]) : 0;
-  })();
   const feedPer = Number(p.purchase_price);
-  const unitPrice = per
-    // The feed's own three values, read from the API on 26 Dec: 'Kg', 'Adet' and
-    // 'Litre'. 'Litre' was falling through to 'adet' - that is the 1,092 rows whose
-    // number is per litre and whose label said per piece.
-    ? per === 'Kg' ? (feedPer > 0 ? { value: Math.round(feedPer * 100) / 100, unit: 'kg' } : null)
-      : per === 'Litre' || per === 'Lt' || per === 'L' ? (feedPer > 0 ? { value: Math.round(feedPer * 100) / 100, unit: 'L' } : null)
-        : per === 'Adet' ? (pieces > 1 ? { value: Math.round((price / pieces) * 100) / 100, unit: 'adet' }
-          : feedPer > 0 ? { value: Math.round(feedPer * 100) / 100, unit: 'adet' } : null)
-          // A unit this module has not seen: the row keeps no unit price rather than a
-          // label it cannot justify, and it is counted so the next read can look at it.
-          : (UNKNOWN_UNITS[per] = (UNKNOWN_UNITS[per] || 0) + 1, null)
-    : null;
+  // A unit price the feed prints is published as printed. The header of this file has
+  // said so since the first read, and the arithmetic that grew here contradicted it:
+  // dividing by a piece count parsed out of the title replaced a number the store stands
+  // behind with one of ours (Molped 30'lu states 2,81 per piece; the site showed 1,50),
+  // and computing a stand-in for an impossible feed number hid the fact that the number
+  // was impossible (Nescafe 10'lu states 631,90 on a 109,95 pack; the site showed 11).
+  // Measured 26 Dec on the 144 rows that moved: 84 carry a usable feed number and are
+  // published verbatim, 60 carry an impossible one and show no unit price at all.
+  //
+  // A feed number above the pack's own price is not a unit price, so the row shows none.
+  // There is no piece count in this API, and a divisor guessed from the title is exactly
+  // the arithmetic this removes: with no number from the feed there is no unit price.
+  const unitPrice = feedUnitPrice({ per, price, feedPer, unknown: (u) => (UNKNOWN_UNITS[u] = (UNKNOWN_UNITS[u] || 0) + 1) });
   return {
     id: 'cagri-' + p.id,
     store: 'cagri',
