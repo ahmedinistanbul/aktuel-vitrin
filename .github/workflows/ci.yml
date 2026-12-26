@@ -170,5 +170,12 @@ jobs:
           test -f dist/sitemap.xml
           grep -q '<url>' dist/sitemap.xml
 
+      # The two strings a reader found on his phone on 26 Dec, and every other shape like
+      # them: a value that was never formatted, English prose on a page that is not
+      # English, a sentence shaped like a commit message, a raw timestamp or object
+      # literal printed as text. The pipeline runs the same gate before it deploys.
+      - name: Nothing broken reaches a page
+        run: node scripts/render-gate.mjs dist
+
 
 

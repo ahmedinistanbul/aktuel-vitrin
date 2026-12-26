@@ -917,6 +917,23 @@ await step('publish-floor', () => {
 
 await step('build', buildStep);
 
+// Nothing reaches a visitor with a broken string in it. Two did on 26 Dec and a reader on
+// a phone found both before we did: a commit message written inside the page template and
+// rendered as copy under the search box, and "آخر قراءة للسعر في NaN undefined" on every
+// card. No test, no build step and no gate saw either. This reads the whole built output,
+// every page and every language, and fails the run before the deploy.
+await step('render-gate', () => {
+  if (NO_BUILD) return 'skipped: no build';
+  const r = spawnSync('node', ['scripts/render-gate.mjs', 'dist'], { encoding: 'utf8' });
+  const out = String(r.stdout || '') + String(r.stderr || '');
+  const lines = out.trim().split('\n').filter((l) => l.startsWith('::error') || l.startsWith('render gate:'));
+  for (const l of lines.slice(0, 20)) console.log(l);
+  if (r.status !== 0) {
+    throw new Error(`render gate failed: ${lines.length ? lines.slice(0, 20).join(' | ') : 'no output'}`);
+  }
+  return lines[lines.length - 1] || 'ok';
+});
+
 // Cloudflare Pages refuses a deploy past 20,000 files, and a build that crosses the
 // line is discovered only at the deploy, after half an hour of work. The stop line is
 // 19,600: 400 files of headroom under the hard limit, which is what the picture cap
