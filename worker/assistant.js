@@ -1114,6 +1114,17 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
     shortlist = pool.filter((o) => hintCats.has(o.category) && allowed(o)).slice(0, 40);
   }
 
+  // What the shopper actually named, and whether an offer we are about to list carries it.
+  // A Turkish title keeps its suffixes ("Kürü" against a lexicon entry "kür"), so a word
+  // counts as carried when one is a prefix of the other; a question word, a pack size and
+  // a bare number are not product words at all. This is the check that decides "we have
+  // it" from the items themselves, instead of from whether one lexicon phrase matched.
+  const contentWords = qWords.filter((w) => !isQuantityWord(w) && !correctWord(w)
+    && !(QUESTION_WORDS.some((q) => sameToken(q, w) || q === w))
+    && !(SIZE_WORDS.some((q) => q === String(w).toLowerCase()) || /^\d+([.,]\d+)?$/.test(String(w))));
+  const wordCarried = (o, w) => titleOf(o).some((x) => x === w || wordMatch(x, w)
+    || (w.length >= 4 && x.length >= 4 && (x.startsWith(w) || w.startsWith(x))));
+  const covers = (o) => contentWords.length > 0 && contentWords.every((w) => wordCarried(o, w));
   if (!shortlist.length) return answered(NOT_COVERED[lang] || NOT_COVERED.en);
 
   // The thing actually asked for (the longest product phrase) has to be in the
@@ -1121,7 +1132,7 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
   // so instead of listing what is on the same shelf.
   const primary = entries[0];
   const primaryHit = (o) => Boolean(primary && primary.phrases.some((ph) => ph.every((p) => titleOf(o).some((w) => wordMatch(w, p)))));
-  if (primary && !shortlist.some(primaryHit)) {
+  if (primary && !shortlist.some(primaryHit) && !shortlist.some(covers)) {
     const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${tl(o.price)}`;
     const near = shortlist.slice().sort((a, b) => (primaryHit(b) ? 1 : 0) - (primaryHit(a) ? 1 : 0)).slice(0, 3);
     // The comma follows the language, not only Arabic: Persian and Urdu write it the
@@ -1179,7 +1190,7 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
     && !inSet(covered, w) && !inSet(FILLER, w)
     && !STORE_WORDS.some(([id, re]) => id && re.test(w))
     && !shortlist.some((o) => titleOf(o).some((x) => wordMatch(x, w))));
-  if (unmatched.length) {
+  if (unmatched.length && !shortlist.some(covers)) {
     const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${tl(o.price)}`;
     // The closest offers are the ones on the right shelf first: for "tavuk göğüs"
     // that is the chicken counter, not a chicken-shaped chocolate.
