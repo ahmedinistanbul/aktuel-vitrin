@@ -9,7 +9,7 @@
  "cards": 241,
  "unpriced": 0,
  "banners_dropped": 0,
- "pictured": 99,
+ "pictured": 241,
  "items": [
   {
    "title": "Feast Churros Patates Dondurulmuş 1000 G",
@@ -192,8 +192,9 @@
    "price": 69,
    "old_price": 88,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-karam-gurme-bitter-cikolatali-gofret-3x50-g-_p-17002538",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/sQ-WZZjQ6g_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Puf Marshmallowlu Tuzlu Karamelli Dolgulu Bisküvi 20 G",
@@ -240,8 +241,9 @@
    "price": 75,
    "old_price": 94,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-browni-intense-cikolatali-kahveli-mini-kek-160-g_p-17000410",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/lH89NpWcTg_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Yemelix Dondurularak Kurutulmuş Kuru Meyve Muz 20 G",
@@ -272,24 +274,27 @@
    "price": 125,
    "old_price": 155,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/cizmeci-time-rulo-gofret-portakal-kremali-280-g-_p-17003821",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/h8CTMR7hhs_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Servet Yer Fıstıklı Kuruyemiş Bar 20 G",
    "price": 20,
    "old_price": 34.5,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/servet-yer-fistikli-kuruyemis-bar-20-g_p-27003143",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/la8yafeKsb_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Servet Susamlı Kuruyemiş Bar 20 G",
    "price": 20,
    "old_price": 34.5,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/servet-susamli-kuruyemis-bar-20-g_p-27003142",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/1ZJn08z5pQ_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Ülker Çubuk Kraker 36x40 G",
@@ -848,1096 +853,1234 @@
    "price": 399,
    "old_price": 479.5,
    "url": "https://www.a101.com.tr/kapida/et-tavuk-sarkuteri/sahin-dana-parmak-sucuk-320-g_p-11002771",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/CEh4k6PfKd_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Erpiliç Dondurulmuş Piliç Çıtır Fileto 700 G",
    "price": 199,
    "old_price": 239,
    "url": "https://www.a101.com.tr/kapida/et-tavuk-sarkuteri/erpilic-dondurulmus-pilic-citir-fileto-700-g_p-11002697",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/yMRcBUqYln_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Banvit Piliç Jumbo Sosis 330 G",
    "price": 95,
    "old_price": 115,
    "url": "https://www.a101.com.tr/kapida/et-tavuk-sarkuteri/banvit-pilic-jumbo-sosis-330-g_p-11001481",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/b8nKQXspTz_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Namet Hindi Füme 110 G",
    "price": 57.5,
    "old_price": 68.75,
    "url": "https://www.a101.com.tr/kapida/et-tavuk-sarkuteri/namet-hindi-fume-110-g_p-11002672",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/p3m2w3Z5uH_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Beşler Dana Jambon 50 G",
    "price": 39.5,
    "old_price": 47.5,
    "url": "https://www.a101.com.tr/kapida/et-tavuk-sarkuteri/besler-dana-jambon-50-g_p-11002522",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/qcVJymr8QP_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Birşah Tam Yağlı Homojenize Yoğurt 3 Kg",
    "price": 204.5,
    "old_price": 218.5,
    "url": "https://www.a101.com.tr/kapida/sut-urunleri-kahvaltilik/birsah-tam-yagli-homojenize-yogurt-3-kg_p-12000118",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/pfpL1wdtmR_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Ahir Tam Yağlı Taze Beyaz Peynir 1 Kg",
    "price": 245,
    "old_price": 279,
    "url": "https://www.a101.com.tr/kapida/sut-urunleri-kahvaltilik/ahir-tam-yagli-taze-beyaz-peynir-1-kg_p-12002642",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/A0fLKlatfY_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Peynes Süzme Tam Yağlı Taze Beyaz Peynir 1 Kg",
    "price": 209,
    "old_price": 235,
    "url": "https://www.a101.com.tr/kapida/sut-urunleri-kahvaltilik/peynes-suzme-tam-yagli-taze-beyaz-peynir-1-kg_p-12002660",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/K9x38u97gi_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Muratbey Lor Peyniri 500 G",
    "price": 110,
    "old_price": 155,
    "url": "https://www.a101.com.tr/kapida/sut-urunleri-kahvaltilik/muratbey-lor-peyniri-500-g_p-12001402",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/UMOwLolhap_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Seyidoğlu Tahin 1 Kg",
    "price": 225,
    "old_price": 325,
    "url": "https://www.a101.com.tr/kapida/sut-urunleri-kahvaltilik/seyidoglu-tahin-1-kg_p-16001277",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/kHf4TI11-M_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Lifalif Yulaf Ezmesi 500 G",
    "price": 79.5,
    "old_price": 100,
    "url": "https://www.a101.com.tr/kapida/sut-urunleri-kahvaltilik/eti-lifalif-yulaf-ezmesi-500-g_p-16000811",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/AC6GLx8JXz_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Lifalif İnce Öğütülmüş Yulaf Ezmesi 350 G",
    "price": 79.5,
    "old_price": 100,
    "url": "https://www.a101.com.tr/kapida/sut-urunleri-kahvaltilik/eti-lifalif-ince-ogutulmus-yulaf-ezmesi-350-g_p-16001593",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/erJQezEsfm_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Yudum Ayçiçek Yağı 4,5 L",
    "price": 459,
    "old_price": 549.5,
    "url": "https://www.a101.com.tr/kapida/temel-gida/yudum-aycicek-yagi-45-l_p-19000889",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/6u8KBL8cRM_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Nuh'un Ankara Linguine Makarna 500 G",
    "price": 32,
    "old_price": 39.5,
    "url": "https://www.a101.com.tr/kapida/temel-gida/nuhun-ankara-linguine-makarna-500-g_p-14002434",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/iqceRDfdKS_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Nuh'un Ankara Boncuk Makarna 500 G",
    "price": 32,
    "old_price": 39.5,
    "url": "https://www.a101.com.tr/kapida/temel-gida/nuhun-ankara-boncuk-makarna-500-g_p-14001599",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/DR3RB7EMzw_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Nuh'un Ankara Arpa Şehriye 500 G",
    "price": 32,
    "old_price": 39.5,
    "url": "https://www.a101.com.tr/kapida/temel-gida/nuhun-ankara-arpa-sehriye-500-g_p-14001543",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/fdhR9ysZkK_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Nuh'un Ankara Spagetti Makarnası 500 G",
    "price": 32,
    "old_price": 39.5,
    "url": "https://www.a101.com.tr/kapida/temel-gida/nuhun-ankara-spagetti-makarnasi-500-g_p-14001540",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/532lTM9Vob_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Nuh'un Ankara Fiyonk Makarnası 500 G",
    "price": 32,
    "old_price": 39.5,
    "url": "https://www.a101.com.tr/kapida/temel-gida/nuhun-ankara-fiyonk-makarnasi-500-g_p-14000370",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/1Kd13lgbRu_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Nuh'un Ankara Yüksük Makarnası 500 G",
    "price": 32,
    "old_price": 39.5,
    "url": "https://www.a101.com.tr/kapida/temel-gida/nuhun-ankara-yuksuk-makarnasi-500-g_p-14001542",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/ZNb7-mm0pX_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Nuh'un Ankara Burgu Makarnası 500 G",
    "price": 32,
    "old_price": 39.5,
    "url": "https://www.a101.com.tr/kapida/temel-gida/nuhun-ankara-burgu-makarnasi-500-g_p-14001541",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/91u6MAyQRu_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Indomie Tavuklu Noodle 5x70 G",
    "price": 72.5,
    "old_price": 85,
    "url": "https://www.a101.com.tr/kapida/temel-gida/indomie-tavuklu-noodle-5x70-g_p-14002089",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/UYFx3A5Q9G_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Indomie Körili Noodle 5x75 G",
    "price": 72.5,
    "old_price": 85,
    "url": "https://www.a101.com.tr/kapida/temel-gida/indomie-korili-noodle-5x75-g_p-14002092",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/yTWA2yXuxa_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Pizza Kraker 76 G",
    "price": 11.5,
    "old_price": 14.5,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-pizza-kraker-76-g_p-17001670",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/1hlvY-ZC40_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Tutku Kakao Kremalı Mozaik Bisküvi 100 G",
    "price": 25,
    "old_price": 30,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-tutku-kakao-kremali-mozaik-biskuvi-100-g_p-17000110",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/iVeKdD0IDB_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Kahve Dünyası Nello Fındıklı Bar Çikolata 33 G",
    "price": 34.5,
    "old_price": 49.5,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/kahve-dunyasi-nello-findikli-bar-cikolata-33-g_p-27002471",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/Ujsuv-ojCu_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Popkek Çikolatalı Kek 60 G",
    "price": 14.5,
    "old_price": 17.75,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-popkek-cikolatali-kek-60-g_p-17002101",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/PuOibmNmg-_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Popkek Muzlu Kek 60 G",
    "price": 14.5,
    "old_price": 17.75,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-popkek-muzlu-kek-60-g_p-17000180",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/rdvY8MYEgK_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Nero Kremalı Kakaolu Bisküvi 4x110 G",
    "price": 89.5,
    "old_price": 109.5,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-nero-kremali-kakaolu-biskuvi-4x110-g_p-17002591",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/TDoxIa6Uf1_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Tadım Kabak Çekirdeği 180 G",
    "price": 99,
    "old_price": 117.95,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/tadim-kabak-cekirdegi-180-g_p-15001614",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/qa6NTtrBMx_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Karam Gurme Bitter Çikolatalı Gofret 50 G",
    "price": 23.5,
    "old_price": 29.5,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-karam-gurme-bitter-cikolatali-gofret-50-g_p-17001636",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/K3rEZvHhSz_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Haribo Chamallow Yumuşak Şeker 130 G",
    "price": 39,
    "old_price": 65,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/haribo-chamallow-yumusak-seker-130-g_p-17001193",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/o1weG34MTh_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Haribo Starmix Yumuşak Şeker 130 G",
    "price": 39,
    "old_price": 65,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/haribo-starmix-yumusak-seker-130-g_p-27000201",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/FixtdcSVVq_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Browni Intense Gold Çikolata Kaplamalı Kek 48 G",
    "price": 19.5,
    "old_price": 24.5,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-browni-intense-gold-cikolata-kaplamali-kek-48-g_p-17002615",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/CszG8OyT27_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Tadım Tuzlu Ay Çekirdeği 180 G",
    "price": 39.95,
    "old_price": 51.95,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/tadim-tuzlu-ay-cekirdegi-180-g-_p-15001608",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/328W4xmgLt_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Haribo Altın Ayıcık Yumuşak Şeker 130 G",
    "price": 39,
    "old_price": 65,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/haribo-altin-ayicik-yumusak-seker-130-g_p-27000202",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/FjPavMPWUW_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Browni Intense Çikolata Kaplamalı Kakaolu Kek 50 G",
    "price": 19.5,
    "old_price": 24.5,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-browni-intense-cikolata-kaplamali-kakaolu-kek-50-g_p-17000752",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/6JREq3fznk_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Haribo Mix Ekşi Yumuşak Şeker 115 G",
    "price": 39,
    "old_price": 65,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/haribo-mix-eksi-yumusak-seker-115-g_p-27001921",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/MefndOPnWZ_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Haribo Happy Mix Yumuşak Şeker 200 G",
    "price": 39,
    "old_price": 65,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/haribo-happy-mix-yumusak-seker-200-g_p-27000799",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/FzasDgZDKR_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Tadım Bol Tuzlu Ay Çekirdeği 180 G",
    "price": 39.95,
    "old_price": 51.95,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/tadim-bol-tuzlu-ay-cekirdegi-180-g-_p-15001609",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/QrbwiXYEfk_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Haribo Roulette Yumuşak Şeker 45 G",
    "price": 13.5,
    "old_price": 22.5,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/haribo-roulette-yumusak-seker-45-g_p-27001926",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/HnvV9VLqhf_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Crax Peynirli Çubuk Kraker 80 G",
    "price": 19.5,
    "old_price": 24.5,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-crax-peynirli-cubuk-kraker-80-g_p-17002537",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/Ql8GNmyg5t_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Tadım Tuzlu Yer Fıstığı 180 G",
    "price": 79,
    "old_price": 93.95,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/tadim-tuzlu-yer-fistigi-180-g_p-15001616",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/6DBG27G4NC_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Gong Ballı Hardallı Mısır & Pirinç Patlağı 34 G",
    "price": 15.5,
    "old_price": 19.5,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-gong-balli-hardalli-misir-pirinc-patlagi-34-g_p-17003309",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/XsjK19pQjB_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Xroll Kremalı Bisküvi 4x75 G",
    "price": 32,
    "old_price": 37.5,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/xroll-kremali-biskuvi-4x75-g_p-17002486",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/5MuoOUUfZa_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Crax Baharatlı Çubuk Kraker 80 G",
    "price": 19.5,
    "old_price": 24.5,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-crax-baharatli-cubuk-kraker-80-g_p-17002536",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/LVVvf6zksi_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Puf Marshmallowlu Orman Meyveli Dolgulu Bisküvi 20 G",
    "price": 6.5,
    "old_price": 7.75,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-puf-marshmallowlu-orman-meyveli-dolgulu-biskuvi-20-g_p-17002099",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/XQhhzaJ989_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Gong Mısır & Pirinç Patlağı 64 G",
    "price": 22.5,
    "old_price": 28.5,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-gong-misir-pirinc-patlagi-64-g_p-17001826",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/wCg8u-QIOQ_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Burçak Sütlü Kremalı Bisküvi 4x100 G",
    "price": 86,
    "old_price": 108,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-burcak-sutlu-kremali-biskuvi-4x100-g_p-17000771",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/gnFgu2YyxJ_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Tadım Kabuklu Yer Fıstığı Kuruyemiş 250 G",
    "price": 85,
    "old_price": 99.95,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/tadim-kabuklu-yer-fistigi-kuruyemis-250-g_p-15000100",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/avQFJ3hF84_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Tartini Frambuazlı Turta 114 G",
    "price": 40,
    "old_price": 50,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-tartini-frambuazli-turta-114-g_p-17003014",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/Mooa2uX4GF_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Cin Portakal Soslu Bisküvi 114 G",
    "price": 23.5,
    "old_price": 29.5,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-cin-portakal-soslu-biskuvi-114-g_p-17002165",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/SAJKlzZOBZ_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Tadım Festival Karışık Kuruyemiş 180 G",
    "price": 179,
    "old_price": 214.95,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/tadim-festival-karisik-kuruyemis-180-g_p-15000103",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/02PhykDI6d_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Canga Bar Cookie Karamel Çikolata 45 G",
    "price": 19.5,
    "old_price": 24.5,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-canga-bar-cookie-karamel-cikolata-45-g_p-27002136",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/kR7H5Xc0KT_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Cin Portakal Soslu Bisküvi 13x25 G",
    "price": 65,
    "old_price": 80,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-cin-portakal-soslu-biskuvi-13x25-g_p-17001718",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/3aOArC8-jN_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Hoşbeş Kakao Kremalı Gofret 142 G",
    "price": 47.5,
    "old_price": 59,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-hosbes-kakao-kremali-gofret-142-g_p-17001810",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/AwoDSa8H41_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Canga Bar Yer Fıstıklı Karamelli Çikolata 45 G",
    "price": 19.5,
    "old_price": 24.5,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-canga-bar-yer-fistikli-karamelli-cikolata-45-g_p-17001422",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/a3vEYNGhGW_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Cin Çilek Soslu Bisküvi 13x25 G",
    "price": 65,
    "old_price": 80,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-cin-cilek-soslu-biskuvi-13x25-g_p-17000436",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/mq163o5lnJ_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Hoşbeş Çilek Kremalı Gofret 142 G",
    "price": 47.5,
    "old_price": 59,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-hosbes-cilek-kremali-gofret-142-g_p-17000754",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/hXmevgCdSw_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Maximus Loading Yer Fıstıklı Bar Çikolata 50 G",
    "price": 17.5,
    "old_price": 22,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-maximus-loading-yer-fistikli-bar-cikolata-50-g_p-27000670",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/ciGgYSBeDK_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Hoşbeş Fındık Kremalı Gofret 142 G",
    "price": 47.5,
    "old_price": 59,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-hosbes-findik-kremali-gofret-142-g_p-17000702",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/m4gIKee8W5_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Browni Intense Çikolatalı 10x16 G",
    "price": 75,
    "old_price": 94,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-browni-intense-cikolatali-10x16-g_p-17002100",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/nuegDNCn-m_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Browni Intense Karamelli 10x16 G",
    "price": 75,
    "old_price": 94,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-browni-intense-karamelli-10x16-g_p-17000430",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/Ear6jQKYWL_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Gold Çikolatalı Gofret 29 G",
    "price": 12,
    "old_price": 15,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-gold-cikolatali-gofret-29-g_p-17002614",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/RT1tFZNuRV_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Browni Selection Çikolata Soslu Fındıklı Kek 285 G",
    "price": 109.5,
    "old_price": 135,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-browni-selection-cikolata-soslu-findikli-kek-285-g_p-17001741",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/oQgXD1JGyb_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Haribo Miami Şerit Yumuşak Şeker 120 G",
    "price": 39,
    "old_price": 65,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/haribo-miami-serit-yumusak-seker-120-g_p-27002409",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/nMjAd5zXi1_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Çikolatalı Gofret 29 G",
    "price": 12,
    "old_price": 15,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-cikolatali-gofret-29-g_p-17003685",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/BDnQdoghB7_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Tutku Çikolata Dolgulu Tart Bisküvi 45 G",
    "price": 15.5,
    "old_price": 19.5,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-tutku-cikolata-dolgulu-tart-biskuvi-45-g_p-17003647",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/vTueh795f7_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Haribo Şirinler Yumuşak Şeker 115 G",
    "price": 29.75,
    "old_price": 49.5,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/haribo-sirinler-yumusak-seker-115-g-_p-27002865",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/h6qiEHE-F-_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Çizmeci Time Fındık Kremalı Rulo Gofret 280 G",
    "price": 99,
    "old_price": 125,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/cizmeci-time-findik-kremali-rulo-gofret-280-g_p-17003038",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/F8d2O5lGXD_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Haribo Şirinler Yumuşak Şeker 115 G",
    "price": 33,
    "old_price": 55,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/haribo-sirinler-yumusak-seker-115-g-_p-27002768",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/JsU-itqA4L_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Haribo Best Friends Yumuşak Şeker 480 G",
    "price": 117,
    "old_price": 195,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/haribo-best-friends-yumusak-seker-480-g_p-27003166",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/76dDK6O2Ht_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Biscolata Mood Çikolata Dolgulu Bisküvi 110 G",
    "price": 59,
    "old_price": 74,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/biscolata-mood-cikolata-dolgulu-biskuvi-110-g_p-27000012",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/aQ0zOAG1Rw_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Karam Gurme Sütlü Çikolatalı Gofret 50 G",
    "price": 23.5,
    "old_price": 29.5,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/eti-karam-gurme-sutlu-cikolatali-gofret-50-g-_p-17003813",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/EnbMfUxjFH_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Ülker Pötibör Çokokrem Kremalı Bisküvi 229 G",
    "price": 59,
    "old_price": 74,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/ulker-potibor-cokokrem-kremali-biskuvi-229-g-_p-17003656",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/MOfad5gK73_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Kinder Süt Dolgulu Çikolata 8x12,5 G",
    "price": 105,
    "old_price": 135,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/kinder-sut-dolgulu-cikolata-8x125-g_p-17000982",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/igK8du4Yd1_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Tadım Kuruyemiş Kavrulmuş Fındık İçi 180 G",
    "price": 195,
    "old_price": 229.95,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/tadim-kuruyemis-kavrulmus-findik-ici-180-g_p-15001738",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/gmGwmMp57W_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Tadım Kuruyemiş Karışık Karnaval 180 G",
    "price": 299,
    "old_price": 349.95,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/tadim-kuruyemis-karisik-karnaval-180-g_p-15001737",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/YPi45rkOhv_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Tadım Kuruyemiş Çiğ Kaju 140 G",
    "price": 140,
    "old_price": 164.95,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/tadim-kuruyemis-cig-kaju-140-g_p-15001736",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/JDaFbKompc_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Tadım Kuruyemiş Badem İçi 180 G",
    "price": 230,
    "old_price": 269.95,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/tadim-kuruyemis-badem-ici-180-g_p-15001735",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/aRgoRAxcSm_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Tadım Kuruyemiş Ceviz İçi 150 G",
    "price": 149,
    "old_price": 174.95,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/tadim-kuruyemis-ceviz-ici-150-g_p-15001734",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/w7dO-u4tqo_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Tadım Kuruyemiş Çiğ Badem 180 G",
    "price": 220,
    "old_price": 259.95,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/tadim-kuruyemis-cig-badem-180-g_p-15001733",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/WUBpxA-6pr_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Tadım Hurma 140 G",
    "price": 109,
    "old_price": 129.95,
    "url": "https://www.a101.com.tr/kapida/atistirmalik/tadim-hurma-140-g_p-15001690",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/A1H9nYdTAw_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Tchibo Gold Selection Kahve 100 G",
    "price": 199,
    "old_price": 339.5,
    "url": "https://www.a101.com.tr/kapida/su-icecek/tchibo-gold-selection-kahve-100-g_p-30000902",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/3HLZ7IoxaC_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Jacobs Selection Filtre Kahve 250 G",
    "price": 249,
    "old_price": 395,
    "url": "https://www.a101.com.tr/kapida/su-icecek/jacobs-selection-filtre-kahve-250-g_p-30000012",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/8kBuwHdK-p_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Çaykur Rize Turist Çayı 500 G",
    "price": 189,
    "old_price": 234,
    "url": "https://www.a101.com.tr/kapida/su-icecek/caykur-rize-turist-cayi-500-g_p-13000242",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/pNKZaH-K41_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Jacobs Velvet Instant Kahve 95 G",
    "price": 129,
    "old_price": 199.5,
    "url": "https://www.a101.com.tr/kapida/su-icecek/jacobs-velvet-instant-kahve-95-g_p-30000356",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/91WpJJXIUt_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Porçöz Pas ve Kireç Çözücü 1 L",
    "price": 79.9,
    "old_price": 109.9,
    "url": "https://www.a101.com.tr/kapida/temizlik-urunleri/porcoz-pas-ve-kirec-cozucu-1-l_p-22000899",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/XIbjTsVcTQ_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Domestos Ultra Kar Beyazı Çamaşır Suyu 750 ml",
    "price": 75,
    "old_price": 99.9,
    "url": "https://www.a101.com.tr/kapida/temizlik-urunleri/domestos-ultra-kar-beyazi-camasir-suyu-750-ml_p-22000422",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/PMsleY1AVI_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Domestos Ultra Dağ Esintisi Çamaşır Suyu 750 ml",
    "price": 75,
    "old_price": 99.9,
    "url": "https://www.a101.com.tr/kapida/temizlik-urunleri/domestos-ultra-dag-esintisi-camasir-suyu-750-ml_p-22000420",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/E2bdeyR0eA_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Omo Express Fresh Beyaz ve Renkliler Sıvı Çamaşır Deterjanı 1480 ml",
    "price": 249,
    "old_price": 469.5,
    "url": "https://www.a101.com.tr/kapida/temizlik-urunleri/omo-express-fresh-beyaz-ve-renkliler-sivi-camasir-deterjani-1480-ml_p-22002616",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/TlBjqCq2p-_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Omo Express Fresh Renkli ve Siyahlar Sıvı Çamaşır Deterjanı 1480 ml",
    "price": 249,
    "old_price": 469.5,
    "url": "https://www.a101.com.tr/kapida/temizlik-urunleri/omo-express-fresh-renkli-ve-siyahlar-sivi-camasir-deterjani-1480-ml_p-22002614",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/xY35BlVxeZ_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Molped Ultra Normal Hijyenik Ped 10'lu",
    "price": 43.75,
    "old_price": 87.5,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/molped-ultra-normal-hijyenik-ped-10lu_p-23000195",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/A2-pAEyaJ6_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Molped Ultra Gece Hijyenik Ped 7'li",
    "price": 43.75,
    "old_price": 87.5,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/molped-ultra-gece-hijyenik-ped-7li_p-23000194",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/wRZnoTowB6_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Pantene Dökülme Karşıtı Şampuan 400 ml",
    "price": 149.5,
    "old_price": 249,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/pantene-dokulme-karsiti-sampuan-400-ml_p-24005643",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/cdwZDbo9Xh_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Pantene Kepek Karşıtı Şampuan 400 ml",
    "price": 149.5,
    "old_price": 249,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/pantene-kepek-karsiti-sampuan-400-ml_p-24005644",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/ajHBJSJ63w_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Pantene Onarıcı & Koruma Şampuan 400 ml",
    "price": 149.5,
    "old_price": 249,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/pantene-onarici-koruma-sampuan-400-ml_p-24005645",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/uIPaLqiSzH_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Elidor Güçlü Parlak Şampuan 400 ml",
    "price": 132,
    "old_price": 219,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/elidor-guclu-parlak-sampuan-400-ml_p-24004328",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/uY6gdTXGFC_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Pantene Güç & Parlaklık Şampuan 400 ml",
    "price": 149.5,
    "old_price": 249,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/pantene-guc-parlaklik-sampuan-400-ml_p-24005646",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/65wN9j2JfU_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Elidor Dökülme Karşıtı Şampuan 400 ml",
    "price": 132,
    "old_price": 219,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/elidor-dokulme-karsiti-sampuan-400-ml_p-24004329",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/XGQw1rJA3j_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Elidor Onarıcı Şampuan 400 ml",
    "price": 132,
    "old_price": 219,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/elidor-onarici-sampuan-400-ml_p-24004330",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/AOdcRTAsfQ_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Elidor Kepek Karşıtı Şampuan 400 ml",
    "price": 132,
    "old_price": 219,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/elidor-kepek-karsiti-sampuan-400-ml_p-24004331",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/QYbV83-2Db_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Morfose Ultra Strong Saç Spreyi 250 Ml",
    "price": 179,
    "old_price": 249,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/morfose-ultra-strong-sac-spreyi-250-ml_p-24005445",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/zDx0pzss7j_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Blendax Yasemin Özlü Şampuan 500 ml",
    "price": 99.5,
    "old_price": 175,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/blendax-yasemin-ozlu-sampuan-500-ml_p-24003234",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/BqRdHW61xb_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Blendax Isırgan Özlü Şampuan 500 ml",
    "price": 99.5,
    "old_price": 175,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/blendax-isirgan-ozlu-sampuan-500-ml_p-24003231",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/vvnYwGXZLE_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Blendax Limon Özlü Şampuan 500 ml",
    "price": 99.5,
    "old_price": 175,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/blendax-limon-ozlu-sampuan-500-ml_p-24003233",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/fJZIuI4FBT_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Molped Pure & Soft Ultra Gece Hijyenik Ped 6'lı",
    "price": 46.75,
    "old_price": 93.5,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/molped-pure-soft-ultra-gece-hijyenik-ped-6li-_p-23001340",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/YYjQf93B6m_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Head & Shoulders 2 In 1 Klasik Şampuan 330 ml",
    "price": 149.5,
    "old_price": 249,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/head-shoulders-2-in-1-klasik-sampuan-330-ml-_p-24005109",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/CqFpv31HRf_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Head & Shoulders 2 In 1 Mentol Şampuan 330 ml",
    "price": 149.5,
    "old_price": 249,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/head-shoulders-2-in-1-mentol-sampuan-330-ml-_p-24005110",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/wTgagmb4ve_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Head & Shoulders Kadınlara Özel Dökülme Karşıtı Şampuan 330 ml",
    "price": 149.5,
    "old_price": 249,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/head-shoulders-kadinlara-ozel-dokulme-karsiti-sampuan-330-ml-_p-24005111",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/wKW-fVUw1V_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Clear Men Saç Dökülmesine Karşı Etkili Şampuan 350 ml",
    "price": 149.5,
    "old_price": 249,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/clear-men-sac-dokulmesine-karsi-etkili-sampuan-350-ml_p-24004149",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/9RDeiyLIEd_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Head & Shoulders Dökülme Karşıtı Şampuan 330 ml",
    "price": 149.5,
    "old_price": 249,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/head-shoulders-dokulme-karsiti-sampuan-330-ml-_p-24005112",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/zCmV3JlnXc_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Arko Klasik Tıraş Jeli 200 ml",
    "price": 115,
    "old_price": 229,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/arko-klasik-tiras-jeli-200-ml_p-24003749",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/uTRD3vGO8w_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Derby Lady Çift Bıçak Tıraş Bıçağı 5'li",
    "price": 63,
    "old_price": 105,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/derby-lady-cift-bicak-tiras-bicagi-5li_p-24001672",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/mB6wVeYMvu_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Clear Men Hızlı Stil 2'si 1 Arada Şampuan 350 ml",
    "price": 149.5,
    "old_price": 249,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/clear-men-hizli-stil-2si-1-arada-sampuan-350-ml_p-24006234",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/ahosmH94yQ_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Clear Men Kepeğe Karşı Etkili Şampuan 350 ml",
    "price": 149.5,
    "old_price": 249,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/clear-men-kepege-karsi-etkili-sampuan-350-ml_p-24006233",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/jnoj9rxjel_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Derby Banyo Tıraş Bıçağı 5'li",
    "price": 57,
    "old_price": 95,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/derby-banyo-tiras-bicagi-5li_p-24000202",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/3jWKEGYR22_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Derby Samurai 3 Bıçak Tıraş Bıçağı 10'lu",
    "price": 170,
    "old_price": 285,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/derby-samurai-3-bicak-tiras-bicagi-10lu-_p-24002682",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/DaJPovZeBr_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Gillette Sensor 3 4 Bıçaklı Tıraş Makinesi",
    "price": 245,
    "old_price": 410,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/gillette-sensor-3-4-bicakli-tiras-makinesi_p-24005762",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/d5AP1Vqqd3_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Derby Tek Bıçak Tıraş Bıçağı 5'li",
    "price": 57,
    "old_price": 95,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/derby-tek-bicak-tiras-bicagi-5li_p-24000221",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/QbRZkVCwYm_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Gillette Blue 3 Tıraş Bıçağı 3'lü",
    "price": 145,
    "old_price": 240,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/gillette-blue-3-tiras-bicagi-3lu_p-24001071",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/s0xxcT92fO_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Sensodyne Ekstra Beyaz Diş Macunu 75 ml",
    "price": 180,
    "old_price": 239.5,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/sensodyne-ekstra-beyaz-dis-macunu-75-ml_p-24006857",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/QHIFYbhOd8_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Duru Güçlü ve Parlak Şampuan 400 ml",
    "price": 99.5,
    "old_price": 159,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/duru-guclu-ve-parlak-sampuan-400-ml_p-24006581",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/8wRWYhuj5Z_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Duru Yoğun Onarım Şampuan 400 ml",
    "price": 99.5,
    "old_price": 159,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/duru-yogun-onarim-sampuan-400-ml_p-24006580",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/4J1NGCXplY_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "İpek Zayıf ve Dökülen Saçlar İçin Şampuan 480 ml",
    "price": 79.5,
    "old_price": 119.5,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/ipek-zayif-ve-dokulen-saclar-icin-sampuan-480-ml_p-24006201",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/CHV14SbJB7_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "İpek Normal Saçlar İçin Şampuan 480 ml",
    "price": 79.5,
    "old_price": 119.5,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/ipek-normal-saclar-icin-sampuan-480-ml_p-24006200",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/Dlq0UR6dqO_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "İpek Kuru ve Yıpranmış Saçlar İçin Şampuan 480 ml",
    "price": 79.5,
    "old_price": 119.5,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/ipek-kuru-ve-yipranmis-saclar-icin-sampuan-480-ml_p-24006199",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/jTfZJcBBeX_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Hobby Kepeğe Karşı Şampuan 500 ml",
    "price": 59.5,
    "old_price": 89.5,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/hobby-kepege-karsi-sampuan-500-ml_p-24005210",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/zpt4Cc-OhJ_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Hobby Normal Saçlar İçin Şampuan 500 ml",
    "price": 59.5,
    "old_price": 89.5,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/hobby-normal-saclar-icin-sampuan-500-ml-_p-24005209",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/SuDgToF4H8_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "İpek Saç Kremi 480 Ml",
    "price": 59.5,
    "old_price": 119.5,
    "url": "https://www.a101.com.tr/kapida/kisisel-bakim/ipek-sac-kremi-480-ml_p-24004901",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/ABLGGBWS3A_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Molfix Maxi Çocuk Bezi 62'li",
    "price": 319,
    "old_price": 455,
    "url": "https://www.a101.com.tr/kapida/anne-bebek/molfix-maxi-cocuk-bezi-62li_p-23001476",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/UkgmMAu0oB_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Molfix Junior Çocuk Bezi 48'li",
    "price": 319,
    "old_price": 455,
    "url": "https://www.a101.com.tr/kapida/anne-bebek/molfix-junior-cocuk-bezi-48li_p-23001477",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/SBFnzWFH4u_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Molfix Extra Large Çocuk Bezi 38'li",
    "price": 319,
    "old_price": 455,
    "url": "https://www.a101.com.tr/kapida/anne-bebek/molfix-extra-large-cocuk-bezi-38li_p-23001478",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/4ISSDIjbMA_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Eti Cicibebe Bebe Bisküvisi 1 Kg",
    "price": 159,
    "old_price": 199,
    "url": "https://www.a101.com.tr/kapida/anne-bebek/eti-cicibebe-bebe-biskuvisi-1-kg_p-17000024",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/7ocVvAukQm_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Bebelac Bebek Maması Biberon 2 400 G",
    "price": 359,
    "old_price": 449.9,
    "url": "https://www.a101.com.tr/kapida/anne-bebek/bebelac-bebek-mamasi-biberon-2-400-g_p-17002609",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/hcq8Q1e-XZ_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Bebelac Bebek Maması Biberon 3 400 G",
    "price": 359,
    "old_price": 449.9,
    "url": "https://www.a101.com.tr/kapida/anne-bebek/bebelac-bebek-mamasi-biberon-3-400-g_p-17002610",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/0i0Z55VqpK_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Bebelac Devam Sütü 4 400 G",
    "price": 359,
    "old_price": 449.9,
    "url": "https://www.a101.com.tr/kapida/anne-bebek/bebelac-devam-sutu-4-400-g-_p-17002603",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/-OrRojoJ-U_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "title": "Brita Maxtra Pro Sürahi Filtresi 2'li",
    "price": 349,
    "old_price": 499.5,
    "url": "https://www.a101.com.tr/kapida/ev-yasam/brita-maxtra-pro-surahi-filtresi-2li-_p-25005826",
-   "image": "",
-   "read_at": "2026-12-26T04:45:24Z"
+   "image": "https://cdn2.a101.com.tr/dbmk89vnr/CALL/Image/get/GYb6ICVJdE_1024x1024.png",
+   "read_at": "2026-12-26T04:45:24Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   }
- ]
+ ],
+ "image_note": "pictures for the rows that had none were read from each product page's JSON-LD on 2026-12-26"
 }
