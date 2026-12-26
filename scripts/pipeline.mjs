@@ -1470,7 +1470,11 @@ await step('visitor-gate', () => {
     // nothing" and the log named none of the sixteen, so the failure could not be acted
     // on without rebuilding the whole site locally. Keep the indented lines, bounded.
     const examples = String(r.stdout || '').split('\n').filter((l) => /^\s{4,}\S/.test(l)).slice(0, 40);
-    throw new Error(`visitor gate failed:\n${lines.join('\n')}\n${examples.join('\n')}\n${String(r.stderr || '').slice(0, 600)}`);
+    // Printed, not only thrown: the step wrapper truncates the error message, so run #245
+    // failed on 16 dead paths and the log still named none of them. Stdout survives.
+    console.log(`visitor gate: ${examples.length} example line(s)`);
+    for (const ex of examples) console.log('  ' + ex.trim());
+    throw new Error(`visitor gate failed:\n${lines.join('\n')}\n${String(r.stderr || '').slice(0, 600)}`);
   }
   return lines.join(' | ');
 });
