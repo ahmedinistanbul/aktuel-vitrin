@@ -4548,6 +4548,9 @@ const THUMBS = await (async () => {
     // any run that had wide pictures to fetch, which is every normal run.
     for (const [id, v] of aliasThumbWidths(map)) THUMB_MAP.set(id, v);
     if (res.stats) console.log(`wide pictures: ${res.stats.ok} of ${res.stats.attempted} copied at 480px, ${res.stats.cached || 0} already on disk, ${res.stats.failed} failed, ${(res.stats.bytes / 1048576).toFixed(1)} MB downloaded, ${Math.round((Date.now() - t0) / 1000)}s${res.stats.budgetHit ? ' (budget reached)' : ''}`);
+    // Which picture failed and why, not only how many: a failure count cannot be acted
+    // on, and the ones that answer 200 are the ones worth looking at.
+    for (const f of (res.stats.failures || [])) console.log(`wide picture failed: ${f.id} ${f.why} ${f.url}`);
   }
   thumbCacheOut();
   return map;

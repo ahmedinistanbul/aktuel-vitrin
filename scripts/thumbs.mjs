@@ -19,7 +19,12 @@ export const THUMB_WIDTHS = [320, 640];
 export async function buildThumbs(items, outDir, widths = THUMB_WIDTHS, opts = {}) {
   const { concurrency = 6, timeoutMs = 5000, budgetMs = 15 * 60 * 1000 } = opts;
   const map = new Map();
-  const stats = { attempted: 0, ok: 0, failed: 0, bytes: 0, budgetHit: false };
+  const stats = { attempted: 0, ok: 0, failed: 0, bytes: 0, budgetHit: false, failures: [] };
+  // A count is not a diagnosis: "9 failed (HTTP 200 x3, HTTP 403 x3, HTTP 404 x3)" named
+  // none of the nine, so the three that answered 200 could not be looked at without
+  // rebuilding the site. Every failure keeps its offer id, its URL and its reason, up to
+  // a bound so a chain that fails wholesale cannot fill the log.
+  const note = (id, url, why) => { if (stats.failures.length < 40) stats.failures.push({ id, url, why }); };
   const startedAt = Date.now();
   // The directory exists either way. A build without sharp used to return before it
   // was made, so the caller's file count read a directory that was never created and
@@ -77,10 +82,14 @@ export async function buildThumbs(items, outDir, widths = THUMB_WIDTHS, opts = {
           referer: origin + '/',
         },
       });
-      if (!res.ok) { stats.failed++; stats.codes = stats.codes || {}; stats.codes[res.status] = (stats.codes[res.status] || 0) + 1; return; }
+      if (!res.ok) {
+        stats.failed++; stats.codes = stats.codes || {}; stats.codes[res.status] = (stats.codes[res.status] || 0) + 1;
+        note(id, url, `HTTP ${res.status}`);
+        return;
+      }
       stats.codes = stats.codes || {}; stats.codes[res.status] = (stats.codes[res.status] || 0) + 1;
       const buf = Buffer.from(await res.arrayBuffer());
-      if (buf.length < 200) { stats.failed++; return; } // a 1-byte placeholder is not a picture
+      if (buf.length < 200) { stats.failed++; note(id, url, `tiny ${buf.length}B ${res.headers.get('content-type') || 'no type'}`); return; } // a 1-byte placeholder is not a picture
       const hash = createHash('sha1').update(buf).digest('hex').slice(0, 12);
       const files = {};
       for (const w of widths) {
@@ -102,6 +111,7 @@ export async function buildThumbs(items, outDir, widths = THUMB_WIDTHS, opts = {
       const why = `${(e && e.name) || 'Error'}:${(e && e.cause && (e.cause.code || e.cause.message)) || (e && e.message) || 'no detail'}`;
       stats.reasons = stats.reasons || {};
       stats.reasons[why] = (stats.reasons[why] || 0) + 1;
+      note(id, url, why);
     }
   };
   const lane = async () => {
