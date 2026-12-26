@@ -45,7 +45,11 @@ const LANGS = ['ar', 'en', 'tr'];
 // reports every offer page in the sitemap as missing. Measured 22 Dec 2026: that
 // reported 38,452 "without a page" against a sitemap whose 24 sampled URLs all
 // answered 200 on the live site.
-const LANG_OFFER = /^\/(ar|en|tr|ru)\/offer\/([^/]+)\/?$/;
+// Every language the sitemap writes, not only the four the offer pages are built for.
+// The five top-only languages were left out, so /fa/offer/..., /de/offer/..., /fr/...,
+// /es/... and /ur/... were each reported as "without a page" - 202,220 of them on 26 Dec -
+// while the middleware serves them from the same unprefixed file.
+const LANG_OFFER = /^\/(ar|en|tr|ru|fa|de|fr|es|ur)\/offer\/([^/]+)\/?$/;
 const fileFor = (p) => {
   const m = String(p).match(LANG_OFFER);
   const q = m ? `/offer/${m[2]}/` : String(p);
