@@ -70,6 +70,11 @@ jobs:
       - name: Basket intent tests
         run: node scripts/tests/basketintent.test.mjs
 
+      # The sitemap dedupe at the size it runs: a spread of 197,579 blocks is a stack the
+      # engine will not hold, and that took a real run down after every gate had passed.
+      - name: Sitemap dedupe tests
+        run: node scripts/tests/sitemap.test.mjs
+
       - name: A101 capture
         run: node scripts/tests/a101capture.test.mjs
 

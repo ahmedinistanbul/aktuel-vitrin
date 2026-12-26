@@ -15,6 +15,7 @@ import { buildCompareRedirects, compareRedirectRules } from './scripts/compare-r
 import { dedupeOffers } from './scripts/ingest/dedupe.mjs';
 import { cleanTitle } from './scripts/ingest/titles.mjs';
 import { isOlderThan } from './scripts/ingest/readstamp.mjs';
+import { dedupeSitemapBlocks } from './scripts/sitemap-urls.mjs';
 import { lastReadAt } from './scripts/storepage.mjs';
 import { buildPriceHistory, deltaFor } from './scripts/pricehistory.mjs';
 import { enrich as enrichOfferRows } from './scripts/offerextras.mjs';
@@ -6379,16 +6380,9 @@ for (const o of data.offers) {
 // 298,689 entries for 197,579 addresses: every fa, de, fr, es and ur offer URL appeared
 // twice (101,110 extra entries, measured 26 Dec on the live sitemap). A duplicate is not
 // a second page; it is crawl budget spent on nothing.
-const seenLoc = new Set();
-const uniqueUrls = [];
-for (const block of allUrls) {
-  const loc = (block.match(/<loc>([^<]+)<\/loc>/) || [])[1];
-  if (!loc || seenLoc.has(loc)) continue;
-  seenLoc.add(loc);
-  uniqueUrls.push(block);
-}
+const uniqueUrls = dedupeSitemapBlocks(allUrls);
 allUrls.length = 0;
-allUrls.push(...uniqueUrls);
+for (const b of uniqueUrls) allUrls.push(b);
 if (process.env.SITEMAP === '1') {
   // One 8.5 MB file of 14,775 URLs, each with six hreflang alternates, is what Google
   // answered "Couldn't fetch" to for two days while the file itself served 200
