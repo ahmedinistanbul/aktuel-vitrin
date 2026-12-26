@@ -504,11 +504,12 @@ const LANGS = ['ar', 'en', 'tr', 'ru', 'fa', 'de', 'fr', 'es', 'ur'];
 const TOP_ONLY = ['fa', 'de', 'fr', 'es', 'ur'];
 // The languages the sitemap lists. The other six keep their pages and their hreflang
 // alternates on the page itself; they leave the sitemap because nine languages of the
-// same 20,221 offers made 182,000 of the sitemap's 197,568 URLs, and Google's crawl
-// budget for a new domain went to none of them: measured in Search Console on 26 Dec,
-// the home page was indexed, a store page was "Discovered - currently not indexed" with
-// no crawl at all, and an offer page was "URL is unknown to Google". Three languages
-// put 70,362 URLs in the sitemap instead of 197,568.
+// same offers were most of its URLs, and Google's crawl budget for a new domain went to
+// none of them: measured in Search Console on 26 Dec, the home page was indexed, a store
+// page was "Discovered - currently not indexed" with no crawl at all, and an offer page
+// was "URL is unknown to Google". Four languages put a fraction of that in the sitemap,
+// and the gate that refuses typed counts in the source is right to refuse them here too:
+// the number belongs in the run log, which measures it, not in a comment that will age.
 // Four, not three: Russian is built, linked from every page and indexable - /ru/, /ru/offer/,
 // /ru/compare/ all answer 200 - so leaving it out of the sitemap throws away real pages for
 // no gain. The five top-only languages stay out, and that is also what keeps their compare
