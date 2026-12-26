@@ -31,8 +31,9 @@
    "price": 5149,
    "old_price": 8299,
    "url": "https://www.koctas.com.tr/einhell-impaxxo-18-450-solo-komursuz-darbeli-somun-sikma/p/1000779178",
-   "image": "",
-   "read_at": "2026-12-26T04:46:18Z"
+   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000779178/1000779178_1_MC/8913636753458_1797490506343.jpg",
+   "read_at": "2026-12-26T04:46:18Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "id": "1000496631",
@@ -112,8 +113,9 @@
    "price": 499.9,
    "old_price": 899.9,
    "url": "https://www.koctas.com.tr/40li-karisik-sus-gumus/p/2000034804",
-   "image": "",
-   "read_at": "2026-12-26T04:46:18Z"
+   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/2000034804/2000034804_1_MC/8903152926770_1795093777600.jpg",
+   "read_at": "2026-12-26T04:46:18Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "id": "1000273774",
@@ -202,8 +204,9 @@
    "price": 385.9,
    "old_price": 787.9,
    "url": "https://www.koctas.com.tr/efemark-2li-dus-rafi-krom/p/1000803348",
-   "image": "",
-   "read_at": "2026-12-26T04:46:18Z"
+   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000803348/1000803348_1_MC/9383426752562_1767955697247.jpg",
+   "read_at": "2026-12-26T04:46:18Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "id": "2000035860",
@@ -211,8 +214,9 @@
    "price": 1099,
    "old_price": 1499,
    "url": "https://www.koctas.com.tr/bestway-wanderlite-tek-kisilik-sisme-mat/p/2000035860",
-   "image": "",
-   "read_at": "2026-12-26T04:46:18Z"
+   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/2000035860/2000035860_1_MC/9482128916530_1795093836911.jpg",
+   "read_at": "2026-12-26T04:46:18Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "id": "1000839915",
@@ -238,8 +242,9 @@
    "price": 499.9,
    "old_price": 899.9,
    "url": "https://www.koctas.com.tr/40li-karisik-sus-pembe/p/2000034798",
-   "image": "",
-   "read_at": "2026-12-26T04:46:18Z"
+   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/2000034798/2000034798_1_MC/8903148175410_1690816938913.jpg",
+   "read_at": "2026-12-26T04:46:18Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "id": "1000826769",
@@ -418,8 +423,9 @@
    "price": 499.9,
    "old_price": 899.9,
    "url": "https://www.koctas.com.tr/40li-karisik-sus-kirmizi/p/2000034803",
-   "image": "",
-   "read_at": "2026-12-26T04:46:18Z"
+   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/2000034803/2000034803_1_MC/8903153614898_1795093777409.jpg",
+   "read_at": "2026-12-26T04:46:18Z",
+   "image_from": "product page JSON-LD, read 2026-12-26"
   },
   {
    "id": "1000802475",
@@ -439,5 +445,6 @@
    "image": "https://koctas-img.mncdn.com/mnpadding/600/600/ffffff/productimages/1000816973/1000816973_13_MC/9645716111410_1796304796037.jpg",
    "read_at": "2026-12-26T04:46:18Z"
   }
- ]
+ ],
+ "pictured": 47
 }
