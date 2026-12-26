@@ -6154,7 +6154,12 @@ for (const lang of LANGS) {
 // The category index: one page per language, nine files, and a page that lists what the
 // site actually has instead of a 404. Written here, after the footer and the shell exist,
 // because the page carries the site footer and the footer reads OPS_LINE.
-for (const lang of ONLY) {
+// Every language, not only the ones this pass writes. The pipeline builds one language per
+// process and cleans dist between passes, so a hub written only by the pass that owns its
+// language can be missing from the dist that gets published: the visitor gate found
+// /es/category/ and four others named by the hub page and the sitemap with no file behind
+// them (run 52013735449). Nine small files written by every pass cannot go missing.
+for (const lang of LANGS) {
   // PAGES carries what to build, and the pipeline passes PAGES=none for a pass that only
   // prepares data. "none" is not a language: T['none'] is undefined and pageCatHub read
   // .htmlLang off it, which took down a 66-minute run at the build step on 27 Dec. A
