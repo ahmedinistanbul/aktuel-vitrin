@@ -53,8 +53,10 @@ function parseText(raw) {
     }
   }
 
-  // A count of pieces: "12'li", "6 lı", "10 adet".
-  const p = text.match(/(\d{1,3})\s*(?:'|’)?\s*(?:li|lı|lu|lü|adetli|adet)(?![a-zçğıöşü0-9])/);
+  // A count of pieces: "12'li", "6 lı", "10 adet", "32 parça". A "parça" count never
+  // multiplies a weight the way "36 g 36'lı" does: the rules below fire only on the
+  // li/lı/adet form, so a set sold as "24 parça" gains a per-piece price and keeps its size.
+  const p = text.match(/(\d{1,3})\s*(?:'|’)?\s*(?:li|lı|lu|lü|adetli|adet|parça|parca)(?![a-zçğıöşü0-9])/);
   if (p) pieces = pieces || NUM(p[1]);
 
   // "36 g 36'lı" is 36 pieces of 36 g, not one 36 g bar: when a piece count follows
