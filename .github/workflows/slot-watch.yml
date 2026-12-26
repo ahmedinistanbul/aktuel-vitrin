@@ -1,0 +1,74 @@
+name: slot-watch
+
+# The pipeline can only alert on a run that exists. A scheduled run that never starts, or
+# that GitHub cancels at minute ten, leaves nothing behind but a missing catalogue day:
+# on 26 Dec avon went unread for a third day and nothing said a word until the freshness
+# gate noticed a day and a half later.
+#
+# This runs after each slot's window has closed and answers one question per slot: did a
+# scheduled pipeline run for this slot end green? If not it names the cause it can prove
+# from the run itself - no run created, failed at step X with the error, cancelled at step
+# X after N minutes with the actor unknown - and labels a gate or a test failure as the
+# data or the code talking rather than the schedule failing.
+#
+# The times are UTC and they are set 90 minutes after each slot's landing time: GitHub
+# creates scheduled runs 40 to 52 minutes after the cron fires (measured over ten runs,
+# 21-26 Dec) and a run takes 40 to 50 minutes, so a slot cannot be judged before then.
+
+on:
+  schedule:
+    - cron: '10 6 * * *'    # the morning slot closes at 06:00Z
+    - cron: '10 17 * * *'   # the evening slot closes at 17:00Z
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: 'Decide and print, send nothing, commit nothing'
+        type: boolean
+        default: false
+
+concurrency:
+  group: slot-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      # Reading the runs and their steps is the whole job.
+      actions: read
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Slot tests
+        run: node scripts/tests/slotwatch.test.mjs
+
+      - name: Judge the closed slot
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_TO: ${{ secrets.ALERT_TO }}
+          ALERT_FROM: ${{ secrets.ALERT_FROM }}
+        run: node scripts/slot-watch.mjs ${{ inputs.dry && '--dry-run' || '' }}
+
+      # The verdict is what the status endpoint reads, and the alert log is the only
+      # record of a failed send, so both have to survive the runner.
+      - name: Keep the slot state
+        if: always() && !inputs.dry
+        run: |
+          git config user.name "aktuel-vitrin-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/slot-state.json data/alert-log.jsonl 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "slot state $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          if git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push; then
+            echo "slot state pushed"
+          else
+            git rebase --abort 2>/dev/null || true
+            echo "::error::slot state push failed after a rebase and one retry"
+            exit 1
+          fi

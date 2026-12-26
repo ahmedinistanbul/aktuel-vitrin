@@ -1882,7 +1882,16 @@ async function pushStatus() {
   // able to say which: a chain that has failed twice in a row is not a chain that is
   // working, whatever the run's conclusion says.
   status.dead_chains = Object.values(CHAINS).filter((c) => failureCount(c.id) >= 2).map((c) => ({ chain: c.id, failures: failureCount(c.id), last_failure: readState(c.id).last_failure || null, last_failure_at: readState(c.id).last_failure_at || null }));
-  status.degraded = status.stale.length > 0 || status.dead_chains.length > 0;
+  // The slot watchdog's verdict travels with the status: a scheduled slot that ended
+  // without a green run is a degradation of the same kind as a stale chain - the reads it
+  // was meant to make did not happen - and the panel should say so without anyone opening
+  // GitHub. Written by scripts/slot-watch.mjs, committed by its own workflow.
+  try {
+    const slotState = readJson('data/slot-state.json', null);
+    if (slotState && slotState.slots && Object.keys(slotState.slots).length) status.slots = slotState.slots;
+  } catch (e) { /* no slot verdict yet: the gate and the alerts still stand */ }
+  const badSlots = Object.values(status.slots || {}).filter((v) => v && v.ok === false);
+  status.degraded = status.stale.length > 0 || status.dead_chains.length > 0 || badSlots.length > 0;
   // Reverts done from the admin page write offers:v1 outside this pipeline, so the
   // history has to show them: read them back and carry them in the status.
   try {
