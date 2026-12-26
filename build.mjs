@@ -7,6 +7,7 @@ import { buildThumbs } from './scripts/thumbs.mjs';
 import { keyFile } from './scripts/indexnow.mjs';
 import { matchAll, sameProduct } from './pipeline/match.mjs';
 import { plannedBaseFiles } from './scripts/budget.mjs';
+import { MF_CAT as MFCATS } from './pipeline/mfcats.mjs';
 import { largeImage, chainMaxWidth } from './pipeline/images.mjs';
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, rmSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
 import { fixBrandUnit, fixDiscount, brandFromTitle, brandKey } from './scripts/ingest/rowrules.mjs';
@@ -338,37 +339,26 @@ if (decodedTitles) console.log('cleaned', decodedTitles, 'titles (entities, trai
 // Live shelf prices from Market Fiyatı (marketfiyati.org.tr). These are not
 // weekly catalogue offers: each one carries the timestamp the source reports
 // for its price, and nothing here is ever inferred.
-const MF_CAT = {
-  'Süt': 'dairy-breakfast', 'Yoğurt': 'dairy-breakfast', 'Peynir': 'dairy-breakfast', 'Ayran ve Kefir': 'dairy-breakfast',
-  'Kahvaltılık': 'dairy-breakfast', 'Yumurta': 'dairy-breakfast', 'Tereyağı': 'dairy-breakfast', 'Krema': 'dairy-breakfast',
-  'Ekmek ve Unlu Mamüller': 'bakery', 'Kek': 'snacks', 'Bisküvi ve Kraker': 'snacks', 'Çikolata': 'snacks',
-  'Gofret': 'snacks', 'Cips': 'snacks', 'Kuruyemiş ve Kuru Meyve': 'snacks', 'Helva Tahin ve Pekmez': 'snacks',
-  'Bakliyat': 'pantry', 'Mantı Makarna ve Erişte': 'pantry', 'Salça': 'pantry', 'Ketçap Mayonez Sos ve Sirkeler': 'pantry',
-  'Şeker ve Tatlandırıcılar': 'pantry', 'Tuz Baharat ve Harçlar': 'pantry', 'Sıvı Yağlar': 'pantry', 'Un': 'pantry',
-  'Konserve': 'pantry', 'Zeytin': 'pantry', 'Bal': 'pantry', 'Reçel': 'pantry',
-  'Gazlı İçecekler': 'drinks', 'Meyve Suyu': 'drinks', 'Su': 'drinks', 'Çay ve Bitki Çayları': 'drinks',
-  'Kahve': 'drinks', 'Enerji İçecekleri': 'drinks',
-  'Şarküteri': 'meat-deli', 'Beyaz Et': 'meat-deli', 'Kırmızı Et': 'meat-deli', 'Deniz Ürünleri': 'meat-deli',
-  'Sebze': 'fruits-vegetables', 'Meyve': 'fruits-vegetables',
-  'Hazır Yemekler': 'ready-food', 'Dondurulmuş': 'frozen', 'Dondurma': 'frozen',
-  'Saç Bakım': 'personal-care', 'Makyaj': 'personal-care', 'Ağız Bakım': 'personal-care',
-  'Parfüm ve Deodorant': 'personal-care', 'Tıraş Ürünleri': 'personal-care', 'Duş Banyo ve Sabun': 'personal-care',
-  'Cilt Bakım': 'personal-care',
-  'Çamaşır Temizlik Ürünleri': 'cleaning', 'Genel Temizlik Ürünleri': 'cleaning', 'Bulaşık Temizlik Ürünleri': 'cleaning',
-  'Kağıt Ürünler': 'paper', 'Bebek': 'baby-kids', 'Anne Bebek': 'baby-kids', 'Pet Shop': 'pets',
-  'Takviye Edici Gıda': 'supplements', 'Vitamin': 'supplements',
-  'Ev ve Yaşam': 'home-living', 'Züccaciye': 'home-living', 'Küçük Ev Aletleri': 'home-living', 'Giyim': 'clothing',
-};
+const MF_CAT = MFCATS;
+
 const MF_MARKET = readFileSyncSafe('data/market.json');
 function readFileSyncSafe(f) {
   try { return JSON.parse(readFileSync(f, 'utf8')); } catch (e) { console.error(f + ' could not be read: ' + e.message); return null; }
 }
 if (MF_MARKET && Array.isArray(MF_MARKET.offers) && MF_MARKET.offers.length) {
   const seen = new Set(data.offers.map((o) => o.id));
+  // The platform stamps every price with the moment it read it ("26.12.2026 08:27"), and
+  // that stamp is the row's read date: without it the card says the price has no recorded
+  // date, which is true of a file-fed row with no stamp and false of every one of these.
+  const stampIso = (v) => {
+    const m = String(v || '').match(/^(\d{2})\.(\d{2})\.(\d{4})(?:\s+(\d{2}):(\d{2}))?$/);
+    return m ? `${m[3]}-${m[2]}-${m[1]}T${m[4] || '00'}:${m[5] || '00'}:00+03:00` : null;
+  };
   for (const o of MF_MARKET.offers) {
     if (seen.has(o.id)) continue;
     data.offers.push({
       ...o,
+      read_at: o.read_at || stampIso(o.price_stamped) || MF_MARKET.generated_at,
       category: MF_CAT[o.category] || MF_CAT[o.sub_category] || 'other',
       valid: null,
       catalog: null,

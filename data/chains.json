@@ -28,13 +28,23 @@
  "hakmar": {
   "name": "Hakmar",
   "days": [
-   3
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
   ],
-  "enabled": false,
+  "enabled": true,
   "comparison": "unread",
-  "source": "https://hakmar.com.tr/indirim/",
-  "scope": "weekly bulletin, published as page images",
-  "blocker": "bulletin pages are 612x859 JPGs (the weekend sheet 1066x1600): a price badge is 64x32 px and its digits about 20 px tall. Two independent OCR reads of the same badge return different amounts (279,90 read as 219,90, 375,90 as 30,90), so no price from it is publishable - measured 2026-12-19"
+  "source": "https://marketfiyati.org.tr/",
+  "scope": "shelf prices as Hakmar publishes them on the Trade Ministry's Market Fiyatı platform, one median price per chain, stamped with the moment the platform read it",
+  "min_products": 80,
+  "note": "on the site 26 Dec 2026 through Market Fiyatı, not through the bulletin. The bulletin at hakmar.com.tr/indirim is 12 page images and OCR was refused: a price badge is 64x32 px and two independent reads of the same badge disagreed (279,90 read as 219,90), so no price from it was publishable (measured 19 Dec 2026). Market Fiyatı publishes the chain's own shelf prices with a timestamp, which is a real price read from a source that states it. These are shelf prices, not catalogue offers and not announced discounts, and the store page says so.",
+  "ocr_refusal": "bulletin pages are 612x859 JPGs: a price badge is 64x32 px and its digits about 20 px tall. Two independent OCR reads of the same badge return different amounts, so no price from the bulletin is publishable - measured 2026-12-19",
+  "read_by": "the workflow step 'Hakmar shelf prices from Market Fiyati' writes data/market.json before the pipeline runs, and scripts/ingest/chains/hakmar.mjs brings those rows into the run like any file-fed chain. The bulletin at hakmar.com.tr/indirim is still checked first: the day it carries prices in its HTML, a real parser replaces the platform file.",
+  "file_fed": true
  },
  "bizimtoptan": {
   "name": "Bizim Toptan",

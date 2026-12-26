@@ -311,6 +311,39 @@ jobs:
       - name: Functions bundle check
         run: node scripts/check-functions.mjs
 
+      # Hakmar's bulletin is 12 page images at hakmar.com.tr/indirim, and OCR was refused:
+      # a price badge is 64x32 px and two independent reads of the same badge disagreed
+      # (279,90 read as 219,90), so no price from it is publishable. The chain's shelf
+      # prices are published instead on the Trade Ministry's Market Fiyati platform, with
+      # the moment the platform read them. This reads those into data/market.json, which
+      # the build merges like any other read, before the pipeline runs so today's build
+      # carries them. Non-fatal: a bad minute at the platform leaves the last good file.
+      - name: Hakmar shelf prices from Market Fiyati (non-fatal)
+        if: steps.guard.outputs.skip != 'true'
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          if ! node pipeline/marketfiyati.mjs --stores hakmar --pages 2 --size 50 --cap 250; then
+            echo "::warning title=hakmar::the Market Fiyati read failed; hakmar keeps its last file"
+            exit 0
+          fi
+          ROWS=$(node -e 'try{process.stdout.write(String((require("./data/market.json").offers||[]).filter(function(o){return o.store==="hakmar"}).length))}catch(e){process.stdout.write("unknown")}')
+          echo "hakmar: ${ROWS} shelf prices read"
+          if git diff --quiet -- data/market.json; then
+            echo "hakmar: the read matches what main already holds"
+            exit 0
+          fi
+          git config user.name "aktuel-vitrin-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/market.json
+          git commit -m "hakmar: shelf prices read in run ${GITHUB_RUN_ID} (${ROWS} rows)"
+          if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && git push; then
+            echo "hakmar: ${ROWS} rows committed"
+          else
+            git rebase --abort 2>/dev/null || true
+            echo "::warning title=hakmar::the read could not be pushed; hakmar keeps its last published read"
+          fi
+
       - name: Pipeline
         if: steps.guard.outputs.skip != 'true'
         env:
