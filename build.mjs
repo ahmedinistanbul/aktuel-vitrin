@@ -2188,12 +2188,28 @@ const STALE_ROW_T = {
   en: "Price last read on {d}, not today's price",
   tr: 'Fiyat {d} tarihinde okundu, bugünün fiyatı değil',
 };
+// Fifteen thousand rows carry no read date at all - the catalogue on 26 Dec had 15,211 of
+// 20,354 without one - and the note above formatted that missing date anyway: every list
+// page showed "آخر قراءة للسعر في NaN undefined" under the card, 26 of them on the home
+// page alone. A row with no date is still worth a warning; it just cannot name a day.
+const STALE_ROW_NODATE_T = {
+  ar: 'لم نسجّل تاريخ آخر قراءة لهذا السعر، فتحقّق منه في المتجر',
+  en: 'We have no recorded date for this price, so check it in the store',
+  tr: 'Bu fiyatın okunduğu tarih kayıtlı değil, fiyatı mağazada doğrulayın',
+};
 const STALE_MS = 48 * 60 * 60 * 1000;
 const staleRowBar = (o, lang) => {
   // One rule, shared with the pipeline: a row is stale when the last read that saw this
   // price is older than 48 hours, and a row with no date at all is stale too.
   if (!isOlderThan(o && o.read_at, STALE_MS / 3600000)) return '';
-  const d = fmtDate(String(o.read_at).slice(0, 10), lang);
+  // A date that does not parse is not a date: say the price has no recorded read date
+  // instead of formatting "undefined" into the sentence.
+  const day = o && o.read_at ? String(o.read_at).slice(0, 10) : '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(new Date(day + 'T12:00:00Z').getTime())) {
+    const nod = STALE_ROW_NODATE_T[lang] || STALE_ROW_NODATE_T.en;
+    return `<div class="card__stale" role="note">${esc(nod)}</div>`;
+  }
+  const d = fmtDate(day, lang);
   const txt = (STALE_ROW_T[lang] || STALE_ROW_T.en).replace('{d}', d);
   return `<div class="card__stale" role="note">${esc(txt)}</div>`;
 };

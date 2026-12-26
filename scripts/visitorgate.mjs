@@ -499,6 +499,32 @@ function checkCategories(dist) {
   });
 }
 
+// ---- 8. nothing a person cannot read --------------------------------------
+// A missing field rendered into a sentence shows up as "NaN", "undefined" or
+// "[object Object]" in the page a visitor is looking at. It is never a design decision,
+// it is always a bug, and no other check here would have caught the one that shipped on
+// 26 Dec: 15,211 of the catalogue's 20,354 rows carry no read date, and every list page
+// printed "آخر قراءة للسعر في NaN undefined" under the card - 26 cards on the home page.
+const UNREADABLE = /(\bNaN\b|\bundefined\b|\[object Object\])/;
+function checkUnreadable(dist) {
+  const bad = [];
+  for (const page of htmlPages(dist)) {
+    let h = readFileSync(page, 'utf8');
+    // Scripts and styles are code, not text: a JS expression may say NaN on purpose.
+    h = h.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ');
+    const text = h.replace(/<[^>]+>/g, ' ');
+    const m = text.match(UNREADABLE);
+    if (m) {
+      const at = text.indexOf(m[0]);
+      bad.push(`${page.replace(/^dist\/?/, '/')}: ...${text.slice(Math.max(0, at - 40), at + 40).replace(/\s+/g, ' ').trim()}...`);
+    }
+  }
+  report('unreadable', bad.length === 0, {
+    note: `${htmlPages(dist).length} page(s), ${bad.length} showing NaN, undefined or [object Object]`,
+    examples: bad.slice(0, 10),
+  });
+}
+
 const dist = process.argv[2] || 'dist';
 if (!existsSync(dist)) { console.error(`visitor gate: no ${dist}/ to check`); process.exit(2); }
 const root = process.cwd();
@@ -509,5 +535,6 @@ checkNumbers(root);
 checkSentences(dist);
 checkCategories(dist);
 checkLabels(dist);
+checkUnreadable(dist);
 console.log(`visitor gate: ${out.checks.length} checks, ${out.failures} failed`);
 process.exit(out.failures ? 1 : 0);
