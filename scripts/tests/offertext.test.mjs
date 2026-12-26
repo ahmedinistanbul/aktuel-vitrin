@@ -7,7 +7,7 @@ const ok = (c, m) => { if (!c) { failures++; console.error('FAIL ' + m); } };
 
 const rich = {
   id: 'x-1', title: 'Süt 1 L', brand: 'Pınar', unit: '1 L', price: 30, old_price: 40,
-  discount_pct: 25, card_price: 27, category: 'dairy-breakfast', store: 'bim',
+  discount_pct: 25, category: 'dairy-breakfast', store: 'bim',
   unit_price: { value: 30, unit: '1l' },
 };
 const thin = { id: 'x-2', title: 'Bilinmeyen ürün', price: 12, store: 'sok', category: 'pantry' };
@@ -23,6 +23,7 @@ const b = offerText(thin, { storeName: 'Şok', readDate: '2026-12-26' });
 ok(a.words > b.words, 'a page with more fields carries more words');
 ok(a.paragraphs.join(' ').includes('A101'), 'the comparison names the other chain');
 ok(a.paragraphs.join(' ').includes('25%') || a.paragraphs.join(' ').includes('خصم'), 'the discount is stated when held');
+ok(!/كارت|card/i.test(a.paragraphs.join(' ')), 'the card price is not restated here - site/cardprice.js owns that sentence');
 ok(b.paragraphs.join(' ').includes('12 ليرة'), 'the thin page still states its price');
 ok(!/undefined|NaN|null/.test(a.paragraphs.join(' ') + b.paragraphs.join(' ')), 'no undefined, NaN or null reaches the page');
 ok(!b.paragraphs.join(' ').includes('أرخص'), 'a page with no comparison makes no comparison claim');

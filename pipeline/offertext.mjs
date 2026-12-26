@@ -62,7 +62,6 @@ export function offerSentences(o, ctx = {}) {
   const store = ctx.storeName || o.store || '';
   const cat = ctx.catName || CAT_AR[o.category] || o.category || '';
   const price = n(o.price);
-  const card = n(o.card_price);
   const old = n(o.old_price);
   const disc = n(o.discount_pct);
   const up = o.unit_price && n(o.unit_price.value) ? o.unit_price : null;
@@ -70,9 +69,9 @@ export function offerSentences(o, ctx = {}) {
   const brand = o.brand || null;
 
   add('price', price ? `${o.title} بسعر ${tl(price)}${store ? ` في ${store}` : ''}${size ? `، عبوة ${size}` : ''}.` : null);
-  if (card && price && card < price) {
-    add('card', `وبسعر الكارت ${tl(card)}، يعني توفير ${tl(price - card)} لو الدفع بكارت المتجر.`);
-  }
+  // The card price is not repeated here. It is shown by site/cardprice.js with the owner's
+  // own label and a sentence that says it is not a discount; a second sentence calling the
+  // difference a saving would be a discount claim the card price does not make.
   if (old && price && old > price) {
     add('old', `السعر قبل التخفيض كان ${tl(old)}، والفرق ${tl(old - price)}${disc ? ` (خصم ${Math.round(disc)}%)` : ''}.`);
   }
