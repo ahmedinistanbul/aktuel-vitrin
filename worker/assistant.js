@@ -1200,7 +1200,14 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
   const wordCarried = (o, w) => titleOf(o).concat(String(o.brand || '').toLowerCase().split(/[^a-z0-9çğıöşü]+/).filter(Boolean))
     .some((x) => x === w || wordMatch(x, w)
       || (w.length >= 4 && x.length >= 4 && (x.startsWith(w) || w.startsWith(x))));
-  const covers = (o) => contentWords.length > 0 && contentWords.every((w) => wordCarried(o, w));
+  // "No exact match" has to mean the best row carries less than most of what was asked.
+  // Requiring every word made one unstripped token deny a product the row plainly was,
+  // and the sentence then listed that same product underneath.
+  const covers = (o) => {
+    if (!contentWords.length) return true;
+    const held = contentWords.filter((w) => wordCarried(o, w)).length;
+    return held >= Math.ceil(contentWords.length * 0.6);
+  };
   if (!shortlist.length) return answered(NOT_COVERED[lang] || NOT_COVERED.en);
 
   // The thing actually asked for (the longest product phrase) has to be in the
