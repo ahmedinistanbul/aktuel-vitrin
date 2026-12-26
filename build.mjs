@@ -37,6 +37,7 @@ const AVCARD = globalThis.AVCARD;
 import { mergeShadowed } from './scripts/aliasmerge.mjs';
 import { resolveSynonyms } from './scripts/synonyms.mjs';
 import { blockedChains } from './scripts/blocked.mjs';
+import { isEmptyStorePage, storeEmptyLine } from './scripts/storeempty.mjs';
 
 // A glyph the fonts do not carry is invisible until a shopper reads a word in a
 // fallback face, so the build refuses to run when a character the catalogue or the
@@ -2865,6 +2866,10 @@ const NO_GRID = ['calendar', 'list', 'searchIndex', 'monthly', 'best', 'brand', 
 // to draw, so the list's chrome is not emitted at all: the lead is the whole page.
 const BLOCKED_PAGE = route.kind === 'store' && route.blocked === true;
 const NO_LIST = NO_GRID || BLOCKED_PAGE;
+// A store page that shows no offer at all: either we have no rows for it, or it is held
+// behind the publish floor. Both answer 200 with an empty grid, which is a thin page for a
+// search engine and a dead end for a shopper, so both are noindex,follow while empty.
+const EMPTY_STORE_PAGE = isEmptyStorePage(route, offers, BLOCKED_PAGE);
   const storeChips = `<button class="chip" data-f-store="" aria-pressed="true">${esc(t.allStores)}</button>` +
     ACTIVE_STORES().map((s) => ({ s, n: chipOffers.filter((o) => o.store === s.id).length }))
       .filter((x) => x.n > 0)
@@ -2895,7 +2900,7 @@ const NO_LIST = NO_GRID || BLOCKED_PAGE;
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(String(title).replace(/[\u2066-\u2069]/g, ''))}</title>
 <meta name="description" content="${esc(desc)}">
-${route.kind === 'search' || route.kind === 'searchIndex' ? '<meta name="robots" content="noindex,follow">' : ''}
+${route.kind === 'search' || route.kind === 'searchIndex' || EMPTY_STORE_PAGE ? '<meta name="robots" content="noindex,follow">' : ''}
 <link rel="canonical" href="${esc(url(route, lang))}">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#103d2c">
@@ -3030,7 +3035,7 @@ ${NAV_TOGGLE(lang)}</div></header>`}
   ${MODERN || !isHome ? '' : `<div class="chips dealrow">${[30, 40, 50].map((b) => `<a class="chip" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `خصم \u2066${b}%\u2069 وأكثر` : lang === 'tr' ? `%${b} ve üzeri` : lang === 'ru' ? `скидка ${b}% и больше` : lang === 'de' ? `${b} % Rabatt und mehr` : lang === 'fr' ? `à partir de ${b} % de remise` : lang === 'es' ? `${b}% de descuento o más` : lang === 'ur' ? `\u2066${b}%\u2069 یا زیادہ رعایت` : lang === 'fa' ? `تخفیف \u2066${b}%\u2069 و بیشتر` : `${b}% off and more`)}</a>`).join('')}</div>`}
   ${MODERN || !isHome ? '' : `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi"${isHome ? ' aria-controls="rubi-sheet"' : ''}><span class="rubi-badge" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>`}
   ${(BLOCKED_PAGE || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets' || scope === 'stores' || scope === 'compareHub' || scope === 'compare') || scope === 'catalog' ? '' : `<div class="${MODERN ? 'shead' : 'sectrow'}"><h2 class="${MODERN ? 'h2' : ''}">${esc(t.allOffers)}${MODERN ? ` <span class="shead__count num">${countTR((allOffers || offers).length)}</span>` : ''}</h2>${MODERN ? `<button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet">${esc(t.filter)}</button><div class="sorts" role="group" aria-label="${esc(t.sortBy)}">${[['smart', t.sortSmart], ['disc', t.sortDisc], ['asc', t.sortAsc], ['desc', t.sortDesc]].map(([k, lab], i) => `<button type="button" data-sort="${k}"${i === 0 ? ' aria-current="true"' : ''}>${esc(lab)}</button>`).join('')}</div>` : `<span class="sortnote">${esc(t.sortSmart)}</span>`}</div>`}
-  ${NO_LIST ? '' : (first.length ? `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => (MODERN ? cardModern : cardHTML)(o, lang, { link: scope === 'catalog' ? OFFER_BY_ID.has(o.id) : true })).join('\n')}</div>` : `<div class="empty empty-page"><p><b>${esc(t.noOffersHere || t.empty)}</b></p><p>${esc(t.noOffersHint || '')}</p><p><a class="chip" href="${esc(pathFor({ kind: 'home' }, lang) + '#cats')}">${esc(t.categories)}</a> <a class="chip" href="${esc(pathFor({ kind: 'home' }, lang))}">${esc(t.allOffers)}</a></p></div>`)}
+  ${NO_LIST ? '' : (first.length ? `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => (MODERN ? cardModern : cardHTML)(o, lang, { link: scope === 'catalog' ? OFFER_BY_ID.has(o.id) : true })).join('\n')}</div>` : `<div class="empty empty-page"><p><b>${esc(route.kind === 'store' ? storeEmptyLine(storeMeta(route.store).name, lang) : (t.noOffersHere || t.empty))}</b></p><p>${esc(t.noOffersHint || '')}</p><p><a class="chip" href="${esc(pathFor({ kind: 'home' }, lang) + '#cats')}">${esc(t.categories)}</a> <a class="chip" href="${esc(pathFor({ kind: 'home' }, lang))}">${esc(t.allOffers)}</a></p></div>`)}
   ${NO_LIST ? '' : `<div id="empty" class="empty" style="display:none"><p id="empty-msg">${esc(t.noResults)}</p><button class="chip" type="button" data-clear="all">${esc(t.clearAll)}</button></div>`}
   ${(BLOCKED_PAGE || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets' || scope === 'stores' || scope === 'compareHub' || scope === 'compare') || scope === 'catalog' ? '' : `<div class="count" id="count">${esc(t.shown.replace('{n}', countTR(Math.min(40, offers.length))).replace('{m}', countTR((allOffers || offers).length)))}</div>
   <div class="more"><button id="more-btn" type="button">${esc(t.loadMore)}</button>${moreRoute ? `<noscript><style>.morelink{display:inline-block}</style></noscript><a class="morelink" href="${esc(pathFor(moreRoute, lang))}" rel="next">${esc(t.loadMore)}</a>` : ''}</div>`}
