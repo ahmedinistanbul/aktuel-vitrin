@@ -117,6 +117,43 @@ jobs:
             exit 1
           fi
 
+      # A pipeline run that never ends blocks every future ingest: this check refuses to
+      # dispatch while one is in flight, so a run stuck at 90 minutes means no publication
+      # until a person notices. Measured 26 Dec: a normal run is 27 to 45 minutes, and the
+      # workflow's own history has one at 52. Eighty minutes is past every one of those
+      # and past the job's own 75-minute ceiling, so a run still going is not slow, it is
+      # stuck in a step the job timeout could not end - and it is cancelled before this
+      # step decides anything.
+      - name: Cancel a pipeline run that has been going too long to be slow
+        if: steps.chains.outputs.any == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          now=$(date -u +%s)
+          stale=$(curl -s -H "authorization: Bearer $GITHUB_TOKEN" -H "accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/pipeline.yml/runs?per_page=10" \
+            | jq -r --argjson now "$now" '.workflow_runs[]
+                | select(.status == "in_progress")
+                | select((($now - (.run_started_at | fromdateiso8601)) / 60) > 80)
+                | .id')
+          for id in $stale; do
+            echo "::warning::pipeline run $id has been in progress for more than 80 minutes - cancelling it so the owed reads can publish"
+            code=$(curl -s -o /tmp/cancel.json -w '%{http_code}' -X POST \
+              -H "authorization: Bearer $GITHUB_TOKEN" -H "accept: application/vnd.github+json" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/runs/$id/cancel")
+            if [ "$code" != "202" ]; then echo "::warning::cancelling $id returned $code"; cat /tmp/cancel.json || true; fi
+            # The cancellation is asynchronous; give the API a moment to reflect it before
+            # the in-flight check reads the same list.
+            for _ in 1 2 3 4 5 6 7 8 9 10; do
+              status=$(curl -s -H "authorization: Bearer $GITHUB_TOKEN" \
+                "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/runs/$id" | jq -r .status)
+              [ "$status" != "in_progress" ] && break
+              sleep 3
+            done
+            echo "run $id is now $status"
+          done
+
       # Three reader files pushed within thirty seconds used to buy three dispatches: the
       # concurrency group cancelled two, and the third failed at "refusing to build: HEAD
       # is not main" because main had moved under it. A run already in flight is the same
@@ -136,23 +173,27 @@ jobs:
             echo "skip=1" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Dispatch the pipeline for each chain that owes a read
+      # One dispatch, not one per chain. The loop used to fire a dispatch per owed chain
+      # within a couple of seconds: the concurrency group cancelled all but one, and the
+      # survivors raced the "is main" guard - measured 26 Dec, runs #243, #244 and #245 were
+      # created 1.9 seconds apart and two of them died. The pipeline already ingests every
+      # chain that owes a read when no chain input is given, so one dispatch does the work
+      # of all of them without the race.
+      - name: Dispatch the pipeline once for every chain that owes a read
         if: steps.chains.outputs.any == 'true' && steps.inflight.outputs.skip != '1'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          while read -r id; do
-            [ -z "$id" ] && continue
-            echo "dispatching the pipeline for $id"
-            code=$(curl -s -o /tmp/dispatch.json -w '%{http_code}' -X POST \
-              -H "authorization: Bearer $GITHUB_TOKEN" -H "accept: application/vnd.github+json" \
-              "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/pipeline.yml/dispatches" \
-              -d "{\"ref\":\"main\",\"inputs\":{\"chain\":\"$id\"}}")
-            if [ "$code" != "204" ]; then
-              echo "::error::late ingest failed for $id: the dispatch returned $code"
-              cat /tmp/dispatch.json || true
-              exit 1
-            fi
-            echo "dispatched for $id"
-          done < /tmp/chains.txt
+          owed=$(tr '\n' ' ' < /tmp/chains.txt)
+          echo "chains that owe a read: $owed"
+          code=$(curl -s -o /tmp/dispatch.json -w '%{http_code}' -X POST \
+            -H "authorization: Bearer $GITHUB_TOKEN" -H "accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/pipeline.yml/dispatches" \
+            -d '{"ref":"main"}')
+          if [ "$code" != "204" ]; then
+            echo "::error::late ingest dispatch returned $code for: $owed"
+            cat /tmp/dispatch.json || true
+            exit 1
+          fi
+          echo "dispatched one pipeline run for: $owed"
