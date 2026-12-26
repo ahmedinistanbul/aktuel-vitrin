@@ -135,6 +135,54 @@ const tl = (v) => {
   catch (e) { return (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' \u20BA'; }
 };
 
+// The price a reader sees is written here, never by the model. A model asked in German
+// answered "1.22 TRY" for a 122 TL product: a wrong price is worse than no answer, and
+// the only way to be sure of a number is to print it from the catalogue ourselves.
+// Decimals follow the language: comma in tr/de/es/fr/ru/fa/ur, dot in en, and a whole
+// lira is printed without a decimal part at all.
+const moneyFor = (lang, v) => {
+  const n = Math.round(Number(v) * 100) / 100;
+  if (!Number.isFinite(n)) return '';
+  const whole = Number.isInteger(n);
+  const comma = ['tr', 'de', 'es', 'fr', 'ru', 'fa', 'ur', 'ar'].includes(lang);
+  const body = whole ? String(n) : n.toFixed(2).replace('.', comma ? ',' : '.');
+  return body + ' \u20BA';   // the same lira sign every card and every code-built answer prints
+};
+// One sentence per language: the product, its price and the chain it was read from.
+const PRICE_LINE = {
+  ar: (t, p, st) => `${t} بسعر ${p}${st ? ` في ${st}` : ''}.`,
+  en: (t, p, st) => `${t} costs ${p}${st ? ` at ${st}` : ''}.`,
+  tr: (t, p, st) => `${t} ${p}${st ? `, ${st}` : ''}.`,
+  ru: (t, p, st) => `${t} стоит ${p}${st ? ` в ${st}` : ''}.`,
+  de: (t, p, st) => `${t} kostet ${p}${st ? ` bei ${st}` : ''}.`,
+  fr: (t, p, st) => `${t} coûte ${p}${st ? ` chez ${st}` : ''}.`,
+  es: (t, p, st) => `${t} cuesta ${p}${st ? ` en ${st}` : ''}.`,
+  fa: (t, p, st) => `${t} ${p}${st ? ` در ${st}` : ''} است.`,
+  ur: (t, p, st) => `${t} کی قیمت ${p}${st ? ` (${st})` : ''} ہے۔`,
+};
+// The sentence a model writes when it decides there is no match, per language. If the
+// shortlist has the product, that sentence is wrong however it was produced.
+const DENIAL = {
+  ar: ['مفيش مطابقة', 'ما فيش مطابقة', 'لا يوجد عروض', 'ما لقيت'],
+  en: ["don't have an exact match", 'no exact match', 'no matching'],
+  tr: ['tam uyan', 'eşleşen ürün yok', 'yok'],
+  de: ['keine genaue', 'keine Übereinstimmung'],
+  fr: ['pas de correspondance', 'aucune correspondance'],
+  es: ['no tengo una coincidencia', 'sin coincidencia'],
+  fa: ['تطابق دقیقی ندارم', 'مطابقی نیست'],
+  ur: ['بالکل مطابق نہیں', 'کوئی مطابق نہیں'],
+  ru: ['точного совпадения', 'нет совпадений'],
+};
+const looksLike = (lang, text) => {
+  const t = String(text || '');
+  const cyr = (t.match(/[\u0400-\u04ff]/g) || []).length;
+  const ara = (t.match(/[\u0600-\u06ff]/g) || []).length;
+  const lat = (t.match(/[A-Za-zÀ-ÿ]/g) || []).length;
+  if (lang === 'ru') return cyr > 2 && cyr >= lat;
+  if (lang === 'ar' || lang === 'fa' || lang === 'ur') return ara > 2 && ara >= lat;
+  return lat > 2 && cyr === 0 && ara === 0;
+};
+
 // Never deny a match and then list it: these say what the offers are, not that the
 // question went unanswered.
 const NO_EXACT = {
@@ -1278,10 +1326,21 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
     const re = /(?:\u20ba\s*(\d[\d.,]*))|(?:(\d[\d.,]*)\s*(?:\u20ba|TL|tl|lira))/g;
     let mm;
     while ((mm = re.exec(answer))) money.push(mm[1] || mm[2]);
-    const invented = money.filter((s) => {
-      const n = Number(String(s).replace(/\./g, '').replace(',', '.'));
-      return Number.isFinite(n) && n > 0 && !priceSet.has(n.toFixed(2));
-    });
+    // "1.22" is not 122. The old parse stripped every dot as a thousands separator, so a
+    // German "1.22 TRY" for a 122 TL product passed the check that exists to stop exactly
+    // that. A token is accepted only when one of its two readings is a real price.
+    const readings = (raw) => {
+      const t = String(raw).trim();
+      const out = new Set();
+      out.add(Number(t.replace(/\s/g, '').replace(',', '.')));
+      out.add(Number(t.replace(/[.,]/g, '')));
+      if (/^\d{1,3}(\.\d{3})+,\d{1,2}$/.test(t) || /^\d{1,3}(,\d{3})+\.\d{1,2}$/.test(t)) {
+        const last = Math.max(t.lastIndexOf('.'), t.lastIndexOf(','));
+        out.add(Number(t.slice(0, last).replace(/[.,]/g, '') + '.' + t.slice(last + 1)));
+      }
+      return [...out].filter((x) => Number.isFinite(x) && x > 0);
+    };
+    const invented = money.filter((raw) => !readings(raw).some((n) => priceSet.has(n.toFixed(2))));
     if (invented.length) {
       modelError = 'answer quoted a price that is not in the data: ' + invented.join(', ');
       answer = '';
@@ -1289,6 +1348,19 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
     }
     // A sentence that loops is the same kind of wrong as a price nobody offered: it is
     // not an answer, and the code can say something true instead.
+    // A sentence in the wrong language is the same kind of wrong: asked in Russian, the
+    // answer came back in English. The code can say the true thing in the right language.
+    if (answer && !looksLike(lang, answer)) {
+      modelError = 'answer was not in the asked language (' + lang + ')';
+      answer = '';
+      model = false;
+    }
+    // And a denial the items contradict is a denial the code will not print.
+    if (answer && shortlist.length && (DENIAL[lang] || []).some((d) => String(answer).toLowerCase().includes(d.toLowerCase()))) {
+      modelError = 'answer denied a match the shortlist holds';
+      answer = '';
+      model = false;
+    }
     const loop = repeatsWord(answer);
     if (loop) {
       modelError = 'answer repeated the word "' + loop + '" until it filled the sentence';
@@ -1298,9 +1370,14 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
   }
 
   if (!answer) {
-    const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${tl(o.price)}`;
-    const top = shortlist.slice(0, 3).map(line).join(lang === 'ar' ? '، ' : ', ');
-    answer = lang === 'ar' ? `عروض مطابقة هذا الأسبوع: ${top}.` : lang === 'tr' ? `Bu haftanın eşleşen fırsatları: ${top}.` : `Matching offers this week: ${top}.`;
+    // The first sentence names the product and its price, in the asked language, printed
+    // from the catalogue row: a shopper who asked "how much" gets the number itself.
+    const best = shortlist[0];
+    const head = best ? (PRICE_LINE[lang] || PRICE_LINE.en)(best.title, moneyFor(lang, best.price), STORE_NAME[best.store] || best.store) : '';
+    const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${moneyFor(lang, o.price)}`;
+    const rest = shortlist.slice(1, 3).map(line);
+    const top = rest.join(lang === 'ar' || lang === 'fa' || lang === 'ur' ? '، ' : ', ');
+    answer = head + (top ? ' ' + (lang === 'ar' ? `ومعاهم: ${top}.` : lang === 'tr' ? `Yanında: ${top}.` : lang === 'de' ? `Daneben: ${top}.` : lang === 'fr' ? `Aussi : ${top}.` : lang === 'es' ? `También: ${top}.` : lang === 'ru' ? `Ещё: ${top}.` : lang === 'fa' ? `همچنین: ${top}.` : lang === 'ur' ? `نیز: ${top}۔` : `Also: ${top}.`) : '');
     const q = parseQty(question);
     if (q) answer += qtyLine(shortlist[0], q, lang);
   }
