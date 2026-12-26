@@ -4778,6 +4778,21 @@ function checkInlineScripts(html, where) {
 // whole thing took, so a slow build could not be attributed. These four lines print the
 // phases as they end: pictures, pages, data, sitemap. Nothing here changes what is
 // written, and each number is wall clock in seconds.
+// The footer's operator line, declared here because the page loop below renders the
+// footer for the modern layout, and a const declared after that loop is still in its
+// temporal dead zone when the first page is written: CI's build died on it on 26 Dec.
+const OPS_LINE = {
+  en: 'Owned and operated by M919 Group',
+  ar: 'مملوكة ومُدارة بواسطة M919 Group',
+  tr: "M919 Group'a aittir ve M919 Group tarafından işletilir",
+  ru: 'Принадлежит и управляется M919 Group',
+  fa: 'متعلق به M919 Group و توسط آن اداره می‌شود',
+  de: 'Im Besitz der M919 Group und von ihr betrieben',
+  fr: 'Détenu et exploité par M919 Group',
+  es: 'Propiedad y gestión de M919 Group',
+  ur: 'M919 Group کی ملکیت اور اس کے زیرِ انتظام',
+};
+
 const PHASE0 = Date.now();
 const phase = (name) => console.log(`phase ${name}: ${Math.round((Date.now() - PHASE0) / 1000)}s`);
 phase('pictures');
@@ -6060,17 +6075,6 @@ writeFileSync('dist/data/offer-ui.json', JSON.stringify({
 // with no way to a store, a legal page or the site itself - because shell.json carried the
 // header and nothing else. The markup is the built pages' own, unchanged, so the two
 // cannot drift: build.mjs writes it into shell.json from this one function.
-const OPS_LINE = {
-  en: 'Owned and operated by M919 Group',
-  ar: 'مملوكة ومُدارة بواسطة M919 Group',
-  tr: "M919 Group'a aittir ve M919 Group tarafından işletilir",
-  ru: 'Принадлежит и управляется M919 Group',
-  fa: 'متعلق به M919 Group و توسط آن اداره می‌شود',
-  de: 'Im Besitz der M919 Group und von ihr betrieben',
-  fr: 'Détenu et exploité par M919 Group',
-  es: 'Propiedad y gestión de M919 Group',
-  ur: 'M919 Group کی ملکیت اور اس کے زیرِ انتظام',
-};
 
 function FOOT_HTML(lang) {
   const t = T[lang] || T.en;
