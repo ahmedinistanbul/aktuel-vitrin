@@ -11,7 +11,7 @@
 import { readFileSync, writeFileSync, existsSync, appendFileSync, readdirSync, statSync, unlinkSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { evaluateFloors } from './chainfloors.mjs';
-import { pictureless, picturelessByStore } from './pictures.mjs';
+import { imageGuard } from './pictures.mjs';
 import { assetGate } from './assetgate.mjs';
 import { gunzipSync } from 'node:zlib';
 import { normalizeCategory, CATEGORIES } from '../pipeline/taxonomy.mjs';
@@ -1343,27 +1343,12 @@ const untracedOff = keptNoTrace.filter((o) => offChains.has(o.store));
   return line + (untracedActive.length ? `; by chain: ${worst}) WARNING: published with ${untracedActive.length} live ids untraced` : ')') + bigLine + over + (flag('allow-drop') ? ' (drop allowed by --allow-drop)' : '');
 });
 await step('image-guard', () => {
-  // A catalogue that lost its pictures is not a smaller catalogue, it is a broken site:
-  // the deploy of 3ba8460c shipped 9,358 pictureless offers and every product showed the
-  // placeholder. Nothing publishes past this line now.
-  // Counted the way the visitor sees it: an empty field, a chain's own placeholder file
-  // and a banner shared by a whole chain all render the neutral tile, so all three count.
-  // Before this, the guard said 57 while 172 live pages showed no product picture.
+  // The rule and its history live in scripts/pictures.mjs, where the build reads the same
+  // picture test. A catalogue that lost its pictures is not a smaller catalogue, it is a
+  // broken site, so nothing publishes past this line.
   const now = readJson('data/published.json', { offers: [] }).offers;
-  const noImage = pictureless(now).total;
   const prev = readJson('data/offers.prev.json', { offers: [] }).offers;
-  const prevNoImage = pictureless(prev).total;
-  // A floor of 400 keeps the rule absolute for a healthy catalogue, and the 10% over the
-  // previous build lets a catalogue that already carries a few pictureless rows keep
-  // publishing while a jump to thousands stops here. The floor was 100 when the guard
-  // counted only an empty image field; counted the way the visitor sees it the same
-  // catalogue reads 194, so a floor of 100 would have failed a healthy build - and on a
-  // fresh checkout with no previous catalogue in hand it would have failed every one.
-  const limit = Math.max(400, Math.round(prevNoImage * 1.1));
-  if (noImage > limit) throw new Error(`${noImage} of ${now.length} offers have no picture (limit ${limit}, previous build had ${prevNoImage}); refusing to publish a catalogue that lost its pictures`);
-  const split = picturelessByStore(now).by;
-  const worst = Object.entries(split).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${k} ${v}`).join(', ');
-  return `${noImage} of ${now.length} offers have no picture (limit ${limit}, previous build ${prevNoImage})${worst ? ' | ' + worst : ''}`;
+  return imageGuard(now, prev);
 });
 
 // The catalogue the API and the chat read is written BEFORE the pages go out. The

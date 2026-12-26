@@ -35,3 +35,35 @@ export function picturelessByStore(offers) {
   for (const r of rows) by[r.store] = (by[r.store] || 0) + 1;
   return { total: rows.length, by, rows };
 }
+
+// The publish line. A catalogue that lost its pictures is not a smaller catalogue, it is a
+// broken site: the deploy of 3ba8460c shipped 9,358 pictureless offers and every product
+// showed the placeholder.
+//
+// Counted the way the visitor sees it: an empty field, a chain's own placeholder file and a
+// banner shared by a whole chain all render the neutral tile, so all three count.
+//
+// A floor of 400 keeps the rule absolute for a healthy catalogue, and 10% over the previous
+// build lets a catalogue that already carries a few pictureless rows keep publishing while a
+// jump to thousands stops here. The floor was 100 when the guard counted only an empty image
+// field; counted the way the visitor sees it the same catalogue reads 194, so a floor of 100
+// would have failed a healthy build - and on a fresh checkout with no previous catalogue in
+// hand it would have failed every one.
+export const PICTURELESS_FLOOR = 400;
+
+// Returns the line the run prints, or throws. Both sides of the comparison are counts, and a
+// count that is not a number stops the publish: this guard once passed while printing
+// "undefined of 20222 ... limit NaN", because the list it counted has no .total and every
+// comparison against NaN is false.
+export function imageGuard(now, prev) {
+  const noImage = pictureless(now || []).length;
+  if (!Number.isFinite(noImage)) throw new Error('image-guard could not count the pictureless offers');
+  const prevNoImage = pictureless(prev || []).length;
+  if (!Number.isFinite(prevNoImage)) throw new Error('image-guard could not count the previous build');
+  const limit = Math.max(PICTURELESS_FLOOR, Math.round(prevNoImage * 1.1));
+  const total = (now || []).length;
+  if (noImage > limit) throw new Error(`${noImage} of ${total} offers have no picture (limit ${limit}, previous build had ${prevNoImage}); refusing to publish a catalogue that lost its pictures`);
+  const split = picturelessByStore(now || []).by;
+  const worst = Object.entries(split).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${k} ${v}`).join(', ');
+  return `${noImage} of ${total} offers have no picture (limit ${limit}, previous build ${prevNoImage})${worst ? ' | ' + worst : ''}`;
+}
