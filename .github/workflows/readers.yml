@@ -111,7 +111,35 @@ jobs:
               print(f'::warning title=readers behind schedule::{", ".join(late)}')
           PY
 
+      # A reader that reads the same 226 rows and publishes 133 of them is not a smaller
+      # catalogue, it is a reader that disagrees with itself: on 26 Dec the scheduled run
+      # dropped 93 rows as unreadable where the same reader on a laptop dropped 18, and
+      # committing that would have taken 75 products off the site at the next merge. A
+      # partial read that loses more than a tenth of the rows already published is not
+      # committed; it is printed with its numbers and left for a person to look at.
+      - name: Check the read before committing it
+        id: check
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, sys
+          new = json.load(open('data/hakmarexpress.json'))
+          count = int(new.get('count') or 0)
+          partial = new.get('partial') is True
+          try:
+              old = json.loads(subprocess.check_output(['git', 'show', 'HEAD:data/hakmarexpress.json']))
+              before = int(old.get('count') or 0)
+          except Exception:
+              before = 0
+          print(f"read {count} rows (before {before}), partial={partial}")
+          drop = before and count < before * 0.9
+          if partial and drop:
+              print(f"::warning title=reader disagreement::hakmar read {count} rows where {before} were published, and marks the read partial - not committing")
+              print('skip=1', file=open('/tmp/readskip', 'w'))
+          PY
+          if [ -f /tmp/readskip ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+
       - name: Commit the reads
+        if: steps.check.outputs.skip != '1'
         run: |
           if git diff --quiet -- data/hakmarexpress.json data/hakmarexpress-images.json; then
             echo "no reader changed its file"
