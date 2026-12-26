@@ -6113,7 +6113,12 @@ function pageOfferAll(o, related, langs) {
   const first = langs[0];
   const headEnd = built[first].indexOf('</head>');
   let head = built[first].slice(0, headEnd);
-  const url = SITE + '/offer/' + o.id + '/';
+  // The canonical names the Arabic address, not this one: both serve the same Arabic
+  // document, and hreflang alone says they are the same without saying which is the
+  // original. /ar/offer/<id>/ is the address the sitemap lists and the one the nine
+  // language pages already name as their hreflang="ar" and x-default. No redirect: this
+  // address keeps answering 200, it just stops competing with its own language address.
+  const url = SITE + '/ar/offer/' + o.id + '/';
   head = head
     .replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${url}">`)
     .replace(/<link rel="alternate"[^>]*>\n?/g, '')

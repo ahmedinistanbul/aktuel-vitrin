@@ -22,8 +22,10 @@ check('the default offer page declares every language the middleware serves',
   build.includes('...LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}/${l}/offer/${o.id}/">`)'), true);
 check('and names Arabic as x-default',
   build.includes('`<link rel="alternate" hreflang="x-default" href="${SITE}/ar/offer/${o.id}/">`'), true);
-check('the default page still canonicalises to itself, so nothing is deleted or redirected',
-  build.includes('`<link rel="canonical" href="${url}">`') && build.includes("const url = SITE + '/offer/' + o.id + '/';"), true);
+check('the default page canonicalises to the Arabic address, not to itself',
+  build.includes("const url = SITE + '/ar/offer/' + o.id + '/';") && build.includes('`<link rel="canonical" href="${url}">`'), true);
+check('and keeps answering: nothing in this function writes a redirect',
+  !/status:\s*30[128]/.test(build.slice(build.indexOf('function pageOfferAll'), build.indexOf('function pageOfferAll') + 4000)), true);
 check('the middleware strips every alternate before writing its own',
   mw.includes('<link rel="alternate" hreflang="[^"]*" href="[^"]*">'), true);
 check('the middleware still writes the ten',
