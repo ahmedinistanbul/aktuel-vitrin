@@ -427,6 +427,11 @@ jobs:
             echo "::warning title=onur insert::the insert PDF did not download; onurmarket keeps its last read"
             exit 0
           fi
+          # pdftoppm renders the insert's pages into the pictures the reader looks
+          # at, and it comes from poppler, which the runner image does not carry.
+          # The version is printed because the render is what the OCR reads.
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          pdftoppm -v 2>&1 | head -1
           # scipy is what the reader uses to find the price badge; the import is at
           # the top of the file, so without it the read never starts.
           python3 -m pip install --quiet pymupdf pillow numpy scipy
