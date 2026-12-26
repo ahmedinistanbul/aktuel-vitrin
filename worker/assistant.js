@@ -1190,8 +1190,13 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
   const contentWords = qWords.filter((w) => !isQuantityWord(w) && !correctWord(w)
     && !(QUESTION_WORDS.some((q) => sameToken(q, w) || q === w))
     && !(SIZE_WORDS.some((q) => q === String(w).toLowerCase()) || /^\d+([.,]\d+)?$/.test(String(w))));
-  const wordCarried = (o, w) => titleOf(o).some((x) => x === w || wordMatch(x, w)
-    || (w.length >= 4 && x.length >= 4 && (x.startsWith(w) || w.startsWith(x))));
+  // The brand is stripped from the title the matcher compares against, so "Isana" in the
+  // question was a word no title carries: every Spanish question about a branded product
+  // ended in "no exact match" with the product listed under it. The row's own brand counts
+  // as carried.
+  const wordCarried = (o, w) => titleOf(o).concat(String(o.brand || '').toLowerCase().split(/[^a-z0-9çğıöşü]+/).filter(Boolean))
+    .some((x) => x === w || wordMatch(x, w)
+      || (w.length >= 4 && x.length >= 4 && (x.startsWith(w) || w.startsWith(x))));
   const covers = (o) => contentWords.length > 0 && contentWords.every((w) => wordCarried(o, w));
   if (!shortlist.length) return answered(NOT_COVERED[lang] || NOT_COVERED.en);
 
