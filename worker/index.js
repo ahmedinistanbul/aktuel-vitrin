@@ -2267,9 +2267,24 @@ export default {
           return json({ ok: true, mode: 'list', answer: line, items, model: false, generated_at: null, dearer: true });
         }
         const totalN = Math.max(Number(snap.total) || shown, shown);
-        const answer = totalN > shown
+        // The list used to name the count and nothing else: a shopper who asked what
+        // something costs got "the 2 cheapest offers for ..." with no number in it. The
+        // first card's price is in the sentence now, printed from the row.
+        const head = totalN > shown
           ? (FOUND_OF[lang] || FOUND_OF.en).replace('{n}', String(shown)).replace('{t}', String(totalN)).replace('{w}', w)
           : (FOUND[lang] || FOUND.en).replace('{n}', String(shown)).replace('{w}', w);
+        const cheapest = items[0];
+        const answer = cheapest && cheapest.price > 0
+          ? head + ' ' + (lang === 'ar' ? `${cheapest.title} بـ${moneyTR(cheapest.price)}.`
+            : lang === 'tr' ? `${cheapest.title} ${moneyTR(cheapest.price)}.`
+            : lang === 'ru' ? `${cheapest.title} — ${moneyTR(cheapest.price)}.`
+            : lang === 'de' ? `${cheapest.title} kostet ${moneyTR(cheapest.price)}.`
+            : lang === 'fr' ? `${cheapest.title} coûte ${moneyTR(cheapest.price)}.`
+            : lang === 'es' ? `${cheapest.title} cuesta ${moneyTR(cheapest.price)}.`
+            : lang === 'fa' ? `${cheapest.title} ${moneyTR(cheapest.price)} است.`
+            : lang === 'ur' ? `${cheapest.title} کی قیمت ${moneyTR(cheapest.price)} ہے۔`
+            : `${cheapest.title} costs ${moneyTR(cheapest.price)}.`)
+          : head;
         // A sentence is a question, and a question deserves an answer written for it:
         // every reply used to be this template, so the model was never called at all.
         // A bare word stays on the index path, which is the fast one.

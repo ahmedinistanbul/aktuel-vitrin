@@ -1173,7 +1173,10 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
   // "¿Cuánto cuesta?" carries an accent, and the table has it too, but the question's own
   // tokenizer may fold it: compare without diacritics so an accented question word is
   // never mistaken for a product word.
-  const fold = (x) => String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
+  // "¿Cuánto" reaches here with the Spanish opening mark attached, so it never matched
+  // "cuánto" in the table and counted as a product word: every Spanish question ended in
+  // "no exact match". The fold drops punctuation as well as accents.
+  const fold = (x) => String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9]/g, '');
   const isQuestionWord = (w) => QUESTION_WORDS.some((q) => sameToken(q, w) || q === w || fold(q) === fold(w));
   // The size in a title is not a product word. "Isana Saç Bakım Kürü Argan Yağı 25 ml"
   // is a title we carry word for word, and asking for it answered "no exact match"
