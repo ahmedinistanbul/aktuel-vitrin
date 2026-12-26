@@ -104,37 +104,30 @@ export function scanPage(html, { path = 'page.html', lang = null } = {}) {
   //    English function words in one run, and never a run that is a shop name or a title.
   // Judged on a sliding window, not on a sentence: a listing page has no punctuation
   // between its blocks, so one "run" is the whole page and any page accumulates enough
-  // English words in product names to look like prose. Two rules, because the two cases
-  // are different: a page in another script only has to show a run of Latin words to be
-  // wrong, while a page in another Latin alphabet needs the words themselves.
+  // English words in product names to look like prose.
+  //
+  // The word that separates a leaked sentence from a shop's stock is lowercase. Brand
+  // names are capitalised nouns ("Beauty Of Joseon", "FAR AWAY BEYOND THE MOON", "King Of
+  // The Icon"), and they carry English function words too, so counting function words
+  // alone flagged 198 pages of mascara. Prose runs in lowercase. So a window only counts
+  // as foreign prose when at least four of its words are lowercase Latin words, and, on a
+  // page that is itself Latin script, when those words include three English-only ones.
   if (L !== 'en') {
     const toks = text.split(/\s+/).filter(Boolean);
     const isLatin = (w) => /^[A-Za-z][A-Za-z'’.,:;!?()-]*$/.test(w);
+    const isLower = (w) => /^[a-z][a-z'’-]*$/.test(w);
     const EN_ONLY_WORDS = new Set(['the', 'this', 'that', 'these', 'those', 'with', 'which', 'where', 'when',
       'from', 'have', 'has', 'had', 'was', 'were', 'is', 'are', 'and', 'not', 'but', 'only', 'there', 'their',
       'would', 'could', 'should', 'of', 'they', 'them', 'your', 'you']);
-    if (NON_LATIN.has(L)) {
-      // A run of Latin words on an Arabic page is usually the shop-name strip
-      // ("Rossmann Kim Market IKEA Flormar"), which is legitimate. Prose is what
-      // carries English function words or runs of lowercase words; brand names are
-      // capitalised nouns and carry neither.
-      const W = 8;
-      const isLower = (w) => /^[a-z][a-z'’-]*$/.test(w);
-      for (let i = 0; i + W <= toks.length; i++) {
-        const win = toks.slice(i, i + W);
-        if (win.filter(isLatin).length < W - 1) continue;
-        const hits = win.filter((w) => EN_ONLY_WORDS.has(w.toLowerCase().replace(/[^a-z]/g, ''))).length;
-        const lower = win.filter(isLower).length;
-        if (hits >= 1 || lower >= 4) { add('language', win.join(' ')); i += W - 1; }
-      }
-    } else {
-      const W = 14;
-      for (let i = 0; i + W <= toks.length; i++) {
-        const win = toks.slice(i, i + W);
-        if (win.filter(isLatin).length < W - 2) continue;
-        const hits = win.filter((w) => EN_ONLY_WORDS.has(w.toLowerCase().replace(/[^a-z]/g, ''))).length;
-        if (hits >= 3) { add('language', win.join(' ')); i += W - 1; }
-      }
+    const W = NON_LATIN.has(L) ? 10 : 14;
+    const need = NON_LATIN.has(L) ? 1 : 3;
+    for (let i = 0; i + W <= toks.length; i++) {
+      const win = toks.slice(i, i + W);
+      if (win.filter(isLatin).length < W - 2) continue;
+      const lower = win.filter(isLower).length;
+      if (lower < 4) continue;
+      const hits = win.filter((w) => EN_ONLY_WORDS.has(w.toLowerCase().replace(/[^a-z]/g, ''))).length;
+      if (hits >= need) { add('language', win.join(' ')); i += W - 1; }
     }
   }
 

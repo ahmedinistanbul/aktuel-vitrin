@@ -86,6 +86,25 @@ check('Spanish UI copy on a Spanish page is not English',
 check('an English sentence on a Spanish page still is',
   scanPage('<html lang="es"><p>We have no recorded date for this price, so check it in the store</p></html>').map((f) => f.rule).includes('language'), true);
 
+// The second real build found 198 more, and every one was a brand name on an Arabic
+// page: "Palmolive Aroma Sensations Feel the Energy", "Beauty Of Joseon", "King Of The
+// Icon", "FAR AWAY BEYOND THE MOON". Counting English function words was enough to
+// condemn them; what they do not have is lowercase prose.
+const brandLines = [
+  ['ar', '33 Palmolive Aroma Sensations Feel the Energy Banyo'],
+  ['ar', '+ Watsons Antonio Banderas King Of The Icon'],
+  ['ar', 'FAR AWAY BEYOND THE MOON Far Away Beyond The'],
+  ['ar', '+ Macrocenter Beauty Of Joseon Beauty Of Joseon'],
+  ['ar', '+ Gratis Beaulis Beaulis Must Have It Mini'],
+  ['es', '+ Watsons Antonio Banderas King Of The Icon The Golden'],
+];
+for (const [lang, line] of brandLines) {
+  check(`a brand strip is not English (${lang}): ${line.slice(0, 28)}`,
+    scanPage(`<html lang="${lang}"><p>${line}</p></html>`, { path: 'b.html' }).map((f) => f.rule), []);
+}
+check('but lowercase English prose on an Arabic page is',
+  scanPage('<html lang="ar"><p>the price was read on and the store has it cheaper</p></html>').map((f) => f.rule).includes('language'), true);
+
 // ---- and the bug that finding led to --------------------------------------------
 // The two stale-price notes existed in three languages and fell back to English, so the
 // sentence above was on 1,142 Spanish, German, French, Persian, Urdu and Russian pages.
