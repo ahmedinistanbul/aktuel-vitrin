@@ -281,6 +281,13 @@ jobs:
       - name: Offer alternate tests
         run: node scripts/tests/offeralts.test.mjs
 
+      # The filter's own two counts must follow the filter. Measured 26 Dec on a store
+      # page: the chip left 1,803 offers while the header and the sheet's button still
+      # said 5,855 - the header span had no id for the client to write to, and the
+      # client's ui payload carried no showAll for the button.
+      - name: Filter count tests
+        run: node scripts/tests/filtercounts.test.mjs
+
       # What the grid is allowed to show: a saving line or a named reason, counted on the
       # catalogue this run is about to publish.
       - name: Discount rule tests
