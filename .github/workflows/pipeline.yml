@@ -241,6 +241,12 @@ jobs:
       - name: Calendar row tests
         run: node scripts/tests/calendarrows.test.mjs
 
+      # A store page ranks for the chain's own name and for product questions; the block
+      # that answers them (catalogue days, cheapest per aisle, deepest drops) is counted
+      # from the page's own rows, so the picks are what is tested here.
+      - name: Store page SEO tests
+        run: node scripts/tests/storeseo.test.mjs
+
       # The chat matcher memoised Sets of offer objects and filtered the per-request
       # pool by object identity, so a warm Worker isolate answered the no-match line
       # for every question after the first. This test asks four questions twice in

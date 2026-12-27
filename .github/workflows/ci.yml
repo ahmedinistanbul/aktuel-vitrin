@@ -242,6 +242,9 @@ jobs:
       - name: Calendar row tests
         run: node scripts/tests/calendarrows.test.mjs
 
+      - name: Store page SEO tests
+        run: node scripts/tests/storeseo.test.mjs
+
       # Pages after the first are drawn by functions/_proto.js, not by the build: the
       # row shape, the picture fallback and the stylesheet that styles them.
       - name: The paginated pages match page 1

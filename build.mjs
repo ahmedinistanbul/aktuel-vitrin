@@ -21,6 +21,7 @@ import { isOlderThan } from './scripts/ingest/readstamp.mjs';
 import { dedupeSitemapBlocks } from './scripts/sitemap-urls.mjs';
 import { lastReadAt } from './scripts/storepage.mjs';
 import { calendarRows, chainModuleIds, missingModuleLine } from './scripts/chainset.mjs';
+import { topDiscounts, cheapestPerAisle, publishingDays, renderStoreSeo } from './scripts/storeseo.mjs';
 import { buildPriceHistory, deltaFor } from './scripts/pricehistory.mjs';
 import { enrich as enrichOfferRows } from './scripts/offerextras.mjs';
 import { perUnitOf, sameProductElsewhere as sameProductIn, sameLineKey } from './scripts/unitprice.mjs';
@@ -2955,6 +2956,55 @@ function storeFactsBlock(lang, storeId, offers, topCats, catCounts, priceStore) 
   return `<section class="sfacts"><h2 class="h2">${esc(heading)}</h2><p>${esc(pre)}${catsHtml}${esc(post)}</p><p class="sfacts__links">${links}</p></section>`;
 }
 
+// A store page held the answers to the queries it ranks for and said none of them:
+// when the catalogue comes out, what the cheapest thing in each aisle costs, and which
+// drops this week are the deepest. Every number is counted from the rows on the page and
+// every day comes from data/chains.json; the block claims nothing about the chain that
+// the data cannot show (no opening hours, no delivery, no store count - we do not know
+// those, and a wrong fact about a shop is worse than no page).
+const SS = {
+  tr: { andDays: ', ', hS: 'Katalog takvimi', every: (v) => `${v.name} kataloğu haftanın her günü yayınlanıyor${v.date ? `; son okuma ${v.date}` : ''}.`, some: (v) => `${v.name} kataloğu ${v.days} günleri yayınlanıyor${v.date ? `; son okuma ${v.date}` : ''}.`, hC: 'Bölüm bölüm en düşük fiyat', hD: 'En yüksek indirimler', was: (v) => `${v.price} · önceki ${v.old} (%${v.pct})` },
+  en: { andDays: ' and ', hS: 'Catalogue schedule', every: (v) => `${v.name} publishes its catalogue every day${v.date ? `; last read ${v.date}` : ''}.`, some: (v) => `${v.name} publishes its catalogue on ${v.days}${v.date ? `; last read ${v.date}` : ''}.`, hC: 'Cheapest in each aisle', hD: 'Biggest discounts', was: (v) => `${v.price} · was ${v.old} (${v.pct}% off)` },
+  ar: { andDays: ' و', hS: 'مواعيد الكتالوج', every: (v) => `كتالوج ${v.name} يصدر كل يوم${v.date ? `؛ آخر قراءة ${v.date}` : ''}.`, some: (v) => `كتالوج ${v.name} يصدر أيام ${v.days}${v.date ? `؛ آخر قراءة ${v.date}` : ''}.`, hC: 'الأرخص في كل قسم', hD: 'أكبر الخصومات', was: (v) => `${v.price} · كان ${v.old} (خصم ${v.pct}%)` },
+  ru: { andDays: ' и ', hS: 'График каталога', every: (v) => `Каталог ${v.name} выходит каждый день${v.date ? `; последнее чтение ${v.date}` : ''}.`, some: (v) => `Каталог ${v.name} выходит по дням: ${v.days}${v.date ? `; последнее чтение ${v.date}` : ''}.`, hC: 'Самое дешёвое в каждом отделе', hD: 'Самые большие скидки', was: (v) => `${v.price} · было ${v.old} (скидка ${v.pct}%)` },
+  de: { andDays: ' und ', hS: 'Katalog-Rhythmus', every: (v) => `Der Katalog von ${v.name} erscheint jeden Tag${v.date ? `; letzte Lesung ${v.date}` : ''}.`, some: (v) => `Der Katalog von ${v.name} erscheint an ${v.days}${v.date ? `; letzte Lesung ${v.date}` : ''}.`, hC: 'Günstigstes je Abteilung', hD: 'Größte Rabatte', was: (v) => `${v.price} · vorher ${v.old} (${v.pct} % Rabatt)` },
+  fr: { andDays: ' et ', hS: 'Calendrier du catalogue', every: (v) => `Le catalogue ${v.name} paraît tous les jours${v.date ? ` ; dernière lecture : ${v.date}` : ''}.`, some: (v) => `Le catalogue ${v.name} paraît les ${v.days}${v.date ? ` ; dernière lecture : ${v.date}` : ''}.`, hC: 'Le moins cher par rayon', hD: 'Plus fortes remises', was: (v) => `${v.price} · avant ${v.old} (${v.pct} % de remise)` },
+  es: { andDays: ' y ', hS: 'Calendario del catálogo', every: (v) => `El catálogo de ${v.name} sale todos los días${v.date ? `; última lectura: ${v.date}` : ''}.`, some: (v) => `El catálogo de ${v.name} sale los ${v.days}${v.date ? `; última lectura: ${v.date}` : ''}.`, hC: 'Lo más barato por pasillo', hD: 'Mayores descuentos', was: (v) => `${v.price} · antes ${v.old} (${v.pct}% de descuento)` },
+  fa: { andDays: ' و ', hS: 'زمان‌بندی کاتالوگ', every: (v) => `کاتالوگ ${v.name} هر روز منتشر می‌شود${v.date ? `؛ آخرین خوانش ${v.date}` : ''}.`, some: (v) => `کاتالوگ ${v.name} در روزهای ${v.days} منتشر می‌شود${v.date ? `؛ آخرین خوانش ${v.date}` : ''}.`, hC: 'ارزان‌ترین در هر بخش', hD: 'بیشترین تخفیف‌ها', was: (v) => `${v.price} · پیش‌تر ${v.old} (${v.pct}٪ تخفیف)` },
+  ur: { andDays: ' اور ', hS: 'کیٹلاگ کا شیڈول', every: (v) => `${v.name} کا کیٹلاگ ہر روز شائع ہوتا ہے${v.date ? `؛ آخری قراءت ${v.date}` : ''}۔`, some: (v) => `${v.name} کا کیٹلاگ ${v.days} کو شائع ہوتا ہے${v.date ? `؛ آخری قراءت ${v.date}` : ''}۔`, hC: 'ہر شعبے میں سب سے سستا', hD: 'سب سے زیادہ رعایتیں', was: (v) => `${v.price} · پہلے ${v.old} (${v.pct}٪ رعایت)` },
+};
+function storeSeoBlock(lang, storeId, offers, topCats) {
+  const T2 = SS[lang] || SS.en;
+  const s = storeMeta(storeId);
+  if (!offers || !offers.length) return '';
+  const cfg = (JSON.parse(readFileSync('data/chains.json', 'utf8')) || {})[storeId] || {};
+  const at = readAtOf(s.id);
+  const date = at ? fmtDate(String(at).slice(0, 10), lang) : '';
+  const cheap = cheapestPerAisle(offers, topCats, 6).map(({ slug, offer }) => {
+    const aisle = topCats.find((c) => c.slug === slug);
+    const per = perUnitOf(offer);
+    return {
+      aisleName: aisle ? aisle[lang] || aisle.en : slug,
+      aisleHref: pathFor({ kind: 'cat', slug }, lang),
+      title: offer.title,
+      href: offerPath2(lang, offer.id),
+      price: money(offer.price, lang),
+      per: per ? `\u2066${unitLine(per, lang)}\u2069` : '',
+    };
+  });
+  const drops = topDiscounts(offers, 5).map((o) => ({
+    title: o.title,
+    href: offerPath2(lang, o.id),
+    price: money(o.price, lang),
+    old: money(o.old_price, lang),
+    pct: countTR(o.pct),
+  }));
+  return renderStoreSeo({
+    T: T2, name: s.name, date, days: publishingDays(cfg.days), dayNames: WD[lang] || WD.en,
+    and: T2.andDays || ', ', cheap, drops, esc,
+  });
+}
+
 function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead, scope }) {
   // A top-only language has no brand, catalogue, deals-band, compare or search page. Its
   // links to those point at the English page, which exists: a German homepage whose
@@ -3278,6 +3328,7 @@ ${NAV_TOGGLE(lang)}</div></header>`}
     </div>
   </aside><div class="main-col">` : ''}
   ${MODERN && scope === 'store' ? storeFactsBlock(lang, route.store, offers, topCats, catCounts, isPriceRows(offers)) : ''}
+  ${MODERN && scope === 'store' ? storeSeoBlock(lang, route.store, offers, topCats) : ''}
   ${body || ''}
   ${scope === 'searchIndex' ? searchIndexBlock(lang) : scope === 'baskets' ? basketsBlock(lang) : scope === 'brand' ? brandBlock(lang, route) : scope === 'best' ? bestBlock(lang) : scope === 'compare' ? compareBlock(lang, route) : scope === 'drops' ? dropsBlock(lang) : scope === 'monthly' ? monthlyBlock(lang) : scope === 'calendar' ? calendarTable(lang) : scope === 'list' ? `<section id="list-root" class="listpage"></section>` : scope === 'catalog' || scope === 'compare' || MODERN ? '' : `<section class="controls">
     <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}"></label>
