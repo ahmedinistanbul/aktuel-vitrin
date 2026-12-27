@@ -312,6 +312,11 @@ function dueToday(chain, now) {
 const IST_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' });
 const istDate = (d = new Date()) => IST_DAY.format(d);
 const istDow = (d = new Date()) => new Date(`${IST_DAY.format(d)}T12:00:00Z`).getUTCDay();
+// The build's day, decided once. build.mjs runs as five separate processes and each one
+// used to ask the clock itself, so a build that crossed Istanbul midnight published a
+// site whose pages disagreed about which offers had expired - site-only run 99 failed its
+// visitor gate on 56 dead links that way. Every pass gets the same day from here.
+const BUILD_DAY = istDate();
 const now = new Date();
 // A chain that reads a local file costs nothing to read: the file changes when the
 // browser reader writes it, and waiting for the chain's own publication day is how
@@ -527,7 +532,7 @@ const buildStep = () => {
   // it) and, on a non-zero exit, carries the last lines into the failure detail.
   const pass = (lang, extra = {}) => {
     const r = spawnSync('node', ['build.mjs'], {
-      env: { ...process.env, PAGES: lang, ...extra },
+      env: { ...process.env, PAGES: lang, BUILD_DAY, ...extra },
       stdio: ['inherit', 'pipe', 'pipe'],
       maxBuffer: 64 * 1024 * 1024,
     });

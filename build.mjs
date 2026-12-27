@@ -416,7 +416,20 @@ const istDay = (d = new Date()) => {
 };
 // A timestamp that will not parse gives null, not an exception.
 const istDayOf = (v) => { const d = new Date(v); return Number.isNaN(d.getTime()) ? null : istDay(d); };
-const TODAY = istDay();
+// One build, one day. The site is built in five passes, five separate processes, and a
+// build that crosses Istanbul midnight had the first two decide 27 Dec was today while
+// the last three decided 28 Dec: the ar and en pages kept the 34 offers that ended on
+// the 27th and linked to offer pages the later passes never wrote. site-only run 99 on
+// 28 Dec failed its visitor gate on exactly that - 56 dead links, all of them real. The
+// pipeline now decides the day once and hands it to every pass through BUILD_DAY, so a
+// build that starts at 23:49 is 27 Dec from the first page to the sitemap.
+const TODAY = (() => {
+  const env = String(process.env.BUILD_DAY || '').trim();
+  if (!env) return istDay();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(env)) return env;
+  console.error(`BUILD_DAY "${env}" is not a yyyy-mm-dd date: using today (${istDay()}) instead`);
+  return istDay();
+})();
 const dropExpired = (list) => list.filter((o) => !(o.valid && o.valid.end && o.valid.end < TODAY));
 // Kim Market's pictures are collected the same way Vatan's are: the file holds the
 // bytes, the build writes them under our own origin, and only an offer that has no
