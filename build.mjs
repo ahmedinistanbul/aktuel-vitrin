@@ -2902,10 +2902,32 @@ function storeFactsBlock(lang, storeId, offers, topCats, catCounts, priceStore) 
   const date = at ? fmtDate(String(at).slice(0, 10), lang) : '';
   // Text links, not chips: the rail right beside this block is a stack of filter chips, and
   // a second row of chips that navigates instead of filtering reads as the same control.
-  const links = topCats.slice(0, 6).map((c) => `<a class="sfacts__link" href="${esc(pathFor({ kind: 'cat', slug: c.slug }, lang))}">${esc(c[lang])} <span>${countTR(catCounts[c.slug])}</span></a>`).join('');
-  // One esc() over the finished sentence: escaping the category names first and the
-  // sentence after printed "Anne &amp;amp; Bebek" on the rossmann page.
-  return `<section class="sfacts"><h2 class="h2">${esc((priceStore ? T.hp : T.h)(s.name, countTR(n)))}</h2><p>${esc((priceStore ? T.pp : T.p)({ name: s.name, n: countTR(n), cats, date }))}</p><p class="sfacts__links">${links}</p></section>`;
+  // Names only: the counts are in the sentence above (mobile) or in the rail beside it
+  // (desktop), and repeating them inside the links put the same numbers twice on screen.
+  const links = topCats.slice(0, 6).map((c) => `<a class="sfacts__link" href="${esc(pathFor({ kind: 'cat', slug: c.slug }, lang))}">${esc(c[lang])}</a>`).join('');
+  // The aisles are already listed with their counts in the rail beside this block on a
+  // wide screen, so the block names them only where the rail is gone (under 1000px): one
+  // fact stated twice on the same screen reads as a repeat, not as an explanation.
+  // Each piece is escaped on its own - escaping the names and then the sentence printed
+  // "Anne &amp;amp; Bebek" on the rossmann page.
+  // The sentence is built once with a placeholder where the aisle names go, then split at
+  // the clause that names them ("... var. En büyük bölümü Kişisel Bakım (656) ...") so the
+  // whole clause, label included, can be dropped on a wide screen. Hiding only the names
+  // left "... var. En büyük bölümü . Son okuma" on the page.
+  const PH = '\u0002';
+  const raw = (priceStore ? T.pp : T.p)({ name: s.name, n: countTR(n), cats: cats ? PH : '', date });
+  const i = raw.indexOf(PH);
+  let pre = raw, clauseText = '', post = '';
+  if (i >= 0) {
+    const before = raw.slice(0, i);
+    const m = before.match(/[.۔]\s[^.۔]*$/);
+    const start = m ? i - m[0].length : i;
+    pre = raw.slice(0, start);
+    clauseText = raw.slice(start, i);
+    post = raw.slice(i + 1);
+  }
+  const catsHtml = cats ? `<span class="sfacts__cats">${esc(clauseText)}${esc(cats)}</span>` : '';
+  return `<section class="sfacts"><h2 class="h2">${esc((priceStore ? T.hp : T.h)(s.name, countTR(n)))}</h2><p>${esc(pre)}${catsHtml}${esc(post)}</p><p class="sfacts__links">${links}</p></section>`;
 }
 
 function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead, scope }) {

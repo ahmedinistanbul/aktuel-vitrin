@@ -262,7 +262,16 @@ table{border-collapse:collapse;width:100%}
 .sfacts__link{font-size:var(--t-sm);font-weight:var(--w-m);color:var(--ink);text-decoration:underline;
   text-decoration-color:var(--n-3);text-underline-offset:3px}
 .sfacts__link:hover{text-decoration-color:var(--ink)}
-.sfacts__link span{color:var(--n-5);font-weight:var(--w-r);text-decoration:none}
+/* The rail lists every aisle with its count; naming them again beside it repeats the
+   same numbers on one screen. Where the rail is gone (under 1000px) the block is the
+   only place they appear, so there they stay, and the links run on as one line. */
+@media (min-width:1001px){ .sfacts__cats{display:none} }
+@media (max-width:1000px){
+  .sfacts__links{display:block;gap:0;line-height:1.8}
+  .sfacts__link{display:inline}
+  .sfacts__link:not(:last-child)::after{content:", "}
+}
+html[dir="rtl"] .sfacts__link:not(:last-child)::after{content:"، "}
 html[dir="rtl"] .sfacts p{line-height:1.7}
 
 /* ---------- 9. Chips & tabs ---------------------------------------------- */
