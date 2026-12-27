@@ -37,7 +37,11 @@
       .map(function (c) { return TRMAP[c] || c; })
       .join('')
       .replace(/[\u060c\u061b\u061f\u0640\u066b\u066c]+/g, ' ')
-      .replace(/[^0-9a-z\u0600-\u06ff]+/g, ' ')
+      // Cyrillic was outside this class, so every Russian word normalised to nothing:
+      // "вода" became "", no shelf key could match it, and a Russian question fell
+      // through to the word index and answered with a different count from the same
+      // question in Arabic. The class now covers Cyrillic as it covers Arabic.
+      .replace(/[^0-9a-z\u0400-\u04ff\u0600-\u06ff]+/g, ' ')
       .trim();
   }
 

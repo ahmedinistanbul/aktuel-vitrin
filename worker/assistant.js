@@ -708,9 +708,18 @@ export async function loadShelfIds(env, shelf) {
 // is in the question, so "içme suyu" beats "su" and "ميه" opens the water shelf. The
 // longest matching key wins; on a tie the shelf with more offers wins, because that
 // is the one the question is more likely to be about.
-export function shelfFor(doc, question) {
+export function shelfFor(doc, question, extraWords) {
   if (!doc || !Array.isArray(doc.groups)) return null;
   const words = new Set(tokens(String(question || '')).flatMap((w) => [w, stripArPrefix(w)]));
+  // The Turkish name of what was asked, when the caller knows it: the shelf keys are
+  // written in Arabic, English and Turkish, so a question in German or Spanish reached
+  // no shelf at all and answered from the word index with a different count.
+  for (const w of (Array.isArray(extraWords) ? extraWords : [])) {
+    const t = norm(String(w || ''));
+    if (!t) continue;
+    words.add(t);
+    words.add(stripArPrefix(t));
+  }
   let best = null;
   for (const g of doc.groups) {
     for (const key of g.keys || []) {

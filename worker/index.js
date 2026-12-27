@@ -135,6 +135,21 @@ const FOUND_OF = {
   fa: '{n} از {t} پیشنهاد ارزان‌تر «{w}»:',
   ur: '«{w}» کی {t} میں سے {n} سستی پیشکشیں:',
 };
+// The sentence above the cards. It said the cheapest product and its price, then the
+// count, then the same product and its price again: "BADEM PINARI SU 0,5 LT بسعر 5,65 ₺
+// في Yunus Market. أرخص 8 من 59 عرض لـ«ميه»: BADEM PINARI SU 0,5 LT بـ5,65 ₺." The price
+// line answers "how much", the count line says what follows, and the first card is the
+// product: three copies of one fact, in every language. The sentence is one line now.
+export function listAnswerLine(lang, cheapest, totalN, shown, word) {
+  const head = totalN > shown
+    ? (FOUND_OF[lang] || FOUND_OF.en).replace('{n}', String(shown)).replace('{t}', String(totalN)).replace('{w}', word)
+    : (FOUND[lang] || FOUND.en).replace('{n}', String(shown)).replace('{w}', word);
+  const priceLine = cheapest && cheapest.price > 0
+    ? (PRICE_LINE[lang] || PRICE_LINE.en)(cheapest.title, moneyFor(lang, cheapest.price), STORE_NAME[cheapest.store] || '')
+    : '';
+  return priceLine ? priceLine + ' ' + head : head;
+}
+
 // The index is there and the word is simply not in it: that is not "the catalogue is
 // being refreshed", which the chat said while the next question answered normally.
 // The letter files hold the cheapest offers for a word, so the dearest one is not in
@@ -480,7 +495,7 @@ function wordForms(want) {
   return [head, ...rest];
 }
 
-function lexiconTargets(phrase) {
+export function lexiconTargets(phrase) {
   const want = norm(phrase);
   const forms = wordForms(want);
   const out = [];
@@ -2226,7 +2241,21 @@ export default {
       // while "مياه" answered 60 water offers. When the shelf and the word disagree, the
       // shelf wins: its own offers replace the word's, and the answer says the word the
       // shopper used.
-      const shelf = shelfFor(await loadShelves(env), question);
+      // The shelf's keys are written in the languages the build knew: "su", "water",
+      // "ميه". A German "Wasser" or a Spanish "agua" found no shelf at all, so the count
+      // above the cards came from the word index instead and said 65 where Arabic said
+      // 59 for the same question. The Turkish product the question maps onto is the
+      // shelf's own name, so it is offered to the lookup in every language.
+      const shelfWords = [];
+      for (const word of String(question || '').split(/\s+/)) {
+        for (const t of lexiconTargets(word)) if (t && !shelfWords.includes(t)) shelfWords.push(t);
+      }
+      const shelfDoc = await loadShelves(env);
+      // The question's own words first: a Turkish "su" or an Arabic "ميه" already names
+      // the shelf, and adding its translations as well picked a wider shelf for
+      // "water" (177 offers instead of 59). The translations are the fallback for the
+      // languages the shelf keys were never written in.
+      const shelf = shelfFor(shelfDoc, question) || shelfFor(shelfDoc, question, shelfWords);
       // The shelf's ids live in a bucket the index points at, and this path is the one
       // that answers a bare word: without this read the shelf arrived with no ids and
       // shelfPool fell back to the whole category - بيبي answered 437 baby offers.
@@ -2270,27 +2299,12 @@ export default {
         // The list used to name the count and nothing else: a shopper who asked what
         // something costs got "the 2 cheapest offers for ..." with no number in it. The
         // first card's price is in the sentence now, printed from the row.
-        const head = totalN > shown
-          ? (FOUND_OF[lang] || FOUND_OF.en).replace('{n}', String(shown)).replace('{t}', String(totalN)).replace('{w}', w)
-          : (FOUND[lang] || FOUND.en).replace('{n}', String(shown)).replace('{w}', w);
+        // (the sentence itself is listAnswerLine, which owns both halves)
         // The price comes first, in the asked language, printed from the row; the list of
         // cheapest offers follows it as an addition. "2 of the 26 cheapest offers" is not
         // an answer to "how much", it is a table of contents.
         const cheapest = items[0];
-        const priceLine = cheapest && cheapest.price > 0
-          ? (PRICE_LINE[lang] || PRICE_LINE.en)(cheapest.title, moneyFor(lang, cheapest.price), STORE_NAME[cheapest.store] || '')
-          : '';
-        const answer = cheapest && cheapest.price > 0
-          ? (priceLine + ' ' + head) + ' ' + (lang === 'ar' ? `${cheapest.title} بـ${moneyTR(cheapest.price)}.`
-            : lang === 'tr' ? `${cheapest.title} ${moneyTR(cheapest.price)}.`
-            : lang === 'ru' ? `${cheapest.title} — ${moneyTR(cheapest.price)}.`
-            : lang === 'de' ? `${cheapest.title} kostet ${moneyTR(cheapest.price)}.`
-            : lang === 'fr' ? `${cheapest.title} coûte ${moneyTR(cheapest.price)}.`
-            : lang === 'es' ? `${cheapest.title} cuesta ${moneyTR(cheapest.price)}.`
-            : lang === 'fa' ? `${cheapest.title} ${moneyTR(cheapest.price)} است.`
-            : lang === 'ur' ? `${cheapest.title} کی قیمت ${moneyTR(cheapest.price)} ہے۔`
-            : `${cheapest.title} costs ${moneyTR(cheapest.price)}.`)
-          : head;
+        const answer = listAnswerLine(lang, cheapest, totalN, shown, w);
         // A sentence is a question, and a question deserves an answer written for it:
         // every reply used to be this template, so the model was never called at all.
         // A bare word stays on the index path, which is the fast one.
