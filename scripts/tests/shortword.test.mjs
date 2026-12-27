@@ -28,9 +28,15 @@ for (const e of L.LEX) for (const w of [].concat(e.q || [], e.tr || [])) {
 check('the short words come from the lexicon itself', L.isShortProduct('su') && short.has('su'), true);
 check('a long product word is not "short"', L.isShortProduct('süt'), false);
 
+// Folding is what makes this delicate: "şu" (this) folds onto "su" (water), so the
+// folded token is a stopword and a product at once. The raw spelling decides.
+check('the lexicon can tell a content word from a stopword', typeof L.isContentToken, 'function');
+for (const t of ['su', 'SU', 'et', 'un', 'süt', 'مياه']) check(`${t} is what the question is about`, L.isContentToken(t), true);
+for (const t of ['şu', 'Şu', 'ne', 'de', 'ya', 'bu', 'mi', 'the', 'store']) check(`${t} is not`, L.isContentToken(t), false);
+
 // The word picker is what has to use it, in both places that applied the floor.
 const src = readFileSync('worker/index.js', 'utf8');
-check('the answer word picker accepts a short product word', /const words0 = .*isShortProduct\(w\)/.test(src), true);
+check('the answer word picker asks the lexicon', /const words0 = \(q\) => \{[\s\S]{0,400}isContentToken\(t\)/.test(src), true);
 check('the keyword picker accepts a short product word', /w\.length === 2 && \(\/\[\\u0600-\\u06FF\]\/\.test\(w\) \|\| isShortProduct\(w\)\)\)/.test(src), true);
 
 console.log(`shortword: ${pass} checks passed`);

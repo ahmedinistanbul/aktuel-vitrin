@@ -7,7 +7,7 @@ import { bimTabGroups, parseBimCatalog, parseSokList, sokProductLinks, parseTrDa
 import { SOK_CATEGORY_IDS, classifyBim } from '../pipeline/taxonomy.mjs';
 import { buildBasket, readIntent, writeSummary, fallbackSummary, parseIntentLocal, parsePeople, looksLikeBasket } from './basket.js';
 import { describeBatch, ask, offersFromPacked, IDX_POINTER, STORE_NAME, loadShelves, loadShelfIds, shelfFor, shelfPool, PRICE_LINE, moneyFor } from './assistant.js';
-import { LEX, norm, isStop, isShortProduct, tokens } from './lexicon.js';
+import { LEX, norm, isStop, isShortProduct, isContentToken, tokens } from './lexicon.js';
 import { MODEL as MODEL_FOR_DEBUG, textOf } from './basket.js';
 // Price alerts: the store/confirm/stop/send routes and the outbox the pipeline fills.
 import { handleAlerts, handleAdminAlerts, sendOutbox } from './alerts.js';
@@ -289,8 +289,18 @@ function smallTalk(question, lang) {
 const QUESTION_WORDS = new Set(['ايه', 'إيه', 'فين', 'كام', 'مين', 'هو', 'هي', 'يا', 'هل', 'ازاي', 'إزاي',
   'ليه', 'امتى', 'إمتى', 'انهي', 'أنهي', 'عايز', 'عاوز', 'عايزة', 'محتاج', 'محتاجة', 'ممكن', 'عندك', 'عندكم',
   'فيه', 'بقولك', 'لو', 'سمحت', 'what', 'which', 'where', 'how', 'much', 'many', 'the', 'any', 'have']);
-// A two-letter product word ("su", "et") counts as a content word; see isShortProduct.
-const words0 = (q) => (FOLD_W(q).split(' ').find((w) => (w.length >= 3 || isShortProduct(w)) && !STOP.has(w) && !isStop(w) && !QUESTION_WORDS.has(w)) || '');
+// A two-letter product word ("su", "et") counts as a content word; isContentToken also
+// tells "su" (water) from "şu" (this), which fold onto the same token. The raw word is
+// what the lexicon is asked about, the folded one is what the answer has to contain.
+const words0 = (q) => {
+  for (const t of String(q || '').toLowerCase().split(/\s+/).filter(Boolean)) {
+    const w = FOLD_W(t);
+    if (!isContentToken(t)) continue;
+    if (STOP.has(w) || isStop(w) || QUESTION_WORDS.has(w)) continue;
+    return w;
+  }
+  return '';
+};
 // Four words or a question mark is a sentence, not a search word.
 const looksLikeQuestion = (q) => /[?؟]/.test(q) || String(q).trim().split(/\s+/).length >= 4;
 

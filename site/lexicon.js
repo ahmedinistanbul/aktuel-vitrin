@@ -299,6 +299,21 @@
   });
   function isShortProduct(t) { return !!SHORT_PRODUCTS[norm(String(t || ''))]; }
 
-  return { norm: norm, tokens: tokens, sameToken: sameToken, hasToken: hasToken, isStop: isStop, isShortProduct: isShortProduct, lexiconKeywords: lexiconKeywords, expandQuery: lexiconKeywords, scoreOffer: scoreOffer, LEX: LEX };
+  // Whether a single word the shopper typed can be what the question is about.
+  // Folding is what makes this delicate: "şu" (this) folds onto "su" (water), so the
+  // folded token is a stopword and a product name at the same time. The raw spelling
+  // decides - a question that wrote "şu" is pointing at something, a question that
+  // wrote "su" is asking for water. Everything else keeps the three-letter floor, which
+  // is what drops "ne", "de" and "ya".
+  function isContentToken(tok) {
+    var raw = String(tok || '').toLowerCase();
+    var f = norm(raw);
+    if (!f) return false;
+    if (f.length >= 3) return !STOP[f];
+    if (isShortProduct(f)) return raw === f;
+    return false;
+  }
+
+  return { norm: norm, tokens: tokens, sameToken: sameToken, hasToken: hasToken, isStop: isStop, isShortProduct: isShortProduct, isContentToken: isContentToken, lexiconKeywords: lexiconKeywords, expandQuery: lexiconKeywords, scoreOffer: scoreOffer, LEX: LEX };
 });
 
