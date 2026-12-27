@@ -257,7 +257,12 @@
   }
 
   function isCardOnly(o) { return !!o.card_price; }
-  function hasSaving(o) { return !!(o.old_price || o.discount_pct) || isCardOnly(o); }
+  // "Reduced" is the chain printing an old price above the price: old_price > price.
+  // A card-only price used to count as a saving too, which made the chip that says
+  // "with a discount" show rows whose only claim is a card price - and made its own
+  // count impossible to state honestly. The card price keeps its own chip.
+  function isReduced(o) { return Number(o.old_price) > Number(o.price); }
+  function hasSaving(o) { return isReduced(o); }
 
   function discLabel(v) {
     if (v === 'any') return T.discAny || 'With a discount';
@@ -277,7 +282,7 @@
       // a comparison: cardprice.js keeps the card price out of every ranking, and a card
       // price that wins a sort is a price a shopper cannot pay.
       if (state.disc === 'card') { if (!isCardOnly(o)) return false; }
-      else if (state.disc === 'any') { if (!hasSaving(o)) return false; }
+      else if (state.disc === 'any') { if (!isReduced(o)) return false; }
       else if (state.disc && !((o.discount_pct || 0) >= Number(state.disc))) return false;
       if (band && !band(o.price)) return false;
       if (q) {
@@ -346,6 +351,45 @@
     });
   }
 
+  // The number beside each discount option is the number of offers it would show with
+  // the rest of the filters as they stand. Build time writes the same numbers for a
+  // visitor without JavaScript; from the moment the list is loaded, these are the
+  // numbers that are true, and they move when the store, category, price or search does.
+  function refreshDiscCounts() {
+    var chips = document.querySelectorAll('[data-f-disc]');
+    if (!chips.length || !ALL.length) return;
+    var band = PRICE_BANDS[state.price];
+    var q = state.q.trim();
+    var ql = q.toLowerCase();
+    var base = ALL.filter(function (o) {
+      if (state.store && o.store !== state.store) return false;
+      if (state.cat && o.category !== state.cat) return false;
+      if (band && !band(o.price)) return false;
+      if (q) {
+        var L = window.AVLEX;
+        if (L) { if (!L.scoreOffer(state.q, o, catName(o.category))) return false; }
+        else if ((o.title + ' ' + (o.brand || '') + ' ' + catName(o.category)).toLowerCase().indexOf(ql) === -1) return false;
+      }
+      return true;
+    });
+    var nOf = function (v) {
+      if (v === '') return base.length;
+      if (v === 'card') return base.filter(isCardOnly).length;
+      if (v === 'any') return base.filter(isReduced).length;
+      return base.filter(function (o) { return (o.discount_pct || 0) >= Number(v); }).length;
+    };
+    chips.forEach(function (b) {
+      var v = b.getAttribute('data-f-disc');
+      var n = nOf(v);
+      var span = b.querySelector('.n');
+      if (span) span.textContent = countNum(n);
+      // A chip that would show nothing says so instead of opening an empty grid; the
+      // one that is already selected stays clickable so the reader can leave it.
+      if (!n && v !== state.disc) b.setAttribute('aria-disabled', 'true');
+      else b.removeAttribute('aria-disabled');
+    });
+  }
+
   function render(reset) {
     if (!loaded) {
       // Nothing to filter yet: keep the server-rendered cards on screen and render
@@ -382,6 +426,7 @@
         msg.textContent = bits.length ? T.emptyWhy.replace('{f}', bits.join(' + ')) : T.noResults;
       }
     }
+    refreshDiscCounts();
     renderActive();
     writeUrl();
   }
@@ -445,6 +490,8 @@
 
   document.querySelectorAll('[data-f-disc]').forEach(function (b) {
     b.addEventListener('click', function () {
+      // A chip whose count is zero opens an empty grid; it says so instead of doing it.
+      if (b.getAttribute('aria-disabled') === 'true') return;
       state.disc = b.getAttribute('data-f-disc');
       countFilter(state.disc);
       syncChips(); render(true);

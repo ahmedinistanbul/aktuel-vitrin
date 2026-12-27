@@ -65,8 +65,10 @@ check('and it sends it to our own counter, with no third party',
 // Worker's, reached at its own host with a preflight it answers.
 check('and never to the site origin, which answers 405 to that POST',
   app.includes("fetch('/api/event'") || app.includes("sendBeacon('/api/event'"), false);
+// The handler may say a thing or two before it acts (it skips a chip whose count is
+// zero), but the count has to follow the chip that was pressed, in that order.
 check('the chip handler counts every chip, including the one that clears the filter',
-  /\[data-f-disc\]'\)\.forEach\(function \(b\) \{\s*b\.addEventListener\('click', function \(\) \{\s*state\.disc = b\.getAttribute\('data-f-disc'\);\s*countFilter\(state\.disc\);/.test(app), true);
+  /\[data-f-disc\]'\)\.forEach\(function \(b\) \{\s*b\.addEventListener\('click', function \(\) \{[\s\S]{0,300}?state\.disc = b\.getAttribute\('data-f-disc'\);\s*countFilter\(state\.disc\);/.test(app), true);
 
 // The sentence the visitor reads. All nine, because a page that says it in four and not
 // in the other five contradicts itself.

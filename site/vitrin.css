@@ -283,6 +283,10 @@ html[dir="rtl"] .sfacts p{line-height:1.7}
   color:#2E4A1D;font-weight:var(--w-m)}
 .chip__x{color:#6C8340;font-size:var(--t-sm)}
 .chip--count span{color:var(--n-5);font-size:var(--t-sm)}
+/* The count beside a filter is part of the label, quieter than it: it says how many
+   offers that view holds, and app.js keeps it equal to what the grid shows. */
+.chip .n{color:var(--n-5);font-size:var(--t-sm);font-weight:var(--w-r)}
+.chip[aria-disabled="true"]{opacity:.5;cursor:default}
 .crumb{display:flex;align-items:center;gap:var(--s-2);font-size:var(--t-sm);color:var(--n-4);
   padding-bottom:var(--s-3);border-bottom:1px solid var(--n-3)}
 .crumb a{color:var(--n-4)}.crumb a:hover{color:var(--ink)}

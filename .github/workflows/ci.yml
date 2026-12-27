@@ -85,6 +85,11 @@ jobs:
       - name: Short product word tests
         run: node scripts/tests/shortword.test.mjs
 
+      # "Show only what is reduced" means an old price above the price, the count beside
+      # the chip is the number of offers it shows, and the state travels in the link.
+      - name: Discount filter tests
+        run: node scripts/tests/discfilter.test.mjs
+
       # The sitemap dedupe at the size it runs: a spread of 197,579 blocks is a stack the
       # engine will not hold, and that took a real run down after every gate had passed.
       - name: Sitemap dedupe tests
