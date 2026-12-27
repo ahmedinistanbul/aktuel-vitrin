@@ -73,6 +73,21 @@ export function chainFreshness({ chains, stateOf, todayIso, override }) {
     // missed cycle cannot be judged against a schedule nobody configured.
     if (!days.length && !cfg.cadence_unknown) continue;
     const st = stateOf(id) || {};
+    // A paused chain is off the site by a decision, not by a fault, so it cannot be
+    // late: on 27 Dec the alert was reporting Metro stale every day while its rows were
+    // deliberately held back. The reason travels with the row, so a pause never reads as
+    // a failure and a pause with no reason still shows as one.
+    if (cfg.paused === true) {
+      out.push({
+        chain: id, days,
+        last_read_at: st.last_read_at || st.last_ok_at || null,
+        last_read_date: null, expected_read_date: null, missed_cycles: null,
+        never_read: false, stale: false,
+        paused: true, paused_reason: cfg.paused_reason || null,
+        cadence_unknown: !days.length, forced: false, count: st.count || 0,
+      });
+      continue;
+    }
     // last_ok_at only moves when a read is MERGED and something changed, so a chain
     // whose prices are stable (avon: 808 rows re-dated on every run) kept reading as
     // days stale. last_read_at is written on every successful read; last_ok_at stays
