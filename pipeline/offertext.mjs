@@ -320,6 +320,170 @@ const ruPlural = (k, one, few, many) => {
 };
 const ruRaz = (k) => ruPlural(k, 'раз', 'раза', 'раз');
 
+// The nine slugs the first tables missed. On 27 Dec the catalogue had 21 category slugs
+// and the tables named 12, so 10,480 offers (43%) printed the raw slug inside prose that
+// was otherwise Arabic or Turkish - "Aynı mağazada other kategorisinde" - and had no
+// audience line at all. A slug with no name is not printed anywhere: the sentence that
+// would name it is dropped instead (see catKnown below).
+const CAT_EXTRA = {
+  ar: {
+    other: 'منتجات متنوعة', 'home-living': 'مستلزمات بيت', drinks: 'مشروبات', toys: 'ألعاب',
+    'baby-kids': 'مستلزمات أطفال', supplements: 'مكملات غذائية', pets: 'مستلزمات حيوانات',
+    'ready-food': 'أكل جاهز', paper: 'مناديل وورق', clothing: 'ملابس',
+  },
+  tr: {
+    other: 'çeşitli ürünler', 'home-living': 'ev ve yaşam', drinks: 'içecek', toys: 'oyuncak',
+    'baby-kids': 'bebek ve çocuk', supplements: 'takviye', pets: 'evcil hayvan',
+    'ready-food': 'hazır yemek', paper: 'kağıt ürünleri', clothing: 'giyim',
+  },
+  en: {
+    other: 'miscellaneous', 'home-living': 'home and living', drinks: 'drinks', toys: 'toys',
+    'baby-kids': 'baby and kids', supplements: 'supplements', pets: 'pet',
+    'ready-food': 'ready meals', paper: 'paper goods', clothing: 'clothing',
+  },
+  ru: {
+    other: 'разное', 'home-living': 'дом и быт', drinks: 'напитки', toys: 'игрушки',
+    'baby-kids': 'детское', supplements: 'витамины и добавки', pets: 'товары для животных',
+    'ready-food': 'готовая еда', paper: 'бумажные товары', clothing: 'одежда',
+  },
+  de: {
+    other: 'Sonstiges', 'home-living': 'Wohnen und Haushalt', drinks: 'Getränke', toys: 'Spielzeug',
+    'baby-kids': 'Baby und Kind', supplements: 'Nahrungsergänzung', pets: 'Tierbedarf',
+    'ready-food': 'Fertiggerichte', paper: 'Papierwaren', clothing: 'Kleidung',
+  },
+  fr: {
+    other: 'divers', 'home-living': 'maison et décoration', drinks: 'boissons', toys: 'jouets',
+    'baby-kids': 'bébé et enfant', supplements: 'compléments', pets: 'animalerie',
+    'ready-food': 'plats préparés', paper: 'papeterie et papier', clothing: 'vêtements',
+  },
+  es: {
+    other: 'varios', 'home-living': 'hogar y decoración', drinks: 'bebidas', toys: 'juguetes',
+    'baby-kids': 'bebé y niño', supplements: 'complementos', pets: 'mascotas',
+    'ready-food': 'comida preparada', paper: 'papel y celulosa', clothing: 'ropa',
+  },
+  fa: {
+    other: 'متفرقه', 'home-living': 'خانه و زندگی', drinks: 'نوشیدنی', toys: 'اسباب‌بازی',
+    'baby-kids': 'نوزاد و کودک', supplements: 'مکمل', pets: 'حیوانات خانگی',
+    'ready-food': 'غذای آماده', paper: 'محصولات کاغذی', clothing: 'پوشاک',
+  },
+  ur: {
+    other: 'متفرق', 'home-living': 'گھر اور رہائش', drinks: 'مشروبات', toys: 'کھلونے',
+    'baby-kids': 'بچے اور بچوں کا سامان', supplements: 'سپلیمنٹ', pets: 'پالتو جانور',
+    'ready-food': 'تیار کھانا', paper: 'کاغذی مصنوعات', clothing: 'کپڑے',
+  },
+};
+
+const AUDIENCE_EXTRA = {
+  ar: {
+    other: 'اللي بيدوّر على حاجة بره الأقسام الأساسية',
+    'home-living': 'اللي بيجهّز بيته أو بيستبدل حاجة فيه',
+    drinks: 'اللي بيشتري الشرب بالكرتونة عشان البيت ما يخلص منه',
+    toys: 'اللي بيشتري لعبة لعيد ميلاد أو لمدرسة أو لمزاج حد صغير',
+    'baby-kids': 'الأمهات والآباء اللي بيشتروا للصغار أسبوعيًا',
+    supplements: 'اللي بياخد فيتامينات أو مكملات بشكل منتظم',
+    pets: 'أصحاب الحيوانات اللي بيشتروا أكلهم بالشهر',
+    'ready-food': 'اللي بيحتاج أكل جاهز بسرعة من غير طبخ',
+    paper: 'اللي بيشتري مناديل وورقيات البيت بالكمية',
+    clothing: 'اللي بيشتري هدوم في وقت التخفيضات',
+  },
+  tr: {
+    other: 'ana reyonların dışında bir şey arayanlar',
+    'home-living': 'evini kuran ya da evde bir şeyi değiştirenler',
+    drinks: 'içeceği koliyle alıp evde eksik etmeyenler',
+    toys: 'doğum günü, okul ya da küçük biri için oyuncak alanlar',
+    'baby-kids': 'küçük çocuğu için haftalık alışveriş yapan anne babalar',
+    supplements: 'vitamin ya da takviyeyi düzenli kullananlar',
+    pets: 'evcil hayvanının mamasını aylık alanlar',
+    'ready-food': 'yemek yapmadan hızlı bir şey isteyenler',
+    paper: 'evde kağıt ve peçete ihtiyacını çoklu alanlar',
+    clothing: 'indirim döneminde giysi alanlar',
+  },
+  en: {
+    other: 'people looking for something outside the main aisles',
+    'home-living': 'people furnishing a home or replacing something in it',
+    drinks: 'people who buy drinks by the case so the house never runs out',
+    toys: 'people buying a toy for a birthday, a school or a small someone',
+    'baby-kids': 'parents doing the weekly shop for a small child',
+    supplements: 'people who take vitamins or supplements regularly',
+    pets: 'pet owners who buy their food by the month',
+    'ready-food': 'people who want something quick without cooking',
+    paper: 'people who buy the household paper and tissues in bulk',
+    clothing: 'people buying clothes in the sales',
+  },
+  ru: {
+    other: 'тем, кто ищет что-то вне основных отделов',
+    'home-living': 'тем, кто обставляет дом или меняет в нём вещи',
+    drinks: 'тем, кто берёт напитки упаковками, чтобы дома не заканчивались',
+    toys: 'тем, кто берёт игрушку на день рождения, в школу или для малыша',
+    'baby-kids': 'родителям, которые закупаются на неделю для маленького ребёнка',
+    supplements: 'тем, кто регулярно принимает витамины или добавки',
+    pets: 'владельцам животных, которые берут корм на месяц',
+    'ready-food': 'тем, кто хочет быстро поесть без готовки',
+    paper: 'тем, кто берёт бумагу и салфетки для дома с запасом',
+    clothing: 'тем, кто берёт одежду на распродаже',
+  },
+  de: {
+    other: 'Leute, die etwas außerhalb der Hauptabteilungen suchen',
+    'home-living': 'Leute, die ein Zuhause einrichten oder etwas darin ersetzen',
+    drinks: 'Leute, die Getränke kistenweise kaufen, damit zu Hause nichts ausgeht',
+    toys: 'Leute, die ein Spielzeug zum Geburtstag, für die Schule oder für ein Kind kaufen',
+    'baby-kids': 'Eltern, die für ein kleines Kind wöchentlich einkaufen',
+    supplements: 'Leute, die Vitamine oder Nahrungsergänzung regelmäßig nehmen',
+    pets: 'Tierhalter, die das Futter monatlich kaufen',
+    'ready-food': 'Leute, die schnell etwas essen wollen, ohne zu kochen',
+    paper: 'Leute, die Papier und Taschentücher für den Haushalt im Vorrat kaufen',
+    clothing: 'Leute, die Kleidung im Sale kaufen',
+  },
+  fr: {
+    other: 'ceux qui cherchent quelque chose hors des rayons principaux',
+    'home-living': 'ceux qui équipent un logement ou y remplacent quelque chose',
+    drinks: 'ceux qui achètent les boissons par pack pour que la maison n\'en manque jamais',
+    toys: 'ceux qui achètent un jouet pour un anniversaire, l\'école ou un enfant',
+    'baby-kids': 'les parents qui font les courses de la semaine pour un jeune enfant',
+    supplements: 'ceux qui prennent des vitamines ou des compléments régulièrement',
+    pets: 'les propriétaires d\'animaux qui achètent la nourriture au mois',
+    'ready-food': 'ceux qui veulent manger vite sans cuisiner',
+    paper: 'ceux qui achètent le papier et les mouchoirs de la maison en quantité',
+    clothing: 'ceux qui achètent des vêtements pendant les soldes',
+  },
+  es: {
+    other: 'quienes buscan algo fuera de los pasillos principales',
+    'home-living': 'quienes amueblan una casa o cambian algo en ella',
+    drinks: 'quienes compran bebidas por cajas para que en casa nunca falten',
+    toys: 'quienes compran un juguete para un cumpleaños, el colegio o un pequeño',
+    'baby-kids': 'madres y padres que hacen la compra semanal para un niño pequeño',
+    supplements: 'quienes toman vitaminas o complementos con regularidad',
+    pets: 'quienes tienen mascota y compran su comida por meses',
+    'ready-food': 'quienes quieren comer algo rápido sin cocinar',
+    paper: 'quienes compran papel y pañuelos para casa en cantidad',
+    clothing: 'quienes compran ropa en rebajas',
+  },
+  fa: {
+    other: 'کسانی که چیزی بیرون از بخش‌های اصلی می‌خواهند',
+    'home-living': 'کسانی که خانه را می‌چینند یا چیزی در آن را عوض می‌کنند',
+    drinks: 'کسانی که نوشیدنی را کارتنی می‌خرند تا در خانه تمام نشود',
+    toys: 'کسانی که برای تولد، مدرسه یا یک بچه کوچک اسباب‌بازی می‌خرند',
+    'baby-kids': 'پدر و مادرهایی که خرید هفتگی کودک خردسال را انجام می‌دهند',
+    supplements: 'کسانی که ویتامین یا مکمل را مرتب مصرف می‌کنند',
+    pets: 'کسانی که غذای حیوان خانگی را ماهانه می‌خرند',
+    'ready-food': 'کسانی که بدون آشپزی چیزی سریع می‌خواهند',
+    paper: 'کسانی که کاغذ و دستمال خانه را عمده می‌خرند',
+    clothing: 'کسانی که در فصل تخفیف لباس می‌خرند',
+  },
+  ur: {
+    other: 'وہ لوگ جو مرکزی شعبوں سے ہٹ کر کچھ ڈھونڈتے ہیں',
+    'home-living': 'وہ لوگ جو گھر سجاتے ہیں یا گھر میں کوئی چیز بدلتے ہیں',
+    drinks: 'وہ لوگ جو مشروبات کارٹن میں لیتے ہیں تاکہ گھر میں ختم نہ ہوں',
+    toys: 'وہ لوگ جو سالگرہ، اسکول یا کسی چھوٹے کے لیے کھلونا لیتے ہیں',
+    'baby-kids': 'وہ والدین جو چھوٹے بچے کا ہفتے کا راشن لیتے ہیں',
+    supplements: 'وہ لوگ جو وٹامن یا سپلیمنٹ باقاعدگی سے لیتے ہیں',
+    pets: 'وہ لوگ جو پالتو جانور کا کھانا مہینے کے حساب سے لیتے ہیں',
+    'ready-food': 'وہ لوگ جو پکائے بغیر جلدی کچھ کھانا چاہتے ہیں',
+    paper: 'وہ لوگ جو گھر کا کاغذ اور ٹشو زیادہ مقدار میں لیتے ہیں',
+    clothing: 'وہ لوگ جو سیل کے موسم میں کپڑے لیتے ہیں',
+  },
+};
+
 // The pack. Every sentence takes one normalised values object and returns text or null;
 // null means the sentence is dropped, which is how a page stays honest when a field is
 // missing.
@@ -600,7 +764,9 @@ export function offerSentences(o, ctx = {}) {
   const out = [];
   const add = (key, text) => { if (text) out.push({ key, text }); };
   const store = ctx.storeName || o.store || '';
-  const cat = ctx.catName || (CAT[lang] && CAT[lang][o.category]) || o.category || '';
+  // A category with no name in this language is not printed: the sentences that would
+  // name it are dropped below, rather than showing the raw slug inside prose.
+  const cat = ctx.catName || (CAT[lang] && CAT[lang][o.category]) || (CAT_EXTRA[lang] && CAT_EXTRA[lang][o.category]) || '';
   const price = n(o.price);
   const old = n(o.old_price);
   const disc = n(o.discount_pct);
@@ -646,7 +812,7 @@ export function offerSentences(o, ctx = {}) {
     const med = n(ctx.catMedianUnit);
     if (med && up.value > 0) {
       const diff = Math.round(((up.value - med) / med) * 100);
-      if (Math.abs(diff) >= 5) add('unitpos', P.s.unitpos({ ...v, diffPct: diff }));
+      if (Math.abs(diff) >= 5 && cat) add('unitpos', P.s.unitpos({ ...v, diffPct: diff }));
     }
   }
   if (ctx.otherChains && ctx.otherChains.length) {
@@ -687,7 +853,7 @@ export function offerSentences(o, ctx = {}) {
   }
   // A group of 30 is the floor: below it a rank is noise dressed as a fact, so the
   // sentence is dropped rather than qualified.
-  if (v.cheaper != null && v.inCat != null && v.inCat >= 30) add('rank', P.s.rank(v));
+  if (v.cheaper != null && v.inCat != null && v.inCat >= 30 && cat) add('rank', P.s.rank(v));
   // The comparison uses the unrounded median and only speaks when the gap is at least a
   // point, so the one-decimal number written on the page cannot make the claim false.
   if (v.discMedian && v.discAbove !== null && disc != null && Math.abs(disc - ctx.storeDiscMedian) >= 1) add('disc', P.s.disc(v));
@@ -706,7 +872,8 @@ export function offerSentences(o, ctx = {}) {
 
 export function offerText(o, ctx = {}) {
   const lang = PACK[ctx.lang] ? ctx.lang : 'ar';
-  const audience = ctx.audience || (AUDIENCE[lang] && AUDIENCE[lang][o.category]) || null;
+  const audience = ctx.audience || (AUDIENCE[lang] && AUDIENCE[lang][o.category])
+    || (AUDIENCE_EXTRA[lang] && AUDIENCE_EXTRA[lang][o.category]) || null;
   const sentences = offerSentences(o, { ...ctx, lang, audience });
   const paragraphs = sentences.map((s) => s.text);
   const words = paragraphs.join(' ').split(/\s+/).filter(Boolean).length;

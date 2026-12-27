@@ -179,6 +179,28 @@ for (const lang of TEXTLANGS) {
   ok(!none.keys.includes('altsame'), `${lang}: no match, no sentence`);
 }
 
+// Every category slug the catalogue actually has must have a name in every language.
+// On 27 Dec nine of the twenty-one had none, and 10,480 offers printed the raw slug
+// inside Arabic and Turkish prose.
+const SLUGS = ['other', 'home-living', 'drinks', 'toys', 'baby-kids', 'supplements', 'pets',
+  'ready-food', 'paper', 'clothing', 'personal-care', 'pantry', 'snacks', 'dairy-breakfast',
+  'cleaning', 'electronics', 'fruits-vegetables', 'meat-deli', 'stationery', 'bakery', 'frozen'];
+for (const lang of TEXTLANGS) {
+  for (const slug of SLUGS) {
+    const one = offerText({ ...full, category: slug }, { ...fullCtx, cheaperInCat: 5, catSize: 100, lang });
+    const text = one.paragraphs.join(' ');
+    // "bakery" is the English name and "snacks" the French one, so only a slug that is no
+    // language's word is proof of a leak: the hyphenated ones and "other".
+    if (/^(other|.*-.*)$/.test(slug)) ok(!text.includes(slug), `${lang}/${slug}: the raw slug never reaches the page`);
+    ok(one.keys.includes('audience'), `${lang}/${slug}: the category has an audience line`);
+    ok(one.keys.includes('rank'), `${lang}/${slug}: and a category name for the counted sentence`);
+  }
+  // A slug nobody named drops the sentence rather than printing itself.
+  const odd = offerText({ ...full, category: 'brand-new-slug' }, { ...fullCtx, cheaperInCat: 5, catSize: 100, lang });
+  ok(!odd.paragraphs.join(' ').includes('brand-new-slug'), `${lang}: an unnamed slug is not printed`);
+  ok(!odd.keys.includes('rank'), `${lang}: and its counted sentence is dropped`);
+}
+
 // A language with no pack is not a half-translated page: the generator falls back to
 // Arabic, and the page only asks for a file when its language is in the list, so a page
 // in a language with no pack shows no section at all.
