@@ -73,8 +73,13 @@ export function chainFreshness({ chains, stateOf, todayIso, override }) {
     // missed cycle cannot be judged against a schedule nobody configured.
     if (!days.length && !cfg.cadence_unknown) continue;
     const st = stateOf(id) || {};
+    // last_ok_at only moves when a read is MERGED and something changed, so a chain
+    // whose prices are stable (avon: 808 rows re-dated on every run) kept reading as
+    // days stale. last_read_at is written on every successful read; last_ok_at stays
+    // as the fallback for state written before that key existed. scripts/freshness-gate.mjs
+    // already reads the pair this way.
     const forced = override && override.get(id);
-    const lastReadAt = forced === 'never' ? null : forced ? forced + 'T00:00:00.000Z' : (st.last_ok_at || null);
+    const lastReadAt = forced === 'never' ? null : forced ? forced + 'T00:00:00.000Z' : (st.last_read_at || st.last_ok_at || null);
     const lastReadDate = lastReadAt ? istDayOf(lastReadAt) : null;
     const expected = expectedReadDate(days, todayIso);
     const neverRead = !lastReadDate;
