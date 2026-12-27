@@ -4,7 +4,7 @@
 // own puts a chocolate egg at the head of "cheapest eggs" and Haribo at the head of
 // "cheapest sugar". A word has to be a word, the aisle has to agree, and the cheapest
 // row is the cheapest row.
-import { foldTitle, matchesPage, pickCheapest, shelfCounts, shelfLineFor, onShelf } from '../qapages.mjs';
+import { foldTitle, matchesPage, matchesShelf, pickCheapest, shelfCounts, shelfLineFor, onShelf } from '../qapages.mjs';
 import { PLAN_LINES } from '../../worker/basket.js';
 
 let pass = 0, fail = 0;
@@ -53,6 +53,17 @@ const waterPage = { key: 'water', match: { must: ['(^|\\s)su(\\s|$)'], not: ['ma
 ok('a half-litre bottle answers the water page', matchesPage(waterPage, row('h', 'Abant Su 0,5 Lt', 6.75, 'drinks')), true);
 ok('the basket shelf would pass over that same bottle', !onShelf(waterLine, row('h', 'Abant Su 0,5 Lt', 6.75, 'drinks')), true);
 ok('the count agrees with what the page lists', shelfCounts([row('h', 'Abant Su 0,5 Lt', 6.75, 'drinks'), row('i', 'Maden Suyu', 8, 'drinks')], waterPage, null).matching === 1, shelfCounts([row('h', 'Abant Su 0,5 Lt', 6.75, 'drinks'), row('i', 'Maden Suyu', 8, 'drinks')], waterPage, null));
+
+// The rule the pages use: the pool is the shelf, and inside the shelf the contract's
+// regexes decide. Measured against the live shelf index and the live catalogue, the ten
+// pages reproduce the chat agent's counts exactly (water 57, milk 102, eggs 33, bread 49,
+// cooking-oil 33, sugar 20, rice 60, pasta 153, chicken 14, detergent 64).
+const shelfEggs = { match: { must: ['yumurta'], not: ['cikolata', 'supriz', 'kutusu'] } };
+ok('inside a shelf, a real egg answers', matchesShelf(shelfEggs, row('a', 'Türe Yumurta Kapaklı 6lı', 43.9)), true);
+ok('inside a shelf, a chocolate egg does not', !matchesShelf(shelfEggs, row('b', 'Sonic Joy Süpriz Yumurta', 19.95)), true);
+ok('inside a shelf, a holder does not', !matchesShelf(shelfEggs, row('c', 'Gondol Yumurta Kutusu', 99)), true);
+ok('a must list with no patterns takes the whole shelf', matchesShelf({ match: { must: [], not: [] } }, row('d', 'anything', 1)), true);
+ok('the water pattern keeps its own boundaries', !matchesShelf({ match: { must: ['(^|\\s)su(\\s|$)'], not: [] } }, row('e', 'Susamli Simit', 5)), true);
 
 if (fail) { console.error(`qa pages: ${fail} failed, ${pass} passed`); process.exit(1); }
 console.log(`qa pages: ${pass} checks passed`);

@@ -22,8 +22,7 @@ import { dedupeSitemapBlocks } from './scripts/sitemap-urls.mjs';
 import { lastReadAt } from './scripts/storepage.mjs';
 import { calendarRows, chainModuleIds, missingModuleLine } from './scripts/chainset.mjs';
 import { topDiscounts, cheapestPerAisle, publishingDays, renderStoreSeo } from './scripts/storeseo.mjs';
-import { pickCheapest, shelfCounts, shelfLineFor } from './scripts/qapages.mjs';
-import { PLAN_LINES } from './worker/basket.js';
+import { pickCheapest, shelfCounts, matchesShelf } from './scripts/qapages.mjs';
 import { buildPriceHistory, deltaFor } from './scripts/pricehistory.mjs';
 import { enrich as enrichOfferRows } from './scripts/offerextras.mjs';
 import { perUnitOf, sameProductElsewhere as sameProductIn, sameLineKey } from './scripts/unitprice.mjs';
@@ -3803,20 +3802,23 @@ const QA_T = {
   ur: { cheapest: 'سب سے سستا', store: 'دکان', price: 'قیمت', unit: 'فی وحدت قیمت', read: 'آخری قراءت', more: 'مزید سوالات', all: 'تمام پیشکشیں', lead: (v) => `اس ہفتے کے کیٹلاگ میں ${v.n} مصنوعات اس سوال کا جواب دیتی ہیں، سب سے سستا پہلے${v.date ? `، قیمتیں ${v.date} کو پڑھی گئیں` : ''}۔` },
 };
 const qaUrl = (lang, slug) => SITE + '/' + (lang === 'ar' ? '' : lang + '/') + 'qa/' + slug + '/';
-function qaRows(page) {
-  const line = shelfLineFor(page, PLAN_LINES);
-  const cats = line && line.cats && line.cats.length ? line.cats : null;
-  const pool = cats ? data.offers.filter((o) => cats.includes(o.category)) : data.offers;
-  return { rows: pickCheapest(pool, page, 24, null), matching: shelfCounts(pool, page, null).matching };
+// The pool is the shelf and nothing else: the same groups the chat answers from, so a
+// page cannot count a biscuit as milk. Written after the shelf index is built, because
+// the index is what names the pool.
+function qaRows(page, group) {
+  if (!group || !Array.isArray(group.ids) || !group.ids.length) return null;
+  const pool = group.ids.map((id) => OFFER_BY_ID.get(id)).filter(Boolean);
+  const answers = (o) => matchesShelf(page, o);
+  return { rows: pickCheapest(pool, page, 24, null, answers), matching: shelfCounts(pool, page, null, answers).matching, shelf: pool.length };
 }
-function pageQa(lang, page) {
+function pageQa(lang, page, shelfRows) {
   // offerPath2 is declared below the file-writing loop, so a call to it from here would
   // read a const before it exists. The address it returns is the plain one.
   const offerHref = (id) => '/offer/' + id + '/';
   const t = T[lang];
   const T2 = QA_T[lang] || QA_T.en;
   const here = qaUrl(lang, page.slug);
-  const { rows, matching } = qaRows(page);
+  const { rows, matching } = shelfRows;
   const at = readAtOf(rows[0] && rows[0].store);
   const date = at ? fmtDate(String(at).slice(0, 10), lang) : '';
   const question = page.question[lang] || page.question.en || page.slug;
@@ -4661,13 +4663,7 @@ for (const lang of LANGS) {
     mkdirSync('dist/' + (lang === 'ar' ? '' : lang + '/') + lp.slug, { recursive: true });
     writeFileSync(target, pageLegal(lang, lp));
   }
-  // The question pages sit beside the legal ones: same shell, same head, one file per
-  // question per language (ten questions, nine languages, ninety files).
-  for (const qa of QA_PAGES) {
-    const dir = 'dist/' + (lang === 'ar' ? '' : lang + '/') + 'qa/' + qa.slug;
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(dir + '/index.html', pageQa(lang, qa));
-  }
+
 }
 
 copyFileSync('site/_headers', 'dist/_headers');
@@ -6111,6 +6107,36 @@ writeFileSync('dist/data/shelves.json', JSON.stringify({
   groups: SHELVES,
 }).replace(/</g, '\\u003c'));
 console.log(`shelves: ${SHELVES.length} groups written to dist/data/shelves.json`);
+// The shelf question pages, written here because the shelf index decides which products
+// a page may draw from: the same groups the chat answers from, so a page cannot count a
+// biscuit as milk. A question whose shelf is not in the index writes no page at all -
+// a page with the wrong pool is worse than no page.
+if (QA_PAGES.length) {
+  const shelfByKey = new Map();
+  for (const sh of SHELVES) for (const k of (sh.keys || [])) shelfByKey.set(String(k).toLocaleLowerCase('tr-TR'), sh);
+  const groupFor = (qa) => {
+    for (const k of [qa.shelf_key].concat(qa.shelf_keys || [])) {
+      const g = shelfByKey.get(String(k || '').toLocaleLowerCase('tr-TR'));
+      if (g && Array.isArray(g.ids) && g.ids.length) return g;
+    }
+    return null;
+  };
+  let written = 0;
+  const missing = [];
+  for (const qa of QA_PAGES) {
+    const group = groupFor(qa);
+    const shelfRows = qaRows(qa, group);
+    if (!shelfRows || !shelfRows.rows.length) { missing.push(qa.slug); continue; }
+    for (const lang of LANGS) {
+      const dir = 'dist/' + (lang === 'ar' ? '' : lang + '/') + 'qa/' + qa.slug;
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(dir + '/index.html', pageQa(lang, qa, shelfRows));
+      written++;
+    }
+    console.log(`qa page: ${qa.slug} - ${shelfRows.matching} of ${shelfRows.shelf} on the shelf answer it`);
+  }
+  console.log(`qa pages: ${written} file(s) for ${QA_PAGES.length - missing.length} question(s)${missing.length ? ', no page for: ' + missing.join(', ') : ''}`);
+}
 mkdirSync('dist/data/idx', { recursive: true });
 const byLetter = new Map();
 const byMore = new Map();

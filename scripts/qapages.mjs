@@ -84,15 +84,33 @@ export function onShelf(line, offer) {
   try { return line.test(offer) === true; } catch (e) { return false; }
 }
 
+// The rule the chat uses, and the one the pages must use with it: the pool is the shelf,
+// and inside the shelf a title answers when one of the must patterns matches the folded
+// title and none of the not patterns does. Both lists are regexes tested against the
+// folded title as written - the water page carries its own word boundaries, the rest are
+// stems - which is why this is not the word-edge matching above: inside a shelf the
+// question is already answered, and a stem is what takes a "Sütlü Gofret" out.
+export function matchesShelf(page, offer) {
+  const match = (page && page.match) || {};
+  const t = foldTitle(offer && offer.title);
+  const test = (list) => (list || []).some((re) => {
+    try { return new RegExp(re).test(t); } catch (e) { return false; }
+  });
+  if ((match.must || []).length && !test(match.must)) return false;
+  if (test(match.not)) return false;
+  return true;
+}
+
 // The cheapest rows that answer the page, one row per product id, cheapest first. A row
 // with no usable price cannot be "the cheapest" of anything.
-export function pickCheapest(offers, page, n = 20, line = null) {
+export function pickCheapest(offers, page, n = 20, line = null, match = null) {
   const seen = new Set();
   const out = [];
   for (const o of offers || []) {
     const price = Number(o.price);
     if (!(price > 0)) continue;
-    if (line ? !onShelf(line, o) : !matchesPage(page, o)) continue;
+    const answers = match ? match(o) : (line ? onShelf(line, o) : matchesPage(page, o));
+    if (!answers) continue;
     if (seen.has(o.id)) continue;
     seen.add(o.id);
     out.push(o);
@@ -103,11 +121,12 @@ export function pickCheapest(offers, page, n = 20, line = null) {
 
 // How many rows answer the page. The page says the number, so it is counted here rather
 // than written into a sentence by hand.
-export function shelfCounts(offers, page, line = null) {
+export function shelfCounts(offers, page, line = null, match = null) {
   let matching = 0;
   for (const o of offers || []) {
     if (!(Number(o.price) > 0)) continue;
-    if (line ? onShelf(line, o) : matchesPage(page, o)) matching++;
+    const answers = match ? match(o) : (line ? onShelf(line, o) : matchesPage(page, o));
+    if (answers) matching++;
   }
   return { matching };
 }
