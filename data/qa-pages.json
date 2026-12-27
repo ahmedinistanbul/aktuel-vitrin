@@ -39,7 +39,11 @@
         "sampuan",
         "sut",
         "misel",
-        "makyaj"
+        "makyaj",
+        "deodorant",
+        "parfum",
+        "losyon",
+        "jel"
       ]
     }
   },
@@ -80,7 +84,9 @@
         "puding",
         "krem",
         "sabun",
-        "misel"
+        "misel",
+        "losyon",
+        "sampuan"
       ]
     }
   },
@@ -165,7 +171,11 @@
         "kraker",
         "galeta",
         "burger",
-        "corek"
+        "corek",
+        "tatli",
+        "kek",
+        "biskuvi",
+        "cikolata"
       ]
     }
   },
@@ -191,14 +201,16 @@
       "ur": "اس ہفتے کی پیشکشوں میں سب سے سستا تیل"
     },
     "match": {
-      "must": [
-        "aycicek yag",
-        "zeytinyag"
-      ],
+      "must": [],
       "not": [
         "sardalya",
         "zeytinyagli",
-        "salata"
+        "salata",
+        "krem",
+        "losyon",
+        "sac bakim",
+        "sabun",
+        "deterjan"
       ]
     }
   },
@@ -238,7 +250,8 @@
         "draje",
         "cikolata",
         "haribo",
-        "yumusak seker"
+        "yumusak seker",
+        "sakiz"
       ]
     }
   },
@@ -280,7 +293,8 @@
         "cips",
         "cerez",
         "kollajen",
-        "ozlu"
+        "ozlu",
+        "sut"
       ]
     }
   },
@@ -312,7 +326,12 @@
         "sehriye",
         "eriste"
       ],
-      "not": []
+      "not": [
+        "corba",
+        "salata",
+        "hazir",
+        "sos"
+      ]
     }
   },
   {
@@ -363,7 +382,8 @@
         "harc",
         "baharat",
         "cesni",
-        "sos"
+        "sos",
+        "yumurta"
       ]
     }
   },
@@ -394,18 +414,25 @@
       "must": [
         "deterjan",
         "camasir suyu",
-        "bulasik",
         "yumusatici"
       ],
       "not": [
         "sunger",
-        "ipi",
         "firca",
+        "tel ",
+        "eldiven",
+        "bez",
         "masrapa",
         "kova",
-        "eldiven",
         "tutucu",
-        "hazneli"
+        "hazneli",
+        "sopasi",
+        "mop",
+        "paspas",
+        "kagit",
+        "sabun",
+        "sisesi",
+        "kabi"
       ]
     }
   }

@@ -2989,14 +2989,17 @@ function storeSeoBlock(lang, storeId, offers, topCats) {
       aisleName: aisle ? aisle[lang] || aisle.en : slug,
       aisleHref: pathFor({ kind: 'cat', slug }, lang),
       title: offer.title,
-      href: offerPath2(lang, offer.id),
+      // offerPath2 is declared below this function, so calling it here read a const
+      // before it existed and the build died on the first store page. The address it
+      // returns is the plain one.
+      href: '/offer/' + offer.id + '/',
       price: money(offer.price, lang),
       per: per ? `\u2066${unitLine(per, lang)}\u2069` : '',
     };
   });
   const drops = topDiscounts(offers, 5).map((o) => ({
     title: o.title,
-    href: offerPath2(lang, o.id),
+    href: '/offer/' + o.id + '/',
     price: money(o.price, lang),
     old: money(o.old_price, lang),
     pct: countTR(o.pct),
