@@ -30,6 +30,8 @@ jobs:
     # picture budget came to plan from a deployment that no longer exists.
     permissions:
       contents: write
+      # The Alerts step reads this run's own job record to name the step it died in.
+      actions: read
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -106,6 +108,105 @@ jobs:
             echo "run title: (none) - the publish guard decides"
           fi
           node scripts/pipeline.mjs $ARGS
+      # A site-only run that dies inside its one long step leaves nothing behind: no line
+      # in data/pipeline-runs.jsonl (the pipeline tail writes that, and the tail never
+      # ran), no email, and no commit either - "Commit what the build measured" is skipped
+      # once a step before it failed. Measured on run 52169418852 (28 Dec 00:35 Istanbul):
+      # 46 minutes, red in the UI, and the alert log had no entry at all, so the only way
+      # to learn about it was to look at GitHub.
+      #
+      # This is the same fallback pipeline.yml carries, minus the tail dedupe it needs:
+      # pipeline.mjs alerts from its own tail only on a run it reaches, so a record that
+      # is this run with an 'alert' step means the tail already mailed and this step must
+      # stay quiet. Everything else is this run's own failure, named from the run's job
+      # record because a step without an id never appears in the workflow context.
+      - name: Alerts
+        if: failure() || cancelled()
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_TO: ${{ secrets.ALERT_TO }}
+          ALERT_FROM: ${{ secrets.ALERT_FROM }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const read = (p, fb) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return fb; } };
+          const runId = process.env.GITHUB_RUN_ID || '';
+          let last = null;
+          try {
+            const lines = fs.readFileSync('data/pipeline-runs.jsonl', 'utf8').trim().split('\n');
+            last = JSON.parse(lines[lines.length - 1]);
+          } catch { /* the run died before anything was logged */ }
+          const mine = !!(last && String(last.run_id || '') === runId);
+          const tail = mine ? (last.steps || []).find((s) => s.step === 'alert') : null;
+          const tailAttempted = !!tail && !/could not run/i.test(tail.detail || '');
+
+          let failedStep = null;
+          try {
+            const out = require('child_process').execSync(
+              'curl -s -H "authorization: Bearer ' + process.env.GITHUB_TOKEN + '"'
+              + ' -H "accept: application/vnd.github+json"'
+              + ' "https://api.github.com/repos/' + process.env.GITHUB_REPOSITORY
+              + '/actions/runs/' + runId + '/jobs"',
+              { encoding: 'utf8' },
+            );
+            for (const j of (JSON.parse(out).jobs || [])) {
+              for (const st of (j.steps || [])) {
+                if (st.conclusion === 'failure') { failedStep = st.name; break; }
+              }
+              if (failedStep) break;
+            }
+          } catch { /* the API is a nicety: the generic line below is still true */ }
+
+          const record = {
+            at: new Date().toISOString(),
+            run_id: runId,
+            run_attempt: process.env.GITHUB_RUN_ATTEMPT || '',
+            ok: false,
+            dry: false,
+            steps: [{
+              step: failedStep || 'site-only',
+              result: 'failed',
+              detail: failedStep
+                ? 'the site-only run failed at the "' + failedStep + '" step, before the pipeline recorded its own failure'
+                : 'the site-only run stopped before the pipeline recorded its own failure; the failing step is named in the run log',
+            }],
+          };
+          // The run log is the record every later question is answered from, so this run
+          // gets its line whether or not the pipeline reached its own.
+          if (!mine) fs.appendFileSync('data/pipeline-runs.jsonl', JSON.stringify(record) + '\n');
+          fs.writeFileSync('/tmp/alert-source.json', JSON.stringify(record));
+          fs.writeFileSync('/tmp/alert-decision.json', JSON.stringify({ send: !tailAttempted, mine, tailAttempted }));
+          console.log(JSON.stringify({ run_id: runId, failedStep, mine, tailAttempted }));
+          NODE
+          if [ "$(node -e 'process.stdout.write(String(require("/tmp/alert-decision.json").send))')" != "true" ]; then
+            echo "the pipeline tail already attempted this run's alert; not sending a second copy"
+          else
+            # alert.mjs reads data/pipeline-last.json, so it is given this run's failure in
+            # a private copy of the tree: nothing here may overwrite a real result.
+            rm -rf /tmp/alert-run
+            mkdir -p /tmp/alert-run/data
+            cp data/offers.prev.json data/published.json data/chains.json /tmp/alert-run/data/ 2>/dev/null || true
+            cp -a data/state /tmp/alert-run/data/ 2>/dev/null || true
+            cp /tmp/alert-source.json /tmp/alert-run/data/pipeline-last.json
+            ( cd /tmp/alert-run && node "$GITHUB_WORKSPACE/scripts/alert.mjs" ) || echo "::warning::alert.mjs exited non-zero; the log line below is the record"
+            if [ -s /tmp/alert-run/data/alert-log.jsonl ]; then
+              cat /tmp/alert-run/data/alert-log.jsonl >> data/alert-log.jsonl
+            fi
+          fi
+          # The record dies with the runner unless it is committed, and the commit step
+          # that would have carried it was skipped by the failure itself.
+          git config user.name "aktuel-vitrin-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/pipeline-runs.jsonl data/alert-log.jsonl || true
+          git diff --cached --quiet || git commit -m "site-only run ${GITHUB_RUN_ID}: failure record"
+          if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && git push; then
+            echo "failure record pushed"
+          else
+            git rebase --abort 2>/dev/null || true
+            echo "::warning::the failure record was not pushed; the email above is the only copy"
+          fi
+
       # One line per release in releases.jsonl, the same record pipeline.yml writes, so a
       # deployment can be traced to the commit, its tree, the deploy id and the route count
       # a year from now. Without it today's two site-only deployments were absent from the
