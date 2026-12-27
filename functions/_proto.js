@@ -34,7 +34,7 @@ const LANGS = ['ar', 'en', 'tr', 'ru', 'fa', 'de', 'fr', 'es', 'ur'];
 // a copy and not an import: the Functions bundle carries only functions/, so a relative
 // import out of it fails at deploy time. scripts/tests/offertext.test.mjs fails when the
 // two lists drift apart.
-const TEXT_LANGS = ['ar', 'tr', 'en'];
+const TEXT_LANGS = ['ar', 'tr', 'en', 'ru', 'de', 'fr', 'es', 'fa', 'ur'];
 // The five codes the offer page carries on top of the four the site is built in.
 // They have no static pages yet, so their header links point at the English page.
 const DIR = { ar: 'rtl', tr: 'ltr', en: 'ltr', ru: 'ltr' };

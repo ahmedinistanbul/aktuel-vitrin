@@ -44,6 +44,13 @@ const MONTHS = {
   ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
   tr: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'],
   en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  // Russian dates read "26 декабря", so these are the genitive forms a date takes.
+  ru: ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'],
+  de: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
+  fr: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
+  es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+  fa: ['ژانویه', 'فوریه', 'مارس', 'آوریل', 'مه', 'ژوئن', 'ژوئیه', 'اوت', 'سپتامبر', 'اکتبر', 'نوامبر', 'دسامبر'],
+  ur: ['جنوری', 'فروری', 'مارچ', 'اپریل', 'مئی', 'جون', 'جولائی', 'اگست', 'ستمبر', 'اکتوبر', 'نومبر', 'دسمبر'],
 };
 
 // The category as a noun the sentence can name: "the median for personal care", "kişisel
@@ -69,6 +76,48 @@ const CAT = {
     'frozen': 'frozen', 'cleaning': 'cleaning', 'personal-care': 'personal care', 'baby': 'baby',
     'pet': 'pet', 'kitchenware': 'kitchenware', 'home': 'home',
     'electronics': 'electronics', 'textile': 'textiles', 'stationery': 'stationery', 'cosmetics': 'cosmetics',
+  },
+  ru: {
+    'fruits-vegetables': 'овощи и фрукты', 'meat-deli': 'мясо и деликатесы', 'dairy-breakfast': 'молочное и завтрак',
+    'bakery': 'хлеб и выпечка', 'pantry': 'бакалея', 'beverages': 'напитки', 'snacks': 'снеки',
+    'frozen': 'заморозка', 'cleaning': 'бытовая химия', 'personal-care': 'личный уход', 'baby': 'детские товары',
+    'pet': 'товары для животных', 'kitchenware': 'кухонная посуда', 'home': 'для дома',
+    'electronics': 'электроника', 'textile': 'текстиль', 'stationery': 'канцелярия', 'cosmetics': 'косметика',
+  },
+  de: {
+    'fruits-vegetables': 'Obst und Gemüse', 'meat-deli': 'Fleisch und Feinkost', 'dairy-breakfast': 'Milchprodukte und Frühstück',
+    'bakery': 'Backwaren', 'pantry': 'Grundnahrung', 'beverages': 'Getränke', 'snacks': 'Snacks',
+    'frozen': 'Tiefkühl', 'cleaning': 'Reinigung', 'personal-care': 'Körperpflege', 'baby': 'Baby',
+    'pet': 'Tierbedarf', 'kitchenware': 'Küchenhelfer', 'home': 'Haushalt',
+    'electronics': 'Elektronik', 'textile': 'Textilien', 'stationery': 'Schreibwaren', 'cosmetics': 'Kosmetik',
+  },
+  fr: {
+    'fruits-vegetables': 'fruits et légumes', 'meat-deli': 'viande et traiteur', 'dairy-breakfast': 'produits laitiers et petit-déjeuner',
+    'bakery': 'boulangerie', 'pantry': 'épicerie', 'beverages': 'boissons', 'snacks': 'snacks',
+    'frozen': 'surgelés', 'cleaning': 'entretien', 'personal-care': 'soin personnel', 'baby': 'bébé',
+    'pet': 'animalerie', 'kitchenware': 'ustensiles de cuisine', 'home': 'maison',
+    'electronics': 'électronique', 'textile': 'textile', 'stationery': 'papeterie', 'cosmetics': 'cosmétiques',
+  },
+  es: {
+    'fruits-vegetables': 'fruta y verdura', 'meat-deli': 'carne y charcutería', 'dairy-breakfast': 'lácteos y desayuno',
+    'bakery': 'panadería', 'pantry': 'despensa', 'beverages': 'bebidas', 'snacks': 'aperitivos',
+    'frozen': 'congelados', 'cleaning': 'limpieza', 'personal-care': 'cuidado personal', 'baby': 'bebé',
+    'pet': 'mascotas', 'kitchenware': 'menaje de cocina', 'home': 'hogar',
+    'electronics': 'electrónica', 'textile': 'textil', 'stationery': 'papelería', 'cosmetics': 'cosmética',
+  },
+  fa: {
+    'fruits-vegetables': 'میوه و سبزیجات', 'meat-deli': 'گوشت و پروتئین', 'dairy-breakfast': 'لبنیات و صبحانه',
+    'bakery': 'نان و شیرینی', 'pantry': 'خواروبار', 'beverages': 'نوشیدنی', 'snacks': 'تنقلات',
+    'frozen': 'منجمد', 'cleaning': 'نظافت', 'personal-care': 'مراقبت شخصی', 'baby': 'نوزاد',
+    'pet': 'حیوانات خانگی', 'kitchenware': 'ظروف آشپزخانه', 'home': 'خانه',
+    'electronics': 'الکترونیک', 'textile': 'منسوجات', 'stationery': 'لوازم تحریر', 'cosmetics': 'آرایشی',
+  },
+  ur: {
+    'fruits-vegetables': 'پھل اور سبزی', 'meat-deli': 'گوشت اور ڈیلی', 'dairy-breakfast': 'ڈیری اور ناشتہ',
+    'bakery': 'بیکری', 'pantry': 'راشن', 'beverages': 'مشروبات', 'snacks': 'اسنیکس',
+    'frozen': 'فروزن', 'cleaning': 'صفائی', 'personal-care': 'ذاتی نگہداشت', 'baby': 'بچے',
+    'pet': 'پالتو جانور', 'kitchenware': 'باورچی خانے کا سامان', 'home': 'گھریلو سامان',
+    'electronics': 'الیکٹرانکس', 'textile': 'ٹیکسٹائل', 'stationery': 'اسٹیشنری', 'cosmetics': 'کاسمیٹکس',
   },
 };
 
@@ -136,7 +185,140 @@ const AUDIENCE = {
     'stationery': 'people filling a school bag or a home desk',
     'cosmetics': 'people looking for a care or make-up product below pharmacy price',
   },
+  ru: {
+    'fruits-vegetables': 'тем, кто готовит каждый день и берёт свежее на неделю',
+    'meat-deli': 'тем, кто готовит семейный обед дома и берёт мясо на килограммы',
+    'dairy-breakfast': 'семейному завтраку: молоко, сыр и масло заканчиваются быстрее всего',
+    'bakery': 'тем, кто берёт свежий хлеб каждый день или через день',
+    'pantry': 'тем, кто закупается на месяц сразу и экономит на базовых продуктах',
+    'beverages': 'тем, кто берёт напитки упаковками, чтобы дома не заканчивались',
+    'snacks': 'тем, кто ищет что-то к приходу гостей или в школу дешевле супермаркета',
+    'frozen': 'тем, кто полагается на морозилку для быстрых ужинов среди недели',
+    'cleaning': 'тем, кто берёт бытовую химию с запасом, потому что она быстро расходуется',
+    'personal-care': 'тем, кто ищет ежедневный уход по самой низкой цене за единицу',
+    'baby': 'родителям, которые считают цену подгузника или смеси за штуку',
+    'pet': 'владельцам животных, которые берут корм на месяц',
+    'kitchenware': 'тем, кто обставляет кухню или меняет сломавшееся',
+    'home': 'тем, кто обставляет дом или переезжает в новую квартиру',
+    'electronics': 'тем, кто сравнивает характеристики и цену до покупки',
+    'textile': 'тем, кто берёт одежду или домашний текстиль на распродаже',
+    'stationery': 'тем, кто собирает школьный рюкзак или рабочее место дома',
+    'cosmetics': 'тем, кто ищет уход или косметику дешевле аптеки',
+  },
+  de: {
+    'fruits-vegetables': 'Haushalte, die jeden Tag kochen und Frisches für die Woche kaufen',
+    'meat-deli': 'Leute, die das Familienessen zu Hause machen und Fleisch nach Kilo kaufen',
+    'dairy-breakfast': 'das Familienfrühstück, bei dem Milch, Käse und Butter am schnellsten leer werden',
+    'bakery': 'Leute, die Brot jeden Tag oder jeden zweiten Tag frisch holen',
+    'pantry': 'Leute, die den Monat in einem Einkauf decken und an den Grundlagen sparen',
+    'beverages': 'Leute, die Getränke kistenweise kaufen, damit zu Hause nichts ausgeht',
+    'snacks': 'Leute, die für Gäste oder die Schule etwas unter Supermarktpreis suchen',
+    'frozen': 'Leute, die sich für schnelle Abendessen unter der Woche auf den Gefrierschrank verlassen',
+    'cleaning': 'Leute, die Haushaltsreiniger im Vorrat kaufen, weil sie schnell leer werden',
+    'personal-care': 'Leute, die eine tägliche Pflegeroutine zum niedrigsten Grundpreis suchen',
+    'baby': 'Eltern, die den Preis einer Windel oder einer Mahlzeit pro Stück rechnen',
+    'pet': 'Tierhalter, die das Futter monatlich kaufen',
+    'kitchenware': 'Leute, die eine Küche einrichten oder etwas Kaputtes ersetzen',
+    'home': 'Leute, die ein Zuhause einrichten oder in eine neue Wohnung ziehen',
+    'electronics': 'Leute, die Ausstattung und Preis vor dem Kauf vergleichen',
+    'textile': 'Leute, die Kleidung oder Heimtextilien im Sale kaufen',
+    'stationery': 'Leute, die einen Schulranzen oder einen Schreibtisch zu Hause füllen',
+    'cosmetics': 'Leute, die Pflege oder Make-up unter Apothekenpreis suchen',
+  },
+  fr: {
+    'fruits-vegetables': 'les foyers qui cuisinent tous les jours et achètent le frais à la semaine',
+    'meat-deli': 'ceux qui préparent le repas de famille à la maison et achètent la viande au kilo',
+    'dairy-breakfast': 'le petit-déjeuner familial, où le lait, le fromage et le beurre s\'épuisent le plus vite',
+    'bakery': 'ceux qui achètent le pain frais tous les jours ou tous les deux jours',
+    'pantry': 'ceux qui font les courses du mois en une fois et économisent sur les basiques',
+    'beverages': 'ceux qui achètent les boissons par pack pour que la maison n\'en manque jamais',
+    'snacks': 'ceux qui cherchent de quoi recevoir ou garnir le cartable sous le prix du supermarché',
+    'frozen': 'ceux qui comptent sur le congélateur pour les dîners rapides en semaine',
+    'cleaning': 'ceux qui achètent les produits ménagers en quantité, parce qu\'ils partent vite',
+    'personal-care': 'ceux qui cherchent une routine de soin quotidienne au prix unitaire le plus bas',
+    'baby': 'les parents qui calculent le prix d\'une couche ou d\'un biberon à l\'unité',
+    'pet': 'les propriétaires d\'animaux qui achètent la nourriture au mois',
+    'kitchenware': 'ceux qui équipent une cuisine ou remplacent quelque chose de cassé',
+    'home': 'ceux qui meublent un logement ou emménagent dans un nouvel appartement',
+    'electronics': 'ceux qui comparent les caractéristiques et le prix avant d\'acheter',
+    'textile': 'ceux qui achètent vêtements ou linge de maison pendant les soldes',
+    'stationery': 'ceux qui remplissent un cartable ou un bureau à la maison',
+    'cosmetics': 'ceux qui cherchent un soin ou du maquillage sous le prix de la pharmacie',
+  },
+  es: {
+    'fruits-vegetables': 'hogares que cocinan a diario y compran lo fresco por semanas',
+    'meat-deli': 'quienes preparan la comida familiar en casa y compran la carne al kilo',
+    'dairy-breakfast': 'el desayuno familiar, donde la leche, el queso y la mantequilla se acaban antes que nada',
+    'bakery': 'quienes compran pan fresco todos los días o cada dos días',
+    'pantry': 'quienes hacen la compra del mes de una vez y ahorran en lo básico',
+    'beverages': 'quienes compran bebidas por cajas para que en casa nunca falten',
+    'snacks': 'quienes buscan algo para las visitas o el colegio por debajo del precio del supermercado',
+    'frozen': 'quienes se apoyan en el congelador para cenas rápidas entre semana',
+    'cleaning': 'quienes compran limpieza en cantidad, porque se gasta rápido',
+    'personal-care': 'quienes buscan una rutina diaria al precio por unidad más bajo',
+    'baby': 'madres y padres que calculan el precio del pañal o del biberón por unidad',
+    'pet': 'quienes tienen mascota y compran su comida por meses',
+    'kitchenware': 'quienes montan una cocina o cambian algo roto',
+    'home': 'quienes amueblan una casa o se mudan a un piso nuevo',
+    'electronics': 'quienes comparan prestaciones y precio antes de comprar',
+    'textile': 'quienes compran ropa o textil de hogar en rebajas',
+    'stationery': 'quienes preparan una mochila escolar o un escritorio en casa',
+    'cosmetics': 'quienes buscan un producto de cuidado o maquillaje por debajo del precio de farmacia',
+  },
+  fa: {
+    'fruits-vegetables': 'خانه‌هایی که هر روز آشپزی می‌کنند و تازه را هفتگی می‌خرند',
+    'meat-deli': 'کسانی که ناهار خانواده را در خانه درست می‌کنند و گوشت را کیلویی می‌خرند',
+    'dairy-breakfast': 'صبحانه خانواده، جایی که شیر و پنیر و کره زودتر از همه تمام می‌شوند',
+    'bakery': 'کسانی که نان تازه را هر روز یا یک روز در میان می‌خرند',
+    'pantry': 'کسانی که خواروبار ماه را یک‌جا می‌خرند و روی اقلام پایه صرفه‌جویی می‌کنند',
+    'beverages': 'کسانی که نوشیدنی را کارتنی می‌خرند تا در خانه تمام نشود',
+    'snacks': 'کسانی که برای مهمان یا مدرسه چیزی ارزان‌تر از سوپرمارکت می‌خواهند',
+    'frozen': 'کسانی که برای شام سریع وسط هفته به فریزر تکیه می‌کنند',
+    'cleaning': 'کسانی که مواد شوینده را عمده می‌خرند، چون زود تمام می‌شود',
+    'personal-care': 'کسانی که روتین مراقبت روزانه را با کمترین قیمت واحد می‌خواهند',
+    'baby': 'مادرانی که قیمت پوشک یا شیرخشک را دانه‌ای حساب می‌کنند',
+    'pet': 'کسانی که غذای حیوان خانگی را ماهانه می‌خرند',
+    'kitchenware': 'کسانی که آشپزخانه را می‌چینند یا چیزی خراب را عوض می‌کنند',
+    'home': 'کسانی که خانه را می‌چینند یا به خانه تازه اسباب‌کشی می‌کنند',
+    'electronics': 'کسانی که پیش از خرید مشخصات و قیمت را مقایسه می‌کنند',
+    'textile': 'کسانی که در فصل تخفیف لباس یا منسوجات خانه می‌خرند',
+    'stationery': 'کسانی که کیف مدرسه یا میز کار خانه را آماده می‌کنند',
+    'cosmetics': 'کسانی که محصول مراقبتی یا آرایشی ارزان‌تر از داروخانه می‌خواهند',
+  },
+  ur: {
+    'fruits-vegetables': 'وہ گھر جو روز پکاتے ہیں اور تازہ سبزی پھل ہفتے بھر کا لیتے ہیں',
+    'meat-deli': 'وہ لوگ جو گھر پر فیملی کا کھانا بناتے ہیں اور گوشت کلو کے حساب سے لیتے ہیں',
+    'dairy-breakfast': 'فیملی ناشتہ، جہاں دودھ، پنیر اور مکھن سب سے پہلے ختم ہوتے ہیں',
+    'bakery': 'وہ لوگ جو تازہ روٹی روز یا ایک دن چھوڑ کر لیتے ہیں',
+    'pantry': 'وہ لوگ جو مہینے کا راشن ایک بار لے کر بنیادی چیزوں پر بچت کرتے ہیں',
+    'beverages': 'وہ لوگ جو مشروبات کارٹن میں لیتے ہیں تاکہ گھر میں ختم نہ ہوں',
+    'snacks': 'وہ لوگ جو مہمان یا اسکول کے لیے بازار سے سستا کچھ ڈھونڈتے ہیں',
+    'frozen': 'وہ لوگ جو ہفتے کے درمیان جلدی کھانے کے لیے فریزر پر بھروسا کرتے ہیں',
+    'cleaning': 'وہ لوگ جو صفائی کا سامان زیادہ مقدار میں لیتے ہیں، کیونکہ جلدی ختم ہوتا ہے',
+    'personal-care': 'وہ لوگ جو روزمرہ نگہداشت سب سے کم فی یونٹ قیمت پر چاہتے ہیں',
+    'baby': 'وہ مائیں جو ڈائپر یا دودھ کی فی عدد قیمت حساب کرتی ہیں',
+    'pet': 'وہ لوگ جو پالتو جانور کا کھانا مہینے کے حساب سے لیتے ہیں',
+    'kitchenware': 'وہ لوگ جو باورچی خانہ سجاتے ہیں یا کوئی ٹوٹی چیز بدلتے ہیں',
+    'home': 'وہ لوگ جو گھر سجاتے ہیں یا نئے فلیٹ میں شفٹ ہوتے ہیں',
+    'electronics': 'وہ لوگ جو خریدنے سے پہلے خصوصیات اور قیمت کا موازنہ کرتے ہیں',
+    'textile': 'وہ لوگ جو سیل کے موسم میں کپڑے یا گھر کا ٹیکسٹائل لیتے ہیں',
+    'stationery': 'وہ لوگ جو اسکول کا بیگ یا گھر کا ڈیسک تیار کرتے ہیں',
+    'cosmetics': 'وہ لوگ جو نگہداشت یا میک اپ دواخانے سے سستا ڈھونڈتے ہیں',
+  },
 };
+
+
+// Russian counts a thing: 1 раз, 2 раза, 5 раз, and 11-14 take the 5 form again. Same
+// rule for every noun, so the three forms are passed in.
+const ruPlural = (k, one, few, many) => {
+  const t = k % 100;
+  const d = k % 10;
+  if (t >= 11 && t <= 14) return many;
+  if (d === 1) return one;
+  if (d >= 2 && d <= 4) return few;
+  return many;
+};
+const ruRaz = (k) => ruPlural(k, 'раз', 'раза', 'раз');
 
 // The pack. Every sentence takes one normalised values object and returns text or null;
 // null means the sentence is dropped, which is how a page stays honest when a field is
@@ -212,6 +394,142 @@ const PACK = {
       histnow: () => 'The current price is the lowest we have seen.',
       brand: (v) => `There are ${v.brandCount} more ${v.brand} offers in the same store, if you want an alternative from the same brand.`,
       source: (v) => `Read from the ${v.store} catalogue on ${v.readDay}; the price changes with the next catalogue.`,
+    },
+  },
+  ru: {
+    audiencePrefix: 'Кому подходит: ',
+    money: (v) => (num(v) == null ? null : num(v) + ' TL'),
+    day: (iso) => { const d = dayOf(iso); return d ? `${d.d} ${MONTHS.ru[d.m]} ${d.y}` : null; },
+    sep: ', ',
+    s: {
+      // The store stays in apposition ("в магазине Rossmann"): a brand name does not
+      // decline, so the sentence holds whatever the chain is called.
+      price: (v) => `${v.title} стоит ${v.money}${v.store ? ` в магазине ${v.store}` : ''}${v.size ? `, упаковка ${v.size}` : ''}.`,
+      old: (v) => `До скидки было ${v.oldMoney}, разница ${v.diffMoney}${v.disc ? ` (скидка ${v.disc}%)` : ''}.`,
+      unit: (v) => `Цена за единицу: ${v.unitMoney} за ${v.unitName} — по ней и сравнивают маленькую упаковку с большой.`,
+      unitpos: (v) => (v.diffPct < 0
+        ? `Это примерно на ${Math.abs(v.diffPct)}% ниже медианы категории «${v.cat}».`
+        : `Это примерно на ${v.diffPct}% выше медианы категории «${v.cat}», так что сравнивайте, прежде чем брать с запасом.`),
+      others: (v) => `Тот же товар есть ещё в магазинах: ${v.others}${v.more ? ` и ещё ${v.more}` : ''}.`,
+      cheapest: (v) => (v.cheaper
+        ? `Дешевле всего — ${v.cheapestStore}: ${v.cheapestMoney}, это на ${v.gapMoney} меньше.`
+        : 'В последнем чтении эта цена ниже всех остальных.'),
+      hist: (v) => (v.firstDay
+        ? `С ${v.firstDay} мы видели его ${v.reads} ${ruRaz(v.reads)}: минимум ${v.minMoney}, максимум ${v.maxMoney}.`
+        : `Мы видели его ${v.reads} ${ruRaz(v.reads)}: минимум ${v.minMoney}, максимум ${v.maxMoney}.`),
+      histnow: () => 'Текущая цена — самая низкая из тех, что мы видели.',
+      brand: (v) => `В этом же магазине есть ещё ${v.brandCount} ${ruPlural(v.brandCount, 'предложение', 'предложения', 'предложений')} ${v.brand}, если ищете замену у того же бренда.`,
+      source: (v) => `Цена прочитана из каталога ${v.store} ${v.readDay}; с новым каталогом она меняется.`,
+    },
+  },
+  de: {
+    audiencePrefix: 'Für wen: ',
+    money: (v) => (num(v) == null ? null : num(v) + ' TL'),
+    day: (iso) => { const d = dayOf(iso); return d ? `${d.d}. ${MONTHS.de[d.m]} ${d.y}` : null; },
+    sep: ', ',
+    s: {
+      price: (v) => `${v.title} kostet ${v.money}${v.store ? ` bei ${v.store}` : ''}${v.size ? `, Packung ${v.size}` : ''}.`,
+      old: (v) => `Vor der Reduzierung ${v.oldMoney}, die Differenz ${v.diffMoney}${v.disc ? ` (${v.disc}% Rabatt)` : ''}.`,
+      unit: (v) => `Grundpreis: ${v.unitMoney} pro ${v.unitName} — damit lässt sich eine kleine Packung mit einer großen vergleichen.`,
+      unitpos: (v) => (v.diffPct < 0
+        ? `Das liegt rund ${Math.abs(v.diffPct)}% unter dem Median der Kategorie „${v.cat}“.`
+        : `Das liegt rund ${v.diffPct}% über dem Median der Kategorie „${v.cat}“ — vor dem Kauf im Vorrat vergleichen.`),
+      others: (v) => `Dasselbe Produkt gibt es auch bei: ${v.others}${v.more ? ` und ${v.more} weiteren Märkten` : ''}.`,
+      cheapest: (v) => (v.cheaper
+        ? `Am günstigsten ist ${v.cheapestStore} mit ${v.cheapestMoney}, also ${v.gapMoney} weniger.`
+        : 'In der letzten Lesung ist dieser Preis der niedrigste von allen.'),
+      hist: (v) => `Wir haben es ${v.firstDay ? `seit ${v.firstDay} ` : ''}${v.reads === 2 ? 'zweimal' : `${v.reads} Mal`} gesehen: niedrigster Preis ${v.minMoney}, höchster ${v.maxMoney}.`,
+      histnow: () => 'Der aktuelle Preis ist der niedrigste, den wir gesehen haben.',
+      brand: (v) => `Im selben Markt gibt es ${v.brandCount} weitere Angebote von ${v.brand}, falls Sie eine Alternative derselben Marke suchen.`,
+      source: (v) => `Preis gelesen aus dem Katalog von ${v.store} am ${v.readDay}; mit dem nächsten Katalog ändert er sich.`,
+    },
+  },
+  fr: {
+    audiencePrefix: 'Pour qui : ',
+    money: (v) => (num(v) == null ? null : num(v) + ' TL'),
+    day: (iso) => { const d = dayOf(iso); return d ? `${d.d} ${MONTHS.fr[d.m]} ${d.y}` : null; },
+    sep: ', ',
+    s: {
+      price: (v) => `${v.title} coûte ${v.money}${v.store ? ` chez ${v.store}` : ''}${v.size ? `, paquet ${v.size}` : ''}.`,
+      old: (v) => `Avant la réduction : ${v.oldMoney}, soit ${v.diffMoney} d'écart${v.disc ? ` (${v.disc}% de remise)` : ''}.`,
+      unit: (v) => `Prix unitaire : ${v.unitMoney} pour ${v.unitName}, le chiffre qui permet de comparer un petit paquet avec un grand.`,
+      unitpos: (v) => (v.diffPct < 0
+        ? `C'est environ ${Math.abs(v.diffPct)}% en dessous de la médiane de la catégorie « ${v.cat} ».`
+        : `C'est environ ${v.diffPct}% au-dessus de la médiane de la catégorie « ${v.cat} », à vérifier avant d'acheter en quantité.`),
+      others: (v) => `Le même produit existe aussi chez : ${v.others}${v.more ? ` et ${v.more} autres magasins` : ''}.`,
+      cheapest: (v) => (v.cheaper
+        ? `Le moins cher est ${v.cheapestStore} à ${v.cheapestMoney}, soit ${v.gapMoney} de moins.`
+        : 'Lors de la dernière lecture, ce prix est le plus bas de tous.'),
+      hist: (v) => `Nous l'avons vu ${v.reads} fois${v.firstDay ? ` depuis le ${v.firstDay}` : ''} : au plus bas ${v.minMoney}, au plus haut ${v.maxMoney}.`,
+      histnow: () => 'Le prix actuel est le plus bas que nous ayons vu.',
+      brand: (v) => `Il y a ${v.brandCount} autres offres ${v.brand} dans le même magasin, si vous cherchez une alternative de la même marque.`,
+      source: (v) => `Prix lu dans le catalogue ${v.store} le ${v.readDay} ; il change avec le prochain catalogue.`,
+    },
+  },
+  es: {
+    audiencePrefix: 'Para quién: ',
+    money: (v) => (num(v) == null ? null : num(v) + ' TL'),
+    day: (iso) => { const d = dayOf(iso); return d ? `${d.d} de ${MONTHS.es[d.m]} de ${d.y}` : null; },
+    sep: ', ',
+    s: {
+      price: (v) => `${v.title} cuesta ${v.money}${v.store ? ` en ${v.store}` : ''}${v.size ? `, paquete de ${v.size}` : ''}.`,
+      old: (v) => `Antes de la rebaja costaba ${v.oldMoney}, una diferencia de ${v.diffMoney}${v.disc ? ` (${v.disc}% de descuento)` : ''}.`,
+      unit: (v) => `Precio por unidad: ${v.unitMoney} por ${v.unitName}, la cifra que permite comparar un paquete pequeño con uno grande.`,
+      unitpos: (v) => (v.diffPct < 0
+        ? `Ese precio por unidad está un ${Math.abs(v.diffPct)}% por debajo de la mediana de ${v.cat}.`
+        : `Ese precio por unidad está un ${v.diffPct}% por encima de la mediana de ${v.cat}, así que conviene compararlo antes de comprar en cantidad.`),
+      others: (v) => `El mismo producto también está en: ${v.others}${v.more ? ` y ${v.more} tiendas más` : ''}.`,
+      cheapest: (v) => (v.cheaper
+        ? `El más barato es ${v.cheapestStore} a ${v.cheapestMoney}, ${v.gapMoney} menos.`
+        : 'En la última lectura este precio es el más bajo de todos.'),
+      hist: (v) => `Lo hemos visto ${v.reads} veces${v.firstDay ? ` desde el ${v.firstDay}` : ''}: mínimo ${v.minMoney}, máximo ${v.maxMoney}.`,
+      histnow: () => 'El precio actual es el más bajo que hemos visto.',
+      brand: (v) => `Hay ${v.brandCount} ofertas más de ${v.brand} en la misma tienda, si buscas una alternativa de la misma marca.`,
+      source: (v) => `Precio leído del catálogo de ${v.store} el ${v.readDay}; cambia con el próximo catálogo.`,
+    },
+  },
+  fa: {
+    audiencePrefix: 'برای چه کسانی: ',
+    money: (v) => (num(v) == null ? null : num(v) + ' لیر'),
+    day: (iso) => { const d = dayOf(iso); return d ? `${d.d} ${MONTHS.fa[d.m]} ${d.y}` : null; },
+    sep: '، ',
+    s: {
+      price: (v) => `${v.title} در ${v.store || 'فروشگاه'} با قیمت ${v.money}${v.size ? `، بسته ${v.size}` : ''}.`,
+      old: (v) => `قیمت پیش از تخفیف ${v.oldMoney} بود، اختلاف ${v.diffMoney}${v.disc ? ` (${v.disc}% تخفیف)` : ''}.`,
+      unit: (v) => `قیمت واحد ${v.unitMoney} برای هر ${v.unitName} است؛ همان عددی که بسته کوچک را با بسته بزرگ مقایسه می‌کند.`,
+      unitpos: (v) => (v.diffPct < 0
+        ? `این قیمت واحد حدود ${Math.abs(v.diffPct)}% پایین‌تر از میانه دسته «${v.cat}» است.`
+        : `این قیمت واحد حدود ${v.diffPct}% بالاتر از میانه دسته «${v.cat}» است، پس پیش از خرید عمده مقایسه کنید.`),
+      others: (v) => `همین محصول در این فروشگاه‌ها هم هست: ${v.others}${v.more ? ` و ${v.more} فروشگاه دیگر` : ''}.`,
+      cheapest: (v) => (v.cheaper
+        ? `ارزان‌ترین ${v.cheapestStore} با ${v.cheapestMoney} است، یعنی ${v.gapMoney} کمتر.`
+        : 'در آخرین خوانش این قیمت از همه کمتر است.'),
+      hist: (v) => `این محصول را ${v.firstDay ? `از ${v.firstDay} ` : ''}${v.reads} بار دیده‌ایم: کمترین ${v.minMoney} و بیشترین ${v.maxMoney}.`,
+      histnow: () => 'قیمت فعلی کمترین قیمتی است که دیده‌ایم.',
+      brand: (v) => `در همین فروشگاه ${v.brandCount} پیشنهاد دیگر از ${v.brand} هست، اگر جایگزینی از همان برند می‌خواهید.`,
+      source: (v) => `قیمت از کاتالوگ ${v.store} در ${v.readDay} خوانده شده و با کاتالوگ بعدی تغییر می‌کند.`,
+    },
+  },
+  ur: {
+    audiencePrefix: 'کس کے لیے: ',
+    money: (v) => (num(v) == null ? null : num(v) + ' لیر'),
+    day: (iso) => { const d = dayOf(iso); return d ? `${d.d} ${MONTHS.ur[d.m]} ${d.y}` : null; },
+    sep: '، ',
+    s: {
+      price: (v) => `${v.title} — ${v.store ? `${v.store} میں ` : ''}${v.money}${v.size ? `، پیک ${v.size}` : ''}۔`,
+      old: (v) => `کٹوتی سے پہلے قیمت ${v.oldMoney} تھی، فرق ${v.diffMoney}${v.disc ? ` (${v.disc}% کٹوتی)` : ''}۔`,
+      unit: (v) => `فی یونٹ قیمت ${v.unitMoney} فی ${v.unitName} ہے، اسی سے چھوٹے اور بڑے پیک کا موازنہ ہوتا ہے۔`,
+      unitpos: (v) => (v.diffPct < 0
+        ? `یہ فی یونٹ قیمت «${v.cat}» کے وسط سے تقریباً ${Math.abs(v.diffPct)}% کم ہے۔`
+        : `یہ فی یونٹ قیمت «${v.cat}» کے وسط سے تقریباً ${v.diffPct}% زیادہ ہے، اس لیے زیادہ مقدار لینے سے پہلے موازنہ کریں۔`),
+      others: (v) => `یہی پروڈکٹ ان اسٹورز پر بھی ہے: ${v.others}${v.more ? ` اور ${v.more} اسٹورز` : ''}۔`,
+      cheapest: (v) => (v.cheaper
+        ? `سب سے سستا ${v.cheapestStore} ہے: ${v.cheapestMoney}، یعنی اس قیمت سے ${v.gapMoney} کم۔`
+        : 'آخری بار پڑھنے پر یہ قیمت سب سے کم تھی۔'),
+      hist: (v) => `ہم نے یہ ${v.firstDay ? `${v.firstDay} سے ` : ''}${v.reads} بار دیکھا ہے: کم سے کم ${v.minMoney}، زیادہ سے زیادہ ${v.maxMoney}۔`,
+      histnow: () => 'موجودہ قیمت وہ کم ترین ہے جو ہم نے دیکھی۔',
+      brand: (v) => `اسی اسٹور پر ${v.brand} کی ${v.brandCount} مزید پیشکشیں ہیں، اگر اسی برانڈ کا متبادل چاہیے۔`,
+      source: (v) => `قیمت ${v.store} کے کیٹلاگ سے ${v.readDay} کو پڑھی گئی؛ اگلے کیٹلاگ کے ساتھ بدل جاتی ہے۔`,
     },
   },
 };

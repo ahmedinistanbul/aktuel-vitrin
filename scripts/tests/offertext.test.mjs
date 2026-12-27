@@ -86,17 +86,24 @@ for (const lang of TEXTLANGS) {
   ok(one.paragraphs.length >= 8, `${lang}: a rich offer carries its whole paragraph set`);
   ok(one.words >= 60, `${lang}: and 60 words or more`);
   ok(!/undefined|NaN|null|\[object/.test(text), `${lang}: no undefined, NaN or object literal reaches the page`);
-  ok(text.includes('122 TL') || text.includes('122 ليرة'), `${lang}: the price is stated`);
-  ok(text.includes('149 TL') || text.includes('149 ليرة'), `${lang}: the other chain's price is stated`);
+  ok(/122 (TL|ليرة|لیر)/.test(text), `${lang}: the price is stated`);
+  ok(/149 (TL|ليرة|لیر)/.test(text), `${lang}: the other chain's price is stated`);
   ok(!/كارت|card price/i.test(text), `${lang}: the card price is not restated here`);
-  // The one thing that must never cross languages: prose written for another one.
-  if (lang !== 'ar') ok(!ARABIC.test(text.split(full.title).join('')), `${lang}: no Arabic prose on a ${lang} page`);
+  // The one thing that must never cross languages: prose written for another one. The
+  // Arabic script is shared with Persian and Urdu, so those three are checked by their
+  // own wording instead, and the Latin-script packs must carry no Arabic script at all.
+  const LATIN = ['tr', 'en', 'ru', 'de', 'fr', 'es'];
+  if (LATIN.includes(lang)) ok(!ARABIC.test(text.split(full.title).join('')), `${lang}: no Arabic prose on a ${lang} page`);
+  if (lang !== 'ar') {
+    ok(!text.includes('بسعر') && !text.includes('ليرة'), `${lang}: not the Arabic pack's wording`);
+    ok(text !== offerText(full, { ...fullCtx, lang: 'ar' }).paragraphs.join(' '), `${lang}: its own words, not a copy of another pack`);
+  }
 }
 // A language with no pack is not a half-translated page: the generator falls back to
 // Arabic, and the page only asks for a file when its language is in the list, so a page
 // in a language with no pack shows no section at all.
-ok(!TEXTLANGS.includes('de'), 'German has no pack yet');
-ok(offerText(full, { ...fullCtx, lang: 'de' }).lang === 'ar', 'an unknown language falls back rather than half-translating');
+ok(!TEXTLANGS.includes('it'), 'Italian has no pack yet');
+ok(offerText(full, { ...fullCtx, lang: 'it' }).lang === 'ar', 'an unknown language falls back rather than half-translating');
 // Turkish never glues a suffix onto an inserted name: vowel harmony would be wrong for
 // half the chains (Rossmann'da but Migros'ta), so no value is followed by an apostrophe.
 const trText = offerText(full, { ...fullCtx, lang: 'tr' }).paragraphs.join(' ');
