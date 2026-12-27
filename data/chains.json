@@ -518,7 +518,7 @@
    5,
    6
   ],
-  "enabled": false,
+  "enabled": true,
   "comparison": "read",
   "file_fed": true,
   "min_products": 10,
