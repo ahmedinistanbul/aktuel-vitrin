@@ -3195,6 +3195,10 @@ const NO_GRID = ['calendar', 'list', 'searchIndex', 'monthly', 'best', 'brand', 
 // count and a "show more" button for offers that do not exist. A blocked page has no list
 // to draw, so the list's chrome is not emitted at all: the lead is the whole page.
 const BLOCKED_PAGE = route.kind === 'store' && route.blocked === true;
+// The pages whose body is their own list - this week's catalogues, the cheapest chain
+// per aisle - carry no offer grid, no "All offers" header and no count of offers they
+// do not show. Without this the topbar printed "0 ürün" above a page listing 31 stores.
+const OWN_LIST = (scope) => scope === 'aktuel' || scope === 'cheapest';
 const NO_LIST = NO_GRID || BLOCKED_PAGE;
 // A store page that shows no offer at all: either we have no rows for it, or it is held
 // behind the publish floor. Both answer 200 with an empty grid, which is a thin page for a
@@ -3339,7 +3343,7 @@ ${NAV_TOGGLE(lang)}</div></header>`}
       <button type="submit" aria-label="${esc(t.search)}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
     </form>
   </div></div>` : `  <section class="topbar">
-    ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'baskets') ? '' : `<span class="weekline"><span class="live"></span>${scope === 'store' ? '' : `<span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · `}<b id="topcount">${(scope === 'compare' ? (COMPARE_BY_SLUG.get(route.slug) || { offers: [] }).offers.length : (allOffers || offers).length)}</b> ${esc(t.offers)}</span>`}
+    ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'baskets' || OWN_LIST(scope)) ? '' : `<span class="weekline"><span class="live"></span>${scope === 'store' ? '' : `<span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · `}<b id="topcount">${(scope === 'compare' ? (COMPARE_BY_SLUG.get(route.slug) || { offers: [] }).offers.length : (allOffers || offers).length)}</b> ${esc(t.offers)}</span>`}
     <h1 class="h1-compact">${esc(h1)}</h1>
     ${scope === 'store' ? staleBar(route.store, lang) : ''}
     ${(() => {
@@ -3388,10 +3392,10 @@ ${NAV_TOGGLE(lang)}</div></header>`}
   ${MODERN || (scope === 'store' || scope === 'catalog' || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets' || scope === 'compare') ? '' : `<div class="chips storerow">${storeChips}</div>`}
   ${MODERN || !isHome ? '' : `<div class="chips dealrow">${[30, 40, 50].filter((b) => writesPage(lang, { kind: 'deals', band: b })).map((b) => `<a class="chip" href="${esc(pathFor({ kind: 'deals', band: b }, lang))}">${esc(lang === 'ar' ? `خصم \u2066${b}%\u2069 وأكثر` : lang === 'tr' ? `%${b} ve üzeri` : lang === 'ru' ? `скидка ${b}% и больше` : lang === 'de' ? `${b} % Rabatt und mehr` : lang === 'fr' ? `à partir de ${b} % de remise` : lang === 'es' ? `${b}% de descuento o más` : lang === 'ur' ? `\u2066${b}%\u2069 یا زیادہ رعایت` : lang === 'fa' ? `تخفیف \u2066${b}%\u2069 و بیشتر` : `${b}% off and more`)}</a>`).join('')}</div>`}
   ${MODERN || !isHome ? '' : `<a class="rubi-strip" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi"${isHome ? ' aria-controls="rubi-sheet"' : ''}><span class="rubi-badge" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span><span class="rubi-copy"><b>Rubi</b><span>${esc(t.rubiStrip)}</span></span><span class="rubi-go" aria-hidden="true">\u203a</span></a>`}
-  ${(BLOCKED_PAGE || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets' || scope === 'stores' || scope === 'compareHub' || scope === 'compare') || scope === 'catalog' ? '' : `<div class="${MODERN ? 'shead' : 'sectrow'}"><h2 class="${MODERN ? 'h2' : ''}">${esc(t.allOffers)}${MODERN ? ` <span class="shead__count num" id="topcount">${countTR((allOffers || offers).length)}</span>` : ''}</h2>${MODERN ? `<button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet">${esc(t.filter)}</button><div class="sorts" role="group" aria-label="${esc(t.sortBy)}">${[['smart', t.sortSmart], ['disc', t.sortDisc], ['asc', t.sortAsc], ['desc', t.sortDesc]].map(([k, lab], i) => `<button type="button" data-sort="${k}"${i === 0 ? ' aria-current="true"' : ''}>${esc(lab)}</button>`).join('')}</div>` : `<span class="sortnote">${esc(t.sortSmart)}</span>`}</div>`}
-  ${NO_LIST ? '' : (first.length ? `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => (MODERN ? cardModern : cardHTML)(o, lang, { link: scope === 'catalog' ? OFFER_BY_ID.has(o.id) : true })).join('\n')}</div>` : `<div class="empty empty-page"><p><b>${esc(route.kind === 'store' ? storeEmptyLine(storeMeta(route.store).name, lang) : (t.noOffersHere || t.empty))}</b></p><p>${esc(t.noOffersHint || '')}</p><p><a class="chip" href="${esc(pathFor({ kind: 'home' }, lang) + '#cats')}">${esc(t.categories)}</a> <a class="chip" href="${esc(pathFor({ kind: 'home' }, lang))}">${esc(t.allOffers)}</a></p></div>`)}
-  ${NO_LIST ? '' : `<div id="empty" class="empty" style="display:none"><p id="empty-msg">${esc(t.noResults)}</p><button class="chip" type="button" data-clear="all">${esc(t.clearAll)}</button></div>`}
-  ${(BLOCKED_PAGE || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets' || scope === 'stores' || scope === 'compareHub' || scope === 'compare') || scope === 'catalog' ? '' : `<div class="count" id="count">${esc(t.shown.replace('{n}', countTR(Math.min(40, offers.length))).replace('{m}', countTR((allOffers || offers).length)))}</div>
+  ${(BLOCKED_PAGE || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets' || scope === 'stores' || scope === 'compareHub' || scope === 'compare' || OWN_LIST(scope)) || scope === 'catalog' ? '' : `<div class="${MODERN ? 'shead' : 'sectrow'}"><h2 class="${MODERN ? 'h2' : ''}">${esc(t.allOffers)}${MODERN ? ` <span class="shead__count num" id="topcount">${countTR((allOffers || offers).length)}</span>` : ''}</h2>${MODERN ? `<button class="filterbtn" type="button" data-open="filter" aria-controls="filter-sheet">${esc(t.filter)}</button><div class="sorts" role="group" aria-label="${esc(t.sortBy)}">${[['smart', t.sortSmart], ['disc', t.sortDisc], ['asc', t.sortAsc], ['desc', t.sortDesc]].map(([k, lab], i) => `<button type="button" data-sort="${k}"${i === 0 ? ' aria-current="true"' : ''}>${esc(lab)}</button>`).join('')}</div>` : `<span class="sortnote">${esc(t.sortSmart)}</span>`}</div>`}
+  ${(NO_LIST || OWN_LIST(scope)) ? '' : (first.length ? `<div id="grid" class="grid" data-scope-store="${scope === 'store' ? route.store : ''}" data-scope-cat="${scope === 'cat' ? route.slug : ''}">${first.map((o) => (MODERN ? cardModern : cardHTML)(o, lang, { link: scope === 'catalog' ? OFFER_BY_ID.has(o.id) : true })).join('\n')}</div>` : `<div class="empty empty-page"><p><b>${esc(route.kind === 'store' ? storeEmptyLine(storeMeta(route.store).name, lang) : (t.noOffersHere || t.empty))}</b></p><p>${esc(t.noOffersHint || '')}</p><p><a class="chip" href="${esc(pathFor({ kind: 'home' }, lang) + '#cats')}">${esc(t.categories)}</a> <a class="chip" href="${esc(pathFor({ kind: 'home' }, lang))}">${esc(t.allOffers)}</a></p></div>`)}
+  ${(NO_LIST || OWN_LIST(scope)) ? '' : `<div id="empty" class="empty" style="display:none"><p id="empty-msg">${esc(t.noResults)}</p><button class="chip" type="button" data-clear="all">${esc(t.clearAll)}</button></div>`}
+  ${(BLOCKED_PAGE || scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'brand' || scope === 'baskets' || scope === 'stores' || scope === 'compareHub' || scope === 'compare' || OWN_LIST(scope)) || scope === 'catalog' ? '' : `<div class="count" id="count">${esc(t.shown.replace('{n}', countTR(Math.min(40, offers.length))).replace('{m}', countTR((allOffers || offers).length)))}</div>
   <div class="more"><button id="more-btn" type="button">${esc(t.loadMore)}</button>${moreRoute ? `<noscript><style>.morelink{display:inline-block}</style></noscript><a class="morelink" href="${esc(pathFor(moreRoute, lang))}" rel="next">${esc(t.loadMore)}</a>` : ''}</div>`}
   ${isHome ? chainsHTML(lang) : ''}
 ${MODERN ? '</div>' : ''}</main>
@@ -5321,7 +5325,7 @@ const AKTUEL_T = {
     title: (w) => `Aktüel kataloglar — ${w} | Oferta`,
     lead: 'Bu hafta okuduğumuz kataloglar: hangi market, kataloğun kendi adı, kaç ürün ve ne zaman okundu. Her satır o marketin sayfasına gider; aşağıda haftanın en yüksek indirimleri var.',
     desc: (w) => `Bu haftanın (${w}) aktüel katalogları: marketler, katalog adları, ürün sayıları ve okunma zamanı.`,
-    note: (c, n, d) => `${c} · ${n} ürün · okundu ${d}`,
+    note: (c, d) => `${c} · okundu ${d}`,
     topTitle: 'Haftanın en yüksek indirimleri',
   },
   en: {
@@ -5330,7 +5334,7 @@ const AKTUEL_T = {
     title: (w) => `This week's catalogues — ${w} | Oferta`,
     lead: 'The catalogues we read this week: which store, the catalogue\u2019s own name, how many products and when we read it. Each row leads to that store\u2019s page; the biggest discounts of the week are below.',
     desc: (w) => `This week's catalogues (${w}): stores, catalogue names, product counts and when we read them.`,
-    note: (c, n, d) => `${c} · ${n} products · read ${d}`,
+    note: (c, d) => `${c} · read ${d}`,
     topTitle: 'Biggest discounts this week',
   },
   ar: {
@@ -5339,7 +5343,7 @@ const AKTUEL_T = {
     title: (w) => `كتالوجات الأسبوع — ${w} | Oferta`,
     lead: 'الكتالوجات التي قرأناها هذا الأسبوع: أي متجر، اسم الكتالوج، عدد المنتجات، ووقت القراءة. كل سطر يذهب إلى صفحة المتجر، وأسفل الصفحة أعلى الخصومات.',
     desc: (w) => `كتالوجات هذا الأسبوع (${w}): المتاجر وأسماء الكتالوجات وعدد المنتجات ووقت القراءة.`,
-    note: (c, n, d) => `${c} · ${n} منتجاً · قُرئ ${d}`,
+    note: (c, d) => `${c} · قُرئ ${d}`,
     topTitle: 'أعلى الخصومات هذا الأسبوع',
   },
   ru: {
@@ -5348,7 +5352,7 @@ const AKTUEL_T = {
     title: (w) => `Каталоги этой недели — ${w} | Oferta`,
     lead: 'Каталоги, которые мы прочитали на этой неделе: какой магазин, название каталога, сколько товаров и когда прочитано. Каждая строка ведёт на страницу магазина; ниже самые большие скидки недели.',
     desc: (w) => `Каталоги этой недели (${w}): магазины, названия каталогов, число товаров и время чтения.`,
-    note: (c, n, d) => `${c} · ${n} товаров · прочитано ${d}`,
+    note: (c, d) => `${c} · прочитано ${d}`,
     topTitle: 'Самые большие скидки недели',
   },
   de: {
@@ -5357,7 +5361,7 @@ const AKTUEL_T = {
     title: (w) => `Kataloge dieser Woche — ${w} | Oferta`,
     lead: 'Die Kataloge, die wir diese Woche gelesen haben: welcher Markt, der eigene Name des Katalogs, wie viele Produkte und wann gelesen. Jede Zeile führt zur Seite des Marktes; unten stehen die höchsten Rabatte der Woche.',
     desc: (w) => `Die Kataloge dieser Woche (${w}): Märkte, Katalognamen, Produktzahlen und Lesezeitpunkt.`,
-    note: (c, n, d) => `${c} · ${n} Produkte · gelesen ${d}`,
+    note: (c, d) => `${c} · gelesen ${d}`,
     topTitle: 'Höchste Rabatte dieser Woche',
   },
   fr: {
@@ -5366,7 +5370,7 @@ const AKTUEL_T = {
     title: (w) => `Catalogues de la semaine — ${w} | Oferta`,
     lead: 'Les catalogues que nous avons lus cette semaine : quelle enseigne, le nom du catalogue, combien de produits et quand nous l\u2019avons lu. Chaque ligne mène à la page de l\u2019enseigne ; plus bas, les plus fortes remises de la semaine.',
     desc: (w) => `Les catalogues de cette semaine (${w}) : enseignes, noms des catalogues, nombre de produits et date de lecture.`,
-    note: (c, n, d) => `${c} · ${n} produits · lu ${d}`,
+    note: (c, d) => `${c} · lu ${d}`,
     topTitle: 'Plus fortes remises de la semaine',
   },
   es: {
@@ -5375,7 +5379,7 @@ const AKTUEL_T = {
     title: (w) => `Catálogos de la semana — ${w} | Oferta`,
     lead: 'Los catálogos que hemos leído esta semana: qué tienda, el nombre del catálogo, cuántos productos y cuándo lo leímos. Cada fila lleva a la página de la tienda; abajo están los mayores descuentos de la semana.',
     desc: (w) => `Los catálogos de esta semana (${w}): tiendas, nombres de catálogo, número de productos y fecha de lectura.`,
-    note: (c, n, d) => `${c} · ${n} productos · leído ${d}`,
+    note: (c, d) => `${c} · leído ${d}`,
     topTitle: 'Mayores descuentos de la semana',
   },
   fa: {
@@ -5384,7 +5388,7 @@ const AKTUEL_T = {
     title: (w) => `کاتالوگ‌های این هفته — ${w} | Oferta`,
     lead: 'کاتالوگ‌هایی که این هفته خواندیم: کدام فروشگاه، نام خود کاتالوگ، چند محصول و چه زمانی خوانده شد. هر سطر به صفحه همان فروشگاه می‌رود؛ پایین‌تر بیشترین تخفیف‌های هفته است.',
     desc: (w) => `کاتالوگ‌های این هفته (${w}): فروشگاه‌ها، نام کاتالوگ‌ها، تعداد محصول و زمان خواندن.`,
-    note: (c, n, d) => `${c} · ${n} محصول · خوانده‌شده ${d}`,
+    note: (c, d) => `${c} · خوانده‌شده ${d}`,
     topTitle: 'بیشترین تخفیف‌های این هفته',
   },
   ur: {
@@ -5393,7 +5397,7 @@ const AKTUEL_T = {
     title: (w) => `اس ہفتے کے کیٹلاگ — ${w} | Oferta`,
     lead: 'وہ کیٹلاگ جو ہم نے اس ہفتے پڑھے: کون سا اسٹور، کیٹلاگ کا اپنا نام، کتنی مصنوعات اور کب پڑھا۔ ہر سطر اُس اسٹور کے صفحے پر جاتی ہے؛ نیچے ہفتے کی سب سے بڑی رعایتیں ہیں۔',
     desc: (w) => `اس ہفتے کے کیٹلاگ (${w}): اسٹور، کیٹلاگ کے نام، مصنوعات کی تعداد اور پڑھنے کا وقت۔`,
-    note: (c, n, d) => `${c} · ${n} مصنوعات · پڑھا گیا ${d}`,
+    note: (c, d) => `${c} · پڑھا گیا ${d}`,
     topTitle: 'اس ہفتے کی سب سے بڑی رعایتیں',
   },
 };
@@ -5706,7 +5710,7 @@ for (const lang of LANGS) {
         .sort((a, b) => (b.offers || 0) - (a.offers || 0));
       const rows = srcs.map((x) => {
         const meta = storeMeta(x.store);
-        return `<li><a href="${esc(pathFor({ kind: 'store', store: x.store }, lang))}"><b>${esc(meta.name)}</b><span class="n">${countTR(x.offers)}</span></a><p>${esc(at.note(x.catalog || '', countTR(x.offers), checkedLabel(x.store, lang)))}</p></li>`;
+        return `<li><a href="${esc(pathFor({ kind: 'store', store: x.store }, lang))}"><b>${esc(meta.name)}</b><span class="n">${countTR(x.offers)}</span></a><p>${esc(at.note(x.catalog || '', checkedLabel(x.store, lang)))}</p></li>`;
       }).join('');
       const top = data.offers
         .filter((o) => Number(o.discount_pct) > 0 && Number(o.price) > 0)

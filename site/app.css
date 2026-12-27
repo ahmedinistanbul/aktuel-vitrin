@@ -1136,3 +1136,13 @@ body:has(.nav.open) .rubi-fab{opacity:0;pointer-events:none}
 .cardprice-label{background:#eef2ef;border-radius:5px;padding:1px 6px;font-weight:600;color:#33463c;white-space:nowrap}
 .cardprice-num{font-weight:700;color:#33463c}
 .cardprice-note{margin:8px 0 0;padding:8px 10px;background:#f4f7f4;border-radius:8px;font-size:13.5px;line-height:1.45;color:#33463c}
+
+/* The store list: /stores/, this week's catalogues and the cheapest-chain page all draw
+   the same list. The rules lived only in vitrin.css, and the built site ships app.css,
+   so the list rendered with bullets, the count glued to the name and no card edges. */
+.store-list{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.store-list li{border:1px solid var(--n-3);border-radius:14px;padding:12px 14px;background:#fff}
+.store-list a{display:flex;justify-content:space-between;align-items:baseline;gap:10px;text-decoration:none;color:var(--ink);font-weight:700}
+.store-list a .n{font-weight:600;color:var(--n-5);font-size:var(--t-sm);font-variant-numeric:tabular-nums}
+.store-list p{margin:6px 0 0;font-size:var(--t-sm);color:var(--n-5);line-height:1.45}
+@media (max-width:520px){.store-list{grid-template-columns:1fr}}
