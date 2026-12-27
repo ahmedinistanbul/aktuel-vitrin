@@ -5290,6 +5290,11 @@ try {
         brandCount: o.brand ? (byBrand.get(o.store + '|' + o.brand) || 0) : 0,
         catCount: byStore.get(o.store) || 0,
         readDate: o.read_at || data.generated_at,
+        // Two fields the page already had and the text never used: the card price (a
+        // price, not a saving) and the catalogue's own end date. Both are passed as they
+        // are; the pack drops the sentence when the field is missing.
+        cardPrice: o.card_price,
+        validEnd: o.valid && o.valid.end,
       });
       if (!t.paragraphs.length) continue;
       if (!perShard.has(n)) perShard.set(n, {});

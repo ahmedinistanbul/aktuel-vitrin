@@ -346,6 +346,11 @@ const PACK = {
       histnow: () => 'والسعر الحالي هو الأقل اللي شفناه.',
       brand: (v) => `في ${v.brandCount} عرض تاني من ${v.brand} في نفس المتجر، لو بتدور على بديل من نفس الماركة.`,
       source: (v) => `القراءة من كتالوج ${v.store} بتاريخ ${v.readDay}، والسعر بيتغير مع الكتالوج الجديد.`,
+      // The card price is a price, not a saving: it is stated with its own label and
+      // never as a discount. site/cardprice.js still owns the note beside the price; this
+      // sentence exists so the offer's own text says what the card costs too.
+      card: (v) => `سعر الكارت ${v.cardMoney}، وهو للحاملين الكارت بس.`,
+      valid: (v) => `السعر ساري في كتالوج ${v.store} لحد ${v.validDay}.`,
     },
   },
   tr: {
@@ -372,6 +377,8 @@ const PACK = {
       histnow: () => 'Şu anki fiyat, gördüğümüz en düşük fiyat.',
       brand: (v) => `Aynı mağazada ${v.brand} markasından ${v.brandCount} ürün daha var, aynı markadan bir alternatif arıyorsan.`,
       source: (v) => `Fiyat ${v.store} kataloğundan ${v.readDay} tarihinde okundu; yeni katalogla değişir.`,
+      card: (v) => `Kart fiyatı ${v.cardMoney}, karta özel.`,
+      valid: (v) => `Fiyat ${v.store} kataloğunda ${v.validDay} tarihine kadar geçerli.`,
     },
   },
   en: {
@@ -394,6 +401,8 @@ const PACK = {
       histnow: () => 'The current price is the lowest we have seen.',
       brand: (v) => `There are ${v.brandCount} more ${v.brand} offers in the same store, if you want an alternative from the same brand.`,
       source: (v) => `Read from the ${v.store} catalogue on ${v.readDay}; the price changes with the next catalogue.`,
+      card: (v) => `Card price ${v.cardMoney}, for card holders.`,
+      valid: (v) => `The price holds in the ${v.store} catalogue until ${v.validDay}.`,
     },
   },
   ru: {
@@ -420,6 +429,8 @@ const PACK = {
       histnow: () => 'Текущая цена — самая низкая из тех, что мы видели.',
       brand: (v) => `В этом же магазине есть ещё ${v.brandCount} ${ruPlural(v.brandCount, 'предложение', 'предложения', 'предложений')} ${v.brand}, если ищете замену у того же бренда.`,
       source: (v) => `Цена прочитана из каталога ${v.store} ${v.readDay}; с новым каталогом она меняется.`,
+      card: (v) => `Цена по карте — ${v.cardMoney}, только для держателей карты.`,
+      valid: (v) => `Цена действует в каталоге ${v.store} до ${v.validDay}.`,
     },
   },
   de: {
@@ -442,6 +453,8 @@ const PACK = {
       histnow: () => 'Der aktuelle Preis ist der niedrigste, den wir gesehen haben.',
       brand: (v) => `Im selben Markt gibt es ${v.brandCount} weitere Angebote von ${v.brand}, falls Sie eine Alternative derselben Marke suchen.`,
       source: (v) => `Preis gelesen aus dem Katalog von ${v.store} am ${v.readDay}; mit dem nächsten Katalog ändert er sich.`,
+      card: (v) => `Kartenpreis ${v.cardMoney}, nur mit Kundenkarte.`,
+      valid: (v) => `Der Preis gilt im Katalog von ${v.store} bis ${v.validDay}.`,
     },
   },
   fr: {
@@ -464,6 +477,8 @@ const PACK = {
       histnow: () => 'Le prix actuel est le plus bas que nous ayons vu.',
       brand: (v) => `Il y a ${v.brandCount} autres offres ${v.brand} dans le même magasin, si vous cherchez une alternative de la même marque.`,
       source: (v) => `Prix lu dans le catalogue ${v.store} le ${v.readDay} ; il change avec le prochain catalogue.`,
+      card: (v) => `Prix avec carte ${v.cardMoney}, réservé aux porteurs de la carte.`,
+      valid: (v) => `Le prix est valable dans le catalogue ${v.store} jusqu'au ${v.validDay}.`,
     },
   },
   es: {
@@ -486,6 +501,8 @@ const PACK = {
       histnow: () => 'El precio actual es el más bajo que hemos visto.',
       brand: (v) => `Hay ${v.brandCount} ofertas más de ${v.brand} en la misma tienda, si buscas una alternativa de la misma marca.`,
       source: (v) => `Precio leído del catálogo de ${v.store} el ${v.readDay}; cambia con el próximo catálogo.`,
+      card: (v) => `Precio con tarjeta ${v.cardMoney}, solo con la tarjeta de la tienda.`,
+      valid: (v) => `El precio es válido en el catálogo de ${v.store} hasta el ${v.validDay}.`,
     },
   },
   fa: {
@@ -508,6 +525,8 @@ const PACK = {
       histnow: () => 'قیمت فعلی کمترین قیمتی است که دیده‌ایم.',
       brand: (v) => `در همین فروشگاه ${v.brandCount} پیشنهاد دیگر از ${v.brand} هست، اگر جایگزینی از همان برند می‌خواهید.`,
       source: (v) => `قیمت از کاتالوگ ${v.store} در ${v.readDay} خوانده شده و با کاتالوگ بعدی تغییر می‌کند.`,
+      card: (v) => `قیمت با کارت ${v.cardMoney}، مخصوص دارندگان کارت.`,
+      valid: (v) => `قیمت در کاتالوگ ${v.store} تا ${v.validDay} معتبر است.`,
     },
   },
   ur: {
@@ -530,6 +549,8 @@ const PACK = {
       histnow: () => 'موجودہ قیمت وہ کم ترین ہے جو ہم نے دیکھی۔',
       brand: (v) => `اسی اسٹور پر ${v.brand} کی ${v.brandCount} مزید پیشکشیں ہیں، اگر اسی برانڈ کا متبادل چاہیے۔`,
       source: (v) => `قیمت ${v.store} کے کیٹلاگ سے ${v.readDay} کو پڑھی گئی؛ اگلے کیٹلاگ کے ساتھ بدل جاتی ہے۔`,
+      card: (v) => `کارٹ کی قیمت ${v.cardMoney}، صرف کارٹ رکھنے والوں کے لیے۔`,
+      valid: (v) => `قیمت ${v.store} کے کیٹلاگ میں ${v.validDay} تک لاگو ہے۔`,
     },
   },
 };
@@ -551,6 +572,8 @@ export function offerSentences(o, ctx = {}) {
   const up = o.unit_price && n(o.unit_price.value) ? o.unit_price : null;
   const size = o.unit || o.size_text || null;
   const brand = o.brand || null;
+  const cardP = n(o.card_price != null ? o.card_price : ctx.cardPrice);
+  const validIso = (o.valid && o.valid.end) || ctx.validEnd || null;
   const v = {
     title: o.title, store, cat, size, brand,
     money: P.money(price),
@@ -560,6 +583,10 @@ export function offerSentences(o, ctx = {}) {
     unitName: up ? up.unit : null,
     disc: disc ? Math.round(disc) : null,
     readDay: P.day(ctx.readDate) || (ctx.readDate ? String(ctx.readDate) : null),
+    // Both come off the offer row, with the caller's context as a fallback, so a pack
+    // works whether the row or the caller carries them.
+    cardMoney: cardP == null ? null : P.money(cardP),
+    validDay: P.day(validIso),
   };
 
   if (price) add('price', P.s.price(v));
@@ -567,6 +594,9 @@ export function offerSentences(o, ctx = {}) {
   // own label and a sentence that says it is not a discount; a second sentence calling the
   // difference a saving would be a discount claim the card price does not make.
   if (old && price && old > price) add('old', P.s.old(v));
+  // Only a card price that is actually below the shelf price is a card price: an equal or
+  // higher one is the store's own number and says nothing about this offer.
+  if (v.cardMoney && price && cardP < price) add('card', P.s.card(v));
   if (up) {
     add('unit', P.s.unit(v));
     const med = n(ctx.catMedianUnit);
@@ -617,6 +647,7 @@ export function offerSentences(o, ctx = {}) {
     add('audience', /[.!؟]$/.test(line) ? line : line + '.');
   }
   if (ctx.readDate && store) add('source', P.s.source(v));
+  if (v.validDay && store) add('valid', P.s.valid(v));
   return out;
 }
 

@@ -88,7 +88,7 @@ for (const lang of TEXTLANGS) {
   ok(!/undefined|NaN|null|\[object/.test(text), `${lang}: no undefined, NaN or object literal reaches the page`);
   ok(/122 (TL|ليرة|لیر)/.test(text), `${lang}: the price is stated`);
   ok(/149 (TL|ليرة|لیر)/.test(text), `${lang}: the other chain's price is stated`);
-  ok(!/كارت|card price/i.test(text), `${lang}: the card price is not restated here`);
+  ok(!/كارت|card price/i.test(text), `${lang}: no card sentence without a card price`);
   // The one thing that must never cross languages: prose written for another one. The
   // Arabic script is shared with Persian and Urdu, so those three are checked by their
   // own wording instead, and the Latin-script packs must carry no Arabic script at all.
@@ -99,6 +99,30 @@ for (const lang of TEXTLANGS) {
     ok(text !== offerText(full, { ...fullCtx, lang: 'ar' }).paragraphs.join(' '), `${lang}: its own words, not a copy of another pack`);
   }
 }
+// The two sentences the owner asked for on 27 Dec: the card price and the catalogue's
+// own end date. Both come from fields we hold, both disappear when the field is missing,
+// and the card price is stated as a price - never as a saving, never as a discount.
+const SAVE_WORDS = /خصم|توفير|save|saving|discount|indirim|tasarruf|скидк|эконом|rabatt|spar|remise|économi|descuento|ahorr|تخفیف|صرفه|رعایت|بچت/i;
+for (const lang of TEXTLANGS) {
+  const withCard = offerText({ ...full, card_price: 98 }, { ...fullCtx, lang });
+  const cardText = withCard.paragraphs.join(' ');
+  ok(withCard.keys.includes('card'), `${lang}: the card price gets a sentence when it is below the price`);
+  ok(/98/.test(cardText), `${lang}: the card amount is stated`);
+  const cardPara = withCard.paragraphs[withCard.keys.indexOf('card')];
+  ok(!SAVE_WORDS.test(cardPara), `${lang}: the card sentence sells nothing: ${cardPara}`);
+  ok(!/كارت/i.test(cardPara) || lang === 'ar', `${lang}: the card sentence is in its own language`);
+
+  const above = offerText({ ...full, card_price: 150 }, { ...fullCtx, lang });
+  ok(!above.keys.includes('card'), `${lang}: a card price above the price is not a card price`);
+  const same = offerText({ ...full, card_price: 122 }, { ...fullCtx, lang });
+  ok(!same.keys.includes('card'), `${lang}: an equal card price says nothing`);
+
+  const dated = offerText({ ...full, valid: { start: '2026-12-22', end: '2026-12-28' } }, { ...fullCtx, lang });
+  ok(dated.keys.includes('valid'), `${lang}: the catalogue's end date gets a sentence`);
+  ok(/28/.test(dated.paragraphs[dated.keys.indexOf('valid')]), `${lang}: and carries that date`);
+  ok(!withCard.keys.includes('valid'), `${lang}: no end-date sentence without a date`);
+}
+
 // A language with no pack is not a half-translated page: the generator falls back to
 // Arabic, and the page only asks for a file when its language is in the list, so a page
 // in a language with no pack shows no section at all.
