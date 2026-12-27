@@ -132,6 +132,13 @@ jobs:
       - name: Price alert tests
         run: node scripts/tests/alerts.test.mjs
 
+      # The watchdog has to tell a day with no run from a run that is working, and a run
+      # that is working too long from a failed one. On 27 Dec it could not: a dry run
+      # would have mailed five chains whose run was 53 minutes in. Importing the script
+      # runs it, so this test also executes one dry pass, which sends nothing.
+      - name: The watchdog waits for a run in flight
+        run: node scripts/tests/alertrunning.test.mjs
+
       # The alert path answers ?q= from the index files the build writes. It mails a
       # shopper, so it is tested against a fake index rather than by hand: the deployed
       # worker once answered "milk" with 63 rows of hair mask and a lipgloss first.

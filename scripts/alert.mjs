@@ -147,11 +147,76 @@ function eventsFromStale() {
   return out;
 }
 
-function eventsFromWatch() {
+// A run that is still working is not a day with no run. On 27 Dec the watchdog was one
+// dry run away from mailing five chains whose pipeline run was 53 minutes in: "no
+// successful run today" was true and meant nothing. So the watchdog asks the runs API
+// first and waits while a run is going. A run still going after 90 minutes is a stuck
+// run: that is its own email, once per run, and never a failure claim.
+const RUNNING_AFTER_MIN = 90;
+export function runState(runs, nowMs = Date.now()) {
+  const list = Array.isArray(runs) ? runs : [];
+  const running = list.filter((r) => r && (r.status === 'in_progress' || r.status === 'queued'));
+  const stuck = running
+    .map((r) => ({ id: r.id, minutes: Math.round((nowMs - new Date(r.created_at).getTime()) / 60000) }))
+    .filter((r) => Number.isFinite(r.minutes) && r.minutes >= RUNNING_AFTER_MIN);
+  const lastOkToday = list.some((r) => r && r.conclusion === 'success' && istDate(new Date(r.created_at)) === istDate());
+  return { running, stuck, lastOkToday };
+}
+
+async function pipelineRuns() {
+  const repo = process.env.GITHUB_REPOSITORY;
+  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
+  if (!repo || !token) return { known: false, runs: [] };
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/pipeline.yml/runs?per_page=20`, {
+      headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json' },
+    });
+    if (!res.ok) {
+      console.error(`runs api ${res.status}: the watchdog cannot tell a running pipeline from a missing one`);
+      return { known: false, runs: [] };
+    }
+    const j = await res.json();
+    return { known: true, runs: j.workflow_runs || [] };
+  } catch (e) {
+    console.error(`runs api failed (${(e && e.message) || e}): the watchdog cannot tell a running pipeline from a missing one`);
+    return { known: false, runs: [] };
+  }
+}
+
+async function eventsFromWatch() {
   const out = [];
   const chains = read('data/chains.json', {});
   const today = istDate();
   const dow = istDow();
+  // Ask the runs API before looking at any chain. If a run is in flight, the day is not
+  // missing a run: it is having one. Nothing is said about a chain while it works.
+  const api = await pipelineRuns();
+  if (api.known) {
+    const st = runState(api.runs);
+    if (st.running.length) {
+      console.log(`pipeline running: ${st.running.map((r) => `${r.id} since ${r.created_at}`).join(', ')} - no chain is reported missing while a run is in flight`);
+      for (const r of st.stuck) {
+        out.push({
+          key: 'stuck:' + r.id,
+          subject: `Oferta: the pipeline run has been going ${r.minutes} minutes`,
+          text: [
+            `Run ${r.id} has been running for ${r.minutes} minutes (the usual run is 43-45).`,
+            'This is not a failure: nothing has been reported as failed, and the run may still finish.',
+            'The watchdog stays quiet about chains while a run is in flight, so if this one hangs the day can still pass without a second email.',
+            `Run: ${RUN_URL || 'scheduled watch, no link'}`,
+          ].join('\n'),
+        });
+      }
+      // The chain loop below prints the paused list at its end; with no loop it would
+      // never print, so a paused chain is still named once here.
+      const quiet = Object.entries(chains).filter(([, c]) => c && (c.enabled === false || c.paused === true));
+      if (quiet.length) {
+        console.log('PAUSED (not alerted):');
+        for (const [id, c] of quiet) console.log(`  ${id} - ${c.paused_reason || c.blocker || 'no reason recorded'}`);
+      }
+      return out;
+    }
+  }
   // A paused chain is not a missing run: it is a chain we took off the site on
   // purpose, with the reason written next to it. Alerting on it every morning
   // chases a ghost, and saying nothing hides a decision. So it is skipped here and
@@ -229,7 +294,7 @@ async function send(ev) {
   return { ok: true };
 }
 
-const allEvents = (WATCH ? eventsFromWatch() : [...eventsFromRun(), ...eventsFromStale()]).slice(0, 5);
+const allEvents = (WATCH ? await eventsFromWatch() : [...eventsFromRun(), ...eventsFromStale()]).slice(0, 5);
 // A standing condition is sent once, when it becomes true, and not again while it stays
 // true. data/alert-state.json holds the keys that were true at the last check; a key that
 // is still there is a condition already reported, and a key that has gone is a condition
