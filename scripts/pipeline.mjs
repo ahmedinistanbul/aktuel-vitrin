@@ -311,6 +311,17 @@ function dueToday(chain, now) {
 // own timezone, so the answer depended on where the job ran.
 const IST_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' });
 const istDate = (d = new Date()) => IST_DAY.format(d);
+// The same day as a Date whose UTC fields are the Istanbul wall clock, for the steps that
+// slice .toISOString() to get a day or an ISO week. Re-parsing a localised string gave a
+// day that depended on the box's own timezone: right on a UTC runner, a day out on +03.
+const IST_PARTS = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+const istNow = (d = new Date()) => {
+  const x = new Date(d);
+  if (Number.isNaN(x.getTime())) return new Date(NaN);
+  const p = IST_PARTS.formatToParts(x);
+  const g = (k) => Number((p.find((q) => q.type === k) || {}).value);
+  return new Date(Date.UTC(g('year'), g('month') - 1, g('day'), g('hour'), g('minute'), g('second')));
+};
 const istDow = (d = new Date()) => new Date(`${IST_DAY.format(d)}T12:00:00Z`).getUTCDay();
 // The build's day, decided once. build.mjs runs as five separate processes and each one
 // used to ask the clock itself, so a build that crossed Istanbul midnight published a
@@ -993,7 +1004,7 @@ await step('weekly-snapshot', () => {
   if (DRY || NO_BUILD) return 'skipped';
   const pub = readJson('data/published.json', { offers: [] });
   if (!pub.offers || !pub.offers.length) return 'skipped: nothing published';
-  const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Istanbul' }));
+  const now = istNow();
   const week = isoWeek(now);
   const day = now.toISOString().slice(0, 10);
   const file = `data/history/${week}.json`;
@@ -1034,7 +1045,7 @@ await step('daily-snapshot', () => {
   if (DRY) return 'skipped';
   const pub = readJson('data/published.json', { offers: [] });
   if (!pub.offers || !pub.offers.length) return 'skipped: nothing published';
-  const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Istanbul' }));
+  const now = istNow();
   const day = now.toISOString().slice(0, 10);
   const by = new Map();
   for (const o of pub.offers) {

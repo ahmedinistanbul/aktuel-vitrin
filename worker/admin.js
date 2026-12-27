@@ -143,7 +143,17 @@ const CHAIN_META = [
 
 // A catalogue day is a Turkish calendar day, the same rule the pipeline and
 // /api/ingest-status.json use.
-const istanbul = (d = new Date()) => new Date(d.toLocaleString('en-US', { timeZone: 'Europe/Istanbul' }));
+// The Istanbul wall clock as a Date whose UTC fields carry it, so .toISOString().slice(0, 10)
+// is the Turkish calendar day wherever this runs. Re-parsing a localised string depended on
+// the runtime's own timezone: a worker on UTC was right, a local +03 box was a day out.
+const IST_PARTS = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+const istanbul = (d = new Date()) => {
+  const x = new Date(d);
+  if (Number.isNaN(x.getTime())) return new Date(NaN);
+  const p = IST_PARTS.formatToParts(x);
+  const g = (k) => Number((p.find((q) => q.type === k) || {}).value);
+  return new Date(Date.UTC(g('year'), g('month') - 1, g('day'), g('hour'), g('minute'), g('second')));
+};
 const istDay = (d) => istanbul(d).getDay();
 const istDate = (d) => istanbul(d).toISOString().slice(0, 10);
 

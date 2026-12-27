@@ -39,7 +39,19 @@ const RUN_URL = process.env.GITHUB_REPOSITORY && process.env.GITHUB_RUN_ID
 const read = (p, fallback) => {
   try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return fallback; }
 };
-const ist = (d) => new Date(new Date(d).toLocaleString('en-US', { timeZone: 'Europe/Istanbul' }));
+// A Date whose UTC fields are the Istanbul wall clock, so .toISOString().slice(0, 10) is
+// the Istanbul day on any machine. The old version re-parsed a localised string in the
+// box's own timezone: right on a UTC runner, a day out on a box set to +03, which is why
+// scripts/tests/alertrunning passed locally and failed in CI for the last three hours of
+// every Istanbul day. Read the parts, never re-parse a string.
+const IST_PARTS = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+const ist = (d) => {
+  const x = new Date(d);
+  if (Number.isNaN(x.getTime())) return new Date(NaN);
+  const p = IST_PARTS.formatToParts(x);
+  const g = (k) => Number((p.find((q) => q.type === k) || {}).value);
+  return new Date(Date.UTC(g('year'), g('month') - 1, g('day'), g('hour'), g('minute'), g('second')));
+};
 const istDate = (d = new Date()) => ist(d).toISOString().slice(0, 10);
 const istDow = (d = new Date()) => ist(d).getUTCDay();
 const DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];

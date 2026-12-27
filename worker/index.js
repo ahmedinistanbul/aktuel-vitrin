@@ -19,6 +19,9 @@ import { collectTraffic, collectEvent, trafficSummary, pruneTraffic, Traffic } f
 // requires for a class declared in another file.
 export { Traffic };
 
+// The Istanbul wall clock, read from the parts rather than re-parsed from a localised
+// string: a catalogue day is a Turkish calendar day on every runtime, not on UTC only.
+const IST_PARTS = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
 const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: contact@aktuel-vitrin.pages.dev)';
 const BIM_URL = 'https://www.bim.com.tr/Categories/100/aktuel-urunler.aspx';
 const SOK_URL = 'https://www.sokmarket.com.tr/indirimli-urunler-cms-pl1';
@@ -2075,7 +2078,17 @@ export default {
       // that happened at 02:42 Istanbul as yesterday's and calls the chain overdue.
       // A last_ok_at that will not parse used to throw here and take the whole
       // endpoint down with it. One unreadable timestamp degrades one row instead.
-      const ist = (d) => { try { const x = new Date(d); return Number.isNaN(x.getTime()) ? null : new Date(x.toLocaleString('en-US', { timeZone: 'Europe/Istanbul' })); } catch { return null; } };
+      // Read the Istanbul parts instead of re-parsing a localised string: the old form
+      // returned a day that depended on the runtime's own timezone.
+      const ist = (d) => {
+        try {
+          const x = new Date(d);
+          if (Number.isNaN(x.getTime())) return null;
+          const p = IST_PARTS.formatToParts(x);
+          const g = (k) => Number((p.find((q) => q.type === k) || {}).value);
+          return new Date(Date.UTC(g('year'), g('month') - 1, g('day'), g('hour'), g('minute'), g('second')));
+        } catch { return null; }
+      };
       const now = new Date();
       const dow = ist(now).getUTCDay();
       const today = ist(now).toISOString().slice(0, 10);
