@@ -1,29 +1,5 @@
 {
  "slots": {
-  "2026-12-25:morning": {
-   "slot": "morning",
-   "day": "2026-12-25",
-   "window": {
-    "open": "2026-12-25T03:30:00.000Z",
-    "closes": "2026-12-25T06:00:00.000Z"
-   },
-   "runs": 1,
-   "ok": true,
-   "kind": "ok",
-   "cause": null,
-   "run_id": "51731250001",
-   "runs_detail": [
-    {
-     "id": "51731250001",
-     "conclusion": "success",
-     "created_at": "2026-12-25T05:21:58Z",
-     "started_at": "2026-12-25T05:22:05Z",
-     "updated_at": "2026-12-25T05:53:19Z",
-     "step": null,
-     "error": null
-    }
-   ]
-  },
   "2026-12-26:evening": {
    "slot": "evening",
    "day": "2026-12-26",
@@ -72,6 +48,30 @@
     }
    ]
   },
+  "2026-12-27:evening": {
+   "slot": "evening",
+   "day": "2026-12-27",
+   "window": {
+    "open": "2026-12-27T14:30:00.000Z",
+    "closes": "2026-12-27T17:00:00.000Z"
+   },
+   "runs": 1,
+   "ok": true,
+   "kind": "ok",
+   "cause": null,
+   "run_id": "52128530334",
+   "runs_detail": [
+    {
+     "id": "52128530334",
+     "conclusion": "success",
+     "created_at": "2026-12-27T15:14:46Z",
+     "started_at": "2026-12-27T15:57:27Z",
+     "updated_at": "2026-12-27T16:55:18Z",
+     "step": null,
+     "error": null
+    }
+   ]
+  },
   "2026-12-27:morning": {
    "slot": "morning",
    "day": "2026-12-27",
@@ -97,7 +97,7 @@
    ]
   }
  },
- "updated_at": "2026-12-27T06:58:20.810Z",
+ "updated_at": "2026-12-27T17:33:48.585Z",
  "sent": {
   "slot:2026-12-26:evening": "2026-12-26T17:34:15.351Z",
   "slot:2026-12-26:morning": "2026-12-26T17:34:15.425Z"
