@@ -247,6 +247,12 @@ jobs:
       - name: Store page SEO tests
         run: node scripts/tests/storeseo.test.mjs
 
+      # A shelf question page names the cheapest products that answer it: the contract's
+      # word lists decide which product answers, and the aisle comes from the chat's own
+      # shelf table, so a page cannot name a product the chat would refuse.
+      - name: Question page tests
+        run: node scripts/tests/qapages.test.mjs
+
       # The chat matcher memoised Sets of offer objects and filtered the per-request
       # pool by object identity, so a warm Worker isolate answered the no-match line
       # for every question after the first. This test asks four questions twice in

@@ -70,7 +70,11 @@ const fold = (t) => String(t || '').replace(/[İIıŞşĞğÜüÖöÇç]/g, (c) 
 // "Tavuk Göğsü" is a pudding, "Pirinç Patlağı" is a snack and "Çizi Peynir" is a
 // cracker: matching the word alone filled a grocery basket with all four. Each line
 // says what it is and what it is not, and the size has to be a size a household buys.
-const PLAN_LINES = [
+// Exported for the question pages: a shelf is one rule, and a page that answers
+// "cheapest water" must name the same water the chat's basket names. Two copies of the
+// word lists drifted apart once already (the taxonomy's "kola" filed chocolate bars under
+// drinks), so the pages read this table instead of carrying their own.
+export const PLAN_LINES = [
   { key: 'bread', group: 'bakery', cats: ['bakery'], qty: 8, min: 'day', unit: 'g', need: 3000,
     test: (o) => /ekmek|pide|simit|lavas/.test(fold(o.title)) && !/bruschette|kizartilmis|cubuk|kraker|galeta|burger/.test(fold(o.title)) && (grams(o) >= 200 || pieces(o) >= 2 || (!grams(o) && !pieces(o))) },
   { key: 'egg', group: 'dairy', cats: ['dairy-breakfast'], qty: 4, min: 'day', unit: 'p', need: 15,

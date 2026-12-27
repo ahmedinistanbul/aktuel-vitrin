@@ -22,6 +22,8 @@ import { dedupeSitemapBlocks } from './scripts/sitemap-urls.mjs';
 import { lastReadAt } from './scripts/storepage.mjs';
 import { calendarRows, chainModuleIds, missingModuleLine } from './scripts/chainset.mjs';
 import { topDiscounts, cheapestPerAisle, publishingDays, renderStoreSeo } from './scripts/storeseo.mjs';
+import { pickCheapest, shelfCounts, shelfLineFor } from './scripts/qapages.mjs';
+import { PLAN_LINES } from './worker/basket.js';
 import { buildPriceHistory, deltaFor } from './scripts/pricehistory.mjs';
 import { enrich as enrichOfferRows } from './scripts/offerextras.mjs';
 import { perUnitOf, sameProductElsewhere as sameProductIn, sameLineKey } from './scripts/unitprice.mjs';
@@ -3766,6 +3768,105 @@ ${HEAD_NAV(lang, t)}${NAV_TOGGLE(lang)}</div></header>
 // data/legal.json, and a page that is not in the manifest is not written and not
 // linked. It is an indexable page, so it carries what the SEO gate requires: title,
 // description, canonical, the three hreflang alternates, and one JSON-LD block.
+// ---- the shelf question pages ---------------------------------------------
+// One page per shelf question in data/qa-pages.json, built from the same catalogue as
+// everything else and rebuilt with every run: "cheapest water", "cheapest eggs" and the
+// eight beside them. The question is the search query ("yunus market su fiyatları" is a
+// real one in Search Console), and the answer is the cheapest products that answer it,
+// with the store, the price, the unit price and the date the prices were read.
+//
+// The words that decide which product answers a question live in the contract, not here:
+// a shelf keyword alone put a chocolate egg at the head of the eggs page. The aisle comes
+// from the chat's own shelf table (worker/basket.js), so a page cannot name a product the
+// chat would refuse.
+const QA_PAGES = (() => {
+  try {
+    const list = JSON.parse(readFileSync('data/qa-pages.json', 'utf8'));
+    return Array.isArray(list) ? list.filter((p) => p && p.slug && p.question) : [];
+  } catch (e) {
+    console.error('data/qa-pages.json could not be read (' + e.message + '): no question page is built');
+    return [];
+  }
+})();
+const QA_T = {
+  ar: { cheapest: 'الأرخص', store: 'المتجر', price: 'السعر', unit: 'سعر الوحدة', read: 'آخر قراءة', more: 'أسئلة تانية', all: 'كل العروض', lead: (v) => `${v.n} منتج يجاوب على السؤال ده من كتالوج هذا الأسبوع، أرخصها أولاً${v.date ? `، والأسعار مقروءة في ${v.date}` : ''}.` },
+  en: { cheapest: 'Cheapest', store: 'Store', price: 'Price', unit: 'Unit price', read: 'Last read', more: 'More questions', all: 'All offers', lead: (v) => `${v.n} products answer this question in this week's catalogue, cheapest first${v.date ? `, prices read on ${v.date}` : ''}.` },
+  tr: { cheapest: 'En ucuz', store: 'Mağaza', price: 'Fiyat', unit: 'Birim fiyat', read: 'Son okuma', more: 'Diğer sorular', all: 'Tüm fırsatlar', lead: (v) => `Bu haftanın kataloğunda bu soruyu ${v.n} ürün yanıtlıyor, en ucuzu başta${v.date ? `, fiyatlar ${v.date} tarihinde okundu` : ''}.` },
+  ru: { cheapest: 'Самое дешёвое', store: 'Магазин', price: 'Цена', unit: 'Цена за единицу', read: 'Последнее чтение', more: 'Другие вопросы', all: 'Все предложения', lead: (v) => `В каталоге этой недели на этот вопрос отвечают ${v.n} товаров, самые дешёвые сверху${v.date ? `, цены прочитаны ${v.date}` : ''}.` },
+  de: { cheapest: 'Am günstigsten', store: 'Markt', price: 'Preis', unit: 'Grundpreis', read: 'Letzte Lesung', more: 'Weitere Fragen', all: 'Alle Angebote', lead: (v) => `Im Katalog dieser Woche beantworten ${v.n} Produkte diese Frage, das günstigste zuerst${v.date ? `, Preise gelesen am ${v.date}` : ''}.` },
+  fr: { cheapest: 'Le moins cher', store: 'Magasin', price: 'Prix', unit: 'Prix au kilo', read: 'Dernière lecture', more: 'Autres questions', all: 'Toutes les offres', lead: (v) => `Dans le catalogue de cette semaine, ${v.n} produits répondent à cette question, le moins cher d'abord${v.date ? `, prix lus le ${v.date}` : ''}.` },
+  es: { cheapest: 'Lo más barato', store: 'Tienda', price: 'Precio', unit: 'Precio por unidad', read: 'Última lectura', more: 'Más preguntas', all: 'Todas las ofertas', lead: (v) => `En el catálogo de esta semana ${v.n} productos responden a esta pregunta, el más barato primero${v.date ? `, precios leídos el ${v.date}` : ''}.` },
+  fa: { cheapest: 'ارزان‌ترین', store: 'فروشگاه', price: 'قیمت', unit: 'قیمت واحد', read: 'آخرین خوانش', more: 'پرسش‌های دیگر', all: 'همه پیشنهادها', lead: (v) => `در کاتالوگ این هفته ${v.n} محصول به این پرسش پاسخ می‌دهند، ارزان‌ترین اول${v.date ? `، قیمت‌ها در ${v.date} خوانده شد` : ''}.` },
+  ur: { cheapest: 'سب سے سستا', store: 'دکان', price: 'قیمت', unit: 'فی وحدت قیمت', read: 'آخری قراءت', more: 'مزید سوالات', all: 'تمام پیشکشیں', lead: (v) => `اس ہفتے کے کیٹلاگ میں ${v.n} مصنوعات اس سوال کا جواب دیتی ہیں، سب سے سستا پہلے${v.date ? `، قیمتیں ${v.date} کو پڑھی گئیں` : ''}۔` },
+};
+const qaUrl = (lang, slug) => SITE + '/' + (lang === 'ar' ? '' : lang + '/') + 'qa/' + slug + '/';
+function qaRows(page) {
+  const line = shelfLineFor(page, PLAN_LINES);
+  const cats = line && line.cats && line.cats.length ? line.cats : null;
+  const pool = cats ? data.offers.filter((o) => cats.includes(o.category)) : data.offers;
+  return { rows: pickCheapest(pool, page, 24, null), matching: shelfCounts(pool, page, null).matching };
+}
+function pageQa(lang, page) {
+  // offerPath2 is declared below the file-writing loop, so a call to it from here would
+  // read a const before it exists. The address it returns is the plain one.
+  const offerHref = (id) => '/offer/' + id + '/';
+  const t = T[lang];
+  const T2 = QA_T[lang] || QA_T.en;
+  const here = qaUrl(lang, page.slug);
+  const { rows, matching } = qaRows(page);
+  const at = readAtOf(rows[0] && rows[0].store);
+  const date = at ? fmtDate(String(at).slice(0, 10), lang) : '';
+  const question = page.question[lang] || page.question.en || page.slug;
+  const lead = T2.lead({ n: countTR(matching), date });
+  const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(qaUrl(l, page.slug))}">`).join('\n')
+    + `\n<link rel="alternate" hreflang="x-default" href="${esc(qaUrl('ar', page.slug))}">`;
+  const list = rows.map((o, i) => {
+    const per = perUnitOf(o);
+    const st = storeMeta(o.store);
+    return `<tr><td class="num">${countTR(i + 1)}</td><td><a href="${esc(offerHref(o.id))}">${esc(o.title)}</a></td><td><a href="${esc(pathFor({ kind: 'store', store: o.store }, lang))}">${esc(st.name)}</a></td><td class="num">${esc(money(o.price, lang))}</td><td class="num">${per ? esc(unitLine(per, lang)) : '-'}</td></tr>`;
+  }).join('');
+  const others = QA_PAGES.filter((q) => q.slug !== page.slug)
+    .map((q) => `<li><a href="${esc(qaUrl(lang, q.slug))}">${esc(q.question[lang] || q.question.en || q.slug)}</a></li>`).join('');
+  const body = `<p>${esc(lead)}</p>
+<table class="qatable"><thead><tr><th>#</th><th>${esc(t.allOffers)}</th><th>${esc(T2.store)}</th><th>${esc(T2.price)}</th><th>${esc(T2.unit)}</th></tr></thead><tbody>${list}</tbody></table>
+<section><h2>${esc(T2.more)}</h2><ul class="seolist">${others}</ul></section>`;
+  return `<!doctype html>
+<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-build="${ASSET_V}" data-generated="${BUILT_AT}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(question)} — ${esc(BRAND[lang])}</title>
+<meta name="description" content="${esc(lead)}">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(question)} — ${esc(BRAND[lang])}">
+<meta property="og:description" content="${esc(lead)}">
+<meta property="og:url" content="${esc(here)}">
+<meta property="og:site_name" content="${esc(BRAND[lang])}">
+<meta property="og:image" content="${SITE}/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="${esc(here)}">
+${alts}
+${ICON_LINKS}
+<link rel="stylesheet" href="${asset('app.css')}">
+<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList', name: question, url: here, inLanguage: lang, numberOfItems: rows.length, itemListElement: rows.slice(0, 20).map((o, i) => ({ '@type': 'ListItem', position: i + 1, name: o.title, url: SITE + offerHref(o.id) })) })}</script>
+</head>
+<body data-lang="${lang}">
+<header class="site-head"><div class="wrap head-in"><a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang])}</a>
+${HEAD_NAV(lang, t)}${NAV_TOGGLE(lang)}</div></header>
+<main class="wrap legal" id="main">
+<h1>${esc(question)}</h1>
+${body}
+<p class="backlink"><a href="${esc(pathFor({ kind: 'home' }, lang))}">${esc(T2.all)}</a></p>
+</main>
+<footer class="site-foot"><div class="wrap foot-in">
+  <div><h2>${esc(t.sources)}</h2><ul>${ACTIVE_STORES().map((st) => `<li><a href="${esc(st.url)}" target="_blank" rel="noopener nofollow">${esc(st.name)}</a></li>`).join('')}</ul></div>
+  <div><h2>${esc(t.updated)}</h2><p>${esc(updatedLabel(lang))} · ${esc(t.lastChecked)}</p><p class="small">${esc(t.disclaimer)}</p></div>
+  ${legalLinks(lang)}
+</div></footer>
+</body></html>`;
+}
+
 function pageLegal(lang, page) {
   const t = T[lang];
   const route = { kind: 'legal', slug: page.slug };
@@ -4556,6 +4657,13 @@ for (const lang of LANGS) {
     const target = 'dist/' + (lang === 'ar' ? '' : lang + '/') + lp.slug + '/index.html';
     mkdirSync('dist/' + (lang === 'ar' ? '' : lang + '/') + lp.slug, { recursive: true });
     writeFileSync(target, pageLegal(lang, lp));
+  }
+  // The question pages sit beside the legal ones: same shell, same head, one file per
+  // question per language (ten questions, nine languages, ninety files).
+  for (const qa of QA_PAGES) {
+    const dir = 'dist/' + (lang === 'ar' ? '' : lang + '/') + 'qa/' + qa.slug;
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(dir + '/index.html', pageQa(lang, qa));
   }
 }
 
@@ -7129,6 +7237,18 @@ for (const route of routes) {
       const alts = LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${catUrl(x, slug)}"/>`).join('\n')
         + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${catUrl('ar', slug)}"/>`;
       allUrls.push(`  <url>\n    <loc>${catUrl(l, slug)}</loc>\n    <lastmod>${lm}</lastmod>\n${alts}\n  </url>`);
+    }
+  }
+}
+// The shelf question pages: ten questions, the four languages the sitemap lists, each
+// entry carrying the same nine alternates as every other page on the site.
+{
+  const lm = data.generated_at.slice(0, 10);
+  for (const qa of QA_PAGES) {
+    const alts = LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${qaUrl(x, qa.slug)}"/>`).join('\n')
+      + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${qaUrl('ar', qa.slug)}"/>`;
+    for (const l of SITEMAP_LANGS) {
+      allUrls.push(`  <url>\n    <loc>${qaUrl(l, qa.slug)}</loc>\n    <lastmod>${lm}</lastmod>\n${alts}\n  </url>`);
     }
   }
 }
