@@ -226,12 +226,14 @@ jobs:
       - name: Every language carries every note
         run: node scripts/tests/langcoverage.test.mjs
 
-      # A chain registered in data/chains.json with no reader module can never publish,
-      # and the calendar must not link the store page it does not have.
-      - name: Chain days and calendar rows
-        run: |
-          node scripts/tests/chaindays.test.mjs
-          node scripts/tests/calendarrows.test.mjs
+      # The calendar may only link a chain this build published offers for.
+      #
+      # The chain-days check (a chain in data/chains.json with no reader module) runs in
+      # pipeline.yml, not here: a push that registers a chain and the push that lands its
+      # reader are two commits, and CI would be red between them with nothing to act on.
+      # A missing reader blocks a publish, so the pipeline is where it belongs.
+      - name: Calendar row tests
+        run: node scripts/tests/calendarrows.test.mjs
 
       # Pages after the first are drawn by functions/_proto.js, not by the build: the
       # row shape, the picture fallback and the stylesheet that styles them.
