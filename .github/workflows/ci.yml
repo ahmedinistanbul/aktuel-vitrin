@@ -139,6 +139,12 @@ jobs:
       - name: The watchdog waits for a run in flight
         run: node scripts/tests/alertrunning.test.mjs
 
+      # A test nobody runs is a dead sheet. chatlangs was written for the chat's language
+      # tables and never wired in, so it failed on main for a day without anything going
+      # red. Every language the site publishes has to reach every table that answers.
+      - name: Every chat table answers in every language
+        run: node scripts/tests/chatlangs.test.mjs
+
       # The alert path answers ?q= from the index files the build writes. It mails a
       # shopper, so it is tested against a fake index rather than by hand: the deployed
       # worker once answered "milk" with 63 rows of hair mask and a lipgloss first.

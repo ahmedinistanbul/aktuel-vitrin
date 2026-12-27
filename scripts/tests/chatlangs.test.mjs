@@ -37,15 +37,18 @@ for (const file of FILES) {
 check('a shopper-facing table was found in every file', tables >= 10, true);
 check('every table that answers in ar/en/tr answers in the five new languages too', holes, []);
 
-// The whitelists are what let a language through at all. The ask endpoint names all
-// nine; the basket form names the five new ones and still has no Russian - a gap that
-// predates this work and is reported rather than papered over here.
+// The whitelists are what let a language through at all. Both endpoints name all nine
+// now: the basket form used to stop at the five new languages with no Russian, and when
+// it was widened this expectation was left behind, so the test failed on main while the
+// code was right. It is pinned to the intent - every whitelist the chat has names every
+// language the site publishes - rather than to the number of lists that happened to
+// exist on the day it was written.
 {
   const index = readFileSync('worker/index.js', 'utf8');
   const lists = index.match(/\['ar', 'en', 'tr'[^\]]*\]/g) || [];
   check('both chat endpoints carry a language whitelist', lists.length, 2);
-  check('one of them names all nine languages',
-    lists.filter((l) => ['ru', ...NEW].every((x) => l.includes("'" + x + "'"))).length, 1);
+  check('every whitelist names all nine languages',
+    lists.filter((l) => ['ru', ...NEW].every((x) => l.includes("'" + x + "'"))).length, lists.length);
   check('both of them name the five new languages',
     lists.filter((l) => NEW.every((x) => l.includes("'" + x + "'"))).length, 2);
 }
