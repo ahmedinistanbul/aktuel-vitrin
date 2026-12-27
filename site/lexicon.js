@@ -284,6 +284,21 @@
     return score + (offer.discount_pct || 0) / 100;
   }
 
-  return { norm: norm, tokens: tokens, sameToken: sameToken, hasToken: hasToken, isStop: isStop, lexiconKeywords: lexiconKeywords, expandQuery: lexiconKeywords, scoreOffer: scoreOffer, LEX: LEX };
+  // Product words shorter than the three-letter floor the chat's word picker applies.
+  // Turkish says water as "su" and meat as "et": under a bare floor, "su" produced no
+  // content word at all and the chat answered "what should I find for you?" while
+  // "water" answered 58 offers. The floor stays for everything else, so "ne", "de" and
+  // "ya" are still dropped; a two-letter word earns its place only by being a product
+  // name the lexicon already knows.
+  var SHORT_PRODUCTS = {};
+  LEX.forEach(function (e) {
+    [].concat(e.q || [], e.tr || []).forEach(function (w) {
+      var t = norm(w);
+      if (t.length === 2 && t.indexOf(' ') < 0) SHORT_PRODUCTS[t] = 1;
+    });
+  });
+  function isShortProduct(t) { return !!SHORT_PRODUCTS[norm(String(t || ''))]; }
+
+  return { norm: norm, tokens: tokens, sameToken: sameToken, hasToken: hasToken, isStop: isStop, isShortProduct: isShortProduct, lexiconKeywords: lexiconKeywords, expandQuery: lexiconKeywords, scoreOffer: scoreOffer, LEX: LEX };
 });
 

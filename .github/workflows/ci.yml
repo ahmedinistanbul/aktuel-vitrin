@@ -79,6 +79,12 @@ jobs:
       - name: Basket intent tests
         run: node scripts/tests/basketintent.test.mjs
 
+      # "su" is water and "et" is meat: a two-letter product word has to survive the
+      # three-letter floor the chat's word picker applies, or the answer is a question
+      # back instead of the shelf.
+      - name: Short product word tests
+        run: node scripts/tests/shortword.test.mjs
+
       # The sitemap dedupe at the size it runs: a spread of 197,579 blocks is a stack the
       # engine will not hold, and that took a real run down after every gate had passed.
       - name: Sitemap dedupe tests

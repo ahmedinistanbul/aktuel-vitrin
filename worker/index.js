@@ -7,7 +7,7 @@ import { bimTabGroups, parseBimCatalog, parseSokList, sokProductLinks, parseTrDa
 import { SOK_CATEGORY_IDS, classifyBim } from '../pipeline/taxonomy.mjs';
 import { buildBasket, readIntent, writeSummary, fallbackSummary, parseIntentLocal, parsePeople, looksLikeBasket } from './basket.js';
 import { describeBatch, ask, offersFromPacked, IDX_POINTER, STORE_NAME, loadShelves, loadShelfIds, shelfFor, shelfPool, PRICE_LINE, moneyFor } from './assistant.js';
-import { LEX, norm, isStop, tokens } from './lexicon.js';
+import { LEX, norm, isStop, isShortProduct, tokens } from './lexicon.js';
 import { MODEL as MODEL_FOR_DEBUG, textOf } from './basket.js';
 // Price alerts: the store/confirm/stop/send routes and the outbox the pipeline fills.
 import { handleAlerts, handleAdminAlerts, sendOutbox } from './alerts.js';
@@ -289,7 +289,8 @@ function smallTalk(question, lang) {
 const QUESTION_WORDS = new Set(['ايه', 'إيه', 'فين', 'كام', 'مين', 'هو', 'هي', 'يا', 'هل', 'ازاي', 'إزاي',
   'ليه', 'امتى', 'إمتى', 'انهي', 'أنهي', 'عايز', 'عاوز', 'عايزة', 'محتاج', 'محتاجة', 'ممكن', 'عندك', 'عندكم',
   'فيه', 'بقولك', 'لو', 'سمحت', 'what', 'which', 'where', 'how', 'much', 'many', 'the', 'any', 'have']);
-const words0 = (q) => (FOLD_W(q).split(' ').find((w) => w.length >= 3 && !STOP.has(w) && !isStop(w) && !QUESTION_WORDS.has(w)) || '');
+// A two-letter product word ("su", "et") counts as a content word; see isShortProduct.
+const words0 = (q) => (FOLD_W(q).split(' ').find((w) => (w.length >= 3 || isShortProduct(w)) && !STOP.has(w) && !isStop(w) && !QUESTION_WORDS.has(w)) || '');
 // Four words or a question mark is a sentence, not a search word.
 const looksLikeQuestion = (q) => /[?؟]/.test(q) || String(q).trim().split(/\s+/).length >= 4;
 
@@ -713,7 +714,7 @@ async function loadChatFor(env, question) {
   // A greeting word is never a product: "هاي، سعر الحليب كام" searched for "هاي الحليب"
   // and labelled the milk list with the hello. It is dropped here, after the small-talk
   // check has already answered a message that was only a greeting.
-  const words = [...new Set(FOLD_W(question).split(' ').filter((w) => !STOP.has(w) && !isStop(w) && !HELLO_W.has(w) && (w.length >= 3 || (w.length === 2 && /[\u0600-\u06FF]/.test(w)))))].slice(0, 5);
+  const words = [...new Set(FOLD_W(question).split(' ').filter((w) => !STOP.has(w) && !isStop(w) && !HELLO_W.has(w) && (w.length >= 3 || (w.length === 2 && (/[\u0600-\u06FF]/.test(w) || isShortProduct(w))))))].slice(0, 5);
   // Nothing but question words ("ازاي اشتري"): that is not a missing index, and the
   // caller must not answer "the catalogue is refreshing" for it.
   if (!words.length) {

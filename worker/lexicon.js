@@ -7,6 +7,7 @@ export const tokens = L.tokens;
 export const sameToken = L.sameToken;
 export const hasToken = L.hasToken;
 export const isStop = L.isStop;
+export const isShortProduct = L.isShortProduct;
 export const lexiconKeywords = L.lexiconKeywords;
 export const LEX = L.LEX;
 
