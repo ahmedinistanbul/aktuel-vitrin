@@ -1248,13 +1248,22 @@ await step('chain-floors', () => {
   // Yesterday's rows only: today is never part of its own floor, or a chain that fell to
   // half its catalogue would set the floor to that half and pass itself.
   const prevRows = (hist.rows || []).filter((r) => r.day !== day);
-  const { floors, fails } = evaluateFloors(prevRows, today);
+  // One chain at a time, with a sentence: data/drop-allow.json is the owner's own list of
+  // chains whose drop is a real contraction rather than a broken read. A chain in it
+  // publishes its smaller catalogue and the run line says which chain and why; every
+  // other chain is judged exactly as before. There is no catalogue-wide form of this.
+  const allowFile = readJson('data/drop-allow.json', {});
+  const allowed = Object.fromEntries(Object.entries(allowFile.chains || {})
+    .filter(([, v]) => v && v.reason && v.checked_at)
+    .map(([k, v]) => [k, `${v.reason} (checked ${v.checked_at})`]));
+  const { floors, fails, allowedToday } = evaluateFloors(prevRows, today, { allowed });
   const keep = [...prevRows, { day, counts: today }].slice(-7);
   // The floors live in the repo, written every build, so the number is visible rather
   // than recomputed in someone's head.
   writeJson('data/chain-floors.json', { at: new Date().toISOString(), floor_pct: 80, rows: keep, floors });
   if (fails.length) throw new Error('chain below 80% of its own working-day floor - ' + fails.join(' | '));
-  return `floors written for ${Object.keys(floors).length} chains, judged against ${prevRows.length} previous days`;
+  const allowedLine = allowedToday.length ? ` | allowed to drop: ${allowedToday.join(' | ')}` : '';
+  return `floors written for ${Object.keys(floors).length} chains, judged against ${prevRows.length} previous days${allowedLine}`;
 });
 
 await step('publish-guard', () => {

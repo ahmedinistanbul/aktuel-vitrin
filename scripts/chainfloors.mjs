@@ -23,11 +23,18 @@ export const MIN_WORKING_DAYS = 3;
 // `rows` are the days BEFORE today. Today is never part of its own floor: a chain that
 // falls to half its catalogue would otherwise set the floor to that half and pass itself,
 // which is the exact failure this rule exists to catch (caught by the test, 23 Dec 2026).
+// A chain can shrink for real reasons that are not a broken read, and the owner decides
+// those one chain at a time: `allowed` maps a chain to the sentence that says why, and a
+// chain in it passes the floor while being named in the run line. It is not a switch
+// anybody can flip for the whole catalogue - there is no global form of it, and a chain
+// with no sentence in the file is judged exactly as before.
 export function evaluateFloors(rows, today, opts = {}) {
   const pct = opts.pct ?? FLOOR_PCT;
   const minDays = opts.minWorkingDays ?? MIN_WORKING_DAYS;
+  const allowed = opts.allowed || {};
   const floors = {};
   const fails = [];
+  const allowedToday = [];
   for (const [chain, n] of Object.entries(today)) {
     const series = rows.map((r) => (r.counts || {})[chain] || 0);
     const worked = series.filter((x) => x > 0);
@@ -35,8 +42,10 @@ export function evaluateFloors(rows, today, opts = {}) {
     if (worked.length < minDays) continue;
     const floor = floors[chain];
     if (n < (floor * pct) / 100) {
-      fails.push(`${chain}: ${n} today, floor ${floor} over ${worked.length} working days, last ${series.length} days ${series.join(' ')}`);
+      const line = `${chain}: ${n} today, floor ${floor} over ${worked.length} working days, last ${series.length} days ${series.join(' ')}`;
+      if (allowed[chain]) allowedToday.push(`${line} - allowed: ${allowed[chain]}`);
+      else fails.push(line);
     }
   }
-  return { floors, fails };
+  return { floors, fails, allowedToday };
 }

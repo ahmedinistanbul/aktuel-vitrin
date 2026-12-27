@@ -55,3 +55,26 @@ const days = (counts) => counts.map((c, i) => ({ day: `2026-12-${String(17 + i).
 }
 
 console.log('chainfloors: 6 cases pass');
+
+// The owner's one-chain exception, 27 Dec 2026: macrocenter's read really did shrink, and
+// the 549 publish instead of the run holding the 19 Dec copy. The exception is per chain
+// and needs a sentence; it cannot cover the catalogue.
+{
+  const before = days([{ macrocenter: 943, bim: 300 }, { macrocenter: 943, bim: 300 }, { macrocenter: 943, bim: 300 }]);
+  const bare = evaluateFloors(before, { macrocenter: 549, bim: 300 });
+  assert.equal(bare.fails.length, 1, 'without the exception the drop still fails the run');
+
+  const allowed = evaluateFloors(before, { macrocenter: 549, bim: 300 }, { allowed: { macrocenter: 'real contraction (checked 2026-12-27)' } });
+  assert.equal(allowed.fails.length, 0, 'the named chain publishes');
+  assert.equal(allowed.allowedToday.length, 1, 'and is named once in the run line');
+  assert.match(allowed.allowedToday[0], /macrocenter: 549 today, floor 943/, 'with its numbers');
+  assert.match(allowed.allowedToday[0], /allowed: real contraction/, 'and its reason');
+
+  const otherBroke = evaluateFloors(before, { macrocenter: 549, bim: 10 }, { allowed: { macrocenter: 'real contraction (checked 2026-12-27)' } });
+  assert.equal(otherBroke.fails.length, 1, 'another chain falling is still a failure');
+  assert.match(otherBroke.fails[0], /^bim: 10 today/, 'and the failing chain is the one named');
+
+  // An entry with no reason or no date is not an exception: the sentence is the point.
+  const noReason = evaluateFloors(before, { macrocenter: 549, bim: 300 }, { allowed: { macrocenter: '' } });
+  assert.equal(noReason.fails.length, 1, 'an exception without a reason does not apply');
+}
