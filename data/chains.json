@@ -231,7 +231,7 @@
   "enabled": true,
   "comparison": "unread",
   "paused": true,
-  "paused_reason": "paused 24 Dec 2026: the flyer now in circulation is priced wholesale and +KDV, so its rows are not retail prices. Off the site until Metro publishes a retail flyer again.",
+  "paused_reason": "paused 24 Dec 2026, re-checked 27 Dec 2026: what Metro has in circulation is one wholesale New Year basket (Yılbaşı Sepeti, 22-31 Aralık 2026, 1.349,90 TL KDV dahil, 85.000 adet, 27 ürün), not a retail flyer with shelf prices. Metro comes back the day a retail flyer with shelf prices is published.",
   "file_fed": true,
   "min_products": 8,
   "source": "https://brosurler.metro-tr.com/",
