@@ -371,6 +371,14 @@ jobs:
       # the moment the platform read them. This reads those into data/market.json, which
       # the build merges like any other read, before the pipeline runs so today's build
       # carries them. Non-fatal: a bad minute at the platform leaves the last good file.
+      # A data row may only name a picture the build really writes. The build writes one
+      # file per key in data/<chain>-images.json, so a row pointing at any other name is a
+      # dead link on a built page - and the visitor gate fails the whole run for it, after
+      # the build. On 27 Dec that was 31 dead /assets paths at the end of 43 minutes; this
+      # reads the same fact off the data files in half a second, before anything is read.
+      - name: Picture references
+        run: python3 scripts/check-image-refs.py
+
       - name: Hakmar shelf prices from Market Fiyati (non-fatal)
         if: steps.guard.outputs.skip != 'true'
         continue-on-error: true
