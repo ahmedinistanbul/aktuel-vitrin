@@ -247,6 +247,13 @@ jobs:
       - name: Store page SEO tests
         run: node scripts/tests/storeseo.test.mjs
 
+      # A brand page exists in four languages and the five top-only languages do not
+      # build it, so its language switcher and its hreflang block must name only the
+      # four. This test pins the shared predicate; it sat on main failing because the
+      # build learned about catalogue archives and the test did not, and nothing ran it.
+      - name: Brand link tests
+        run: node scripts/tests/brandlinks.test.mjs
+
       # A shelf question page names the cheapest products that answer it: the contract's
       # word lists decide which product answers, and the aisle comes from the chat's own
       # shelf table, so a page cannot name a product the chat would refuse.

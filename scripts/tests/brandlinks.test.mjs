@@ -16,12 +16,14 @@ const check = (name, got, want) => { assert.deepEqual(got, want, name); pass++; 
 
 const build = readFileSync('build.mjs', 'utf8');
 
+// A catalogue archive page is filtered the same way a brand page is: it is a deep page
+// too, and the five top-only languages do not build it. The pattern accepts both.
 check('the brand route is filtered by the page predicate in the page shell',
-  /const pageLangs = route\.kind === 'compare' \? COMPARE_LANGS\s*\n\s*: route\.kind === 'brand' \? LANGS\.filter\(\(l\) => writesPage\(l, route\)\)/.test(build), true);
+  /const pageLangs = route\.kind === 'compare' \? COMPARE_LANGS\s*\n\s*: route\.kind === 'brand'( \|\| route\.kind === 'catalog')? \? LANGS\.filter\(\(l\) => writesPage\(l, route\)\)/.test(build), true);
 check('and the same list drives the page hreflang block',
   /const alts = pageLangs\.map\(\(l\) => `<link rel="alternate" hreflang=/.test(build), true);
 
-const sitemapFilters = build.match(/const langs = route\.kind === 'compare' \? COMPARE_LANGS\s*\n\s*: route\.kind === 'brand' \? LANGS\.filter\(\(l\) => writesPage\(l, route\)\)/g) || [];
+const sitemapFilters = build.match(/const langs = route\.kind === 'compare' \? COMPARE_LANGS\s*\n\s*: route\.kind === 'brand'( \|\| route\.kind === 'catalog')? \? LANGS\.filter\(\(l\) => writesPage\(l, route\)\)/g) || [];
 check('every sitemap writer filters brand alternates the same way', sitemapFilters.length >= 1, true);
 
 check('the five top-only languages are the ones a brand page is not built in',
