@@ -69,10 +69,21 @@ check('بسمتي opens the basmati shelf', by.get('بسمتي').n, (index.get('
 // The same shelf the English word opens, whatever it holds: a literal here failed the
 // 07:30 run the day A101 published one more basmati, and the literal was never the rule.
 check('and that shelf is the one the English query returns', by.get('بسمتي').n, (index.get('basmati') || new Set()).size);
-check('كيتشب opens the ketchup shelf', by.get('كيتشب').n >= 40, true);
+// A literal count in this file is not the rule, and it stops the whole pipeline: the
+// cola shelf held 40 offers on 26 Dec and 39 on 27 Dec, and two runs died at "Synonym
+// tests" - before any build, with Vestel and Arçelik waiting - over one can of cola.
+// What each row promises is the shelf its `to` key opens, so each is pinned to that
+// shelf's own size, and a shelf too small to be a real shelf still fails here.
+const shelfOf = (key) => (index.get(fold(key)) || new Set()).size;
+check('the ketchup shelf is a real shelf', shelfOf('ketçap') >= 20, true);
+check('كيتشب opens the ketchup shelf', by.get('كيتشب').n, shelfOf('ketçap'));
+check('the sausage shelf is a real shelf', shelfOf('sosis') >= 20, true);
+check('هوت دوج opens a sausage shelf', by.get('هوت دوج').n, shelfOf('sosis'));
+check('the cola shelf is a real shelf', shelfOf('cola') >= 20, true);
+check('كوكاكولا opens the cola shelf', by.get('كوكاكولا').n, shelfOf('cola'));
+check('the shampoo shelf is a real shelf', shelfOf('şampuan') >= 200, true);
+check('شامبو still opens the shampoo shelf', by.get('شامبو').n, shelfOf('şampuan'));
 check('معجون اسنان opens the toothpaste shelf through its two words', by.get('معجون اسنان').n >= 100, true);
-check('هوت دوج opens a sausage shelf', by.get('هوت دوج').n >= 30, true);
-check('كوكاكولا opens the cola shelf', by.get('كوكاكولا').n >= 40, true);
 check('حلاوة طحينية opens the whole helva shelf, and the row says why',
   by.get('حلاوة طحينية').n, (index.get('helva') || new Set()).size);
 check('the helva row carries its reason', /tahin/i.test(by.get('حلاوة طحينية').why), true);
