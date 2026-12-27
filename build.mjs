@@ -2833,8 +2833,53 @@ const NAV_TOGGLE = (lang) => `<button class="navtoggle" type="button" aria-expan
 // phone on a 404 page or a product page is not offered a shorter list than a phone
 // on the home page: the stores, the baskets, the best deals, the drops page when it
 // is live, the price index, the catalogue calendar, the list and search.
+// A page that answers "this week's catalogues" or "the cheapest chain per aisle" is
+// only worth writing when there is an answer. With no source read and no aisle holding
+// five chains, the route does not exist at all: no file, no sitemap entry, no link in
+// the menu. A page with a title and an empty body is worse than a 404, and a 404 that
+// nothing links to costs nothing.
+const AKTUEL_READY = () => (data.sources || []).some((x) => x && (x.offers || 0) > 0 && x.status === 'ok');
+let CHEAP_ROWS_CACHE = null;
+const cheapestRows = () => {
+  if (CHEAP_ROWS_CACHE) return CHEAP_ROWS_CACHE;
+  const basisOf = (u) => (u === '100g' || u === 'kg' ? 'kg' : u === '100ml' || u === 'L' ? 'L' : u === 'adet' ? 'adet' : null);
+  const multOf = (u) => (u === '100g' || u === '100ml' ? 10 : 1);
+  const out = [];
+  const catSlugs = [...new Set(data.offers.map((o) => o.category).filter(Boolean))];
+  for (const slug of catSlugs) {
+    const inCat = data.offers.filter((o) => o.category === slug && o.unit_price && Number(o.unit_price.value) > 0);
+    if (!inCat.length) continue;
+    const byBasis = new Map();
+    for (const o of inCat) {
+      const b = basisOf(o.unit_price.unit);
+      if (!b) continue;
+      byBasis.set(b, (byBasis.get(b) || 0) + 1);
+    }
+    if (!byBasis.size) continue;
+    // One basis per aisle: a kilo average is never compared against a litre average.
+    const basis = [...byBasis.entries()].sort((a, b) => b[1] - a[1])[0][0];
+    const perStore = new Map();
+    for (const o of inCat) {
+      if (basisOf(o.unit_price.unit) !== basis) continue;
+      const v = Number(o.unit_price.value) * multOf(o.unit_price.unit);
+      if (!(v > 0)) continue;
+      const acc = perStore.get(o.store) || { sum: 0, n: 0 };
+      acc.sum += v; acc.n++;
+      perStore.set(o.store, acc);
+    }
+    const ranked = [...perStore.entries()]
+      .filter(([, a]) => a.n >= 10)
+      .map(([store, a]) => ({ store, avg: a.sum / a.n, n: a.n }))
+      .sort((a, b) => a.avg - b.avg);
+    if (ranked.length < 5) continue;
+    out.push({ slug, basis, chains: ranked.length, win: ranked[0] });
+  }
+  CHEAP_ROWS_CACHE = out;
+  return out;
+};
+
 const STORE_LINKS = (lang) => ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('');
-const PAGE_LINKS = (lang, t) => `<a href="${esc(pathFor({ kind: 'aktuel' }, lang))}">${esc((AKTUEL_T[lang] || AKTUEL_T.en).nav)}</a><a href="${esc(pathFor({ kind: 'stores' }, lang))}">${esc(t.allStores)}</a>${COMPARE_BY_SLUG.size ? `<a href="${esc(pathFor({ kind: 'compareHub' }, lang))}">${esc((COMPARE_T[lang] || COMPARE_T.en).title)}</a>` : ''}<a href="${esc(pathFor({ kind: 'baskets' }, lang))}">${esc(t.baskets)}</a><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a>${dropsReady() ? `<a href="${esc(pathFor({ kind: 'drops' }, lang))}">${esc((DROPS_T[lang] || DROPS_T.en).name)}</a>` : ''}<a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a>`;
+const PAGE_LINKS = (lang, t) => `${AKTUEL_READY() ? `<a href="${esc(pathFor({ kind: 'aktuel' }, lang))}">${esc((AKTUEL_T[lang] || AKTUEL_T.en).nav)}</a>` : ''}${cheapestRows().length ? `<a href="${esc(pathFor({ kind: 'cheapest' }, lang))}">${esc((CHEAP_PAGE[lang] || CHEAP_PAGE.en).nav)}</a>` : ''}<a href="${esc(pathFor({ kind: 'stores' }, lang))}">${esc(t.allStores)}</a>${COMPARE_BY_SLUG.size ? `<a href="${esc(pathFor({ kind: 'compareHub' }, lang))}">${esc((COMPARE_T[lang] || COMPARE_T.en).title)}</a>` : ''}<a href="${esc(pathFor({ kind: 'baskets' }, lang))}">${esc(t.baskets)}</a><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a>${dropsReady() ? `<a href="${esc(pathFor({ kind: 'drops' }, lang))}">${esc((DROPS_T[lang] || DROPS_T.en).name)}</a>` : ''}<a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a>`;
 // The header row has 1132px of usable width at the widest breakpoint, and the
 // store names differ a lot in length (Şok against Happy Center). The row used to
 // take all twenty stores and ran past the edge: on the live home page the last
@@ -3507,7 +3552,7 @@ const compareGroupOf = (offer) => {
 // arbitrary query, so these are the queries that get a real, server-rendered, linkable
 // page: the ones the chains' own titles say people are buying.
 const SEARCH_TERMS = topTerms(data.offers, { limit: 40 });
-const routes = [{ kind: 'home' }, { kind: 'stores' }, { kind: 'aktuel' }, { kind: 'cheapest' }, { kind: 'calendar' }, { kind: 'list' }, { kind: 'searchIndex' }, { kind: 'monthly' }, { kind: 'best' }, ...(dropsReady() ? [{ kind: 'drops' }] : []), { kind: 'baskets' }];
+const routes = [{ kind: 'home' }, { kind: 'stores' }, ...(AKTUEL_READY() ? [{ kind: 'aktuel' }] : []), ...(cheapestRows().length ? [{ kind: 'cheapest' }] : []), { kind: 'calendar' }, { kind: 'list' }, { kind: 'searchIndex' }, { kind: 'monthly' }, { kind: 'best' }, ...(dropsReady() ? [{ kind: 'drops' }] : []), { kind: 'baskets' }];
 for (const lp of LEGAL_PAGES) routes.push({ kind: 'legal', slug: lp.slug });
 // A comparison page per group that two chains actually sell. Not in the sitemap:
 // the site's index should not fill up with thin pages.
@@ -5628,55 +5673,23 @@ for (const lang of LANGS) {
       title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
     } else if (route.kind === 'cheapest') {
-      // Cheapest chain per aisle, compared on the unit price and on one basis at a time:
-      // a category whose products are sold by weight is compared per kilo, never against
-      // a per-litre or per-piece average. A category needs five chains with enough
-      // priced products before it is answered at all.
+      // Cheapest chain per aisle, compared on the unit price and on one basis at a time.
+      // The rows are computed once (cheapestRows) and the route only exists when there
+      // is at least one aisle to answer, so this page is never written empty.
       scope = 'cheapest';
       const cp = CHEAP_PAGE[lang] || CHEAP_PAGE.en;
       h1 = cp.h1;
       lead = cp.lead;
       title = cp.title;
       desc = cp.desc.slice(0, 300);
-      const basisOf = (u) => (u === '100g' || u === 'kg' ? 'kg' : u === '100ml' || u === 'L' ? 'L' : u === 'adet' ? 'adet' : null);
-      const multOf = (u) => (u === '100g' || u === '100ml' ? 10 : 1);
-      const catSlugs = [...new Set(data.offers.map((o) => o.category).filter(Boolean))];
-      const lines = [];
-      for (const slug of catSlugs) {
-        const inCat = data.offers.filter((o) => o.category === slug && o.unit_price && Number(o.unit_price.value) > 0);
-        if (!inCat.length) continue;
-        const byBasis = new Map();
-        for (const o of inCat) {
-          const b = basisOf(o.unit_price.unit);
-          if (!b) continue;
-          byBasis.set(b, (byBasis.get(b) || 0) + 1);
-        }
-        if (!byBasis.size) continue;
-        const basis = [...byBasis.entries()].sort((a, b) => b[1] - a[1])[0][0];
-        const perStore = new Map();
-        for (const o of inCat) {
-          if (basisOf(o.unit_price.unit) !== basis) continue;
-          const v = Number(o.unit_price.value) * multOf(o.unit_price.unit);
-          if (!(v > 0)) continue;
-          const acc = perStore.get(o.store) || { sum: 0, n: 0 };
-          acc.sum += v; acc.n++;
-          perStore.set(o.store, acc);
-        }
-        const ranked = [...perStore.entries()]
-          .filter(([, a]) => a.n >= 10)
-          .map(([store, a]) => ({ store, avg: a.sum / a.n, n: a.n }))
-          .sort((a, b) => a.avg - b.avg);
-        if (ranked.length < 5) continue;
-        const c = CAT_BY_SLUG[slug];
-        const name = c ? c[lang] : slug;
-        const w = ranked[0];
-        const sm = storeMeta(w.store);
-        lines.push(`<tr><td>${esc(name)}</td><td><a href="${esc(pathFor({ kind: 'store', store: w.store }, lang))}"><b>${esc(sm.name)}</b></a></td><td class="num">${esc(money(w.avg, lang))} / ${esc(cp.units[basis] || basis)}</td><td class="num">${countTR(w.n)}</td></tr>`);
-      }
       const cols = CHEAP_COLS[lang] || CHEAP_COLS.en;
-      body = lines.length
-        ? `<p class="lead">${esc(lead)}</p><table class="qatable"><thead><tr><th>${esc(cols[0])}</th><th>${esc(cols[1])}</th><th>${esc(cols[2])}</th><th>${esc(cp.products)}</th></tr></thead><tbody>${lines.join('')}</tbody></table>`
-        : `<p class="lead">${esc(lead)}</p>`;
+      const lines = cheapestRows().map((row) => {
+        const c = CAT_BY_SLUG[row.slug];
+        const name = c ? c[lang] : row.slug;
+        const sm = storeMeta(row.win.store);
+        return `<tr><td>${esc(name)}</td><td><a href="${esc(pathFor({ kind: 'store', store: row.win.store }, lang))}"><b>${esc(sm.name)}</b></a></td><td class="num">${esc(money(row.win.avg, lang))} / ${esc(cp.units[row.basis] || row.basis)}</td><td class="num">${countTR(row.win.n)}</td></tr>`;
+      });
+      body = `<p class="lead">${esc(lead)}</p><table class="qatable"><thead><tr><th>${esc(cols[0])}</th><th>${esc(cols[1])}</th><th>${esc(cols[2])}</th><th>${esc(cp.products)}</th></tr></thead><tbody>${lines.join('')}</tbody></table>`;
     } else if (route.kind === 'aktuel') {
       // The week's catalogues. It counts only what we actually read this week (a source
       // that returned nothing is not a catalogue we can show) and it names the
@@ -7002,7 +7015,8 @@ function FOOT_HTML(lang) {
     <div><h2>${esc(t.stores)}</h2><ul>${ACTIVE_STORES().filter((st) => st.group !== 'diverse').slice(0, 7).map((st) => `<li><a href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}">${esc(st.name)}</a></li>`).join('')}</ul>
       ${ACTIVE_STORES().some((st) => st.group === 'diverse') ? `<h2 class="foot__sub">${esc(lang === 'ar' ? 'متاجر متنوعة' : lang === 'tr' ? 'Diğer mağazalar' : lang === 'ru' ? 'Другие магазины' : lang === 'de' ? 'Andere Märkte' : lang === 'fr' ? 'Autres magasins' : lang === 'es' ? 'Otras tiendas' : lang === 'ur' ? 'دوسرے اسٹورز' : lang === 'fa' ? 'فروشگاه‌های دیگر' : 'Other shops')}</h2><ul>${ACTIVE_STORES().filter((st) => st.group === 'diverse').map((st) => `<li><a href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}">${esc(st.name)}</a></li>`).join('')}</ul>` : ''}</div>
     <div><h2>${esc(t.pages)}</h2><ul>
-      <li><a href="${esc(pathFor({ kind: 'aktuel' }, lang))}">${esc((AKTUEL_T[lang] || AKTUEL_T.en).nav)}</a></li>
+      ${AKTUEL_READY() ? `<li><a href="${esc(pathFor({ kind: 'aktuel' }, lang))}">${esc((AKTUEL_T[lang] || AKTUEL_T.en).nav)}</a></li>` : ''}
+      ${cheapestRows().length ? `<li><a href="${esc(pathFor({ kind: 'cheapest' }, lang))}">${esc((CHEAP_PAGE[lang] || CHEAP_PAGE.en).nav)}</a></li>` : ''}
       <li><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a></li>
       <li><a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a></li>
       <li><a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a></li>
