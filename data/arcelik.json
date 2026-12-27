@@ -1,0 +1,5217 @@
+{
+ "chain": "arcelik",
+ "source_url": "https://www.arcelik.com.tr/",
+ "catalog": "Arçelik ürün kataloğu (product sitemap)",
+ "read_at": "2026-12-27T08:36:59Z",
+ "read_by": "product sitemap + each product page JSON-LD offers.price (browser headers, no browser)",
+ "method": "http",
+ "count": 742,
+ "partial": true,
+ "stats": {
+  "products_in_sitemap": 5560,
+  "attempted": 3350,
+  "published": 742,
+  "kinds": {
+   "appliance": 391,
+   "accessory": 119,
+   "other": 232
+  },
+  "stopped": "a 403 or 429 answered and the read stopped there"
+ },
+ "items": [
+  {
+   "title": "Quick and Shine Kurutucu Kokusu Fresh Kurutma Makinesi Temizlik ve Bakım Ürünleri",
+   "price": 300.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kurutma-makinesi-temizlik-ve-bakim-urunleri/quick-and-shine-kurutucu-kokusu-fresh-kurutma-makinesi-temizlik-ve-bakim-urunleri",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "FILTRE GR KOMPLE RAL 7037 Bulaşık Makinesi Aksesuarları",
+   "price": 600.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/bulasik-makinesi-aksesuarlari/filtre-gr-komple-ral-7037-beyaz-esya-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "MIKROFILTRE GR ALT-0 RAL 7037 Bulaşık Makinesi Aksesuarları",
+   "price": 600.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/bulasik-makinesi-aksesuarlari/mikrofiltre-gr-alt-0-ral-7037-beyaz-esya-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "ATLANTIS ALT PERVANE GR 2 RAL 7037 Bulaşık Makinesi Aksesuarları",
+   "price": 425.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/bulasik-makinesi-aksesuarlari/atlantis-alt-pervane-gr-2-ral-7037-beyaz-esya-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "UST PERVANE GR KOMPLE 60 cm RAL 7016 Bulaşık Makinesi Aksesuarları",
+   "price": 425.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/bulasik-makinesi-aksesuarlari/ust-pervane-gr-komple-60-cm-ral-7016-beyaz-esya-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "LAMA IZG SINGLE BEKO 1_2 KW GR MAT Fırın Aksesuarları",
+   "price": 550.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/firin-aksesuarlari/lama-izg-single-beko-1-2-kw-gr-mat-aksesuarlar",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "KAHVE OLCU KASIGI Aksesuar",
+   "price": 110.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/aksesuar/kahve-olcu-kasigi-mutfak-gerecleri",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "PISIRME HAZNESI GRUBU LAL 441 TABAN Türk Kahve Makinesi Aksesuarları",
+   "price": 750.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/turk-kahve-makinesi-aksesuarlari/pisirme-haznesi-grubu-lal-441-taban-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "HORTUM GR KOMP.(GR01/L:1700_S-630/S-635) Toz Torbalı Süpürge Aksesuarları",
+   "price": 700.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbali-supurge-aksesuarlari/hortum-gr-komp-gr01-l-1700-s-630-s-635-elektrikli-supurge",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "Quick and Shine Kurutucu Kokusu Fresh Kurutma Makinesi Temizlik ve Bakım Ürünleri",
+   "price": 300.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kurutma-makinesi-temizlik-ve-bakim-urunleri/kurutma-makinesi-koku-kapsulu-kurutma-makinesi-temizlik-ve-bakim-urunleri",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "MIKROFILTRE GR_3(RINGSIZ)RAL 7037 Bulaşık Makinesi Aksesuarları",
+   "price": 600.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/bulasik-makinesi-aksesuarlari/mikrofiltre-gr-3ringsizral-7037-beyaz-esya-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "PISIRME HAZNESI GRUBU AKROMID GRI Türk Kahve Makinesi Aksesuarları",
+   "price": 750.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/turk-kahve-makinesi-aksesuarlari/pisirme-haznesi-grubu-akromid-gri-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "UZATMA BORU.GR(ÇİN TELESKOBİK ø32 L=558) Islak Kuru Süpürge Aksesuarları",
+   "price": 700.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/islak-kuru-supurge-aksesuarlari/uzatma-boru-grcin-teleskobik-32-l-558-elektrikli-supurge",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "UZATMA BORUSU GR.(GR01_PLASTİK_ASKISIZ) Toz Torbasız Süpürge Aksesuarları",
+   "price": 500.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/uzatma-borusu-gr-gr01-plastik-askisiz-elektrikli-supurge",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "CEZVE GRUBU YAPISTIRMASIZ Türk Kahve Makinesi Aksesuarları",
+   "price": 750.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/turk-kahve-makinesi-aksesuarlari/cezve-grubu-yapistirmasiz-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "CEZVE GRUBU MAT FIRCALI CENK Türk Kahve Makinesi Aksesuarları",
+   "price": 950.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/turk-kahve-makinesi-aksesuarlari/cezve-grubu-mat-fircali-cenk-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "11140 MXA 11 Kg Çamaşır Makinesi",
+   "price": 43199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/11-kg-camasir-makinesi/11140-mxa-camasir-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "11140 MX 11 Kg Çamaşır Makinesi",
+   "price": 42099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/11-kg-camasir-makinesi/11140-mx-camasir-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "CEZVE GRUBU BAKIR BOYALI CENK URETIM Türk Kahve Makinesi Aksesuarları",
+   "price": 950.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/turk-kahve-makinesi-aksesuarlari/cezve-grubu-bakir-boyali-cenk-uretim-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "KARAF GRUBU ARCELIK Çay Makinesi Aksesuarları",
+   "price": 1200.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/cay-makinesi-aksesuarlari/karaf-grubu-arcelik-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "POSETLI CEKM.KAPAGI GR.(4206620100) Buzdolabı Aksesuarları",
+   "price": 300.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buzdolabi-aksesuarlari/posetli-cekm-kapagi-gr-4206620100-beyaz-esya-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "SU DEPOSU KAPAGI Aksesuar",
+   "price": 220.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/aksesuar/su-deposu-kapagi-mutfak-gerecleri",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "9120 DMX 9 Kg Çamaşır Makinesi",
+   "price": 39099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/9-kg-camasir-makinesi/9120-dmx-camasir-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "CEZVE GRUBU MAT SIYAH BOYALI Türk Kahve Makinesi Aksesuarları",
+   "price": 950.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/turk-kahve-makinesi-aksesuarlari/cezve-grubu-mat-siyah-boyali-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "12140 MXA 12 Kg Çamaşır Makinesi",
+   "price": 49199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/12-kg-camasir-makinesi/12140-mxa-camasir-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "1280 YKMP IG Kurutmalı Çamaşır Makinesi",
+   "price": 61399.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kurutmali-camasir-makinesi/1280-ykmp-ig-kurutmali-camasir-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "10122 SuperWash Teknolojili 10 Kg Çamaşır Makinesi",
+   "price": 42999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/10-kg-camasir-makinesi/10122-superwash-teknolojili-camasir-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "11142 11 Kg Çamaşır Makinesi",
+   "price": 43599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/11-kg-camasir-makinesi/11142-camasir-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "1070 YKMX I Kurutmalı Çamaşır Makinesi",
+   "price": 54799.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kurutmali-camasir-makinesi/1070-ykmx-i-kurutmali-camasir-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "9120 TMX 9 Kg Çamaşır Makinesi",
+   "price": 38699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/9-kg-camasir-makinesi/9120-tmx-camasir-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "10121 S 10 Kg Çamaşır Makinesi",
+   "price": 41499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/10-kg-camasir-makinesi/10121-s-camasir-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "10121 10 Kg Çamaşır Makinesi",
+   "price": 39999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/10-kg-camasir-makinesi/10121-camasir-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "12140 MX 12 Kg Çamaşır Makinesi",
+   "price": 48299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/12-kg-camasir-makinesi/12140-mx-camasir-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "12142 A 12 Kg Çamaşır Makinesi",
+   "price": 47599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/12-kg-camasir-makinesi/12142-a-camasir-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "11142 A 11 Kg Çamaşır Makinesi",
+   "price": 44899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/11-kg-camasir-makinesi/11142-a-camasir-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "12142 12 Kg Çamaşır Makinesi",
+   "price": 46299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/12-kg-camasir-makinesi/12142-camasir-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "2298 JEMG Sandık Tipi Derin Dondurucu",
+   "price": 40999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sandik-tipi-derin-dondurucu/2298-jemg-derin-dondurucu",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "13142 13 Kg Çamaşır Makinesi",
+   "price": 48999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/13-kg-camasir-makinesi/13142-camasir-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "2451 E Sandık Tipi Derin Dondurucu",
+   "price": 53199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sandik-tipi-derin-dondurucu/2451-e-derin-dondurucu",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "2298 JEM Sandık Tipi Derin Dondurucu",
+   "price": 35999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sandik-tipi-derin-dondurucu/2298-jem-derin-dondurucu",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "2360 JEM Sandık Tipi Derin Dondurucu",
+   "price": 43999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sandik-tipi-derin-dondurucu/2360-jem-derin-dondurucu",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "2104 E Sandık Tipi Derin Dondurucu",
+   "price": 23799.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sandik-tipi-derin-dondurucu/2104-e-derin-dondurucu",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "2205 JEM Sandık Tipi Derin Dondurucu",
+   "price": 38299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sandik-tipi-derin-dondurucu/2205-jem-derin-dondurucu",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "CEKMECE_KAPAK_GR_194MM_SEF_GRI286_SEKIL Buzdolabı Aksesuarları",
+   "price": 400.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buzdolabi-aksesuarlari/cekmece-kapak-gr-194mm-sef-gri286-sekil-beyaz-esya-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "KAPI_RAFI_GR_GRI_286_TAMPON Buzdolabı Aksesuarları",
+   "price": 300.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buzdolabi-aksesuarlari/kapi-rafi-gr-gri-286-tampon-beyaz-esya-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "KAPI_RAFI_GR_55MM_GRI_286_TAMPON Buzdolabı Aksesuarları",
+   "price": 300.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buzdolabi-aksesuarlari/kapi-rafi-gr-55mm-gri-286-tampon-beyaz-esya-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "UZAKTAN KUMANDA GR LG-BEKO (YEDEK PARÇA) Klima Aksesuarları",
+   "price": 800.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/klima-aksesuarlari/uzaktan-kumanda-gr-lg-beko-yedek-parca-isitma-sogutma-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "CEKMECE_GR_FRZ_KUCUK_TSIZ_T215_S_HS Buzdolabı Aksesuarları",
+   "price": 850.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buzdolabi-aksesuarlari/cekmece-gr-frz-kucuk-tsiz-t215-s-hs-beyaz-esya-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "55MM_KAPI_RAFI_70CM_BASKISIZ_SEF_GRI_286 Buzdolabı Aksesuarları",
+   "price": 300.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buzdolabi-aksesuarlari/55mm-kapi-rafi-70cm-baskisiz-sef-gri-286-beyaz-esya-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "ARCELIK_YENI_YUMURTALIK_SEF286 DEMODE Buzdolabı Aksesuarları",
+   "price": 300.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buzdolabi-aksesuarlari/arcelik-yeni-yumurtalik-sef286-demode-beyaz-esya-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "10120 IMP 10 Kg Çamaşır Makinesi",
+   "price": 61999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/10-kg-camasir-makinesi/10120-imp-camasir-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "1280 YKM Kurutmalı Çamaşır Makinesi",
+   "price": 64499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kurutmali-camasir-makinesi/1280-ykm-kurutmali-camasir-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "9140 MP OG 9 Kg Çamaşır Makinesi",
+   "price": 55939.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/9-kg-camasir-makinesi/9140-mp-og-camasir-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "10140 MP OG 10 Kg Çamaşır Makinesi",
+   "price": 59499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/10-kg-camasir-makinesi/10140-mp-og-camasir-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "10140 MP O 10 Kg Çamaşır Makinesi",
+   "price": 57599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/10-kg-camasir-makinesi/10140-mp-o-camasir-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "10140 PMF 10 Kg Çamaşır Makinesi",
+   "price": 79899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/10-kg-camasir-makinesi/10140-pmf-camasir-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "1011 KMP I 10 Kg Kurutma Makinesi",
+   "price": 48899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/10-kg-kurutma-makinesi/1011-kmp-i-kurutma-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "902 KMX S 9 Kg Kurutma Makinesi",
+   "price": 40899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/9-kg-kurutma-makinesi/902-kmx-s-kurutma-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "802 KMX 8 Kg Kurutma Makinesi",
+   "price": 35699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/8-kg-kurutma-makinesi/802-kmx-kurutma-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "1202 KMX 12 Kg Kurutma Makinesi",
+   "price": 47899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/12-kg-kurutma-makinesi/1202-kmx-kurutma-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "1002 KMX S 10 Kg Kurutma Makinesi",
+   "price": 42999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/10-kg-kurutma-makinesi/1002-kmx-s-kurutma-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "1002 KMX 10 Kg Kurutma Makinesi",
+   "price": 40899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/10-kg-kurutma-makinesi/1002-kmx-kurutma-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "902 KMX 9 Kg Kurutma Makinesi",
+   "price": 38599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/9-kg-kurutma-makinesi/902-kmx-kurutma-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "1101 KMX 11 Kg Kurutma Makinesi",
+   "price": 47799.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/11-kg-kurutma-makinesi/1101-kmx-kurutma-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "1002 KMP HA 10 Kg Kurutma Makinesi",
+   "price": 53199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/10-kg-kurutma-makinesi/1002-kmp-ha-kurutma-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "1011 KMP IG 10 Kg Kurutma Makinesi",
+   "price": 49599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/10-kg-kurutma-makinesi/1011-kmp-ig-kurutma-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "1102 KMX 11 Kg Kurutma Makinesi",
+   "price": 44199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/11-kg-kurutma-makinesi/1102-kmx-kurutma-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "931 KMP IG 9 Kg Kurutma Makinesi",
+   "price": 58999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/9-kg-kurutma-makinesi/931-kmp-ig-kurutma-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "1201 KMX 12 Kg Kurutma Makinesi",
+   "price": 50999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/12-kg-kurutma-makinesi/1201-kmx-kurutma-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "901 KMP IG 9 Kg Kurutma Makinesi",
+   "price": 48999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/9-kg-kurutma-makinesi/901-kmp-ig-kurutma-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "901 KMP I 9 Kg Kurutma Makinesi",
+   "price": 46299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/9-kg-kurutma-makinesi/901-kmp-i-kurutma-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "1012 KMP I 10 Kg Kurutma Makinesi",
+   "price": 46999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/10-kg-kurutma-makinesi/1012-kmp-i-kurutma-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "270475 EA Alttan Donduruculu Buzdolabı",
+   "price": 64099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/270475-ea-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "270475 MI Alttan Donduruculu Buzdolabı",
+   "price": 55899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/270475-mi-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "270475 IEGC Alttan Donduruculu Buzdolabı",
+   "price": 63299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/270475-iegc-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "270475 IEBC Alttan Donduruculu Buzdolabı",
+   "price": 63299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/270475-iebc-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "270477 EB AI Alttan Donduruculu Buzdolabı",
+   "price": 56999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/270477-eb-ai-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "270475 MB Alttan Donduruculu Buzdolabı",
+   "price": 53499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/270475-mb-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "270475 IESC Alttan Donduruculu Buzdolabı",
+   "price": 63299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/270475-iesc-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "2032 MB 3 Bölmeli Derin Dondurucu",
+   "price": 18799.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/3-bolmeli-derin-dondurucu/2032-mb-derin-dondurucu",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "570508 MI No Frost Buzdolabı",
+   "price": 50499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/no-frost-buzdolabi/570508-mi-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "270477 EI AI Alttan Donduruculu Buzdolabı",
+   "price": 59999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/270477-ei-ai-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "570508 EI No Frost Buzdolabı",
+   "price": 53999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/no-frost-buzdolabi/570508-ei-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "270475 IEKC No Frost Buzdolabı",
+   "price": 63299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/no-frost-buzdolabi/270475-iekc-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "154140 MB Mini Buzdolabı",
+   "price": 19299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mini-buzdolabi/154140-mb-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "570508 MB Üstten Donduruculu Buzdolabı",
+   "price": 45699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ustten-donduruculu-buzdolabi/570508-mb-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "570508 EB Üstten Donduruculu Buzdolabı",
+   "price": 52499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ustten-donduruculu-buzdolabi/570508-eb-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "2032 NFB Çekmeceli Derin Dondurucu",
+   "price": 27699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/cekmeceli-derin-dondurucu/2032-nfb-derin-dondurucu",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "570471 MB Üstten Donduruculu Buzdolabı",
+   "price": 38999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ustten-donduruculu-buzdolabi/570471-mb-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "2072 MB 7 Bölmeli Derin Dondurucu",
+   "price": 36999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/7-bolmeli-derin-dondurucu/2072-mb-derin-dondurucu",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "2072 MI 7 Bölmeli Derin Dondurucu",
+   "price": 40999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/7-bolmeli-derin-dondurucu/2072-mi-derin-dondurucu",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "570475 EB Üstten Donduruculu Buzdolabı",
+   "price": 51799.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ustten-donduruculu-buzdolabi/570475-eb-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "574509 MB Üstten Donduruculu Buzdolabı",
+   "price": 60199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ustten-donduruculu-buzdolabi/574509-mb-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "A 1043 TS Ankastre Buzdolabı",
+   "price": 37999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-buzdolabi/a-1043-ts-ankastre-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "14785 MB Mini Buzdolabı",
+   "price": 13999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mini-buzdolabi/14785-mb-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "D 154140 MB Statik Buzdolabı",
+   "price": 29999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/statik-buzdolabi/d-154140-mb-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "2030 MB 3 Bölmeli Derin Dondurucu",
+   "price": 13299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/3-bolmeli-derin-dondurucu/2030-mb-derin-dondurucu",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "2682 NFB Çekmeceli Derin Dondurucu",
+   "price": 51499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/cekmeceli-derin-dondurucu/2682-nfb-derin-dondurucu",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "D 14785 MB Mini Buzdolabı",
+   "price": 23699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mini-buzdolabi/d-14785-mb-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "2071 MNFB Çekmeceli Derin Dondurucu",
+   "price": 40999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/cekmeceli-derin-dondurucu/2071-mnfb-derin-dondurucu",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "2682 NFI Çekmeceli Derin Dondurucu",
+   "price": 54899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/cekmeceli-derin-dondurucu/2682-nfi-derin-dondurucu",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "A 2074 NFK Ankastre Buzdolabı",
+   "price": 140099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-buzdolabi/a-2074-nfk-ankastre-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "274533 MB Alttan Donduruculu Buzdolabı",
+   "price": 68999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/274533-mb-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "278550 EB Fit Alttan Donduruculu Buzdolabı",
+   "price": 75399.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/278550-eb-fit-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "278551 EDI Alttan Donduruculu Buzdolabı",
+   "price": 92099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/278551-edi-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "274532 EB Alttan Donduruculu Buzdolabı",
+   "price": 73499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/274532-eb-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "274532 EI Alttan Donduruculu Buzdolabı",
+   "price": 76999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/274532-ei-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "278551 ESC Alttan Donduruculu Buzdolabı",
+   "price": 92099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/278551-esc-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "278550 EI Fit Alttan Donduruculu Buzdolabı",
+   "price": 79999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/278550-ei-fit-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "260316 MB Alttan Donduruculu Buzdolabı",
+   "price": 48299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/260316-mb-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "260316 MI Alttan Donduruculu Buzdolabı",
+   "price": 51699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/260316-mi-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "2071 NFB 7 Bölmeli Derin Dondurucu",
+   "price": 45999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/7-bolmeli-derin-dondurucu/2071-nfb-derin-dondurucu",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "2162 NFB 6 Bölmeli Derin Dondurucu",
+   "price": 42299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/6-bolmeli-derin-dondurucu/2162-nfb-derin-dondurucu",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "391641 EI Gardırop Tipi Buzdolabı",
+   "price": 94999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gardirop-tipi-buzdolabi/391641-ei-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "278551 EGC AI Fit Alttan Donduruculu Buzdolabı",
+   "price": 84599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/278551-egc-ai-fit-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "278551 EBC AI Fit Alttan Donduruculu Buzdolabı",
+   "price": 84599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/278551-ebc-ai-fit-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "583625 IEB Fit No Frost Buzdolabı",
+   "price": 73999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/no-frost-buzdolabi/583625-ieb-fit-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "583632 EB Fit Üstten Donduruculu Buzdolabı",
+   "price": 76999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ustten-donduruculu-buzdolabi/583632-eb-fit-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "578557 EI Fit Üstten Donduruculu Buzdolabı",
+   "price": 74999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ustten-donduruculu-buzdolabi/578557-ei-fit-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "583632 EI Fit Üstten Donduruculu Buzdolabı",
+   "price": 81899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ustten-donduruculu-buzdolabi/583632-ei-fit-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "578557 EB Fit Üstten Donduruculu Buzdolabı",
+   "price": 70499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ustten-donduruculu-buzdolabi/578557-eb-fit-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "574509 MI Üstten Donduruculu Buzdolabı",
+   "price": 61199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ustten-donduruculu-buzdolabi/574509-mi-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "278552 EI AI Fit Alttan Donduruculu Buzdolabı",
+   "price": 89899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/278552-ei-ai-fit-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "278551 ESC AI Fit Cam Serisi Buzdolabı",
+   "price": 84599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/cam-serisi-buzdolabi/278551-esc-ai-fit-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "391644 IEDI AI Prime Buzdolabı",
+   "price": 97299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/prime-buzdolabi/391644-iedi-ai-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "383510 EI Gardırop Tipi Buzdolabı",
+   "price": 89799.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gardirop-tipi-buzdolabi/383510-ei-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "470503 MB Statik Buzdolabı",
+   "price": 42999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/statik-buzdolabi/470503-mb-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "391572 EI Gardırop Tipi Buzdolabı",
+   "price": 114199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gardirop-tipi-buzdolabi/391572-ei-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "2175 JEB 7 Bölmeli Derin Dondurucu",
+   "price": 53999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/7-bolmeli-derin-dondurucu/2175-jeb-derin-dondurucu",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "2175 JEI 7 Bölmeli Derin Dondurucu",
+   "price": 58999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/7-bolmeli-derin-dondurucu/2175-jei-derin-dondurucu",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "2783 DEB 8 Bölmeli Derin Dondurucu",
+   "price": 70899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/8-bolmeli-derin-dondurucu/2783-deb-derin-dondurucu",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "2053 MB 5 Bölmeli Derin Dondurucu",
+   "price": 24799.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/5-bolmeli-derin-dondurucu/2053-mb-derin-dondurucu",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "283655 EI AI Fit Prime Buzdolabı",
+   "price": 85699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/prime-buzdolabi/283655-ei-ai-fit-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "2053 NFB 5 Bölmeli Derin Dondurucu",
+   "price": 39499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/5-bolmeli-derin-dondurucu/2053-nfb-derin-dondurucu",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "283655 EB AI Fit Prime Buzdolabı",
+   "price": 82899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/prime-buzdolabi/283655-eb-ai-fit-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "391572 EB Gardırop Tipi Buzdolabı",
+   "price": 98499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gardirop-tipi-buzdolabi/391572-eb-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "283656 EI AI Fit Prime Buzdolabı",
+   "price": 86499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/prime-buzdolabi/283656-ei-ai-fit-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "391572 ESC Gardırop Tipi Buzdolabı",
+   "price": 122899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gardirop-tipi-buzdolabi/391572-esc-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "283613 EI Alttan Donduruculu Buzdolabı",
+   "price": 84499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/283613-ei-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "283613 EB Alttan Donduruculu Buzdolabı",
+   "price": 81499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/283613-eb-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "283616 IEBI Alttan Donduruculu Buzdolabı",
+   "price": 103899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/283616-iebi-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "283616 EI Alttan Donduruculu Buzdolabı",
+   "price": 85299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/283616-ei-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "391572 ESS Gardırop Tipi Buzdolabı",
+   "price": 115599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gardirop-tipi-buzdolabi/391572-ess-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "Proyo Aksesuar Kutusu Yoğurt &Kefir Makinesi",
+   "price": 2979.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/yogurt-kefir-makinesi/proyo-aksesuar-kutusu-yogurt-kefir-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "CFM 9649 S Çay Makinesi",
+   "price": 12999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/cay-makinesi/cfm-9649-s-cay-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "YM 9242 I Tadı Var™ Probiyotik Yoğurt &Kefir Makinesi",
+   "price": 13499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/yogurt-kefir-makinesi/ym-9242-i-tadi-var-probiyotik-yogurt-kefir-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "TKM 3341 Telve-X Beyaz Türk Kahve Makinesi",
+   "price": 3499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/tkm-3341-telve-x-beyaz-kahve-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "TKM 3341 Telve-X Siyah Türk Kahve Makinesi",
+   "price": 3499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/tkm-3341-telve-x-siyah-kahve-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "TKM 6448 Telve-X Sütlü Türk Kahve Makinesi",
+   "price": 5399.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/tkm-6448-telve-x-sutlu-kahve-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "TKM 9961 B Telve Türk Kahve Makinesi",
+   "price": 10499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/tkm-9961-b-telve-kahve-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "TKM 9961 Z Türk Kahve Makinesi",
+   "price": 10499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/tkm-9961-z-kahve-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "TKM 9961 S Telve Türk Kahve Makinesi",
+   "price": 10499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/tkm-9961-s-telve-kahve-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "YM 3200 Yoğurt &Kefir Makinesi",
+   "price": 11349.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/yogurt-kefir-makinesi/ym-3200-yogurt-kefir-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "TKM 9961 Bio Türk Kahve Makinesi",
+   "price": 10499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/tkm-9961-bio-kahve-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "TKM 3341 Telve-X Antrasit Türk Kahve Makinesi",
+   "price": 3499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/tkm-3341-telve-x-antrasit-kahve-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "TKM 6640 G Türk Kahve Makinesi",
+   "price": 5999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/tkm-6640-g-kahve-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "TKM 6529 Türk Kahve Makinesi",
+   "price": 16199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/tkm-6529-kahve-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "TKM 9961 L Telve Türk Kahve Makinesi",
+   "price": 10499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/tkm-9961-l-telve-kahve-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "K 3300 Mini Telve Kırmızı Türk Kahve Makinesi",
+   "price": 5699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/k-3300-mini-telve-kirmizi-kahve-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "K 3300 Mini Telve Siyah Türk Kahve Makinesi",
+   "price": 5699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/k-3300--mini-telve-siyah-kahve-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "K 3300 LS Türk Kahve Makinesi",
+   "price": 9949.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/k-3300-ls-kahve-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "K 3300 LT Türk Kahve Makinesi",
+   "price": 9949.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/k-3300-lt-kahve-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "K 3300 Mini Telve Grion Türk Kahve Makinesi",
+   "price": 5699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/k-3300-mini-telve-grion-kahve-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "K 3300 Mini Telve Siyah Türk Kahve Makinesi",
+   "price": 5699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/k-3300-mini-telve-siyah-kahve-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "K 3300 TFF Türk Kahve Makinesi",
+   "price": 4299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/k-3300-tff-kahve-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "K 3300 Mini Telve Beyaz Türk Kahve Makinesi",
+   "price": 5699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/k-3300-mini-telve-beyaz-kahve-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "K 3300 CR Türk Kahve Makinesi",
+   "price": 9949.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/k-3300-cr-kahve-makinesi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "A 2071 YNK E Ankastre Buzdolabı",
+   "price": 86199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-buzdolabi/a-2071-ynk-e-ankastre-buzdolabi",
+   "read_at": "2026-12-27T08:23:10Z"
+  },
+  {
+   "title": "454250 MB Statik Buzdolabı",
+   "price": 24899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/statik-buzdolabi/454250-mb-buzdolabi",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "9252 MI Yarı Ankastre Bulaşık Makinesi",
+   "price": 40999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/yari-ankastre-bulasik-makinesi/9252-mi-ankastre-bulasik-makinesi",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "AB 240 Tam Ankastre Bulaşık Makinesi",
+   "price": 38099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-bulasik-makinesi/ab-240-ankastre-bulasik-makinesi",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "AB 240 Tam Ankastre Bulaşık Makinesi",
+   "price": 38099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tam-ankastre-bulasik-makinesi/ab-240-ankastre-bulasik-makinesi",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "AB 250 Tam Ankastre Bulaşık Makinesi",
+   "price": 45199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tam-ankastre-bulasik-makinesi/ab-250-ankastre-bulasik-makinesi",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "AB 252 Tam Ankastre Bulaşık Makinesi",
+   "price": 49099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tam-ankastre-bulasik-makinesi/ab-252-ankastre-bulasik-makinesi",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "A 710 i Prestige Serisi Solo Bulaşık Makinesi",
+   "price": 32399.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/prestige-serisi-solo-bulasik-makinesi/a-710-i-bulasik-makinesi",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "A 710 b Prestige Serisi Solo Bulaşık Makinesi",
+   "price": 30299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/prestige-serisi-solo-bulasik-makinesi/a-710-b-bulasik-makinesi",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "A 600 b Star Serisi Solo Bulaşık Makinesi",
+   "price": 28499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/star-serisi-solo-bulasik-makinesi/a-600-b-bulasik-makinesi",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "A 811 b Diamond Serisi Solo Bulaşık Makinesi",
+   "price": 38199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/diamond-serisi-solo-bulasik-makinesi/a-811-b-bulasik-makinesi",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "A 811 i Diamond Serisi Solo Bulaşık Makinesi",
+   "price": 40499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/diamond-serisi-solo-bulasik-makinesi/a-811-i-bulasik-makinesi",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "A 710 si Prestige Serisi Solo Bulaşık Makinesi",
+   "price": 31499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/prestige-serisi-solo-bulasik-makinesi/a-710-si-bulasik-makinesi",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "A 710 sc Prestige Serisi Solo Bulaşık Makinesi",
+   "price": 37499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/prestige-serisi-solo-bulasik-makinesi/a-710-sc-bulasik-makinesi",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "A 710 bc Prestige Serisi Solo Bulaşık Makinesi",
+   "price": 36999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/prestige-serisi-solo-bulasik-makinesi/a-710-bc-bulasik-makinesi",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "A 811 i ad Diamond Serisi Solo Bulaşık Makinesi",
+   "price": 44499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/diamond-serisi-solo-bulasik-makinesi/a-811-i-ad-bulasik-makinesi",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "A 811 di hp Diamond Serisi Solo Bulaşık Makinesi",
+   "price": 60999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/diamond-serisi-solo-bulasik-makinesi/a-811-di-hp-bulasik-makinesi",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "A 710 gc Prestige Serisi Solo Bulaşık Makinesi",
+   "price": 37999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/prestige-serisi-solo-bulasik-makinesi/a-710-gc-bulasik-makinesi",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "A 811 i sd Diamond Serisi Solo Bulaşık Makinesi",
+   "price": 44499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/diamond-serisi-solo-bulasik-makinesi/a-811-i-sd-bulasik-makinesi",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "ADT 606-2 S Ankastre Duvar Tipi Davlumbaz",
+   "price": 33499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/adt-606-2-s-ankastre-davlumbaz",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "ADE 606-2 I Ankastre Duvar Tipi Davlumbaz",
+   "price": 20999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-606-2-i-ankastre-davlumbaz",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "ADE 605 HB1 Ankastre Duvar Tipi Davlumbaz",
+   "price": 11499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-605-hb1-ankastre-davlumbaz",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "ADE 606-4 G Ankastre Duvar Tipi Davlumbaz",
+   "price": 15999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-606-4-g-ankastre-davlumbaz",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "ADE 6041 B1 Ankastre Duvar Tipi Davlumbaz",
+   "price": 13499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-6041-b1-ankastre-davlumbaz",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "ADE 604-1 S Ankastre Duvar Tipi Davlumbaz",
+   "price": 12499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-604-1-s-ankastre-davlumbaz",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "ADE 605 G1 Ankastre Duvar Tipi Davlumbaz",
+   "price": 11299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-605-g1-ankastre-davlumbaz",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "ADE 6062 B1 Ankastre Duvar Tipi Davlumbaz",
+   "price": 19499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-6062-b1-ankastre-davlumbaz",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "ADE 6064 B1 Ankastre Duvar Tipi Davlumbaz",
+   "price": 16499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-6064-b1-ankastre-davlumbaz",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "ADE 6062 S1 Ankastre Duvar Tipi Davlumbaz",
+   "price": 18499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-6062-s1-ankastre-davlumbaz",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "ADE 604-1 G Ankastre Duvar Tipi Davlumbaz",
+   "price": 12999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-604-1-g-ankastre-davlumbaz",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "ADE 606-2 G Ankastre Duvar Tipi Davlumbaz",
+   "price": 18999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-606-2-g-ankastre-davlumbaz",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "ADE 605 S1 Ankastre Duvar Tipi Davlumbaz",
+   "price": 10999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-605-s1-ankastre-davlumbaz",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "ADE 9062 S1 Ankastre Duvar Tipi Davlumbaz",
+   "price": 31499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-9062-s1-ankastre-davlumbaz",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "ADE 904 S Ankastre Duvar Tipi Davlumbaz",
+   "price": 23999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-904-s-ankastre-davlumbaz",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "ADE 9062 B1 Ankastre Duvar Tipi Davlumbaz",
+   "price": 32499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-9062-b1-ankastre-davlumbaz",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "ADT 906 I Ankastre Duvar Tipi Davlumbaz",
+   "price": 31999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/adt-906-i-ankastre-davlumbaz",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OV 302 S Domino Ocak",
+   "price": 26499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/domino-ocak/ov-302-s-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "CK110S Kuzine Fırın",
+   "price": 175545.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kuzine-firin/ck110s-firin",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "CK 100 S Kuzine Fırın",
+   "price": 99999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kuzine-firin/ck-100-s-firin",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OV 802 ST Vitroseramik Ocak",
+   "price": 58099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/vitroseramik-ocak/ov-802-st-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "DOI 602 S Entegre Davlumbazlı Ocak",
+   "price": 98199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/entegre-davlumbazli-ocak/doi-602-s-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OI 6022 S İndüksiyonlu Ocak",
+   "price": 29999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/induksiyonlu-ocak/oi-6022-s-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "DOI 802 S Entegre Davlumbazlı Ocak",
+   "price": 104799.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/entegre-davlumbazli-ocak/doi-802-s-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OI 603 S İndüksiyonlu Ocak",
+   "price": 30099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/induksiyonlu-ocak/oi-603-s-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OI 602-1 YS İndüksiyonlu Ocak",
+   "price": 34999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/induksiyonlu-ocak/oi-602-1-ys-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OI 90213 S İndüksiyonlu Ocak",
+   "price": 129299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/induksiyonlu-ocak/oi-90213-s-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OV 647 TSI Vitroseramik Ocak",
+   "price": 64899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/vitroseramik-ocak/ov-647-tsi-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OV 645 Vitroseramik Ocak",
+   "price": 35999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/vitroseramik-ocak/ov-645-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OV 6024 B Vitroseramik Ocak",
+   "price": 54499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/vitroseramik-ocak/ov-6024-b-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OXD T 602 ES Gazlı Cam Tablalı Ocak",
+   "price": 32099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/oxd-t-602-es-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OCD T 601-1 EHBD Gazlı Cam Tablalı Ocak",
+   "price": 10499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-t-601-1-ehbd-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OCD T 601 ESR Gazlı Cam Tablalı Ocak",
+   "price": 10499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-t-601-esr-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "STOC 827 B Set Üstü Ocak",
+   "price": 21599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/set-ustu-ocak/stoc-827-b-set-ustu-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "STOC 828 G Set Üstü Ocak",
+   "price": 21599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/set-ustu-ocak/stoc-828-g-set-ustu-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OCD T 651 DWB Gazlı Cam Tablalı Ocak",
+   "price": 28099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-t-651-dwb-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "STOC 826 S Set Üstü Ocak",
+   "price": 21599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/set-ustu-ocak/stoc-826-s-set-ustu-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OCD T 651 ES Gazlı Cam Tablalı Ocak",
+   "price": 18499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-t-651-es-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OCD T 651 EB Gazlı Cam Tablalı Ocak",
+   "price": 19099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-t-651-eb-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OCD T 651 EG Gazlı Cam Tablalı Ocak",
+   "price": 19099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-t-651-eg-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OCD T 651 DWG Gazlı Cam Tablalı Ocak",
+   "price": 27599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-t-651-dwg-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "SOCD T 601 EB Set Üstü Ocak",
+   "price": 21599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/set-ustu-ocak/socd-t-601-eb-set-ustu-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OCD K 651 EG Gazlı Cam Tablalı Ocak",
+   "price": 21099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-k-651-eg-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "SOCD T 601 EG Set Üstü Ocak",
+   "price": 21599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/set-ustu-ocak/socd-t-601-eg-set-ustu-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "SOCD T 601 ES Set Üstü Ocak",
+   "price": 21599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/set-ustu-ocak/socd-t-601-es-set-ustu-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OCD K 651 ES Gazlı Cam Tablalı Ocak",
+   "price": 19999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-k-651-es-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OCD K 651 EB Gazlı Cam Tablalı Ocak",
+   "price": 21499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-k-651-eb-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OCD K 651 DWYG Gazlı Cam Tablalı Ocak",
+   "price": 34599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-k-651-dwyg-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OCD K 651 DWYB Gazlı Cam Tablalı Ocak",
+   "price": 35099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-k-651-dwyb-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OCD K 651 DWYS Gazlı Cam Tablalı Ocak",
+   "price": 34099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-k-651-dwys-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OCD K 752-3 DWKYS Gazlı Cam Tablalı Ocak",
+   "price": 55599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-k-752-3-dwkys-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OCD K 752 EWB Gazlı Cam Tablalı Ocak",
+   "price": 33599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-k-752-ewb-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OCD K 752 EWS Gazlı Cam Tablalı Ocak",
+   "price": 32499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-k-752-ews-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OCD K 752 EWG Gazlı Cam Tablalı Ocak",
+   "price": 33099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-k-752-ewg-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OCD K 752-3 DWKYB Gazlı Cam Tablalı Ocak",
+   "price": 57499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-k-752-3-dwkyb-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OCD K 651 EWB Gazlı Cam Tablalı Ocak",
+   "price": 22999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-k-651-ewb-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OCD K 752-3 DWKYG Gazlı Cam Tablalı Ocak",
+   "price": 56499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-k-752-3-dwkyg-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OCD T 601-2 EB Gazlı Cam Tablalı Ocak",
+   "price": 13999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-t-601-2-eb-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OCD K 651 EWS Gazlı Cam Tablalı Ocak",
+   "price": 22099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-k-651-ews-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OCD K 651 EWG Gazlı Cam Tablalı Ocak",
+   "price": 22599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-k-651-ewg-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OCD T 601-2 EG Gazlı Cam Tablalı Ocak",
+   "price": 13499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-t-601-2-eg-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "AFC 120 S Ankastre Standart Fırın",
+   "price": 14849.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-standart-firin/afc-120-s-ankastre-firin",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "AFC 330 G Ankastre Standart Fırın",
+   "price": 27999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-standart-firin/afc-330-g-ankastre-firin",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "AFC 220 G1 Ankastre Standart Fırın",
+   "price": 20999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-standart-firin/afc-220-g1-ankastre-firin",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "AFC 222 HBD1 Ankastre Standart Fırın",
+   "price": 20499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-standart-firin/afc-222-hbd1-ankastre-firin",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "AFM 130 I1 Ankastre Standart Fırın",
+   "price": 23999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-standart-firin/afm-130-i1-ankastre-firin",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "AFC 541 G Ankastre Standart Fırın",
+   "price": 40999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-standart-firin/afc-541-g-ankastre-firin",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "AFC 691 B Yapay Zeka Destekli Kameralı Ankastre Fırın",
+   "price": 61899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/yapay-zeka-destekli-kamerali-ankastre-firin/afc-691-b-ankastre-firin",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "AFC 121 SR Ankastre Fırın",
+   "price": 17499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-firin/afc-121-sr-ankastre-firin",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "AFC 341 G1 Buhar Destekli Fırın",
+   "price": 32999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buhar-destekli-firin/afc-341-g1-ankastre-firin",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "AFC 541 B Ankastre Standart Fırın",
+   "price": 41999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-standart-firin/afc-541-b-ankastre-firin",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "AFC 341 B1 Buhar Destekli Fırın",
+   "price": 33499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buhar-destekli-firin/afc-341-b1-ankastre-firin",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "AFC 331 B Ankastre Fırın",
+   "price": 28499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-firin/afc-331-b-ankastre-firin",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "AFC 331 S Ankastre Fırın",
+   "price": 26999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-firin/afc-331-s-ankastre-firin",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OMD D 611 EID Gazlı Metal Tablalı Ocak",
+   "price": 10999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-metal-tablali-ocak/omd-d-611-eid-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "AFC 472 G Buhar Destekli Fırın",
+   "price": 57499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buhar-destekli-firin/afc-472-g-ankastre-firin",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "AFC 362 B Buhar Destekli Fırın",
+   "price": 38999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buhar-destekli-firin/afc-362-b-ankastre-firin",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "AFC 362 G Buhar Destekli Fırın",
+   "price": 38499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buhar-destekli-firin/afc-362-g-ankastre-firin",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "AFC 341 S Buhar Destekli Fırın",
+   "price": 31999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buhar-destekli-firin/afc-341-s-ankastre-firin",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "AFC 362 S Buhar Destekli Fırın",
+   "price": 37499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buhar-destekli-firin/afc-362-s-ankastre-firin",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "AFC 472 B Buhar Destekli Fırın",
+   "price": 51799.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buhar-destekli-firin/afc-472-b-ankastre-firin",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "AFC 331 G Ankastre Standart Fırın",
+   "price": 27999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-standart-firin/afc-331-g-ankastre-firin",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OMD D 611 DWI Gazlı Metal Tablalı Ocak",
+   "price": 24599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-metal-tablali-ocak/omd-d-611-dwi-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OMD D 611-1 ES Gazlı Metal Tablalı Ocak",
+   "price": 10499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-metal-tablali-ocak/omd-d-611-1-es-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OMD D 611-1 EB Gazlı Metal Tablalı Ocak",
+   "price": 10999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-metal-tablali-ocak/omd-d-611-1-eb-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "OMD D 752 DWI Gazlı Metal Tablalı Ocak",
+   "price": 40999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-metal-tablali-ocak/omd-d-752-dwi-ankastre-ocak",
+   "read_at": "2026-12-27T08:25:02Z"
+  },
+  {
+   "title": "F 8440-1 G Ocaklı Fırın",
+   "price": 30799.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ocakli-firin/f-8440-1-g-firin",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "F 8440-1 B Ocaklı Fırın",
+   "price": 29799.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ocakli-firin/f-8440-1-b-firin",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "F 8542 EBB Ocaklı Fırın",
+   "price": 51899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ocakli-firin/f-8542-ebb-firin",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "F 8440-1 EB Ocaklı Fırın",
+   "price": 45399.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ocakli-firin/f-8440-1-eb-firin",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "F 8542 EBG Ocaklı Fırın",
+   "price": 53399.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ocakli-firin/f-8542-ebg-firin",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "F 8432 B Fırın",
+   "price": 30499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/firin/f-8432-b-firin",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "F 8442 B Ocaklı Fırın",
+   "price": 22999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ocakli-firin/f-8442-b-firin",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "F 8442 G Ocaklı Fırın",
+   "price": 23999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ocakli-firin/f-8442-g-firin",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "SOMD D 611EB Set Üstü Ocak",
+   "price": 12899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/set-ustu-ocak/somd-d-611eb-set-ustu-ocak",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "SOMD D 611EWI Set Üstü Ocak",
+   "price": 20999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/set-ustu-ocak/somd-d-611ewi-set-ustu-ocak",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "SOMD D 611EI Set Üstü Ocak",
+   "price": 18099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/set-ustu-ocak/somd-d-611ei-set-ustu-ocak",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "SOMD D 611ES Set Üstü Ocak",
+   "price": 13499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/set-ustu-ocak/somd-d-611es-set-ustu-ocak",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "F 8450 B Ocaklı Fırın",
+   "price": 20199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ocakli-firin/f-8450-b-firin",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "Apple USB-C - Lightning Kablosu, 1m Şarj Kabloları",
+   "price": 869.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sarj-kablolari/apple-usb-c---lightning-kablosu-1m-cep-telefonu-aksesuar",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "iPhone 12 Pro Max Silikon Kılıf Siyah Cep Telefonu Aksesuar",
+   "price": 669.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/cep-telefonu-aksesuar/iphone-12-pro-max-silikon-kilif-siyah-cep-telefonu-aksesuar",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "iPhone 12 mini Silikon Kılıf Siyah Cep Telefonu Aksesuar",
+   "price": 699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/cep-telefonu-aksesuar/iphone-12-mini-silikon-kilif-siyah-cep-telefonu-aksesuar",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "DLC5206L/00MFI USB-C-Light.Şarj Kb2M Cep Telefonu Aksesuar",
+   "price": 235.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/cep-telefonu-aksesuar/dlc5206l-00mfi-usb-c-light-sarj-kb2m-cep-telefonu-aksesuar",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "iPhone 13 128GB Yıldız Işığı İphone 13",
+   "price": 45999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/iphone-13/iphone-13-128gb-yildiz-isigi-cep-telefonu",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "iPhone 13 128GB Gece Yarısı İphone 13",
+   "price": 45999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/iphone-13/iphone-13-128gb-gece-yarisi-cep-telefonu",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "iPhone 13 128GB Pembe İphone 13",
+   "price": 45999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/iphone-13/iphone-13-128gb-pembe-cep-telefonu",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "iPhone 13 128GB Mavi İphone 13",
+   "price": 45999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/iphone-13/iphone-13-128gb-mavi-cep-telefonu",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "iPhone 13 128GB (PRODUCT)RED İphone 13",
+   "price": 45999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/iphone-13/iphone-13-128gb-productred-cep-telefonu",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "iPhone 13 128GB Yeşil İphone 13",
+   "price": 45999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/iphone-13/iphone-13-128gb-yesil-cep-telefonu",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "Samsung TypeC Kablo (25W) - Beyaz Şarj Kabloları",
+   "price": 779.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sarj-kablolari/samsung-typec-kablo-25w-siyah-cep-telefonu-aksesuar",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "16380 HKV Kule Tipi Vantilatör",
+   "price": 8869.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kule-tipi-vantilator/16380-hkv-vantilator",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "48726 Salon Tipi Klima",
+   "price": 157589.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/salon-tipi-klima/48726-klima",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "16390 NAV Ayaklı Vantilatör",
+   "price": 4489.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ayakli-vantilator/16390-nav-vantilator",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "Arçelik AC 8030 Hava Soğutucu",
+   "price": 16199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/hava-sogutucu/arcelik-ac-8030-hava-sogutucu",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "16395 NAV Ayaklı Vantilatör",
+   "price": 6549.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ayakli-vantilator/16395-nav-vantilator",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "16350 AV Ayaklı Vantilatör",
+   "price": 3169.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ayakli-vantilator/16350-av-vantilator",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "34726 Monofaze Inverter Salon Tipi Klima Salon Tipi Klima",
+   "price": 110309.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/salon-tipi-klima/34726-monofaze-inverter-salon-tipi-klima-klima",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "12220 P Portatif Klima",
+   "price": 28846.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/portatif-klima/12220-p-klima",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "16450 NAC Nem Alma Cihazı",
+   "price": 10379.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/nem-alma-cihazi/16450-nac-nem-alma-cihazi",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "AFC 45 MD B 45 cm Mikrodalga  Ankastre Fırın",
+   "price": 40199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/45-cm-mikrodalga--ankastre-firin/afc-45-md-b-ankastre-firin",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "AFC 45 MD S 45 cm Mikrodalga  Ankastre Fırın",
+   "price": 39399.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/45-cm-mikrodalga--ankastre-firin/afc-45-md-s-ankastre-firin",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "OCD D 902 DWS Gazlı Cam Tablalı Ocak",
+   "price": 58599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-d-902-dws-ankastre-ocak",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "SUF 4000 MEB Mini Fırın",
+   "price": 11399.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mini-firin/suf-4000-meb-firin",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "SOE 301 B Set Üstü Ocak",
+   "price": 7099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/set-ustu-ocak/soe-301-b-set-ustu-ocak",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "OCD D 902 DWG Gazlı Cam Tablalı Ocak",
+   "price": 59099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-d-902-dwg-ankastre-ocak",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "Arçelik AC 6030 Hava Soğutucu",
+   "price": 7249.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/hava-sogutucu/arcelik-ac-6030-hava-sogutucu",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "Arçelik AC 7030 Hava Soğutucu",
+   "price": 10149.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/hava-sogutucu/arcelik-ac-7030-hava-sogutucu",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "HS 5630 Saç Düzleştirici",
+   "price": 869.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-duzlestirici/hs-5630-kisisel-bakim",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "K 1291 Mutfak Robotu",
+   "price": 5999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mutfak-robotu/k-1291-karistirici-dograyici",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "Comfort-X™ 2.0 S 7564 Toz Torbasız Süpürge",
+   "price": 11499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge/comfort-x-2-0-s-7564-elektrikli-supurge",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "TRB 6986 B Toz Torbalı Süpürge",
+   "price": 12999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbali-supurge/trb-6986-b-elektrikli-supurge",
+   "read_at": "2026-12-27T08:26:53Z"
+  },
+  {
+   "title": "TM 9946 I Tost Makinesi",
+   "price": 9999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tost-makinesi/tm-9946-i-pisirici",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "CM 6964 K Resital Çay Makinesi",
+   "price": 5999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/cay-makinesi/cm-6964-k-resital-cay-makinesi",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "KM 6024 M Resital Kıyma Makinesi",
+   "price": 8999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kiyma-makinesi/km-6024-m-resital-karistirici-dograyici",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "CM 6964 S Resital Çay Makinesi",
+   "price": 5999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/cay-makinesi/cm-6964-s-resital-cay-makinesi",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "Aria® Expert BEU 9030 M Buharlı Ütü",
+   "price": 7499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buharli-utu/aria-expert-beu-9030-m-utu",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "Aria™ Expert BEU 6024 M Buharlı Ütü",
+   "price": 3799.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buharli-utu/aria-expert-beu-6024-m-utu",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "Aria™ Expert BEU 9030 D Buharlı Ütü",
+   "price": 6499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buharli-utu/aria-expert-beu-9030-d-utu",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "BKG 6916 Buharlı Kırışık Giderici",
+   "price": 5299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buharli-kirisik-giderici/bkg-6916-utu",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "TM 6046 CS Resital Tost Makinesi",
+   "price": 9999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tost-makinesi/tm-6046-cs-resital-pisirici",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "TM 6046 CK Resital Tost Makinesi",
+   "price": 9999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tost-makinesi/tm-6046-ck-resital-pisirici",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "SE 9036 I Semaver",
+   "price": 12789.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/semaver/se-9036-i-semaver",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "TM 6046 C Resital Tost Makinesi",
+   "price": 9999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tost-makinesi/tm-6046-c-resital-pisirici",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "SE 9035 I Semaver",
+   "price": 11619.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/semaver/se-9035-i-semaver",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "CM 6964 Resital Çay Makinesi",
+   "price": 5999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/cay-makinesi/cm-6964-resital-cay-makinesi",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "KL 9022 I Kettle",
+   "price": 2439.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kettle/kl-9022-i-kettle",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "SE 9034 Semaver",
+   "price": 8369.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/semaver/se-9034-semaver",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "MC 6056 I Gurme Şef® Çok Amaçlı Pişirici",
+   "price": 8099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/cok-amacli-pisirici/mc-6056-i-gurme-sef-pisirici",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "HS 7030 Saç Düzleştirici",
+   "price": 1699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-duzlestirici/hs-7030-kisisel-bakim",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "HS 7080 Saç Düzleştirici",
+   "price": 3299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-duzlestirici/hs-7080-kisisel-bakim",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "RHB 6050 K Resital El Blender",
+   "price": 5999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/el-blender/rhb-6050-k-resital-karistirici-dograyici",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "RHB 6050 Resital El Blender",
+   "price": 5999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/el-blender/rhb-6050-resital-karistirici-dograyici",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "RHB 6050 S Resital El Blender",
+   "price": 5999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/el-blender/rhb-6050-s-resital-karistirici-dograyici",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "HS 7033 Botanika Papatya Yağ Terapisi Saç Düzleştirici",
+   "price": 1299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-duzlestirici/hs-7033-botanika-papatya-yag-terapisi-kisisel-bakim",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "HS 7031 Botanika Biberiye Yağ Terapisi Saç Düzleştirici",
+   "price": 1299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-duzlestirici/hs-7031-botanika-biberiye-yag-terapisi-kisisel-bakim",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "HS 7032 Botanika Lavanta Yağ Terapisi Saç Düzleştirici",
+   "price": 1299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-duzlestirici/hs-7032-botanika-lavanta-yag-terapisi-kisisel-bakim",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "MM 9042 DS Gurme Profesyonel Hamur Yoğurma ve Mutfak Makinesi",
+   "price": 29699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/hamur-yogurma-ve-mutfak-makinesi/mm-9042-ds-gurme-profesyonel-karistirici-dograyici",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "TM 9046 S Gurme Profesyonel Tost Makinesi",
+   "price": 12499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tost-makinesi/tm-9046-s-gurme-profesyonel-pisirici",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "3140 SFC Su Arıtma Cihazı",
+   "price": 15449.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/su-aritma-cihazi/3140-sfc-su-aritma-cihazi",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "Ütü Masası S Ütü Masası",
+   "price": 5699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/utu-masasi/utu-masasi-s-utu",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "K 6224 Pratik El Süpürgesi",
+   "price": 6599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/el-supurgesi/k-6224-pratik-elektrikli-supurge",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "S 4540 TRB 6986 Toz Torbası Aksesuarlar",
+   "price": 239.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/aksesuarlar/s-4540-trb-6986-toz-torbasi-aksesuarlar",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "K 1632 VS Doğrayıcı",
+   "price": 2329.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/dograyici/k-1632-vs-karistirici-dograyici",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "K 1435 MK Mikser",
+   "price": 2499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser/k-1435-mk-karistirici-dograyici",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "S 4540 T Toz Torbalı Toz Torbalı Süpürge",
+   "price": 20999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbali-supurge/s-4540-t-toz-torbali-elektrikli-supurge",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "K 3700 Telve Pro Türk Kahve Makinesi",
+   "price": 108829.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/k-3700-telve-pro-kahve-makinesi",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "Hamur Açma Ve Kesme Seti Hamur Yoğurma ve Mutfak Makinesi",
+   "price": 8849.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/hamur-yogurma-ve-mutfak-makinesi/hamur-acma-ve-kesme-seti-karistirici-dograyici",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "Kıyma, Sucuk ve İçli Köfte Aksesuarı Hamur Yoğurma ve Mutfak Makinesi",
+   "price": 3949.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/hamur-yogurma-ve-mutfak-makinesi/kiyma-sucuk-ve-icli-kofte-aksesuari-karistirici-dograyici",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "K 1583 SMS Katı Meyve Sıkacağı",
+   "price": 9639.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kati-meyve-sikacagi/k-1583-sms-kati-meyve-sikacagi",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "T 7365 B Standart Termosifon",
+   "price": 18199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/standart-termosifon/t-7365-b-termosifon",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "T 7380 B Standart Termosifon",
+   "price": 19699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/standart-termosifon/t-7380-b-termosifon",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "T 7350 B Standart Termosifon",
+   "price": 16199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/standart-termosifon/t-7350-b-termosifon",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "T 7365 E BS Dijital Termosifon",
+   "price": 20299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/dijital-termosifon/t-7365-e-bs-termosifon",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "T 7350 E BS Dijital Termosifon",
+   "price": 18299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/dijital-termosifon/t-7350-e-bs-termosifon",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "T 7380 E BS Dijital Termosifon",
+   "price": 21799.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/dijital-termosifon/t-7380-e-bs-termosifon",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "P 27 YS Ankastre Duvar Tipi Davlumbaz",
+   "price": 12699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/p-27-ys-ankastre-davlumbaz",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "P 27 YB Ankastre Duvar Tipi Davlumbaz",
+   "price": 12999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/p-27-yb-ankastre-davlumbaz",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "P 51 AEI Ankastre Ada Tipi Davlumbaz",
+   "price": 75999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-ada-tipi-davlumbaz/p-51-aei-ankastre-davlumbaz",
+   "read_at": "2026-12-27T08:30:39Z"
+  },
+  {
+   "title": "18325 EKOLOJİK Split Klima",
+   "price": 60449.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/split-klima/18325-ekolojik-klima",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "24325 EKOLOJİK Split Klima",
+   "price": 72349.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/split-klima/24325-ekolojik-klima",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "A18D30 Split Klima",
+   "price": 73292.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/split-klima/a18d30-klima",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "A24D30 Split Klima",
+   "price": 85623.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/split-klima/a24d30-klima",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "GSB 910 S Black Hoparlör",
+   "price": 5999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/hoparlor/gsb-910-s-black-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "Club BT Hoparlör Mercan Hoparlör",
+   "price": 2999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/hoparlor/club-bt-hoparlor-mercan-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "GSB 900 Hoparlör",
+   "price": 3999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/hoparlor/gsb-900-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "Solo + Black Grundig Hoparlör",
+   "price": 949.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/grundig-hoparlor/solo---black-grundig-hoparlor",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "DSB 3000 Hoparlör",
+   "price": 17999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/hoparlor/dsb-3000-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "Solo 2 Orange Hoparlör",
+   "price": 1199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/hoparlor/solo-2-orange-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "Solo 2 Black Hoparlör",
+   "price": 1199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/hoparlor/solo-2-black-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "Jam 2 Black Hoparlör",
+   "price": 1599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/hoparlor/jam-2-black-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "Jam + Lime Grundig Hoparlör",
+   "price": 1099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/grundig-hoparlor/jam---lime-grundig-hoparlor",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "Xplore Blue Hoparlör",
+   "price": 1999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/hoparlor/xplore-blue-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "Xplore Black Hoparlör",
+   "price": 1999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/hoparlor/xplore-black-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "GEP 1000 Kulaklık",
+   "price": 999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kulaklik/gep-1000-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "DSB991 SW Hoparlör",
+   "price": 6999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/hoparlor/dsb991-sw-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "DSB991 Hoparlör",
+   "price": 4999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/hoparlor/dsb991-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "Xplore Camo Hoparlör",
+   "price": 1999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/hoparlor/xplore-camo-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "16370 AV Ayaklı Vantilatör",
+   "price": 3869.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ayakli-vantilator/16370-av-vantilator",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "Xplore Orange Hoparlör",
+   "price": 1999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/hoparlor/xplore-orange-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "GHP 1000 Kulaklık",
+   "price": 1799.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kulaklik/ghp-1000-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "ARC II 2000 M Infrared Isıtıcı",
+   "price": 4999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/infrared-isitici/arc-ii-2000-m-elektrikli-isitici",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "MA 2020 I Ankastre Mikrodalga",
+   "price": 16192.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-mikrodalga/ma-2020-i-ankastre-mikrodalga",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "ARC II 2500 M Infrared Isıtıcı",
+   "price": 5799.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/infrared-isitici/arc-ii-2500-m-elektrikli-isitici",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "MA 2521 S Ankastre Mikrodalga",
+   "price": 24899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-mikrodalga/ma-2521-s-ankastre-mikrodalga",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "MAK 2020 I Ankastre Mikrodalga",
+   "price": 5206.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-mikrodalga/mak-2020-i-ankastre-mikrodalga",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "JBL T500 Kablolu Mik. Kulaklık Mavi Kulaklık",
+   "price": 1090.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kulaklik/jbl-t500-kablolu-mik--kulaklik-mavi-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "MA 2521 B Ankastre Mikrodalga",
+   "price": 26799.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-mikrodalga/ma-2521-b-ankastre-mikrodalga",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "JBL T500 Kablolu Mik. Kulaklık Siyah Kulaklık",
+   "price": 1090.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kulaklik/jbl-t500-kablolu-mik--kulaklik-siyah-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "JBL T500 Kablolu Mik. Kulaklık Pembe Kulaklık",
+   "price": 1090.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kulaklik/jbl-t500-kablolu-mik--kulaklik-pembe-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "JBL T500 Kablolu Mik. Kulaklık Beyaz Kulaklık",
+   "price": 1090.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kulaklik/jbl-t500-kablolu-mik--kulaklik-beyaz-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "TCL MT40X Mavi Giyilebilir Teknoloji",
+   "price": 4099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/giyilebilir-teknoloji/tcl-mt40x-mavi-giyilebilir-teknoloji",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "JBL C100SIUWHT Mik.Kulakiçi Kul.Beyaz Kulaklık",
+   "price": 629.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kulaklik/jbl-c100siuwht-mik-kulakici-kul-beyaz-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "JBL C100SIUBLK Mik.Kulakiçi Kul.Siyah Kulaklık",
+   "price": 629.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kulaklik/jbl-c100siublk-mik-kulakici-kul-siyah-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "Microsoft Xbox Cntlr Merlin (Gen9) White Oyun Konsolu Aksesuarları",
+   "price": 3849.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/oyun-konsolu-aksesuarlari/microsoft-xbox-cntlr-merlin-gen9-white-hobi-oyun-gaming-urunleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "Microsoft Xbox Cntlr (Gen9) Carbon Black Oyun Konsolu Aksesuarları",
+   "price": 3849.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/oyun-konsolu-aksesuarlari/microsoft-xbox-cntlr-gen9-carbon-black-hobi-oyun-gaming-urunleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "S 7610 Robotto Islak Kuru Süpürge",
+   "price": 11399.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/islak-kuru-supurge/s-7610-robotto-elektrikli-supurge",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "TAH4205 Kablosuz Kulaklık Siyah Kulaklık",
+   "price": 1699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kulaklik/tah4205-kablosuz-kulaklik-siyah-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "TAH4205 Kablosuz Kulaklık Mavi Kulaklık",
+   "price": 1699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kulaklik/tah4205-kablosuz-kulaklik-mavi-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "TAH4205 Kablosuz Kulaklık beyaz Kulaklık",
+   "price": 1699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kulaklik/tah4205-kablosuz-kulaklik-beyaz-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "TAH4205 Kablosuz Kulaklık kırmızı Kulaklık",
+   "price": 1699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kulaklik/tah4205-kablosuz-kulaklik-kirmizi-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "Microsoft Xbox Series X (Gen9) Siyah Oyun Konsolu",
+   "price": 32199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/oyun-konsolu/microsoft-xbox-series-x-gen9-siyah-hobi-oyun-gaming-urunleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "Ttec 2BB184S PowerSlim 20.000 Powerbank Powerbank",
+   "price": 1399.9,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/powerbank/ttec-2bb184s-powerslim-20-000-powerbank-cep-telefonu-aksesuar",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "TCL MT42X Movetime Family Watch Mavi Giyilebilir Teknoloji",
+   "price": 6499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/giyilebilir-teknoloji/tcl-mt42x-movetime-family-watch-mavi-giyilebilir-teknoloji",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "TCL MT42X Movetime Family Watch Pembe Giyilebilir Teknoloji",
+   "price": 6499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/giyilebilir-teknoloji/tcl-mt42x-movetime-family-watch-pembe-giyilebilir-teknoloji",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "JBL Tune 560BT Kablosuz Kulaklık, Beyaz Kulaklık",
+   "price": 1699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kulaklik/jbl-tune-560bt-kablosuz-kulaklik-beyaz-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "JBL Tune 560BT Kablosuz Kulaklık, Mavi Kulaklık",
+   "price": 1699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kulaklik/jbl-tune-560bt-kablosuz-kulaklik-mavi-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "JBL Tune 560BT Kablosuz Kulaklık, Pembe Kulaklık",
+   "price": 1699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kulaklik/jbl-tune-560bt-kablosuz-kulaklik-pembe-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "Apple AirPods 3. Nesil Magsafe Şarj Kulaklık",
+   "price": 6699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kulaklik/apple-airpods-3--nesil-magsafe-sarj-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "Ttec 2BB163S PowerSlim Duo 10.000mAh Ta Powerbank",
+   "price": 799.9,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/powerbank/ttec-2bb163s-powerslim-duo-10-000mah-ta-cep-telefonu-aksesuar",
+   "read_at": "2026-12-27T08:33:27Z"
+  },
+  {
+   "title": "PS 7010 BT Baskül",
+   "price": 1599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/baskul/ps-7010-bt-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "UVT 1000 UV Temizleme Cihazı",
+   "price": 1579.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/uv-temizleme-cihazi/uvt-1000-uv-temizleme-cihazi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HD 9980 IONICA RED Saç Kurutma Makinesi",
+   "price": 5999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-kurutma-makinesi/hd-9980-ionica-red-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Imperium® TSZ 6083 Toz Torbasız Süpürge",
+   "price": 16999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge/imperium-tsz-6083-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "TRB 3174 Toz Torbalı Süpürge",
+   "price": 11999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbali-supurge/trb-3174-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HD 9980 IONICA BLUE Saç Kurutma Makinesi",
+   "price": 5999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-kurutma-makinesi/hd-9980-ionica-blue-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Aria™ MasterPro BKU 9130 Kazanlı Ütü",
+   "price": 15499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kazanli-utu/aria-masterpro-bku-9130-utu",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "BEU 5124 Buharlı Ütü",
+   "price": 3499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buharli-utu/beu-5124-utu",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "PS 4111 Baskül",
+   "price": 999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/baskul/ps-4111-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "EK 6120 I Ekmek Kızartma Makinesi",
+   "price": 2329.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ekmek-kizartma-makinesi/ek-6120-i-pisirici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "MC 8030 Saç Sakal Kesme Makineleri",
+   "price": 1399.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-sakal-kesme-makineleri/mc-8030-sac-sakal-kesme-makineleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HB 7150 Saç Düzleştirici",
+   "price": 1299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-duzlestirici/hb-7150-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "MC 9030 Saç Sakal Kesme Makineleri",
+   "price": 1699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-sakal-kesme-makineleri/mc-9030-sac-sakal-kesme-makineleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "MK 9250 I Mikser",
+   "price": 5749.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser/mk-9250-i-karistirici-dograyici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "TB 9285 CI Blender",
+   "price": 8779.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/blender/tb-9285-ci-karistirici-dograyici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "DO 9266 CI Doğrayıcı",
+   "price": 6149.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/dograyici/do-9266-ci-karistirici-dograyici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HBS 6150 Resital El Blender",
+   "price": 3399.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/el-blender/hbs-6150-resital-karistirici-dograyici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HBS 9285 CI El Blender",
+   "price": 8599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/el-blender/hbs-9285-ci-karistirici-dograyici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "MGK 9030 Saç Sakal Kesme Makineleri",
+   "price": 2399.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-sakal-kesme-makineleri/mgk-9030-sac-sakal-kesme-makineleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "MD 201 S Mikrodalga Fırın",
+   "price": 6399.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikrodalga-firin/md-201-s-mikrodalga-firin",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "PS 2111 Baskül",
+   "price": 699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/baskul/ps-2111-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "MD 211 DG Mikrodalga Fırın",
+   "price": 7999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikrodalga-firin/md-211-dg-mikrodalga-firin",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "MS 9130 Tıraş Makineleri",
+   "price": 1899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tiras-makineleri/ms-9130-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "MD 201 B Mikrodalga Fırın",
+   "price": 6399.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikrodalga-firin/md-201-b-mikrodalga-firin",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "MC 6251 Gurme Şef® Çok Amaçlı Pişirici",
+   "price": 12999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/cok-amacli-pisirici/mc-6251-gurme-sef-pisirici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "KB 6234 T Blender",
+   "price": 3659.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/blender/kb-6234-t-karistirici-dograyici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "MS 6210 Narenciye Sıkacağı",
+   "price": 2499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/narenciye-sikacagi/ms-6210-narenciye-sikacagi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "FR 9284 Airfryer & Az Yağlı Fritöz",
+   "price": 9499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/airfryer-az-yagli-fritoz/fr-9284-pisirici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Comfort-X™ 3.0 TSZ 6282 T Toz Torbasız Süpürge",
+   "price": 17999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge/comfort-x-3-0-tsz-6282-t-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HD 2261 Saç Kurutma Makinesi",
+   "price": 999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-kurutma-makinesi/hd-2261-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Comfort-X™ TSZ 3282 Toz Torbasız Süpürge",
+   "price": 11999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge/comfort-x-tsz-3282-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HS 6131 Saç Düzleştirici",
+   "price": 1199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-duzlestirici/hs-6131-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HD 6080 B Saç Kurutma Makinesi",
+   "price": 2699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-kurutma-makinesi/hd-6080-b-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HS 6220 Saç Düzleştirici",
+   "price": 1149.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-duzlestirici/hs-6220-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HS 8330 BotanikaTwist™ 2in1 Saç Düzleştirici",
+   "price": 2499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-duzlestirici/hs-8330-botanikatwist-2in1-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HS 8331 BotanikaTwist™ 2in1 Saç Düzleştirici",
+   "price": 2499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-duzlestirici/hs-8331-botanikatwist-2in1-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HS 4330 Saç Düzleştirici",
+   "price": 1399.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-duzlestirici/hs-4330-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HS 9330 Saç Düzleştirici",
+   "price": 3499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-duzlestirici/hs-9330-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HS 5332 Saç Düzleştirici",
+   "price": 899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-duzlestirici/hs-5332-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HD 8020 Saç Kurutma Makinesi",
+   "price": 1299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-kurutma-makinesi/hd-8020-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HD 9380 Saç Kurutma Makinesi",
+   "price": 5999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-kurutma-makinesi/hd-9380-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HB 9350 Saç Düzleştirici",
+   "price": 3199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-duzlestirici/hb-9350-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Imprerium Barista EM 9495 Tam Otomatik Espresso Makinesi",
+   "price": 24999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tam-otomatik-espresso-makinesi/imprerium-barista-em-9495-kahve-makinesi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HS 9320 Saç Maşası",
+   "price": 4999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-masasi/hs-9320-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Imperium® Robo 2.1 RS 9221 Robot Süpürge",
+   "price": 17999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/robot-supurge/imperium-robo-2-1-rs-9221-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "EM 6395 Imperium Barista® Tam Otomatik Tam Otomatik Espresso Makinesi",
+   "price": 20499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tam-otomatik-espresso-makinesi/em-6395-imperium-barista-tam-otomatik-kahve-makinesi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "FR 9374 Arçelik Gurme SteamFry® Airfryer & Az Yağlı Fritöz",
+   "price": 8999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/airfryer-az-yagli-fritoz/fr-9374-arcelik-gurme-steamfry-pisirici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "AquaMaster™ SD 6341 Islak Kuru Dikey Süpürge",
+   "price": 19269.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/islak-kuru-dikey-supurge/aquamaster-sd-6341-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "FRA 6364 S Airfryer & Az Yağlı Fritöz",
+   "price": 8249.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/airfryer-az-yagli-fritoz/fra-6364-s-pisirici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Imperium® Go Plus 3.0 SD 9461 Şarjlı Dikey Süpürge",
+   "price": 29999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sarjli-dikey-supurge/imperium-go-plus-3-0-sd-9461-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "FRA 6244 Gurme Fry Airfryer & Az Yağlı Fritöz",
+   "price": 5299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/airfryer-az-yagli-fritoz/fra-6244-gurme-fry-pisirici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "FRA 6334 B GurmeFry Airfryer & Az Yağlı Fritöz",
+   "price": 5399.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/airfryer-az-yagli-fritoz/fra-6334-b-gurmefry-pisirici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Aria™ Master BKU 6030 Kazanlı Ütü",
+   "price": 16999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kazanli-utu/aria-master-bku-6030-utu",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "FK 6310 S Filtre Kahve Makinesi",
+   "price": 4529.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/filtre-kahve-makinesi/fk-6310-s-kahve-makinesi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "EK 9320 I Ekmek Kızartma Makinesi",
+   "price": 2939.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ekmek-kizartma-makinesi/ek-9320-i-pisirici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "CM 6342 IN Çay Makinesi",
+   "price": 4999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/cay-makinesi/cm-6342-in-cay-makinesi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "CM 6964 G Çay Makinesi",
+   "price": 5999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/cay-makinesi/cm-6964-g-cay-makinesi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "RHB 6050 G El Blender",
+   "price": 5999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/el-blender/rhb-6050-g-karistirici-dograyici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "TM 6306 S Tost Makinesi",
+   "price": 4149.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tost-makinesi/tm-6306-s-pisirici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "MT 3810 Saç Sakal Kesme Makineleri",
+   "price": 899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-sakal-kesme-makineleri/mt-3810-sac-sakal-kesme-makineleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "KL 9221 I Kettle",
+   "price": 1999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kettle/kl-9221-i-kettle",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "BSU 2110 S Seyahat Ütüsü",
+   "price": 3699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/seyahat-utusu/bsu-2110-s-utu",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HD 8560 Saç Kurutma Makinesi",
+   "price": 3499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-kurutma-makinesi/hd-8560-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "EK 6420 Ekmek Kızartma Makinesi",
+   "price": 2599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ekmek-kizartma-makinesi/ek-6420-pisirici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "FK 9314 I Filtre Kahve Makinesi",
+   "price": 7899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/filtre-kahve-makinesi/fk-9314-i-kahve-makinesi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "KL 6422 Kettle",
+   "price": 3159.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kettle/kl-6422-kettle",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "FRA 9494 Gurme TrioFry® Airfryer & Az Yağlı Fritöz",
+   "price": 7999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/airfryer-az-yagli-fritoz/fra-9494-gurme-triofry-pisirici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "KL 6412 I Kettle",
+   "price": 2779.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kettle/kl-6412-i-kettle",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "AquaMaster™ Pro SD 9441 Islak Kuru Süpürge",
+   "price": 33999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/islak-kuru-supurge/aquamaster-pro-sd-9441-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "RHB 3410 El Blender",
+   "price": 2999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/el-blender/rhb-3410-karistirici-dograyici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Aria™ Master Station BIU 6324 Kazanlı Ütü",
+   "price": 8499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kazanli-utu/aria-master-station-biu-6324-utu",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Imperium Barista EM 6450 Yarı Otomatik Espresso Makinesi",
+   "price": 12999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/yari-otomatik-espresso-makinesi/imperium-barista-em-6450-kahve-makinesi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HS 7431 Saç Maşası",
+   "price": 1499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-masasi/hs-7431-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "FRA 6464 X GurmeFry XL Airfryer & Az Yağlı Fritöz",
+   "price": 5099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/airfryer-az-yagli-fritoz/fra-6464-x-gurmefry-xl-pisirici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HD 8460 Saç Kurutma Makinesi",
+   "price": 3999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-kurutma-makinesi/hd-8460-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HS 7430 Saç Düzleştirici",
+   "price": 2699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-duzlestirici/hs-7430-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "KO 9420 Kahve Öğütücü",
+   "price": 2089.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kahve-ogutucu/ko-9420-kahve-makinesi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Imperium® Slim 3.0 SDI 9524 Şarjlı Dikey Süpürge",
+   "price": 26999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sarjli-dikey-supurge/sdi-9524-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "CM 6587 G Çay Makinesi",
+   "price": 5999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/cay-makinesi/cm-6587-g-cay-makinesi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HS 6231 Saç Maşası",
+   "price": 2999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-masasi/hs-6231-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HB 6450 Saç Düzleştirici",
+   "price": 2999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-duzlestirici/hb-6450-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HS 6481 Saç Düzleştirici",
+   "price": 2299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-duzlestirici/hs-6481-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "SMC 9491 Akıllı Mutfak Robotu",
+   "price": 31139.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/akilli-mutfak-robotu/smc-9491-pisirici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HD 9483 Saç Kurutma Makinesi",
+   "price": 3899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-kurutma-makinesi/hd-9483-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HD 9482 Saç Kurutma Makinesi",
+   "price": 3899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-kurutma-makinesi/hd-9482-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HD 9481 Saç Kurutma Makinesi",
+   "price": 3899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-kurutma-makinesi/hd-9481-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "BEU 6024 Buharlı Ütü",
+   "price": 3799.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buharli-utu/beu-6024-utu",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Imperium® Go 2.0 SD 9361 Şarjlı Dikey Süpürge",
+   "price": 18999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sarjli-dikey-supurge/imperium-go-2-0-sd-9361-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "BKG 7122 Buharlı Kırışık Giderici",
+   "price": 5999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buharli-kirisik-giderici/bkg-7122-utu",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "STSZ 9525 Toz Torbasız Süpürge",
+   "price": 24999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge/stsz-9525-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Imperium® Go 1.0 SD 9261 Şarjlı Dikey Süpürge",
+   "price": 13499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sarjli-dikey-supurge/imperium-go-1-0-sd-9261-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "BEU 4024 M Buharlı Ütü",
+   "price": 3499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buharli-utu/beu-4024-m-utu",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "MT 7541 Tıraş Makineleri",
+   "price": 1499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tiras-makineleri/mt-7541-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "EK 6521 Ekmek Kızartma Makinesi",
+   "price": 3499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ekmek-kizartma-makinesi/ek-6521-pisirici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Imperium® Robo 4.0 RS 9551 Robot Süpürge",
+   "price": 50999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/robot-supurge/imperium-robo-4-0-rs-9551-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HB 6410 El Blender",
+   "price": 2299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/el-blender/hb-6410-karistirici-dograyici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "MM 6491 S Hamur Yoğurma ve Mutfak Makinesi",
+   "price": 8999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/hamur-yogurma-ve-mutfak-makinesi/mm-6491-s-karistirici-dograyici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "KB 9408 B-Fit 5in1® Blender",
+   "price": 4699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/blender/kb-9408-b-fit-5in1-karistirici-dograyici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "RHB 9410 El Blender",
+   "price": 7009.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/el-blender/rhb-9410-karistirici-dograyici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HBS 6410 El Blender",
+   "price": 3999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/el-blender/hbs-6410-karistirici-dograyici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "EM 8550 Yarı Otomatik Espresso Makinesi",
+   "price": 16999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/yari-otomatik-espresso-makinesi/em-8550-kahve-makinesi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "CM 6582 I Çay Makinesi",
+   "price": 6199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/cay-makinesi/cm-6582-i-cay-makinesi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "KL 9513 I Kettle",
+   "price": 3259.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kettle/kl-9513-i-kettle",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "BVT 65 A Halı ve Koltuk Yıkama Makineleri",
+   "price": 7499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/hali-ve-koltuk-yikama-makineleri/bvt-65-a-ev-temizlik-ekipmanlari-ve-teknolojileri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "MS 6410 B Narenciye Sıkacağı",
+   "price": 3499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/narenciye-sikacagi/ms-6410-b-narenciye-sikacagi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "FK 9518 S Filtre Kahve Makinesi",
+   "price": 13599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/filtre-kahve-makinesi/fk-9518-s-kahve-makinesi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "MM 6491 G Hamur Yoğurma ve Mutfak Makinesi",
+   "price": 8999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/hamur-yogurma-ve-mutfak-makinesi/mm-6491-g-karistirici-dograyici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "SM 6670 Frozen ve Slush Makinesi",
+   "price": 12359.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/frozen-ve-slush-makinesi/sm-6670-frozen-ve-slush-makinesi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "CSR 55 A Cam Temizleme Makineleri ve Robotları",
+   "price": 14499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/cam-temizleme-makineleri-ve-robotlari/csr-55-a-ev-temizlik-ekipmanlari-ve-teknolojileri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "KD 3151 Kablolu Dikey Süpürge",
+   "price": 7429.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kablolu-dikey-supurge/kd-3151-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Imperium® Slim 1.0 SDI 3575 Şarjlı Dikey Süpürge",
+   "price": 12499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sarjli-dikey-supurge/imperium-slim-1-0-sdi-3575-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "BVT 75 A Halı ve Koltuk Yıkama Makineleri",
+   "price": 17499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/hali-ve-koltuk-yikama-makineleri/bvt-75-a-ev-temizlik-ekipmanlari-ve-teknolojileri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "EM 9595 Tam Otomatik Espresso Makinesi",
+   "price": 34999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tam-otomatik-espresso-makinesi/em-9595-kahve-makinesi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "TM 6046 C Tost Makinesi",
+   "price": 9999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tost-makinesi/tm-6046-c-pisirici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "RS 6131 Robot Süpürge",
+   "price": 29999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/robot-supurge/rs-6131-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "DO 3585 Doğrayıcı",
+   "price": 2969.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/dograyici/do-3585-karistirici-dograyici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "TMW 6046 G Resital Tost Makinesi",
+   "price": 10999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tost-makinesi/tmw-6046-g-resital-pisirici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "HS 8560 Saç Düzleştirici",
+   "price": 5999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sac-duzlestirici/hs-8560-kisisel-bakim",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "BSU 2110 Y Seyahat Ütüsü",
+   "price": 3999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/seyahat-utusu/bsu-2110-y-utu",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "TKO 6540 Kahve Öğütücü",
+   "price": 14899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kahve-ogutucu/tko-6540-kahve-makinesi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "TM 6046 CS Tost Makinesi",
+   "price": 9999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tost-makinesi/tm-6046-cs-pisirici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "TMD 9546 C Tost Makinesi",
+   "price": 7099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tost-makinesi/tmd-9546-c-pisirici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "RS 6121 Robot Süpürge",
+   "price": 29999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/robot-supurge/rs-6121-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "KB 6534 TT Blender",
+   "price": 3169.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/blender/kb-6534-tt-karistirici-dograyici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Aria™ Expert Pro BEU 9532 D Buharlı Ütü",
+   "price": 7999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buharli-utu/aria-expert-pro-beu-9532-d-utu",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "CM 3626 IC Çay Makinesi",
+   "price": 3899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/cay-makinesi/cm-3626-ic-cay-makinesi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "KB 6534 TM Blender",
+   "price": 3169.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/blender/kb-6534-tm-karistirici-dograyici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "OTB 61223 M Araç Buzdolabı",
+   "price": 9759.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/arac-buzdolabi/otb-61223-m-arac-buzdolabi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "BYM 5111 I Buz Makinesi",
+   "price": 8849.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buz-makinesi/bym-5111-i-buz-makinesi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "ARCLK-FSP-40W Taşınabilir Güneş Paneli",
+   "price": 4499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tasinabilir-gunes-paneli/arclk-fsp-40w-tasinabilir-gunes-paneli",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "ARCLK-FSP-100W Taşınabilir Güneş Paneli",
+   "price": 11499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tasinabilir-gunes-paneli/arclk-fsp-100w-tasinabilir-gunes-paneli",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "S0115082 Termos",
+   "price": 1469.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/termos/s0115082-outdoor-ekipman",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "ARCLK-FSB-200W Taşınabilir Güneş Paneli",
+   "price": 18999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tasinabilir-gunes-paneli/arclk-fsb-200w-tasinabilir-gunes-paneli",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "ARCLK-FSB-100W Taşınabilir Güneş Paneli",
+   "price": 11999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tasinabilir-gunes-paneli/arclk-fsb-100w-tasinabilir-gunes-paneli",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "S0115142 Termos",
+   "price": 1469.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/termos/s0115142-outdoor-ekipman",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "S0115092 Termos",
+   "price": 1469.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/termos/s0115092-outdoor-ekipman",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "ARCLK-FSP-20W Taşınabilir Güneş Paneli",
+   "price": 3499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tasinabilir-gunes-paneli/arclk-fsp-20w-tasinabilir-gunes-paneli",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "CK 90 I Ocaklı Fırın",
+   "price": 50699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ocakli-firin/ck-90-i-firin",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Hepa filter - BKS 5423 - B Toz Torbasız Süpürge Aksesuarları",
+   "price": 375.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/hepa-filter---bks-5423---b-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "ön motor hepa filtre Toz Torbasız Süpürge Aksesuarları",
+   "price": 375.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/on-motor-hepa-filtre-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Plastik Halı Fırçası Toz Torbalı Süpürge Aksesuarları",
+   "price": 1000.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbali-supurge-aksesuarlari/plastik-hali-fircasi-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "fırça grb. Dikey Süpürge Aksesuarları",
+   "price": 1100.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/dikey-supurge-aksesuarlari/firca-grb--elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Doğrayıcı üst bıçak Mikser& Blender Aksesuarları",
+   "price": 450.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/dograyici-ust-bicak-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "BIÇAK KOMPLE açık GRİ Mikser& Blender Aksesuarları",
+   "price": 425.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/bicak-komple-acik-gri-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Toz kutusu kapağı grb. Toz Torbasız Süpürge Aksesuarları",
+   "price": 425.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/toz-kutusu-kapagi-grb--elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Hortum Siyah Toz Torbasız Süpürge Aksesuarları",
+   "price": 700.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/hortum-siyah-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Doğrayıcının üst bıçağı Mikser& Blender Aksesuarları",
+   "price": 425.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/dograyicinin-ust-bicagi-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Ana fırça Toz Torbalı Süpürge Aksesuarları",
+   "price": 850.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/ana-firca-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Blender Mikser& Blender Aksesuarları",
+   "price": 1000.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/blender-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "ön motor filtresi Toz Torbasız Süpürge Aksesuarları",
+   "price": 375.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/on-motor-filtresi-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Sürahi grb Filtre Kahve Makinesi Aksesuarları",
+   "price": 750.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/filtre-kahve-makinesi-aksesuarlari/surahi-grb-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Toz Kutusu Toz Torbasız Süpürge Aksesuarları",
+   "price": 2650.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/toz-kutusu-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "ön motor hepa filtresi Toz Torbasız Süpürge Aksesuarları",
+   "price": 375.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/on-motor-hepa-filtresi-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "ana fırça(B09) Toz Torbasız Süpürge Aksesuarları",
+   "price": 700.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/ana-fircab09-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "hortum Toz Torbasız Süpürge Aksesuarları",
+   "price": 750.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/hortum-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Sweeper II fırça Toz Torbasız Süpürge Aksesuarları",
+   "price": 1900.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/sweeper-ii-firca-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Doğrama bıçağı Mikser& Blender Aksesuarları",
+   "price": 475.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/dograma-bicagi-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Gweeper II fırça Toz Torbasız Süpürge Aksesuarları",
+   "price": 2000.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/gweeper-ii-firca-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "metal teleskobik boru - kancalı Toz Torbasız Süpürge Aksesuarları",
+   "price": 850.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/metal-teleskobik-boru---kancali-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Ana fırça Toz Torbalı Süpürge Aksesuarları",
+   "price": 850.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbali-supurge-aksesuarlari/ana-firca-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Çöp Kovası VRT 94929 VV Şarjlı Süpürge Aksesuarları",
+   "price": 1700.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sarjli-supurge-aksesuarlari/cop-kovasi-vrt-94929-vv-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "ŞARJ GRUBU Şarjlı Süpürge Aksesuarları",
+   "price": 1800.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sarjli-supurge-aksesuarlari/sarj-grubu-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "PİL GRUBU Şarjlı Süpürge Aksesuarları",
+   "price": 4500.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sarjli-supurge-aksesuarlari/pil-grubu-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "ADAPTÖR (vde) Dikey Süpürge Aksesuarları",
+   "price": 525.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/dikey-supurge-aksesuarlari/adaptor-vde-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "FIRÇA GRUBU Şarjlı Süpürge Aksesuarları",
+   "price": 2100.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sarjli-supurge-aksesuarlari/firca-grubu-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "BATARYA GRUBU Dikey Süpürge Aksesuarları",
+   "price": 3200.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/dikey-supurge-aksesuarlari/batarya-grubu-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Su Tankı Robot Süpürge Aksesuarları",
+   "price": 425.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/robot-supurge-aksesuarlari/su-tanki-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "FIRÇA GRUBU Şarjlı Süpürge Aksesuarları",
+   "price": 2100.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/dikey-supurge-aksesuarlari/firca-grubu-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "BORU GRUBU Şarjlı Süpürge Aksesuarları",
+   "price": 900.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/sarjli-supurge-aksesuarlari/boru-grubu-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "teleskobik boru Toz Torbalı Süpürge Aksesuarları",
+   "price": 800.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbali-supurge-aksesuarlari/teleskobik-boru-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Fırça Dikey Süpürge Aksesuarları",
+   "price": 1300.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/dikey-supurge-aksesuarlari/firca-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Adaptör Robot Süpürge Aksesuarları",
+   "price": 550.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/robot-supurge-aksesuarlari/adaptor-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Cam Sürahi Mikser& Blender Aksesuarları",
+   "price": 525.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/cam-surahi-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Sürahi kapağı Mikser& Blender Aksesuarları",
+   "price": 230.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/surahi-kapagi-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Bıçak Mikser& Blender Aksesuarları",
+   "price": 525.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/bicak-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "0.58m  with XT60 cable Taşınabilir Güneş Paneli Aksesuarları",
+   "price": 475.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tasinabilir-gunes-paneli-aksesuarlari/0-58m--with-xt60-cable-tasinabilir-gunes-paneli-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "4 in 1 connection cable Taşınabilir Güneş Paneli Aksesuarları",
+   "price": 1600.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tasinabilir-gunes-paneli-aksesuarlari/4-in-1-connection-cable-tasinabilir-gunes-paneli-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "0.58m  with C7909 cable Taşınabilir Güneş Paneli Aksesuarları",
+   "price": 425.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tasinabilir-gunes-paneli-aksesuarlari/0-58m--with-c7909-cable-tasinabilir-gunes-paneli-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "PARÇ.BIÇ.KMPLE BEYAZ Mikser& Blender Aksesuarları",
+   "price": 425.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/parc-bic-kmple-beyaz-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "DOĞR.GÖVDE GRUBU BEYAZ Mikser& Blender Aksesuarları",
+   "price": 475.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/dogr-govde-grubu-beyaz-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "KOMPLE BIÇAK-16285gri Mikser& Blender Aksesuarları",
+   "price": 425.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/komple-bicak-16285gri-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "0.58m  with Anderson cable Taşınabilir Güneş Paneli Aksesuarları",
+   "price": 475.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tasinabilir-gunes-paneli-aksesuarlari/0-58m--with-anderson-cable-tasinabilir-gunes-paneli-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Doğrayıcı Bıçak grubu Mikser& Blender Aksesuarları",
+   "price": 475.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/dograyici-bicak-grubu-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "KARIŞTIRMA KABI ŞEFFAF Mikser& Blender Aksesuarları",
+   "price": 450.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/karistirma-kabi-seffaf-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "K - 1252 DOĞRAYICI GÖVDE GRUBU -BEYAZ Mikser& Blender Aksesuarları",
+   "price": 475.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/k---1252-dograyici-govde-grubu--beyaz-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "UZATMA BORUSU Islak Kuru Süpürge Aksesuarları",
+   "price": 300.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/islak-kuru-supurge-aksesuarlari/uzatma-borusu-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "K - 1252 PARÇALAYICI BIÇAK KOMPLE - BEYA Mikser& Blender Aksesuarları",
+   "price": 425.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/k---1252-parcalayici-bicak-komple---beya-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Manyetik Kireç Önleyici Bulaşık Makinesi Temizlik ve Bakım Ürünleri",
+   "price": 1600.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/bulasik-makinesi-temizlik-ve-bakim-urunleri/manyetik-kirec-onleyici-bulasik-makinesi-temizlik-ve-bakim-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Çay & Kahve Makinesi Temizleyici Küçük Ev Aleti Temizlik ve Bakım Ürünleri",
+   "price": 430.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kucuk-ev-aleti-temizlik-ve-bakim-urunleri/cay-kahve-makinesi-temizleyici-kucuk-ev-aleti-temizlik-ve-bakim-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Kazan Temizleyici (Vegan) Çamaşır Makinesi Temizlik ve Bakım Ürünleri",
+   "price": 480.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/camasir-makinesi-temizlik-ve-bakim-urunleri/kazan-temizleyici-vegan-camasir-makinesi-temizlik-ve-bakim-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Kireç Çözücü Tablet Küçük Ev Aleti Temizlik ve Bakım Ürünleri",
+   "price": 270.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kucuk-ev-aleti-temizlik-ve-bakim-urunleri/kirec-cozucu-tablet-kucuk-ev-aleti-temizlik-ve-bakim-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Bulaşık Makinesi Temizleme Sıvısı 200ml Bulaşık Makinesi Temizlik ve Bakım Ürünleri",
+   "price": 480.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/bulasik-makinesi-temizlik-ve-bakim-urunleri/bulasik-makinesi-temizleme-sivisi-200ml-bulasik-makinesi-temizlik-ve-bakim-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "ROBOT BIÇAĞI GRUBU Mikser& Blender Aksesuarları",
+   "price": 425.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/robot-bicagi-grubu-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "hepa filtre Toz Torbasız Süpürge Aksesuarları",
+   "price": 500.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/hepa-filtre-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Uç Toz Torbalı Süpürge Aksesuarları",
+   "price": 230.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbali-supurge-aksesuarlari/uc-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Kahve Makinesi Cam Hazne Demlik Sürahi Pişirici Yedek Parça ve Aksesuarları",
+   "price": 750.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/pisirici-yedek-parca-ve-aksesuarlari/kahve-makinesi-cam-hazne-demlik-surahi-aksesuarlar",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "su tabkı grb. Ütü Aksesuarları",
+   "price": 300.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/utu-aksesuarlari/su-tabki-grb--kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Adaptör Robot Süpürge Aksesuarları",
+   "price": 550.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/dikey-supurge-aksesuarlari/adaptor-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "doğrayıcı kabı komple Mikser& Blender Aksesuarları",
+   "price": 450.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/dograyici-kabi-komple-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "su tankı grb. Ütü Aksesuarları",
+   "price": 300.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/utu-aksesuarlari/su-tanki-grb--kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Kahve Potu (kapak ile birlikte) Filtre Kahve Makinesi Aksesuarları",
+   "price": 750.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/filtre-kahve-makinesi-aksesuarlari/kahve-potu-kapak-ile-birlikte-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Hortum Grb. Toz Torbalı Süpürge Aksesuarları",
+   "price": 850.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbali-supurge-aksesuarlari/hortum-grb--elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "K1261 RHB RENDE ATAÇMAN GÖVDE GRUBU Mikser& Blender Aksesuarları",
+   "price": 600.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/k1261-rhb-rende-atacman-govde-grubu-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "ETERNITY DEMLİK UZUN ÇELİK FİLTRESİ Çay Makinesi Aksesuarları",
+   "price": 400.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/cay-makinesi-aksesuarlari/eternity-demlik-uzun-celik-filtresi-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "PLASTİK DOĞRAYICI BIÇAĞI Mikser& Blender Aksesuarları",
+   "price": 425.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/plastik-dograyici-bicagi-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "K1261 RHB ROBOT KABI KOMPLE Mikser& Blender Aksesuarları",
+   "price": 450.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/k1261-rhb-robot-kabi-komple-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "BKK2167 RHB RENDE ATAÇMAN GÖVDE GRUBU Mikser& Blender Aksesuarları",
+   "price": 600.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/bkk2167-rhb-rende-atacman-govde-grubu-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "AZ Hortum Uzaktan Kuman  GRUP Süpürge Aksesuarları",
+   "price": 5000.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/supurge-aksesuarlari/az-hortum-uzaktan-kuman--grup-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "AZ Büyük Süp Ucu   Toz Torbalı Süpürge Aksesuarları",
+   "price": 1700.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbali-supurge-aksesuarlari/az-buyuk-sup-ucu---elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Ekran Temizleyici TV & Bilgisayar Temizlik ve Bakım Ürünleri",
+   "price": 420.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tv-bilgisayar-temizlik-ve-bakim-urunleri/ekran-temizleyici-tv-bilgisayar-temizlik-ve-bakim-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Buzdolabı İç Yüzey Temizleyicisi Buzdolabı Temizlik ve Bakım Ürünleri",
+   "price": 490.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buzdolabi-temizlik-ve-bakim-urunleri/buzdolabi-ic-yuzey-temizleyicisi-buzdolabi-temizlik-ve-bakim-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Siyah Seri Manyetik Kireç Önleyici Bulaşık Makinesi Temizlik ve Bakım Ürünleri",
+   "price": 1500.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/bulasik-makinesi-temizlik-ve-bakim-urunleri/siyah-seri-manyetik-kirec-onleyici-bulasik-makinesi-temizlik-ve-bakim-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "YV AC Toz Haz Füme Ser Grb Toz Torbasız Süpürge Aksesuarları",
+   "price": 950.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/yv-ac-toz-haz-fume-ser-grb-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Emici Fırça Toz Torbalı Süpürge Aksesuarları",
+   "price": 850.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbali-supurge-aksesuarlari/emici-firca-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "YV Hava Giriş Filtre Grubu Toz Torbasız Süpürge Aksesuarları",
+   "price": 375.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/yv-hava-giris-filtre-grubu-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "PLASTİK KAP 1500ml Mikser& Blender Aksesuarları",
+   "price": 475.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/plastik-kap-1500ml-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "TC41 Ø35 LIK HORTUM KOMPLE (BOY 1.7M)(Sİ Süpürge Aksesuarları",
+   "price": 700.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/supurge-aksesuarlari/tc41-35-lik-hortum-komple-boy-1-7msi-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "CAM DEMLİK GRUBU Çay Makinesi Aksesuarları",
+   "price": 1000.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/cay-makinesi-aksesuarlari/cam-demlik-grubu-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "TC28 EKZOST HEPA FILTRE YENİ CONTALI (FO Toz Torbasız Süpürge Aksesuarları",
+   "price": 375.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/tc28-ekzost-hepa-filtre-yeni-contali-fo-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "BR AR Blen Stick Par Grb CG Mikser& Blender Aksesuarları",
+   "price": 900.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/br-ar-blen-stick-par-grb-cg-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "JAGUAR HEPA FİLTRE H12 (TC57 ) Toz Torbasız Süpürge Aksesuarları",
+   "price": 475.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/jaguar-hepa-filtre-h12-tc57--elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "BV AR Çırpıcı Grubu B-CG Mikser& Blender Aksesuarları",
+   "price": 400.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/bv-ar-cirpici-grubu-b-cg-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "AZ YH YV Hepa Filtre H13 Siy Toz Torbalı Süpürge Aksesuarları",
+   "price": 425.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbali-supurge-aksesuarlari/az-yh-yv-hepa-filtre-h13-siy-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "BR AR Blen Stick Par Grb B Mikser& Blender Aksesuarları",
+   "price": 900.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/br-ar-blen-stick-par-grb-b-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "BR AR Blen Stick Par Grb S Mikser& Blender Aksesuarları",
+   "price": 900.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/br-ar-blen-stick-par-grb-s-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "BR AR Rende Dişli Kutu Grb B-S Mikser& Blender Aksesuarları",
+   "price": 600.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/br-ar-rende-disli-kutu-grb-b-s-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "BR AR Rende Hazne Grb S Düğ YP Mikser& Blender Aksesuarları",
+   "price": 550.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/br-ar-rende-hazne-grb-s-dug-yp-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "BR AR Ren DiskTut-Bıçak Grb S Mikser& Blender Aksesuarları",
+   "price": 400.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/br-ar-ren-disktut-bicak-grb-s-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "BR AR RenHazne Grb AG S/AG S Mikser& Blender Aksesuarları",
+   "price": 550.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/br-ar-renhazne-grb-ag-s-ag-s-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "BR AR Blen Stick Par Grb AG Mikser& Blender Aksesuarları",
+   "price": 750.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/br-ar-blen-stick-par-grb-ag-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Turmepa Genel Yüzey Temizleyici Diğer Temizlik Ürünleri",
+   "price": 205.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/diger-temizlik-urunleri/turmepa-genel-yuzey-temizleyici-diger-temizlik-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Turmepa Sıvı El Temizleyici Diğer Temizlik Ürünleri",
+   "price": 230.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/diger-temizlik-urunleri/turmepa-sivi-el-temizleyici-diger-temizlik-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Turmepa Bulaşık Deterjanı Diğer Temizlik Ürünleri",
+   "price": 225.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/diger-temizlik-urunleri/turmepa-bulasik-deterjani-diger-temizlik-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Turmepa Bulaşık Makinesi Jel Deterjanı Diğer Temizlik Ürünleri",
+   "price": 380.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/diger-temizlik-urunleri/turmepa-bulasik-makinesi-jel-deterjani-diger-temizlik-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Turmepa Sıvı Çamaşır Deterjanı Diğer Temizlik Ürünleri",
+   "price": 280.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/diger-temizlik-urunleri/turmepa-sivi-camasir-deterjani-diger-temizlik-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Turmepa Cam Temizleyici Diğer Temizlik Ürünleri",
+   "price": 210.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/diger-temizlik-urunleri/turmepa-cam-temizleyici-diger-temizlik-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Bulaşık Makinesi Kokusu (Tropikal) Bulaşık Makinesi Temizlik ve Bakım Ürünleri",
+   "price": 220.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/bulasik-makinesi-temizlik-ve-bakim-urunleri/bulasik-makinesi-kokusu-tropikal-bulasik-makinesi-temizlik-ve-bakim-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Cam ve Seramik OcakTemizleyici Ocak ve Fırın Temizlik ve Bakım Ürünleri",
+   "price": 480.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ocak-ve-firin-temizlik-ve-bakim-urunleri/cam-ve-seramik-ocaktemizleyici-ocak-ve-firin-temizlik-ve-bakim-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Bul Mak Koku Limon Quick&Shine Bulaşık Makinesi Temizlik ve Bakım Ürünleri",
+   "price": 220.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/bulasik-makinesi-temizlik-ve-bakim-urunleri/bul-mak-koku-limon-quickshine-bulasik-makinesi-temizlik-ve-bakim-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Buzdolabı Koku Giderici Buzdolabı Temizlik ve Bakım Ürünleri",
+   "price": 500.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buzdolabi-temizlik-ve-bakim-urunleri/buzdolabi-koku-giderici-buzdolabi-temizlik-ve-bakim-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Yün Kurutma Topları Kurutma Makinesi Temizlik ve Bakım Ürünleri",
+   "price": 550.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kurutma-makinesi-temizlik-ve-bakim-urunleri/yun-kurutma-toplari-kurutma-makinesi-temizlik-ve-bakim-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Davlumbaz ve Aspiratör Izgara Tem. Davlumbaz & Aspiratör Temizlik ve Bakım Ürünleri",
+   "price": 480.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/davlumbaz-aspirator-temizlik-ve-bakim-urunleri/davlumbaz-ve-aspirator-izgara-tem--davlumbaz-aspirator-temizlik-ve-bakim-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Fırın içi & Izgara Temizleyici Ocak ve Fırın Temizlik ve Bakım Ürünleri",
+   "price": 480.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ocak-ve-firin-temizlik-ve-bakim-urunleri/firin-ici-izgara-temizleyici-ocak-ve-firin-temizlik-ve-bakim-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Klima Parfümü Klima Temizlik ve Bakım Ürünleri",
+   "price": 440.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/klima-temizlik-ve-bakim-urunleri/klima-parfumu-klima-temizlik-ve-bakim-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Bulaşık Makinesi Tuzu (2 kg) Bulaşık Makinesi Temizlik ve Bakım Ürünleri",
+   "price": 300.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/bulasik-makinesi-temizlik-ve-bakim-urunleri/bulasik-makinesi-tuzu-2-kg-bulasik-makinesi-temizlik-ve-bakim-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Süp Ucu Eski Kap SE Std HP Toz Torbasız Süpürge Aksesuarları",
+   "price": 750.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/sup-ucu-eski-kap-se-std-hp-elektrikli-supurge",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Su Sebili Temizleme Solüsyonu Küçük Ev Aleti Temizlik ve Bakım Ürünleri",
+   "price": 260.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kucuk-ev-aleti-temizlik-ve-bakim-urunleri/su-sebili-temizleme-solusyonu-kucuk-ev-aleti-temizlik-ve-bakim-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Espresso Kahve Makinası Temizleyici Küçük Ev Aleti Temizlik ve Bakım Ürünleri",
+   "price": 480.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kucuk-ev-aleti-temizlik-ve-bakim-urunleri/espresso-kahve-makinasi-temizleyici-kucuk-ev-aleti-temizlik-ve-bakim-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Atria 24 Premix Yoğuşmalı Kombi",
+   "price": 40999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/premix-yogusmali-kombi/atria-24-kombi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Atria 30 Premix Yoğuşmalı Kombi",
+   "price": 43999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/premix-yogusmali-kombi/atria-30-kombi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Massimus 24 Premix Yoğuşmalı Kombi",
+   "price": 46299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/premix-yogusmali-kombi/massimus-24-kombi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Atria Pro 24 Premix Yoğuşmalı Kombi",
+   "price": 37399.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/premix-yogusmali-kombi/atria-pro-24-kombi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "07325 A Split Klima",
+   "price": 36349.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/split-klima/07325-a-klima",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Atria 35 Premix Yoğuşmalı Kombi",
+   "price": 46299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/premix-yogusmali-kombi/atria-35-kombi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Atria Pro 35 Premix Yoğuşmalı Kombi",
+   "price": 42699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/premix-yogusmali-kombi/atria-pro-35-kombi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Atria Pro 30 Premix Yoğuşmalı Kombi",
+   "price": 40399.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/premix-yogusmali-kombi/atria-pro-30-kombi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "MD 201 G Mikrodalga Fırın",
+   "price": 6399.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikrodalga-firin/md-201-g-mikrodalga-firin",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "MD 2310 W Mikrodalga Fırın",
+   "price": 8007.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikrodalga-firin/md-2310-w-mikrodalga-firin",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "MD 260 AF DB Mikrodalga Fırın",
+   "price": 15361.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikrodalga-firin/md-260-af-db-mikrodalga-firin",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "MA 2030 B Ankastre Mikrodalga",
+   "price": 19499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-mikrodalga/ma-2030-b-ankastre-mikrodalga",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "MA 2030 S Ankastre Mikrodalga",
+   "price": 18999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-mikrodalga/ma-2030-s-ankastre-mikrodalga",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "12670 Split Klima",
+   "price": 71399.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/split-klima/12670-klima",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "12770 AL Split Klima",
+   "price": 55499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/split-klima/12770-al-klima",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "MA 2521-2 G Ankastre Mikrodalga",
+   "price": 25799.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-mikrodalga/ma-2521-2-g-ankastre-mikrodalga",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "09325 A Split Klima",
+   "price": 40449.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/split-klima/09325-a-klima",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "12325 A Split Klima",
+   "price": 43849.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/split-klima/12325-a-klima",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "12605 Split Klima",
+   "price": 39749.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/split-klima/12605-klima",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "15325 S Split Klima",
+   "price": 40449.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/split-klima/15325-s-klima",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "09605 Split Klima",
+   "price": 36649.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/split-klima/09605-klima",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "P 171 TI Ankastre Sürgülü Aspiratör",
+   "price": 8599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-surgulu-aspirator/p-171-ti-ankastre-aspirator",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "P 171 TS Ankastre Sürgülü Aspiratör",
+   "price": 8599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-surgulu-aspirator/p-171-ts-ankastre-aspirator",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "P 171 TG Ankastre Sürgülü Aspiratör",
+   "price": 8599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-surgulu-aspirator/p-171-tg-ankastre-aspirator",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "P 171 TB Ankastre Sürgülü Aspiratör",
+   "price": 8599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-surgulu-aspirator/p-171-tb-ankastre-aspirator",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "P 181 TB Ankastre Sürgülü Aspiratör",
+   "price": 12199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-surgulu-aspirator/p-181-tb-ankastre-aspirator",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "P 181 TS Ankastre Sürgülü Aspiratör",
+   "price": 12199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-surgulu-aspirator/p-181-ts-ankastre-aspirator",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "A09D45 Inverter Split Klima 9.000 Btu/h Split Klima",
+   "price": 47867.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/split-klima/a09d45-inverter-split-klima-9-000-btu-h-klima",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "ADA 606 S Ankastre Ada Tipi Davlumbaz",
+   "price": 69999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-ada-tipi-davlumbaz/ada-606-s-ankastre-davlumbaz",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "A12D45 Inverter Split Klima 12.000 Btu/h Split Klima",
+   "price": 52875.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/split-klima/a12d45-inverter-split-klima-12-000-btu-h-klima",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "16355 AV Ayaklı Vantilatör",
+   "price": 2789.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ayakli-vantilator/16355-av-vantilator",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "P 181 TG Ankastre Sürgülü Aspiratör",
+   "price": 12199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-surgulu-aspirator/p-181-tg-ankastre-aspirator",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "09570 HP Split Klima",
+   "price": 57499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/split-klima/09570-hp-klima",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "AR RHC 1800 Konvektör Isıtıcı",
+   "price": 3999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/konvektor-isitici/ar-rhc-1800-elektrikli-isitici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "AR RHO 11D Yağlı Radyatör",
+   "price": 7999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/yagli-radyator/ar-rho-11d-elektrikli-isitici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "18570 HP Split Klima",
+   "price": 84399.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/split-klima/18570-hp-klima",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "21325 T Split Klima",
+   "price": 66649.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/split-klima/21325-t-klima",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "24570 HP Split Klima",
+   "price": 102999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/split-klima/24570-hp-klima",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "24470 HP Split Klima",
+   "price": 89199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/split-klima/24470-hp-klima",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "09470 HP Split Klima",
+   "price": 50899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/split-klima/09470-hp-klima",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "2200 UB Su Sebili",
+   "price": 9199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/su-sebili/2200-ub-su-sebili",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "AR RHO 11M Yağlı Radyatör",
+   "price": 6899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/yagli-radyator/ar-rho-11m-elektrikli-isitici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "18470 HP Split Klima",
+   "price": 75099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/split-klima/18470-hp-klima",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "SAS 6420 T Su Arıtma Cihazı",
+   "price": 39999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/su-aritma-cihazi/sas-6420-t-su-aritma-cihazi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "12470 HP Split Klima",
+   "price": 54599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/split-klima/12470-hp-klima",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "T 7365 ECO Standart Termosifon",
+   "price": 15089.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/standart-termosifon/t-7365-eco-termosifon",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "2250 UB Su Sebili",
+   "price": 11599.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/su-sebili/2250-ub-su-sebili",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "3310 GS Su Sebili",
+   "price": 14299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/su-sebili/3310-gs-su-sebili",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "3350 GG Su Sebili",
+   "price": 18999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/su-sebili/3350-gg-su-sebili",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "3300 GB Su Sebili",
+   "price": 14299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/su-sebili/3300-gb-su-sebili",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "3240 SFT Su Arıtma Cihazı",
+   "price": 46299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/su-aritma-cihazi/3240-sft-su-aritma-cihazi",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "26326 Salon Tipi Klima",
+   "price": 75239.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/salon-tipi-klima/26326-klima",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "MD 240 Mikrodalga Fırın",
+   "price": 7299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/mikrodalga-firin/md-240-mikrodalga-firin",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "AAG 723 I Ankastre Gömme Aspiratör",
+   "price": 14499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-gomme-aspirator/aag-723-i-ankastre-aspirator",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "16343 TVN Tavan Tipi Vantilatör",
+   "price": 7799.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tavan-tipi-vantilator/16343-tvn-vantilator",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "AAG 523 I Ankastre Gömme Aspiratör",
+   "price": 12999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-gomme-aspirator/aag-523-i-ankastre-aspirator",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "AR CHF BD Seramik Isıtıcı",
+   "price": 5299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/seramik-isitici/ar-chf-bd-elektrikli-isitici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "AR RHO 13M Yağlı Radyatör",
+   "price": 9099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/yagli-radyator/ar-rho-13m-elektrikli-isitici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "55726 Salon Tipi Klima",
+   "price": 181199.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/salon-tipi-klima/55726-klima",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "AR CHF BM Seramik Isıtıcı",
+   "price": 4899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/seramik-isitici/ar-chf-bm-elektrikli-isitici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "16345 TVN Tavan Tipi Vantilatör",
+   "price": 10349.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tavan-tipi-vantilator/16345-tvn-vantilator",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Arçelik AC 7030 S Hava Soğutucu",
+   "price": 10699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/hava-sogutucu/arcelik-ac-7030-s-hava-sogutucu",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "P 27 YID Ankastre Duvar Tipi Davlumbaz",
+   "price": 13299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/p-27-yid-ankastre-davlumbaz",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "3320 GG Su Sebili",
+   "price": 14299.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/su-sebili/3320-gg-su-sebili",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "AR APP 600 H13 Hava Temizleyici",
+   "price": 16399.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/hava-temizleyici/ar-app-600-h13-hava-temizleyici",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "3330 BGS Buz Yapan Su Sebili",
+   "price": 29849.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buz-yapan-su-sebili/3330-bgs-su-sebili",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "ADP 1006 S Ankastre Duvar Tipi Davlumbaz",
+   "price": 35999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/adp-1006-s-ankastre-davlumbaz",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "3360 BUG Buz Yapan Su Sebili",
+   "price": 20249.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/buz-yapan-su-sebili/3360-bug-su-sebili",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "26343 ATVN Tavan Tipi Vantilatör",
+   "price": 9699.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tavan-tipi-vantilator/26343-atvn-vantilator",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "26345 ATVN Tavan Tipi Vantilatör",
+   "price": 12249.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/tavan-tipi-vantilator/26345-atvn-vantilator",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "MA 2021 I Ankastre Mikrodalga",
+   "price": 11099.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/ankastre-mikrodalga/ma-2021-i-ankastre-mikrodalga",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Samsung Galaxy Buds2 Pro Beyaz Kulaklık",
+   "price": 4669.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kulaklik/samsung-galaxy-buds2-pro-beyaz-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Samsung Galaxy Buds2 Pro Bora Moru Kulaklık",
+   "price": 4669.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kulaklik/samsung-galaxy-buds2-pro-bora-moru-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Samsung Galaxy Buds2 Pro Grafit Kulaklık",
+   "price": 4669.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/kulaklik/samsung-galaxy-buds2-pro-grafit-ses-ve-goruntu-sistemleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Apple Watch Series 8, 45mm Kırmızı Akıllı Saat",
+   "price": 14749.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/akilli-saat/apple-watch-series-8-45mm-kirmizi-giyilebilir-teknoloji",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Razer Kraken Kbl Kulaklık Konsol Gaming Kulaklık",
+   "price": 1999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gaming-kulaklik/razer-kraken-x-lite-kbl--kulaklik-siyah-hobi-oyun-gaming-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "RAZER Blackshark V2 X Kbl.Kulaklık Siyah Gaming Kulaklık",
+   "price": 2399.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gaming-kulaklik/razer-blackshark-v2-x-kbl-kulaklik-siyah-hobi-oyun-gaming-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Razer Kraken Kbl Kulaklık Konsol Gaming Kulaklık",
+   "price": 1999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gaming-kulaklik/razer-kraken-kbl-kulaklik-konsol-hobi-oyun-gaming-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  },
+  {
+   "title": "Razer Kraken Kbl. Kulaklık Yeşil Gaming Kulaklık",
+   "price": 1899.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/gaming-kulaklik/razer-kraken-kbl--kulaklik-yesil-hobi-oyun-gaming-urunleri",
+   "read_at": "2026-12-27T08:36:04Z"
+  }
+ ]
+}
