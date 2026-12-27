@@ -84,6 +84,33 @@ if (chain === 'carrefoursa') {
   console.log(`carrefoursa: ${cardRows} rows priced with the store card, published at the shelf price`);
 }
 const priced = items.filter((i) => Number(i.price) > 0);
+// A picture is part of a row, and a read that comes back without one is not proof the
+// product has no picture. koctas lost all 48 of its pictures on 27 Dec: the daily read
+// wrote fresh rows with no image, and the pictures had been added to the file by a
+// separate commit, so every read wiped them. The reader should send image (and
+// image_from) with each row; when it does not, the picture the previous file held for the
+// same product id is kept, and the log says how many rows were carried.
+const PIC_FIELDS = ['image', 'image_from'];
+let carriedPics = 0;
+try {
+  const prev = JSON.parse(readFileSync(`data/${chain}.json`, 'utf8'));
+  const had = new Map();
+  for (const row of (prev.items || [])) {
+    if (!row || row.id == null) continue;
+    const pic = {};
+    for (const k of PIC_FIELDS) if (row[k]) pic[k] = row[k];
+    if (Object.keys(pic).length) had.set(String(row.id), pic);
+  }
+  if (had.size) {
+    for (const row of priced) {
+      if (row.id == null || PIC_FIELDS.some((k) => row[k])) continue;
+      const pic = had.get(String(row.id));
+      if (!pic) continue;
+      Object.assign(row, pic);
+      carriedPics++;
+    }
+  }
+} catch (e) { /* no previous file, or it is unreadable: nothing to carry */ }
 // The page's own product count, when the reader could see one. A read that comes back
 // short of it is a partial read, and it says so in the file and in the log instead of
 // looking like the whole catalogue. Rule set by the owner on 23 Dec 2026 after an IKEA
@@ -106,4 +133,5 @@ const doc = {
 mkdirSync('data', { recursive: true });
 writeFileSync(`data/${chain}.json`, JSON.stringify(doc, null, 1) + '\n');
 console.log(`${chain}: ${priced.length} priced of ${items.length} rows, read ${readAt}`);
+if (carriedPics) console.log(`${chain}: ${carriedPics} row(s) kept the picture the previous read had for the same product id - the reader sent none`);
 if (partial) console.log(`${chain}: PARTIAL READ - ${priced.length} of the ${stated} products the page states; the missing ${stated - priced.length} were not read`);
