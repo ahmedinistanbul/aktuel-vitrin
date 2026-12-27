@@ -132,10 +132,10 @@ jobs:
             "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/pipeline.yml/runs?per_page=10" \
             | jq -r --argjson now "$now" '.workflow_runs[]
                 | select(.status == "in_progress")
-                | select((($now - (.run_started_at | fromdateiso8601)) / 60) > 80)
+                | select((($now - (.run_started_at | fromdateiso8601)) / 60) > 120)
                 | .id')
           for id in $stale; do
-            echo "::warning::pipeline run $id has been in progress for more than 80 minutes - cancelling it so the owed reads can publish"
+            echo "::warning::pipeline run $id has been in progress for more than 120 minutes - cancelling it so the owed reads can publish"
             code=$(curl -s -o /tmp/cancel.json -w '%{http_code}' -X POST \
               -H "authorization: Bearer $GITHUB_TOKEN" -H "accept: application/vnd.github+json" \
               "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/runs/$id/cancel")
