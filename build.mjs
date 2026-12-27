@@ -6998,12 +6998,17 @@ redir.push('/ru/offer/* /offer/:splat?lang=ru 301');
     console.error('site/_redirects could not be read (' + e.message + '): the hand-written rules will not ship');
   }
 }
-// Arabic is the default language and is served at the root, so /ar/... was never built:
-// any link that arrives with the prefix - a shared URL, an old hreflang, a hand-typed
-// path - answered 404. One static rule for the bare prefix and one splat for the rest.
-redir.push('/ar/ / 301');
-redir.push('/ar/* /:splat 301');
+// Arabic is the default language and is served at the root, so /ar/... was never built.
+// The prefix is handled by the middleware (functions/_middleware.js), not here: two rules
+// for it used to sit at the end of this file - /ar/ and /ar/* - and never shipped,
+// because Pages keeps the first 2,000 static rules and drops the rest without saying so.
+// Measured 27 Dec on build 644f8087: /ar/brand/pinar/, /ar/catalog/bim/2026-W51/,
+// /ar/store/bim/ and /ar/ all answered 404 while /ar/offer/<id>/ redirected, which is the
+// rule the middleware owned. Do not move the prefix back into this file.
 writeFileSync('dist/_redirects', redir.join('\n') + '\n');
+// Pages keeps 2,000 static rules and drops the tail silently, which is how the /ar/
+// rules above stopped shipping. Say it out loud if the file grows past the limit again.
+if (redir.length > 2000) console.error(`_redirects has ${redir.length} rules: Pages keeps 2000, so ${redir.length - 2000} of them will be dropped`);
 console.log(`redirects: ${redir.length}`);
 
 console.log(`built ${pages} pages, ${data.offers.length} offers, week ${data.week_label}`);

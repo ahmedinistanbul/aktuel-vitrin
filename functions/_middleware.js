@@ -252,14 +252,21 @@ export async function onRequest(context) {
   // would have arrived from the hub, and a German speaker gets a page they can read.
   const topCompare = url.pathname.match(TOP_ONLY_COMPARE);
   if (topCompare) return Response.redirect(new URL('/en/compare/' + (topCompare[2] || ''), url).toString(), 301);
-  // The Arabic offer page has two addresses and one document: the plain /offer/<id>/ that
-  // every card, every breadcrumb and the built page name, and /ar/offer/<id>/ that the
-  // sitemap used to list. The plain one is the canonical one, so the prefixed address
-  // answers with a permanent redirect instead of a second document that named itself
-  // canonical too. The sitemap lists the plain address from this build on; the old one
-  // keeps working because it redirects, not because it still exists.
-  const arOffer = url.pathname.match(/^\/ar\/offer\/([^/]+)\/?$/);
-  if (arOffer) return Response.redirect(new URL(`/offer/${arOffer[1]}/`, url).toString(), 301);
+  // Arabic is the site's default language and every Arabic page has a plain address, so
+  // /ar/... is never built: /ar/offer/<id>/ and /offer/<id>/ are one document, and the
+  // sitemap used to list the prefixed one. The prefix is a real address for the other
+  // eight languages, so a link that arrives with it - a shared URL, an old hreflang, a
+  // hand-typed path - answers with a permanent redirect to the page it names instead of
+  // the 404 it used to get: /ar/offer/<id>/ -> /offer/<id>/, /ar/brand/<slug>/ ->
+  // /brand/<slug>/, /ar/catalog/<store>/<week>/ -> /catalog/<store>/<week>/, /ar/ -> /.
+  // Measured 27 Dec on build 644f8087: the offer address redirected (it was handled
+  // here) while /ar/, /ar/brand/pinar/, /ar/catalog/bim/2026-W51/ and /ar/store/bim/
+  // all answered 404. The two rules in build.mjs that meant to catch those are pushed
+  // last in a _redirects file that is over the 2,000-rule limit Pages keeps, so the
+  // tail - exactly those two - was dropped. This rule does not depend on that file.
+  // If a build ever writes a real page under /ar/, this has to go: it would shadow it.
+  const arPrefix = url.pathname.match(/^\/ar(\/.*)?$/);
+  if (arPrefix) return Response.redirect(new URL((arPrefix[1] || '/') + url.search, url).toString(), 301);
   // A prototype route, off unless a /data/ shard set is deployed beside it: the
   // page is rendered from the catalogue instead of read from a built file. It answers
   // nothing on production, where no shards exist, and falls through to the static site.

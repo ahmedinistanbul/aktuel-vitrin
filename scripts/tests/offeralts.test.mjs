@@ -33,10 +33,10 @@ check('and the document itself writes no redirect',
   !/status:\s*30[128]/.test(pageOfferAll), true);
 
 check('the middleware redirects the prefixed Arabic address to the plain one',
-  mw.includes("const arOffer = url.pathname.match(/^\\/ar\\/offer\\/([^/]+)\\/?$/);")
-  && mw.includes('Response.redirect(new URL(`/offer/${arOffer[1]}/`, url).toString(), 301)'), true);
+  mw.includes('const arPrefix = url.pathname.match(/^\\/ar(\\/.*)?$/);')
+  && mw.includes("Response.redirect(new URL((arPrefix[1] || '/') + url.search, url).toString(), 301)"), true);
 check('the redirect runs before the prototype and the static site can answer',
-  mw.indexOf('const arOffer') < mw.indexOf('const m = url.pathname.match(/^\\/(ar|en|tr|ru|fa|de|fr|es|ur)\\/offer\\/'), true);
+  mw.indexOf('const arPrefix') < mw.indexOf('const m = url.pathname.match(/^\\/(ar|en|tr|ru|fa|de|fr|es|ur)\\/offer\\/'), true);
 check('the middleware strips every alternate before writing its own',
   mw.includes('<link rel="alternate" hreflang="[^"]*" href="[^"]*">'), true);
 check('the middleware writes ten, naming the plain path for Arabic and for x-default',
