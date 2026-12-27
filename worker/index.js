@@ -2050,6 +2050,13 @@ export default {
       const { handleAdmin } = await import('./admin.js');
       return handleAdmin(req, env, u, env.RUN_KEY);
     }
+    // Visit statistics, private, read from Cloudflare Web Analytics. Served on the site's
+    // own domain too: functions/_middleware.js forwards /istatistik here, so the owner
+    // opens oferta.com.tr/istatistik and not a workers.dev address.
+    if (u.pathname === '/istatistik' || u.pathname.startsWith('/istatistik/')) {
+      const { handleStats } = await import('./stats.js');
+      return handleStats(req, env, u);
+    }
     if (u.pathname === '/api/ai-check') {
       // The model never answers through /api/ask and the dashboard will not render its
       // bindings page, so the worker asks its own binding and reports what it says.

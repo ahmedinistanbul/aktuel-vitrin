@@ -21,7 +21,7 @@ scripts/
   ingest/chains/*.mjs     one module per chain; adding a chain is a file plus a config entry
   tests/parse.test.mjs    parser tests (prices, dates)
 site/                     CSS and browser JS served as /assets
-worker/                   Cloudflare Worker: API, Rubi, admin panel, cron
+worker/                   Cloudflare Worker: API, Rubi, admin panel, visit statistics, cron
 data/
   offers.json             the site data the build reads
   published.json          exactly what the last build published (pushed to KV)
@@ -51,6 +51,8 @@ Secrets are never in this repository. The pipeline expects:
 
 - `CLOUDFLARE_API_TOKEN` — Pages deploy and KV writes (read from `.cf_token` locally)
 - `RUN_KEY` — a Worker secret guarding the manual endpoints, set with `wrangler secret put RUN_KEY`
+- `CF_RUM_TOKEN` — a read-only Cloudflare token for the Web Analytics query behind `/istatistik`, set with `wrangler secret put CF_RUM_TOKEN`
+- the `/istatistik` password is not in the repo: only its PBKDF2 hash is, in KV under `stats:hash`
 
 `worker/wrangler.toml` holds only the Worker name, entry point, cron and the KV
 namespace id.

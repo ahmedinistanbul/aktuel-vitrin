@@ -16,7 +16,7 @@ import { handleProto } from './_proto.js';
 // The referring URL is reduced to its host here, and only the classified category is
 // stored there. No path is sent for an asset, an API call, the admin, or a bot.
 const TRAFFIC_API = 'https://aktuel-vitrin-api.ahmedinistanbul.workers.dev';
-const NOT_COUNTED = /^\/(?:assets|data|api|admin|cdn-cgi)\b|\.[a-z0-9]{2,5}$/i;
+const NOT_COUNTED = /^\/(?:assets|data|api|admin|cdn-cgi|istatistik)\b|\.[a-z0-9]{2,5}$/i;
 const BOT = /bot|crawler|spider|crawl|slurp|preview|facebookexternalhit|embedly|headless|lighthouse|pagespeed|monitor|uptime|curl\/|wget|python-requests|axios|go-http-client|okhttp/i;
 
 function countView(context, url, request) {
@@ -49,6 +49,51 @@ function countView(context, url, request) {
   } catch (e) { /* a counter never breaks a page */ }
 }
 
+
+// The statistics page lives in the worker, because that is where the analytics token
+// is a secret and where a private page can be kept private. This forwards the one path
+// to it so the owner opens oferta.com.tr/istatistik: a workers.dev address is not what
+// he will remember, and a link he sends himself has to be the site's own.
+//
+// The response is handed back as it came, with three changes: a redirect that points at
+// the worker host is rewritten to the site, the page is marked noindex, and nothing here
+// is cached. The session cookie is set by the browser against oferta.com.tr, which is
+// the host it sees, and is then forwarded back up with each request.
+const STATS_HOST = 'https://aktuel-vitrin-api.ahmedinistanbul.workers.dev';
+const IS_STATS = /^\/istatistik(?:\/|$)/;
+async function proxyStats(context, url) {
+  const target = new URL(url.pathname + url.search, STATS_HOST);
+  const req = context.request;
+  const headers = new Headers();
+  for (const h of ['cookie', 'content-type', 'user-agent', 'accept', 'accept-language', 'origin', 'referer']) {
+    const v = req.headers.get(h);
+    if (v) headers.set(h, v);
+  }
+  const ip = req.headers.get('cf-connecting-ip');
+  if (ip) headers.set('cf-connecting-ip', ip);
+  const init = { method: req.method, headers, redirect: 'manual' };
+  if (req.method !== 'GET' && req.method !== 'HEAD') init.body = req.body;
+  let res;
+  try {
+    res = await fetch(target.toString(), init);
+  } catch (e) {
+    return new Response('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><body style="font:16px Tahoma;padding:24px">صفحة الإحصائيات مش راجعة دلوقتي.</body></html>', {
+      status: 502,
+      headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' },
+    });
+  }
+  const out = new Headers(res.headers);
+  out.set('x-robots-tag', 'noindex, nofollow');
+  out.set('cache-control', 'no-store');
+  const loc = out.get('location');
+  if (loc) {
+    try {
+      const l = new URL(loc, target);
+      if (l.host === target.host) out.set('location', url.origin + l.pathname + l.search);
+    } catch (e) { /* a location we cannot parse is passed through as it came */ }
+  }
+  return new Response(res.body, { status: res.status, headers: out });
+}
 
 // The origin the page declares as itself is the one the build configured, not the host
 // the request arrived on. A preview deployment, a workers.dev alias or a second domain
@@ -247,6 +292,8 @@ async function withEnglish404(res, url, env) {
 export async function onRequest(context) {
   const url = new URL(context.request.url);
   countView(context, url, context.request);
+  // Private statistics, served by the worker and not counted as a page view here.
+  if (IS_STATS.test(url.pathname)) return proxyStats(context, url);
   // The English comparison page, not the bare one: English is the language the hubs of
   // those five already send their own links to, so the redirect lands where the reader
   // would have arrived from the hub, and a German speaker gets a page they can read.

@@ -2,6 +2,22 @@
 
 Short entries only: what is true, what was measured, what is blocked, and on what.
 
+## The visit page is private and reads Cloudflare's own numbers (27 Dec 2026)
+
+`/istatistik` is served by the worker, and `functions/_middleware.js` forwards that one
+path to it, so it answers on oferta.com.tr and not only on the workers.dev host. The
+numbers are Cloudflare Web Analytics (RUM, `rumPageloadEventsAdaptiveGroups`, filtered to
+the site tag and `bot: 0`): today, yesterday, the last 24 hours, 7 days, 30 days, the
+hour-by-hour shape of today, and the top pages and referrers of the last 7 days. Every
+window is cut on the Istanbul day, not the UTC day.
+
+The token is a Worker secret (`CF_RUM_TOKEN`) and never appears in the repo or a page. The
+password is a PBKDF2 hash in KV (`stats:hash`), the session is an HMAC over its expiry
+keyed by `stats:sess_key`, and eight wrong tries from one address in ten minutes are
+refused. A failed read prints the reason and no numbers at all: a page that showed 0
+during an outage would read as a day with no traffic. The page is excluded from the
+site's own page-view counting and marked noindex.
+
 ## Pages Functions do not load on the preview branch (22 Dec 2026)
 
 `preview-deploy.yml` deploys the prototype to the `proto` branch of the Pages project.
