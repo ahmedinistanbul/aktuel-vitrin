@@ -5300,7 +5300,11 @@ try {
     while (lo < hi) { const mid = (lo + hi) >> 1; if (arr[mid] < p) lo = mid + 1; else hi = mid; }
     return { cheaper: lo, size: arr.length };
   };
-  const langs = TEXTLANGS.filter((l) => ONLY.includes(l));
+  // Every pack is written by the pass that clears dist, not only the pass's own language.
+  // The pipeline builds ar, en, tr and ru as files and renders fa, de, fr, es and ur at
+  // the edge, so filtering by PAGES published a site where five of the nine languages
+  // had no text file at all and their offer pages showed no section.
+  const langs = CLEAN ? TEXTLANGS : TEXTLANGS.filter((l) => ONLY.includes(l));
   if (!langs.length) console.log(`offer text: no pack in this pass (PAGES=${ONLY.join(',')})`);
   for (const lang of langs) {
     const perShard = new Map();
