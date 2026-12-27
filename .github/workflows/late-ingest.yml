@@ -25,19 +25,16 @@ name: late-ingest
 on:
   push:
     branches: [main]
+    # Any chain file, not a list typed by hand: the list named twelve chains and the
+    # fifteen the pipeline actually reads from a file. A new one - vestel, arcelik -
+    # landed and nothing happened, because its name was not in this file, and a chain
+    # that only publishes when someone remembers to dispatch it is not automatic.
+    # Which file really owes an ingest is decided below, from data/chains.json
+    # (file_fed, not paused, enabled) and from its read_at being newer than the merge
+    # already recorded in data/state/<id>.json - so a commit to chains.json, offers.json
+    # or any other data file matches this glob and dispatches nothing.
     paths:
-      - 'data/a101.json'
-      - 'data/carrefoursa.json'
-      - 'data/hakmarexpress.json'
-      - 'data/ikea.json'
-      - 'data/kimmarket.json'
-      - 'data/koctas.json'
-      - 'data/metro.json'
-      - 'data/onurmarket.json'
-      - 'data/teknosa.json'
-      - 'data/vatan.json'
-      - 'data/yunus.json'
-      - 'data/yvesrocher.json'
+      - 'data/*.json'
   workflow_dispatch:
 
 concurrency:
