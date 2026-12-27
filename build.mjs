@@ -5268,6 +5268,38 @@ try {
     hist.get(id).push({ date: r.day || f.day || '', price: Number(r.price) });
   }
   const storeNames = (() => { try { return JSON.parse(readFileSync('data/chains.json', 'utf8')); } catch (e) { return {}; } })();
+  // Two counted facts, so an offer with no cross-chain comparison still answers "is this a
+  // good price": how many products in the same store and category cost less, and where
+  // this discount sits against the store's own median discount. Counts, not estimates: a
+  // rank from four products is noise, so a group under 30 adds no sentence at all.
+  const catPrices = new Map();
+  const storeDisc = new Map();
+  for (const o of data.offers) {
+    const p = Number(o.price);
+    if (!(p > 0)) continue;
+    const k = o.store + '|' + o.category;
+    if (!catPrices.has(k)) catPrices.set(k, []);
+    catPrices.get(k).push(p);
+    const d = Number(o.discount_pct);
+    if (d > 0) { if (!storeDisc.has(o.store)) storeDisc.set(o.store, []); storeDisc.get(o.store).push(d); }
+  }
+  for (const arr of catPrices.values()) arr.sort((a, b) => a - b);
+  const storeDiscMedian = new Map();
+  for (const [st, arr] of storeDisc) {
+    if (arr.length < 30) continue;
+    const sorted = [...arr].sort((a, b) => a - b);
+    storeDiscMedian.set(st, sorted[Math.floor(sorted.length / 2)]);
+  }
+  const cheaperIn = (o) => {
+    const arr = catPrices.get(o.store + '|' + o.category);
+    const p = Number(o.price);
+    if (!arr || !(p > 0)) return null;
+    // Count of strictly cheaper products: equal prices are not cheaper, so the number
+    // written on the page is true whatever the ties are.
+    let lo = 0; let hi = arr.length;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (arr[mid] < p) lo = mid + 1; else hi = mid; }
+    return { cheaper: lo, size: arr.length };
+  };
   const langs = TEXTLANGS.filter((l) => ONLY.includes(l));
   if (!langs.length) console.log(`offer text: no pack in this pass (PAGES=${ONLY.join(',')})`);
   for (const lang of langs) {
@@ -5279,6 +5311,7 @@ try {
       const group = idGroup.get(String(o.id));
       const others = group ? (groupRows.get(group) || []).filter((x) => x.store !== o.store && Number(x.price) > 0) : [];
       const med = catMedian.get(o.category);
+      const ch = cheaperIn(o);
       const t = offerText(o, {
         lang,
         storeName: (storeNames[o.store] && storeNames[o.store].name) || o.store,
@@ -5295,6 +5328,9 @@ try {
         // are; the pack drops the sentence when the field is missing.
         cardPrice: o.card_price,
         validEnd: o.valid && o.valid.end,
+        cheaperInCat: ch ? ch.cheaper : null,
+        catSize: ch ? ch.size : null,
+        storeDiscMedian: storeDiscMedian.has(o.store) ? storeDiscMedian.get(o.store) : null,
       });
       if (!t.paragraphs.length) continue;
       if (!perShard.has(n)) perShard.set(n, {});

@@ -123,6 +123,33 @@ for (const lang of TEXTLANGS) {
   ok(!withCard.keys.includes('valid'), `${lang}: no end-date sentence without a date`);
 }
 
+// The two counted sentences the owner approved on 27 Dec, with his two conditions: the
+// number is written exactly as counted, and a group under 30 products says nothing.
+for (const lang of TEXTLANGS) {
+  const base = { ...full, discount_pct: 24 };
+  const counted = offerText(base, { ...fullCtx, cheaperInCat: 128, catSize: 412, storeDiscMedian: 14.5, lang });
+  ok(counted.keys.includes('rank'), `${lang}: a big enough group gets the price position`);
+  ok(/128/.test(counted.paragraphs[counted.keys.indexOf('rank')]) && /412/.test(counted.paragraphs[counted.keys.indexOf('rank')]),
+    `${lang}: and it writes the counted numbers, not a rounded percentage`);
+  ok(counted.keys.includes('disc'), `${lang}: a discount far from the store median gets a sentence`);
+  ok(/14,5/.test(counted.paragraphs[counted.keys.indexOf('disc')]), `${lang}: and writes the median as computed`);
+
+  // Under 30 in the group: no sentence, however tempting the number.
+  const small = offerText(base, { ...fullCtx, cheaperInCat: 2, catSize: 29, storeDiscMedian: null, lang });
+  ok(!small.keys.includes('rank'), `${lang}: a group of 29 products gets no rank`);
+  const tiny = offerText(base, { ...fullCtx, cheaperInCat: 0, catSize: 30, storeDiscMedian: null, lang });
+  ok(tiny.keys.includes('rank'), `${lang}: 30 is enough`);
+
+  // The median is rounded to one decimal for display, so the comparison must hold after
+  // that rounding: a discount a fifth of a point away from the median says nothing.
+  const near = offerText({ ...full, discount_pct: 14.6 }, { ...fullCtx, cheaperInCat: 5, catSize: 100, storeDiscMedian: 14.5, lang });
+  ok(!near.keys.includes('disc'), `${lang}: no claim when the gap cannot survive rounding`);
+  const below = offerText({ ...full, discount_pct: 9 }, { ...fullCtx, cheaperInCat: 5, catSize: 100, storeDiscMedian: 14.5, lang });
+  ok(below.keys.includes('disc'), `${lang}: a real gap below the median still speaks`);
+  ok(!/above|üzerinde|أعلى|выше|über|au-dessus|encima|بالاتر|زیادہ/i.test(below.paragraphs[below.keys.indexOf('disc')]) || lang === 'ar',
+    `${lang}: and says below, not above`);
+}
+
 // A language with no pack is not a half-translated page: the generator falls back to
 // Arabic, and the page only asks for a file when its language is in the list, so a page
 // in a language with no pack shows no section at all.

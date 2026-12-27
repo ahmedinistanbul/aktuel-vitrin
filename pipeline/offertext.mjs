@@ -351,6 +351,12 @@ const PACK = {
       // sentence exists so the offer's own text says what the card costs too.
       card: (v) => `سعر الكارت ${v.cardMoney}، وهو للحاملين الكارت بس.`,
       valid: (v) => `السعر ساري في كتالوج ${v.store} لحد ${v.validDay}.`,
+      // Both of these are counted, not estimated: an exact number of cheaper products in
+      // the same store and category, and the store's own median discount written to one
+      // decimal. The sentence is dropped when the group it counts is too small to mean
+      // anything, so no page claims a position built on four products.
+      rank: (v) => `في نفس المتجر، قسم ${v.cat}، فيه ${v.cheaper} منتج أرخص من السعر ده من إجمالي ${v.inCat}.`,
+      disc: (v) => `الخصم ده ${v.discAbove ? 'أعلى' : 'أقل'} من وسيط خصومات نفس المتجر، ${v.discMedian}%.`,
     },
   },
   tr: {
@@ -379,6 +385,8 @@ const PACK = {
       source: (v) => `Fiyat ${v.store} kataloğundan ${v.readDay} tarihinde okundu; yeni katalogla değişir.`,
       card: (v) => `Kart fiyatı ${v.cardMoney}, karta özel.`,
       valid: (v) => `Fiyat ${v.store} kataloğunda ${v.validDay} tarihine kadar geçerli.`,
+      rank: (v) => `Aynı mağazada ${v.cat} kategorisinde bu fiyattan daha ucuz ${v.cheaper} ürün var, toplam ${v.inCat} ürün içinde.`,
+      disc: (v) => `Bu indirim, aynı mağazadaki indirimlerin medyanı olan %${v.discMedian} ${v.discAbove ? 'üzerinde' : 'altında'}.`,
     },
   },
   en: {
@@ -403,6 +411,8 @@ const PACK = {
       source: (v) => `Read from the ${v.store} catalogue on ${v.readDay}; the price changes with the next catalogue.`,
       card: (v) => `Card price ${v.cardMoney}, for card holders.`,
       valid: (v) => `The price holds in the ${v.store} catalogue until ${v.validDay}.`,
+      rank: (v) => `In the same store's ${v.cat} there are ${v.cheaper} products cheaper than this, out of ${v.inCat}.`,
+      disc: (v) => `That discount is ${v.discAbove ? 'above' : 'below'} the median discount in the same store, ${v.discMedian}%.`,
     },
   },
   ru: {
@@ -431,6 +441,8 @@ const PACK = {
       source: (v) => `Цена прочитана из каталога ${v.store} ${v.readDay}; с новым каталогом она меняется.`,
       card: (v) => `Цена по карте — ${v.cardMoney}, только для держателей карты.`,
       valid: (v) => `Цена действует в каталоге ${v.store} до ${v.validDay}.`,
+      rank: (v) => `В том же магазине, категория «${v.cat}»: ${v.cheaper} товаров дешевле этого, всего ${v.inCat}.`,
+      disc: (v) => `Скидка ${v.discAbove ? 'выше' : 'ниже'} медианы скидок этого магазина (${v.discMedian}%).`,
     },
   },
   de: {
@@ -455,6 +467,8 @@ const PACK = {
       source: (v) => `Preis gelesen aus dem Katalog von ${v.store} am ${v.readDay}; mit dem nächsten Katalog ändert er sich.`,
       card: (v) => `Kartenpreis ${v.cardMoney}, nur mit Kundenkarte.`,
       valid: (v) => `Der Preis gilt im Katalog von ${v.store} bis ${v.validDay}.`,
+      rank: (v) => `Im selben Markt, Kategorie „${v.cat}“: ${v.cheaper} Produkte günstiger als dieses, insgesamt ${v.inCat}.`,
+      disc: (v) => `Der Rabatt liegt ${v.discAbove ? 'über' : 'unter'} dem Median der Rabatte im selben Markt (${v.discMedian}%).`,
     },
   },
   fr: {
@@ -479,6 +493,8 @@ const PACK = {
       source: (v) => `Prix lu dans le catalogue ${v.store} le ${v.readDay} ; il change avec le prochain catalogue.`,
       card: (v) => `Prix avec carte ${v.cardMoney}, réservé aux porteurs de la carte.`,
       valid: (v) => `Le prix est valable dans le catalogue ${v.store} jusqu'au ${v.validDay}.`,
+      rank: (v) => `Dans le même magasin, catégorie « ${v.cat} » : ${v.cheaper} produits moins chers que celui-ci, sur ${v.inCat}.`,
+      disc: (v) => `Cette remise est ${v.discAbove ? 'au-dessus' : 'en dessous'} de la remise médiane du même magasin (${v.discMedian}%).`,
     },
   },
   es: {
@@ -503,6 +519,8 @@ const PACK = {
       source: (v) => `Precio leído del catálogo de ${v.store} el ${v.readDay}; cambia con el próximo catálogo.`,
       card: (v) => `Precio con tarjeta ${v.cardMoney}, solo con la tarjeta de la tienda.`,
       valid: (v) => `El precio es válido en el catálogo de ${v.store} hasta el ${v.validDay}.`,
+      rank: (v) => `En la misma tienda, ${v.cat}: ${v.cheaper} productos más baratos que este, de ${v.inCat}.`,
+      disc: (v) => `Ese descuento está ${v.discAbove ? 'por encima' : 'por debajo'} de la mediana de descuentos de la misma tienda (${v.discMedian}%).`,
     },
   },
   fa: {
@@ -527,6 +545,8 @@ const PACK = {
       source: (v) => `قیمت از کاتالوگ ${v.store} در ${v.readDay} خوانده شده و با کاتالوگ بعدی تغییر می‌کند.`,
       card: (v) => `قیمت با کارت ${v.cardMoney}، مخصوص دارندگان کارت.`,
       valid: (v) => `قیمت در کاتالوگ ${v.store} تا ${v.validDay} معتبر است.`,
+      rank: (v) => `در همان فروشگاه، دسته «${v.cat}»: ${v.cheaper} محصول ارزان‌تر از این، از مجموع ${v.inCat}.`,
+      disc: (v) => `این تخفیف ${v.discAbove ? 'بالاتر' : 'پایین‌تر'} از میانه تخفیف‌های همین فروشگاه (${v.discMedian}%) است.`,
     },
   },
   ur: {
@@ -551,6 +571,8 @@ const PACK = {
       source: (v) => `قیمت ${v.store} کے کیٹلاگ سے ${v.readDay} کو پڑھی گئی؛ اگلے کیٹلاگ کے ساتھ بدل جاتی ہے۔`,
       card: (v) => `کارٹ کی قیمت ${v.cardMoney}، صرف کارٹ رکھنے والوں کے لیے۔`,
       valid: (v) => `قیمت ${v.store} کے کیٹلاگ میں ${v.validDay} تک لاگو ہے۔`,
+      rank: (v) => `اسی اسٹور میں «${v.cat}»: اس قیمت سے ${v.cheaper} مصنوعات سستے، کل ${v.inCat} میں۔`,
+      disc: (v) => `یہ کٹوتی اسی اسٹور کی کٹوتیوں کے وسط (${v.discMedian}%) سے ${v.discAbove ? 'زیادہ' : 'کم'} ہے۔`,
     },
   },
 };
@@ -587,6 +609,12 @@ export function offerSentences(o, ctx = {}) {
     // works whether the row or the caller carries them.
     cardMoney: cardP == null ? null : P.money(cardP),
     validDay: P.day(validIso),
+    // Counted facts: how many products in the same store and category are cheaper, and
+    // where this discount sits against the store's own median discount.
+    cheaper: n(ctx.cheaperInCat),
+    inCat: n(ctx.catSize),
+    discMedian: ctx.storeDiscMedian == null ? null : num(ctx.storeDiscMedian),
+    discAbove: ctx.storeDiscMedian != null && disc != null ? disc > ctx.storeDiscMedian : null,
   };
 
   if (price) add('price', P.s.price(v));
@@ -641,6 +669,12 @@ export function offerSentences(o, ctx = {}) {
       }
     }
   }
+  // A group of 30 is the floor: below it a rank is noise dressed as a fact, so the
+  // sentence is dropped rather than qualified.
+  if (v.cheaper != null && v.inCat != null && v.inCat >= 30) add('rank', P.s.rank(v));
+  // The comparison uses the unrounded median and only speaks when the gap is at least a
+  // point, so the one-decimal number written on the page cannot make the claim false.
+  if (v.discMedian && v.discAbove !== null && disc != null && Math.abs(disc - ctx.storeDiscMedian) >= 1) add('disc', P.s.disc(v));
   if (ctx.brandCount && brand && ctx.brandCount > 1) add('brand', P.s.brand({ ...v, brandCount: ctx.brandCount }));
   if (ctx.audience) {
     const line = (P.audiencePrefix || '') + ctx.audience;
