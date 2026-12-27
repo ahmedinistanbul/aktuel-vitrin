@@ -1504,7 +1504,9 @@ await step('visitor-gate', () => {
     // to drop every one of them: run #241 failed on "16 distinct path(s) resolve to
     // nothing" and the log named none of the sixteen, so the failure could not be acted
     // on without rebuilding the whole site locally. Keep the indented lines, bounded.
-    const examples = String(r.stdout || '').split('\n').filter((l) => /^\s{4,}\S/.test(l)).slice(0, 40);
+    // Every indented line, not the first forty: the gate prints one line per dead path and
+    // forty was still a clip (27 Dec: 49 dead paths, the log named ten of them).
+    const examples = String(r.stdout || '').split('\n').filter((l) => /^\s{4,}\S/.test(l));
     // Printed, not only thrown: the step wrapper truncates the error message, so run #245
     // failed on 16 dead paths and the log still named none of them. Stdout survives.
     console.log(`visitor gate: ${examples.length} example line(s)`);

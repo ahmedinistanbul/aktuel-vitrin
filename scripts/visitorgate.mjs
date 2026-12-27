@@ -23,6 +23,7 @@
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { buildBasket, fallbackSummary } from '../worker/basket.js';
+import { calendarRows, chainModuleIds } from './chainset.mjs';
 
 const LANGS = ['ar', 'en', 'tr', 'ru', 'fa', 'de', 'fr', 'es', 'ur'];
 const LANGSET = new Set(LANGS);
@@ -33,7 +34,9 @@ const report = (name, ok, detail) => {
   if (!ok) out.failures++;
   const line = ok ? `ok   ${name}: ${detail.note}` : `FAIL ${name}: ${detail.note}`;
   console.log(line);
-  for (const ex of (detail.examples || []).slice(0, 10)) console.log('       ' + ex);
+  // Every line, not the first ten: run #245 and the run on 27 Dec both failed on dead
+  // paths and the log named only a handful of them, so each one cost a rebuild to find.
+  for (const ex of (detail.examples || [])) console.log('       ' + ex);
 };
 
 // ---- 1. every link resolves ------------------------------------------------
@@ -116,7 +119,10 @@ function checkLinks(dist) {
   // Every dead path on its own line. The summary line is what the pipeline quotes in its
   // error, and it clips: two runs in a row failed with the paths cut off, and finding
   // them cost a build each time. The log is the place they cannot be clipped.
-  for (const [p, d] of dead) console.log(`   dead link ${p}  (${d.n} link(s), from /${d.from})`);
+  // Indented like the report's own example lines (seven spaces): the pipeline keeps the
+  // indented lines and drops the rest, and these were indented three, so a run could fail
+  // on 49 dead paths and the log would carry none of them.
+  for (const [p, d] of dead) console.log(`       dead link ${p}  (${d.n} link(s), from /${d.from})`);
   report('links', dead.size === 0, {
     n: links,
     note: `${links} same-origin links over ${pages.length} built page(s), ${dead.size} distinct path(s) resolve to nothing`,
@@ -545,6 +551,29 @@ function checkJsonLd(dist) {
   });
 }
 
+// ---- 11. a chain nobody can read -------------------------------------------
+// data/chains.json is where a chain is registered; scripts/ingest/chains is where its
+// reader lives. On 27 Dec the file listed 35 chains and the directory held 32, and the
+// gap did not surface until the calendar had linked two store pages that were never
+// built. The gate names the gap, and the calendar no longer links a chain with no page.
+function checkChains(dist) {
+  const chains = JSON.parse(readFileSync('data/chains.json', 'utf8'));
+  const rows = JSON.parse(readFileSync(join(dist, 'data/offers.json'), 'utf8'));
+  const offers = rows.offers || rows;
+  const counts = {};
+  for (const o of offers) counts[o.store] = (counts[o.store] || 0) + 1;
+  const { missingModule, noOffers } = calendarRows(chains, counts, chainModuleIds());
+  const lines = [];
+  for (const id of missingModule) lines.push(`${id} is in data/chains.json but has no reader module in scripts/ingest/chains: nothing is read for it and no store page is built`);
+  for (const id of noOffers) lines.push(`${id} has a reader but no offers in this build: no store page, so no link to it`);
+  report('chains', true, {
+    note: lines.length
+      ? `${lines.length} chain(s) with no page: ${missingModule.concat(noOffers).join(', ')}`
+      : `every enabled chain in data/chains.json has a reader and published offers`,
+    examples: lines,
+  });
+}
+
 const dist = process.argv[2] || 'dist';
 if (!existsSync(dist)) { console.error(`visitor gate: no ${dist}/ to check`); process.exit(2); }
 const root = process.cwd();
@@ -557,5 +586,6 @@ checkCategories(dist);
 checkLabels(dist);
 checkUnreadable(dist);
 checkJsonLd(dist);
+checkChains(dist);
 console.log(`visitor gate: ${out.checks.length} checks, ${out.failures} failed`);
 process.exit(out.failures ? 1 : 0);

@@ -20,6 +20,7 @@ import { cleanTitle } from './scripts/ingest/titles.mjs';
 import { isOlderThan } from './scripts/ingest/readstamp.mjs';
 import { dedupeSitemapBlocks } from './scripts/sitemap-urls.mjs';
 import { lastReadAt } from './scripts/storepage.mjs';
+import { calendarRows, chainModuleIds, missingModuleLine } from './scripts/chainset.mjs';
 import { buildPriceHistory, deltaFor } from './scripts/pricehistory.mjs';
 import { enrich as enrichOfferRows } from './scripts/offerextras.mjs';
 import { perUnitOf, sameProductElsewhere as sameProductIn, sameLineKey } from './scripts/unitprice.mjs';
@@ -2749,14 +2750,30 @@ function searchIndexBlock(lang) {
 </section>`;
 }
 
+// A chain in data/chains.json with no reader module can never publish anything, and the
+// calendar used to link it anyway: on 27 Dec Vestel and Arcelik were registered before
+// their readers existed, and every language linked a store page that was never built.
+// Named once per build pass, where the registration is, instead of surfacing 43 minutes
+// later as eighteen dead links in the visitor gate.
+const CHAIN_MODULE_IDS = chainModuleIds();
+{
+  const cfgAll = JSON.parse(readFileSync('data/chains.json', 'utf8'));
+  const line = missingModuleLine(calendarRows(cfgAll, {}, CHAIN_MODULE_IDS).missingModule);
+  if (line) console.log(line);
+}
+
 function calendarTable(lang) {
   const t = T[lang];
   const chains = JSON.parse(readFileSync('data/chains.json', 'utf8'));
   const todayIso = istDayOf(data.generated_at) || istDay();
   const todayDow = new Date(todayIso + 'T12:00:00Z').getUTCDay();
+  // A row names a store page, so it may only name a chain this build really published
+  // offers for: a store page that was never written is a dead link in nine languages
+  // (scripts/chainset.mjs holds the rule and the day it was learned).
+  const listed = new Set(calendarRows(chains, countsByStore, CHAIN_MODULE_IDS).rows);
   const rows = [];
   for (const [id, c] of Object.entries(chains)) {
-    if (!c.enabled) continue;
+    if (!listed.has(id)) continue;
     const days = (c.days || []).slice().sort((a, b) => a - b);
     if (!days.length) continue;
     const deltas = days.map((d) => (d - todayDow + 7) % 7);

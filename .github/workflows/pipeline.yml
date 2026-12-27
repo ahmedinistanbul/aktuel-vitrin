@@ -229,6 +229,18 @@ jobs:
       - name: Chain floor tests
         run: node scripts/tests/chainfloors.test.mjs
 
+      # data/chains.json is the only place a chain is registered, and scripts/ingest/chains
+      # is the only place it can be read. On 27 Dec the file held 35 chains and the
+      # directory 32, and the gap surfaced 43 minutes later as eighteen dead links in the
+      # visitor gate. This test names the chain instead, in the first minute of the run.
+      - name: Chain days tests
+        run: node scripts/tests/chaindays.test.mjs
+
+      # The calendar links a store page per chain, so it may only name a chain this build
+      # published offers for: a registered chain with no reader has no page to link.
+      - name: Calendar row tests
+        run: node scripts/tests/calendarrows.test.mjs
+
       # The chat matcher memoised Sets of offer objects and filtered the per-request
       # pool by object identity, so a warm Worker isolate answered the no-match line
       # for every question after the first. This test asks four questions twice in
