@@ -6268,6 +6268,24 @@ redir.push('/ru/offer/* /offer/:splat?lang=ru 301');
   for (const r of cmpRules) redir.push(r);
   if (cmpRules.length) console.log(`compare redirect rules: ${cmpRules.length}`);
 }
+// site/_redirects carries the hand-written rules - the two read-only API paths the
+// morning health check names. It was copied into dist/ above and then overwritten by this
+// file's generated rules, so those two lines never shipped: /api/ingest-status.json
+// answered 404 on the site's own domain, which is the exact failure the rule was written
+// for, and the check read as "the file does not exist" every morning since.
+{
+  try {
+    const hand = readFileSync('site/_redirects', 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+    for (const l of hand) if (!redir.includes(l)) redir.unshift(l);
+  } catch (e) {
+    console.error('site/_redirects could not be read (' + e.message + '): the hand-written rules will not ship');
+  }
+}
+// Arabic is the default language and is served at the root, so /ar/... was never built:
+// any link that arrives with the prefix - a shared URL, an old hreflang, a hand-typed
+// path - answered 404. One static rule for the bare prefix and one splat for the rest.
+redir.push('/ar/ / 301');
+redir.push('/ar/* /:splat 301');
 writeFileSync('dist/_redirects', redir.join('\n') + '\n');
 console.log(`redirects: ${redir.length}`);
 
