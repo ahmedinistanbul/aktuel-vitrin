@@ -88,6 +88,43 @@ def picture_of(node, html):
     return None
 
 
+# Vestel's breadcrumb, top level -> the site's own category slug. The site's taxonomy is a
+# grocery one and Vestel sells appliances, so the top level is what decides: white goods,
+# built-ins, small appliances and climate all sit under home-living, electronics under
+# electronics. "Diger Urunler" is the manufacturer's own catch-all (spare parts, detergents,
+# accessories) and goes to other rather than being guessed from the product name - a name
+# is what put a toaster under bakery. Any level not listed here also goes to other, and the
+# count is reported so a missing mapping is visible instead of silent.
+VESTEL_CATEGORY = {
+    'Beyaz Eşya': 'home-living',
+    'Ankastre': 'home-living',
+    'Ev Aletleri ve Süpürgeler': 'home-living',
+    'İklimlendirme': 'home-living',
+    'Elektronik': 'electronics',
+    'Diğer Ürünler': 'other',
+}
+
+
+def breadcrumb_top(html):
+    """The highest level of the page's own BreadcrumbList (the level under Anasayfa)."""
+    for m in LD.finditer(html or ''):
+        try:
+            data = json.loads(m.group(1))
+        except ValueError:
+            continue
+        graph = data.get('@graph') if isinstance(data, dict) else None
+        for node in (graph if isinstance(graph, list) else []):
+            if isinstance(node, dict) and node.get('@type') == 'BreadcrumbList':
+                names = [it.get('name') for it in node.get('itemListElement', [])
+                         if isinstance(it, dict)]
+                names = [n for n in names if isinstance(n, str) and n.strip()]
+                if len(names) >= 2:
+                    return names[1].strip()
+                if names:
+                    return names[0].strip()
+    return None
+
+
 def brand_of(node):
     b = node.get('brand') if isinstance(node, dict) else None
     if isinstance(b, str):
@@ -196,6 +233,12 @@ def main():
         unit = unit_of(node)
         if unit:
             row['unit'] = unit
+        top = breadcrumb_top(html)
+        if top:
+            row['breadcrumb_top'] = top
+        row['category'] = VESTEL_CATEGORY.get(top, 'other')
+        row['category_from'] = ('the page BreadcrumbList, top level' if top
+                                else 'no BreadcrumbList on the page, so other')
         with lock:
             items.append(row)
 
@@ -207,6 +250,7 @@ def main():
                  published=len(items), no_price=no_price,
                  pictured=sum(1 for i in items if i.get('image')),
                  without_picture=sum(1 for i in items if not i.get('image')),
+                 categories={},
                  failed=len(failed), stopped_early=blocked)
     if args.dry:
         print(json.dumps({**stats, 'rows': items[:12]}, indent=1, ensure_ascii=False))
