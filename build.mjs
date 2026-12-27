@@ -6249,6 +6249,14 @@ redir.push('/tr/search/:word /tr/search/ 200');
 redir.push('/tr/search/:word/ /tr/search/ 200');
 redir.push('/ru/search/:word /ru/search/ 200');
 redir.push('/ru/search/:word/ /ru/search/ 200');
+// Arabic is the site's default and its pages carry no prefix: the Arabic chat is
+// /chat/, while the other eight languages are /en/chat/, /tr/chat/ and so on. A
+// visitor or a link that follows that pattern and writes /ar/chat/ got the site's
+// 404 page. The prefix is a real address for the other languages, so the Arabic one
+// redirects to the page it names instead of 404ing. Only the chat: a blanket /ar/*
+// rule would shadow anything the build ever writes under that prefix.
+redir.push('/ar/chat/ /chat/ 301');
+redir.push('/ar/chat /chat/ 301');
 redir.push('/en/offer/* /offer/:splat?lang=en 301');
 redir.push('/tr/offer/* /offer/:splat?lang=tr 301');
 redir.push('/ru/offer/* /offer/:splat?lang=ru 301');

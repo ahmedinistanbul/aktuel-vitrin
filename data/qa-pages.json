@@ -1,0 +1,412 @@
+[
+  {
+    "slug": "water",
+    "key": "water",
+    "shelf_key": "su",
+    "shelf_keys": [
+      "su",
+      "مياه",
+      "ماء",
+      "ميه",
+      "ماية",
+      "مويه",
+      "water",
+      "вода"
+    ],
+    "question": {
+      "ar": "أرخص سعر المياه في عروض هذا الأسبوع",
+      "en": "cheapest water in this week's offers",
+      "tr": "bu haftanın en ucuz su",
+      "ru": "самая низкая цена: вода, предложения этой недели",
+      "de": "niedrigster Preis: Wasser in den Angeboten dieser Woche",
+      "fr": "le prix le plus bas : eau dans les offres de cette semaine",
+      "es": "el precio más bajo: agua en las ofertas de esta semana",
+      "fa": "ارزان‌ترین آب در پیشنهادهای این هفته",
+      "ur": "اس ہفتے کی پیشکشوں میں سب سے سستا پانی"
+    },
+    "match": {
+      "must": [
+        "(^|\\s)su(\\s|$)"
+      ],
+      "not": [
+        "maden",
+        "aromali",
+        "cay",
+        "icecek",
+        "sabun",
+        "krem",
+        "kolonya",
+        "sampuan",
+        "sut",
+        "misel",
+        "makyaj"
+      ]
+    }
+  },
+  {
+    "slug": "milk",
+    "key": "milk",
+    "shelf_key": "süt",
+    "shelf_keys": [
+      "süt",
+      "حليب",
+      "لبن",
+      "milk",
+      "молоко"
+    ],
+    "question": {
+      "ar": "أرخص سعر اللبن في عروض هذا الأسبوع",
+      "en": "cheapest milk in this week's offers",
+      "tr": "bu haftanın en ucuz süt",
+      "ru": "самая низкая цена: молоко, предложения этой недели",
+      "de": "niedrigster Preis: Milch in den Angeboten dieser Woche",
+      "fr": "le prix le plus bas : lait dans les offres de cette semaine",
+      "es": "el precio más bajo: leche en las ofertas de esta semana",
+      "fa": "ارزان‌ترین شیر در پیشنهادهای این هفته",
+      "ur": "اس ہفتے کی پیشکشوں میں سب سے سستا دودھ"
+    },
+    "match": {
+      "must": [
+        "sut"
+      ],
+      "not": [
+        "ayran",
+        "yogurt",
+        "burger",
+        "cikolata",
+        "kek",
+        "biskuvi",
+        "dondurma",
+        "puding",
+        "krem",
+        "sabun",
+        "misel"
+      ]
+    }
+  },
+  {
+    "slug": "eggs",
+    "key": "eggs",
+    "shelf_key": "yumurta",
+    "shelf_keys": [
+      "yumurta",
+      "بيض",
+      "egg",
+      "eggs",
+      "яйца"
+    ],
+    "question": {
+      "ar": "أرخص سعر البيض في عروض هذا الأسبوع",
+      "en": "cheapest eggs in this week's offers",
+      "tr": "bu haftanın en ucuz yumurta",
+      "ru": "самая низкая цена: яйца, предложения этой недели",
+      "de": "niedrigster Preis: Eier in den Angeboten dieser Woche",
+      "fr": "le prix le plus bas : œufs dans les offres de cette semaine",
+      "es": "el precio más bajo: huevos en las ofertas de esta semana",
+      "fa": "ارزان‌ترین تخم‌مرغ در پیشنهادهای این هفته",
+      "ur": "اس ہفتے کی پیشکشوں میں سب سے سستا انڈے"
+    },
+    "match": {
+      "must": [
+        "yumurta"
+      ],
+      "not": [
+        "cikolata",
+        "supriz",
+        "surpriz",
+        "kafalar",
+        "toybox",
+        "jelly",
+        "schok",
+        "ozmo",
+        "draje",
+        "oyuncak",
+        "kutusu",
+        "kabi",
+        "tutucu",
+        "viyol",
+        "saklama"
+      ]
+    }
+  },
+  {
+    "slug": "bread",
+    "key": "bread",
+    "shelf_key": "ekmek",
+    "shelf_keys": [
+      "ekmek",
+      "خبز",
+      "عيش",
+      "bread",
+      "хлеб"
+    ],
+    "question": {
+      "ar": "أرخص سعر العيش في عروض هذا الأسبوع",
+      "en": "cheapest bread in this week's offers",
+      "tr": "bu haftanın en ucuz ekmek",
+      "ru": "самая низкая цена: хлеб, предложения этой недели",
+      "de": "niedrigster Preis: Brot in den Angeboten dieser Woche",
+      "fr": "le prix le plus bas : pain dans les offres de cette semaine",
+      "es": "el precio más bajo: pan en las ofertas de esta semana",
+      "fa": "ارزان‌ترین نان در پیشنهادهای این هفته",
+      "ur": "اس ہفتے کی پیشکشوں میں سب سے سستا روٹی"
+    },
+    "match": {
+      "must": [
+        "ekmek",
+        "pide",
+        "simit",
+        "lavas"
+      ],
+      "not": [
+        "bruschette",
+        "kizartilmis",
+        "cubuk",
+        "kraker",
+        "galeta",
+        "burger",
+        "corek"
+      ]
+    }
+  },
+  {
+    "slug": "cooking-oil",
+    "key": "oil",
+    "shelf_key": "ayçiçek yağı",
+    "shelf_keys": [
+      "ayçiçek yağı",
+      "زيت عباد الشمس",
+      "sunflower oil",
+      "подсолнечное масло"
+    ],
+    "question": {
+      "ar": "أرخص سعر الزيت في عروض هذا الأسبوع",
+      "en": "cheapest cooking oil in this week's offers",
+      "tr": "bu haftanın en ucuz ayçiçek yağı",
+      "ru": "самая низкая цена: растительное масло, предложения этой недели",
+      "de": "niedrigster Preis: Speiseöl in den Angeboten dieser Woche",
+      "fr": "le prix le plus bas : huile dans les offres de cette semaine",
+      "es": "el precio más bajo: aceite en las ofertas de esta semana",
+      "fa": "ارزان‌ترین روغن در پیشنهادهای این هفته",
+      "ur": "اس ہفتے کی پیشکشوں میں سب سے سستا تیل"
+    },
+    "match": {
+      "must": [
+        "aycicek yag",
+        "zeytinyag"
+      ],
+      "not": [
+        "sardalya",
+        "zeytinyagli",
+        "salata"
+      ]
+    }
+  },
+  {
+    "slug": "sugar",
+    "key": "sugar",
+    "shelf_key": "şeker",
+    "shelf_keys": [
+      "şeker",
+      "سكر",
+      "sugar",
+      "сахар"
+    ],
+    "question": {
+      "ar": "أرخص سعر السكر في عروض هذا الأسبوع",
+      "en": "cheapest sugar in this week's offers",
+      "tr": "bu haftanın en ucuz şeker",
+      "ru": "самая низкая цена: сахар, предложения этой недели",
+      "de": "niedrigster Preis: Zucker in den Angeboten dieser Woche",
+      "fr": "le prix le plus bas : sucre dans les offres de cette semaine",
+      "es": "el precio más bajo: azúcar en las ofertas de esta semana",
+      "fa": "ارزان‌ترین شکر در پیشنهادهای این هفته",
+      "ur": "اس ہفتے کی پیشکشوں میں سب سے سستا چینی"
+    },
+    "match": {
+      "must": [
+        "toz seker",
+        "kup seker",
+        "pudra seker"
+      ],
+      "not": [
+        "vanilin",
+        "vanilya",
+        "sert seker",
+        "polo",
+        "susu",
+        "draje",
+        "cikolata",
+        "haribo",
+        "yumusak seker"
+      ]
+    }
+  },
+  {
+    "slug": "rice",
+    "key": "rice",
+    "shelf_key": "pirinç",
+    "shelf_keys": [
+      "pirinç",
+      "أرز",
+      "رز",
+      "rice",
+      "рис"
+    ],
+    "question": {
+      "ar": "أرخص سعر الرز في عروض هذا الأسبوع",
+      "en": "cheapest rice in this week's offers",
+      "tr": "bu haftanın en ucuz pirinç",
+      "ru": "самая низкая цена: рис, предложения этой недели",
+      "de": "niedrigster Preis: Reis in den Angeboten dieser Woche",
+      "fr": "le prix le plus bas : riz dans les offres de cette semaine",
+      "es": "el precio más bajo: arroz en las ofertas de esta semana",
+      "fa": "ارزان‌ترین برنج در پیشنهادهای این هفته",
+      "ur": "اس ہفتے کی پیشکشوں میں سب سے سستا چاول"
+    },
+    "match": {
+      "must": [
+        "pirinc"
+      ],
+      "not": [
+        "patlak",
+        "patlagi",
+        "stix",
+        "biscolata",
+        "unu",
+        "fusilli",
+        "risoni",
+        "elbow",
+        "cips",
+        "cerez",
+        "kollajen",
+        "ozlu"
+      ]
+    }
+  },
+  {
+    "slug": "pasta",
+    "key": "pasta",
+    "shelf_key": "makarna",
+    "shelf_keys": [
+      "makarna",
+      "مكرونة",
+      "معكرونة",
+      "pasta",
+      "макароны"
+    ],
+    "question": {
+      "ar": "أرخص سعر المكرونة في عروض هذا الأسبوع",
+      "en": "cheapest pasta in this week's offers",
+      "tr": "bu haftanın en ucuz makarna",
+      "ru": "самая низкая цена: макароны, предложения этой недели",
+      "de": "niedrigster Preis: Nudeln in den Angeboten dieser Woche",
+      "fr": "le prix le plus bas : pâtes dans les offres de cette semaine",
+      "es": "el precio más bajo: pasta en las ofertas de esta semana",
+      "fa": "ارزان‌ترین ماکارونی در پیشنهادهای این هفته",
+      "ur": "اس ہفتے کی پیشکشوں میں سب سے سستا پاستا"
+    },
+    "match": {
+      "must": [
+        "makarna",
+        "sehriye",
+        "eriste"
+      ],
+      "not": []
+    }
+  },
+  {
+    "slug": "chicken",
+    "key": "chicken",
+    "shelf_key": "tavuk",
+    "shelf_keys": [
+      "tavuk",
+      "دجاج",
+      "فراخ",
+      "chicken",
+      "курица"
+    ],
+    "question": {
+      "ar": "أرخص سعر الفراخ في عروض هذا الأسبوع",
+      "en": "cheapest chicken in this week's offers",
+      "tr": "bu haftanın en ucuz tavuk",
+      "ru": "самая низкая цена: курица, предложения этой недели",
+      "de": "niedrigster Preis: Hähnchen in den Angeboten dieser Woche",
+      "fr": "le prix le plus bas : poulet dans les offres de cette semaine",
+      "es": "el precio más bajo: pollo en las ofertas de esta semana",
+      "fa": "ارزان‌ترین مرغ در پیشنهادهای این هفته",
+      "ur": "اس ہفتے کی پیشکشوں میں سب سے سستا مرغی"
+    },
+    "match": {
+      "must": [
+        "tavuk",
+        "pilic",
+        "hindi"
+      ],
+      "not": [
+        "corba",
+        "suyu",
+        "gogsu",
+        "salam",
+        "sosis",
+        "sucuk",
+        "kofte",
+        "nugget",
+        "dondurma",
+        "puding",
+        "krem",
+        "bulyon",
+        "noodle",
+        "indomie",
+        "dudomi",
+        "cesnili",
+        "harc",
+        "baharat",
+        "cesni",
+        "sos"
+      ]
+    }
+  },
+  {
+    "slug": "detergent",
+    "key": "detergent",
+    "shelf_key": "deterjan",
+    "shelf_keys": [
+      "deterjan",
+      "منظف غسيل",
+      "مسحوق غسيل",
+      "detergent",
+      "laundry",
+      "стиральный порошок"
+    ],
+    "question": {
+      "ar": "أرخص سعر المنظفات في عروض هذا الأسبوع",
+      "en": "cheapest detergent in this week's offers",
+      "tr": "bu haftanın en ucuz deterjan",
+      "ru": "самая низкая цена: средство для стирки, предложения этой недели",
+      "de": "niedrigster Preis: Waschmittel in den Angeboten dieser Woche",
+      "fr": "le prix le plus bas : lessive dans les offres de cette semaine",
+      "es": "el precio más bajo: detergente en las ofertas de esta semana",
+      "fa": "ارزان‌ترین شوینده در پیشنهادهای این هفته",
+      "ur": "اس ہفتے کی پیشکشوں میں سب سے سستا ڈٹرجنٹ"
+    },
+    "match": {
+      "must": [
+        "deterjan",
+        "camasir suyu",
+        "bulasik",
+        "yumusatici"
+      ],
+      "not": [
+        "sunger",
+        "ipi",
+        "firca",
+        "masrapa",
+        "kova",
+        "eldiven",
+        "tutucu",
+        "hazneli"
+      ]
+    }
+  }
+]
