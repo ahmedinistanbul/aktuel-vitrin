@@ -126,27 +126,50 @@ export function partialOkFor(chainId) {
   } catch { return false; }
 }
 
+// A name is a name at any length. Turkish product names run to two letters - "Un"
+// (flour), "Su" (water) - and on 27 Dec 2026 one BİM card whose own title is "Un" held
+// that whole chain back for six runs, because the rule here counted anything shorter
+// than three characters as a bad name. Only a blank name is unusable: such a row
+// cannot be shown to a shopper, so it is dropped and counted, and the chain publishes
+// the rest. What still fails a chain is a read that lost a lot of names at once, since
+// that is a parser that broke rather than a card the chain published.
+const noNameLimit = (total) => Math.max(5, Math.ceil(total * 0.02));
+
 export function validate(chain, offers, prev, minProducts = 20, opts = {}) {
   const partial = opts.partialOk !== undefined ? opts.partialOk : partialOkFor(chain);
   const problems = [];
   if (!Array.isArray(offers) || !offers.length) problems.push('no products parsed');
+  const list = offers || [];
+  const named = [];
+  let dropped = 0;
+  for (const o of list) {
+    if (!o.title || !String(o.title).trim()) { dropped++; continue; }
+    named.push(o);
+  }
+  if (dropped) {
+    // The caller publishes the array it handed in, so the nameless rows leave it here.
+    list.length = 0;
+    list.push(...named);
+    const limit = noNameLimit(named.length + dropped);
+    console.log(`${chain}: dropped ${dropped} row(s) with no name, of ${named.length + dropped} read (limit ${limit})`);
+    if (dropped > limit) {
+      problems.push(`${chain}: ${dropped} of ${named.length + dropped} rows carry no name (limit ${limit}) - the read is broken, not one card`);
+    }
+  }
   const ids = new Set();
   let dupes = 0;
-  let badName = 0;
   let badPrice = 0;
   let badOld = 0;
-  for (const o of offers || []) {
+  for (const o of named) {
     if (!o.id || ids.has(o.id)) dupes++;
     ids.add(o.id);
-    if (!o.title || !String(o.title).trim() || String(o.title).trim().length < 3) badName++;
     if (!(typeof o.price === 'number') || !isFinite(o.price) || o.price <= 0 || o.price > ceilingFor(chain)) badPrice++;
     if (o.old_price != null && (!isFinite(o.old_price) || o.old_price < o.price)) badOld++;
   }
   if (dupes) problems.push(`${dupes} duplicate or missing ids`);
-  if (badName) problems.push(`${badName} empty or too-short names`);
   if (badPrice) problems.push(`${badPrice} prices out of range`);
   if (badOld) problems.push(`${badOld} old prices below the new price`);
-  if (!partial && (offers || []).length < minProducts) problems.push(`only ${(offers || []).length} products, under the ${minProducts} minimum for this chain`);
+  if (!partial && named.length < minProducts) problems.push(`only ${named.length} products, under the ${minProducts} minimum for this chain`);
   // Compare like with like: parsed counts against parsed counts. Older state files
   // kept one count and it was the parsed number, so they still compare correctly.
   const prevParsed = prev ? (prev.parsed_count || prev.count || 0) : 0;
@@ -154,10 +177,10 @@ export function validate(chain, offers, prev, minProducts = 20, opts = {}) {
   // gate, not against yesterday's count: Macrocenter's seasonal list runs 943 one week
   // and 683 the next, and comparing to the old count rejected a read that was whole.
   // Without a stated total the old rule stands, at a 40% tolerance.
-  if (!partial && !opts.advertised && prevParsed && offers.length < prevParsed * 0.6) {
-    problems.push(`product count dropped ${Math.round((1 - offers.length / prevParsed) * 100)}% (${prevParsed} -> ${offers.length})`);
+  if (!partial && !opts.advertised && prevParsed && named.length < prevParsed * 0.6) {
+    problems.push(`product count dropped ${Math.round((1 - named.length / prevParsed) * 100)}% (${prevParsed} -> ${named.length})`);
   }
-  return { ok: problems.length === 0, problems };
+  return { ok: problems.length === 0, problems, dropped };
 }
 
 
