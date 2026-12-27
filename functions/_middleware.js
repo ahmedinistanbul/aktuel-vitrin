@@ -216,8 +216,8 @@ export function renderLang(html, lang, origin) {
   out = out.replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${langUrl}">`);
   out = out.replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${langUrl}">`);
   const alts = [
-    ...LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${origin}/${l}/offer/${id}/">`),
-    `<link rel="alternate" hreflang="x-default" href="${origin}/ar/offer/${id}/">`,
+    ...LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${l === 'ar' ? `${origin}/offer/${id}/` : `${origin}/${l}/offer/${id}/`}">`),
+    `<link rel="alternate" hreflang="x-default" href="${origin}/offer/${id}/">`,
   ].join('\n');
   out = out.replace(/<\/head>/, `${alts}\n</head>`);
   // The ?lang= address this used to need is no longer how a language is chosen.
@@ -252,6 +252,14 @@ export async function onRequest(context) {
   // would have arrived from the hub, and a German speaker gets a page they can read.
   const topCompare = url.pathname.match(TOP_ONLY_COMPARE);
   if (topCompare) return Response.redirect(new URL('/en/compare/' + (topCompare[2] || ''), url).toString(), 301);
+  // The Arabic offer page has two addresses and one document: the plain /offer/<id>/ that
+  // every card, every breadcrumb and the built page name, and /ar/offer/<id>/ that the
+  // sitemap used to list. The plain one is the canonical one, so the prefixed address
+  // answers with a permanent redirect instead of a second document that named itself
+  // canonical too. The sitemap lists the plain address from this build on; the old one
+  // keeps working because it redirects, not because it still exists.
+  const arOffer = url.pathname.match(/^\/ar\/offer\/([^/]+)\/?$/);
+  if (arOffer) return Response.redirect(new URL(`/offer/${arOffer[1]}/`, url).toString(), 301);
   // A prototype route, off unless a /data/ shard set is deployed beside it: the
   // page is rendered from the catalogue instead of read from a built file. It answers
   // nothing on production, where no shards exist, and falls through to the static site.

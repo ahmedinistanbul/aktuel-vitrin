@@ -381,11 +381,12 @@ export async function protoCategory(request, env, slug, lang, pageNo, plain) {
     const cssHref = (shell && shell.css) || '/assets/vitrin.css';
     const buildId = (shell && shell.build) || '';
     const canonical = plain ? SITE + '/category/' + slug + '/' : SITE + path(page);
-    const alts = plain ? '' : LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}/${l}/category/${slug}/${page > 1 ? 'page/' + page + '/' : ''}">`).join('\n')
-      // The Arabic page is the x-default: it is the one the root serves, and every
-      // category page carried nine alternates and no default, which is the one entry a
-      // search engine uses when it has no better match.
-      + `\n<link rel="alternate" hreflang="x-default" href="${SITE}/category/${slug}/"` + '>';
+    // The Arabic page is the x-default: it is the one the root serves. Its address is the
+    // plain path, and the plain page declares the same nine alternates as its siblings
+    // instead of none, so the cluster is complete from the canonical side too.
+    const catAlt = (l) => SITE + '/' + (l === 'ar' ? '' : l + '/') + 'category/' + slug + '/' + (page > 1 ? 'page/' + page + '/' : '');
+    const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${catAlt(l)}">`).join('\n')
+      + `\n<link rel="alternate" hreflang="x-default" href="${catAlt('ar')}">`;
 
     const cards = rows.map((o) => {
       // The chunk row carries its picture, so a category page needs no second lookup.
@@ -518,8 +519,9 @@ export async function protoList(request, env, lang, pageNo, plain) {
     // path(page) is already the language-free address when lang is ar, so a page-2 URL
     // canonicalises to itself rather than to page 1.
     const canonical = SITE + path(page);
-    const alts = plain ? '' : LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}/${l}/${page > 1 ? 'page/' + page + '/' : ''}">`).join('\n')
-      + `\n<link rel="alternate" hreflang="x-default" href="${SITE}/${page > 1 ? 'page/' + page + '/' : ''}"` + '>';
+    const listAlt = (l) => SITE + '/' + (l === 'ar' ? '' : l + '/') + (page > 1 ? 'page/' + page + '/' : '');
+    const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${listAlt(l)}">`).join('\n')
+      + `\n<link rel="alternate" hreflang="x-default" href="${listAlt('ar')}">`;
 
     const cards = rows.map((o) => {
       // The chunk row carries its picture, so a store page needs no second lookup.
@@ -675,8 +677,9 @@ export async function protoStore(request, env, storeId, lang, pageNo, plain) {
     // path(page) is already the language-free address when lang is ar, so a page-2 URL
     // canonicalises to itself rather than to page 1.
     const canonical = SITE + path(page);
-    const alts = plain ? '' : LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}/${l}/store/${storeId}/${page > 1 ? 'page/' + page + '/' : ''}">`).join('\n')
-      + `\n<link rel="alternate" hreflang="x-default" href="${SITE}/store/${storeId}/${page > 1 ? 'page/' + page + '/' : ''}"` + '>';
+    const storeAlt = (l) => SITE + '/' + (l === 'ar' ? '' : l + '/') + 'store/' + storeId + '/' + (page > 1 ? 'page/' + page + '/' : '');
+    const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${storeAlt(l)}">`).join('\n')
+      + `\n<link rel="alternate" hreflang="x-default" href="${storeAlt('ar')}">`;
 
     const cards = rows.map((o) => {
       // The chunk row carries its picture, so a store page needs no second lookup.
@@ -847,11 +850,14 @@ export async function protoOffer(request, env, id, lang, plain) {
     //    file keeps its own language-free canonical. Matching the live page matters more
     //    than matching the file, because the language URLs are the ones in the sitemap.
     const canonical = plain ? SITE + offerPath(o.id) : `${SITE}/${lang}/offer/${encodeURIComponent(o.id)}/`;
-    // 2. Four alternates plus x-default on a language URL, the set the middleware emits.
-    //    The plain path declares none, exactly like the built document it replaces: its
-    //    canonical is the neutral URL and there is nothing else to say about it.
-    const alts = plain ? '' : (LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}/${l}/offer/${encodeURIComponent(o.id)}/">`).join('\n')
-      + `\n<link rel="alternate" hreflang="x-default" href="${SITE}/ar/offer/${encodeURIComponent(o.id)}/">`);
+    // 2. Nine alternates plus x-default, and the Arabic one is the plain path: that is the
+    //    address the built document, every card and every breadcrumb name, and the one the
+    //    sitemap now lists. The plain page used to declare none at all, which left the
+    //    Arabic page outside the cluster while /ar/offer/<id>/ claimed the same document
+    //    as its own canonical - two addresses, one page, neither naming the other.
+    const offerAlt = (l) => (l === 'ar' ? SITE + offerPath(o.id) : `${SITE}/${l}/offer/${encodeURIComponent(o.id)}/`);
+    const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${offerAlt(l)}">`).join('\n')
+      + `\n<link rel="alternate" hreflang="x-default" href="${offerAlt('ar')}">`;
     // 3. Title: product, brand, store name, price, site name.
     const title = `${o.title}${o.brand ? ' · ' + o.brand : ''} — ${storeName} ${money(o.price)} | ${brandName}`;
     // 4. Description: the built sentence, cut at 300 characters like the built page.

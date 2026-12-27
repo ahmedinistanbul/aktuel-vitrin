@@ -6694,12 +6694,11 @@ function pageOfferAll(o, related, langs) {
   const first = langs[0];
   const headEnd = built[first].indexOf('</head>');
   let head = built[first].slice(0, headEnd);
-  // The canonical names the Arabic address, not this one: both serve the same Arabic
-  // document, and hreflang alone says they are the same without saying which is the
-  // original. /ar/offer/<id>/ is the address the sitemap lists and the one the nine
-  // language pages already name as their hreflang="ar" and x-default. No redirect: this
-  // address keeps answering 200, it just stops competing with its own language address.
-  const url = SITE + '/ar/offer/' + o.id + '/';
+  // The canonical is this address, not /ar/offer/<id>/: this is the URL every card,
+  // every breadcrumb and the built page name, and the one the sitemap lists. The
+  // prefixed Arabic address redirects here, so naming it canonical would point a search
+  // engine at a redirect.
+  const url = SITE + '/offer/' + o.id + '/';
   head = head
     .replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${url}">`)
     .replace(/<link rel="alternate"[^>]*>\n?/g, '')
@@ -6712,11 +6711,11 @@ function pageOfferAll(o, related, langs) {
   // were the same document in the same language.
   //
   // The alternates below are the ones the middleware writes, so the default address and
-  // the nine language addresses agree. The middleware strips this block before writing
-  // its own, so a /<lang>/ page still carries exactly ten.
+  // the nine language addresses agree. The Arabic one is this address: /ar/offer/<id>/
+  // redirects here, and an alternate must not name a redirect.
   const alts = [
-    ...LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}/${l}/offer/${o.id}/">`),
-    `<link rel="alternate" hreflang="x-default" href="${SITE}/ar/offer/${o.id}/">`,
+    ...LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${l === 'ar' ? SITE + '/offer/' + o.id + '/' : `${SITE}/${l}/offer/${o.id}/`}">`),
+    `<link rel="alternate" hreflang="x-default" href="${SITE}/offer/${o.id}/">`,
   ].join('\n');
   const secs = [];
   const scripts = {};
@@ -6804,7 +6803,11 @@ function pageOffer(lang, o, related) {
   const title = `${o.title}${o.brand ? ' · ' + o.brand : ''} — ${storeName} ${money(o.price, lang)} | ${BRAND[lang]}`;
   const desc = sentence.slice(0, 300);
   const img = imgOf(o);
-  const alts = OFFER_LANGS.map((x) => `<link rel="alternate" hreflang="${x}" href="${esc(SITE + offerPath2(x, o.id))}">`).join('\n');
+  // One address per language, and the Arabic one is the plain path this document is served
+  // from. offerPath2 ignores its language argument, so every alternate used to name the
+  // same URL ten times; /ar/offer/<id>/ now redirects here, so it must not be named as an
+  // alternate either.
+  const alts = OFFER_LANGS.map((x) => `<link rel="alternate" hreflang="${x}" href="${esc(SITE + (x === 'ar' ? offerPath2('ar', o.id) : `/${x}/offer/${encodeURIComponent(o.id)}/`))}">`).join('\n');
   // One document holds every language, so the switch is a query string, not a path.
   // Written into the href here: the link works before the boot script runs, and it
   // is the same URL the boot script would have set.
@@ -7133,7 +7136,9 @@ for (const route of routes) {
 // other three hung off it as ?lang= alternates, which told a search engine there was
 // one document in four languages when there were four documents to index.
 for (const o of data.offers) {
-  const langUrl = (l) => SITE + '/' + l + '/offer/' + o.id + '/';
+  // The Arabic offer page is the plain path: /ar/offer/<id>/ redirects to it, and a
+  // sitemap that lists a redirect asks a search engine to index a URL that moves.
+  const langUrl = (l) => SITE + '/' + (l === 'ar' ? '' : l + '/') + 'offer/' + o.id + '/';
   const offerLangs = OFFER_LANGS.filter((l) => SITEMAP_LANGS.includes(l));
   const alts = offerLangs.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${langUrl(l)}"/>`).join('\n')
     + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${langUrl('ar')}"/>`;
