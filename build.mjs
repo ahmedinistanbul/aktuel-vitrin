@@ -83,6 +83,11 @@ const ICON_LINKS = `<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23E11D48'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3E%E2%82%BA%3C/text%3E%3C/svg%3E">`;
 const data = JSON.parse(readFileSync('data/offers.json', 'utf8'));
+// A store page whose rows are Market Fiyatı shelf prices rather than catalogue offers
+// must say "shelf price", never "discount", in every sentence it adds about itself. The
+// rows are read from the page's own offers: data.offers is still only the base catalogue
+// at this point, and the chain files are merged into it later.
+const isPriceRows = (offers) => offers.some((o) => o.source === 'marketfiyati');
 // A paused or disabled chain's rows stay in the catalogue the pipeline keeps, but they are
 // not part of the site. They are dropped here, once, so every page, the index the edge
 // functions read and the counts all agree. On 24 Dec metro was paused: its store page went
@@ -2862,6 +2867,47 @@ const dealsRailHref = (lang, band) => (TOP_ONLY.includes(lang)
   ? (lang === 'ar' ? '/' : `/${lang}/`) + 'deals/'
   : pathFor({ kind: 'deals', band }, lang));
 
+// A store page answered a brand query with a heading and a grid. What a searcher typing
+// "çağrı market" wants to know is how much the chain has on offer right now, in which
+// aisles, and how fresh the read is - facts the page already holds and never said. This
+// block says them, once, in the language of the page, with links to the aisles it names.
+// It adds no page and no claim: every number is counted from the offers on this page.
+// A price store (Market Fiyatı shelf prices) gets the shelf wording, never "discount":
+// its own lead already says these are not advertised discounts, and the block must not
+// contradict the sentence above it.
+const SF = {
+  ar: { sep: '، ', and: ' و', h: (n2, n) => `${n2}: ${n} منتج مخفض`, hp: (n2, n) => `${n2}: ${n} منتج بسعر رف`, p: (v) => `كتالوج ${v.name} فيه دلوقتي ${v.n} منتج مخفض${v.cats ? `. أكتر الأقسام ${v.cats}` : ''}${v.date ? `. آخر قراءة ${v.date}` : ''}.`, pp: (v) => `${v.name} عندنا ${v.n} منتج بسعره على الرف${v.cats ? `، أكترها في ${v.cats}` : ''}${v.date ? `، مقروء في ${v.date}` : ''}.` },
+  tr: { sep: ', ', and: ' ve ', h: (n2, n) => `${n2}: ${n} indirimli ürün`, hp: (n2, n) => `${n2}: ${n} ürünün raf fiyatı`, p: (v) => `${v.name} kataloğunda şu an ${v.n} indirimli ürün var${v.cats ? `. En büyük bölümü ${v.cats}` : ''}${v.date ? `. Son okuma ${v.date}` : ''}.`, pp: (v) => `${v.name} için şu an ${v.n} ürünün raf fiyatı var${v.cats ? `, en çoğu ${v.cats}` : ''}${v.date ? `, ${v.date} tarihinde okundu` : ''}.` },
+  en: { sep: ', ', and: ' and ', h: (n2, n) => `${n2}: ${n} discounted products`, hp: (n2, n) => `${n2}: ${n} products with a shelf price`, p: (v) => `The ${v.name} catalogue has ${v.n} discounted products right now${v.cats ? `. The largest parts are ${v.cats}` : ''}${v.date ? `. Last read ${v.date}` : ''}.`, pp: (v) => `${v.name} shows a shelf price for ${v.n} products${v.cats ? `, most of them in ${v.cats}` : ''}${v.date ? `, read on ${v.date}` : ''}.` },
+  ru: { sep: ', ', and: ' и ', h: (n2, n) => `${n2}: ${n} товаров со скидкой`, hp: (n2, n) => `${n2}: ${n} товаров с полочной ценой`, p: (v) => `В каталоге ${v.name} сейчас ${v.n} товаров со скидкой${v.cats ? `. Больше всего — ${v.cats}` : ''}${v.date ? `. Последнее чтение: ${v.date}` : ''}.`, pp: (v) => `${v.name} показывает полочную цену на ${v.n} товаров${v.cats ? `, больше всего в ${v.cats}` : ''}${v.date ? `, чтение ${v.date}` : ''}.` },
+  de: { sep: ', ', and: ' und ', h: (n2, n) => `${n2}: ${n} reduzierte Produkte`, hp: (n2, n) => `${n2}: ${n} Produkte mit Regalpreis`, p: (v) => `Im Katalog von ${v.name} stehen derzeit ${v.n} reduzierte Produkte${v.cats ? `. Die größten Teile sind ${v.cats}` : ''}${v.date ? `. Letzte Lesung: ${v.date}` : ''}.`, pp: (v) => `${v.name} zeigt für ${v.n} Produkte einen Regalpreis${v.cats ? `, die meisten in ${v.cats}` : ''}${v.date ? `, gelesen am ${v.date}` : ''}.` },
+  fr: { sep: ', ', and: ' et ', h: (n2, n) => `${n2} : ${n} produits en promotion`, hp: (n2, n) => `${n2} : ${n} produits avec un prix en rayon`, p: (v) => `Le catalogue ${v.name} compte actuellement ${v.n} produits en promotion${v.cats ? `. Les plus grands rayons : ${v.cats}` : ''}${v.date ? `. Dernière lecture : ${v.date}` : ''}.`, pp: (v) => `${v.name} affiche un prix en rayon pour ${v.n} produits${v.cats ? `, surtout en ${v.cats}` : ''}${v.date ? `, lecture du ${v.date}` : ''}.` },
+  es: { sep: ', ', and: ' y ', h: (n2, n) => `${n2}: ${n} productos rebajados`, hp: (n2, n) => `${n2}: ${n} productos con precio de estantería`, p: (v) => `El catálogo de ${v.name} tiene ahora ${v.n} productos rebajados${v.cats ? `. Los bloques mayores son ${v.cats}` : ''}${v.date ? `. Última lectura: ${v.date}` : ''}.`, pp: (v) => `${v.name} muestra precio de estantería de ${v.n} productos${v.cats ? `, sobre todo en ${v.cats}` : ''}${v.date ? `, leído el ${v.date}` : ''}.` },
+  fa: { and: '، ', h: (n2, n) => `${n2}: ${n} محصول تخفیف‌دار`, hp: (n2, n) => `${n2}: ${n} محصول با قیمت قفسه`, p: (v) => `کاتالوگ ${v.name} الان ${v.n} محصول تخفیف‌دار دارد${v.cats ? `. بیشترین بخش‌ها ${v.cats}` : ''}${v.date ? `. آخرین خوانش: ${v.date}` : ''}.`, pp: (v) => `${v.name} برای ${v.n} محصول قیمت قفسه دارد${v.cats ? `، بیشتر در ${v.cats}` : ''}${v.date ? `، خوانده‌شده در ${v.date}` : ''}.` },
+  ur: { and: '، ', h: (n2, n) => `${n2}: ${n} رعایتی مصنوعات`, hp: (n2, n) => `${n2}: ${n} مصنوعات کی شیلف قیمت`, p: (v) => `${v.name} کے کیٹلاگ میں اب ${v.n} رعایتی مصنوعات ہیں${v.cats ? `۔ سب سے بڑے حصے ${v.cats}` : ''}${v.date ? `۔ آخری قراءت ${v.date}` : ''}۔`, pp: (v) => `${v.name} ${v.n} مصنوعات کی شیلف قیمت دکھاتا ہے${v.cats ? `، زیادہ تر ${v.cats} میں` : ''}${v.date ? `، ${v.date} کو پڑھی گئی` : ''}۔` },
+};
+function storeFactsBlock(lang, storeId, offers, topCats, catCounts, priceStore) {
+  const T = SF[lang] || SF.en;
+  const s = storeMeta(storeId);
+  priceStore = priceStore || isPriceRows(offers);
+  const n = offers.length;
+  if (!n) return '';
+  const names = topCats.slice(0, 3).map((c) => `${c[lang]} (${countTR(catCounts[c.slug])})`);
+  // "Yemeklik (52) ve Kişisel Bakım (25) ve Atıştırmalık (23)" is not how Turkish lists
+  // three things: commas between, the conjunction only before the last one.
+  const cats = names.length <= 1 ? names.join('')
+    : names.length === 2 ? names[0] + T.and + names[1]
+      : names.slice(0, -1).join(T.sep) + T.and + names[names.length - 1];
+  const at = readAtOf(s.id);
+  const date = at ? fmtDate(String(at).slice(0, 10), lang) : '';
+  // Text links, not chips: the rail right beside this block is a stack of filter chips, and
+  // a second row of chips that navigates instead of filtering reads as the same control.
+  const links = topCats.slice(0, 6).map((c) => `<a class="sfacts__link" href="${esc(pathFor({ kind: 'cat', slug: c.slug }, lang))}">${esc(c[lang])} <span>${countTR(catCounts[c.slug])}</span></a>`).join('');
+  // One esc() over the finished sentence: escaping the category names first and the
+  // sentence after printed "Anne &amp;amp; Bebek" on the rossmann page.
+  return `<section class="sfacts"><h2 class="h2">${esc((priceStore ? T.hp : T.h)(s.name, countTR(n)))}</h2><p>${esc((priceStore ? T.pp : T.p)({ name: s.name, n: countTR(n), cats, date }))}</p><p class="sfacts__links">${links}</p></section>`;
+}
+
 function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead, scope }) {
   // A top-only language has no brand, catalogue, deals-band, compare or search page. Its
   // links to those point at the English page, which exists: a German homepage whose
@@ -3148,6 +3194,7 @@ ${NAV_TOGGLE(lang)}</div></header>`}
       <a class="btn btn--lime btn--sm btn--block" href="${esc(pathFor({ kind: 'chat' }, lang))}" data-open="rubi"${isHome ? ' aria-controls="rubi-sheet"' : ''}>${esc(t.rubiCta)}</a>
     </div>
   </aside><div class="main-col">` : ''}
+  ${MODERN && scope === 'store' ? storeFactsBlock(lang, route.store, offers, topCats, catCounts, isPriceRows(offers)) : ''}
   ${body || ''}
   ${scope === 'searchIndex' ? searchIndexBlock(lang) : scope === 'baskets' ? basketsBlock(lang) : scope === 'brand' ? brandBlock(lang, route) : scope === 'best' ? bestBlock(lang) : scope === 'compare' ? compareBlock(lang, route) : scope === 'drops' ? dropsBlock(lang) : scope === 'monthly' ? monthlyBlock(lang) : scope === 'calendar' ? calendarTable(lang) : scope === 'list' ? `<section id="list-root" class="listpage"></section>` : scope === 'catalog' || scope === 'compare' || MODERN ? '' : `<section class="controls">
     <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}"></label>
@@ -5106,8 +5153,15 @@ for (const lang of LANGS) {
         h1 = t.h1store(s.name);
         lead = lang === 'ar' ? `كل عروض ${s.name} من الكتالوج الرسمي، مع السعر قبل الخصم ونسبة التخفيض.` : lang === 'tr' ? `${s.name} kataloğundaki tüm fırsatlar; indirimli fiyat, eski fiyat ve indirim oranıyla.` : lang === 'de' ? `Alle Angebote von ${s.name} aus seinem eigenen Katalog, mit dem alten Preis und dem angezeigten Rabatt.` : lang === 'fr' ? `Toutes les offres de ${s.name} de son propre catalogue, avec l’ancien prix et la remise affichés.` : lang === 'es' ? `Todas las ofertas de ${s.name} de su propio catálogo, con el precio anterior y el descuento.` : lang === 'ur' ? `${s.name} کی تمام آفرز اُس کے اپنے کیٹلاگ سے، پہلی قیمت اور رعایت کے ساتھ۔` : lang === 'fa' ? `همه پیشنهادهای ${s.name} از کاتالوگ رسمی، با قیمت پیش از تخفیف و درصد تخفیف.` : `Every ${s.name} offer from its own catalogue, with the old price and the discount shown.`;
       }
-      title = `${h1} — ${BRAND[lang]}`;
-      desc = lead;
+      // The title and the description answer the brand query with the number it is
+      // asking about ("çağrı market" -> how much is on offer, where, and how fresh).
+      // A price store counts shelf prices, not discounts; its lead already says so.
+      const nStore = data.offers.filter((o) => o.store === route.store).length;
+      const countWord = isPriceStore
+        ? (lang === 'ar' ? 'بسعر رف' : lang === 'tr' ? 'raf fiyatlı ürün' : lang === 'ru' ? 'с полочной ценой' : lang === 'de' ? 'mit Regalpreis' : lang === 'fr' ? 'avec prix en rayon' : lang === 'es' ? 'con precio de estantería' : lang === 'fa' ? 'با قیمت قفسه' : lang === 'ur' ? 'شیلف قیمت والی مصنوعات' : 'with a shelf price')
+        : (lang === 'ar' ? 'منتج مخفض' : lang === 'tr' ? 'indirimli ürün' : lang === 'ru' ? 'товаров со скидкой' : lang === 'de' ? 'reduzierte Produkte' : lang === 'fr' ? 'produits en promotion' : lang === 'es' ? 'productos rebajados' : lang === 'fa' ? 'محصول تخفیف‌دار' : lang === 'ur' ? 'رعایتی مصنوعات' : 'discounted products');
+      title = `${h1} · ${countTR(nStore)} ${countWord} — ${BRAND[lang]}`;
+      desc = `${lead} ${countTR(nStore)} ${countWord}.`.slice(0, 300);
     } else if (route.kind === 'cat') {
       const c = CAT_BY_SLUG[route.slug];
       scope = 'cat';

@@ -251,6 +251,20 @@ table{border-collapse:collapse;width:100%}
 .rubi p{font-size:var(--t-sm);color:#C6D5CB;margin-top:var(--s-2);line-height:1.5}
 .rubi .btn{margin-top:var(--s-3)}
 
+/* Store facts: what the chain has on offer right now, in which aisles, how fresh.
+   Sits between the page head and the grid, so a brand query lands on the answer
+   before it lands on a filter bar. */
+.sfacts{margin-top:var(--s-4);padding:var(--s-4);background:var(--n-0);
+  border:1px solid var(--n-3);border-radius:var(--r-lg)}
+.sfacts .h2{margin:0 0 var(--s-2)}
+.sfacts p{font-size:var(--t-sm);color:var(--ink-2);line-height:var(--lh-body);margin:0}
+.sfacts__links{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-4);margin-top:var(--s-3)}
+.sfacts__link{font-size:var(--t-sm);font-weight:var(--w-m);color:var(--ink);text-decoration:underline;
+  text-decoration-color:var(--n-3);text-underline-offset:3px}
+.sfacts__link:hover{text-decoration-color:var(--ink)}
+.sfacts__link span{color:var(--n-5);font-weight:var(--w-r);text-decoration:none}
+html[dir="rtl"] .sfacts p{line-height:1.7}
+
 /* ---------- 9. Chips & tabs ---------------------------------------------- */
 .chips{display:flex;flex-wrap:wrap;gap:var(--s-2)}
 .chip{display:inline-flex;align-items:center;gap:var(--s-2);height:32px;padding-inline:var(--s-3);
