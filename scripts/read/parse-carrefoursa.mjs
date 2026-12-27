@@ -10,14 +10,11 @@
 //   <span class="... text-price-old">249,90 TL</span>
 //   <span class="... text-price-main">139,95 TL</span>
 // The label says both numbers belong to a price that needs the chain's loyalty card.
-// A shopper without that card pays the plain number, so that is the price we publish,
-// and the lower card number is carried beside it as card_price, labelled as a card
-// price and never as a saving (owner's rule, 24 Dec 2026: publish the unconditional
-// price, never the lower of the two). A card that carries the label but no usable pair
-// of numbers has no price we can state: it is counted, not guessed. A card without the
-// label prints one plain price, and that is the row we publish. A promo note beside it
-// ("2. ürüne %70 indirim") is not a condition on this item's own price, so it does not
-// block the row.
+// A shopper without that card pays neither, so a card carrying the label is skipped
+// entirely (owner's rule, 24 Dec 2026: publish the unconditional price only, never the
+// lower of the two). A card without the label prints one plain price, and that is the
+// row we publish. A promo note beside it ("2. ürüne %70 indirim") is not a condition on
+// this item's own price, so it does not block the row.
 const text = (s) => String(s || '')
   .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
   .replace(/<[^>]+>/g, ' ')
@@ -43,7 +40,14 @@ export function parseCarrefoursa(html) {
     const linkTag = (block.match(/<a[^>]*title="[^"]*"[^>]*>/) || [''])[0];
     const title = text(attr(linkTag, 'title'));
     const href = attr(linkTag, 'href');
-    const imgTag = (block.match(/<img[^>]*>/) || [''])[0];
+    // A card can carry two pictures: a campaign banner whose alt is empty, and the
+    // product's own photo whose alt is the product name. Taking the first <img> put the
+    // same banner on 29 of the 678 cards (measured 27 Dec 2026); the build then dropped
+    // it as a shared image and those rows showed no picture at all.
+    const imgs = block.match(/<img[^>]*>/g) || [];
+    const imgTag = imgs.find((t) => /productimage/.test(t))
+      || imgs.find((t) => attr(t, 'alt').trim())
+      || imgs[0] || '';
     const srcset = attr(imgTag, 'srcset').split(',')[0].trim().split(' ')[0];
     const image = srcset || attr(imgTag, 'src');
     const main = (block.match(/text-price-main[^>]*>([^<]*)</) || [])[1] || '';
