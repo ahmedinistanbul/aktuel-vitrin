@@ -12,6 +12,64 @@
 import { readFileSync } from 'node:fs';
 import { loadFileSource } from '../fileSource.mjs';
 
+// A product family name is not a page title. IKEA sells the same chair in a dozen
+// fabric and leg combinations and the sale cards carry only the family name, so on
+// 27 Dec 2026, 863 of the 1,669 published rows shared their title with another row:
+// "LÅNGFJÄLL çalışma sandalyesi" appeared 26 times, each a different article at a
+// different price. To a search engine those are near-duplicate pages.
+//
+// The difference the card leaves out is in the product's own URL:
+// /urun/langfjall-gunnared-bej-beyaz-calisma-sandalyesi-19252366 is the chair in
+// Gunnared beige fabric with white legs, article 19252366. So a row whose title is
+// shared takes the words the title does not already use, and where that still
+// collides (the same fabric and legs in several sizes) the article number the shop
+// itself puts in the URL separates them, in brackets. A title no other row shares is
+// left exactly as the shop wrote it. Measured on the 23 Dec read: 787 unique of
+// 1,716 (45.9%) -> 1,258 (73.3%) after the variant -> 1,716 (100%) after the number.
+const fold = (s) => String(s || '').replace(/ı/g, 'i').replace(/İ/g, 'I')
+  .normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const slugify = (s) => fold(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+const urlParts = (url) => {
+  const m = String(url || '').match(/\/urun\/(.+?)-(\d{6,})\/?$/);
+  return m ? { slug: m[1], article: m[2] } : { slug: '', article: null };
+};
+
+// The words in the URL that the title does not already say, in the shop's own order.
+const variantOf = (offer) => {
+  const { slug } = urlParts(offer.url);
+  if (!slug) return '';
+  let rest = slug;
+  for (const token of slugify(offer.title).split('-')) {
+    if (!token) continue;
+    rest = rest.replace(new RegExp(`(^|-)${token}(-|$)`, ''), '$1$2');
+  }
+  return rest.replace(/-+/g, '-').replace(/^-|-$/g, '').replace(/-/g, ' ').trim();
+};
+
+const titleKey = (t) => String(t || '').trim().toLowerCase();
+const countsOf = (rows) => {
+  const n = new Map();
+  for (const r of rows) n.set(titleKey(r.title), (n.get(titleKey(r.title)) || 0) + 1);
+  return n;
+};
+
+export const uniqueTitles = (offers) => {
+  const first = countsOf(offers);
+  const step1 = offers.map((o) => {
+    if ((first.get(titleKey(o.title)) || 0) < 2) return o;
+    const v = variantOf(o);
+    return v ? { ...o, title: `${o.title}, ${v}` } : o;
+  });
+  const second = countsOf(step1);
+  return step1.map((o) => {
+    if ((second.get(titleKey(o.title)) || 0) < 2) return o;
+    const { article } = urlParts(o.url);
+    if (!article || o.title.includes(article)) return o;
+    return { ...o, title: `${o.title} (${article})` };
+  });
+};
+
 const SOURCE = 'https://www.ikea.com.tr/sayfalar/kis-indirimi';
 
 // The cadence lives in data/chains.json and nowhere else: when a module also carried
@@ -30,7 +88,7 @@ export default {
     return {
       catalogueId: `ikea-read-${String(r.read_at).slice(0, 10)}`,
       catalogueDate: String(r.read_at).slice(0, 10),
-      offers: r.offers,
+      offers: uniqueTitles(r.offers),
       cards: r.items.length,
       read_at: r.read_at,
     };
