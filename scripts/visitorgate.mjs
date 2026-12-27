@@ -296,27 +296,47 @@ function stripExpr(s) {
   }
   return out;
 }
+// Whether an offset sits inside a /* ... */ comment. Cheap and local: count the
+// openers and closers before it, and the last one wins.
+function insideBlockComment(src, at) {
+  const open = src.lastIndexOf('/*', at);
+  if (open < 0) return false;
+  const close = src.lastIndexOf('*/', at);
+  return close < open;
+}
+
+// The scan itself, so a test can pin both halves: a literal typed into a template is a
+// hit, the same words inside a comment are not.
+export function numberHits(src, label = 'build.mjs') {
+  const hits = [];
+  const re = /['"`][^'"`\n]*['"`]/g;
+  let m;
+  while ((m = re.exec(src))) {
+    // A build log may quote a platform limit ("20,000 files"); nobody reads it as a
+    // count of our own. What a visitor reads is written into the page.
+    const lineStart = src.lastIndexOf('\n', m.index) + 1;
+    if (/console\.(log|warn|error|info|debug)\(/.test(src.slice(lineStart, m.index))) continue;
+    // A comment is not what a visitor reads. The gate caught its own history here: a
+    // comment recording the defect it fixed ("1.200 indirimli ürün was wrong on a
+    // chain whose rows carry a card price") failed the build on 27 Dec, and the run
+    // published nothing because of a sentence nobody can see. Quoted text in a line
+    // comment or a block comment is skipped; a quoted string in the code is not.
+    if (/^\s*\/\//.test(src.slice(lineStart, m.index))) continue;
+    if (insideBlockComment(src, m.index)) continue;
+    // Interpolated values are computed at build time and are not the defect. What is
+    // left after removing them is what a person typed.
+    const literal = stripExpr(m[0].slice(1, -1));
+    const num = literal.match(/(^|[^\d])\d{1,3}(?:[.,]\d{3})+([^\d]|$)/);
+    if (!num) continue;
+    const line = src.slice(0, m.index).split('\n').length;
+    hits.push(`${label.split('/').pop()}:${line}  ${m[0].trim().slice(0, 90)}`);
+  }
+  return hits;
+}
+
 function checkNumbers(root) {
   const files = ['build.mjs', 'chat-build.mjs'].map((f) => join(root, f)).filter((f) => existsSync(f));
-  const hits = [];
-  for (const f of files) {
-    const src = readFileSync(f, 'utf8');
-    const re = /['"`][^'"`\n]*['"`]/g;
-    let m;
-    while ((m = re.exec(src))) {
-      // A build log may quote a platform limit ("20,000 files"); nobody reads it as a
-      // count of our own. What a visitor reads is written into the page.
-      const lineStart = src.lastIndexOf('\n', m.index) + 1;
-      if (/console\.(log|warn|error|info|debug)\(/.test(src.slice(lineStart, m.index))) continue;
-      // Interpolated values are computed at build time and are not the defect. What is
-      // left after removing them is what a person typed.
-      const literal = stripExpr(m[0].slice(1, -1));
-      const num = literal.match(/(^|[^\d])\d{1,3}(?:[.,]\d{3})+([^\d]|$)/);
-      if (!num) continue;
-      const line = src.slice(0, m.index).split('\n').length;
-      hits.push(`${f.split('/').pop()}:${line}  ${m[0].trim().slice(0, 90)}`);
-    }
-  }
+  const hits = files.flatMap((f) => numberHits(readFileSync(f, 'utf8'), f));
   report('numbers', hits.length === 0, {
     note: `${hits.length} thousands-separated literal(s) typed inside a string`,
     examples: hits.slice(0, 10),
@@ -574,8 +594,12 @@ function checkChains(dist) {
   });
 }
 
+// Imported by a test, the file must only hand over its helpers: the checks run when
+// this file is the program, not when it is a module.
+const isMain = process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop());
 const dist = process.argv[2] || 'dist';
-if (!existsSync(dist)) { console.error(`visitor gate: no ${dist}/ to check`); process.exit(2); }
+if (isMain && !existsSync(dist)) { console.error(`visitor gate: no ${dist}/ to check`); process.exit(2); }
+if (!isMain) { /* helpers only */ } else {
 const root = process.cwd();
 checkLinks(dist);
 checkLanguages(dist);
@@ -589,3 +613,4 @@ checkJsonLd(dist);
 checkChains(dist);
 console.log(`visitor gate: ${out.checks.length} checks, ${out.failures} failed`);
 process.exit(out.failures ? 1 : 0);
+}

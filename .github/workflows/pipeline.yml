@@ -254,6 +254,13 @@ jobs:
       - name: Brand link tests
         run: node scripts/tests/brandlinks.test.mjs
 
+      # The visitor gate's numbers check reads build.mjs for a count typed into a
+      # template. On 27 Dec it failed a whole run on a comment quoting the defect it had
+      # fixed, so the site published nothing over a sentence no visitor can see. This
+      # pins both halves: the template is caught, the comment is not.
+      - name: Visitor gate tests
+        run: node scripts/tests/visitorgate.test.mjs
+
       # A shelf question page names the cheapest products that answer it: the contract's
       # word lists decide which product answers, and the aisle comes from the chat's own
       # shelf table, so a page cannot name a product the chat would refuse.
