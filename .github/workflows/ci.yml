@@ -95,6 +95,11 @@ jobs:
       - name: Pagination link tests
         run: node scripts/tests/pager.test.mjs
 
+      # A page must never name a picture the build did not write: the asset-gate fails the
+      # run for it, and a card with a missing image is broken either way.
+      - name: Asset name tests
+        run: node scripts/tests/assetname.test.mjs
+
       # The sitemap dedupe at the size it runs: a spread of 197,579 blocks is a stack the
       # engine will not hold, and that took a real run down after every gate had passed.
       - name: Sitemap dedupe tests

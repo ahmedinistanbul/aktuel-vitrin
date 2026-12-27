@@ -4576,6 +4576,13 @@ if (VATAN_IMAGES && VATAN_IMAGES.images) {
 // the picture on each offer (/assets/<chain>/<name>.jpg) and data/<chain>-images.json
 // carries the bytes. Written here so a picture and the offer that points at it are
 // always published together.
+// Every local picture this build actually wrote, so an offer is never pointed at one
+// that did not arrive. The onurmarket insert read produced 9 names whose bytes never came
+// back (HTTP 403/404/timeout) and the build still named them on 9 offers: the pages
+// carried <img src="/assets/onurmarket/..."> for files that were not in dist, which the
+// asset-gate caught after the whole build. A missing picture is a card with its named
+// tile, not a broken image.
+const LOCAL_PICS = new Set();
 for (const chain of ['metro', 'hakmarexpress', 'onurmarket']) {
   let pack = null;
   try { pack = JSON.parse(readFileSync(`data/${chain}-images.json`, 'utf8')); } catch (e) { console.error(`data/${chain}-images.json could not be read (${e.message}): ${chain} pictures are missing`); pack = null; }
@@ -4585,9 +4592,16 @@ for (const chain of ['metro', 'hakmarexpress', 'onurmarket']) {
   for (const [name, rec] of Object.entries(pack.images)) {
     if (!rec || !rec.b64) continue;
     writeFileSync(`dist/assets/${chain}/${name}.jpg`, Buffer.from(rec.b64, 'base64'));
+    LOCAL_PICS.add(`/assets/${chain}/${name}.jpg`);
     n++;
   }
   console.log(`${chain} pictures: ${n} written from data/${chain}-images.json`);
+}
+{
+  const named = data.offers.filter((o) => /^\/assets\/(metro|hakmarexpress|onurmarket)\//.test(String(o.image || '')));
+  const lost = named.filter((o) => !LOCAL_PICS.has(String(o.image)));
+  for (const o of lost) o.image = '';
+  if (lost.length) console.log(`pictures: ${lost.length} offer(s) kept a picture name this build did not write, and now show their named tile`);
 }
 if (KIM_IMAGES && KIM_IMAGES.images) {
   mkdirSync('dist/assets/kim', { recursive: true });
