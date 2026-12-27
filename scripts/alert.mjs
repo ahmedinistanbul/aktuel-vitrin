@@ -16,7 +16,19 @@ import { readFileSync, appendFileSync, writeFileSync } from 'node:fs';
 
 const flag = (f) => process.argv.includes(f);
 const WATCH = flag('--watch');
-const DRY = flag('--dry-run') || !process.env.RESEND_API_KEY || !process.env.ALERT_TO;
+const EXPLICIT_DRY = process.argv.includes('--dry-run');
+const DRY = EXPLICIT_DRY || !process.env.RESEND_API_KEY || !process.env.ALERT_TO;
+// A missing secret used to turn every alert into a dry run that exits 0: the workflow
+// stayed green, the alert log said "dry", and nobody was told anything - which is the
+// exact silence this file exists to break. A run that cannot send now says so and exits
+// non-zero, so the step is red and GitHub's own failure mail is the backstop.
+// Only when this file is the program being run: tests import these modules, and an
+// import must not exit the process that imported it.
+const IS_ENTRY = process.argv[1] && process.argv[1].split('/').pop() === 'alert.mjs';
+if (IS_ENTRY && !EXPLICIT_DRY && (!process.env.RESEND_API_KEY || !process.env.ALERT_TO)) {
+  console.error('::error::no alert can be sent: RESEND_API_KEY or ALERT_TO is missing from the environment');
+  process.exit(2);
+}
 
 const TO = process.env.ALERT_TO;   // set by the workflow from the ALERT_TO secret
 const FROM = process.env.ALERT_FROM || 'Oferta <alerts@lekaa.app>';
