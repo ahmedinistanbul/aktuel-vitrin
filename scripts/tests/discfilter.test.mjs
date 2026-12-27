@@ -27,7 +27,10 @@ check('every discount chip carries a count in the built page',
   /data-f-disc="any"[\s\S]{0,200}<span class="n">/.test(build) &&
   /data-f-disc="card"[\s\S]{0,200}<span class="n">/.test(build), true);
 check('the build counts the reduced rows the same way the page filters them',
-  /const isReducedOffer = \(o\) => Number\(o\.old_price\) > Number\(o\.price\);/.test(build), true);
+  /if \(Number\(o\.old_price\) > Number\(o\.price\)\) discN\.red\+\+;/.test(build), true);
+check('and the chip shows that count', /countTR\(discN\.red\)/.test(build), true);
+check('counted in one pass over the page offers, not one filter per chip',
+  /for \(const o of offers\) \{/.test(build) && /discN\.all\+\+;/.test(build), true);
 check('the page recomputes the counts after every change',
   /function refreshDiscCounts\(\)/.test(app) && /refreshDiscCounts\(\);/.test(app), true);
 check('the recomputed count uses the same predicate as the grid',

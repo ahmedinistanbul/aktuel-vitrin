@@ -3104,16 +3104,24 @@ const EMPTY_STORE_PAGE = isEmptyStorePage(route, offers, BLOCKED_PAGE);
   // - a printed old price - which is not the same as a card-only price, and that has its
   // own chip. app.js recomputes all of these against the live list after every change;
   // these are the numbers a visitor without JavaScript sees.
-  const discN = (fn) => countTR(offers.filter(fn).length);
-  const isReducedOffer = (o) => Number(o.old_price) > Number(o.price);
-  // Counted on its own line: the chip prints a count, never a card price, and the
-  // card-price rule in scripts/tests/cardprice.test.mjs reads any markup line that
-  // mentions the field as a renderer outside site/cardprice.js.
-  const cardOnlyN = discN((o) => !!o.card_price);
-  const discChips = `<button class="chip" data-f-disc="" aria-pressed="true">${esc(t.disc)}: ${esc(t.any)}<span class="n">${discN(() => true)}</span></button>` +
-    `<button class="chip" data-f-disc="any" aria-pressed="false">${esc(t.discAny)}<span class="n">${discN(isReducedOffer)}</span></button>` +
-    `<button class="chip" data-f-disc="card" aria-pressed="false">${esc(t.discCard)}<span class="n">${cardOnlyN}</span></button>` +
-    [20, 30, 50].map((d) => `<button class="chip" data-f-disc="${d}" aria-pressed="false">${d}%+<span class="n">${discN((o) => (o.discount_pct || 0) >= d)}</span></button>`).join('');
+  // One pass over the page's offers, not six: the build renders thousands of pages and a
+  // filter per chip per page was six array passes each time. The card-price count is a
+  // number computed here, never a price printed in the chip - the rule in
+  // scripts/tests/cardprice.test.mjs reads any markup line that mentions the field.
+  const discN = { all: 0, red: 0, card: 0, d20: 0, d30: 0, d50: 0 };
+  for (const o of offers) {
+    discN.all++;
+    if (Number(o.old_price) > Number(o.price)) discN.red++;
+    if (o.card_price) discN.card++;
+    const d = o.discount_pct || 0;
+    if (d >= 20) discN.d20++;
+    if (d >= 30) discN.d30++;
+    if (d >= 50) discN.d50++;
+  }
+  const discChips = `<button class="chip" data-f-disc="" aria-pressed="true">${esc(t.disc)}: ${esc(t.any)}<span class="n">${countTR(discN.all)}</span></button>` +
+    `<button class="chip" data-f-disc="any" aria-pressed="false">${esc(t.discAny)}<span class="n">${countTR(discN.red)}</span></button>` +
+    `<button class="chip" data-f-disc="card" aria-pressed="false">${esc(t.discCard)}<span class="n">${countTR(discN.card)}</span></button>` +
+    [20, 30, 50].map((d) => `<button class="chip" data-f-disc="${d}" aria-pressed="false">${d}%+<span class="n">${countTR(discN['d' + d])}</span></button>`).join('');
   const priceChips = `<button class="chip" data-f-price="" aria-pressed="true">${esc(t.price)}: ${esc(t.any)}</button>` +
     ['u50', '50-100', '100-200', '200p'].map((k) => `<button class="chip" data-f-price="${k}" aria-pressed="false">${esc(t.priceBands[k])}</button>`).join('');
   const first = sortOffers(offers).slice(0, 40);
