@@ -954,7 +954,11 @@ async function loadChatFor(env, question) {
         const hits = bySize(m.rows, question);
         if (hits.length >= 2 || (m.kind !== 'head' && hits.length >= 1)) {
           hits.sort((a, b) => a.price - b.price);
-          return { generated_at: full.generated_at, offers: hits.slice(0, 40), words: [fallback ? usedWord.key : phrase], total: hits.length, indexSeen: true };
+          // The quoted word is the one the shopper wrote, not the sentence around it: a
+          // French "avez-vous du lait ?" answered « avez vous lait » because the phrase
+          // was quoted whenever a target resolved, and only the fallback path used the
+          // matched word. One word names what the list is, a question does not.
+          return { generated_at: full.generated_at, offers: hits.slice(0, 40), words: [usedWord ? usedWord.key : phrase], total: hits.length, indexSeen: true };
         }
       }
     }
