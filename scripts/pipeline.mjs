@@ -1735,6 +1735,25 @@ await step('push-index', async () => {
 // already happened, and the red run publishes exactly like a green one.
 
 
+// A KV write fails transiently - a 429 or a 5xx from the API, a wrangler hiccup - and a
+// bare execFileSync turns that into a red run after a good deploy. Measured in the run
+// log: nine KV failures, two of them on this step (274 on 27 Dec, and 17 Dec) and seven
+// on status. The write is the same bytes to the same key every time, so a retry costs
+// nothing and keeps the record the run exists to leave behind.
+const kvPut = (key, path, env, attempts = 3) => {
+  let lastErr;
+  for (let i = 1; i <= attempts; i++) {
+    try {
+      execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', KV_NS, key, '--path', path, '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+      return i;
+    } catch (e) {
+      lastErr = e;
+      if (i < attempts) execFileSync('sleep', [String(i * 5)]);
+    }
+  }
+  throw lastErr;
+};
+
 await step('push-snapshot', () => {
   if (NO_DEPLOY || DRY) return 'skipped';
   if (!CAN_PUBLISH) return 'skipped (not the publisher)';
@@ -1749,9 +1768,9 @@ await step('push-snapshot', () => {
   // back: offers:v1 alone is overwritten and there is nothing to return to.
   const deployId = (readJson('/tmp/deploy-last.json', {}) || {}).id;
   if (deployId) {
-    execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', KV_NS, 'snapshot:' + deployId, '--path', 'data/published.json', '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+    kvPut('snapshot:' + deployId, 'data/published.json', env);
   }
-  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', KV_NS, 'deploy:last', '--path', '/tmp/deploy-last.json', '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+  kvPut('deploy:last', '/tmp/deploy-last.json', env);
   return 'snapshot and deploy record pushed' + (deployId ? ` (versioned as snapshot:${deployId})` : '');
 });
 
@@ -1976,7 +1995,7 @@ async function pushStatus() {
   writeFileSync('/tmp/ingest-status.json', JSON.stringify(status));
   const token = cfToken();
   if (!token) return 'status not pushed: no token in the environment';
-  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', KV_NS, 'ingest:status', '--path', '/tmp/ingest-status.json', '--remote'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: token }, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+  kvPut('ingest:status', '/tmp/ingest-status.json', { ...process.env, CLOUDFLARE_API_TOKEN: token });
   return 'run log and status pushed';
 }
 
