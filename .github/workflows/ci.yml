@@ -105,6 +105,13 @@ jobs:
       - name: Broken picture tests
         run: node scripts/tests/imagecheck.test.mjs
 
+      # A data row can name a picture file the build will never write: the 27 Dec run died
+      # at the visitor gate on 131 such names in onurmarket rows (69 in the week's history,
+      # 62 in offers/published). This reads every data file and the week's history against
+      # data/<chain>-images.json and fails in a second, before the 45-minute build.
+      - name: Every named picture exists
+        run: python3 scripts/check-image-refs.py
+
       # The sitemap dedupe at the size it runs: a spread of 197,579 blocks is a stack the
       # engine will not hold, and that took a real run down after every gate had passed.
       - name: Sitemap dedupe tests
