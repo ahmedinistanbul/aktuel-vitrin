@@ -35,6 +35,10 @@ ok('the query is scoped to the site tag', /9be9accf72fe41958627e4141dcda481/.tes
 ok('the query asks for hourly rows', /todayHourly: rumPageloadEventsAdaptiveGroups/.test(q) && /datetimeHour/.test(q));
 ok('the query asks for top pages', /topPages: rumPageloadEventsAdaptiveGroups/.test(q) && /requestPath/.test(q));
 ok('the query has no token in it', !/Bearer|authorization/i.test(q));
+// Every alias must carry its own start. Without one the API picks a range wider than the
+// 13 weeks it allows and refuses the whole query: measured on the live worker, 27 Dec.
+ok('every alias is bounded by a start time', (q.match(/datetime_geq/g) || []).length === (q.match(/rumPageloadEventsAdaptiveGroups\(/g) || []).length,
+  `${(q.match(/datetime_geq/g) || []).length} starts for ${(q.match(/rumPageloadEventsAdaptiveGroups\(/g) || []).length} aliases`);
 
 // --- the shape, from a recorded answer ----------------------------------------------
 const answer = {

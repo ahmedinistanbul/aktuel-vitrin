@@ -68,7 +68,11 @@ export function statsQuery(nowMs) {
     g('last30', d30),
     g('topPages', d7, { dims: 'requestPath', order: 'count_DESC', limit: 15 }),
     g('topRefs', d7, { dims: 'refererHost', order: 'count_DESC', limit: 6 }),
-    `firstDay: rumPageloadEventsAdaptiveGroups(limit: 1, filter: {siteTag: "${SITE_TAG}", bot: 0}, orderBy: [date_ASC]) { dimensions { date } }`,
+    // The first day with data, so the page can say when counting began. It carries its
+    // own start: with no datetime_geq the API defaults to a range wider than the 13 weeks
+    // it allows and refuses the whole query, which is how the first version of this page
+    // came back with an error instead of numbers (measured 27 Dec 2026).
+    g('firstDay', nowMs - 90 * DAY_MS, { dims: 'date', order: 'date_ASC', limit: 1 }),
   ].join(' ');
   return `query { viewer { accounts(filter: {accountTag: "${ACCOUNT}"}) { ${body} } } }`;
 }
@@ -343,8 +347,8 @@ export function renderStats(s, nowMs = Date.now()) {
       ${kpi('النهاردة ' + dayName(s.today.day), s.today)}
       ${kpi('أمس ' + dayName(s.yesterday.day), s.yesterday)}
       ${kpi('آخر ٢٤ ساعة', s.last24)}
-      ${kpi('آخر ٧ أيام', s.last7)}
-      ${kpi('آخر ٣٠ يوم', s.last30)}
+      ${kpi('آخر ٧ أيام', s.last7, `<div class="muted">من ${dayName(s.last7.from)}</div>`)}
+      ${kpi('آخر ٣٠ يوم', s.last30, `<div class="muted">من ${dayName(s.last30.from)}</div>`)}
       <div class="card"><h2>أقوى ساعة النهاردة</h2>
         <div><span class="big">${peak.i >= 0 ? peak.i : '-'}</span><span class="unit">ساعة</span></div>
         <div class="sub">${peak.views} مشاهدة · ${peak.visits} زيارة</div></div>
@@ -362,7 +366,7 @@ export function renderStats(s, nowMs = Date.now()) {
       <h2>المصادر (٧ أيام)</h2>
       <table><thead><tr><th>المصدر</th><th>مشاهدة</th></tr></thead><tbody>${refs || '<tr><td colspan="2" class="muted">مفيش بيانات</td></tr>'}</tbody></table>
     </div>
-    <footer>المصدر: Cloudflare Web Analytics (RUM)، بفلتر ياستثناء البوتات. الأرقام من عيّنة، فممكن تفرق بسيط عن العدّاد الداخلي. ${since}الصفحة دي مش متسجلة في البحث.</footer>`
+    <footer>المصدر: Cloudflare Web Analytics (RUM)، بفلتر ياستثناء البوتات. الأرقام من عيّنة، فممكن تفرق بسيط عن العدّاد الداخلي. ${since}${s.countingSince && s.countingSince > s.last30.from ? 'أي فترة أطول من كده فيها أيام قبل ما العدّاد يبدأ، عشان كده رقم الـ٣٠ يوم ممكن يطلع أقل من رقم الأسبوع. ' : ''}الصفحة دي مش متسجلة في البحث.</footer>`
   );
 }
 
