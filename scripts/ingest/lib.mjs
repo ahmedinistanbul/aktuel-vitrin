@@ -109,7 +109,11 @@ export function minProductsFor(chainId, dflt = 20) {
 // rows (a 124,499 TL phone, a 180,899 TL television). It stays a ceiling, so a parse
 // that turns "12,449.00" into 1244900 is still refused, and every refusal is logged
 // with the store, the price and the product name.
-export const PRICE_CEILING = { teknosa: 500000, vatan: 500000, ikea: 150000 };
+// A ceiling is a parse guard, not a price opinion: a row priced in kurus arrives a
+// hundred times too big. The appliance chains sell real products above the 100,000 TL
+// default - Vestel's largest refrigerator reads 150,599 and Arcelik's 181,199 on 27 Dec -
+// so their ceiling sits above the catalogue instead of deleting nine and thirteen rows.
+export const PRICE_CEILING = { teknosa: 500000, vatan: 500000, ikea: 150000, vestel: 300000, arcelik: 300000 };
 export const DEFAULT_PRICE_CEILING = 100000;
 export const ceilingFor = (chain) => PRICE_CEILING[chain] || DEFAULT_PRICE_CEILING;
 
