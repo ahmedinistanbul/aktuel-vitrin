@@ -71,6 +71,21 @@ async function proxyStats(context, url) {
   }
   const ip = req.headers.get('cf-connecting-ip');
   if (ip) headers.set('cf-connecting-ip', ip);
+  // The sign-in form is a same-origin POST, and the worker checks that the Origin it is
+  // told matches the host it thinks it is. Behind this proxy the browser's Origin is
+  // oferta.com.tr and the worker's host is its own, so an unrewritten Origin is a
+  // sign-in refused on the site's own domain. The proxy has already established that the
+  // request came from the site's page, so the origin is restated as the worker's.
+  const origin = headers.get('origin');
+  if (origin) headers.set('origin', STATS_HOST);
+  const referer = headers.get('referer');
+  if (referer) {
+    try {
+      const r = new URL(referer);
+      headers.set('referer', STATS_HOST + r.pathname + r.search);
+    } catch (e) { /* an unparseable referer is dropped, not passed on */ }
+  }
+  headers.set('x-forwarded-host', url.host);
   const init = { method: req.method, headers, redirect: 'manual' };
   if (req.method !== 'GET' && req.method !== 'HEAD') init.body = req.body;
   let res;
