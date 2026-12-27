@@ -49,16 +49,21 @@ jobs:
 # 45 to 52 minutes, so 60 left no room for a slow chain and the ceiling, not the crawl,
 # ended the day's data.
 #
-# Seventy-five is the ceiling now, and the Pipeline step runs under a shell `timeout` at
-# 70 minutes so the run is stopped five minutes before the job is, while it can still say
+# A hundred is the ceiling now, and the Pipeline step runs under a shell `timeout` at
+# 95 minutes so the run is stopped five minutes before the job is, while it can still say
 # which phase it was in and exit non-zero - a job killed by its own timeout runs no
 # further step, so the Alerts step below would never fire. The ordering matters: shell
-# 70 < job 75 < the 80-minute stale-run canceller in late-ingest.yml, so a stuck run is
-# always ended by the thing that can still report, never by the one that cannot. Measured
-# 26 Dec: normal runs are 27 to 31 minutes, and the slowest on record is 52. The phase timers in
-# scripts/pipeline.mjs print crawl, ingest, build and deploy in seconds, so the next
-# time this gets close the log names the phase that grew instead of ending mid-step.
-    timeout-minutes: 75
+# 95 < job 100 < the 120-minute stale-run canceller in late-ingest.yml, so a stuck run is
+# always ended by the thing that can still report, never by the one that cannot.
+#
+# Why the ceiling moved again, on measured numbers: 26 Dec runs took 27 to 31 minutes,
+# and by 27 Dec three green runs took 57.9, 59.9 and 68.0 minutes of job time
+# (52128530334, 52142185369, 52150065862). Run 274 (52124289666) ran 76m53s, was killed
+# by the 70-minute shell timeout (exit 124) and published nothing further. Two minutes of
+# margin on a normal run is not a ceiling, it is a coin toss. The phase timers in
+# scripts/pipeline.mjs print crawl, ingest, build and deploy in seconds, so the next time
+# this gets close the log names the phase that grew instead of ending mid-step.
+    timeout-minutes: 100
     env:
       # The KV namespace id is not in the tree. It comes from the repository
       # secret, so a public repo carries no account identifier.
@@ -451,10 +456,10 @@ jobs:
           if [ -n "${{ inputs.chain }}" ]; then ARGS="$ARGS --chain ${{ inputs.chain }}"; fi
           if [ "${{ inputs.dry }}" = "true" ]; then ARGS="$ARGS --dry --no-deploy"; fi
           if [ -n "${{ inputs.fail_at }}" ]; then ARGS="$ARGS --fail-at ${{ inputs.fail_at }}"; fi
-          # 85 minutes, five short of the job's own 90: SIGTERM lets pipeline.mjs print
+          # 95 minutes, five short of the job's own 100: SIGTERM lets pipeline.mjs print
           # its phase timings and exit 1, which is a failure the Alerts step can see.
           # --kill-after is the backstop if the handler itself hangs.
-          timeout --signal=TERM --kill-after=60 4200 node scripts/pipeline.mjs $ARGS
+          timeout --signal=TERM --kill-after=60 5700 node scripts/pipeline.mjs $ARGS
 
       # Onur Market publishes its insert as flat pictures with no text layer, so the
       # read is OCR over 17 rendered pages and takes longer than one shell call is
