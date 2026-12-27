@@ -29,6 +29,8 @@ SITEMAP = 'https://statics.vestel.com.tr/vstlsitemap/product.xml'
 UA = ('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) '
       'Chrome/120 Safari/537.36')
 LD = re.compile(r'<script[^>]*application/ld\+json[^>]*>([\s\S]*?)</script>', re.I)
+OG = re.compile(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']', re.I)
+OG_REV = re.compile(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']', re.I)
 
 
 def fetch(url, timeout=45):
@@ -60,6 +62,58 @@ def product_node(html):
         for node in nodes:
             if isinstance(node, dict) and node.get('@type') == 'Product':
                 return node
+    return None
+
+
+def picture_of(node, html):
+    """The product's own picture, from the same Product node the price came from.
+
+    image is a URL string, a list of them, or an ImageObject with its own url - all three
+    shapes appear in schema.org data - so the first usable URL wins. og:image is the
+    fallback when the node carries none: it is the page's own picture of this product,
+    never another product's.
+    """
+    raw = node.get('image') if isinstance(node, dict) else None
+    for cand in (raw if isinstance(raw, list) else [raw]):
+        if isinstance(cand, str) and cand.startswith('http'):
+            return cand
+        if isinstance(cand, dict):
+            url = cand.get('url') or cand.get('contentUrl')
+            if isinstance(url, str) and url.startswith('http'):
+                return url
+    for rx in (OG, OG_REV):
+        m = rx.search(html or '')
+        if m:
+            return m.group(1)
+    return None
+
+
+def brand_of(node):
+    b = node.get('brand') if isinstance(node, dict) else None
+    if isinstance(b, str):
+        return b.strip() or None
+    if isinstance(b, dict):
+        name = b.get('name')
+        return name.strip() if isinstance(name, str) and name.strip() else None
+    return None
+
+
+def unit_of(node):
+    """The size or weight the page states, when it states one."""
+    for key in ('size', 'weight', 'additionalProperty'):
+        v = node.get(key) if isinstance(node, dict) else None
+        if isinstance(v, str) and v.strip():
+            return v.strip()
+        if isinstance(v, dict):
+            name = v.get('value') or v.get('name')
+            if isinstance(name, str) and name.strip():
+                return name.strip()
+        if isinstance(v, list):
+            for item in v:
+                if isinstance(item, dict):
+                    val = item.get('value')
+                    if isinstance(val, str) and val.strip():
+                        return val.strip()
     return None
 
 
@@ -108,7 +162,8 @@ def main():
             if blocked:
                 return
         try:
-            node = product_node(fetch(url))
+            html = fetch(url)
+            node = product_node(html)
         except urllib.error.HTTPError as e:
             with lock:
                 failed.append({'url': url, 'why': f'HTTP {e.code}'})
@@ -131,6 +186,16 @@ def main():
             return
         row = {'title': node.get('name') or '', 'price': round(price, 2),
                'currency': offer.get('priceCurrency') or 'TRY', 'url': url, 'read_at': now}
+        pic = picture_of(node, html)
+        if pic:
+            row['image'] = pic
+            row['image_from'] = 'the Product node of the page the price came from'
+        brand = brand_of(node)
+        if brand:
+            row['brand'] = brand
+        unit = unit_of(node)
+        if unit:
+            row['unit'] = unit
         with lock:
             items.append(row)
 
@@ -140,6 +205,8 @@ def main():
 
     stats = dict(products_in_sitemap=len(urls), attempted=len(window),
                  published=len(items), no_price=no_price,
+                 pictured=sum(1 for i in items if i.get('image')),
+                 without_picture=sum(1 for i in items if not i.get('image')),
                  failed=len(failed), stopped_early=blocked)
     if args.dry:
         print(json.dumps({**stats, 'rows': items[:12]}, indent=1, ensure_ascii=False))
@@ -156,6 +223,7 @@ def main():
                read_by='product sitemap + each product page JSON-LD offers.price (plain HTTP, no browser)',
                method='http',
                count=len(items),
+               pictured=sum(1 for i in items if i.get('image')),
                partial=len(items) < len(urls),
                stats=stats,
                failed=failed[:50],
