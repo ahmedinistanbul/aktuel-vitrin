@@ -101,6 +101,7 @@ VESTEL_CATEGORY = {
     'Ev Aletleri ve Süpürgeler': 'home-living',
     'İklimlendirme': 'home-living',
     'Elektronik': 'electronics',
+    'Akıllı Ürünler': 'electronics',
     'Diğer Ürünler': 'other',
 }
 

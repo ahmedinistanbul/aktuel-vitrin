@@ -16,8 +16,8 @@
   "without_picture": 0,
   "categories": {
    "home-living": 519,
-   "electronics": 50,
-   "other": 215
+   "electronics": 57,
+   "other": 208
   },
   "breadcrumb_tops": {
    "Beyaz Eşya": 295,
@@ -7440,7 +7440,7 @@
    "image_from": "the Product node of the page the price came from",
    "brand": "Vestel",
    "breadcrumb_top": "Akıllı Ürünler",
-   "category": "other",
+   "category": "electronics",
    "category_from": "the page BreadcrumbList, top level"
   },
   {
@@ -7674,7 +7674,7 @@
    "image_from": "the Product node of the page the price came from",
    "brand": "Vestel",
    "breadcrumb_top": "Akıllı Ürünler",
-   "category": "other",
+   "category": "electronics",
    "category_from": "the page BreadcrumbList, top level"
   },
   {
@@ -7687,7 +7687,7 @@
    "image_from": "the Product node of the page the price came from",
    "brand": "Vestel",
    "breadcrumb_top": "Akıllı Ürünler",
-   "category": "other",
+   "category": "electronics",
    "category_from": "the page BreadcrumbList, top level"
   },
   {
@@ -7700,7 +7700,7 @@
    "image_from": "the Product node of the page the price came from",
    "brand": "Vestel",
    "breadcrumb_top": "Akıllı Ürünler",
-   "category": "other",
+   "category": "electronics",
    "category_from": "the page BreadcrumbList, top level"
   },
   {
@@ -7713,7 +7713,7 @@
    "image_from": "the Product node of the page the price came from",
    "brand": "Vestel",
    "breadcrumb_top": "Akıllı Ürünler",
-   "category": "other",
+   "category": "electronics",
    "category_from": "the page BreadcrumbList, top level"
   },
   {
@@ -7726,7 +7726,7 @@
    "image_from": "the Product node of the page the price came from",
    "brand": "Vestel",
    "breadcrumb_top": "Akıllı Ürünler",
-   "category": "other",
+   "category": "electronics",
    "category_from": "the page BreadcrumbList, top level"
   },
   {
@@ -10183,7 +10183,7 @@
    "image_from": "the Product node of the page the price came from",
    "brand": "Vestel",
    "breadcrumb_top": "Akıllı Ürünler",
-   "category": "other",
+   "category": "electronics",
    "category_from": "the page BreadcrumbList, top level"
   },
   {
