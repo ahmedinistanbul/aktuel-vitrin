@@ -16,3 +16,6 @@ worker/.wrangler/
 # The picture cache: filled by actions/cache between runs, never committed. It holds
 # resized copies of the chains' own pictures, which the build can always remake.
 .cache/
+
+# the live shelf index I measure qa pages against; never a repo file
+tmp-shelves.json
