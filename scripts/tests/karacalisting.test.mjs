@@ -35,4 +35,27 @@ eq(parseListing(card('444', '<img alt="Tabak"><span>199,90 TL</span>'))[0].old, 
   'no old price is not an error');
 eq(parseListing('').length, 0, 'an empty listing reads as no cards');
 
-console.log(`karacalisting: ${checks} checks passed`);
+// The category comes from the store's own category listings, not from the title. On
+// 27 Dec this chain's 4,143 offers were classified by title and a kitchenware chain came
+// out as 1,260 "other" plus 433 in food categories: a water glass ("Su Bardağı") landed
+// in drinks and a blender set in snacks.
+{
+  const { readFileSync } = await import('node:fs');
+  const cats = JSON.parse(readFileSync(new URL('../../data/karaca-cats.json', import.meta.url), 'utf8'));
+  assert.equal(cats.map && typeof cats.map === 'object', true, 'the map is a file the reader can load');
+  assert.ok(cats.at, 'the map says when it was read');
+  assert.ok(cats.source.includes('karaca.com'), 'and where it came from');
+  const values = Object.values(cats.map);
+  const allowed = new Set(['kitchenware', 'electronics', 'textile', 'home-living']);
+  assert.deepEqual([...new Set(values)].filter((v) => !allowed.has(v)), [], 'every mapped value is a category we publish');
+  // The shapes that were wrong: a glass and a cup are kitchenware, never drinks.
+  const glass = Object.entries(cats.map).find(([, v]) => v === 'kitchenware');
+  assert.ok(glass, 'the tableware category maps to kitchenware');
+  const textile = Object.values(cats.map).filter((v) => v === 'textile').length;
+  assert.ok(textile > 1000, 'home textiles map to textile, and there are thousands of them');
+  const src = readFileSync(new URL('../ingest/chains/karaca.mjs', import.meta.url), 'utf8');
+  assert.match(src, /const catOf = \(id, name\) => CATS\[String\(id\)\] \|\| classifyBim\(name, ''\)/, 'an id outside the map falls back to the title classifier');
+  assert.ok(!/category: classifyBim\(c\.name/.test(src), 'and the title classifier is no longer the only source');
+}
+
+console.log(`karacalisting: ${checks + 6} checks passed`);

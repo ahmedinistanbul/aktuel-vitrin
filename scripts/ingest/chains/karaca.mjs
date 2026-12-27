@@ -12,9 +12,31 @@
 //
 // robots.txt allows /indirimli-urunler (it disallows /plp/*, /product/, search
 // parameters and the account/cart routes, none of which this module touches).
+import { readFileSync } from 'node:fs';
 import { classifyBim } from '../../../pipeline/taxonomy.mjs';
 import { ceilingFor } from '../lib.mjs';
 import { trPrice } from '../../../pipeline/parse.mjs';
+
+// The store's own category, not a guess from the title.
+//
+// Measured on 27 Dec 2026: this chain's 4,143 offers were classified by the title
+// classifier, and a chain of kitchenware came out as 1,260 "other" plus 433 in FOOD
+// categories - "Karaca Rcr Etna Su Bardağı" (a water glass) in drinks, "Daisy Çay
+// Fincanı" (a tea cup) in drinks, "Blender Set" in snacks. The listing carries no
+// category on its cards, so the map is built from the store's own category listings
+// (data/karaca-cats.json, with the date it was read) and refreshed by a scheduled
+// capture, the same way the vatan tiles are. An id that is not in the map falls back to
+// the title classifier rather than to a guess.
+const CATS = (() => {
+  try {
+    const d = JSON.parse(readFileSync(new URL('../../../data/karaca-cats.json', import.meta.url), 'utf8'));
+    return d && d.map ? d.map : {};
+  } catch (e) {
+    console.error('data/karaca-cats.json could not be read (' + e.message + '): karaca falls back to the title classifier');
+    return {};
+  }
+})();
+const catOf = (id, name) => CATS[String(id)] || classifyBim(name, '');
 
 const UA = 'AktuelVitrinBot/1.0 (+catalogue reader; contact: ahmedinistanbul@gmail.com)';
 const BASE = 'https://www.karaca.com';
@@ -136,7 +158,7 @@ export default {
         image: c.image,
         url: c.href || SOURCE,
         source_url: SOURCE,
-        category: classifyBim(c.name, ''),
+        category: catOf(c.id, c.name),
         valid: null,
         catalog: 'İndirimli ürünler',
       });
