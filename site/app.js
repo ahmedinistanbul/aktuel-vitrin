@@ -219,7 +219,10 @@
     return '<article class="card">' +
       '<a class="card__plate" href="' + esc(href) + '" tabindex="-1">' +
       (o.discount_pct ? '<span class="badge-off num">\u2212' + esc(String(o.discount_pct)) + '%</span>' : '') +
-      (src ? '<img src="' + esc(src) + '" alt="' + esc((o.brand ? o.brand + ' ' : '') + o.title) + '" width="400" height="300" loading="lazy" decoding="async" onerror="this.classList.add(&quot;broken&quot;)">' : '') +
+      (src ? '<img src="' + esc(src) + '" alt="' + esc((o.brand ? o.brand + ' ' : '') + o.title) + '" width="400" height="300" loading="lazy" decoding="async" onerror="this.onerror=null;this.classList.add(&quot;broken&quot;)">' : '') +
+      // The tile the server-rendered cards draw. Without it a chain CDN that answers 4xx
+      // left an empty plate on every card this script renders - the whole filtered grid.
+      '<span class="thumb-ph"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21 3 16.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg><b>' + esc(o.title) + '</b></span>' +
       '</a>' +
       '<div class="card__body">' +
       '<div class="store"><span class="store__dot" style="background:' + (DOT[o.store] || '#103D2C') + '"></span><b>' + esc(BADGE[o.store] || o.store) + '</b></div>' +

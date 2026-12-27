@@ -295,8 +295,11 @@ const QUESTION_WORDS = new Set(['ايه', 'إيه', 'فين', 'كام', 'مين'
 const words0 = (q) => {
   for (const t of String(q || '').toLowerCase().split(/\s+/).filter(Boolean)) {
     const w = FOLD_W(t);
+    // isContentToken already applies the lexicon's stopword list to the raw word, which
+    // is the only way "su" (water) survives next to "şu" (this): both fold to "su", so a
+    // second check on the folded token threw the water question away again.
     if (!isContentToken(t)) continue;
-    if (STOP.has(w) || isStop(w) || QUESTION_WORDS.has(w)) continue;
+    if (STOP.has(w) || QUESTION_WORDS.has(w)) continue;
     return w;
   }
   return '';
@@ -724,7 +727,14 @@ async function loadChatFor(env, question) {
   // A greeting word is never a product: "هاي، سعر الحليب كام" searched for "هاي الحليب"
   // and labelled the milk list with the hello. It is dropped here, after the small-talk
   // check has already answered a message that was only a greeting.
-  const words = [...new Set(FOLD_W(question).split(' ').filter((w) => !STOP.has(w) && !isStop(w) && !HELLO_W.has(w) && (w.length >= 3 || (w.length === 2 && (/[\u0600-\u06FF]/.test(w) || isShortProduct(w))))))].slice(0, 5);
+  const words = [...new Set(String(question || '').toLowerCase().split(/\s+/).filter(Boolean).filter((t) => {
+    const w = FOLD_W(t);
+    if (STOP.has(w) || HELLO_W.has(w) || QUESTION_WORDS.has(w)) return false;
+    // "şu" is this and "su" is water, and they fold to the same token: the lexicon's
+    // stopword list is applied to the raw word, never to the folded one.
+    if (isStop(w) && !isContentToken(t)) return false;
+    return w.length >= 3 || (w.length === 2 && (/[\u0600-\u06FF]/.test(w) || isShortProduct(w)));
+  }).map((t) => FOLD_W(t)))].slice(0, 5);
   // Nothing but question words ("ازاي اشتري"): that is not a missing index, and the
   // caller must not answer "the catalogue is refreshing" for it.
   if (!words.length) {

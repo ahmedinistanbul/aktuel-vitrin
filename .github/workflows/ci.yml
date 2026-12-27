@@ -100,6 +100,11 @@ jobs:
       - name: Asset name tests
         run: node scripts/tests/assetname.test.mjs
 
+      # A picture the chain's CDN answers 4xx for is a broken card; the run samples and
+      # names them, and every card falls back to its named tile.
+      - name: Broken picture tests
+        run: node scripts/tests/imagecheck.test.mjs
+
       # The sitemap dedupe at the size it runs: a spread of 197,579 blocks is a stack the
       # engine will not hold, and that took a real run down after every gate had passed.
       - name: Sitemap dedupe tests

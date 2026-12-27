@@ -87,7 +87,7 @@ const PHASE_OF_STEP = {
   'fetch-parse-validate': 'crawl',
   'build': 'build', 'backup-site-data': 'build', 'file-budget': 'build',
   'seo-gate': 'build', 'completeness-gate': 'build', 'publish-guard': 'build',
-  'image-guard': 'build', 'dist-gate': 'build', 'asset-gate': 'build', 'weekly-snapshot': 'build',
+  'image-guard': 'build', 'image-check': 'build', 'dist-gate': 'build', 'asset-gate': 'build', 'weekly-snapshot': 'build',
   'daily-snapshot': 'build', 'reconcile-state': 'build', 'invariant': 'build',
   'deploy': 'deploy', 'push-catalogue': 'deploy', 'push-index': 'deploy',
 };
@@ -1384,6 +1384,21 @@ await step('image-guard', () => {
   const now = readJson('data/published.json', { offers: [] }).offers;
   const prev = readJson('data/offers.prev.json', { offers: [] }).offers;
   return imageGuard(now, prev);
+});
+
+// A picture that answers 4xx is a broken card, and no gate sees it: image-guard counts
+// the offers with no picture, not the ones whose chain CDN refuses the file. Sampled the
+// same way every run (120 offers spread across the catalogue) and named here. Never a
+// failure: a chain's CDN having a bad day is not a reason to stop publishing.
+await step('image-check', async () => {
+  if (NO_DEPLOY || DRY) return 'skipped';
+  const { execFileSync } = await import('node:child_process');
+  try {
+    return execFileSync(process.execPath, ['scripts/imagecheck.mjs', '--sample', '120'], { encoding: 'utf8' })
+      .trim().split('\n').filter((l) => /^images:/.test(l)).join(' | ');
+  } catch (e) {
+    return `the sample could not run: ${String(e.message || e).slice(0, 120)}`;
+  }
 });
 
 // The catalogue the API and the chat read is written BEFORE the pages go out. The
