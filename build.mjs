@@ -529,7 +529,7 @@ const SITEMAP_LANGS = ['ar', 'en', 'tr', 'ru'];
 // pages a visitor lands on and nothing deeper, so /fa/compare/<slug>/ is a 404: the
 // sitemap and every hreflang alternate must name only the four that are built.
 const COMPARE_LANGS = LANGS.filter((l) => !TOP_ONLY.includes(l));
-const TOP_KINDS = new Set(['home', 'stores', 'compareHub', 'catHub', 'legal', 'calendar', 'list', 'monthly', 'best', 'drops', 'baskets', 'searchIndex', 'chat', 'aktuel', 'cheapest']);
+const TOP_KINDS = new Set(['home', 'stores', 'compareHub', 'catHub', 'legal', 'calendar', 'list', 'monthly', 'best', 'drops', 'baskets', 'searchIndex', 'chat', 'aktuel', 'cheapest', 'fiyat']);
 const DEEP_KINDS = 'store|brand|page|catalog|deals|search|compare|category';
 // A store page and its pagination, the two kinds the top-only languages do build.
 const STORE_KIND = (route) => route.kind === 'store' || (route.kind === 'page' && route.base === 'store');
@@ -1926,6 +1926,7 @@ const pathFor = (route, lang) => {
   if (route.kind === 'stores') return `${base}stores/`;
   if (route.kind === 'aktuel') return `${base}aktuel/`;
   if (route.kind === 'cheapest') return `${base}en-ucuz-market/`;
+  if (route.kind === 'fiyat') return `${base}fiyat/${route.slug}/`;
   if (route.kind === 'compare') return `${base}compare/${route.slug}/`;
   if (route.kind === 'compareHub') return `${base}compare/`;
   if (route.kind === 'drops') return `${base}drops/`;
@@ -2839,6 +2840,55 @@ const NAV_TOGGLE = (lang) => `<button class="navtoggle" type="button" aria-expan
 // the menu. A page with a title and an empty body is worse than a 404, and a 404 that
 // nothing links to costs nothing.
 const AKTUEL_READY = () => (data.sources || []).some((x) => x && (x.offers || 0) > 0 && x.status === 'ok');
+// One page per product three or more chains sell, inside the four product types that
+// have no question page of their own (çay, kahve, çikolata, peynir). Identity is brand +
+// size + category, and the type is required: without it "Eti 60 g" would put a biscuit
+// and a chocolate on the same page.
+let FIYAT_CACHE = null;
+const fiyatGroups = () => {
+  if (FIYAT_CACHE) return FIYAT_CACHE;
+  const foldOf = (x) => String(x || '').toLocaleLowerCase('tr-TR').replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const types = [
+    { slug: 'cay', tr: 'çay', re: /(^| )cay( |$)/ },
+    { slug: 'kahve', tr: 'kahve', re: /(^| )kahve( |$)/ },
+    { slug: 'cikolata', tr: 'çikolata', re: /(^| )cikolata( |$)/ },
+    { slug: 'peynir', tr: 'peynir', re: /(^| )peynir( |$)/ },
+  ];
+  const sizeKey = (o) => {
+    const z = o.size || {};
+    if (z.litres) return { u: 'L', v: Math.round(Number(z.litres) * 1000) / 1000 };
+    if (z.grams) return { u: 'g', v: Math.round(Number(z.grams) * 1000) / 1000 };
+    if (z.pieces) return { u: 'p', v: Number(z.pieces) };
+    return null;
+  };
+  const out = [];
+  const seen = new Set();
+  for (const t of types) {
+    const inType = data.offers.filter((o) => Number(o.price) > 0 && t.re.test(foldOf(o.title)));
+    const byKey = new Map();
+    for (const o of inType) {
+      const sz = sizeKey(o);
+      const brand = foldOf(o.brand);
+      if (!sz || !brand) continue;
+      const k = brand + '|' + sz.u + sz.v + '|' + String(o.category || '');
+      if (!byKey.has(k)) byKey.set(k, { brand, size: sz, cat: o.category || '', offers: [] });
+      byKey.get(k).offers.push(o);
+    }
+    for (const g of byKey.values()) {
+      const stores = [...new Set(g.offers.map((o) => o.store))];
+      if (stores.length < 3) continue;
+      const slug = (g.brand.replace(/ /g, '-') + '-' + (g.size.u === 'p' ? g.size.v + 'adet' : g.size.v + g.size.u) + '-' + t.slug)
+        .replace(/-+/g, '-');
+      if (seen.has(slug)) continue;
+      seen.add(slug);
+      out.push({ slug, brand: g.brand, size: g.size, type: t, cat: g.cat, offers: g.offers });
+    }
+  }
+  out.sort((a, b) => a.slug.localeCompare(b.slug));
+  FIYAT_CACHE = out;
+  return out;
+};
+
 let CHEAP_ROWS_CACHE = null;
 const cheapestRows = () => {
   if (CHEAP_ROWS_CACHE) return CHEAP_ROWS_CACHE;
@@ -3198,7 +3248,7 @@ const BLOCKED_PAGE = route.kind === 'store' && route.blocked === true;
 // The pages whose body is their own list - this week's catalogues, the cheapest chain
 // per aisle - carry no offer grid, no "All offers" header and no count of offers they
 // do not show. Without this the topbar printed "0 ürün" above a page listing 31 stores.
-const OWN_LIST = (scope) => scope === 'aktuel' || scope === 'cheapest';
+const OWN_LIST = (scope) => scope === 'aktuel' || scope === 'cheapest' || scope === 'fiyat';
 const NO_LIST = NO_GRID || BLOCKED_PAGE;
 // A store page that shows no offer at all: either we have no rows for it, or it is held
 // behind the publish floor. Both answer 200 with an empty grid, which is a thin page for a
@@ -3556,7 +3606,7 @@ const compareGroupOf = (offer) => {
 // arbitrary query, so these are the queries that get a real, server-rendered, linkable
 // page: the ones the chains' own titles say people are buying.
 const SEARCH_TERMS = topTerms(data.offers, { limit: 40 });
-const routes = [{ kind: 'home' }, { kind: 'stores' }, ...(AKTUEL_READY() ? [{ kind: 'aktuel' }] : []), ...(cheapestRows().length ? [{ kind: 'cheapest' }] : []), { kind: 'calendar' }, { kind: 'list' }, { kind: 'searchIndex' }, { kind: 'monthly' }, { kind: 'best' }, ...(dropsReady() ? [{ kind: 'drops' }] : []), { kind: 'baskets' }];
+const routes = [{ kind: 'home' }, { kind: 'stores' }, ...(AKTUEL_READY() ? [{ kind: 'aktuel' }] : []), ...(cheapestRows().length ? [{ kind: 'cheapest' }] : []), ...fiyatGroups().map((g) => ({ kind: 'fiyat', slug: g.slug })), { kind: 'calendar' }, { kind: 'list' }, { kind: 'searchIndex' }, { kind: 'monthly' }, { kind: 'best' }, ...(dropsReady() ? [{ kind: 'drops' }] : []), { kind: 'baskets' }];
 for (const lp of LEGAL_PAGES) routes.push({ kind: 'legal', slug: lp.slug });
 // A comparison page per group that two chains actually sell. Not in the sitemap:
 // the site's index should not fill up with thin pages.
@@ -5220,6 +5270,107 @@ function writesPage(lang, route) {
 // /best/ already lists the week's highest percentage discounts, so a second page called
 // "market indirimleri" would be the same page twice. The query goes into this page's own
 // title and description instead, which is what the word means here anyway.
+// A price page for one product, not for a word. "çay fiyatı" mixes loose tea with tea
+// bags and answers nobody; "Doğuş 1 kg çay" is one product at four chains, and the
+// comparison is real. The identity is brand + size + category, never a text match: the
+// chains write the same product differently ("Çaykur Rize Turist Çay 1 Kg" against
+// "Çaykur Rize Turist Çayı 1000 g") and a title match finds none of them.
+//
+// The page never says "the cheapest in Turkey": it says among the chains we read, which
+// is 31 today, and it names them.
+const FIYAT_T = {
+  tr: {
+    nav: 'Ürün fiyatı',
+    h1: (b, sz, w) => `${b} ${sz} ${w} fiyatı`,
+    title: (b, sz, w, n) => `${b} ${sz} ${w} fiyatı — ${n} markette karşılaştırma | Oferta`,
+    desc: (b, sz, w, n) => `${b} ${sz} ${w} için okuduğumuz ${n} marketteki fiyat, birim fiyat ve en ucuz market. Fiyatlar kataloglardan; "Türkiye'nin en ucuzu" değil, okuduğumuz marketler arasında.`,
+    lead: (n) => `Bu ürünü okuduğumuz ${n} markette bulduk. Fiyatlar katalogdan okunduğu gibidir; en ucuzu, okuduğumuz marketler arasındadır - Türkiye'nin tamamı değil.`,
+    cols: ['Market', 'Ürün', 'Fiyat', 'Birim fiyat'],
+    cheapest: 'En ucuz', range: (lo, hi, d) => `En ucuz ${lo}, en pahalı ${hi}: arada ${d}.`,
+    pcs: 'adet',
+  },
+  en: {
+    nav: 'Product price',
+    h1: (b, sz, w) => `${b} ${sz} ${w} price`,
+    title: (b, sz, w, n) => `${b} ${sz} ${w} price — compared at ${n} stores | Oferta`,
+    desc: (b, sz, w, n) => `Price and unit price for ${b} ${sz} ${w} at the ${n} stores we read, and which one is cheapest. Catalogue prices, and cheapest among the stores we read, not the whole country.`,
+    lead: (n) => `We found this product at ${n} of the stores we read. The prices are as read from the catalogues; the cheapest is the cheapest among those stores, not in Turkey as a whole.`,
+    cols: ['Store', 'Product', 'Price', 'Unit price'],
+    cheapest: 'Cheapest', range: (lo, hi, d) => `Cheapest ${lo}, dearest ${hi}: ${d} apart.`,
+    pcs: 'pcs',
+  },
+  ar: {
+    nav: 'سعر منتج',
+    h1: (b, sz, w) => `سعر ${b} ${sz} ${w}`,
+    title: (b, sz, w, n) => `سعر ${b} ${sz} ${w} — مقارنة في ${n} متاجر | Oferta`,
+    desc: (b, sz, w, n) => `سعر ${b} ${sz} ${w} وسعر الوحدة في ${n} متجراً نقرأها، وأيها الأرخص. أسعار كتالوج، والأرخص بين المتاجر التي نقرأها لا في تركيا كلها.`,
+    lead: (n) => `وجدنا هذا المنتج في ${n} من المتاجر التي نقرأها. الأسعار كما قرأناها من الكتالوجات، والأرخص بين هذه المتاجر وليس في تركيا كلها.`,
+    cols: ['المتجر', 'المنتج', 'السعر', 'سعر الوحدة'],
+    cheapest: 'الأرخص', range: (lo, hi, d) => `الأرخص ${lo} والأغلى ${hi}: الفرق ${d}.`,
+    pcs: 'قطعة',
+  },
+  ru: {
+    nav: 'Цена товара',
+    h1: (b, sz, w) => `${b} ${sz} ${w} — цена`,
+    title: (b, sz, w, n) => `${b} ${sz} ${w}: сравнение цен в ${n} магазинах | Oferta`,
+    desc: (b, sz, w, n) => `Цена и цена за единицу для ${b} ${sz} ${w} в ${n} магазинах, которые мы читаем, и где дешевле. Цены из каталогов; дешевле - среди этих магазинов, а не по всей Турции.`,
+    lead: (n) => `Мы нашли этот товар в ${n} магазинах из тех, что читаем. Цены такие, какими мы их прочитали в каталогах; дешевле - среди этих магазинов, а не по всей стране.`,
+    cols: ['Магазин', 'Товар', 'Цена', 'Цена за единицу'],
+    cheapest: 'Дешевле всего', range: (lo, hi, d) => `Дешевле всего ${lo}, дороже всего ${hi}: разница ${d}.`,
+    pcs: 'шт',
+  },
+  de: {
+    nav: 'Produktpreis',
+    h1: (b, sz, w) => `${b} ${sz} ${w} Preis`,
+    title: (b, sz, w, n) => `${b} ${sz} ${w} Preis — Vergleich in ${n} Märkten | Oferta`,
+    desc: (b, sz, w, n) => `Preis und Grundpreis für ${b} ${sz} ${w} in den ${n} Märkten, die wir lesen, und welcher am günstigsten ist. Katalogpreise; am günstigsten unter diesen Märkten, nicht in der ganzen Türkei.`,
+    lead: (n) => `Wir haben dieses Produkt in ${n} der Märkte gefunden, die wir lesen. Die Preise sind so, wie wir sie aus den Katalogen gelesen haben; am günstigsten heißt: unter diesen Märkten, nicht in der ganzen Türkei.`,
+    cols: ['Markt', 'Produkt', 'Preis', 'Grundpreis'],
+    cheapest: 'Am günstigsten', range: (lo, hi, d) => `Am günstigsten ${lo}, am teuersten ${hi}: ${d} Unterschied.`,
+    pcs: 'Stück',
+  },
+  fr: {
+    nav: 'Prix produit',
+    h1: (b, sz, w) => `prix ${b} ${sz} ${w}`,
+    title: (b, sz, w, n) => `Prix ${b} ${sz} ${w} — comparaison dans ${n} magasins | Oferta`,
+    desc: (b, sz, w, n) => `Prix et prix unitaire de ${b} ${sz} ${w} dans les ${n} magasins que nous lisons, et lequel est le moins cher. Prix de catalogue ; le moins cher parmi ces magasins, pas dans toute la Turquie.`,
+    lead: (n) => `Nous avons trouvé ce produit dans ${n} des magasins que nous lisons. Les prix sont ceux lus dans les catalogues ; le moins cher l\u2019est parmi ces magasins, pas dans toute la Turquie.`,
+    cols: ['Enseigne', 'Produit', 'Prix', 'Prix unitaire'],
+    cheapest: 'Le moins cher', range: (lo, hi, d) => `Le moins cher ${lo}, le plus cher ${hi} : ${d} d\u2019écart.`,
+    pcs: 'pièce',
+  },
+  es: {
+    nav: 'Precio de producto',
+    h1: (b, sz, w) => `precio de ${b} ${sz} ${w}`,
+    title: (b, sz, w, n) => `Precio de ${b} ${sz} ${w} — comparado en ${n} tiendas | Oferta`,
+    desc: (b, sz, w, n) => `Precio y precio por unidad de ${b} ${sz} ${w} en las ${n} tiendas que leemos, y cuál es la más barata. Precios de catálogo; la más barata entre estas tiendas, no en toda Turquía.`,
+    lead: (n) => `Hemos encontrado este producto en ${n} de las tiendas que leemos. Los precios son los leídos en los catálogos; el más barato lo es entre estas tiendas, no en toda Turquía.`,
+    cols: ['Tienda', 'Producto', 'Precio', 'Precio por unidad'],
+    cheapest: 'Más barato', range: (lo, hi, d) => `Más barato ${lo}, más caro ${hi}: ${d} de diferencia.`,
+    pcs: 'unidad',
+  },
+  fa: {
+    nav: 'قیمت محصول',
+    h1: (b, sz, w) => `قیمت ${b} ${sz} ${w}`,
+    title: (b, sz, w, n) => `قیمت ${b} ${sz} ${w} — مقایسه در ${n} فروشگاه | Oferta`,
+    desc: (b, sz, w, n) => `قیمت و قیمت واحد ${b} ${sz} ${w} در ${n} فروشگاهی که می‌خوانیم، و کدام ارزان‌تر است. قیمت کاتالوگ؛ ارزان‌ترین میان همین فروشگاه‌ها، نه در تمام ترکیه.`,
+    lead: (n) => `این محصول را در ${n} فروشگاه از فروشگاه‌هایی که می‌خوانیم پیدا کردیم. قیمت‌ها همان‌طور که از کاتالوگ خواندیم؛ ارزان‌ترین یعنی میان همین فروشگاه‌ها، نه در تمام ترکیه.`,
+    cols: ['فروشگاه', 'محصول', 'قیمت', 'قیمت واحد'],
+    cheapest: 'ارزان‌ترین', range: (lo, hi, d) => `ارزان‌ترین ${lo}، گران‌ترین ${hi}: اختلاف ${d}.`,
+    pcs: 'عدد',
+  },
+  ur: {
+    nav: 'مصنوعات کی قیمت',
+    h1: (b, sz, w) => `${b} ${sz} ${w} کی قیمت`,
+    title: (b, sz, w, n) => `${b} ${sz} ${w} کی قیمت — ${n} اسٹورز میں موازنہ | Oferta`,
+    desc: (b, sz, w, n) => `${b} ${sz} ${w} کی قیمت اور فی یونٹ قیمت اُن ${n} اسٹورز میں جو ہم پڑھتے ہیں، اور کون سا سستا ہے۔ کیٹلاگ کی قیمتیں؛ سستا اِنہی اسٹورز میں، پورے ترکی میں نہیں۔`,
+    lead: (n) => `یہ مصنوعات ہمیں اُن ${n} اسٹورز میں ملی جو ہم پڑھتے ہیں۔ قیمتیں ویسی ہی ہیں جیسی کیٹلاگ سے پڑھیں؛ سستا اِنہی اسٹورز میں ہے، پورے ترکی میں نہیں۔`,
+    cols: ['اسٹور', 'مصنوعات', 'قیمت', 'فی یونٹ قیمت'],
+    cheapest: 'سب سے سستا', range: (lo, hi, d) => `سب سے سستا ${lo}، سب سے مہنگا ${hi}: فرق ${d}۔`,
+    pcs: 'عدد',
+  },
+};
+
 const BEST_PAGE = {
   tr: { title: 'Market indirimleri — bu haftanın en yüksek indirimleri | Oferta', desc: 'Bu haftanın market kataloglarındaki en yüksek yüzde indirimleri, birim fiyatıyla birlikte. Küçük pakette büyük yüzde her zaman daha ucuz demek değildir.' },
   en: { title: 'Supermarket discounts — this week\u2019s biggest reductions | Oferta', desc: 'The largest percentage discounts in this week\u2019s supermarket catalogues, each with its unit price, because a big percentage on a small pack is not always the cheaper buy.' },
@@ -5676,6 +5827,49 @@ for (const lang of LANGS) {
       lead = t.listLead;
       title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
+    } else if (route.kind === 'fiyat') {
+      // One product, the chains that sell it, cheapest first. The comparison is on the
+      // unit price - the same pack at every chain, so the raw price is comparable too -
+      // and the page says plainly that "cheapest" means among the chains we read.
+      scope = 'fiyat';
+      const ft = FIYAT_T[lang] || FIYAT_T.en;
+      const g = fiyatGroups().find((x) => x.slug === route.slug);
+      // A size a shopper recognises: 0.025 L is 25 ml, 1000 g is 1 kg.
+      const sizeTxt = g.size.u === 'p' ? `${g.size.v} ${ft.pcs}`
+        : g.size.u === 'L' ? (g.size.v < 1 ? `${Math.round(g.size.v * 1000)} ml` : `${g.size.v} L`)
+        : (g.size.v >= 1000 ? `${Math.round(g.size.v / 100) / 10} kg` : `${g.size.v} g`);
+      const word = g.type[lang] || g.type.tr;
+      const brandTxt = g.offers[0] && g.offers[0].brand ? String(g.offers[0].brand) : g.brand;
+      // One row per chain: the cheapest offer it has in this group.
+      const perStore = new Map();
+      for (const o of g.offers) {
+        const cur = perStore.get(o.store);
+        if (!cur || Number(o.price) < Number(cur.price)) perStore.set(o.store, o);
+      }
+      const rowsIn = [...perStore.values()].sort((a, b) => {
+        const ua = a.unit_price && Number(a.unit_price.value) > 0 ? Number(a.unit_price.value) : Number(a.price);
+        const ub = b.unit_price && Number(b.unit_price.value) > 0 ? Number(b.unit_price.value) : Number(b.price);
+        return ua - ub;
+      });
+      const n = rowsIn.length;
+      h1 = ft.h1(brandTxt, sizeTxt, word);
+      title = ft.title(brandTxt, sizeTxt, word, n);
+      desc = ft.desc(brandTxt, sizeTxt, word, n).slice(0, 300);
+      lead = ft.lead(n);
+      const unitOf = (o) => (o.unit_price && Number(o.unit_price.value) > 0
+        ? `${money(Number(o.unit_price.value), lang)} / ${esc(String(o.unit_price.unit || ''))}` : '—');
+      const rows = rowsIn.map((o, i) => {
+        const sm = storeMeta(o.store);
+        const price = money(Number(o.price), lang);
+        const badge = i === 0 ? ` <span class="badge-cheap">${esc(ft.cheapest)}</span>` : '';
+        return `<tr${i === 0 ? ' class="cheap"' : ''}><td><a href="${esc(pathFor({ kind: 'store', store: o.store }, lang))}"><b>${esc(sm.name)}</b></a></td><td>${esc(String(o.title || ''))}</td><td class="num">${esc(price)}${badge}</td><td class="num">${unitOf(o)}</td></tr>`;
+      }).join('');
+      const lo = money(Number(rowsIn[0].price), lang);
+      const hi = money(Number(rowsIn[n - 1].price), lang);
+      const diff = money(Number(rowsIn[n - 1].price) - Number(rowsIn[0].price), lang);
+      body = `<p class="lead">${esc(lead)}</p>`
+        + `<table class="qatable"><thead><tr><th>${esc(ft.cols[0])}</th><th>${esc(ft.cols[1])}</th><th>${esc(ft.cols[2])}</th><th>${esc(ft.cols[3])}</th></tr></thead><tbody>${rows}</tbody></table>`
+        + `<p class="small">${esc(ft.range(lo, hi, diff))}</p>`;
     } else if (route.kind === 'cheapest') {
       // Cheapest chain per aisle, compared on the unit price and on one basis at a time.
       // The rows are computed once (cheapestRows) and the route only exists when there
