@@ -430,7 +430,13 @@ export function normalizeCategory(raw, title, store) {
   // modifier, that is not evidence of a drink, and the cosmetic rescue below may fire.
   const SU_AS_MODIFIER = /SU\s+(BAZLI|GEÇİRMEZ|GECIRMEZ|ISI|ITICI|PUANI|KAYNAĞI|SEVER)/;
   const OTHER_DRINK = /(SÜT|KAHVE|ÇAY|ÇAYI|KOLA|GAZOZ|İÇECEK|AYRAN|LİMONATA|SODA|ŞALGAM|MEYVE SUYU|MADEN SUYU)/;
-  const drinkEvidence = DRINK_WORD.test(t) && !(SU_AS_MODIFIER.test(t) && !OTHER_DRINK.test(t));
+  // Micellar water is a make-up remover, not water. "Misel Su" and "Makyaj Temizleyici"
+  // carry the drink word "su", so they counted as drinks and a 879 ₺ make-up remover
+  // became the cheapest answer to a question about the price of water: it is on the
+  // water shelf because the shelf is built from this category. The cosmetic words
+  // cancel the drink evidence here, and the rescue below files the row.
+  const MICELLAR = /(M[İI]SEL|MAKYAJ|TEM[İI]ZLEY[İI]C[İI])/;
+  const drinkEvidence = DRINK_WORD.test(t) && !(SU_AS_MODIFIER.test(t) && !OTHER_DRINK.test(t)) && !MICELLAR.test(t);
   if (mapped === 'drinks' && !drinkEvidence) {
     for (const [slug, words] of STRICT_TITLE) {
       for (const w of words) if (hasWordStem(t, w)) return slug;
