@@ -529,7 +529,7 @@ const SITEMAP_LANGS = ['ar', 'en', 'tr', 'ru'];
 // pages a visitor lands on and nothing deeper, so /fa/compare/<slug>/ is a 404: the
 // sitemap and every hreflang alternate must name only the four that are built.
 const COMPARE_LANGS = LANGS.filter((l) => !TOP_ONLY.includes(l));
-const TOP_KINDS = new Set(['home', 'stores', 'compareHub', 'catHub', 'legal', 'calendar', 'list', 'monthly', 'best', 'drops', 'baskets', 'searchIndex', 'chat']);
+const TOP_KINDS = new Set(['home', 'stores', 'compareHub', 'catHub', 'legal', 'calendar', 'list', 'monthly', 'best', 'drops', 'baskets', 'searchIndex', 'chat', 'aktuel', 'cheapest']);
 const DEEP_KINDS = 'store|brand|page|catalog|deals|search|compare|category';
 // A store page and its pagination, the two kinds the top-only languages do build.
 const STORE_KIND = (route) => route.kind === 'store' || (route.kind === 'page' && route.base === 'store');
@@ -1924,6 +1924,8 @@ const pathFor = (route, lang) => {
   if (route.kind === 'monthly') return `${base}prices/`;
   if (route.kind === 'best') return `${base}best/`;
   if (route.kind === 'stores') return `${base}stores/`;
+  if (route.kind === 'aktuel') return `${base}aktuel/`;
+  if (route.kind === 'cheapest') return `${base}en-ucuz-market/`;
   if (route.kind === 'compare') return `${base}compare/${route.slug}/`;
   if (route.kind === 'compareHub') return `${base}compare/`;
   if (route.kind === 'drops') return `${base}drops/`;
@@ -2832,7 +2834,7 @@ const NAV_TOGGLE = (lang) => `<button class="navtoggle" type="button" aria-expan
 // on the home page: the stores, the baskets, the best deals, the drops page when it
 // is live, the price index, the catalogue calendar, the list and search.
 const STORE_LINKS = (lang) => ACTIVE_STORES().map((s) => `<a href="${esc(pathFor({ kind: 'store', store: s.id }, lang))}">${esc(s.name)}</a>`).join('');
-const PAGE_LINKS = (lang, t) => `<a href="${esc(pathFor({ kind: 'stores' }, lang))}">${esc(t.allStores)}</a>${COMPARE_BY_SLUG.size ? `<a href="${esc(pathFor({ kind: 'compareHub' }, lang))}">${esc((COMPARE_T[lang] || COMPARE_T.en).title)}</a>` : ''}<a href="${esc(pathFor({ kind: 'baskets' }, lang))}">${esc(t.baskets)}</a><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a>${dropsReady() ? `<a href="${esc(pathFor({ kind: 'drops' }, lang))}">${esc((DROPS_T[lang] || DROPS_T.en).name)}</a>` : ''}<a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a>`;
+const PAGE_LINKS = (lang, t) => `<a href="${esc(pathFor({ kind: 'aktuel' }, lang))}">${esc((AKTUEL_T[lang] || AKTUEL_T.en).nav)}</a><a href="${esc(pathFor({ kind: 'stores' }, lang))}">${esc(t.allStores)}</a>${COMPARE_BY_SLUG.size ? `<a href="${esc(pathFor({ kind: 'compareHub' }, lang))}">${esc((COMPARE_T[lang] || COMPARE_T.en).title)}</a>` : ''}<a href="${esc(pathFor({ kind: 'baskets' }, lang))}">${esc(t.baskets)}</a><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a>${dropsReady() ? `<a href="${esc(pathFor({ kind: 'drops' }, lang))}">${esc((DROPS_T[lang] || DROPS_T.en).name)}</a>` : ''}<a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a><a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a>`;
 // The header row has 1132px of usable width at the widest breakpoint, and the
 // store names differ a lot in length (Şok against Happy Center). The row used to
 // take all twenty stores and ran past the edge: on the live home page the last
@@ -3505,7 +3507,7 @@ const compareGroupOf = (offer) => {
 // arbitrary query, so these are the queries that get a real, server-rendered, linkable
 // page: the ones the chains' own titles say people are buying.
 const SEARCH_TERMS = topTerms(data.offers, { limit: 40 });
-const routes = [{ kind: 'home' }, { kind: 'stores' }, { kind: 'calendar' }, { kind: 'list' }, { kind: 'searchIndex' }, { kind: 'monthly' }, { kind: 'best' }, ...(dropsReady() ? [{ kind: 'drops' }] : []), { kind: 'baskets' }];
+const routes = [{ kind: 'home' }, { kind: 'stores' }, { kind: 'aktuel' }, { kind: 'cheapest' }, { kind: 'calendar' }, { kind: 'list' }, { kind: 'searchIndex' }, { kind: 'monthly' }, { kind: 'best' }, ...(dropsReady() ? [{ kind: 'drops' }] : []), { kind: 'baskets' }];
 for (const lp of LEGAL_PAGES) routes.push({ kind: 'legal', slug: lp.slug });
 // A comparison page per group that two chains actually sell. Not in the sitemap:
 // the site's index should not fill up with thin pages.
@@ -5160,6 +5162,268 @@ function writesPage(lang, route) {
   if (TOP_ONLY.includes(lang) && !TOP_KINDS.has(route.kind) && !STORE_KIND(route)) return false;
   return true;
 }
+// "Which supermarket is cheapest" is a question about a category, not about the whole
+// catalogue: the average price of everything a chain sells says nothing to someone
+// buying milk. This page answers it per aisle and it compares like with like - per kilo
+// for a weight, per litre for a drink, per piece for a count - because the raw price of a
+// 200 ml bottle and a 1 l bottle is not a comparison. A category needs five chains before
+// it is answered; three chains is a shop list, not a comparison.
+// /best/ already lists the week's highest percentage discounts, so a second page called
+// "market indirimleri" would be the same page twice. The query goes into this page's own
+// title and description instead, which is what the word means here anyway.
+const BEST_PAGE = {
+  tr: { title: 'Market indirimleri — bu haftanın en yüksek indirimleri | Oferta', desc: 'Bu haftanın market kataloglarındaki en yüksek yüzde indirimleri, birim fiyatıyla birlikte. Küçük pakette büyük yüzde her zaman daha ucuz demek değildir.' },
+  en: { title: 'Supermarket discounts — this week\u2019s biggest reductions | Oferta', desc: 'The largest percentage discounts in this week\u2019s supermarket catalogues, each with its unit price, because a big percentage on a small pack is not always the cheaper buy.' },
+  ar: { title: 'خصومات المتاجر — أعلى التخفيضات هذا الأسبوع | Oferta', desc: 'أعلى نسب الخصم في كتالوجات المتاجر هذا الأسبوع، ومعها سعر الوحدة، لأن نسبة كبيرة على عبوة صغيرة ليست دائماً الأرخص.' },
+  ru: { title: 'Скидки в супермаркетах — самые большие за неделю | Oferta', desc: 'Самые большие скидки в каталогах супермаркетов на этой неделе, с ценой за единицу: большой процент на маленькой упаковке не всегда дешевле.' },
+  de: { title: 'Supermarkt-Rabatte — die höchsten dieser Woche | Oferta', desc: 'Die höchsten Rabatte in den Supermarktkatalogen dieser Woche, jeweils mit Grundpreis - ein großer Rabatt auf einer kleinen Packung ist nicht immer der günstigere Kauf.' },
+  fr: { title: 'Remises en supermarché — les plus fortes de la semaine | Oferta', desc: 'Les plus fortes remises des catalogues de supermarché de cette semaine, avec leur prix unitaire : un gros pourcentage sur un petit paquet n\u2019est pas toujours l\u2019achat le moins cher.' },
+  es: { title: 'Descuentos de supermercado — los mayores de la semana | Oferta', desc: 'Los mayores descuentos de los catálogos de supermercado de esta semana, con su precio por unidad: un gran porcentaje en un paquete pequeño no siempre es la compra más barata.' },
+  fa: { title: 'تخفیف‌های سوپرمارکت — بیشترین‌های این هفته | Oferta', desc: 'بیشترین درصدهای تخفیف در کاتالوگ‌های سوپرمارکت این هفته، همراه با قیمت واحد؛ درصد بالا روی بسته کوچک همیشه خرید ارزان‌تر نیست.' },
+  ur: { title: 'سپر مارکیٹ رعایتیں — اس ہفتے کی سب سے بڑی | Oferta', desc: 'اس ہفتے کے سپر مارکیٹ کیٹلاگ میں سب سے بڑی فیصد رعایتیں، فی یونٹ قیمت کے ساتھ؛ چھوٹی پیک پر بڑی رعایت ہمیشہ سستا سودا نہیں ہوتا۔' },
+};
+
+const CHEAP_COLS = {
+  tr: ['Kategori', 'Market', 'Birim fiyat'], en: ['Category', 'Store', 'Unit price'],
+  ar: ['القسم', 'المتجر', 'سعر الوحدة'], ru: ['Категория', 'Магазин', 'Цена за единицу'],
+  de: ['Kategorie', 'Markt', 'Grundpreis'], fr: ['Rayon', 'Enseigne', 'Prix unitaire'],
+  es: ['Sección', 'Cadena', 'Precio unitario'], fa: ['دسته', 'فروشگاه', 'قیمت واحد'],
+  ur: ['شعبہ', 'اسٹور', 'فی یونٹ قیمت'],
+};
+const CHEAP_PAGE = {
+  tr: {
+    nav: 'En ucuz market',
+    h1: 'En ucuz market — hangi kategoride kim daha ucuz',
+    title: 'En ucuz market — kategorilere göre karşılaştırma | Oferta',
+    lead: 'Her kategoride birim fiyatı en düşük olan market: kilo, litre veya adet başına ortalama. Ortalama o marketin o kategorideki ürünlerinden; en az beş marketin bulunduğu kategoriler gösterilir. Fiyatlar katalogdan, bugünün rafı değil.',
+    desc: 'Hangi market hangi kategoride daha ucuz: kilo, litre ve adet başına ortalama birim fiyatla kategorilere göre market karşılaştırması.',
+    units: { kg: 'kilo', L: 'litre', adet: 'adet' }, products: 'ürün',
+  },
+  en: {
+    nav: 'Cheapest supermarket',
+    h1: 'Cheapest supermarket — which chain is cheaper in each aisle',
+    title: 'Cheapest supermarket by category — unit price comparison | Oferta',
+    lead: 'The chain with the lowest unit price in each aisle: the average per kilo, per litre or per piece. The average comes from that chain\u2019s own products in that aisle, and only aisles with at least five chains are shown. Catalogue prices, not today\u2019s shelf.',
+    desc: 'Which supermarket is cheaper in each aisle: chains compared by average unit price per kilo, per litre and per piece.',
+    units: { kg: 'kilo', L: 'litre', adet: 'item' }, products: 'products',
+  },
+  ar: {
+    nav: 'أرخص متجر',
+    h1: 'أرخص متجر — من الأرخص في كل قسم',
+    title: 'أرخص متجر لكل قسم — مقارنة سعر الوحدة | Oferta',
+    lead: 'المتجر صاحب أقل سعر وحدة في كل قسم: المتوسط لكل كيلو أو لتر أو قطعة. المتوسط من منتجات المتجر نفسه في ذلك القسم، ولا نعرض إلا الأقسام التي فيها خمسة متاجر على الأقل. أسعار كتالوج، لا رف اليوم.',
+    desc: 'أي متجر أرخص في كل قسم: مقارنة السلاسل بمتوسط سعر الوحدة لكل كيلو ولتر وقطعة.',
+    units: { kg: 'كيلو', L: 'لتر', adet: 'قطعة' }, products: 'منتجاً',
+  },
+  ru: {
+    nav: 'Самый дешёвый магазин',
+    h1: 'Самый дешёвый магазин — где дешевле в каждой категории',
+    title: 'Самый дешёвый магазин по категориям — цена за единицу | Oferta',
+    lead: 'В каждой категории — сеть с самой низкой ценой за единицу: в среднем за килограмм, литр или штуку. Среднее считается по товарам этой сети в этой категории; показаны только категории, где есть не меньше пяти сетей. Цены из каталога, не с полки сегодня.',
+    desc: 'Где дешевле в каждой категории: сети сравниваются по средней цене за килограмм, литр и штуку.',
+    units: { kg: 'кг', L: 'л', adet: 'шт' }, products: 'товаров',
+  },
+  de: {
+    nav: 'Günstigster Supermarkt',
+    h1: 'Günstigster Supermarkt — wer ist in welcher Kategorie billiger',
+    title: 'Günstigster Supermarkt je Kategorie — Grundpreisvergleich | Oferta',
+    lead: 'Die Kette mit dem niedrigsten Grundpreis in jeder Kategorie: im Schnitt pro Kilo, pro Liter oder pro Stück. Der Schnitt kommt aus den eigenen Produkten dieser Kette in dieser Kategorie; gezeigt werden nur Kategorien mit mindestens fünf Ketten. Katalogpreise, nicht das Regal von heute.',
+    desc: 'Welcher Supermarkt in welcher Kategorie günstiger ist: Ketten im Vergleich nach durchschnittlichem Grundpreis pro Kilo, Liter und Stück.',
+    units: { kg: 'Kilo', L: 'Liter', adet: 'Stück' }, products: 'Produkte',
+  },
+  fr: {
+    nav: 'Supermarché le moins cher',
+    h1: 'Supermarché le moins cher — qui est moins cher dans chaque rayon',
+    title: 'Supermarché le moins cher par rayon — comparaison au prix unitaire | Oferta',
+    lead: 'L\u2019enseigne au prix unitaire le plus bas dans chaque rayon : en moyenne au kilo, au litre ou à la pièce. La moyenne vient des produits de cette enseigne dans ce rayon, et seuls les rayons avec au moins cinq enseignes sont affichés. Prix de catalogue, pas le rayon d\u2019aujourd\u2019hui.',
+    desc: 'Quelle enseigne est la moins chère dans chaque rayon : comparaison au prix unitaire moyen au kilo, au litre et à la pièce.',
+    units: { kg: 'kilo', L: 'litre', adet: 'pièce' }, products: 'produits',
+  },
+  es: {
+    nav: 'Supermercado más barato',
+    h1: 'Supermercado más barato — quién es más barato en cada sección',
+    title: 'Supermercado más barato por sección — comparación por precio unitario | Oferta',
+    lead: 'La cadena con el precio unitario más bajo en cada sección: la media por kilo, por litro o por unidad. La media sale de los productos de esa cadena en esa sección, y solo se muestran secciones con al menos cinco cadenas. Precios de catálogo, no la estantería de hoy.',
+    desc: 'Qué supermercado es más barato en cada sección: cadenas comparadas por precio unitario medio por kilo, litro y unidad.',
+    units: { kg: 'kilo', L: 'litro', adet: 'unidad' }, products: 'productos',
+  },
+  fa: {
+    nav: 'ارزان‌ترین فروشگاه',
+    h1: 'ارزان‌ترین فروشگاه — در هر دسته کدام ارزان‌تر است',
+    title: 'ارزان‌ترین فروشگاه در هر دسته — مقایسه قیمت واحد | Oferta',
+    lead: 'در هر دسته، زنجیره‌ای با کمترین قیمت واحد: میانگین برای هر کیلو، هر لیتر یا هر عدد. میانگین از محصولات همان زنجیره در همان دسته گرفته می‌شود و فقط دسته‌هایی نشان داده می‌شود که دست‌کم پنج زنجیره دارند. قیمت کاتالوگ، نه قفسه امروز.',
+    desc: 'کدام فروشگاه در هر دسته ارزان‌تر است: مقایسه زنجیره‌ها با میانگین قیمت واحد برای هر کیلو، لیتر و عدد.',
+    units: { kg: 'کیلو', L: 'لیتر', adet: 'عدد' }, products: 'محصول',
+  },
+  ur: {
+    nav: 'سب سے سستا اسٹور',
+    h1: 'سب سے سستا اسٹور — کس شعبے میں کون سستا ہے',
+    title: 'ہر شعبے میں سب سے سستا اسٹور — فی یونٹ قیمت کا موازنہ | Oferta',
+    lead: 'ہر شعبے میں سب سے کم فی یونٹ قیمت والی زنجیر: فی کلو، فی لیٹر یا فی عدد اوسط۔ اوسط اُسی زنجیر کی اُس شعبے کی مصنوعات سے، اور صرف وہ شعبے دکھائے جاتے ہیں جن میں کم از کم پانچ زنجیریں ہوں۔ کیٹلاگ کی قیمتیں، آج کا شیلف نہیں۔',
+    desc: 'کون سا اسٹور کس شعبے میں سستا ہے: فی کلو، فی لیٹر اور فی عدد اوسط قیمت سے زنجیروں کا موازنہ۔',
+    units: { kg: 'کلو', L: 'لیٹر', adet: 'عدد' }, products: 'مصنوعات',
+  },
+};
+
+// The week's catalogues, one page that is about this week and nothing else: which
+// store, the catalogue's own name, how many products, when we read it, and the biggest
+// discounts of the week. /stores/ is the standing index of stores; this page moves with
+// the week, which is why it is not a copy of it.
+const AKTUEL_T = {
+  tr: {
+    nav: 'Aktüel kataloglar',
+    h1: (w) => `Aktüel kataloglar — ${w}`,
+    title: (w) => `Aktüel kataloglar — ${w} | Oferta`,
+    lead: 'Bu hafta okuduğumuz kataloglar: hangi market, kataloğun kendi adı, kaç ürün ve ne zaman okundu. Her satır o marketin sayfasına gider; aşağıda haftanın en yüksek indirimleri var.',
+    desc: (w) => `Bu haftanın (${w}) aktüel katalogları: marketler, katalog adları, ürün sayıları ve okunma zamanı.`,
+    note: (c, n, d) => `${c} · ${n} ürün · okundu ${d}`,
+    topTitle: 'Haftanın en yüksek indirimleri',
+  },
+  en: {
+    nav: 'Weekly catalogues',
+    h1: (w) => `This week's catalogues — ${w}`,
+    title: (w) => `This week's catalogues — ${w} | Oferta`,
+    lead: 'The catalogues we read this week: which store, the catalogue\u2019s own name, how many products and when we read it. Each row leads to that store\u2019s page; the biggest discounts of the week are below.',
+    desc: (w) => `This week's catalogues (${w}): stores, catalogue names, product counts and when we read them.`,
+    note: (c, n, d) => `${c} · ${n} products · read ${d}`,
+    topTitle: 'Biggest discounts this week',
+  },
+  ar: {
+    nav: 'كتالوجات الأسبوع',
+    h1: (w) => `كتالوجات الأسبوع — ${w}`,
+    title: (w) => `كتالوجات الأسبوع — ${w} | Oferta`,
+    lead: 'الكتالوجات التي قرأناها هذا الأسبوع: أي متجر، اسم الكتالوج، عدد المنتجات، ووقت القراءة. كل سطر يذهب إلى صفحة المتجر، وأسفل الصفحة أعلى الخصومات.',
+    desc: (w) => `كتالوجات هذا الأسبوع (${w}): المتاجر وأسماء الكتالوجات وعدد المنتجات ووقت القراءة.`,
+    note: (c, n, d) => `${c} · ${n} منتجاً · قُرئ ${d}`,
+    topTitle: 'أعلى الخصومات هذا الأسبوع',
+  },
+  ru: {
+    nav: 'Каталоги недели',
+    h1: (w) => `Каталоги этой недели — ${w}`,
+    title: (w) => `Каталоги этой недели — ${w} | Oferta`,
+    lead: 'Каталоги, которые мы прочитали на этой неделе: какой магазин, название каталога, сколько товаров и когда прочитано. Каждая строка ведёт на страницу магазина; ниже самые большие скидки недели.',
+    desc: (w) => `Каталоги этой недели (${w}): магазины, названия каталогов, число товаров и время чтения.`,
+    note: (c, n, d) => `${c} · ${n} товаров · прочитано ${d}`,
+    topTitle: 'Самые большие скидки недели',
+  },
+  de: {
+    nav: 'Wochenkataloge',
+    h1: (w) => `Kataloge dieser Woche — ${w}`,
+    title: (w) => `Kataloge dieser Woche — ${w} | Oferta`,
+    lead: 'Die Kataloge, die wir diese Woche gelesen haben: welcher Markt, der eigene Name des Katalogs, wie viele Produkte und wann gelesen. Jede Zeile führt zur Seite des Marktes; unten stehen die höchsten Rabatte der Woche.',
+    desc: (w) => `Die Kataloge dieser Woche (${w}): Märkte, Katalognamen, Produktzahlen und Lesezeitpunkt.`,
+    note: (c, n, d) => `${c} · ${n} Produkte · gelesen ${d}`,
+    topTitle: 'Höchste Rabatte dieser Woche',
+  },
+  fr: {
+    nav: 'Catalogues de la semaine',
+    h1: (w) => `Catalogues de la semaine — ${w}`,
+    title: (w) => `Catalogues de la semaine — ${w} | Oferta`,
+    lead: 'Les catalogues que nous avons lus cette semaine : quelle enseigne, le nom du catalogue, combien de produits et quand nous l\u2019avons lu. Chaque ligne mène à la page de l\u2019enseigne ; plus bas, les plus fortes remises de la semaine.',
+    desc: (w) => `Les catalogues de cette semaine (${w}) : enseignes, noms des catalogues, nombre de produits et date de lecture.`,
+    note: (c, n, d) => `${c} · ${n} produits · lu ${d}`,
+    topTitle: 'Plus fortes remises de la semaine',
+  },
+  es: {
+    nav: 'Catálogos de la semana',
+    h1: (w) => `Catálogos de la semana — ${w}`,
+    title: (w) => `Catálogos de la semana — ${w} | Oferta`,
+    lead: 'Los catálogos que hemos leído esta semana: qué tienda, el nombre del catálogo, cuántos productos y cuándo lo leímos. Cada fila lleva a la página de la tienda; abajo están los mayores descuentos de la semana.',
+    desc: (w) => `Los catálogos de esta semana (${w}): tiendas, nombres de catálogo, número de productos y fecha de lectura.`,
+    note: (c, n, d) => `${c} · ${n} productos · leído ${d}`,
+    topTitle: 'Mayores descuentos de la semana',
+  },
+  fa: {
+    nav: 'کاتالوگ‌های هفته',
+    h1: (w) => `کاتالوگ‌های این هفته — ${w}`,
+    title: (w) => `کاتالوگ‌های این هفته — ${w} | Oferta`,
+    lead: 'کاتالوگ‌هایی که این هفته خواندیم: کدام فروشگاه، نام خود کاتالوگ، چند محصول و چه زمانی خوانده شد. هر سطر به صفحه همان فروشگاه می‌رود؛ پایین‌تر بیشترین تخفیف‌های هفته است.',
+    desc: (w) => `کاتالوگ‌های این هفته (${w}): فروشگاه‌ها، نام کاتالوگ‌ها، تعداد محصول و زمان خواندن.`,
+    note: (c, n, d) => `${c} · ${n} محصول · خوانده‌شده ${d}`,
+    topTitle: 'بیشترین تخفیف‌های این هفته',
+  },
+  ur: {
+    nav: 'ہفتے کے کیٹلاگ',
+    h1: (w) => `اس ہفتے کے کیٹلاگ — ${w}`,
+    title: (w) => `اس ہفتے کے کیٹلاگ — ${w} | Oferta`,
+    lead: 'وہ کیٹلاگ جو ہم نے اس ہفتے پڑھے: کون سا اسٹور، کیٹلاگ کا اپنا نام، کتنی مصنوعات اور کب پڑھا۔ ہر سطر اُس اسٹور کے صفحے پر جاتی ہے؛ نیچے ہفتے کی سب سے بڑی رعایتیں ہیں۔',
+    desc: (w) => `اس ہفتے کے کیٹلاگ (${w}): اسٹور، کیٹلاگ کے نام، مصنوعات کی تعداد اور پڑھنے کا وقت۔`,
+    note: (c, n, d) => `${c} · ${n} مصنوعات · پڑھا گیا ${d}`,
+    topTitle: 'اس ہفتے کی سب سے بڑی رعایتیں',
+  },
+};
+
+// A store page's title, H1 and description, in the words a shopper actually uses.
+// "Aktüel" is how a Turkish shopper searches for a chain's weekly catalogue ("bim
+// aktüel", 32 of the queries we rank for), and this page shows exactly that catalogue
+// with its prices, so the word is earned rather than sprinkled. It is deliberately not
+// used on a price store (shelf prices, no catalogue at all) or on a blocked store (we
+// could not read the catalogue this week, so we do not claim to have it). Each language
+// says it in its own words: the Turkish keyword helps nobody on /de/.
+// The price index page answers "hangi market daha ucuz" - which chain is cheaper - and
+// its old title said only "Fiyat endeksi", a term nobody searches. The H1 now says what
+// the page does (compare the chains' weekly averages) and the description carries the
+// count question the old one left out.
+const PRICE_CAT = {
+  tr: { h1: 'Market fiyatları karşılaştırma', title: 'Market fiyatları karşılaştırma — fiyat endeksi | Oferta', desc: 'Zincir marketlerin haftalık ortalama fiyatları: hangi market daha ucuz, kaç ürünün ortalaması ve son kaydedilen hafta. Kataloglardan okunur, tahmin eklemeyiz.' },
+  en: { h1: 'Supermarket price comparison', title: 'Supermarket price comparison — price index | Oferta', desc: 'Weekly average prices by chain: which supermarket is cheaper, how many products the average covers, and the last recorded week. Read from the catalogues, with no estimates.' },
+  ar: { h1: 'مقارنة أسعار المتاجر', title: 'مقارنة أسعار المتاجر — مؤشر الأسعار | Oferta', desc: 'متوسط أسعار السلاسل أسبوعياً: أي متجر أرخص، وكم منتجاً يدخل في المتوسط، وآخر أسبوع مسجّل. مقروءة من الكتالوجات بلا تقديرات.' },
+  ru: { h1: 'Сравнение цен в супермаркетах', title: 'Сравнение цен в супермаркетах — индекс цен | Oferta', desc: 'Средние цены сетей за неделю: где дешевле, сколько товаров входит в среднее и последняя записанная неделя. По каталогам, без оценок.' },
+  de: { h1: 'Supermarkt-Preisvergleich', title: 'Supermarkt-Preisvergleich — Preisindex | Oferta', desc: 'Wochendurchschnittspreise je Kette: welcher Markt günstiger ist, wie viele Produkte darin stecken und die letzte erfasste Woche. Aus den Katalogen, ohne Schätzungen.' },
+  fr: { h1: 'Comparaison des prix en supermarché', title: 'Comparaison des prix en supermarché — indice des prix | Oferta', desc: 'Prix moyens hebdomadaires par enseigne : laquelle est la moins chère, combien de produits entrent dans la moyenne et la dernière semaine enregistrée. Lus dans les catalogues, sans estimation.' },
+  es: { h1: 'Comparación de precios de supermercados', title: 'Comparación de precios de supermercados — índice de precios | Oferta', desc: 'Precios medios semanales por cadena: cuál es más barata, cuántos productos entran en la media y la última semana registrada. Leídos de los catálogos, sin estimaciones.' },
+  fa: { h1: 'مقایسه قیمت سوپرمارکت‌ها', title: 'مقایسه قیمت سوپرمارکت‌ها — شاخص قیمت | Oferta', desc: 'میانگین قیمت هفتگی هر زنجیره: کدام فروشگاه ارزان‌تر است، میانگین از چند محصول است و آخرین هفته ثبت‌شده. خوانده‌شده از کاتالوگ‌ها، بدون برآورد.' },
+  ur: { h1: 'سپر مارکیٹ قیمتوں کا موازنہ', title: 'سپر مارکیٹ قیمتوں کا موازنہ — قیمت کا اشاریہ | Oferta', desc: 'ہر زنجیر کی ہفتہ وار اوسط قیمت: کون سا اسٹور سستا ہے، اوسط کتنی مصنوعات کی ہے اور آخری ریکارڈ شدہ ہفتہ۔ کیٹلاگ سے پڑھی گئی، کوئی اندازہ نہیں۔' },
+};
+
+const STORE_CAT = {
+  tr: {
+    h1: (n) => `${n} aktüel — bu haftanın fırsatları`,
+    title: (n, c) => `${n} aktüel katalog — ${c} ürünün fiyatı | Oferta`,
+    desc: (n, c, d) => `${n} aktüel kataloğundaki ${c} ürünün fiyatı, indirim oranı ve birim fiyatı. ` + (d ? `Katalog ${d} tarihinde okundu; fiyat o an rafta görünen fiyattır.` : 'Fiyat, kataloğun okunduğu andaki raf fiyatıdır.'),
+  },
+  en: {
+    h1: (n) => `${n} weekly catalogue — this week's deals`,
+    title: (n, c) => `${n} weekly catalogue — ${c} products priced | Oferta`,
+    desc: (n, c, d) => `Price, discount and unit price for ${c} products in ${n}'s weekly catalogue` + (d ? `, read on ${d}` : '') + `. The price is what the shelf showed when we read it.`,
+  },
+  ar: {
+    h1: (n) => `كتالوج ${n} الأسبوعي — عروض هذا الأسبوع`,
+    title: (n, c) => `كتالوج ${n} الأسبوعي — ${c} منتجاً بسعرها | Oferta`,
+    desc: (n, c, d) => `سعر ${c} منتجاً من كتالوج ${n} الأسبوعي مع نسبة الخصم وسعر الوحدة` + (d ? `، مقروءة في ${d}` : '') + `. السعر هو ما كان على الرف وقت القراءة.`,
+  },
+  ru: {
+    h1: (n) => `Каталог ${n} на этой неделе — акции недели`,
+    title: (n, c) => `Каталог ${n} на этой неделе — цены ${c} товаров | Oferta`,
+    desc: (n, c, d) => `Цены, скидки и цена за единицу для ${c} товаров из каталога ${n}` + (d ? `, прочитано ${d}` : '') + `. Цена та, что была на полке в момент чтения.`,
+  },
+  de: {
+    h1: (n) => `${n}: Wochenkatalog — die Angebote dieser Woche`,
+    title: (n, c) => `${n} Wochenkatalog — ${c} Produkte mit Preis | Oferta`,
+    desc: (n, c, d) => `Preis, Rabatt und Grundpreis für ${c} Produkte aus dem Wochenkatalog von ${n}` + (d ? `, gelesen am ${d}` : '') + `. Der Preis ist der, den das Regal beim Lesen zeigte.`,
+  },
+  fr: {
+    h1: (n) => `${n} : catalogue de la semaine — les promos`,
+    title: (n, c) => `Catalogue ${n} de la semaine — ${c} produits avec prix | Oferta`,
+    desc: (n, c, d) => `Prix, remise et prix au kilo ou au litre pour ${c} produits du catalogue de la semaine de ${n}` + (d ? `, lu le ${d}` : '') + `. Le prix est celui affiché en rayon au moment de la lecture.`,
+  },
+  es: {
+    h1: (n) => `${n}: catálogo de la semana — las ofertas`,
+    title: (n, c) => `Catálogo de ${n} de la semana — ${c} productos con precio | Oferta`,
+    desc: (n, c, d) => `Precio, descuento y precio por unidad de ${c} productos del catálogo semanal de ${n}` + (d ? `, leído el ${d}` : '') + `. El precio es el que mostraba la estantería al leerlo.`,
+  },
+  fa: {
+    h1: (n) => `کاتالوگ هفتگی ${n} — پیشنهادهای این هفته`,
+    title: (n, c) => `کاتالوگ هفتگی ${n} — قیمت ${c} محصول | Oferta`,
+    desc: (n, c, d) => `قیمت، درصد تخفیف و قیمت واحد ${c} محصول از کاتالوگ هفتگی ${n}` + (d ? `، خوانده‌شده در ${d}` : '') + `. قیمت همان است که هنگام خواندن روی قفسه بود.`,
+  },
+  ur: {
+    h1: (n) => `${n} کا ہفتہ وار کیٹلاگ — اس ہفتے کی آفرز`,
+    title: (n, c) => `${n} کا ہفتہ وار کیٹلاگ — ${c} مصنوعات کی قیمت | Oferta`,
+    desc: (n, c, d) => `${n} کے ہفتہ وار کیٹلاگ کی ${c} مصنوعات کی قیمت، رعایت اور فی یونٹ قیمت` + (d ? `، ${d} کو پڑھی گئی` : '') + `۔ قیمت وہی ہے جو پڑھتے وقت شیلف پر تھی۔`,
+  },
+};
+
 let pages = 0;
 for (const lang of LANGS) {
   const t = T[lang];
@@ -5311,10 +5575,11 @@ for (const lang of LANGS) {
       body = `<ul class="store-list">${rows}</ul>`;
     } else if (route.kind === 'best') {
       scope = 'best';
+      const bt = BEST_PAGE[lang] || BEST_PAGE.en;
       h1 = t.bestDeals;
       lead = t.bestLead;
-      title = `${h1} — ${BRAND[lang]}`;
-      desc = lead;
+      title = bt.title;
+      desc = bt.desc.slice(0, 300);
     } else if (route.kind === 'drops') {
       scope = 'drops';
       const dt = DROPS_T[lang] || DROPS_T.en;
@@ -5324,10 +5589,11 @@ for (const lang of LANGS) {
       desc = lead;
     } else if (route.kind === 'monthly') {
       scope = 'monthly';
-      h1 = t.priceIndex;
+      const pc = PRICE_CAT[lang] || PRICE_CAT.en;
+      h1 = pc.h1;
       lead = t.priceIndexLead;
-      title = `${h1} — ${BRAND[lang]}`;
-      desc = lead;
+      title = pc.title;
+      desc = pc.desc.slice(0, 300);
     } else if (route.kind === 'page') {
       // A paginated page keeps the scope of the list it belongs to. Without the cat
       // case, page 2 of a category shipped with scope 'all': the grid carried no
@@ -5361,6 +5627,80 @@ for (const lang of LANGS) {
       lead = t.listLead;
       title = `${h1} — ${BRAND[lang]}`;
       desc = lead;
+    } else if (route.kind === 'cheapest') {
+      // Cheapest chain per aisle, compared on the unit price and on one basis at a time:
+      // a category whose products are sold by weight is compared per kilo, never against
+      // a per-litre or per-piece average. A category needs five chains with enough
+      // priced products before it is answered at all.
+      scope = 'cheapest';
+      const cp = CHEAP_PAGE[lang] || CHEAP_PAGE.en;
+      h1 = cp.h1;
+      lead = cp.lead;
+      title = cp.title;
+      desc = cp.desc.slice(0, 300);
+      const basisOf = (u) => (u === '100g' || u === 'kg' ? 'kg' : u === '100ml' || u === 'L' ? 'L' : u === 'adet' ? 'adet' : null);
+      const multOf = (u) => (u === '100g' || u === '100ml' ? 10 : 1);
+      const catSlugs = [...new Set(data.offers.map((o) => o.category).filter(Boolean))];
+      const lines = [];
+      for (const slug of catSlugs) {
+        const inCat = data.offers.filter((o) => o.category === slug && o.unit_price && Number(o.unit_price.value) > 0);
+        if (!inCat.length) continue;
+        const byBasis = new Map();
+        for (const o of inCat) {
+          const b = basisOf(o.unit_price.unit);
+          if (!b) continue;
+          byBasis.set(b, (byBasis.get(b) || 0) + 1);
+        }
+        if (!byBasis.size) continue;
+        const basis = [...byBasis.entries()].sort((a, b) => b[1] - a[1])[0][0];
+        const perStore = new Map();
+        for (const o of inCat) {
+          if (basisOf(o.unit_price.unit) !== basis) continue;
+          const v = Number(o.unit_price.value) * multOf(o.unit_price.unit);
+          if (!(v > 0)) continue;
+          const acc = perStore.get(o.store) || { sum: 0, n: 0 };
+          acc.sum += v; acc.n++;
+          perStore.set(o.store, acc);
+        }
+        const ranked = [...perStore.entries()]
+          .filter(([, a]) => a.n >= 10)
+          .map(([store, a]) => ({ store, avg: a.sum / a.n, n: a.n }))
+          .sort((a, b) => a.avg - b.avg);
+        if (ranked.length < 5) continue;
+        const c = CAT_BY_SLUG[slug];
+        const name = c ? c[lang] : slug;
+        const w = ranked[0];
+        const sm = storeMeta(w.store);
+        lines.push(`<tr><td>${esc(name)}</td><td><a href="${esc(pathFor({ kind: 'store', store: w.store }, lang))}"><b>${esc(sm.name)}</b></a></td><td class="num">${esc(money(w.avg, lang))} / ${esc(cp.units[basis] || basis)}</td><td class="num">${countTR(w.n)}</td></tr>`);
+      }
+      const cols = CHEAP_COLS[lang] || CHEAP_COLS.en;
+      body = lines.length
+        ? `<p class="lead">${esc(lead)}</p><table class="qatable"><thead><tr><th>${esc(cols[0])}</th><th>${esc(cols[1])}</th><th>${esc(cols[2])}</th><th>${esc(cp.products)}</th></tr></thead><tbody>${lines.join('')}</tbody></table>`
+        : `<p class="lead">${esc(lead)}</p>`;
+    } else if (route.kind === 'aktuel') {
+      // The week's catalogues. It counts only what we actually read this week (a source
+      // that returned nothing is not a catalogue we can show) and it names the
+      // catalogue's own identifier, so a reader can match it against the store's site.
+      scope = 'aktuel';
+      const at = AKTUEL_T[lang] || AKTUEL_T.en;
+      const wk = data.week_label || '';
+      h1 = at.h1(wk);
+      lead = at.lead;
+      title = at.title(wk);
+      desc = at.desc(wk).slice(0, 300);
+      const srcs = (data.sources || [])
+        .filter((x) => x && (x.offers || 0) > 0 && x.status === 'ok')
+        .sort((a, b) => (b.offers || 0) - (a.offers || 0));
+      const rows = srcs.map((x) => {
+        const meta = storeMeta(x.store);
+        return `<li><a href="${esc(pathFor({ kind: 'store', store: x.store }, lang))}"><b>${esc(meta.name)}</b><span class="n">${countTR(x.offers)}</span></a><p>${esc(at.note(x.catalog || '', countTR(x.offers), checkedLabel(x.store, lang)))}</p></li>`;
+      }).join('');
+      const top = data.offers
+        .filter((o) => Number(o.discount_pct) > 0 && Number(o.price) > 0)
+        .sort((a, b) => b.discount_pct - a.discount_pct)
+        .slice(0, 10);
+      body = `<ul class="store-list">${rows}</ul>`
+        + (top.length ? `<h2 class="h2">${esc(at.topTitle)}</h2><div class="grid">${top.map((o) => cardHTML(o, lang)).join('\n')}</div>` : '');
     } else if (route.kind === 'calendar') {
       scope = 'calendar';
       h1 = t.calendar;
@@ -5388,6 +5728,9 @@ for (const lang of LANGS) {
       const s = storeMeta(route.store);
       scope = 'store';
       const isPriceStore = data.offers.some((o) => o.store === s.id && o.source === 'marketfiyati');
+      // The day we read the catalogue, when we know it: it goes into the description
+      // beside the count, so the number a searcher sees carries its own date.
+      let readDay = null;
       if (isPriceStore) {
         const d = liveStamp(lang);
         h1 = lang === 'ar' ? `أسعار ${s.name} اليوم` : lang === 'tr' ? `${s.name} güncel fiyatları` : lang === 'de' ? `Preise bei ${s.name} heute` : lang === 'fr' ? `Prix chez ${s.name} aujourd’hui` : lang === 'es' ? `Precios de ${s.name} hoy` : lang === 'ur' ? `آج ${s.name} کی قیمتیں` : lang === 'fa' ? `قیمت‌های امروز ${s.name}` : `${s.name} prices today`;
@@ -5398,14 +5741,15 @@ for (const lang of LANGS) {
             : lang === 'es' ? `Precios de estantería tal como ${s.name} los publica en la plataforma Market Fiyatı del Ministerio de Comercio, leídos el ${d}. No son ofertas de catálogo ni descuentos anunciados.` : lang === 'ur' ? `شیلف کی قیمتیں جیسے ${s.name} وزارت تجارت کے «Market Fiyatı» پلیٹ فارم پر شائع کرتا ہے، ${d} کو پڑھی گئیں۔ یہ کیٹلاگ آفر یا اعلان شدہ رعایت نہیں۔` : lang === 'fa' ? `قیمت‌های قفسه همان‌طور که ${s.name} در سامانه «Market Fiyatı» وزارت تجارت منتشر می‌کند، خوانده‌شده در ${d}. این‌ها پیشنهاد کاتالوگ یا تخفیف اعلام‌شده نیستند.` : `Shelf prices as ${s.name} publishes them on the Trade Ministry's Market Fiyatı platform, read on ${d}. These are not catalogue offers or advertised discounts.`;
       } else if (readAtOf(s.id)) {
         const d = fmtDate(String(readAtOf(s.id)).slice(0, 10), lang);
-        h1 = t.h1store(s.name);
+        readDay = d;
+        h1 = (STORE_CAT[lang] || STORE_CAT.en).h1(s.name);
         lead = lang === 'ar'
           ? `كل عروض ${s.name} كما قرأناها من كتالوج المتجر في ${d}. السعر هو ما كان معروضاً في تلك اللحظة، وليس سعر اليوم.`
           : lang === 'tr'
             ? `${s.name} fırsatlarının tamamı, kataloğundan ${d} tarihinde okunduğu gibi. Fiyat o an rafta görünen fiyattır, bugünün fiyatı değildir.`
             : lang === 'es' ? `Todas las ofertas de ${s.name} tal como las leímos del catálogo de la tienda el ${d}. El precio es el que mostraba la estantería entonces, no el de hoy.` : lang === 'ur' ? `${s.name} کی تمام آفرز جیسے ہم نے ${d} کو اسٹور کے کیٹلاگ سے پڑھیں۔ قیمت وہی ہے جو اُس وقت شیلف پر تھی، آج کی نہیں۔` : lang === 'fa' ? `همه پیشنهادهای ${s.name} همان‌طور که در ${d} از کاتالوگ فروشگاه خواندیم. قیمت همان چیزی است که آن لحظه روی قفسه بود، نه قیمت امروز.` : `Every ${s.name} offer as we read it from the store catalogue on ${d}. The price is what the shelf showed then, not today's price.`;
       } else {
-        h1 = t.h1store(s.name);
+        h1 = (STORE_CAT[lang] || STORE_CAT.en).h1(s.name);
         lead = lang === 'ar' ? `كل عروض ${s.name} من الكتالوج الرسمي، مع السعر قبل الخصم ونسبة التخفيض.` : lang === 'tr' ? `${s.name} kataloğundaki tüm fırsatlar; indirimli fiyat, eski fiyat ve indirim oranıyla.` : lang === 'de' ? `Alle Angebote von ${s.name} aus seinem eigenen Katalog, mit dem alten Preis und dem angezeigten Rabatt.` : lang === 'fr' ? `Toutes les offres de ${s.name} de son propre catalogue, avec l’ancien prix et la remise affichés.` : lang === 'es' ? `Todas las ofertas de ${s.name} de su propio catálogo, con el precio anterior y el descuento.` : lang === 'ur' ? `${s.name} کی تمام آفرز اُس کے اپنے کیٹلاگ سے، پہلی قیمت اور رعایت کے ساتھ۔` : lang === 'fa' ? `همه پیشنهادهای ${s.name} از کاتالوگ رسمی، با قیمت پیش از تخفیف و درصد تخفیف.` : `Every ${s.name} offer from its own catalogue, with the old price and the discount shown.`;
       }
       // The title and the description answer the brand query with the number it is
@@ -5415,8 +5759,16 @@ for (const lang of LANGS) {
       const countWord = isPriceStore
         ? (lang === 'ar' ? 'بسعر رف' : lang === 'tr' ? 'raf fiyatlı ürün' : lang === 'ru' ? 'с полочной ценой' : lang === 'de' ? 'mit Regalpreis' : lang === 'fr' ? 'avec prix en rayon' : lang === 'es' ? 'con precio de estantería' : lang === 'fa' ? 'با قیمت قفسه' : lang === 'ur' ? 'شیلف قیمت والی مصنوعات' : 'with a shelf price')
         : (lang === 'ar' ? 'منتج مخفض' : lang === 'tr' ? 'indirimli ürün' : lang === 'ru' ? 'товаров со скидкой' : lang === 'de' ? 'reduzierte Produkte' : lang === 'fr' ? 'produits en promotion' : lang === 'es' ? 'productos rebajados' : lang === 'fa' ? 'محصول تخفیف‌دار' : lang === 'ur' ? 'رعایتی مصنوعات' : 'discounted products');
-      title = `${h1} · ${countTR(nStore)} ${countWord} — ${BRAND[lang]}`;
-      desc = `${lead} ${countTR(nStore)} ${countWord}.`.slice(0, 300);
+      if (isPriceStore) {
+        // Shelf prices, not a catalogue: the count and the store's name are all this
+        // page can honestly promise.
+        title = `${h1} · ${countTR(nStore)} ${countWord} — ${BRAND[lang]}`;
+        desc = `${lead} ${countTR(nStore)} ${countWord}.`.slice(0, 300);
+      } else {
+        const sc = STORE_CAT[lang] || STORE_CAT.en;
+        title = sc.title(s.name, countTR(nStore));
+        desc = sc.desc(s.name, countTR(nStore), readDay).slice(0, 300);
+      }
     } else if (route.kind === 'cat') {
       const c = CAT_BY_SLUG[route.slug];
       scope = 'cat';
@@ -6650,6 +7002,7 @@ function FOOT_HTML(lang) {
     <div><h2>${esc(t.stores)}</h2><ul>${ACTIVE_STORES().filter((st) => st.group !== 'diverse').slice(0, 7).map((st) => `<li><a href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}">${esc(st.name)}</a></li>`).join('')}</ul>
       ${ACTIVE_STORES().some((st) => st.group === 'diverse') ? `<h2 class="foot__sub">${esc(lang === 'ar' ? 'متاجر متنوعة' : lang === 'tr' ? 'Diğer mağazalar' : lang === 'ru' ? 'Другие магазины' : lang === 'de' ? 'Andere Märkte' : lang === 'fr' ? 'Autres magasins' : lang === 'es' ? 'Otras tiendas' : lang === 'ur' ? 'دوسرے اسٹورز' : lang === 'fa' ? 'فروشگاه‌های دیگر' : 'Other shops')}</h2><ul>${ACTIVE_STORES().filter((st) => st.group === 'diverse').map((st) => `<li><a href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}">${esc(st.name)}</a></li>`).join('')}</ul>` : ''}</div>
     <div><h2>${esc(t.pages)}</h2><ul>
+      <li><a href="${esc(pathFor({ kind: 'aktuel' }, lang))}">${esc((AKTUEL_T[lang] || AKTUEL_T.en).nav)}</a></li>
       <li><a href="${esc(pathFor({ kind: 'best' }, lang))}">${esc(t.bestDeals)}</a></li>
       <li><a href="${esc(pathFor({ kind: 'monthly' }, lang))}">${esc(t.priceIndex)}</a></li>
       <li><a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a></li>
