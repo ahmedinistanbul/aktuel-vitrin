@@ -526,5 +526,25 @@
   "scope": "Üretici kataloğu: ürün sitemap'i (819 ürün) + her ürün sayfasının JSON-LD offers.price değeri; düz HTTP, tarayıcı yok, indirim filtresi yok",
   "group": "diverse",
   "note": "Registered 27 Dec 2026. Prices are the manufacturer's own list prices from each product page's JSON-LD; the sitemap lists 819 products, 783 answered with a price and 32 URLs answer 404 (products the sitemap still lists and the site no longer has)."
+ },
+ "arcelik": {
+  "name": "Arçelik",
+  "days": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "enabled": true,
+  "comparison": "read",
+  "file_fed": true,
+  "min_products": 10,
+  "source": "https://www.arcelik.com.tr/",
+  "scope": "Üretici kataloğu: ürün sitemap'i (5,560 ürün) + her ürün sayfasının JSON-LD offers.price değeri; tarayıcı başlıklarıyla düz HTTP (başlıksız istek 403), indirim filtresi yok",
+  "group": "diverse",
+  "note": "Registered 27 Dec 2026 with a partial read: 742 rows with a price from the first 3,350 of 5,560 sitemap products (391 appliances, 232 small appliances and other, 119 spare parts). The read stopped when the site answered 403, so the remaining 2,210 products are read tomorrow from offset 3350, 3 threads and a 0.5s pause; a second block waits a full day rather than retrying harder."
  }
 }
