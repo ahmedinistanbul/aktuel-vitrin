@@ -130,3 +130,4 @@
 {"at":"2026-12-27T06:51:37.343Z","key":"missing:teknosa:2026-12-27","subject":"Oferta: teknosa has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-27T06:51:37.450Z","key":"missing:vatan:2026-12-27","subject":"Oferta: vatan has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-27T06:51:37.567Z","key":"missing:a101:2026-12-27","subject":"Oferta: a101 has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-27T07:42:03.034Z","key":"stale:metro:2026-12-22","subject":"Oferta: metro prices are stale (2026-12-22 (5 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
