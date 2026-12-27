@@ -57,3 +57,4 @@
 {"at":"2026-12-27T06:37:52.071Z","live":24472,"untraced_active":0,"untraced_paused":0,"carried":397,"by_chain":{}}
 {"at":"2026-12-27T07:40:14.211Z","live":24472,"untraced_active":111,"untraced_paused":0,"carried":370,"by_chain":{"carrefoursa":35,"koctas":6,"a101":60,"teknosa":8,"yunus":2}}
 {"at":"2026-12-27T09:35:04.667Z","live":24712,"untraced_active":124,"untraced_paused":0,"carried":294,"by_chain":{"vatan":1,"karaca":123}}
+{"at":"2026-12-27T11:45:05.707Z","live":24712,"untraced_active":123,"untraced_paused":0,"carried":313,"by_chain":{"vatan":1,"karaca":122}}
