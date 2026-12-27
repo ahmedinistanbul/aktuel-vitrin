@@ -125,3 +125,8 @@
 {"at":"2026-12-27T06:28:42.601Z","key":"missing:watsons:2026-12-27","subject":"Oferta: watsons has no successful run today","result":"dry"}
 {"at":"2026-12-27T06:28:42.601Z","key":"missing:teknosa:2026-12-27","subject":"Oferta: teknosa has no successful run today","result":"dry"}
 {"at":"2026-12-27T06:28:42.601Z","key":"missing:vatan:2026-12-27","subject":"Oferta: vatan has no successful run today","result":"dry"}
+{"at":"2026-12-27T06:51:37.110Z","key":"missing:bim:2026-12-27","subject":"Oferta: BİM has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-27T06:51:37.237Z","key":"missing:hakmar:2026-12-27","subject":"Oferta: Hakmar has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-27T06:51:37.343Z","key":"missing:teknosa:2026-12-27","subject":"Oferta: teknosa has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-27T06:51:37.450Z","key":"missing:vatan:2026-12-27","subject":"Oferta: vatan has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-27T06:51:37.567Z","key":"missing:a101:2026-12-27","subject":"Oferta: a101 has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
