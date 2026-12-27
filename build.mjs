@@ -641,7 +641,7 @@ const T = {
     rubiStrip: 'ابنِ سلتك حسب ميزانيتك', rubiKicker: 'مساعد الميزانية',
     disclaimer: 'الأسعار والصور كما نشرتها المتاجر في كتالوجاتها الرسمية. قد تتغير الأسعار أو تنتهي الكميات داخل المتجر، فتحقّق من السعر عند الشراء. هذا الموقع غير تابع لأي من المتاجر ولا يمثلها.',
     sources: 'المصادر', sourcesNote: 'نقرأ صفحات الكتالوج الرسمية لكل متجر في الأيام التي ينشر فيها كتالوجه، باحترام قواعد الزحف، ونحتفظ برابط المنتج وتاريخ الكتالوج مع كل عرض.',
-    home: 'الرئيسية', stores: 'المتاجر', categories: 'الأقسام', footNote: 'أسعار بالليرة التركية (₺)',
+    home: 'الرئيسية', stores: 'المتاجر', storeN: 'متجراً', categories: 'الأقسام', footNote: 'أسعار بالليرة التركية (₺)',
     lastChecked: 'قُرئت من مواقع المتاجر',
   },
   en: {
@@ -726,7 +726,7 @@ const T = {
     rubiStrip: 'build a basket to your budget', rubiKicker: 'Budget assistant',
     disclaimer: 'Prices and images are as published by the stores in their own catalogues. Prices can change or sell out in store, so check the price at the till. This site is not affiliated with, or endorsed by, any store.',
     sources: 'Sources', sourcesNote: 'We read each store’s official catalogue pages on the days it publishes them, respecting their crawl rules, and keep the product link and catalogue date with every offer.',
-    home: 'Home', stores: 'Stores', categories: 'Categories', footNote: 'Prices in Turkish lira (₺)',
+    home: 'Home', stores: 'Stores', storeN: 'stores', categories: 'Categories', footNote: 'Prices in Turkish lira (₺)',
     lastChecked: 'Read from the stores’ own sites',
   },
   tr: {
@@ -811,7 +811,7 @@ const T = {
     rubiStrip: 'bütçene göre sepet kur', rubiKicker: 'Bütçe asistanı',
     disclaimer: 'Fiyatlar ve görseller marketlerin kendi kataloglarında yayınladığı gibidir. Fiyatlar değişebilir veya stok bitebilir; kasada kontrol edin. Bu site hiçbir markete bağlı değildir.',
     sources: 'Kaynaklar', sourcesNote: 'Her marketin resmî katalog sayfalarını kataloğunu yayımladığı günlerde, tarama kurallarına uyarak okuyoruz; her fırsatla birlikte ürün bağlantısını ve katalog tarihini saklıyoruz.',
-    home: 'Ana sayfa', stores: 'Marketler', categories: 'Kategoriler', footNote: 'Fiyatlar Türk lirası (₺)',
+    home: 'Ana sayfa', stores: 'Marketler', storeN: 'market', categories: 'Kategoriler', footNote: 'Fiyatlar Türk lirası (₺)',
     lastChecked: 'Marketlerin kendi sitelerinden okundu',
   },
 }
@@ -929,7 +929,7 @@ T.ru = {
  "sources": "Источники",
  "sourcesNote": "Мы читаем официальные страницы каталогов каждого магазина в дни их публикации, соблюдая правила обхода, и сохраняем ссылку на товар и дату каталога вместе с каждой акцией.",
  "home": "Главная",
- "stores": "Магазины",
+ "stores": "Магазины", "storeN": "магазинов",
  "categories": "Категории",
  "footNote": "Цены в турецких лирах (₺)",
  "lastChecked": "Прочитано с сайтов самих магазинов"
@@ -1018,7 +1018,7 @@ T.fa = {
   rubiStrip: 'سبدت را بر اساس بودجه‌ات بساز', rubiKicker: 'دستیار بودجه',
   disclaimer: 'قیمت‌ها و تصویرها همان‌طور است که فروشگاه‌ها در کاتالوگ‌های رسمی خود منتشر کرده‌اند. قیمت‌ها ممکن است تغییر کند یا موجودی در فروشگاه تمام شود، پس قیمت را هنگام خرید بررسی کنید. این سایت وابسته به هیچ فروشگاهی نیست و نماینده آن‌ها نیست.',
   sources: 'منابع', sourcesNote: 'صفحه‌های کاتالوگ رسمی هر فروشگاه را در روزهایی که کاتالوگش منتشر می‌شود و با رعایت قواعد خزش می‌خوانیم و پیوند محصول و تاریخ کاتالوگ را با هر پیشنهاد نگه می‌داریم.',
-  home: 'خانه', stores: 'فروشگاه‌ها', categories: 'دسته‌ها', footNote: 'قیمت‌ها به لیر ترکیه (₺)',
+  home: 'خانه', stores: 'فروشگاه‌ها', storeN: 'فروشگاه', categories: 'دسته‌ها', footNote: 'قیمت‌ها به لیر ترکیه (₺)',
   lastChecked: 'خوانده‌شده از سایت خود فروشگاه‌ها',
 };// Urdu. Written against the English map, key by key. Right-to-left like Arabic, but
 // with Latin digits: an Urdu reader here expects 2026, not ٢٠٢٦.
@@ -1104,7 +1104,7 @@ T.ur = {
   rubiStrip: 'اپنے بجٹ کے مطابق ٹوکری بنائیں', rubiKicker: 'بجٹ اسسٹنٹ',
   disclaimer: 'قیمتیں اور تصاویر ویسی ہی ہیں جیسے اسٹورز نے اپنے سرکاری کیٹلاگ میں شائع کیں۔ قیمتیں بدل سکتی ہیں یا اسٹور میں سامان ختم ہو سکتا ہے، اس لیے خریدتے وقت قیمت دیکھ لیں۔ یہ سائٹ کسی اسٹور سے وابستہ نہیں اور اُن کی نمائندہ نہیں۔',
   sources: 'ذرائع', sourcesNote: 'ہم ہر اسٹور کے سرکاری کیٹلاگ صفحات اُن دنوں پڑھتے ہیں جب وہ اپنا کیٹلاگ شائع کرتا ہے، اُن کے کرال قواعد کی پاسداری کرتے ہوئے، اور ہر آفر کے ساتھ پروڈکٹ کا لنک اور کیٹلاگ کی تاریخ رکھتے ہیں۔',
-  home: 'سرورق', stores: 'اسٹورز', categories: 'زمرے', footNote: 'قیمتیں ترکی لیرا (₺) میں',
+  home: 'سرورق', stores: 'اسٹورز', storeN: 'اسٹور', categories: 'زمرے', footNote: 'قیمتیں ترکی لیرا (₺) میں',
   lastChecked: 'اسٹورز کی اپنی ویب سائٹس سے پڑھا گیا',
 };
 // Spanish (Spain). Written against the English map, key by key, and checked against
@@ -1191,7 +1191,7 @@ T.es = {
   rubiStrip: 'arma una cesta según tu presupuesto', rubiKicker: 'Asistente de presupuesto',
   disclaimer: 'Los precios y las imágenes son los que las tiendas publicaron en sus propios catálogos. Los precios pueden cambiar o agotarse en tienda, así que compruebe el precio en caja. Este sitio no está afiliado ni respaldado por ninguna tienda.',
   sources: 'Fuentes', sourcesNote: 'Leemos las páginas de catálogo oficiales de cada tienda los días en que publica su catálogo, respetando sus normas de rastreo, y guardamos el enlace del producto y la fecha del catálogo con cada oferta.',
-  home: 'Inicio', stores: 'Tiendas', categories: 'Categorías', footNote: 'Precios en liras turcas (₺)',
+  home: 'Inicio', stores: 'Tiendas', storeN: 'tiendas', categories: 'Categorías', footNote: 'Precios en liras turcas (₺)',
   lastChecked: 'Leído de las webs de las propias tiendas',
 };
 T.fr = {
@@ -1309,7 +1309,7 @@ T.fr = {
   sources: 'Sources',
   sourcesNote: 'Nous lisons les pages de catalogue officielles de chaque magasin les jours où il les publie, dans le respect de ses règles de crawl, et conservons le lien du produit et la date du catalogue avec chaque offre.',
   home: 'Accueil',
-  stores: 'Magasins',
+  stores: 'Magasins', storeN: 'enseignes',
   categories: 'Catégories',
   footNote: 'Prix en livres turques (₺)',
   lastChecked: 'Lus sur les sites des magasins',
@@ -1429,7 +1429,7 @@ T.de = {
   sources: 'Quellen',
   sourcesNote: 'Wir lesen die offiziellen Katalogseiten jedes Markts an den Tagen, an denen er sie veröffentlicht, unter Beachtung der Crawl-Regeln, und bewahren zu jedem Angebot den Produktlink und das Katalogdatum auf.',
   home: 'Start',
-  stores: 'Märkte',
+  stores: 'Märkte', storeN: 'Märkte',
   categories: 'Kategorien',
   footNote: 'Preise in türkischen Lira (₺)',
   lastChecked: 'Gelesen auf den eigenen Seiten der Märkte',
@@ -2845,6 +2845,7 @@ const AKTUEL_READY = () => (data.sources || []).some((x) => x && (x.offers || 0)
 // size + category, and the type is required: without it "Eti 60 g" would put a biscuit
 // and a chocolate on the same page.
 let FIYAT_CACHE = null;
+const FIYAT_GENERIC = new Set(['gr', 'g', 'kg', 'ml', 'lt', 'l', 'adet', 'li', 'lu', 've', 'ile', 'paket', 'kutu', 'sise', 'pet', 'tane', 'turk', 'turkiye', 'x']);
 const fiyatGroups = () => {
   if (FIYAT_CACHE) return FIYAT_CACHE;
   const foldOf = (x) => String(x || '').toLocaleLowerCase('tr-TR').replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -2870,7 +2871,13 @@ const fiyatGroups = () => {
       const sz = sizeKey(o);
       const brand = foldOf(o.brand);
       if (!sz || !brand) continue;
-      const k = brand + '|' + sz.u + sz.v + '|' + String(o.category || '');
+      // The words that tell two products of the same brand and size apart: everything in
+      // the title except the brand, the type word, the size and the pack words. "Eti 60 g
+      // çikolata" is not one product - sütlü, bitter and fıstıklı are three, and a page
+      // that compares them is a page that lies.
+      const brandToks = new Set(brand.split(' '));
+      const variant = [...new Set(foldOf(o.title).split(' ').filter((w) => w && !brandToks.has(w) && w !== t.slug && !FIYAT_GENERIC.has(w) && !/^\d+$/.test(w)))].sort().join('+');
+      const k = brand + '|' + sz.u + sz.v + '|' + String(o.category || '') + '|' + variant;
       if (!byKey.has(k)) byKey.set(k, { brand, size: sz, cat: o.category || '', offers: [] });
       byKey.get(k).offers.push(o);
     }
@@ -3385,7 +3392,7 @@ ${NAV_TOGGLE(lang)}</div></header>`}
     <div>
       <div class="kicker">${esc(t.readLine.replace('{d}', readDate))}</div>
       <h1 class="h1">${esc(h1)}</h1>
-      <div class="meta"><span><b class="num">${countTR(scope === 'best' ? bestRowCount() : (scope === 'stores' || scope === 'compareHub' ? data.offers.length : (allOffers || offers).length))}</b> ${esc(t.offers)}</span>${scope === 'store' ? `<span><b class="num">${countTR(topCats.length)}</b> ${esc(t.categories)}</span>` : scope === 'cat' || scope === 'search' ? '' : `<span><b class="num">${countTR(ACTIVE_STORES().length)}</b> ${esc(t.stores)}</span>`}<span class="week-m">${esc(updatedLabel(lang))}</span><i class="dot"></i></div>
+      <div class="meta"><span><b class="num">${countTR(scope === 'best' ? bestRowCount() : (scope === 'stores' || scope === 'compareHub' ? data.offers.length : (allOffers || offers).length))}</b> ${esc(t.offers)}</span>${scope === 'store' ? `<span><b class="num">${countTR(topCats.length)}</b> ${esc(t.categories)}</span>` : scope === 'cat' || scope === 'search' ? '' : `<span><b class="num">${countTR(ACTIVE_STORES().length)}</b> ${esc(t.storeN || t.stores)}</span>`}<span class="week-m">${esc(updatedLabel(lang))}</span><i class="dot"></i></div>
     </div>
     <form class="search" role="search" action="${esc(pathFor({ kind: 'searchIndex' }, lang))}" method="get">
       <span class="search__ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
@@ -5858,17 +5865,19 @@ for (const lang of LANGS) {
       lead = ft.lead(n);
       const unitOf = (o) => (o.unit_price && Number(o.unit_price.value) > 0
         ? `${money(Number(o.unit_price.value), lang)} / ${esc(String(o.unit_price.unit || ''))}` : '—');
+      // One card per chain, not a four-column table: at 390px the table wrapped every
+      // store name and pushed the cheapest badge into the price cell.
       const rows = rowsIn.map((o, i) => {
         const sm = storeMeta(o.store);
         const price = money(Number(o.price), lang);
         const badge = i === 0 ? ` <span class="badge-cheap">${esc(ft.cheapest)}</span>` : '';
-        return `<tr${i === 0 ? ' class="cheap"' : ''}><td><a href="${esc(pathFor({ kind: 'store', store: o.store }, lang))}"><b>${esc(sm.name)}</b></a></td><td>${esc(String(o.title || ''))}</td><td class="num">${esc(price)}${badge}</td><td class="num">${unitOf(o)}</td></tr>`;
+        return `<li${i === 0 ? ' class="cheap"' : ''}><a href="${esc(pathFor({ kind: 'store', store: o.store }, lang))}"><b>${esc(sm.name)}</b><span class="n">${esc(price)}${badge}</span></a><p>${esc(String(o.title || ''))} · ${unitOf(o)}</p></li>`;
       }).join('');
       const lo = money(Number(rowsIn[0].price), lang);
       const hi = money(Number(rowsIn[n - 1].price), lang);
       const diff = money(Number(rowsIn[n - 1].price) - Number(rowsIn[0].price), lang);
       body = `<p class="lead">${esc(lead)}</p>`
-        + `<table class="qatable"><thead><tr><th>${esc(ft.cols[0])}</th><th>${esc(ft.cols[1])}</th><th>${esc(ft.cols[2])}</th><th>${esc(ft.cols[3])}</th></tr></thead><tbody>${rows}</tbody></table>`
+        + `<ul class="store-list fiyat-list">${rows}</ul>`
         + `<p class="small">${esc(ft.range(lo, hi, diff))}</p>`;
     } else if (route.kind === 'cheapest') {
       // Cheapest chain per aisle, compared on the unit price and on one basis at a time.

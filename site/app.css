@@ -1146,3 +1146,12 @@ body:has(.nav.open) .rubi-fab{opacity:0;pointer-events:none}
 .store-list a .n{font-weight:600;color:var(--n-5);font-size:var(--t-sm);font-variant-numeric:tabular-nums}
 .store-list p{margin:6px 0 0;font-size:var(--t-sm);color:var(--n-5);line-height:1.45}
 @media (max-width:520px){.store-list{grid-template-columns:1fr}}
+
+/* A count that does not fit its line wraps instead of clipping: at 390px the home page
+   read "Tüm fırsatlar 25.2..." with the rest of the number off-screen. */
+.shead{flex-wrap:wrap}
+.shead__count{white-space:normal}
+/* The price page's per-store cards: store and price on one line, the product and its
+   unit price under it, so nothing wraps inside a four-column table on a phone. */
+.fiyat-list li.cheap{border-color:var(--accent,#12805a);box-shadow:0 0 0 1px var(--accent,#12805a) inset}
+.fiyat-list .badge-cheap{display:inline-block;margin-inline-start:6px;padding:1px 7px;border-radius:999px;background:#e7f6ee;color:#0f6b4a;font-size:var(--t-xs,11px);font-weight:700;vertical-align:middle}
