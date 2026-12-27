@@ -45,6 +45,18 @@ export function crossKey(o) {
   return brand + '|' + core + '|' + sizeKey;
 }
 
+// The same product line, without the pack size: brand plus the title with the size words
+// stripped. crossKey() answers "is this the same pack"; this answers "is this the same
+// thing in another pack", which is what a cheaper alternative in the same store is. The
+// normalisation is shared with crossKey so the two cannot drift apart.
+export function sameLineKey(o) {
+  const brand = crossNorm(o && o.brand).replace(/ /g, '');
+  const core = crossNorm(o && o.title).replace(CROSS_SIZE_RE, ' ').split(' ')
+    .filter((w) => w && !CROSS_STOP.has(w)).join(' ');
+  if (core.replace(/ /g, '').length < 4) return '';
+  return brand + '|' + core;
+}
+
 export function groupSameProduct(offers) {
   const m = new Map();
   for (const o of offers) {

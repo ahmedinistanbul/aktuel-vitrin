@@ -22,7 +22,7 @@ import { dedupeSitemapBlocks } from './scripts/sitemap-urls.mjs';
 import { lastReadAt } from './scripts/storepage.mjs';
 import { buildPriceHistory, deltaFor } from './scripts/pricehistory.mjs';
 import { enrich as enrichOfferRows } from './scripts/offerextras.mjs';
-import { perUnitOf, sameProductElsewhere as sameProductIn } from './scripts/unitprice.mjs';
+import { perUnitOf, sameProductElsewhere as sameProductIn, sameLineKey } from './scripts/unitprice.mjs';
 import { topTerms, termSlug } from './scripts/searchterms.mjs';
 import { CATEGORIES, CAT_BY_SLUG, normalizeCategory } from './pipeline/taxonomy.mjs';
 import { chunkRow } from './pipeline/chunkrow.mjs';
@@ -5290,6 +5290,32 @@ try {
     const sorted = [...arr].sort((a, b) => a - b);
     storeDiscMedian.set(st, sorted[Math.floor(sorted.length / 2)]);
   }
+  // A cheaper alternative in the same store: same brand and same product line, a
+  // different (smaller or cheaper) pack, at a price actually below this one. The key is
+  // the shared normalisation from scripts/unitprice.mjs, so "same product" means what it
+  // means everywhere else on the site; where the key is empty the sentence never appears.
+  const linePrices = new Map();
+  for (const o of data.offers) {
+    const p = Number(o.price);
+    if (!(p > 0)) continue;
+    const k = sameLineKey(o);
+    if (!k) continue;
+    const kk = o.store + '|' + k;
+    if (!linePrices.has(kk)) linePrices.set(kk, []);
+    linePrices.get(kk).push(p);
+  }
+  for (const arr of linePrices.values()) arr.sort((a, b) => a - b);
+  const cheaperAlt = (o) => {
+    const k = sameLineKey(o);
+    const p = Number(o.price);
+    if (!k || !(p > 0)) return null;
+    const arr = linePrices.get(o.store + '|' + k);
+    if (!arr || arr.length < 2) return null;
+    // The cheapest pack of the same line below this price. Equal prices are not cheaper.
+    let best = null;
+    for (const x of arr) { if (x < p) { best = x; break; } }
+    return best == null ? null : { price: best, count: arr.length };
+  };
   const cheaperIn = (o) => {
     const arr = catPrices.get(o.store + '|' + o.category);
     const p = Number(o.price);
@@ -5316,6 +5342,7 @@ try {
       const others = group ? (groupRows.get(group) || []).filter((x) => x.store !== o.store && Number(x.price) > 0) : [];
       const med = catMedian.get(o.category);
       const ch = cheaperIn(o);
+      const ca = cheaperAlt(o);
       const t = offerText(o, {
         lang,
         storeName: (storeNames[o.store] && storeNames[o.store].name) || o.store,
@@ -5335,6 +5362,8 @@ try {
         cheaperInCat: ch ? ch.cheaper : null,
         catSize: ch ? ch.size : null,
         storeDiscMedian: storeDiscMedian.has(o.store) ? storeDiscMedian.get(o.store) : null,
+        altSamePrice: ca ? ca.price : null,
+        altSameCount: ca ? ca.count : null,
       });
       if (!t.paragraphs.length) continue;
       if (!perShard.has(n)) perShard.set(n, {});

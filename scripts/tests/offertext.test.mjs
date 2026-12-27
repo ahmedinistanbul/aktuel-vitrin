@@ -2,6 +2,7 @@
 // sentence - never an invented one. These checks pin both halves.
 import { readFileSync } from 'node:fs';
 import { offerText, offerSentences, TEXTLANGS } from '../../pipeline/offertext.mjs';
+import { sameLineKey } from '../../scripts/unitprice.mjs';
 
 let failures = 0;
 let checks = 0;
@@ -148,6 +149,34 @@ for (const lang of TEXTLANGS) {
   ok(below.keys.includes('disc'), `${lang}: a real gap below the median still speaks`);
   ok(!/above|üzerinde|أعلى|выше|über|au-dessus|encima|بالاتر|زیادہ/i.test(below.paragraphs[below.keys.indexOf('disc')]) || lang === 'ar',
     `${lang}: and says below, not above`);
+}
+
+// The cheaper alternative in the same store, added 27 Dec with the owner's two
+// conditions: the match is the same brand and the same product line (the shared
+// sameLineKey, not a name that looks alike), and the price must really be lower.
+ok(sameLineKey({ brand: 'Isana', title: 'Isana Saç Bakım Kürü Argan Yağı 25 ml' })
+  === sameLineKey({ brand: 'Isana', title: 'Isana Saç Bakım Kürü Argan Yağı 100 ml' }),
+  'two packs of one product line share a key');
+ok(sameLineKey({ brand: 'Isana', title: 'Isana Saç Bakım Kürü Argan Yağı 25 ml' })
+  !== sameLineKey({ brand: 'Bioxcin', title: 'Bioxcin Saç Bakım Kürü Argan Yağı 25 ml' }),
+  'another brand is another line');
+ok(sameLineKey({ brand: '', title: 'Süt' }) === '', 'a title too short to identify says nothing');
+ok(sameLineKey({ brand: 'Pınar', title: 'Süt 1 L' }) === sameLineKey({ brand: 'Pınar', title: 'Süt 2 L' }),
+  'the pack size is not part of the line');
+
+for (const lang of TEXTLANGS) {
+  const alt = offerText(full, { ...fullCtx, altSamePrice: 89, altSameCount: 4, lang });
+  ok(alt.keys.includes('altsame'), `${lang}: a cheaper pack of the same line gets a sentence`);
+  const altPara = alt.paragraphs[alt.keys.indexOf('altsame')];
+  ok(/89/.test(altPara), `${lang}: the cheaper price is stated`);
+  ok(/33/.test(altPara), `${lang}: and the difference, counted not rounded`);
+
+  const higher = offerText(full, { ...fullCtx, altSamePrice: 150, altSameCount: 4, lang });
+  ok(!higher.keys.includes('altsame'), `${lang}: a dearer pack is not an alternative`);
+  const equal = offerText(full, { ...fullCtx, altSamePrice: 122, altSameCount: 4, lang });
+  ok(!equal.keys.includes('altsame'), `${lang}: an equal price is not cheaper`);
+  const none = offerText(full, { ...fullCtx, lang });
+  ok(!none.keys.includes('altsame'), `${lang}: no match, no sentence`);
 }
 
 // A language with no pack is not a half-translated page: the generator falls back to

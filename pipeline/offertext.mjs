@@ -357,6 +357,11 @@ const PACK = {
       // anything, so no page claims a position built on four products.
       rank: (v) => `في نفس المتجر، قسم ${v.cat}، فيه ${v.cheaper} منتج أرخص من السعر ده من إجمالي ${v.inCat}.`,
       disc: (v) => `الخصم ده ${v.discAbove ? 'أعلى' : 'أقل'} من وسيط خصومات نفس المتجر، ${v.discMedian}%.`,
+      // A cheaper pack of the same product line in the same store. The match is the
+      // shared sameLineKey() from scripts/unitprice.mjs - same brand, same title with the
+      // size words stripped - and the price must be actually lower, so a near-name is not
+      // an alternative and a higher price is not a saving.
+      altsame: (v) => `نفس المنتج موجود في نفس المتجر بعبوة أرخص: ${v.altMoney}، أي أقل بـ${v.altGap}.`,
     },
   },
   tr: {
@@ -387,6 +392,7 @@ const PACK = {
       valid: (v) => `Fiyat ${v.store} kataloğunda ${v.validDay} tarihine kadar geçerli.`,
       rank: (v) => `Aynı mağazada ${v.cat} kategorisinde bu fiyattan daha ucuz ${v.cheaper} ürün var, toplam ${v.inCat} ürün içinde.`,
       disc: (v) => `Bu indirim, aynı mağazadaki indirimlerin medyanı olan %${v.discMedian} ${v.discAbove ? 'üzerinde' : 'altında'}.`,
+      altsame: (v) => `Aynı mağazada aynı üründen daha ucuz bir paket var: ${v.altMoney}, ${v.altGap} daha az.`,
     },
   },
   en: {
@@ -413,6 +419,7 @@ const PACK = {
       valid: (v) => `The price holds in the ${v.store} catalogue until ${v.validDay}.`,
       rank: (v) => `In the same store's ${v.cat} there are ${v.cheaper} products cheaper than this, out of ${v.inCat}.`,
       disc: (v) => `That discount is ${v.discAbove ? 'above' : 'below'} the median discount in the same store, ${v.discMedian}%.`,
+      altsame: (v) => `The same product comes in a cheaper pack in this store: ${v.altMoney}, ${v.altGap} less.`,
     },
   },
   ru: {
@@ -443,6 +450,7 @@ const PACK = {
       valid: (v) => `Цена действует в каталоге ${v.store} до ${v.validDay}.`,
       rank: (v) => `В том же магазине, категория «${v.cat}»: ${v.cheaper} товаров дешевле этого, всего ${v.inCat}.`,
       disc: (v) => `Скидка ${v.discAbove ? 'выше' : 'ниже'} медианы скидок этого магазина (${v.discMedian}%).`,
+      altsame: (v) => `Тот же товар в этом магазине есть в более дешёвой упаковке: ${v.altMoney}, на ${v.altGap} меньше.`,
     },
   },
   de: {
@@ -469,6 +477,7 @@ const PACK = {
       valid: (v) => `Der Preis gilt im Katalog von ${v.store} bis ${v.validDay}.`,
       rank: (v) => `Im selben Markt, Kategorie „${v.cat}“: ${v.cheaper} Produkte günstiger als dieses, insgesamt ${v.inCat}.`,
       disc: (v) => `Der Rabatt liegt ${v.discAbove ? 'über' : 'unter'} dem Median der Rabatte im selben Markt (${v.discMedian}%).`,
+      altsame: (v) => `Dasselbe Produkt gibt es im selben Markt in einer günstigeren Packung: ${v.altMoney}, ${v.altGap} weniger.`,
     },
   },
   fr: {
@@ -495,6 +504,7 @@ const PACK = {
       valid: (v) => `Le prix est valable dans le catalogue ${v.store} jusqu'au ${v.validDay}.`,
       rank: (v) => `Dans le même magasin, catégorie « ${v.cat} » : ${v.cheaper} produits moins chers que celui-ci, sur ${v.inCat}.`,
       disc: (v) => `Cette remise est ${v.discAbove ? 'au-dessus' : 'en dessous'} de la remise médiane du même magasin (${v.discMedian}%).`,
+      altsame: (v) => `Le même produit existe dans ce magasin en paquet moins cher : ${v.altMoney}, ${v.altGap} de moins.`,
     },
   },
   es: {
@@ -521,6 +531,7 @@ const PACK = {
       valid: (v) => `El precio es válido en el catálogo de ${v.store} hasta el ${v.validDay}.`,
       rank: (v) => `En la misma tienda, ${v.cat}: ${v.cheaper} productos más baratos que este, de ${v.inCat}.`,
       disc: (v) => `Ese descuento está ${v.discAbove ? 'por encima' : 'por debajo'} de la mediana de descuentos de la misma tienda (${v.discMedian}%).`,
+      altsame: (v) => `El mismo producto tiene un paquete más barato en esta tienda: ${v.altMoney}, ${v.altGap} menos.`,
     },
   },
   fa: {
@@ -547,6 +558,7 @@ const PACK = {
       valid: (v) => `قیمت در کاتالوگ ${v.store} تا ${v.validDay} معتبر است.`,
       rank: (v) => `در همان فروشگاه، دسته «${v.cat}»: ${v.cheaper} محصول ارزان‌تر از این، از مجموع ${v.inCat}.`,
       disc: (v) => `این تخفیف ${v.discAbove ? 'بالاتر' : 'پایین‌تر'} از میانه تخفیف‌های همین فروشگاه (${v.discMedian}%) است.`,
+      altsame: (v) => `همین محصول در همین فروشگاه بسته ارزان‌تری دارد: ${v.altMoney}، ${v.altGap} کمتر.`,
     },
   },
   ur: {
@@ -573,6 +585,7 @@ const PACK = {
       valid: (v) => `قیمت ${v.store} کے کیٹلاگ میں ${v.validDay} تک لاگو ہے۔`,
       rank: (v) => `اسی اسٹور میں «${v.cat}»: اس قیمت سے ${v.cheaper} مصنوعات سستے، کل ${v.inCat} میں۔`,
       disc: (v) => `یہ کٹوتی اسی اسٹور کی کٹوتیوں کے وسط (${v.discMedian}%) سے ${v.discAbove ? 'زیادہ' : 'کم'} ہے۔`,
+      altsame: (v) => `یہی پروڈکٹ اسی اسٹور میں سستے پیک میں بھی ہے: ${v.altMoney}، ${v.altGap} کم۔`,
     },
   },
 };
@@ -615,6 +628,9 @@ export function offerSentences(o, ctx = {}) {
     inCat: n(ctx.catSize),
     discMedian: ctx.storeDiscMedian == null ? null : num(ctx.storeDiscMedian),
     discAbove: ctx.storeDiscMedian != null && disc != null ? disc > ctx.storeDiscMedian : null,
+    // The cheaper pack of the same line, only when it is really cheaper.
+    altMoney: n(ctx.altSamePrice) ? P.money(ctx.altSamePrice) : null,
+    altGap: n(ctx.altSamePrice) && price ? P.money(price - Number(ctx.altSamePrice)) : null,
   };
 
   if (price) add('price', P.s.price(v));
@@ -675,6 +691,9 @@ export function offerSentences(o, ctx = {}) {
   // The comparison uses the unrounded median and only speaks when the gap is at least a
   // point, so the one-decimal number written on the page cannot make the claim false.
   if (v.discMedian && v.discAbove !== null && disc != null && Math.abs(disc - ctx.storeDiscMedian) >= 1) add('disc', P.s.disc(v));
+  // Only a pack that costs less is an alternative worth naming, and only when the shared
+  // line key matched: no key means no sentence, never a guess at a similar name.
+  if (v.altMoney && v.altGap && n(ctx.altSamePrice) < price) add('altsame', P.s.altsame(v));
   if (ctx.brandCount && brand && ctx.brandCount > 1) add('brand', P.s.brand({ ...v, brandCount: ctx.brandCount }));
   if (ctx.audience) {
     const line = (P.audiencePrefix || '') + ctx.audience;
