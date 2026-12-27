@@ -3031,6 +3031,21 @@ function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead
   const moreNext = route.kind === 'page' ? route.n + 1 : 2;
   const moreRoute = moreTotal > (moreNext - 1) * PER_PAGE
     ? { kind: 'page', base: moreBase, store: route.store, slug: route.slug, n: moreNext } : null;
+  // Pagination is a chain a crawler walks by links, and it was one hop long: page 1 named
+  // page 2 and page 2 named nothing, so karaca's 104 pages of offers were 200s that no
+  // link and no sitemap entry reached - 2,480 offer pages, 10% of the catalogue, with no
+  // inbound link at all. Every numbered page now names the page before it and the page
+  // after it in the head, in both directions, and the body's "more" control keeps its own
+  // link. The sitemap is untouched.
+  const pageOf = (n) => ({ kind: 'page', base: moreBase, store: route.store, slug: route.slug, n });
+  const pageTotal = moreBase === 'home' ? pageCountOf(data.offers.length)
+    : moreBase === 'store' ? pageCountOf(moreTotal)
+      : moreBase === 'cat' ? pageCountOf(moreTotal) : 0;
+  const pagerLinks = route.kind !== 'page' ? ''
+    : [
+      route.n > 1 ? `<link rel="prev" href="${esc(SITE + pathFor(pageOf(route.n - 1), lang))}">` : '',
+      route.n < pageTotal ? `<link rel="next" href="${esc(SITE + pathFor(pageOf(route.n + 1), lang))}">` : '',
+    ].filter(Boolean).join('\n');
   const slim = (o) => {
     const out = {};
     for (const k of CLIENT_FIELDS) if (o[k] !== undefined && o[k] !== null) out[k] = o[k];
@@ -3107,6 +3122,7 @@ const EMPTY_STORE_PAGE = isEmptyStorePage(route, offers, BLOCKED_PAGE);
 <meta name="description" content="${esc(desc)}">
 ${route.kind === 'search' || route.kind === 'searchIndex' || EMPTY_STORE_PAGE ? '<meta name="robots" content="noindex,follow">' : ''}
 <link rel="canonical" href="${esc(url(route, lang))}">
+${pagerLinks}
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#103d2c">
 ${alts}

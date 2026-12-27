@@ -90,6 +90,11 @@ jobs:
       - name: Discount filter tests
         run: node scripts/tests/discfilter.test.mjs
 
+      # Pagination is a chain a crawler walks: every numbered page names the one before
+      # it and the one after it, or the pages past the second are never reached.
+      - name: Pagination link tests
+        run: node scripts/tests/pager.test.mjs
+
       # The sitemap dedupe at the size it runs: a spread of 197,579 blocks is a stack the
       # engine will not hold, and that took a real run down after every gate had passed.
       - name: Sitemap dedupe tests
