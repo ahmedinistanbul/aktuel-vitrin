@@ -5223,6 +5223,11 @@ const shardRows = enrichOfferRows(data.offers, { history: PRICE_FILES, today: PR
     const t = TYPE_OF.get(k);
     if (t) { r.t = t; typed++; }
     if (BAD_PIC.has(k)) { r.image = null; unpictured++; }
+    // Vatan's CDN answers a bot challenge to every visitor, so a shard that carries the
+    // chain's own URL gives the edge page a picture that never loads. The bytes are here
+    // (data/vatan-images.json, captured through a browser); point the row at the local
+    // file, the way imgOf() already does for the built pages.
+    if (r.store === 'vatan') { const local = VATAN_FILE(r.image); if (local) r.image = local; }
   }
   console.log(`similar: ${typed} of ${shardRows.rows.length} rows carry a product type, ${unpictured} row(s) lose a substituted picture`);
 }
