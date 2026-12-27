@@ -11,7 +11,7 @@ import { MF_CAT as MFCATS } from './pipeline/mfcats.mjs';
 import { largeImage, chainMaxWidth } from './pipeline/images.mjs';
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, rmSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
 import { fixBrandUnit, fixDiscount, brandFromTitle, brandKey } from './scripts/ingest/rowrules.mjs';
-import { offerText } from './pipeline/offertext.mjs';
+import { offerText, TEXTLANGS } from './pipeline/offertext.mjs';
 import { parseSize, unitPrice } from './pipeline/size.mjs';
 import { freshnessFromDisk } from './scripts/ingest/freshness.mjs';
 import { buildCompareRedirects, compareRedirectRules } from './scripts/compare-redirects.mjs';
@@ -5231,8 +5231,9 @@ console.log(`offer extras: ${shardRows.withHist} rows with price history, ${shar
 execFileSync('node', ['scripts/shards.mjs', 'dist/data/shards', 'dist/data/shard-rows.json'], { stdio: 'inherit' });
 // The words on an offer page, written beside the shards instead of inside them: a shard
 // is cut to 120 KB so a Function can parse one per request, and half a kilobyte of prose
-// per row would double it. Each shard gets its own text file, fetched only when an offer
-// page is rendered from that shard.
+// per row would double it. Each shard gets one text file per language, fetched only when
+// an offer page in that language is rendered from that shard. The pack decides: a
+// language with no pack writes nothing and its pages keep the short sentence they have.
 try {
   const shardIndex = JSON.parse(readFileSync('dist/data/shards/index.json', 'utf8'));
   const cmp = (() => { try { return JSON.parse(readFileSync('data/compare-keys.json', 'utf8')); } catch (e) { return {}; } })();
@@ -5267,32 +5268,37 @@ try {
     hist.get(id).push({ date: r.day || f.day || '', price: Number(r.price) });
   }
   const storeNames = (() => { try { return JSON.parse(readFileSync('data/chains.json', 'utf8')); } catch (e) { return {}; } })();
-  const perShard = new Map();
-  let written = 0; let words = 0;
-  for (const o of data.offers) {
-    const n = shardIndex[String(o.id)];
-    if (n == null) continue;
-    const group = idGroup.get(String(o.id));
-    const others = group ? (groupRows.get(group) || []).filter((x) => x.store !== o.store && Number(x.price) > 0) : [];
-    const med = catMedian.get(o.category);
-    const t = offerText(o, {
-      storeName: (storeNames[o.store] && storeNames[o.store].name) || o.store,
-      catName: null,
-      otherChains: others.map((x) => ({ store: (storeNames[x.store] && storeNames[x.store].name) || x.store, price: Number(x.price) })),
-      othersCount: others.length,
-      history: hist.get(String(o.id)) || [],
-      catMedianUnit: med && (!o.unit_price || med.unit === o.unit_price.unit) ? med.value : null,
-      brandCount: o.brand ? (byBrand.get(o.store + '|' + o.brand) || 0) : 0,
-      catCount: byStore.get(o.store) || 0,
-      readDate: o.read_at || data.generated_at,
-    });
-    if (!t.paragraphs.length) continue;
-    if (!perShard.has(n)) perShard.set(n, {});
-    perShard.get(n)[String(o.id)] = t.paragraphs;
-    written++; words += t.words;
+  const langs = TEXTLANGS.filter((l) => ONLY.includes(l));
+  if (!langs.length) console.log(`offer text: no pack in this pass (PAGES=${ONLY.join(',')})`);
+  for (const lang of langs) {
+    const perShard = new Map();
+    let written = 0; let words = 0;
+    for (const o of data.offers) {
+      const n = shardIndex[String(o.id)];
+      if (n == null) continue;
+      const group = idGroup.get(String(o.id));
+      const others = group ? (groupRows.get(group) || []).filter((x) => x.store !== o.store && Number(x.price) > 0) : [];
+      const med = catMedian.get(o.category);
+      const t = offerText(o, {
+        lang,
+        storeName: (storeNames[o.store] && storeNames[o.store].name) || o.store,
+        catName: null,
+        otherChains: others.map((x) => ({ store: (storeNames[x.store] && storeNames[x.store].name) || x.store, price: Number(x.price) })),
+        othersCount: others.length,
+        history: hist.get(String(o.id)) || [],
+        catMedianUnit: med && (!o.unit_price || med.unit === o.unit_price.unit) ? med.value : null,
+        brandCount: o.brand ? (byBrand.get(o.store + '|' + o.brand) || 0) : 0,
+        catCount: byStore.get(o.store) || 0,
+        readDate: o.read_at || data.generated_at,
+      });
+      if (!t.paragraphs.length) continue;
+      if (!perShard.has(n)) perShard.set(n, {});
+      perShard.get(n)[String(o.id)] = t.paragraphs;
+      written++; words += t.words;
+    }
+    for (const [n, map] of perShard) writeFileSync(`dist/data/offertext-${lang}-${n}.json`, JSON.stringify(map));
+    console.log(`offer text (${lang}): ${written} rows across ${perShard.size} shard file(s), ${Math.round(words / Math.max(1, written))} words on average`);
   }
-  for (const [n, map] of perShard) writeFileSync(`dist/data/offertext-${n}.json`, JSON.stringify(map));
-  console.log(`offer text: ${written} rows across ${perShard.size} shard file(s), ${Math.round(words / Math.max(1, written))} words on average`);
 } catch (e) {
   // Text is an addition to the page, not a reason to fail a build.
   console.log('offer text: skipped (' + (e && e.message) + ')');

@@ -1,10 +1,11 @@
 // The offer text is built from fields we hold, and a missing field means a missing
 // sentence - never an invented one. These checks pin both halves.
 import { readFileSync } from 'node:fs';
-import { offerText, offerSentences } from '../../pipeline/offertext.mjs';
+import { offerText, offerSentences, TEXTLANGS } from '../../pipeline/offertext.mjs';
 
 let failures = 0;
-const ok = (c, m) => { if (!c) { failures++; console.error('FAIL ' + m); } };
+let checks = 0;
+const ok = (c, m) => { checks++; if (!c) { failures++; console.error('FAIL ' + m); } };
 
 const rich = {
   id: 'x-1', title: 'Süt 1 L', brand: 'Pınar', unit: '1 L', price: 30, old_price: 40,
@@ -46,16 +47,60 @@ ok(!a.missing.includes('compare'), 'the rich page reports its comparison');
 // including the two shapes that must stay harmless - no file at all, and a language the
 // text was not written in.
 const proto = readFileSync(new URL('../../functions/_proto.js', import.meta.url), 'utf8');
-ok(proto.includes('`/data/offertext-${shardNo}.json`'), 'the page reads the text shard');
-ok(/lang === 'ar'[\s\S]{0,120}offertext-/.test(proto), 'and shows it on Arabic only, where it was written');
+ok(proto.includes('`/data/offertext-${lang}-${shardNo}.json`'), 'the page reads the text shard for its language');
+ok(/TEXT_LANGS\.includes\(lang\)/.test(proto), 'and only for a language that has a pack');
 ok(proto.includes('|| {})[String(id)] || [])'), 'a missing file is an empty list, not a throw');
 ok(proto.includes('<section class="pv-text">'), 'the section is rendered from those paragraphs');
 ok(proto.includes('.pv-text p{'), 'and has its own styles');
 
 const build = readFileSync(new URL('../../build.mjs', import.meta.url), 'utf8');
-ok(build.includes("import { offerText } from './pipeline/offertext.mjs';"), 'the build imports the generator');
-ok(build.includes('dist/data/offertext-${n}.json'), 'it writes one file per shard');
+ok(build.includes("import { offerText, TEXTLANGS } from './pipeline/offertext.mjs';"), 'the build imports the generator and its pack list');
+ok(build.includes('dist/data/offertext-${lang}-${n}.json'), 'it writes one file per language and shard');
 ok(/catch \(e\) \{\n  \/\/ Text is an addition to the page, not a reason to fail a build\./.test(build), 'a text failure is not a build failure');
 
+// The page keeps its own copy of the language list because the Functions bundle cannot
+// import out of functions/. A pack added on one side and not the other is a language
+// whose pages never show their text, so the two lists are compared here.
+const pageLangs = (proto.match(/const TEXT_LANGS = \[([^\]]*)\]/) || [])[1];
+ok(pageLangs, 'the page declares the languages that have a pack');
+ok(JSON.stringify(pageLangs.split(',').map((x) => x.trim().replace(/'/g, '')).filter(Boolean)), JSON.stringify(TEXTLANGS),
+  'the page list and the generator list are the same');
+
+// Every pack, on the same offer: the same facts, in that language's own words.
+const full = {
+  id: 'x-3', title: 'Isana Saç Bakım Kürü Argan Yağı 25 ml', brand: 'Isana', unit: '25 ml',
+  price: 122, old_price: 160, discount_pct: 24, category: 'personal-care', store: 'rossmann',
+  unit_price: { value: 488, unit: '100ml' },
+};
+const fullCtx = {
+  storeName: 'Rossmann', readDate: '2026-12-26',
+  otherChains: [{ store: 'Gratis', price: 149 }], othersCount: 1,
+  history: [{ date: '2026-12-20', price: 135 }, { date: '2026-12-24', price: 130 }],
+  catMedianUnit: 230, brandCount: 103,
+};
+const ARABIC = /[\u0600-\u06FF]/;
+for (const lang of TEXTLANGS) {
+  const one = offerText(full, { ...fullCtx, lang });
+  const text = one.paragraphs.join(' ');
+  ok(one.lang === lang, `${lang}: the pack that answered is the one asked for`);
+  ok(one.paragraphs.length >= 8, `${lang}: a rich offer carries its whole paragraph set`);
+  ok(one.words >= 60, `${lang}: and 60 words or more`);
+  ok(!/undefined|NaN|null|\[object/.test(text), `${lang}: no undefined, NaN or object literal reaches the page`);
+  ok(text.includes('122 TL') || text.includes('122 ليرة'), `${lang}: the price is stated`);
+  ok(text.includes('149 TL') || text.includes('149 ليرة'), `${lang}: the other chain's price is stated`);
+  ok(!/كارت|card price/i.test(text), `${lang}: the card price is not restated here`);
+  // The one thing that must never cross languages: prose written for another one.
+  if (lang !== 'ar') ok(!ARABIC.test(text.split(full.title).join('')), `${lang}: no Arabic prose on a ${lang} page`);
+}
+// A language with no pack is not a half-translated page: the generator falls back to
+// Arabic, and the page only asks for a file when its language is in the list, so a page
+// in a language with no pack shows no section at all.
+ok(!TEXTLANGS.includes('de'), 'German has no pack yet');
+ok(offerText(full, { ...fullCtx, lang: 'de' }).lang === 'ar', 'an unknown language falls back rather than half-translating');
+// Turkish never glues a suffix onto an inserted name: vowel harmony would be wrong for
+// half the chains (Rossmann'da but Migros'ta), so no value is followed by an apostrophe.
+const trText = offerText(full, { ...fullCtx, lang: 'tr' }).paragraphs.join(' ');
+ok(!/\w'(da|de|ta|te|dan|den|tan|ten|nın|nin|nun|nün)\b/.test(trText), 'no suffixed chain name in the Turkish text');
+
 if (failures) { console.error(`offertext: ${failures} failure(s)`); process.exit(1); }
-console.log('offertext: 17 checks passed');
+console.log(`offertext: ${checks} checks passed`);

@@ -30,6 +30,11 @@
 // the generated page needs.
 
 const LANGS = ['ar', 'en', 'tr', 'ru', 'fa', 'de', 'fr', 'es', 'ur'];
+// The languages the offer-text generator has a pack for (pipeline/offertext.mjs). This is
+// a copy and not an import: the Functions bundle carries only functions/, so a relative
+// import out of it fails at deploy time. scripts/tests/offertext.test.mjs fails when the
+// two lists drift apart.
+const TEXT_LANGS = ['ar', 'tr', 'en'];
 // The five codes the offer page carries on top of the four the site is built in.
 // They have no static pages yet, so their header links point at the English page.
 const DIR = { ar: 'rtl', tr: 'ltr', en: 'ltr', ru: 'ltr' };
@@ -790,13 +795,13 @@ export async function protoOffer(request, env, id, lang, plain) {
     const cmp = (await compareIndexOf(env, origin))[String(id)] || null;
     if (!o) return await goneToStore(env, origin, id, lang);
     // The prose the build wrote for this offer (pipeline/offertext.mjs), one entry per
-    // sentence, in the language it was written in. That generator is Arabic today: its
-    // sentences and its audience line exist in Arabic only, and Arabic prose on a
-    // Turkish page would be worse than the short sentence the page already carries, so
-    // the other languages keep what they have. Absent file, absent key or a failed read
-    // means no section at all - the page is complete without it.
-    const offerParas = lang === 'ar'
-      ? (((await jsonFrom(env, origin, `/data/offertext-${shardNo}.json`)) || {})[String(id)] || [])
+    // sentence, in this page's language. The build writes one file per language and
+    // shard, and only for the languages that have a pack: a language without one has no
+    // file, so this reads null and the page keeps its short sentence instead of showing
+    // prose in another language. Absent file, absent key or a failed read means no
+    // section at all - the page is complete without it.
+    const offerParas = TEXT_LANGS.includes(lang)
+      ? (((await jsonFrom(env, origin, `/data/offertext-${lang}-${shardNo}.json`)) || {})[String(id)] || [])
       : [];
     const ui = (await jsonFrom(env, origin, '/data/offer-ui.json')) || { brand: {}, stores: {}, cats: {}, catLines: {} };
     await thumbsMap(env, origin);
