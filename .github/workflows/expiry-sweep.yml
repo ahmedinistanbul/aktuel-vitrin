@@ -49,10 +49,20 @@ jobs:
           node -e '
             const fs = require("fs");
             const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-            const read = (p) => { try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch { return { offers: [] }; } };
+            // A missing or unparseable snapshot is not "nothing expired": swallowing it
+            // would make a broken checkout read as a quiet night and skip the archive
+            // forever. Both files are required to exist and to hold offers.
+            const read = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
+            const pubDoc = read("data/published.json");
+            const catDoc = read("data/offers.json");
+            for (const [name, doc] of [["published", pubDoc], ["catalogue", catDoc]]) {
+              if (!Array.isArray(doc.offers) || doc.offers.length === 0) {
+                throw new Error(`${name} snapshot holds no offers (${name === "published" ? "data/published.json" : "data/offers.json"}); refusing to read that as nothing expired`);
+              }
+            }
             const expired = (o) => !!(o && o.valid && o.valid.end && String(o.valid.end) < today);
-            const pub = (read("data/published.json").offers || []).filter(expired);
-            const cat = (read("data/offers.json").offers || []).filter(expired);
+            const pub = pubDoc.offers.filter(expired);
+            const cat = catDoc.offers.filter(expired);
             const stores = {};
             for (const o of pub) stores[o.store] = (stores[o.store] || 0) + 1;
             console.log(`today (Europe/Istanbul) ${today}`);
@@ -61,8 +71,10 @@ jobs:
               console.log("  " + Object.entries(stores).map(([s, n]) => `${s} ${n}`).join(", "));
               console.log("  oldest: " + pub.map((o) => o.valid.end).sort()[0] + ", newest: " + pub.map((o) => o.valid.end).sort().slice(-1)[0]);
             }
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, `published=${pub.length}\n`);
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, `catalogue=${cat.length}\n`);
+            const out = process.env.GITHUB_OUTPUT;
+            if (!out) throw new Error("GITHUB_OUTPUT is not set; this count only runs inside the workflow step");
+            fs.appendFileSync(out, `published=${pub.length}\n`);
+            fs.appendFileSync(out, `catalogue=${cat.length}\n`);
           '
 
       # site-only carries `cancel-in-progress: true` in its own group, so a dispatch
