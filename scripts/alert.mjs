@@ -159,7 +159,13 @@ export function runState(runs, nowMs = Date.now()) {
   const stuck = running
     .map((r) => ({ id: r.id, minutes: Math.round((nowMs - new Date(r.created_at).getTime()) / 60000) }))
     .filter((r) => Number.isFinite(r.minutes) && r.minutes >= RUNNING_AFTER_MIN);
-  const lastOkToday = list.some((r) => r && r.conclusion === 'success' && istDate(new Date(r.created_at)) === istDate());
+  // "Today" is the day of the clock this call was given, not the box's own clock: the
+  // two were the same in production and different in a test that pins NOW to a fixture
+  // day, so scripts/tests/alertrunning passed on a +03 machine and failed on the UTC
+  // runner for the last three hours of every Istanbul day. A function that takes a clock
+  // must not read another one.
+  const today = istDate(new Date(nowMs));
+  const lastOkToday = list.some((r) => r && r.conclusion === 'success' && istDate(new Date(r.created_at)) === today);
   return { running, stuck, lastOkToday };
 }
 

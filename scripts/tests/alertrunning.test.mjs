@@ -27,6 +27,12 @@ const done = runState([run({})], NOW);
 check('a finished success is not running', done.running.length, 0);
 check('and counts as a success today', done.lastOkToday, true);
 
+// 3b. The day comes from the clock the function was given. Two days on, that same
+// success is not today's, and the box's own date must not decide it: this check failed
+// on the UTC runner for the last three hours of every Istanbul day.
+const later = runState([run({})], new Date('2026-12-29T09:25:00+03:00').getTime());
+check('a success two days ago is not a success today', later.lastOkToday, false);
+
 // 4. Nothing in flight and no success today: the day really has no run.
 const none = runState([run({ conclusion: 'failure' })], NOW);
 check('a failed run is not running', none.running.length, 0);
