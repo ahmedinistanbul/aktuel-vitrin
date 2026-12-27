@@ -208,14 +208,27 @@ export async function signedIn(req, env) {
   return (await mac(env, exp)) === sig;
 }
 
+// A state-changing POST must say where it came from, and it must be this host. The
+// Origin header is the first answer; a browser that omits it still says so in
+// Sec-Fetch-Site, and a same-origin navigation form post sends that. Measured 27 Dec
+// 2026: the login form in a real browser arrived with no Origin at all and the page
+// refused it, which is a sign-in that can never work. Nothing here is trusted alone:
+// with no Origin, no Sec-Fetch-Site and no Referer, the request is refused.
 function sameOrigin(req, url) {
-  const src = req.headers.get('origin') || req.headers.get('referer');
-  if (!src) return false;
-  try {
-    return new URL(src).host === url.host;
-  } catch (e) {
-    return false;
-  }
+  const ok = (v) => {
+    try {
+      return new URL(v).host === url.host;
+    } catch (e) {
+      return false;
+    }
+  };
+  const origin = req.headers.get('origin');
+  if (origin && origin !== 'null') return ok(origin);
+  const site = req.headers.get('sec-fetch-site');
+  if (site) return site === 'same-origin' || site === 'none';
+  const ref = req.headers.get('referer');
+  if (ref) return ok(ref);
+  return false;
 }
 
 const cookie = (value, maxAge) =>
