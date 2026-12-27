@@ -363,13 +363,13 @@ export function renderStats(s, nowMs = Date.now()) {
       ${kpi('آخر ٧ أيام', s.last7, `<div class="muted">من ${dayName(s.last7.from)}</div>`)}
       ${kpi('آخر ٣٠ يوم', s.last30, `<div class="muted">من ${dayName(s.last30.from)}</div>`)}
       <div class="card"><h2>أقوى ساعة النهاردة</h2>
-        <div><span class="big">${peak.i >= 0 ? peak.i : '-'}</span><span class="unit">ساعة</span></div>
+        <div><span class="big">${peak.i >= 0 ? String(peak.i).padStart(2, '0') + ':00' : '-'}</span></div>
         <div class="sub">${peak.views} مشاهدة · ${peak.visits} زيارة</div></div>
     </div>
     <div class="card" style="margin-bottom:14px">
       <h2>الزيارات بالساعة النهاردة</h2>
-      <div class="bars">${bars}</div>
-      <div class="hours"><span>0</span><span>6</span><span>12</span><span>18</span><span>23</span></div>
+      <div class="bars" dir="ltr">${bars}</div>
+      <div class="hours" dir="ltr"><span>0</span><span>6</span><span>12</span><span>18</span><span>23</span></div>
     </div>
     <div class="card" style="margin-bottom:14px">
       <h2>أكتر الصفحات زيارة (٧ أيام)</h2>
