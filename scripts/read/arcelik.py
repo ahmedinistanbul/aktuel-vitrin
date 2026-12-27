@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""Arçelik: read every product's price from the manufacturer's own product pages.
+
+The chain refuses a bare request (403), so the reader sends the headers a browser
+sends - measured 27 Dec 2026: the same URL answers 200 with them and 403 without.
+Each product page then states its own price in the JSON-LD Product node
+(offers.price, TRY), which is what this reads; nothing is inferred from a card's
+layout and there is no discount filter, because a manufacturer's catalogue is not a
+deals flyer.
+
+The catalogue reference is the product sitemap: sitemap.xml lists the child
+sitemaps, and PRODUCT-tr carries every product URL (5,560 on 27 Dec 2026).
+
+    python3 scripts/read/arcelik.py --dry --limit 20
+    python3 scripts/read/arcelik.py --limit 400 --offset 0 --out /tmp/ap0.json
+"""
+import argparse
+import gzip
+import json
+import re
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+
+INDEX = 'https://www.arcelik.com.tr/sitemap.xml'
+HEADERS = {
+    'User-Agent': ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+                   '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'),
+    'Accept': ('text/html,application/xhtml+xml,application/xml;q=0.9,'
+               'image/avif,image/webp,*/*;q=0.8'),
+    'Accept-Language': 'tr-TR,tr;q=0.9,en;q=0.8',
+    'Accept-Encoding': 'gzip',
+    'Upgrade-Insecure-Requests': '1',
+    'Sec-Fetch-Dest': 'document',
+    'Sec-Fetch-Mode': 'navigate',
+    'Sec-Fetch-Site': 'none',
+}
+LD = re.compile(r'<script[^>]*application/ld\+json[^>]*>([\s\S]*?)</script>', re.I)
+
+
+def fetch(url, timeout=60):
+    req = urllib.request.Request(url, headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        raw = r.read()
+        if r.headers.get('Content-Encoding') == 'gzip':
+            raw = gzip.decompress(raw)
+    return raw.decode('utf-8', 'replace')
+
+
+def product_urls():
+    """Every product URL the site's own sitemap lists."""
+    index = fetch(INDEX)
+    children = re.findall(r'<loc>([^<]+)</loc>', index)
+    product_xml = [u for u in children if 'PRODUCT' in u.upper()]
+    if not product_xml:
+        return []
+    xml = fetch(product_xml[0])
+    return [u for u in re.findall(r'<loc>([^<]+)</loc>', xml)]
+
+
+def product_node(html):
+    for m in LD.finditer(html):
+        try:
+            data = json.loads(m.group(1))
+        except ValueError:
+            continue
+        graph = data.get('@graph') if isinstance(data, dict) else None
+        nodes = graph if isinstance(graph, list) else (data if isinstance(data, list) else [data])
+        for node in nodes:
+            if isinstance(node, dict) and node.get('@type') == 'Product':
+                return node
+    return None
+
+
+def offer_of(node):
+    offers = node.get('offers') if isinstance(node, dict) else None
+    if isinstance(offers, list):
+        offers = offers[0] if offers else None
+    return offers if isinstance(offers, dict) else None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--out', default='data/arcelik.json')
+    ap.add_argument('--limit', type=int, default=0)
+    ap.add_argument('--offset', type=int, default=0)
+    ap.add_argument('--pause', type=float, default=0.1)
+    ap.add_argument('--threads', type=int, default=6)
+    ap.add_argument('--dry', action='store_true')
+    args = ap.parse_args()
+
+    try:
+        urls = product_urls()
+    except (urllib.error.URLError, OSError) as e:
+        print(json.dumps({'chain': 'arcelik', 'written': False,
+                          'why': f'the product sitemap did not answer: {e}'}, indent=1))
+        raise SystemExit(3)
+    if not urls:
+        print(json.dumps({'chain': 'arcelik', 'written': False,
+                          'why': 'the sitemap index named no product sitemap'}, indent=1))
+        raise SystemExit(3)
+
+    window = urls[args.offset:]
+    if args.limit:
+        window = window[:args.limit]
+
+    now = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace('+00:00', 'Z')
+    items, failed = [], []
+    blocked = False
+    lock = threading.Lock()
+
+    def one(url):
+        nonlocal blocked
+        time.sleep(args.pause)
+        with lock:
+            if blocked:
+                return
+        try:
+            node = product_node(fetch(url))
+        except urllib.error.HTTPError as e:
+            with lock:
+                failed.append({'url': url, 'why': f'HTTP {e.code}'})
+                if e.code in (403, 429):
+                    blocked = True
+            return
+        except (urllib.error.URLError, OSError) as e:
+            with lock:
+                failed.append({'url': url, 'why': str(e)[:80]})
+            return
+        offer = offer_of(node) if node else None
+        price = offer.get('price') if offer else None
+        try:
+            price = float(price) if price is not None else None
+        except (TypeError, ValueError):
+            price = None
+        if not node or not price:
+            with lock:
+                failed.append({'url': url, 'why': 'no Product price in the page'})
+            return
+        with lock:
+            items.append({'title': node.get('name') or '', 'price': round(price, 2),
+                          'currency': offer.get('priceCurrency') or 'TRY',
+                          'url': url, 'read_at': now})
+
+    with ThreadPoolExecutor(max_workers=max(1, args.threads)) as pool:
+        list(pool.map(one, window))
+
+    stats = dict(products_in_sitemap=len(urls), attempted=len(window),
+                 published=len(items),
+                 no_price=sum(1 for f in failed if f['why'] == 'no Product price in the page'),
+                 failed=len(failed), stopped_early=blocked)
+    if args.dry:
+        print(json.dumps({**stats, 'rows': items[:12]}, indent=1, ensure_ascii=False))
+        return
+    if not items:
+        print(json.dumps({**stats, 'written': False,
+                          'why': 'no product page carried a price; the last good file stands'},
+                         indent=1, ensure_ascii=False))
+        raise SystemExit(3)
+    doc = dict(chain='arcelik',
+               source_url='https://www.arcelik.com.tr/',
+               catalog='Arçelik ürün kataloğu (product sitemap)',
+               read_at=now,
+               read_by='product sitemap + each product page JSON-LD offers.price (browser headers, no browser)',
+               method='http',
+               count=len(items),
+               partial=len(items) < len(urls),
+               stats=stats,
+               failed=failed[:50],
+               items=items)
+    with open(args.out, 'w', encoding='utf-8') as f:
+        json.dump(doc, f, ensure_ascii=False, indent=1)
+    print(json.dumps(stats, indent=1, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    main()

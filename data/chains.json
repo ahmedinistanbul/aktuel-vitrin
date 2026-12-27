@@ -506,5 +506,25 @@
   "source": "https://www.file.com.tr/",
   "scope": "weekly flyer, published as page images",
   "blocker": "closed 26 Dec 2026: the site publishes the flyer as image banners only and its online sales run inside its own app ('Uygulamamizi indirdikten sonra...'); there is no priced product catalogue on the web. The only remaining path is the app's undocumented API, which is reverse engineering against a service whose terms do not allow it, breaks on any app update, and promises no result. Not attempted."
+ },
+ "vestel": {
+  "name": "Vestel",
+  "days": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "enabled": true,
+  "comparison": "read",
+  "file_fed": true,
+  "min_products": 10,
+  "source": "https://www.vestel.com.tr/",
+  "scope": "Üretici kataloğu: ürün sitemap'i (819 ürün) + her ürün sayfasının JSON-LD offers.price değeri; düz HTTP, tarayıcı yok, indirim filtresi yok",
+  "group": "diverse",
+  "note": "Registered 27 Dec 2026. Prices are the manufacturer's own list prices from each product page's JSON-LD; the sitemap lists 819 products, 783 answered with a price and 32 URLs answer 404 (products the sitemap still lists and the site no longer has)."
  }
 }
