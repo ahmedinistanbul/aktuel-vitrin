@@ -104,3 +104,25 @@ fetch the page with `cache: 'no-store'` and read the attribute from that respons
 few seconds and read it again. `curl` is not affected - it has no service worker - which is
 why the two disagreed on 24 Dec and cost twenty minutes of believing a deploy had not
 happened.
+
+## A rebase must re-run the tests of the code it touched
+
+On 28 Dec a rebase resolved `build.mjs` from an older copy and silently put back nine
+store descriptions without the no-discount flag that `504d9d5` had added. `storedesc`
+failed all eleven of its checks in the scheduled run `52226906077`, the build stopped
+before it deployed, and the site kept the previous deploy while the run's reads were
+never published. Nothing in the run said which change had gone missing - only the test
+did, one line at a time.
+
+The rule: after any rebase, or any conflict resolution, run the tests that name the
+files that were touched, before pushing.
+
+| Touched | Run |
+|---|---|
+| `build.mjs` | `node scripts/tests/storedesc.test.mjs` and `sitemapone.test.mjs` and `nosharp.test.mjs` |
+| `pipeline/taxonomy.mjs` | `taxonomyidem.test.mjs` and `watershelf.test.mjs` and `category.test.mjs` |
+| `functions/_middleware.js` | `pagesredirect.test.mjs` |
+| `scripts/visitorgate.mjs` | `visitorgate.test.mjs` and `brandlangs.test.mjs` |
+
+And never resolve a conflict by taking one side of a whole file: a rebase keeps both
+changes or it drops one of them without saying so.
