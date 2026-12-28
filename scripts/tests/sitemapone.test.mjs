@@ -18,8 +18,17 @@ const check = (name, got, want) => { assert.deepEqual(got, want, name); pass++; 
 const src = readFileSync(new URL('../../build.mjs', import.meta.url), 'utf8');
 
 // The offer loop writes the plain address once and keeps every language as an alternate.
-check('the offer entry is written once, at the plain address',
-  (src.match(/allUrls\.push\(`  <url>\\n    <loc>\$\{langUrl\('ar'\)\}<\/loc>/g) || []).length, 1);
+// Since 28 Dec the offer entry is written at the Turkish address: the site sells to
+// Turkey and the Arabic base as primary left Turkish at 16 of 917 indexed offer URLs,
+// 1.7 percent, in the market the site sells to. No URL moves and nothing redirects - the
+// plain /offer/<id>/ still serves Arabic and is still named, as the hreflang="ar"
+// alternate.
+check('the offer entry is written once, at the Turkish address',
+  (src.match(/allUrls\.push\(`  <url>\\n    <loc>\$\{langUrl\('tr'\)\}<\/loc>/g) || []).length, 1);
+check('and x-default names the address the entry is written at',
+  /hreflang="x-default" href="\$\{langUrl\('tr'\)\}"/.test(src), true);
+check('the plain Arabic address is still an alternate, not dropped',
+  /offerLangs\.map\(\(l\) => `    <xhtml:link rel="alternate"/.test(src), true);
 check('and an offer with no picture leaves the sitemap',
   src.includes('if (!o.image) continue;'), true);
 check('the offer alternates still name every sitemap language',
