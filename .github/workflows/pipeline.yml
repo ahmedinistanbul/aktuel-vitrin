@@ -233,6 +233,10 @@ jobs:
       - name: Water shelf tests
         run: node scripts/tests/watershelf.test.mjs
 
+      # A store that publishes no discount must not have one promised in its description.
+      - name: Store description tests
+        run: node scripts/tests/storedesc.test.mjs
+
       # The run-history shape: a green run must not be labelled failed, and a failed
       # run must name the step that failed. scripts/tests/runs.test.mjs came with the
       # 2026-12-17ar archive, whose own pipeline.yml also added this step.
