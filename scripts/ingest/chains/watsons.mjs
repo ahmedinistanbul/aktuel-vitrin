@@ -100,6 +100,15 @@ export default {
             ? { value: Math.round((price / size.pieces) * 100) / 100, unit: 'adet' }
             : unitPrice(price, size);
           const img = (p.images || []).find((i) => i && i.url);
+          // The API carries the discount inside its own price object and this row path
+          // used to write null instead of reading it: <savePrice> is the amount taken
+          // off and <isTpr> marks a temporary reduction. Measured 28 Dec 2026 on
+          // category 100 page 0: 28 products, none with a savePrice and none with
+          // isTpr true, so the field is empty today - but the row now publishes what
+          // the source states instead of asserting that the source states nothing.
+          const saveOff = Number(p?.price?.savePrice) || 0;
+          const oldPrice = saveOff > 0 && saveOff < price ? Math.round((price + saveOff) * 100) / 100 : null;
+          const discountPct = oldPrice ? Math.round((1 - price / oldPrice) * 100) : null;
           offers.push({
             id: 'watsons-' + code0,
             store: 'watsons',
@@ -107,8 +116,8 @@ export default {
             brand,
             unit: '',
             price,
-            old_price: null,
-            discount_pct: null,
+            old_price: oldPrice,
+            discount_pct: discountPct,
             image: img ? SITE + img.url : '',
             url: p.url ? SITE + p.url : SOURCE,
             source_url: SOURCE,
