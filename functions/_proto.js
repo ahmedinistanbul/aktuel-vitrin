@@ -316,8 +316,21 @@ async function goneToStore(env, origin, id, lang) {
   // language they asked in. These pairs used to be five rules each in _redirects - the
   // plain path and four languages - which is how that file reached 6,435 rules and stopped
   // being applied at all. Answered here, only for an id the catalogue no longer holds.
-  const moved = (await idRedirectMap(env, origin))[String(id)];
-  if (moved && String(moved) !== String(id)) {
+  // Follow the map to where it ends, in this one response: a pair can point at an id that
+  // moved again, and a 301 chain that ends at a store page is fine while a chain that ends
+  // at a 404 - or loops - is worse than the store fallback it replaced. A cycle is not
+  // followed at all: the store page is the answer then, which is what this path gave
+  // before the map existed.
+  const map = await idRedirectMap(env, origin);
+  let moved = String(id);
+  const seen = new Set([moved]);
+  for (let hop = 0; hop < 4 && map[moved]; hop++) {
+    const next = String(map[moved]);
+    if (next === moved || seen.has(next)) { moved = null; break; }
+    seen.add(next);
+    moved = next;
+  }
+  if (moved && moved !== String(id)) {
     const to = lang === 'ar' ? '/offer/' + encodeURIComponent(moved) + '/' : '/' + lang + '/offer/' + encodeURIComponent(moved) + '/';
     return new Response(null, {
       status: 301,

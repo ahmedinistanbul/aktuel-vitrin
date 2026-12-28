@@ -38,6 +38,19 @@ check('a moved offer is answered before the store page', gone.indexOf('idRedirec
 check('the move keeps the language', gone.includes("lang === 'ar' ? '/offer/'"), true);
 check('the move is a 301', gone.includes('x-proto-moved'), true);
 
+// A pair can point at an id that moved again, and a cycle is possible when two ids left at
+// different times. The loop that resolves the chain is run here as the shipped code.
+const loopAt = proto.indexOf('let moved = String(id);');
+const loopEnd = proto.indexOf('if (moved && moved !== String(id))', loopAt);
+assert.ok(loopAt > 0 && loopEnd > loopAt, 'the chain resolver is in goneToStore');
+const resolve = new Function('id', 'map', proto.slice(loopAt, loopEnd) + '\n  return moved && moved !== String(id) ? moved : null;');
+check('one hop lands on the new id', resolve('a', { a: 'b' }), 'b');
+check('a second hop is followed in the same response', resolve('a', { a: 'b', b: 'c' }), 'c');
+check('a cycle is not followed at all', resolve('a', { a: 'b', b: 'a' }), null);
+check('a self pair is not a move', resolve('a', { a: 'a' }), null);
+check('an unmapped id falls through to the store page', resolve('a', {}), null);
+check('the walk is bounded', proto.includes('hop < 4'), true);
+
 // The middleware answers an old comparison address from the map, in the reader's language.
 check('the middleware reads the map', mw.includes("'/data/compare-redirects.json'"), true);
 const at = mw.indexOf('const CMP_OLD =');
