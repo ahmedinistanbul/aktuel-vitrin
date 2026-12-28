@@ -41,6 +41,28 @@ export const UNIT_NAME = {
   fa: { 'kg': 'کیلوگرم', 'L': 'لیتر', '100g': '100 گرم', '100ml': '100 میلی‌لیتر', 'adet': 'عدد' },
   ur: { 'kg': 'کلوگرام', 'L': 'لیٹر', '100g': '100 گرام', '100ml': '100 ملی لیٹر', 'adet': 'عدد' },
 };
+// The pack size as the chain prints it ("40 Adet"), in the reader's language: the number
+// stays exactly as published and only the word changes. A copy in the edge function for the
+// same reason as the unit table above - the Functions bundle carries only functions/ - and
+// scripts/tests/offertext.test.mjs fails when the two copies drift apart.
+export const SIZE_WORD = {
+  ar: { adet: 'قطعة', paket: 'باكو', kutu: 'علبة', kg: 'كيلو', gr: 'جرام', lt: 'لتر', ml: 'مل', l: 'لتر' },
+  en: { adet: 'pcs', paket: 'pack', kutu: 'box', kg: 'kg', gr: 'g', lt: 'L', ml: 'ml', l: 'L' },
+  tr: { adet: 'Adet', paket: 'Paket', kutu: 'Kutu', kg: 'Kg', gr: 'Gr', lt: 'Lt', ml: 'ml', l: 'Lt' },
+  ru: { adet: 'шт.', paket: 'уп.', kutu: 'кор.', kg: 'кг', gr: 'г', lt: 'л', ml: 'мл', l: 'л' },
+  de: { adet: 'St.', paket: 'Pck.', kutu: 'Karton', kg: 'kg', gr: 'g', lt: 'l', ml: 'ml', l: 'l' },
+  fr: { adet: 'pcs', paket: 'pack', kutu: 'boîte', kg: 'kg', gr: 'g', lt: 'l', ml: 'ml', l: 'l' },
+  es: { adet: 'uds', paket: 'pack', kutu: 'caja', kg: 'kg', gr: 'g', lt: 'l', ml: 'ml', l: 'l' },
+  fa: { adet: 'عدد', paket: 'بسته', kutu: 'جعبه', kg: 'کیلوگرم', gr: 'گرم', lt: 'لیتر', ml: 'میلی‌لیتر', l: 'لیتر' },
+  ur: { adet: 'عدد', paket: 'پیک', kutu: 'ڈبہ', kg: 'کلوگرام', gr: 'گرام', lt: 'لیٹر', ml: 'ملی لیٹر', l: 'لیٹر' },
+};
+export const sizeLabel = (lang, text) => {
+  const t = String(text == null ? '' : text).trim();
+  if (!t) return '';
+  const table = SIZE_WORD[lang] || SIZE_WORD.en;
+  return t.replace(/[A-Za-zÇĞİÖŞÜçğıöşü]+/g, (w) => table[w.toLowerCase()] || w);
+};
+
 export const unitLabel = (lang, unit) => {
   const u = String(unit == null ? '' : unit).trim();
   if (!u) return '';
