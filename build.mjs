@@ -16,6 +16,7 @@ import { unitLabel, sizeLabel } from './pipeline/offertext.mjs';
 import { parseSize, unitPrice } from './pipeline/size.mjs';
 import { freshnessFromDisk } from './scripts/ingest/freshness.mjs';
 import { buildCompareRedirects } from './scripts/compare-redirects.mjs';
+import { UNIT_ABSURD, PER_100_CAP, absurdUnitPrice } from './scripts/unitguard.mjs';
 import { dedupeOffers } from './scripts/ingest/dedupe.mjs';
 import { cleanTitle } from './scripts/ingest/titles.mjs';
 import { isOlderThan } from './scripts/ingest/readstamp.mjs';
@@ -2018,12 +2019,24 @@ const WEEK_END = (() => {
 // Clothing carries a garment size (S-M, 4-5 Yaş), not a weight or a volume, so it
 // never gets a per-unit price even if a stray number parses as one.
 const NO_UNIT_CATS = new Set(['clothing']);
+// A per-unit price more than a thousand times the item's own price is not a price, it is a
+// parse failure: even a one gram item gives exactly a thousand, so nothing real lands above
+// it. Measured 28 Dec 2026, "5G" in a phone title was read as five grams and the Galaxy S26
+// Ultra at 99,999 TL printed 19,999,800 TL/kg on 165 rows. The guard is here, in the
+// renderer, not in the ingest: it holds whatever the next read does to the data. The row
+// keeps its price and loses only the per-unit line, and the count is published so a
+// suppressed row is visible instead of silently hidden.
+let UNIT_SUPPRESSED = 0;
 const withUnitPrice = (o) => {
   if (NO_UNIT_CATS.has(o.category)) return o;
   const size = parseSize(o.title, o.unit);
   if (size.grams || size.litres || size.pieces) o.size = size;
   const up = unitPrice(o.price, size);
   if (up) o.unit_price = { value: Math.round(up.value * 100) / 100, unit: up.unit };
+  if (absurdUnitPrice(o.unit_price, o.price, o.category)) {
+    o.unit_price = null;
+    UNIT_SUPPRESSED += 1;
+  }
   return o;
 };
 // One spelling per brand, chosen from this snapshot: the most common spelling of
@@ -6084,6 +6097,8 @@ phase('pages');
 
 // data + robots + sitemap
 writeFileSync('dist/data/offers.json', JSON.stringify(data));
+writeFileSync('dist/data/unit-guard.json', JSON.stringify({ unit_absurd: UNIT_ABSURD, suppressed: UNIT_SUPPRESSED }));
+if (UNIT_SUPPRESSED) console.log(`unit price: ${UNIT_SUPPRESSED} row(s) print no per-unit line - a weight or volume figure on a category that is not sold by weight, or above ${PER_100_CAP} per 100 g/ml, or above ${UNIT_ABSURD}x the item's price`);
 // The offer pages are what make this deployment too big: one document per offer is
 // 9,598 files today and 14,648 with the chains waiting, against a ceiling of 20,000.
 // They are served from data instead - functions/_proto.js reads one shard per request -

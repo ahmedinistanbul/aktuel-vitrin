@@ -1172,7 +1172,12 @@ const deployStep = async () => {
   const staleReads = fresh
     .filter((f) => f.stale && !isOff(f.chain))
     .map((f) => ({ chain: f.chain, read_at: f.read_at || f.last_ok_at || null, hours: f.stale_hours || null }));
+  // The render-time unit-price guard counts what it suppressed; the record carries the
+  // number so a suppressed row is visible in /api/ingest-status.json instead of vanishing.
+  const unitGuard = readJson('dist/data/unit-guard.json', {}) || {};
   writeJson('/tmp/deploy-last.json', {
+    unit_suppressed: Number(unitGuard.suppressed) || 0,
+    unit_absurd: Number(unitGuard.unit_absurd) || 0,
     id,
     at: new Date().toISOString(),
     pages: Number(pages),

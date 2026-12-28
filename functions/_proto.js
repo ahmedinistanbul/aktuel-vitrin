@@ -1370,7 +1370,23 @@ ${head}
       ${sizeText ? `<div><dt>${esc(L.pack)}</dt><dd>${esc(sizeLabel(lang, sizeText))}${sizeFromStore ? `<span class="sizenote">${esc(HH.fromStore)}</span>` : ''}</dd></div>` : ''}
       ${soldByWeight ? `<div><dt>${esc(HH.perKg)}</dt><dd>${esc(money(o.price))}</dd></div>` : ''}
       ${!sizeText && !soldByWeight ? `<div><dt>${esc(L.pack)}</dt><dd>${esc(HH.packNone)}</dd></div>` : ''}
-      ${o.unit_price && o.unit_price.value ? `<div><dt>${esc(L.unit)}</dt><dd>${esc(money(o.unit_price.value))}/${esc(unitLabel(lang, o.unit_price.unit))}</dd></div>` : ''}
+      ${(() => {
+        // The same three conditions scripts/unitguard.mjs applies at build time, inline
+        // because this bundle does not import from scripts/. unitguard.test.mjs fails if
+        // the two ever disagree.
+        const up = o.unit_price;
+        if (!up || !(Number(up.value) > 0)) return '';
+        const u = String(up.unit || '').toLowerCase();
+        const wv = /^(kg|g|100g|100 g|100gr|l|lt|litre|ml|100ml|100 ml)$/.test(u);
+        const noWeight = /^(electronics|toys|clothing|stationery)$/.test(String(o.category || ''));
+        if (wv && noWeight) return '';
+        const per100 = /^(kg|l|lt|litre)$/.test(u) ? Number(up.value) / 10
+          : /^(100g|100ml|100 g|100 ml)$/.test(u) ? Number(up.value)
+            : /^(g|ml)$/.test(u) ? Number(up.value) / 100 : null;
+        if (wv && per100 !== null && per100 > 20000) return '';
+        if (!wv && Number(up.value) > Number(o.price) * 1000) return '';
+        return `<div><dt>${esc(L.unit)}</dt><dd>${esc(money(up.value))}/${esc(unitLabel(lang, up.unit))}</dd></div>`;
+      })()}
       <div><dt>${esc(L.store)}</dt><dd>${esc(storeName)}</dd></div>
       ${o.url ? `<div><dt>${esc(L.source)}</dt><dd><a href="${esc(o.url)}" target="_blank" rel="noopener nofollow">${esc(storeName)} \u2197</a></dd></div>` : ''}
       ${catLabel ? `<div><dt>${esc(L.cat)}</dt><dd><a href="${esc(pathFor({ kind: 'cat', slug: o.category }, lang))}">${esc(catLabel)}</a></dd></div>` : ''}
