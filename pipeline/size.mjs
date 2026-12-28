@@ -10,11 +10,28 @@ const NUM = (s) => {
 };
 
 // "500 g", "1,5 kg", "2 lt", "330 ml", "1 L", "6 x 200 ml", "12'li", "36'lı"
+// A chain's own unit field can echo a token from the title instead of stating a
+// weight: vatan and teknosa write "5 g" for a 5G phone, and one vatan card writes
+// "8 g" for an 8GB graphics card. Measured on the live catalog, 28 Dec 2026: 166
+// rows carried a per-100g price built from that echo - a 41,999 TL phone at
+// 839,980 TL per 100g, a 114,999 TL phone at 2,299,980. The unit field is still
+// preferred when it states a real weight; it is ignored when its number is the
+// network generation or the storage size the title already carries.
+function echoesTitle(grams, title) {
+  if (grams == null) return false;
+  const t = String(title || '').toLowerCase();
+  const net = t.match(/\b([345])g\b/);
+  if (net && Number(net[1]) === grams) return true;
+  const stor = t.match(/\b(\d+)\s?(gb|tb)\b/);
+  if (stor && Number(stor[1]) === grams) return true;
+  return false;
+}
+
 export function parseSize(title, unit) {
   // The merchant's own unit field wins over a guess from the title: it is the
   // field the chain fills in, and a title can carry two numbers ("36 g 36'lı").
   const fromUnit = parseText(unit);
-  if (fromUnit.grams || fromUnit.litres) {
+  if ((fromUnit.grams || fromUnit.litres) && !echoesTitle(fromUnit.grams, title)) {
     const fromTitle = parseText(title);
     return { grams: fromUnit.grams, litres: fromUnit.litres, pieces: fromUnit.pieces || fromTitle.pieces };
   }
@@ -43,7 +60,19 @@ function parseText(raw) {
   }
 
   if (grams == null && litres == null) {
-    const w = text.match(/(\d+(?:[.,]\d+)?)\s*(kg|kilo|gr|g)\b/);
+    // The same echo in the title: "5G" is a network generation, not five grams,
+    // and "256GB" is storage, not 256 grams. Those tokens are removed before the
+    // weight rule reads the title, so a real weight in the same title still parses.
+    // "8/256G" is the RAM/storage form, and a card model carries a suffix like
+    // "RTX 3050 8G OC" that is not a weight either; both are removed only when the
+    // title also states a storage capacity, so a genuine "500 g" is never touched.
+    const hasStorage = /\b\d+\s?(gb|tb)\b/.test(text);
+    const forWeight = text
+      .replace(/\b[345]g\b/g, ' ')
+      .replace(/\b\d+\s?(gb|tb)\b/g, ' ')
+      .replace(/\d+\s?\/\s?\d+\s?g\b/g, ' ')
+      .replace(hasStorage ? /\b\d{1,3}g\b/g : /$^/, ' ');
+    const w = forWeight.match(/(\d+(?:[.,]\d+)?)\s*(kg|kilo|gr|g)\b/);
     if (w) grams = NUM(w[1]) * (w[2] === 'kg' || w[2] === 'kilo' ? 1000 : 1);
     const v = text.match(/(\d+(?:[.,]\d+)?)\s*(lt|l|litre|cl|ml)\b/);
     if (v) {
