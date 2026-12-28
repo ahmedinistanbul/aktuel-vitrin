@@ -17,11 +17,11 @@
    "other": 232
   },
   "stopped": "a 403 or 429 answered and the read stopped there",
-  "pictured": 1005,
-  "without_picture": 584,
+  "pictured": 1035,
+  "without_picture": 554,
   "offsets_read": "0-5560 complete (0-3350 on 27 Dec, 3350-5560 on 28 Dec)",
   "note": "the rest of the sitemap (3950-5560) is not read yet",
-  "re_read": "offsets 0-550 re-read 28 Dec for pictures"
+  "re_read": "offsets 0-750 re-read 28 Dec for pictures"
  },
  "items": [
   {
@@ -1722,7 +1722,11 @@
    "price": 16199.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/tkm-6529-kahve-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T14:14:31Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7489680100_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "TKM 9961 L Telve Türk Kahve Makinesi",
@@ -1740,203 +1744,319 @@
    "price": 5699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/k-3300-mini-telve-kirmizi-kahve-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T14:14:31Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7489770111_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "K 3300 Mini Telve Siyah Türk Kahve Makinesi",
    "price": 5699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/k-3300--mini-telve-siyah-kahve-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T14:14:31Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7489770132_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "K 3300 LS Türk Kahve Makinesi",
    "price": 9949.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/k-3300-ls-kahve-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T14:14:31Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7489770140_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "K 3300 LT Türk Kahve Makinesi",
    "price": 9949.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/k-3300-lt-kahve-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T14:14:31Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7489770141_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "K 3300 Mini Telve Grion Türk Kahve Makinesi",
    "price": 5699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/k-3300-mini-telve-grion-kahve-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T14:14:31Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7489770136_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "K 3300 Mini Telve Siyah Türk Kahve Makinesi",
    "price": 5699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/k-3300-mini-telve-siyah-kahve-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T14:14:31Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7489770132_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "K 3300 TFF Türk Kahve Makinesi",
    "price": 4299.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/k-3300-tff-kahve-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T14:14:31Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7489770137_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "K 3300 Mini Telve Beyaz Türk Kahve Makinesi",
    "price": 5699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/k-3300-mini-telve-beyaz-kahve-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T14:14:31Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7489770133_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "K 3300 CR Türk Kahve Makinesi",
    "price": 9949.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/k-3300-cr-kahve-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T14:14:31Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7489770138_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "A 2071 YNK E Ankastre Buzdolabı",
    "price": 86199.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-buzdolabi/a-2071-ynk-e-ankastre-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T14:14:31Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7519520064_LO1_20221116_105606.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "454250 MB Statik Buzdolabı",
    "price": 24899.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/statik-buzdolabi/454250-mb-buzdolabi",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T14:14:31Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7522120036_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "9252 MI Yarı Ankastre Bulaşık Makinesi",
    "price": 40999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/yari-ankastre-bulasik-makinesi/9252-mi-ankastre-bulasik-makinesi",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T14:14:31Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7606610177_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "AB 240 Tam Ankastre Bulaşık Makinesi",
    "price": 38099.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-bulasik-makinesi/ab-240-ankastre-bulasik-makinesi",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T14:16:30Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7630610177_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "AB 240 Tam Ankastre Bulaşık Makinesi",
    "price": 38099.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/tam-ankastre-bulasik-makinesi/ab-240-ankastre-bulasik-makinesi",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T14:16:30Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7630610177_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "AB 250 Tam Ankastre Bulaşık Makinesi",
    "price": 45199.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/tam-ankastre-bulasik-makinesi/ab-250-ankastre-bulasik-makinesi",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T14:16:30Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7628410177_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "AB 252 Tam Ankastre Bulaşık Makinesi",
    "price": 49099.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/tam-ankastre-bulasik-makinesi/ab-252-ankastre-bulasik-makinesi",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T14:16:30Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7633010177_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "A 710 i Prestige Serisi Solo Bulaşık Makinesi",
    "price": 32399.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/prestige-serisi-solo-bulasik-makinesi/a-710-i-bulasik-makinesi",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T14:16:30Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7638310177_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "A 710 b Prestige Serisi Solo Bulaşık Makinesi",
    "price": 30299.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/prestige-serisi-solo-bulasik-makinesi/a-710-b-bulasik-makinesi",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T14:16:30Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7638510177_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "A 600 b Star Serisi Solo Bulaşık Makinesi",
    "price": 28499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/star-serisi-solo-bulasik-makinesi/a-600-b-bulasik-makinesi",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T14:16:30Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7638610177_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "A 811 b Diamond Serisi Solo Bulaşık Makinesi",
    "price": 38199.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/diamond-serisi-solo-bulasik-makinesi/a-811-b-bulasik-makinesi",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T14:16:30Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7638710177_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "A 811 i Diamond Serisi Solo Bulaşık Makinesi",
    "price": 40499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/diamond-serisi-solo-bulasik-makinesi/a-811-i-bulasik-makinesi",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T14:16:30Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7638410177_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "A 710 si Prestige Serisi Solo Bulaşık Makinesi",
    "price": 31499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/prestige-serisi-solo-bulasik-makinesi/a-710-si-bulasik-makinesi",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T14:16:30Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7638810177_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "A 710 sc Prestige Serisi Solo Bulaşık Makinesi",
    "price": 37499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/prestige-serisi-solo-bulasik-makinesi/a-710-sc-bulasik-makinesi",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T14:16:30Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7639810177_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "A 710 bc Prestige Serisi Solo Bulaşık Makinesi",
    "price": 36999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/prestige-serisi-solo-bulasik-makinesi/a-710-bc-bulasik-makinesi",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T14:16:30Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7640010177_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "A 811 i ad Diamond Serisi Solo Bulaşık Makinesi",
    "price": 44499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/diamond-serisi-solo-bulasik-makinesi/a-811-i-ad-bulasik-makinesi",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T14:16:30Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7640710177_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "A 811 di hp Diamond Serisi Solo Bulaşık Makinesi",
    "price": 60999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/diamond-serisi-solo-bulasik-makinesi/a-811-di-hp-bulasik-makinesi",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T14:16:30Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7640310177_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "A 710 gc Prestige Serisi Solo Bulaşık Makinesi",
    "price": 37999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/prestige-serisi-solo-bulasik-makinesi/a-710-gc-bulasik-makinesi",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T14:16:30Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7639910177_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "A 811 i sd Diamond Serisi Solo Bulaşık Makinesi",
    "price": 44499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/diamond-serisi-solo-bulasik-makinesi/a-811-i-sd-bulasik-makinesi",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T14:16:30Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7640410177_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "ADT 606-2 S Ankastre Duvar Tipi Davlumbaz",
    "price": 33499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/adt-606-2-s-ankastre-davlumbaz",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T14:16:30Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7703330101_LO1_20211213_105935.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "ADE 606-2 I Ankastre Duvar Tipi Davlumbaz",
@@ -15094,5 +15214,5 @@
    "category": "other"
   }
  ],
- "pictured": 1005
+ "pictured": 1035
 }
