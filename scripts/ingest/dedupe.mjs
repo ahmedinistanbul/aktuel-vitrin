@@ -30,6 +30,45 @@ const readTime = (o) => {
   return Number.isNaN(t) ? 0 : t;
 };
 
+// Two rows with one id are one page. Whatever the title or the picture says, the
+// catalogue cannot carry both: /offer/<id>/ is a single address, so the second row
+// either overwrites the first in the index or shows a second price for the same
+// product. On 28 Dec 2026 three ids were published twice - bim-74426 carried
+// "Tam Yağlı Beyaz Peynir" at 319 and at 223 - and the visitor saw one product at
+// two prices.
+//
+// The row that stays is the newest read; when the read times are equal the cheaper
+// row stays, because the same id at two prices is the same card parsed twice and the
+// lower figure is the one the shop states for the product. Every drop is logged by
+// name: an id collision is a defect in the chain that produced it, not a routine
+// merge, and a silent fix would hide it.
+const dropDuplicateIds = (list, removed) => {
+  const groups = new Map();
+  for (const o of list) {
+    const id = String((o && o.id) || '').trim();
+    if (!id) continue;
+    const g = groups.get(id);
+    if (g) g.push(o); else groups.set(id, [o]);
+  }
+  const drop = new Set();
+  for (const [id, group] of groups) {
+    if (group.length < 2) continue;
+    let keep = group[0];
+    for (const o of group) {
+      const t = readTime(o);
+      const kt = readTime(keep);
+      if (t > kt || (t === kt && Number(o.price) < Number(keep.price))) keep = o;
+    }
+    const dropped = group.filter((o) => o !== keep);
+    console.warn(`duplicate id ${id} (${group[0].store}): ${group.length} rows with one id - kept ${keep.price}, dropped ${dropped.map((o) => o.price).join(', ')}`);
+    for (const o of dropped) {
+      drop.add(o);
+      removed.push({ store: o.store, title: o.title, price: o.price, image: o.image, kept_id: keep.id, removed_id: o.id, reason: 'duplicate id' });
+    }
+  }
+  return drop;
+};
+
 export function dedupeOffers(offers) {
   const list = Array.isArray(offers) ? offers : [];
   const groups = new Map();
@@ -67,7 +106,11 @@ export function dedupeOffers(offers) {
       });
     }
   }
+  // The same-title rule above never looks at the id, so a chain that mints one id
+  // twice - the same product at two prices - passed straight through it.
+  const survivors = list.filter((o) => !drop.has(o));
+  const dropIds = dropDuplicateIds(survivors, removed);
   const byStore = {};
   for (const r of removed) byStore[r.store] = (byStore[r.store] || 0) + 1;
-  return { offers: list.filter((o) => !drop.has(o)), removed, byStore };
+  return { offers: survivors.filter((o) => !dropIds.has(o)), removed, byStore };
 }
