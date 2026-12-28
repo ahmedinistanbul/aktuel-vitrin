@@ -34,7 +34,17 @@ jobs:
       actions: read
     timeout-minutes: 60
     steps:
+      # main as it is when this job starts, not the ref the dispatch happened to name.
+      # A dispatch is a request to publish the site, and the site is main: between the
+      # click and the first step, the pipeline commits the reads it finished, so the SHA
+      # that was the tip at 06:16 was four commits behind by 06:16:46. Two runs died on
+      # that today (52229724118 on 36b4d09, 52238003781 on 755d9c0), each one a deploy
+      # that never happened. Checking out main at run time makes the two the same thing
+      # by construction, and the guard below stays as the assertion that it worked.
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -65,9 +75,18 @@ jobs:
           HEAD_SHA="$(git rev-parse HEAD)"
           MAIN_SHA="$(git rev-parse origin/main)"
           echo "HEAD $HEAD_SHA / main $MAIN_SHA"
-          if [ "$HEAD_SHA" != "$MAIN_SHA" ]; then
-            echo "::error::refusing to build: HEAD $HEAD_SHA is not main $MAIN_SHA"
+          # On main, not necessarily the tip of it. The checkout above takes main when the
+          # job starts; the pipeline keeps committing reads while the build runs, so a
+          # minute later main has moved and an equality test fails a run that is building
+          # exactly what it was asked to. What must never happen is building a commit that
+          # is not on main at all - that is the stale-branch rebuild this guard was added
+          # for - so that is what it tests, and a main that moved mid-run is a warning.
+          if ! git merge-base --is-ancestor "$HEAD_SHA" "$MAIN_SHA"; then
+            echo "::error::refusing to build: HEAD $HEAD_SHA is not on main $MAIN_SHA"
             exit 1
+          fi
+          if [ "$HEAD_SHA" != "$MAIN_SHA" ]; then
+            echo "::warning::main moved during this run: building $HEAD_SHA, main is $MAIN_SHA"
           fi
       # A build that reports success while a file it ships does not parse is the same
       # lie the worker deploy told on 24 Dec. Everything the site ships is parsed
