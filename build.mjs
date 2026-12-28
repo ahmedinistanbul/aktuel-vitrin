@@ -7578,7 +7578,7 @@ function pageOfferAll(o, related, langs) {
   // redirects here, and an alternate must not name a redirect.
   const alts = [
     ...LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${l === 'ar' ? SITE + '/offer/' + o.id + '/' : `${SITE}/${l}/offer/${o.id}/`}">`),
-    `<link rel="alternate" hreflang="x-default" href="${SITE}/offer/${o.id}/">`,
+    `<link rel="alternate" hreflang="x-default" href="${SITE}/tr/offer/${o.id}/">`,
   ].join('\n');
   const secs = [];
   const scripts = {};
@@ -7727,7 +7727,7 @@ function pageOffer(lang, o, related) {
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(SITE + offerPath2(lang, o.id))}">${heroHost ? `<link rel="preconnect" href="${esc(heroHost)}" crossorigin>` : ''}
 ${alts}
-<link rel="alternate" hreflang="x-default" href="${esc(SITE + offerPath2('ar', o.id))}">
+<link rel="alternate" hreflang="x-default" href="${esc(SITE + '/tr/offer/' + o.id + '/')}">
 <meta property="og:type" content="product"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${esc(img && img !== NO_PHOTO ? (/^https?:/.test(img) ? img : SITE + img) : SITE + '/assets/og.png')}"><meta property="og:url" content="${esc(SITE + offerPath2(lang, o.id))}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${esc(img && img !== NO_PHOTO ? (/^https?:/.test(img) ? img : SITE + img) : SITE + '/assets/og.png')}">
@@ -8023,13 +8023,13 @@ for (const o of data.offers) {
   const langUrl = (l) => SITE + '/' + (l === 'ar' ? '' : l + '/') + 'offer/' + o.id + '/';
   const offerLangs = OFFER_LANGS.filter((l) => SITEMAP_LANGS.includes(l));
   const alts = offerLangs.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${langUrl(l)}"/>`).join('\n')
-    + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${langUrl('ar')}"/>`;
+    + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${langUrl('tr')}"/>`;
   const lm = String(o.read_at || data.generated_at).slice(0, 10);
   // One address, not one per language. Measured 28 Dec: 112,280 URLs against 7,847
   // built pages - four copies of every offer - and Google had indexed 2.32K of them
   // with 652 more crawled and left out. The other languages are still named, as the
   // hreflang alternates inside this one entry, which is how a search engine finds them.
-  allUrls.push(`  <url>\n    <loc>${langUrl('ar')}</loc>\n    <lastmod>${lm}</lastmod>\n${alts}\n  </url>`);
+  allUrls.push(`  <url>\n    <loc>${langUrl('tr')}</loc>\n    <lastmod>${lm}</lastmod>\n${alts}\n  </url>`);
 }
 // One <loc> per address. The route loop writes an offer page once per language for every
 // offer route, and the offer loop writes the same addresses again, so the file carried
