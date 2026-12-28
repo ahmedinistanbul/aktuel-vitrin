@@ -672,7 +672,7 @@ export async function loadShelves(env) {
   }
   if (!doc) {
     try {
-      const r = await fetch('https://aktuel-vitrin.pages.dev/data/shelves.json');
+      const r = await fetch('https://oferta.com.tr/data/shelves.json');
       const t = r.ok ? await r.text() : '';
       if (t && t.trim().startsWith('{')) doc = JSON.parse(t);
     } catch (e) { doc = null; }

@@ -1792,7 +1792,7 @@ await step('push-snapshot', () => {
 
 await step('verify', async () => {
   if (NO_DEPLOY || DRY) return 'skipped';
-  const css = execFileSync('bash', ['-lc', 'curl -s "https://aktuel-vitrin.pages.dev/assets/app.css?v=$(date +%s)"']).toString();
+  const css = execFileSync('bash', ['-lc', 'curl -s "https://oferta.com.tr/assets/app.css?v=$(date +%s)"']).toString();
   if (!css.includes('--brand')) throw new Error('served app.css is not the real stylesheet');
   // KV is eventually consistent: the snapshot push allows up to 90 seconds, and this
   // check used to read it once. One slow propagation turned a good deploy into a red
@@ -1816,19 +1816,19 @@ await step('verify', async () => {
   let servedNoImage = -1;
   for (let i = 0; i < 12; i++) {
     if (i) await new Promise((r) => setTimeout(r, 5000));
-    const served = JSON.parse(execFileSync('bash', ['-lc', `curl -s "https://aktuel-vitrin.pages.dev/data/offers.json?cb=${Date.now()}"`], BIG).toString()).offers || [];
+    const served = JSON.parse(execFileSync('bash', ['-lc', `curl -s "https://oferta.com.tr/data/offers.json?cb=${Date.now()}"`], BIG).toString()).offers || [];
     servedNoImage = served.filter((o) => !o.image).length;
     if (servedNoImage <= builtNoImage + 5) break;
   }
   if (servedNoImage > builtNoImage + 5) throw new Error(`the deploy serves ${servedNoImage} offers without a picture but the build made ${builtNoImage}`);
-  const notFound = execFileSync('bash', ['-lc', 'curl -s -o /dev/null -w "%{http_code}" https://aktuel-vitrin.pages.dev/no-such-page-xyz']).toString().trim();
+  const notFound = execFileSync('bash', ['-lc', 'curl -s -o /dev/null -w "%{http_code}" https://oferta.com.tr/no-such-page-xyz']).toString().trim();
   if (notFound !== '404') throw new Error('unknown paths are not 404 (' + notFound + ')');
   // The sitemap is the only route Google has to 2,900 pages, and it was refused as
   // unfetchable when an XML URL answered with the app shell instead. Two things have
   // to hold after every deploy: the real assets answer as themselves, and a path that
   // does not exist answers 404 rather than a page with a 200.
   const probe = async (path) => {
-    const res = await fetch('https://aktuel-vitrin.pages.dev' + path, { cache: 'no-store', headers: { 'cache-control': 'no-cache' } });
+    const res = await fetch('https://oferta.com.tr' + path, { cache: 'no-store', headers: { 'cache-control': 'no-cache' } });
     return { status: res.status, type: res.headers.get('content-type') || '', body: await res.text() };
   };
   // A green run has to mean the build that just finished is the build readers get. On

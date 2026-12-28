@@ -68,7 +68,7 @@ jobs:
         run: |
           mkdir -p proto-dist/data
           for f in offer-ui.json shell.json thumbs.json; do
-            curl -fsS "https://aktuel-vitrin.pages.dev/data/$f" -o "proto-dist/data/$f" || echo "no $f on the live site yet"
+            curl -fsS "https://oferta.com.tr/data/$f" -o "proto-dist/data/$f" || echo "no $f on the live site yet"
           done
           ls -la proto-dist/data | head
       - name: A root page so the deployment is not empty

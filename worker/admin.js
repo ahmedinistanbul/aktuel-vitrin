@@ -540,7 +540,7 @@ export async function handleAdmin(req, env, url, RUN_KEY) {
       const paths = Array.isArray(body.paths) ? body.paths : [];
       const checked = [];
       for (const p of paths.slice(0, 20)) {
-        const res = await fetch('https://aktuel-vitrin.pages.dev' + p, { headers: { 'user-agent': 'AktuelVitrinAdmin/1.0' } });
+        const res = await fetch('https://oferta.com.tr' + p, { headers: { 'user-agent': 'AktuelVitrinAdmin/1.0' } });
         const text = await res.text();
         checked.push({ path: p, status: res.status, stale: /mf-|أسعار A101/.test(text), cache: res.headers.get('cf-cache-status') || null, age: res.headers.get('age') });
       }

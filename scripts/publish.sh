@@ -66,19 +66,19 @@ node scripts/seo-check.mjs | tee /tmp/seo-check.txt
 grep -q ' 0 fatal' /tmp/seo-check.txt || { echo "SEO gate failed, see /tmp/seo-check.txt" >&2; exit 1; }
 
 # verify the served stylesheet is the real file, not a corrupted upload
-served=$(curl -s "https://aktuel-vitrin.pages.dev/assets/app.css?v=$(date +%s)")
+served=$(curl -s "https://oferta.com.tr/assets/app.css?v=$(date +%s)")
 echo "$served" | grep -q -- "--brand" || { echo "served app.css looks wrong" >&2; exit 1; }
 
 # An asset URL must answer as itself, or 404. It must never answer with the home
 # page and a 200: Search Console refused the sitemap for sixteen hours because an
 # XML URL was handed the home page during a deploy window, and a sitemap Google
 # cannot read is a sitemap whose pages are never discovered.
-sm_head=$(curl -s "https://aktuel-vitrin.pages.dev/sitemap.xml" | head -c 40)
+sm_head=$(curl -s "https://oferta.com.tr/sitemap.xml" | head -c 40)
 case "$sm_head" in
   '<?xml'*) : ;;
   *) echo "sitemap.xml does not start with XML (got: ${sm_head})" >&2; exit 1 ;;
 esac
-missing_xml=$(curl -s -o /dev/null -w '%{http_code}' "https://aktuel-vitrin.pages.dev/no-such-asset-$$.xml")
+missing_xml=$(curl -s -o /dev/null -w '%{http_code}' "https://oferta.com.tr/no-such-asset-$$.xml")
 [ "$missing_xml" = "404" ] || { echo "a missing .xml answers $missing_xml, not 404: the app fallback is swallowing asset URLs" >&2; exit 1; }
 echo "published: $(find dist -name index.html | wc -l) pages"
 
@@ -88,7 +88,7 @@ echo "published: $(find dist -name index.html | wc -l) pages"
 PURGE_TARGETS="${PURGE_PATHS:-}"
 if [ -n "$PURGE_TARGETS" ]; then
   for path in $PURGE_TARGETS; do
-    code=$(curl -s -o /tmp/gone.html -w '%{http_code}' "https://aktuel-vitrin.pages.dev$path")
+    code=$(curl -s -o /tmp/gone.html -w '%{http_code}' "https://oferta.com.tr$path")
     stale=$(grep -c 'mf-' /tmp/gone.html || true)
     if [ "$stale" != "0" ]; then
       echo "STALE AT THE EDGE: $path still serves withdrawn content (age from cache, purge needs a zone or the dashboard)" >&2

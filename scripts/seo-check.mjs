@@ -20,7 +20,7 @@ const SITE = (() => {
     const j = JSON.parse(readFileSync('dist/data/site.json', 'utf8'));
     if (j && typeof j.origin === 'string' && /^https?:\/\//.test(j.origin)) return j.origin.replace(/\/+$/, '');
   } catch { /* no site.json: fall back to the address the site had before the move */ }
-  return 'https://aktuel-vitrin.pages.dev';
+  return 'https://oferta.com.tr';
 })();
 
 const walk = (dir, out = []) => {

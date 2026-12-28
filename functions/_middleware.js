@@ -15,6 +15,19 @@ import { handleProto } from './_proto.js';
 //
 // The referring URL is reduced to its host here, and only the classified category is
 // stored there. No path is sent for an asset, an API call, the admin, or a bot.
+// The project's own address is not the site's. aktuel-vitrin.pages.dev answers on the
+// same project as oferta.com.tr, so a link that reached the pages.dev host showed the
+// site under an address nobody bookmarks, and the two hosts each looked like a site to a
+// crawler. The project host redirects to the domain for good, keeping the path and the
+// query: /tr/store/bim/ on pages.dev is /tr/store/bim/ on the domain, and a shared link
+// with ?utm_source= still arrives with it.
+//
+// Only the project's production host. A preview deployment answers on
+// <hash>.aktuel-vitrin.pages.dev and exists to be looked at before a change ships, so it
+// must answer as it is; the domain itself must not redirect to itself, and the API is on
+// its own workers.dev host and never passes through here.
+const PAGES_HOST = 'aktuel-vitrin.pages.dev';
+const CANONICAL_ORIGIN = 'https://oferta.com.tr';
 const TRAFFIC_API = 'https://aktuel-vitrin-api.ahmedinistanbul.workers.dev';
 const NOT_COUNTED = /^\/(?:assets|data|api|admin|cdn-cgi|istatistik)\b|\.[a-z0-9]{2,5}$/i;
 const BOT = /bot|crawler|spider|crawl|slurp|preview|facebookexternalhit|embedly|headless|lighthouse|pagespeed|monitor|uptime|curl\/|wget|python-requests|axios|go-http-client|okhttp/i;
@@ -306,6 +319,9 @@ async function withEnglish404(res, url, env) {
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
+  if (url.hostname.toLowerCase() === PAGES_HOST) {
+    return Response.redirect(new URL(url.pathname + url.search, CANONICAL_ORIGIN).toString(), 301);
+  }
   countView(context, url, context.request);
   // Private statistics, served by the worker and not counted as a page view here.
   if (IS_STATS.test(url.pathname)) return proxyStats(context, url);
