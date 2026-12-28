@@ -21,8 +21,12 @@ check('and not the five top-only ones',
   /const SITEMAP_LANGS = \[[^\]]*\];/.test(build) && !/'fa'/.test(build.match(/const SITEMAP_LANGS = \[[^\]]*\];/)[0]), true);
 check('every sitemap writer filters by that list',
   build.includes('.filter((l) => SITEMAP_LANGS.includes(l))'), true);
-check('and the offer pages too',
-  build.includes('const offerLangs = OFFER_LANGS.filter((l) => SITEMAP_LANGS.includes(l));'), true);
+// An offer page is one URL with nine alternates, exactly as the page declares them: the
+// sitemap entry carried four, so the same page had two sources saying different things.
+check('the offer entry names every language the page declares',
+  build.includes('const offerLangs = LANGS;'), true);
+check('and the offer entry is still one URL per offer',
+  build.split('\n').filter((l) => l.includes('allUrls.push(') && l.includes("langUrl('tr')")).length, 1);
 // The compare pages exist in four languages; a top-only language must never reach the
 // sitemap through the compare path.
 check('compare pages are limited to the languages they are built in',

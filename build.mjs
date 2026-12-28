@@ -539,6 +539,9 @@ const TOP_ONLY = ['fa', 'de', 'fr', 'es', 'ur'];
 // /ru/compare/ all answer 200 - so leaving it out of the sitemap throws away real pages for
 // no gain. The five top-only languages stay out, and that is also what keeps their compare
 // hub URLs (which 301 to /en/) from being listed as if they were canonical.
+// This list governs which pages are listed as their own <loc>. An offer page is one URL
+// in every language, and its nine alternates are written by the offer loop below, which
+// names all nine because the page itself does.
 const SITEMAP_LANGS = ['ar', 'en', 'tr', 'ru'];
 // The languages a comparison page exists in. The five top-only languages render the
 // pages a visitor lands on and nothing deeper, so /fa/compare/<slug>/ is a 404: the
@@ -8083,7 +8086,11 @@ for (const o of data.offers) {
   // The Arabic offer page is the plain path: /ar/offer/<id>/ redirects to it, and a
   // sitemap that lists a redirect asks a search engine to index a URL that moves.
   const langUrl = (l) => SITE + '/' + (l === 'ar' ? '' : l + '/') + 'offer/' + o.id + '/';
-  const offerLangs = OFFER_LANGS.filter((l) => SITEMAP_LANGS.includes(l));
+  // All nine, not the four the other pages use: the offer page itself declares nine
+  // alternates plus x-default (pageOfferAll, and the edge page after it), so an entry
+  // naming four was a second source saying something different about the same page.
+  // The <loc> is still one URL; the alternates are annotations, not extra entries.
+  const offerLangs = LANGS;
   const alts = offerLangs.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${langUrl(l)}"/>`).join('\n')
     + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${langUrl('tr')}"/>`;
   const lm = String(o.read_at || data.generated_at).slice(0, 10);
