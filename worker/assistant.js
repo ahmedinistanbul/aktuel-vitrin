@@ -1463,6 +1463,12 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
     // matches it was given, never a discount-ordered filler.
     if (!pick.length) shortlist.slice(0, 3).forEach(add);
   }
+  // A list is read cheapest first. The model names the ids in the order it wrote its
+  // sentence, so asked "عندك خبز؟" the cards opened with a 111,97 ₺ imported loaf while a
+  // 20 ₺ ekmek sat under it - three builds running. The search path already sorts by
+  // price; an answer that lists products is the same list and takes the same order. A
+  // comparison keeps its own order: it answers which of two, not which is cheapest.
+  if (!compare) pick.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
   return {
     answer,
     model,
