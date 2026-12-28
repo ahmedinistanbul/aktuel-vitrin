@@ -1761,7 +1761,12 @@ await step('push-index', async () => {
 // log: nine KV failures, two of them on this step (274 on 27 Dec, and 17 Dec) and seven
 // on status. The write is the same bytes to the same key every time, so a retry costs
 // nothing and keeps the record the run exists to leave behind.
-const kvPut = (key, path, env, attempts = 3) => {
+// A function declaration, not a const arrow. The failure path can reach pushStatus
+// before the module has evaluated this line - the 18:03Z run on 28 Dec died with
+// "Cannot access 'kvPut' before initialization at pushStatus", so the run that most
+// needed to record why it failed recorded a second error instead. The same trap is
+// described below for rowKeyOf, and this is the same fix.
+function kvPut(key, path, env, attempts = 3) {
   let lastErr;
   for (let i = 1; i <= attempts; i++) {
     try {
@@ -1773,7 +1778,7 @@ const kvPut = (key, path, env, attempts = 3) => {
     }
   }
   throw lastErr;
-};
+}
 
 await step('push-snapshot', () => {
   if (NO_DEPLOY || DRY) return 'skipped';
