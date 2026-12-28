@@ -554,6 +554,14 @@ const LEGAL = (() => {
   try { return JSON.parse(readFileSync('data/legal.json', 'utf8')); } catch (e) { console.error('data/legal.json could not be read (' + e.message + '): the legal pages will be empty'); return { pages: [] }; }
 })();
 const LEGAL_PAGES = Array.isArray(LEGAL.pages) ? LEGAL.pages.filter((p) => p && p.slug) : [];
+
+// The pages that explain the site itself: about, contact, and how prices are collected.
+// Same shape as the legal manifest and the same renderer, so the words live in one file as
+// text and are never composed here. An empty manifest builds no page and points no link.
+const INFOPAGES = (() => {
+  try { return JSON.parse(readFileSync('data/site-pages.json', 'utf8')); } catch (e) { console.error('data/site-pages.json could not be read (' + e.message + '): the about, contact and method pages will be empty'); return { pages: [] }; }
+})();
+const INFO_PAGES = Array.isArray(INFOPAGES.pages) ? INFOPAGES.pages.filter((p) => p && p.slug) : [];
 const ONLY = (process.env.PAGES || 'ar,en,tr').split(',');
 const CLEAN = process.env.CLEAN !== '0';
 const MONTHS = {
@@ -1924,6 +1932,11 @@ const cookieBar = (lang) => {
 };
 const legalLinks = (lang) => (LEGAL_PAGES.length
   ? `<div class="legal-links"><h2>${esc(LEGAL.heading ? (LEGAL.heading[lang] || LEGAL.heading.en) : '')}</h2><ul>${LEGAL_PAGES.map((p) => `<li><a href="${esc(pathFor({ kind: 'legal', slug: p.slug }, lang))}">${esc((p.nav && (p.nav[lang] || p.nav.en)) || p.slug)}</a></li>`).join('')}<li><button type="button" class="linklike" data-consent-open>${esc((CT[lang] || CT.en).settings)}</button></li></ul></div>`
+  : '') + sitePageLinks(lang);
+// The site's own pages sit beside the legal ones in every footer: a reader who wants to know
+// who runs the site, how a price was read, or where to write should not have to guess an address.
+const sitePageLinks = (lang) => (INFO_PAGES.length
+  ? `<div class="legal-links"><h2>${esc((INFOPAGES.heading && (INFOPAGES.heading[lang] || INFOPAGES.heading.en)) || '')}</h2><ul>${INFO_PAGES.map((p) => `<li><a href="${esc(pathFor({ kind: 'legal', slug: p.slug }, lang))}">${esc((p.nav && (p.nav[lang] || p.nav.en)) || p.slug)}</a></li>`).join('')}</ul></div>`
   : '');
 
 const pathFor = (route, lang) => {
@@ -3628,6 +3641,7 @@ const compareGroupOf = (offer) => {
 const SEARCH_TERMS = topTerms(data.offers, { limit: 40 });
 const routes = [{ kind: 'home' }, { kind: 'stores' }, ...(AKTUEL_READY() ? [{ kind: 'aktuel' }] : []), ...(cheapestRows().length ? [{ kind: 'cheapest' }] : []), ...fiyatGroups().map((g) => ({ kind: 'fiyat', slug: g.slug })), { kind: 'calendar' }, { kind: 'list' }, { kind: 'searchIndex' }, { kind: 'monthly' }, { kind: 'best' }, ...(dropsReady() ? [{ kind: 'drops' }] : []), { kind: 'baskets' }];
 for (const lp of LEGAL_PAGES) routes.push({ kind: 'legal', slug: lp.slug });
+for (const sp of INFO_PAGES) routes.push({ kind: 'legal', slug: sp.slug });
 // A comparison page per group that two chains actually sell. Not in the sitemap:
 // the site's index should not fill up with thin pages.
 for (const g of COMPARE_BY_SLUG.values()) routes.push({ kind: 'compare', slug: g.slug });
@@ -4003,12 +4017,17 @@ function pageLegal(lang, page) {
   const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(url(route, l))}">`).join('\n');
   // The manifest is already per language: a section's heading and its paragraphs are
   // the approved words for this language, not a map to pick from.
+  // Two counts such a page may name, filled from this build's own catalogue so a page can
+  // never print a number the site does not have: {stores} and {offers}.
+  const fill = (v) => String(v)
+    .replace(/\{stores\}/g, countTR(ACTIVE_STORES().length))
+    .replace(/\{offers\}/g, countTR(data.offers.length));
   const block = (b) => {
     if (!b) return '';
     if (b.type === 'ul') {
-      return `<ul>${(b.items || []).map((it) => `<li>${esc(it)}</li>`).join('')}</ul>`;
+      return `<ul>${(b.items || []).map((it) => `<li>${esc(fill(it))}</li>`).join('')}</ul>`;
     }
-    return `<p>${esc(b.text)}</p>`;
+    return `<p>${esc(fill(b.text))}</p>`;
   };
   const sections = (page.sections_by_lang && page.sections_by_lang[lang]) || [];
   const body = sections.map((sec) => `<section>
@@ -4783,6 +4802,11 @@ for (const lang of LANGS) {
     const target = 'dist/' + (lang === 'ar' ? '' : lang + '/') + lp.slug + '/index.html';
     mkdirSync('dist/' + (lang === 'ar' ? '' : lang + '/') + lp.slug, { recursive: true });
     writeFileSync(target, pageLegal(lang, lp));
+  }
+  for (const sp of INFO_PAGES) {
+    const target = 'dist/' + (lang === 'ar' ? '' : lang + '/') + sp.slug + '/index.html';
+    mkdirSync('dist/' + (lang === 'ar' ? '' : lang + '/') + sp.slug, { recursive: true });
+    writeFileSync(target, pageLegal(lang, sp));
   }
 
 }
@@ -7247,6 +7271,7 @@ function FOOT_HTML(lang) {
       <li><a href="${esc(pathFor({ kind: 'calendar' }, lang))}">${esc(t.calendar)}</a></li>
       <li><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a></li>
       <li><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a></li>
+      ${INFO_PAGES.map((sp) => `<li><a href="${esc(pathFor({ kind: 'legal', slug: sp.slug }, lang))}">${esc((sp.nav && (sp.nav[lang] || sp.nav.en)) || sp.slug)}</a></li>`).join('')}
     </ul></div>
     <div><h2>${esc(t.sources)}</h2><ul>${LEGAL_PAGES.slice(0, 5).map((lp) => `<li><a href="${esc(pathFor({ kind: 'legal', slug: lp.slug }, lang))}">${esc((lp.nav && (lp.nav[lang] || lp.nav.en)) || lp.slug)}</a></li>`).join('')}<li><button type="button" class="linklike" data-consent-open>${esc((CT[lang] || CT.en).settings)}</button></li></ul></div>
   </div>
