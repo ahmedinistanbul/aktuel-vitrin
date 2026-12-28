@@ -74,6 +74,36 @@ function countView(context, url, request) {
 // the host it sees, and is then forwarded back up with each request.
 const STATS_HOST = 'https://aktuel-vitrin-api.ahmedinistanbul.workers.dev';
 const IS_STATS = /^\/istatistik(?:\/|$)/;
+// Two read-only API paths answer on the site's own domain, because every check and every
+// run log that names /api/ingest-status.json means the worker and a health check that read
+// "the file does not exist" every morning was reading the site's 404 page. They were two
+// 200 rules in site/_redirects - and Pages cannot proxy an external domain from that file
+// at all: "Proxying will only support relative URLs on your site. You cannot proxy
+// external domains." So the rules were valid-looking, inert, and measured 404 on 28 Dec
+// 2026 long after the file itself started applying again (its 301 rules all worked).
+// This proxy is the only mechanism Pages has for an external host.
+const API_ALIASES = new Set(['/api/ingest-status.json', '/api/meta.json']);
+async function proxyApi(context, url) {
+  try {
+    const res = await fetch(new URL(url.pathname + url.search, STATS_HOST).toString(), {
+      headers: { 'user-agent': context.request.headers.get('user-agent') || 'oferta-proxy' },
+    });
+    const body = await res.arrayBuffer();
+    return new Response(body, {
+      status: res.status,
+      headers: {
+        'content-type': res.headers.get('content-type') || 'application/json; charset=utf-8',
+        'cache-control': 'public, max-age=60',
+        'x-proxied-from': 'worker',
+      },
+    });
+  } catch (e) {
+    return new Response(JSON.stringify({ ok: false, error: 'the API host did not answer' }), {
+      status: 502,
+      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+    });
+  }
+}
 async function proxyStats(context, url) {
   const target = new URL(url.pathname + url.search, STATS_HOST);
   const req = context.request;
@@ -344,6 +374,7 @@ export async function onRequest(context) {
   countView(context, url, context.request);
   // Private statistics, served by the worker and not counted as a page view here.
   if (IS_STATS.test(url.pathname)) return proxyStats(context, url);
+  if (API_ALIASES.has(url.pathname)) return proxyApi(context, url);
   // The English comparison page, not the bare one: English is the language the hubs of
   // those five already send their own links to, so the redirect lands where the reader
   // would have arrived from the hub, and a German speaker gets a page they can read.

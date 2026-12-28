@@ -51,6 +51,13 @@ check('a self pair is not a move', resolve('a', { a: 'a' }), null);
 check('an unmapped id falls through to the store page', resolve('a', {}), null);
 check('the walk is bounded', proto.includes('hop < 4'), true);
 
+// Pages cannot proxy an external domain from _redirects, so the two API paths are proxied
+// in the middleware instead. A 200 rule to the worker host is valid-looking and inert.
+check('no external proxy rule is left in site/_redirects', /https:\/\/aktuel-vitrin-api/.test(readFileSync('site/_redirects', 'utf8')), false);
+check('the middleware proxies the two API paths', mw.includes("new Set(['/api/ingest-status.json', '/api/meta.json'])"), true);
+check('the proxy is reached before the static lookup', mw.indexOf('API_ALIASES.has(url.pathname)') < mw.indexOf('await context.next()'), true);
+check('a proxy failure is a 502, not a 404', mw.includes("status: 502"), true);
+
 // The middleware answers an old comparison address from the map, in the reader's language.
 check('the middleware reads the map', mw.includes("'/data/compare-redirects.json'"), true);
 const at = mw.indexOf('const CMP_OLD =');

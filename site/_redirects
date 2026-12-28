@@ -1,8 +1,10 @@
 # The API is a separate worker host. Every check and every run log that names
-# "/api/ingest-status.json" means the worker, but on the site's own domain that path
-# fell through to the app shell and answered the 404 page, which is how a health check
-# that had been passing every morning read as "the file does not exist".
-# These two read-only endpoints answer at the short path now; the worker is still the
-# only place that writes them, and /api/ask and /admin stay on the worker's own host.
-/api/ingest-status.json  https://aktuel-vitrin-api.ahmedinistanbul.workers.dev/api/ingest-status.json  200
-/api/meta.json           https://aktuel-vitrin-api.ahmedinistanbul.workers.dev/api/meta.json           200
+# "/api/ingest-status.json" means the worker, but on the site's own domain that path fell
+# through to the app shell and answered the 404 page, which is how a health check that had
+# been passing every morning read as "the file does not exist". /api/ask and /admin stay on
+# the worker's own host.
+# These two paths are NOT answered here. Pages cannot proxy an external domain from this
+# file - "Proxying will only support relative URLs on your site. You cannot proxy external
+# domains" - so a 200 rule to the worker's host is valid-looking and inert. Measured 28 Dec
+# 2026: /api/ingest-status.json answered 404 on oferta.com.tr while every 301 rule in this
+# same file worked. functions/_middleware.js proxies them instead (API_ALIASES).
