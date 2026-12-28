@@ -89,5 +89,20 @@ r = dedupeOffers([
 ]);
 check('title whitespace and case ignored', r.removed.length, 1);
 
+// One id is one page. Two rows carrying the same id are one product at two prices -
+// on 28 Dec 2026 bim-74426 published "Tam Yağlı Beyaz Peynir" at 319 and at 223 - and
+// the catalogue cannot hold both: /offer/<id>/ is a single address. The newest read
+// stays; when the reads tie the cheaper row stays, and the drop is logged by name.
+r = dedupeOffers([
+  row({ store: 'bim', id: 'bim-74426', title: 'Tam Yağlı Beyaz Peynir', price: 319, image: 'https://cdn.bim.com.tr/x.jpg', read_at: '2026-12-28T04:00:00Z' }),
+  row({ store: 'bim', id: 'bim-74426', title: 'Tam Yağlı Beyaz Peynir', price: 223, image: 'https://cdn.bim.com.tr/x.jpg', read_at: '2026-12-28T04:00:00Z' }),
+]);
+check('same id, same read time: the cheaper row stays', [r.offers.length, r.offers[0].price], [1, 223]);
+r = dedupeOffers([
+  row({ store: 'bim', id: 'bim-1', title: 'Ekmek', price: 12, image: 'https://cdn.bim.com.tr/a.jpg', read_at: '2026-12-27T04:00:00Z' }),
+  row({ store: 'bim', id: 'bim-1', title: 'Ekmek', price: 10, image: 'https://cdn.bim.com.tr/a.jpg', read_at: '2026-12-28T04:00:00Z' }),
+]);
+check('same id, newer read wins even at a higher price', [r.offers.length, r.offers[0].price], [1, 10]);
+
 console.log(`${pass} passed, ${fail} failed (duplicate rule)`);
 process.exit(fail ? 1 : 0);
