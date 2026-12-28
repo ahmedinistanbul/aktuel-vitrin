@@ -7866,6 +7866,10 @@ for (const route of routes) {
     // the sitemap. Categories are listed for the five top-only languages too; brand pages
     // are not, because those really are 404 there.
     if (TOP_ONLY.includes(l) && !TOP_KINDS.has(route.kind) && !STORE_KIND(route) && route.kind !== 'cat') continue;
+    // One address per page, the plain Arabic one, with every language kept as an
+    // hreflang alternate inside it. Four copies of each page is what made the sitemap
+    // 112,280 URLs for 7,847 pages on 28 Dec.
+    if (l !== (langs.includes('ar') ? 'ar' : langs[0])) continue;
     allUrls.push(`  <url>\n    <loc>${sitemapLink(l)}</loc>\n    <lastmod>${lastmodOf(route)}</lastmod>\n${alts}\n  </url>`);
   }
 }
@@ -7903,6 +7907,9 @@ for (const route of routes) {
 // other three hung off it as ?lang= alternates, which told a search engine there was
 // one document in four languages when there were four documents to index.
 for (const o of data.offers) {
+  // An offer with no picture is a price and a title and nothing to look at: 275 of the
+  // 26,860 on 28 Dec. A sitemap is a list of pages worth a search engine's time.
+  if (!o.image) continue;
   // The Arabic offer page is the plain path: /ar/offer/<id>/ redirects to it, and a
   // sitemap that lists a redirect asks a search engine to index a URL that moves.
   const langUrl = (l) => SITE + '/' + (l === 'ar' ? '' : l + '/') + 'offer/' + o.id + '/';
@@ -7910,9 +7917,11 @@ for (const o of data.offers) {
   const alts = offerLangs.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${langUrl(l)}"/>`).join('\n')
     + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${langUrl('ar')}"/>`;
   const lm = String(o.read_at || data.generated_at).slice(0, 10);
-  for (const l of offerLangs) {
-    allUrls.push(`  <url>\n    <loc>${langUrl(l)}</loc>\n    <lastmod>${lm}</lastmod>\n${alts}\n  </url>`);
-  }
+  // One address, not one per language. Measured 28 Dec: 112,280 URLs against 7,847
+  // built pages - four copies of every offer - and Google had indexed 2.32K of them
+  // with 652 more crawled and left out. The other languages are still named, as the
+  // hreflang alternates inside this one entry, which is how a search engine finds them.
+  allUrls.push(`  <url>\n    <loc>${langUrl('ar')}</loc>\n    <lastmod>${lm}</lastmod>\n${alts}\n  </url>`);
 }
 // One <loc> per address. The route loop writes an offer page once per language for every
 // offer route, and the offer loop writes the same addresses again, so the file carried
