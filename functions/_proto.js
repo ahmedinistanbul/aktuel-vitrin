@@ -52,6 +52,28 @@ const UNIT_NAME = {
   fa: { 'kg': 'کیلوگرم', 'L': 'لیتر', '100g': '100 گرم', '100ml': '100 میلی‌لیتر', 'adet': 'عدد' },
   ur: { 'kg': 'کلوگرام', 'L': 'لیٹر', '100g': '100 گرام', '100ml': '100 ملی لیٹر', 'adet': 'عدد' },
 };
+// The pack size as the chain prints it ("40 Adet"), in the reader's language: the number
+// stays exactly as published and only the word changes. A copy in the edge function for the
+// same reason as the unit table above - the Functions bundle carries only functions/ - and
+// scripts/tests/offertext.test.mjs fails when the two copies drift apart.
+const SIZE_WORD = {
+  ar: { adet: 'قطعة', paket: 'باكو', kutu: 'علبة', kg: 'كيلو', gr: 'جرام', lt: 'لتر', ml: 'مل', l: 'لتر' },
+  en: { adet: 'pcs', paket: 'pack', kutu: 'box', kg: 'kg', gr: 'g', lt: 'L', ml: 'ml', l: 'L' },
+  tr: { adet: 'Adet', paket: 'Paket', kutu: 'Kutu', kg: 'Kg', gr: 'Gr', lt: 'Lt', ml: 'ml', l: 'Lt' },
+  ru: { adet: 'шт.', paket: 'уп.', kutu: 'кор.', kg: 'кг', gr: 'г', lt: 'л', ml: 'мл', l: 'л' },
+  de: { adet: 'St.', paket: 'Pck.', kutu: 'Karton', kg: 'kg', gr: 'g', lt: 'l', ml: 'ml', l: 'l' },
+  fr: { adet: 'pcs', paket: 'pack', kutu: 'boîte', kg: 'kg', gr: 'g', lt: 'l', ml: 'ml', l: 'l' },
+  es: { adet: 'uds', paket: 'pack', kutu: 'caja', kg: 'kg', gr: 'g', lt: 'l', ml: 'ml', l: 'l' },
+  fa: { adet: 'عدد', paket: 'بسته', kutu: 'جعبه', kg: 'کیلوگرم', gr: 'گرم', lt: 'لیتر', ml: 'میلی‌لیتر', l: 'لیتر' },
+  ur: { adet: 'عدد', paket: 'پیک', kutu: 'ڈبہ', kg: 'کلوگرام', gr: 'گرام', lt: 'لیٹر', ml: 'ملی لیٹر', l: 'لیٹر' },
+};
+const sizeLabel = (lang, text) => {
+  const t = String(text == null ? '' : text).trim();
+  if (!t) return '';
+  const table = SIZE_WORD[lang] || SIZE_WORD.en;
+  return t.replace(/[A-Za-zÇĞİÖŞÜçğıöşü]+/g, (w) => table[w.toLowerCase()] || w);
+};
+
 const unitLabel = (lang, unit) => {
   const u = String(unit == null ? '' : unit).trim();
   if (!u) return '';
@@ -255,7 +277,7 @@ function sentence(o, lang, storeName, catLine, catName) {
   // open its description with an Arabic phrase. English is the honest second choice.
   const cat = (catLine && catLine[lang]) || (catName && catName[lang]) || (catLine && catLine.en) || (catName && catName.en) || (catLine && catLine.ar) || '';
   const brand = o.brand ? (lang === 'tr' ? `${o.brand} ` : lang === 'ar' ? `من ${o.brand} ` : lang === 'ru' ? `от ${o.brand} ` : lang === 'de' ? `von ${o.brand} ` : lang === 'fr' ? `de ${o.brand} ` : lang === 'es' ? `de ${o.brand} ` : lang === 'ur' ? `${o.brand} کی طرف سے ` : lang === 'fa' ? `از ${o.brand} ` : `by ${o.brand} `) : '';
-  const unit = o.unit ? ` (${o.unit})` : '';
+  const unit = o.unit ? ` (${sizeLabel(lang, o.unit)})` : '';
   const price = money(o.price);
   const was = o.old_price ? (lang === 'ar' ? ` بدل ${money(o.old_price)}` : lang === 'tr' ? `, eski fiyat ${money(o.old_price)}` : lang === 'ru' ? ` вместо ${money(o.old_price)}` : lang === 'de' ? `, statt ${money(o.old_price)}` : lang === 'fr' ? `, au lieu de ${money(o.old_price)}` : lang === 'es' ? `, antes ${money(o.old_price)}` : lang === 'ur' ? `، پہلے ${money(o.old_price)}` : lang === 'fa' ? ` به‌جای ${money(o.old_price)}` : `, down from ${money(o.old_price)}`) : '';
   if (lang === 'ar') return `${cat}: ${o.title}${unit} ${brand}معروض في ${storeName} بسعر ${price}${was}${when}.`;
@@ -441,163 +463,6 @@ export async function protoCategory(request, env, slug, lang, pageNo, plain) {
 
     const html = `<!doctype html>
 <html lang="${HTML_LANG[lang] || lang}" dir="${dir}" data-lang="${lang}" data-build="${esc(buildId)}" data-cat="${esc(slug)}" data-page="${page}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(name)} \u2014 ${esc((ui.brand && ui.brand[lang]) || 'Akt\u00fcel Vitrin')}</title>
-<meta name="description" content="${esc(name)} \u00b7 ${total} ${esc(t.offers)}">
-<meta name="robots" content="index,follow">
-<link rel="canonical" href="${esc(canonical)}">
-${alts}
-<link rel="stylesheet" href="${esc(cssHref)}">
-<script type="application/ld+json">${ld}</script>
-</head>
-<body data-lang="${lang}">
-${head}
-<main class="wrap shell" id="main">
-  <div class="page-head"><div>
-    <div class="kicker">${esc(name)}</div>
-    <h1 class="h1">${esc(name)}</h1>
-    <div class="meta"><span><b class="num">${total}</b> ${esc(t.offers)}</span></div>
-  </div></div>
-  <ul class="pv-grid">${cards}</ul>
-  <nav class="pv-pages">${nav.join('')}</nav>
-</main>
-${shell && shell.foots && shell.foots[lang] ? shell.foots[lang] : ''}
-</body>
-</html>`;
-    return new Response(html, {
-      status: 200,
-      headers: {
-        'content-type': 'text/html; charset=utf-8',
-        'cache-control': 'public, max-age=300',
-        'x-proto-ms': String(Date.now() - started),
-        'x-frame-options': 'DENY',
-        'x-content-type-options': 'nosniff',
-      },
-    });
-  } catch (e) {
-    return null;
-  }
-}
-
-// A brand page for the five languages that are top-only.
-//
-// ar, en, tr and ru get a brand page built for every brand, and de, fa, fr, es and ur got
-// none: /tr/brand/pinar/ was a page and /de/brand/pinar/ was a 404, so a German reader
-// could not browse a brand at all. Building them is 8,330 more files on a site that
-// already writes 7,847 of the 20,000 Pages keeps, and five more passes of render time.
-// A brand page is a list of one brand's offers - the same page a category is - so it is
-// rendered here from an index the build writes, the way a category page is.
-let BRANDS_JSON = null;
-let BRANDS_AT = 0;
-async function brandCounts(env, origin) {
-  if (BRANDS_AT && Date.now() - BRANDS_AT < 300000) return BRANDS_JSON;
-  BRANDS_JSON = (await jsonFrom(env, origin, '/data/idx/brands.json')) || {};
-  BRANDS_AT = Date.now();
-  return BRANDS_JSON;
-}
-// Where the brand's rows start in the shared brand list: one list of every offer grouped
-// by brand, cut into 500-row files, so 1,666 brands cost the files one catalogue list
-// costs instead of 1,668 of their own.
-let BRAND_AT_JSON = null;
-async function brandAt(env, origin) {
-  if (!BRAND_AT_JSON) BRAND_AT_JSON = (await jsonFrom(env, origin, '/data/idx/brand-at.json')) || {};
-  return BRAND_AT_JSON;
-}
-async function brandChunk(env, origin, i) {
-  const key = 'brandrows-' + i;
-  const hit = CHUNK_CACHE.get(key);
-  if (hit && Date.now() - hit.at < 300000) return hit.rows;
-  const rows = await jsonFrom(env, origin, `/data/idx/brandrows-${i}.json`);
-  if (!Array.isArray(rows)) return null;
-  CHUNK_CACHE.set(key, { rows, at: Date.now() });
-  return rows;
-}
-let BRAND_NAMES = null;
-async function brandName(env, origin, slug) {
-  if (!BRAND_NAMES) BRAND_NAMES = (await jsonFrom(env, origin, '/data/idx/brand-names.json')) || {};
-  return BRAND_NAMES[slug] || slug;
-}
-
-export async function protoBrand(request, env, slug, lang, pageNo, plain) {
-  const started = Date.now();
-  try {
-    const origin = new URL(request.url).origin;
-    await siteOrigin(env, origin);
-    const counts = await brandCounts(env, origin);
-    const total = Number(counts[slug] || 0);
-    if (!total) return null;
-    const pages = Math.max(1, Math.ceil(total / CAT_PAGE));
-    const asked = pageNo == null || pageNo === '' ? 1 : Number(pageNo);
-    if (!Number.isInteger(asked) || asked < 1) return null;
-    const page = Math.min(asked, pages);
-    if (asked > pages) {
-      const u = new URL(request.url);
-      u.pathname = u.pathname.replace(/\/(\d+)\/?$/, '/' + pages + '/');
-      return Response.redirect(u.toString(), 301);
-    }
-    const start = Number((await brandAt(env, origin))[slug] || 0) + (page - 1) * CAT_PAGE;
-    const chunkNo = Math.floor(start / CAT_CHUNK);
-    const offset = start % CAT_CHUNK;
-    const first = await brandChunk(env, origin, chunkNo);
-    if (!first) return null;
-    let rows = first.slice(offset, offset + CAT_PAGE);
-    if (rows.length < CAT_PAGE) {
-      const next = await brandChunk(env, origin, chunkNo + 1);
-      if (Array.isArray(next)) rows = rows.concat(next.slice(0, CAT_PAGE - rows.length));
-    }
-
-    const ui = (await jsonFrom(env, origin, '/data/offer-ui.json')) || { brand: {}, stores: {}, cats: {}, catLines: {} };
-    await thumbsMap(env, origin);
-    const shell = await shellFor(env, origin);
-    const t = T[lang] || T.ar;
-    const name = await brandName(env, origin, slug);
-    const storeName = (id) => (ui.stores && ui.stores[id]) || id;
-    const dir = DIR[lang] || 'ltr';
-    const path = (p) => (lang === 'ar' ? (p === 1 ? '/brand/' + slug + '/' : `/brand/${slug}/page/${p}/`)
-      : (p === 1 ? `/${lang}/brand/${slug}/` : `/${lang}/brand/${slug}/page/${p}/`));
-
-    const langLinks = LANGS.map((l) => {
-      const href = l === 'ar' ? '/brand/' + slug + '/' : `/${l}/brand/${slug}/`;
-      const label = (shell && shell.switchNames && shell.switchNames[l]) || l.toUpperCase();
-      return `<a href="${esc(href)}" data-lang-link="1" lang="${l}"${l === lang ? ' aria-current="true"' : ''}><span class="lg-f">${esc(label)}</span><span class="lg-s">${l.toUpperCase()}</span></a>`;
-    }).join('');
-    const head = shell && shell.heads && shell.heads[lang]
-      ? shell.heads[lang].replace('__LANGS__', langLinks)
-      : `<header class="site-head"><div class="wrap site-head__in"><a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="brand__mark">\u20ba</span>${esc((ui.brand && ui.brand[lang]) || 'Akt\u00fcel Vitrin')}</a><div class="head-end"><div class="langs">${langLinks}</div></div></div></header>`;
-    const cssHref = (shell && shell.css) || '/assets/vitrin.css';
-    const buildId = (shell && shell.build) || '';
-    const canonical = plain ? SITE + '/brand/' + slug + '/' : SITE + path(page);
-    const brAlt = (l) => SITE + '/' + (l === 'ar' ? '' : l + '/') + 'brand/' + slug + '/' + (page > 1 ? 'page/' + page + '/' : '');
-    const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${brAlt(l)}">`).join('\n')
-      + `\n<link rel="alternate" hreflang="x-default" href="${brAlt('ar')}">`;
-
-    const cards = rows.map((o) => {
-      const thumb = o.th || THUMBS_JSON[String(o.id)] || '';
-      const img = thumb ? '/assets/thumbs/' + thumb : (o.i || '/assets/ph.svg');
-      const href = lang === 'ar' ? offerPath(o.id) : `/${lang}/offer/${encodeURIComponent(o.id)}/`;
-      const was = o.w != null && Number(o.w) > Number(o.p) ? `<s>${esc(money(o.w))}</s>` : '';
-      const off = o.d ? `<span class="pv-off">%${String(o.d).replace('.', ',')}</span>` : '';
-      return `<li class="pv-card"><a href="${esc(href)}">${img ? `<img src="${esc(img)}" alt="${esc(o.t)}" loading="lazy" width="420" height="420">` : ''}<b>${esc(o.t)}</b><span class="pv-price">${esc(money(o.p))} ${was} ${off}</span><span class="pv-store">${esc(storeName(o.s))}</span></a></li>`;
-    }).join('');
-
-    const nav = [];
-    if (page > 1) nav.push(`<a rel="prev" href="${esc(path(page - 1))}">\u2039</a>`);
-    for (let i = 1; i <= pages; i += 1) {
-      if (i === 1 || i === pages || Math.abs(i - page) <= 2) nav.push(i === page ? `<b aria-current="page">${i}</b>` : `<a href="${esc(path(i))}">${i}</a>`);
-      else if (Math.abs(i - page) === 3) nav.push('<span>\u2026</span>');
-    }
-    if (page < pages) nav.push(`<a rel="next" href="${esc(path(page + 1))}">\u203a</a>`);
-
-    const ld = JSON.stringify({
-      '@context': 'https://schema.org', '@type': 'CollectionPage',
-      name, inLanguage: lang, url: canonical,
-      mainEntity: { '@type': 'ItemList', numberOfItems: total, itemListElement: rows.slice(0, 10).map((o, i) => ({ '@type': 'ListItem', position: start + i + 1, name: o.t, url: SITE + (lang === 'ar' ? offerPath(o.id) : `/${lang}/offer/${encodeURIComponent(o.id)}/`) })) },
-    });
-
-    const html = `<!doctype html>
-<html lang="${HTML_LANG[lang] || lang}" dir="${dir}" data-lang="${lang}" data-build="${esc(buildId)}" data-brand="${esc(slug)}" data-page="${page}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -946,11 +811,6 @@ export async function handleProto(context) {
   if (catL) return protoCategory(context.request, context.env, catL[2], catL[1], catL[3] || 1, false);
   const catP = url.pathname.match(/^\/category\/([a-z0-9-]+)(?:\/page\/(\d+))?\/?$/);
   if (catP) return protoCategory(context.request, context.env, catP[1], 'ar', catP[2] || 1, true);
-  // A brand page for the five top-only languages, rendered from the build's brand index.
-  // ar, en, tr and ru have a built page per brand and keep it: the static file is richer
-  // (it lists the brands beside it), so only the languages without one come here.
-  const brL = url.pathname.match(/^\/(fa|de|fr|es|ur)\/brand\/([a-z0-9-]+)(?:\/page\/(\d+))?\/?$/);
-  if (brL) return protoBrand(context.request, context.env, brL[2], brL[1], brL[3] || 1, false);
   // A store's paginated page. Page 1 is still a built file; only 2..N come from here,
   // and they are drawn from the same ordered index the build wrote for that store.
   const stL = url.pathname.match(/^\/(ar|en|tr|ru|fa|de|fr|es|ur)\/store\/([a-z0-9-]+)\/page\/(\d+)\/?$/);
@@ -1269,7 +1129,7 @@ ${head}
     <p class="offer-sentence">${esc(desc)}</p>
     <dl class="facts">
       ${o.brand ? `<div><dt>${esc(L.brand)}</dt><dd>${esc(o.brand)}</dd></div>` : ''}
-      ${sizeText ? `<div><dt>${esc(L.pack)}</dt><dd>${esc(sizeText)}${sizeFromStore ? `<span class="sizenote">${esc(HH.fromStore)}</span>` : ''}</dd></div>` : ''}
+      ${sizeText ? `<div><dt>${esc(L.pack)}</dt><dd>${esc(sizeLabel(lang, sizeText))}${sizeFromStore ? `<span class="sizenote">${esc(HH.fromStore)}</span>` : ''}</dd></div>` : ''}
       ${soldByWeight ? `<div><dt>${esc(HH.perKg)}</dt><dd>${esc(money(o.price))}</dd></div>` : ''}
       ${!sizeText && !soldByWeight ? `<div><dt>${esc(L.pack)}</dt><dd>${esc(HH.packNone)}</dd></div>` : ''}
       ${o.unit_price && o.unit_price.value ? `<div><dt>${esc(L.unit)}</dt><dd>${esc(money(o.unit_price.value))}/${esc(unitLabel(lang, o.unit_price.unit))}</dd></div>` : ''}
