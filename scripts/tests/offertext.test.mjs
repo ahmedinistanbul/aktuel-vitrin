@@ -1,7 +1,7 @@
 // The offer text is built from fields we hold, and a missing field means a missing
 // sentence - never an invented one. These checks pin both halves.
 import { readFileSync } from 'node:fs';
-import { offerText, offerSentences, TEXTLANGS } from '../../pipeline/offertext.mjs';
+import { offerText, offerSentences, TEXTLANGS, UNIT_NAME, unitLabel } from '../../pipeline/offertext.mjs';
 import { sameLineKey } from '../../scripts/unitprice.mjs';
 
 let failures = 0;
@@ -213,3 +213,24 @@ ok(!/\w'(da|de|ta|te|dan|den|tan|ten|nın|nin|nun|nün)\b/.test(trText), 'no suf
 
 if (failures) { console.error(`offertext: ${failures} failure(s)`); process.exit(1); }
 console.log(`offertext: ${checks} checks passed`);
+
+// ---- the unit a price is quoted against -------------------------------------------
+// A price quoted "per 100g" inside an Arabic sentence is half a translation: the unit is the
+// word a shopper needs to compare a small pack with a large one. Every unit the catalogue
+// writes needs a label in every language, and the edge's own copy must agree with this one.
+const UNITS = ['kg', 'L', '100g', '100ml', 'adet'];
+for (const lang of TEXTLANGS) for (const u of UNITS) ok(!!(UNIT_NAME[lang] || {})[u], `unit label ${lang}/${u}`);
+ok(unitLabel('ar', 'adet') !== 'adet', 'Arabic does not print the Turkish word for a piece');
+ok(unitLabel('ar', 'kg') !== 'kg', 'Arabic does not print a bare kg');
+ok(unitLabel('tr', 'kg') === 'kg', 'Turkish keeps kg');
+ok(unitLabel('en', '1l') === '1l', 'an unknown unit is printed as the catalogue wrote it');
+ok(unitLabel('en', null) === '', 'no unit, no label');
+const per100 = offerText({ ...rich, unit_price: { value: 45, unit: '100g' } }, { lang: 'ar', storeName: 'BIM', readDate: '2026-12-26' }).paragraphs.join(' ');
+ok(per100.includes('100 جرام'), 'Arabic names the unit in Arabic');
+const protoSrc = readFileSync(new URL('../../functions/_proto.js', import.meta.url), 'utf8');
+const protoTable = (protoSrc.match(/const UNIT_NAME = \{([\s\S]*?)\n\};/) || ['', ''])[1].replace(/\n/g, ' ');
+for (const lang of TEXTLANGS) {
+  const row = (protoTable.match(new RegExp(lang + ': \\{[^}]*\\}')) || [''])[0];
+  for (const u of UNITS) ok(row.includes(`'${u}': '${UNIT_NAME[lang][u]}'`), `the edge agrees on ${lang}/${u}`);
+}
+console.log(`offertext: ${checks - failures} checks passed`);
