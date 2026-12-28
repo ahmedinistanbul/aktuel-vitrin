@@ -10,6 +10,7 @@
 // A row with no pack price is skipped and counted; nothing is published with a guess.
 import { readFileSync, existsSync } from 'node:fs';
 import { classifyBim } from '../../../pipeline/taxonomy.mjs';
+import { parseSize } from '../../../pipeline/size.mjs';
 import { decode } from '../../../pipeline/parse.mjs';
 
 const UA = 'AktuelVitrinBot/1.0 (+weekly catalogue reader; contact: contact@aktuel-vitrin.pages.dev)';
@@ -62,6 +63,16 @@ export function feedUnitPrice({ per, price, feedPer, unknown = () => {} }) {
   // per-piece and no published row has a source number above its pack price.
   if (unit === 'adet' && feedPer > price) return null;
   return { value: round2(feedPer), unit };
+}
+
+// The one case where the feed's per-piece number is provably not a unit price: the pack
+// holds several pieces and the feed states the whole pack as the price of one of them.
+// Everything else is published as printed.
+export function perPieceFromCount(price, pieces, unitPrice) {
+  if (!unitPrice || unitPrice.unit !== 'adet') return unitPrice;
+  if (!(pieces > 1)) return unitPrice;
+  if (unitPrice.value < price) return unitPrice;
+  return { value: round2(price / pieces), unit: 'adet' };
 }
 
 async function page(n, tries = 3) {
@@ -117,6 +128,13 @@ function offerOf(p) {
   // There is no piece count in this API, and a divisor guessed from the title is exactly
   // the arithmetic this removes: with no number from the feed there is no unit price.
   const unitPrice = feedUnitPrice({ per, price, feedPer, unknown: (u) => (UNKNOWN_UNITS[u] = (UNKNOWN_UNITS[u] || 0) + 1) });
+  // A per-piece figure that equals or exceeds the pack's own price is not a per-piece
+  // figure when the pack holds more than one: "Gedson Led Ampul 3'lü" at 79,95 carried
+  // 79,95 per piece, and "Gondol Yumurta Kutusu 30lu" carried 119,95. The feed's number
+  // is kept everywhere it can be true - a single item legitimately costs its own price
+  // per piece, and every weight and volume figure stays as printed - so this touches
+  // only multi-piece rows whose feed figure cannot be a unit price.
+  const fixedUnit = perPieceFromCount(price, (parseSize(title, '') || {}).pieces, unitPrice);
   return {
     id: 'cagri-' + p.id,
     store: 'cagri',
@@ -126,7 +144,7 @@ function offerOf(p) {
     price,
     old_price: discountOk ? listPrice : null,
     discount_pct: discountOk ? rate : null,
-    unit_price: unitPrice,
+    unit_price: fixedUnit,
     image: img ? IMAGE_BASE + img : '',
     url: p.seo && p.seo.slug ? 'https://www.cagri.com/' + p.seo.slug : 'https://www.cagri.com/',
     source_url: API,
