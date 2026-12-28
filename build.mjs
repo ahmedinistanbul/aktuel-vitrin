@@ -6819,6 +6819,38 @@ for (const st of ACTIVE_STORES()) {
   }
 }
 writeFileSync('dist/data/idx/stores.json', JSON.stringify(storeCounts));
+// The brand index, for the five languages that are top-only: their brand pages are
+// rendered at the edge from it, because 1,666 brands times five languages is 8,330 files
+// on a site that already writes 7,847 pages. One file per brand would be 1,668 more files
+// on top of that, and the file budget on 28 Dec was 18,235 of 19,600 - so the index is one
+// ordered list of every offer grouped by brand, cut into 500-row files the way the
+// catalogue list is, with each brand's offset in it. A brand's rows are contiguous, so an
+// offset and a count are all the edge needs, and the whole index costs the files any other
+// catalogue list costs. Without it /de/brand/pinar/ answered 404 while /tr/brand/pinar/
+// was a page.
+const BRAND_CHUNK = 500;
+const brandCounts = {};
+const brandNames = {};
+const brandAt = {};
+const brandSlugOf = (o) => slugOf(o.brand);
+const brandRows = [];
+for (const b of [...new Set(data.offers.map(brandSlugOf).filter(Boolean))].sort()) {
+  const mine = data.offers.filter((o) => brandSlugOf(o) === b);
+  const rows = sortOffers(mine)
+    .map((o) => (chunkRow(o, thumbFileOf(o), isPlaceholderPic(o.image) || BAD_PIC.has(String(o.id)))));
+  brandAt[b] = brandRows.length;
+  brandCounts[b] = rows.length;
+  // The heading is the brand as the chain wrote it, not the slug: "pinar" is a key,
+  // "Pınar" is what a shopper reads.
+  brandNames[b] = String((mine.find((o) => String(o.brand || '').trim()) || {}).brand || b).trim();
+  for (const r of rows) brandRows.push(r);
+}
+for (let i = 0; i * BRAND_CHUNK < brandRows.length; i += 1) {
+  writeFileSync(`dist/data/idx/brandrows-${i}.json`, JSON.stringify(brandRows.slice(i * BRAND_CHUNK, (i + 1) * BRAND_CHUNK)));
+}
+writeFileSync('dist/data/idx/brands.json', JSON.stringify(brandCounts));
+writeFileSync('dist/data/idx/brand-at.json', JSON.stringify(brandAt));
+writeFileSync('dist/data/idx/brand-names.json', JSON.stringify(brandNames));
 
 // The global list paginates the same way: /page/2/ is a slice of one index, not a file.
 const LIST_CHUNK = 500;
