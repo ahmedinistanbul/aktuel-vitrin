@@ -85,7 +85,13 @@ export function enrichOffers(offers, { reviewedBrands = [] } = {}) {
     const bare = String(o.unit || '').trim().toLowerCase();
     const bareSize = !fromTitle && /^(kg|kilo)$/.test(bare) ? '1 kg'
       : !fromTitle && /^(lt|l|litre)$/.test(bare) ? '1 L' : '';
-    o.size_text = fromTitle ? sizeText(fromTitle) : (bareSize || o.unit || '');
+    // The chain's own unit field is the right fallback when it states a real size and
+    // the wrong one when it echoes a token from the title: vatan writes "5 g" for a 5G
+    // phone and "8 g" for an 8GB card, so the page read "Samsung Galaxy S26 Ultra 5G
+    // ... (5 g)". parseSize already refuses that echo, so ask it.
+    const fromUnit = parseSize(o.title, o.unit);
+    const unitIsEcho = !(fromUnit && (fromUnit.grams || fromUnit.litres || fromUnit.pieces));
+    o.size_text = fromTitle ? sizeText(fromTitle) : (bareSize || (unitIsEcho ? '' : o.unit || ''));
     if (bareSize && !o.unit_price) {
       o.unit_price = { value: Math.round(o.price * 100) / 100, unit: bareSize === '1 kg' ? 'kg' : 'L' };
       priced++;
