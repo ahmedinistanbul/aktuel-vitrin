@@ -6,7 +6,7 @@
  "catalog": "Kampanyalar",
  "cards": null,
  "unpriced": 0,
- "count": 953,
+ "count": 1164,
  "stated_total": null,
  "partial": false,
  "items": [
@@ -6750,6 +6750,1694 @@
    "url": "https://www.vatanbilgisayar.com/dell-27-alienware-aw2724dm-1ms-180hz-qhd-free-sync-g-sync-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/dell/thumb/142973-1_small.jpg",
    "read_at": "2026-12-27T06:59:18.000Z"
+  },
+  {
+   "title": "Air Purifier 338S",
+   "price": 2999,
+   "url": "https://www.vatanbilgisayar.com/dreo-air-purifier-338s-hava-temizleyici.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 3299,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/dreo/thumb/158329-1_small.jpg"
+  },
+  {
+   "title": "CANON PIXMA TS3750i ÇOK FONKSİYONLU KABLOSUZ YAZICI",
+   "price": 2999,
+   "url": "https://www.vatanbilgisayar.com/canon-pixma-ts3750i-fotokopi-tarayici-wi-fi-yazici.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 3499,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/canon/thumb/turkey-vatan-retail-web-page-ts3750_small.jpg"
+  },
+  {
+   "title": "Apple AirPods 4 Bluetooth Kulaklık",
+   "price": 6699,
+   "url": "https://www.vatanbilgisayar.com/apple-airpods-4.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 6999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/apple/thumb/1-301_small.jpg"
+  },
+  {
+   "title": "QU 950P ŞARJLI KATLANABİLİR DAMACANA SU POMPASI",
+   "price": 329,
+   "url": "https://www.vatanbilgisayar.com/qu-950p-sarjli-katlanabilir-damacana-su-pompasi.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 339,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/qu/thumb/0002-146419_small.jpg"
+  },
+  {
+   "title": "Arnica GH21485 Rendeli El Blender Seti İnox",
+   "price": 2589,
+   "url": "https://www.vatanbilgisayar.com/arnica-gh21485-rendeli-el-blender-seti-inox.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 2999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/arnica/thumb/160035-0_small.jpg"
+  },
+  {
+   "title": "Braun AIO7540 Hepsi Bir Arada Erkek Tıraş Kiti 11'i 1 Arada",
+   "price": 2899,
+   "url": "https://www.vatanbilgisayar.com/braun-aio7540-hepsi-bir-arada-series-7-11-i-1-arada-tiras-kiti.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 2999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/braun/thumb/152637-1_small.jpg"
+  },
+  {
+   "title": "IL.ILINC20WBLKEU",
+   "price": 299,
+   "url": "https://www.vatanbilgisayar.com/instantcharger-20w-sarj-cihazi-siyah.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 549,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/infinity-lab/thumb/161552-1_small.jpg"
+  },
+  {
+   "title": "MARELLA XL PRO BEYAZ 1 FİLTRE",
+   "price": 1259,
+   "url": "https://www.vatanbilgisayar.com/brita-marella-xl-1-filtreli-surahi-pro-beyaz.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1299,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/brita/thumb/152556-1_small.jpg"
+  },
+  {
+   "title": "TP-LINK TAPO C211 360° KABLOSUZ IP KAMERA 2K",
+   "price": 1199,
+   "url": "https://www.vatanbilgisayar.com/tp-link-tapo-c211-360-kablosuz-ip-kamera-2k.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1399,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/tp-link/thumb/159519-1_small.jpg"
+  },
+  {
+   "title": "Sony PS5 Dualsense Kablosuz Kontrol Cihazı v2",
+   "price": 5999,
+   "url": "https://www.vatanbilgisayar.com/sony-ps5-dualsense-kablosuz-kontrol-cihazi-v2.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 6099,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/sony/thumb/1-9_small.jpg"
+  },
+  {
+   "title": "Duracell Düğme Pil 2450 Tekli 3 Volt",
+   "price": 139,
+   "url": "https://www.vatanbilgisayar.com/duracell-dugme-pil-2450-tekli-3-volt.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 199,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/duracell/thumb/93883-1_small.jpg"
+  },
+  {
+   "title": "SPEED LUCCA (BLACK&SILVER)",
+   "price": 3109,
+   "url": "https://www.vatanbilgisayar.com/fakir-speed-lucca-blender-seti-black-silver.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 3599,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/fakir/thumb/135554-1_small.jpg"
+  },
+  {
+   "title": "UGREEN 20W GaN Hızlı Şarj Cihazı Type-C QC PD 1xUSB-C, 1xUSB-A, Siyah",
+   "price": 499,
+   "url": "https://www.vatanbilgisayar.com/ugreen-20w-gan-hizli-sarj-cihazi-type-c-qc-pd-1xusb-c-1xusb-a-siyah.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 699,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/ugreen/thumb/155707-1_small.jpg"
+  },
+  {
+   "title": "UGREEN 20W GaN Hızlı Şarj Cihazı Type-C QC PD 1xUSB-C, 1xUSB-A, Beyaz",
+   "price": 499,
+   "url": "https://www.vatanbilgisayar.com/ugreen-20w-gan-hizli-sarj-cihazi-type-c-qc-pd-1xusb-c-1xusb-a-beyaz.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 539,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/ugreen/thumb/155708-1_small.jpg"
+  },
+  {
+   "title": "Sony PS5 Dualsense Kablosuz Kontrol Cihazı Siyah v2",
+   "price": 5999,
+   "url": "https://www.vatanbilgisayar.com/sony-ps5-dualsense-kablosuz-kontrol-cihazi-siyah-v2.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 6099,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/sony/thumb/155879-1_small.jpg"
+  },
+  {
+   "title": "Apple Watch Series 12 GPS 46mm Black Aluminium Case with Black Band - M/L",
+   "price": 27619,
+   "url": "https://www.vatanbilgisayar.com/apple-watch-series-12-gps-46mm-black-aluminium-case-with-black-band-m-l.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 28999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/apple/thumb/160190-1_small.jpg"
+  },
+  {
+   "title": "LOGITECH M190 KABLOSUZ MOUSE-SİYAH",
+   "price": 799,
+   "url": "https://www.vatanbilgisayar.com/logitech-m190-mouse-kozak-charcoal.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 809,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/logitech/thumb/110691_small.jpg"
+  },
+  {
+   "title": "Duracell Düğme Pil 2025 2'li 3 Volt",
+   "price": 149,
+   "url": "https://www.vatanbilgisayar.com/duracell-dugme-pil-2025-2-li-3-volt.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 220,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/duracell/thumb/93881-1_small.jpg"
+  },
+  {
+   "title": "Apple Watch Series 12 GPS 42mm Light Gold Aluminium Case with Sand Band - S/M",
+   "price": 25719,
+   "url": "https://www.vatanbilgisayar.com/apple-watch-series-12-gps-42mm-light-gold-aluminium-case-with-sand-band-s-m.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 26999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/apple/thumb/160181-1-1_small.jpg"
+  },
+  {
+   "title": "Braun SE 3000 Silk·épil 3 Kablolu Epilatör Pembe",
+   "price": 1599,
+   "url": "https://www.vatanbilgisayar.com/braun-se-3000-silk-pil-3-kablolu-epilator-pembe.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1699,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/braun/thumb/159466-1_small.jpg"
+  },
+  {
+   "title": "Rowenta Ultimate Experience Maesteria Saç Kurutma Makinesi",
+   "price": 3799,
+   "url": "https://www.vatanbilgisayar.com/rowenta-ultimate-experience-maesteria-sac-kurutma-makinesi.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 4119,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/rowenta/thumb/153582-1_small.jpg"
+  },
+  {
+   "title": "HyperX Pulsefire Mat (Xlarge) Mousepad",
+   "price": 999,
+   "url": "https://www.vatanbilgisayar.com/hyperx-pulsefire-mat-xlarge-mousepad.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1899,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/hyperx/thumb/144749-1_small.jpg"
+  },
+  {
+   "title": "TUNÇMATİK POWERSURGE 5 Lİ SURGE PROTECTION PLUG 1050 JOULE- (SİYAH)",
+   "price": 839,
+   "url": "https://www.vatanbilgisayar.com/tuncmatik-powersurge-5-li-surge-protection-plug-1050-joule-siyah-.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1099,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/tuncmatik/thumb/v2-85170_small.jpg"
+  },
+  {
+   "title": "Tefal TY6A35TR X-PERT 7.60 Dikey Süpürge",
+   "price": 6999,
+   "url": "https://www.vatanbilgisayar.com/tefal-ty6a35tr-x-pert-7-60.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 8189,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/tefal/thumb/0002-1_small.jpg"
+  },
+  {
+   "title": "TUNÇMATİK POWERSURGE 5 Lİ SURGE PROTECTION PLUG 1050 JOULE- (BEYAZ)",
+   "price": 839,
+   "url": "https://www.vatanbilgisayar.com/tuncmatik-powersurge-5-li-surge-protection-plug-1050-joule-beyaz-.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1099,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/tuncmatik/thumb/v2-85171_small.jpg"
+  },
+  {
+   "title": "SM-L340NZKATUR",
+   "price": 18999,
+   "url": "https://www.vatanbilgisayar.com/samsung-galaxy-watch9-40mm.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 19999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/159196-1_small.jpg"
+  },
+  {
+   "title": "Huawei FreeClip 2 Bluetooth Kablosuz Kulaklık - Mor",
+   "price": 8999,
+   "url": "https://www.vatanbilgisayar.com/huawei-freeclip-2-mor.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 9799,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/huawei/thumb/157511-1_small.jpg"
+  },
+  {
+   "title": "SteelSeries QcK Medium Gaming Mousepad - Siyah",
+   "price": 749,
+   "url": "https://www.vatanbilgisayar.com/steelseries-qck-medium-gaming-mousepad-siyah.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 854,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/steelseries/thumb/138217-1_small.jpg"
+  },
+  {
+   "title": "CP.OS.00000506.03",
+   "price": 28399,
+   "url": "https://www.vatanbilgisayar.com/dji-osmo-action-6-adventure-combo-aksiyon-kamera.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 30684,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/dji/thumb/155389-1_small.jpg"
+  },
+  {
+   "title": "HyperX Solocast 2 Mikrofon - Siyah",
+   "price": 2499,
+   "url": "https://www.vatanbilgisayar.com/hyperx-solocast-2-blk-mikrofon.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 2999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/hyperx/thumb/156331-1_small.jpg"
+  },
+  {
+   "title": "PHILIPS SPN7060WA/62 6'LI AKIM KORUMALI & 5XUSB PRİZ 900J - 2M",
+   "price": 2999,
+   "url": "https://www.vatanbilgisayar.com/philips-spn7060wa-62-akim-korumali-5xusb-priz-900j-2m.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 3999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/philips/thumb/126566_small.jpg"
+  },
+  {
+   "title": "MACK MCC-901 14.1\" iksy Notebook Çantası - Siyah",
+   "price": 1169,
+   "url": "https://www.vatanbilgisayar.com/mack-mcc-901-14-1-iksy-notebook-cantasi-siyah.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1499,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/mack/thumb/160441-1_small.jpg"
+  },
+  {
+   "title": "Dahua S5 Pro 4K G-Sensör Araç içi Kamera Set",
+   "price": 2679,
+   "url": "https://www.vatanbilgisayar.com/dahua-s5pro-4k-g-sensor-arac-ici-kamera-seti.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 3580,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/dahua/thumb/157859-1_small.jpg"
+  },
+  {
+   "title": "LOGITECH G PRO X2 SUPERSTRIKE KABLOSUZ OYUNCU MOUSE",
+   "price": 8779,
+   "url": "https://www.vatanbilgisayar.com/logitech-g-pro-x2-superstrike-kablosuz-oyuncu-mouse.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 8999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/logitech/thumb/160118-0_small.jpg"
+  },
+  {
+   "title": "Philips S3144/00 3000 Serisi Islak ve Kuru Şarjlı Tıraş Makinesi",
+   "price": 2999,
+   "url": "https://www.vatanbilgisayar.com/philips-s3144-00-3000-serisi-islak-ve-kuru-sarjli-tiras-makinesi.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 3499,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/philips/thumb/143205-1_small.jpg"
+  },
+  {
+   "title": "Huawei Band 11 Siyah",
+   "price": 2599,
+   "url": "https://www.vatanbilgisayar.com/huawei-band-11-siyah.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 2699,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/huawei/thumb/157295-1_small.jpg"
+  },
+  {
+   "title": "Huawei FreeClip 2 Bluetooth Kablosuz Kulaklık - Siyah",
+   "price": 8999,
+   "url": "https://www.vatanbilgisayar.com/huawei-freeclip-2-bluetooth-kablosuz-kulaklik-siyah.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 9799,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/huawei/thumb/155191-1_small.jpg"
+  },
+  {
+   "title": "SM-L340NZEATUR",
+   "price": 18999,
+   "url": "https://www.vatanbilgisayar.com/samsung-galaxy-watch9-40mm-bej.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 19999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/159195-1_small.jpg"
+  },
+  {
+   "title": "LOGITECH M171 KABLOSUZ MOUSE-BEYAZ",
+   "price": 689,
+   "url": "https://www.vatanbilgisayar.com/logitech-m171-mouse-beyaz.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 702,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/logitech/thumb/137095-1_small.jpg"
+  },
+  {
+   "title": "Bilicra One Akıllı Çocuk Saati-Pembe",
+   "price": 4599,
+   "url": "https://www.vatanbilgisayar.com/bilicra-one-akilli-cocuk-saati-pembe.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 4799,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/bilicra/thumb/160760-1_small.jpg"
+  },
+  {
+   "title": "LOGITECH BLUETOOTH ADAPTÖR / SES ALICISI-SIYAH",
+   "price": 1699,
+   "url": "https://www.vatanbilgisayar.com/logitech-bluetooth-speaker-adapter.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1729,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/logitech/thumb/v2-73430_small.jpg"
+  },
+  {
+   "title": "LOGITECH MX MASTER 4 CREATOR EDITION KABLOSUZ PERFORMANS MOUSE-AÇIK GRİ",
+   "price": 6399,
+   "url": "https://www.vatanbilgisayar.com/logitech-mx-master-4-creator-edition-kablosuz-performans-mouse-acik-gri.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 8489,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/logitech/thumb/161550-1_small.jpg"
+  },
+  {
+   "title": "Bilicra One Akıllı Çocuk Saati-Siyah",
+   "price": 4599,
+   "url": "https://www.vatanbilgisayar.com/bilicra-one-akilli-cocuk-saati.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 4799,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/bilicra/thumb/160758-1_small.jpg"
+  },
+  {
+   "title": "Braun PL3122 IPL Silk Expert Pro 3, Evde Lazerle Tüy Alma, Çanta, Venus Tıraş Makinesi",
+   "price": 12999,
+   "url": "https://www.vatanbilgisayar.com/braun-pl3122-ipl-silk-expert-pro-3-evde-lazerle-tuy-alma-canta-venus-tiras-makinesi-2.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 15999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/braun/thumb/157916-1_small.jpg"
+  },
+  {
+   "title": "UGREEN USB-C 240W Örgülü Hızlı Şarj Kablosu, 2 Metre - Siyah",
+   "price": 699,
+   "url": "https://www.vatanbilgisayar.com/ugreen-usb-c-240w-orgulu-hizli-sarj-kablosu-2-metre-siyah.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 899,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/ugreen/thumb/150905-1_small.jpg"
+  },
+  {
+   "title": "ROG STRIX IMPACT III WL",
+   "price": 2999,
+   "url": "https://www.vatanbilgisayar.com/asus-rog-strix-impact-iii-wireless-36000-dpi-gaming-mouse.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 3819,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/144681-1-1_small.jpg"
+  },
+  {
+   "title": "TUNCMATİK POWERSURGE 5 + USB SURGE PROTECTION PLUG 1050 JOULE - BEYAZ",
+   "price": 1299,
+   "url": "https://www.vatanbilgisayar.com/tuncmatik-powersurge-5-usb-surge-protection-plug-1050-joule-white.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1579,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/tuncmatik/thumb/TeoriV2-106207_small.jpg"
+  },
+  {
+   "title": "LG XBOOM Stage 501 by will.i.am Karaoke Özellikli Taşınabilir Bluetooth Parti Hoparlörü",
+   "price": 15999,
+   "url": "https://www.vatanbilgisayar.com/lg-xboom-stage-501-by-will-i-am-karaoke-ozellikli-tasinabilir-bluetooth-parti-hoparloru.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 17499,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lg/thumb/159317-1_small.jpg"
+  },
+  {
+   "title": "ROG KERIS II ORIGIN",
+   "price": 4999,
+   "url": "https://www.vatanbilgisayar.com/asus-rog-keris-ii-origin-42000-dpi-gaming-mouse.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 5729,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/153966-3-1_small.jpg"
+  },
+  {
+   "title": "PHILIPS TAH5209WT Kablosuz Kulak Üstü Kulaklık - Beyaz",
+   "price": 1849,
+   "url": "https://www.vatanbilgisayar.com/philips-tah5209wt-kablosuz-kulak-ustu-kulaklik.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/philips/thumb/146333-1_small.jpg"
+  },
+  {
+   "title": "STEELSERIES GAME STARTER KLAVYE MOUSE MOUSE PAD SİYAH SET (APEX3 TKL, RIVAL3 GEN2, QCK L)",
+   "price": 3496,
+   "url": "https://www.vatanbilgisayar.com/steelseries-game-starter-klavye-mouse-mouse-pad-set-siyah.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 4496,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/steelseries/thumb/158806-1_small.jpg"
+  },
+  {
+   "title": "Philips BRL129/00 Kadın Vücut Tıraş Makinesi",
+   "price": 2499,
+   "url": "https://www.vatanbilgisayar.com/philips-brl129-00-kadin-vucut-tiras-makinesi.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 2779,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/philips/thumb/159502-1_small.jpg"
+  },
+  {
+   "title": "Huawei Band 11 Mor",
+   "price": 2599,
+   "url": "https://www.vatanbilgisayar.com/huawei-band-11-mor.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 2699,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/huawei/thumb/157296-1_small.jpg"
+  },
+  {
+   "title": "Steelseries Power Up Bundle Kulaklık Mouse Klavye Set ( Nova1 , Rival3 , Apex3 TKL)",
+   "price": 5999,
+   "url": "https://www.vatanbilgisayar.com/rival-3-siyah-apex-3-tkl-siyah-nova-1-siyah.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 7361,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/steelseries/thumb/155700-1_small.jpg"
+  },
+  {
+   "title": "101.102.PNZ.IP.030.TRA",
+   "price": 1299,
+   "url": "https://www.vatanbilgisayar.com/panzerglass-privacy-ekran-koruyucu-iphone-17-iphone-16-pro-kolay-uygulama-cerceveli.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/panzerglass/thumb/158171-1-1_small.jpg"
+  },
+  {
+   "title": "HUAWEI FreeClip Bluetooth Kablosuz Kulaklık - Siyah",
+   "price": 6999,
+   "url": "https://www.vatanbilgisayar.com/huawei-freebuds-freeclip-bluetooth-kablosuz-kulaklik.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 8549,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/huawei/thumb/143271-1_small.jpg"
+  },
+  {
+   "title": "Sjcam SJ4000 Air Wi-Fi 4K Aksiyon Kamera (Siyah)",
+   "price": 2799,
+   "url": "https://www.vatanbilgisayar.com/sjcam-sj4000-air-4k-aksiyon-kamerasi-siyah.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 2925,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/sjcam/thumb/137099-1-1_small.jpg"
+  },
+  {
+   "title": "WACOM INTUOS SMALL GRAFİK TABLET- SİYAH",
+   "price": 2999,
+   "url": "https://www.vatanbilgisayar.com/wacom-intuos-small-grafik-tablet-ctl-4100wlk-n-siyah.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 3399,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/wacom/thumb/155369-1_small.jpg"
+  },
+  {
+   "title": "HyperX Quadcast 2 Oyun Mikrofonu - Siyah",
+   "price": 5999,
+   "url": "https://www.vatanbilgisayar.com/hyperx-quadcast-2-oyun-mikrofonu.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 7299,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/hyperx/thumb/147425-1_small.jpg"
+  },
+  {
+   "title": "101.102.PNZ.IP.060.TRA",
+   "price": 1299,
+   "url": "https://www.vatanbilgisayar.com/panzerglass-ekran-koruyucu-iphone-17-iphone-16-pro-kolay-uygulama-cerceveli.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/panzerglass/thumb/158238-1-1_small.jpg"
+  },
+  {
+   "title": "CARE™ by PanzerGlass® Urban Explorer MagSafe Kılıf Transparan Beyaz iPhone 18 Pro | 17 Pro",
+   "price": 1699,
+   "url": "https://www.vatanbilgisayar.com/care-by-panzerglass-urban-explorer-magsafe-kilif-transparan-beyaz-iphone-18-pro-17-pro.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 2299,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/panzerglass/thumb/159994-1-2_small.jpg"
+  },
+  {
+   "title": "SAMSUNG Sound Tower MX-ST40F/TK",
+   "price": 9999,
+   "url": "https://www.vatanbilgisayar.com/samsung-sound-tower-mx-st40f-tk.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 10799,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/155926-1_small.jpg"
+  },
+  {
+   "title": "A4TECH FB2800C AIR2 KABLOSUZ KLAVYE MOUSE SET-SİYAH",
+   "price": 1799,
+   "url": "https://www.vatanbilgisayar.com/a4tech-fb2800c-air2-kablosuz-klavye-mouse-set-siyah.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 2529,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/a4-tech/thumb/155325-1_small.jpg"
+  },
+  {
+   "title": "SteelSeries Arctis Nova 3 Wireless Fortnite Edition Kablosuz Oyuncu Kulaklığı - Mavi/Mor",
+   "price": 5999,
+   "url": "https://www.vatanbilgisayar.com/steelseries-arctis-nova-3-wireless-fortnite-edition-oyuncu-kulaklik.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 6886,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/steelseries/thumb/161387-1_small.jpg"
+  },
+  {
+   "title": "BSWX6_Lacivert",
+   "price": 4599,
+   "url": "https://www.vatanbilgisayar.com/bilicra-one-akilli-cocuk-saati-lacivert.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 4799,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/bilicra/thumb/160759-1_small.jpg"
+  },
+  {
+   "title": "İO Sensitive White 2'li",
+   "price": 796,
+   "url": "https://www.vatanbilgisayar.com/oral-b-io-sensitive-white-2-li-dis-fircasi-yedek-baslik.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 856,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/oral-b/thumb/157030-1_small.jpg"
+  },
+  {
+   "title": "iO Clean Yedek Başlık 2'li Beyaz",
+   "price": 796,
+   "url": "https://www.vatanbilgisayar.com/oral-b-io-clean-white-2-li-dis-fircasi-yedek-baslik.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 816,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/oral-b/thumb/149968-1_small.jpg"
+  },
+  {
+   "title": "CP.OS.00000636.02",
+   "price": 37999,
+   "url": "https://www.vatanbilgisayar.com/dji-osmo-360-ii-adventure-combo-aksiyon-kamera.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 39424,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/dji/thumb/160062-1_small.jpg"
+  },
+  {
+   "title": "ARYA MUTFAK ŞEFİ ROSIE",
+   "price": 6499,
+   "url": "https://www.vatanbilgisayar.com/fakir-arya-rosie-1500-w-5-lt-hamur-yogurma-makinesi.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 7349,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/fakir/thumb/157507-1_small.jpg"
+  },
+  {
+   "title": "Revlon RVIR1159 Bukle ve Dalga Maşası",
+   "price": 999,
+   "url": "https://www.vatanbilgisayar.com/revlon-rvir1159-32-mm-bukle-ve-dalga-masasi.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1299,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/revlon/thumb/155606-1_small.jpg"
+  },
+  {
+   "title": "Huawei FreeClip 2 Bluetooth Kablosuz Kulaklık - Beyaz",
+   "price": 8999,
+   "url": "https://www.vatanbilgisayar.com/huawei-freeclip-2-bluetooth-kablosuz-kulaklik-beyaz.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 9799,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/huawei/thumb/155192-1_small.jpg"
+  },
+  {
+   "title": "ROG KERIS WIRELESS AIMPOINT-SİYAH",
+   "price": 3499,
+   "url": "https://www.vatanbilgisayar.com/asus-rog-keris-aimpoint-2-4ghz-bluetooth-36000-dpi-oyuncu-mouse.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 3999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/141371-1_small.jpg"
+  },
+  {
+   "title": "CARE™ by PanzerGlass® Urban Explorer MagSafe Kılıf Transparan Beyaz iPhone 18 Pro Max | 17",
+   "price": 1699,
+   "url": "https://www.vatanbilgisayar.com/care-by-panzerglass-urban-explorer-magsafe-kilif-transparan-beyaz-iphone-18-pro-max-17.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 2299,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/panzerglass/thumb/159996-1-2_small.jpg"
+  },
+  {
+   "title": "Philips Prestige Ultra XP9402/31 SkinIQ Islak ve Kuru Tıraş Makinesi",
+   "price": 14999,
+   "url": "https://www.vatanbilgisayar.com/philips-prestige-ultra-xp9402-31-skiniq-islak-ve-kuru-tiras-makinesi.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 15999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/philips/thumb/151751-1_small.jpg"
+  },
+  {
+   "title": "TP-LINK TAPO C230 360° YAPAY ZEKA DESTEKLİ KABLOSUZ IP KAMERA 3K",
+   "price": 2229,
+   "url": "https://www.vatanbilgisayar.com/tp-link-tapo-c230-360-yapay-zeka-destekli-kablosuz-ip-kamera-3k.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 2289,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/tp-link/thumb/151533-1_small.jpg"
+  },
+  {
+   "title": "ROG FALCHION ACE HFX",
+   "price": 8999,
+   "url": "https://www.vatanbilgisayar.com/asus-rog-falchion-ace-hfx-65-gaming-klavye.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 9899,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/147966-1_small.jpg"
+  },
+  {
+   "title": "STEELSERIES AEROX 3 GHOST GEN 2 KABLOSUZ GAMING MOUSE",
+   "price": 3799,
+   "url": "https://www.vatanbilgisayar.com/steelseries-aerox-3-ghost-gen-2-kablosuz-gaming-mouse.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 4059,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/steelseries/thumb/157570-1_small.jpg"
+  },
+  {
+   "title": "A4TECH BLOODY R72 PRO 26000 DPI KABLOSUZ MOUSE-SİYAH",
+   "price": 2399,
+   "url": "https://www.vatanbilgisayar.com/a4tech-r72-pro-26000-dpi-kablosuz-mouse-siyah.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 3339,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/a4-tech/thumb/155326-1-1_small.jpg"
+  },
+  {
+   "title": "ANKER SOUNDCORE BOOM 2 SE BLUETOOTH HOPARLÖR- SİYAH",
+   "price": 4399,
+   "url": "https://www.vatanbilgisayar.com/anker-soundcore-boom-2-se-bluetooth-hoparlor-siyah-160938.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 4999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/anker/thumb/160938-1_small.jpg"
+  },
+  {
+   "title": "Rowenta TN9610 X Series 700 11’i 1 Arada Çok Amaçlı Tıraş Makinesi",
+   "price": 1799,
+   "url": "https://www.vatanbilgisayar.com/rowenta-tn9610-x-series-700-11-i-1-arada-cok-amacli-tiras-makinesi.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 2799,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/rowenta/thumb/159183_small.jpg"
+  },
+  {
+   "title": "154SJ4000Dual",
+   "price": 3499,
+   "url": "https://www.vatanbilgisayar.com/sjcam-sj4000-cift-ekranli-4k-aksiyon-kamera.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 3628,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/sjcam/thumb/158756-1-1_small.jpg"
+  },
+  {
+   "title": "X903 STRIX MORPH 96 WL/NXSWV2/TR/AB",
+   "price": 6499,
+   "url": "https://www.vatanbilgisayar.com/asus-asus-x903-strix-morph-96-wl-nxswv2-tr-ab-gaming-klavye.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 7609,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/160443-1_small.jpg"
+  },
+  {
+   "title": "Steelseries Power Up Bundle Kulaklık Mouse Klavye Set-Beyaz ( Nova1 , Rival3 , Apex3 TKL)",
+   "price": 5999,
+   "url": "https://www.vatanbilgisayar.com/steelseries-power-up-bundle-kulaklik-mouse-klavye-set-beyaz-nova1-rival3-apex3-tkl.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 9499,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/steelseries/thumb/159498-1_small.jpg"
+  },
+  {
+   "title": "101.102.PNZ.IP.098.ORA",
+   "price": 1299,
+   "url": "https://www.vatanbilgisayar.com/panzerglass-fender-kamera-lens-koruyucu-cosmic-orange-iphone-17-pro-max.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1599,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/panzerglass/thumb/158192-1-1_small.jpg"
+  },
+  {
+   "title": "ROG KERIS II ORIGIN - BEYAZ",
+   "price": 4999,
+   "url": "https://www.vatanbilgisayar.com/asus-rog-keris-ii-origin-42000-dpi-gaming-mouse-beyaz.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 5729,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/153967-1_small.jpg"
+  },
+  {
+   "title": "Zhiyun Smooth Q5 Ultra Combo Gimbal ( AI Takip Özellikli 3 Eksen)",
+   "price": 4499,
+   "url": "https://www.vatanbilgisayar.com/zhiyun-smooth-q5-ultra-combo-ai-takip-ozellikli-3-eksen-telefon-gimbali.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 4699,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/zhiyun/thumb/157008-1_small.jpg"
+  },
+  {
+   "title": "Ulike Air 2 Travel ED IPL Lazer Epilasyon Aleti Safir Buz Soğutma Teknolojisi",
+   "price": 14999,
+   "url": "https://www.vatanbilgisayar.com/ulike-air-2-acisiz-safir-buz-sogutma-500-000-atim-ipl-lazer-epilasyon-aleti.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 15999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/ulike/thumb/155335-1-1_small.jpg"
+  },
+  {
+   "title": "iO Stitch 4lü Başlık",
+   "price": 1296,
+   "url": "https://www.vatanbilgisayar.com/oral-b-io-cocuk-stitch-dis-fircasi-yedek-basligi-4-lu.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1376,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/oral-b/thumb/154731-1_small.jpg"
+  },
+  {
+   "title": "STEELSERIES RIVAL 5 18000 DPI KABLOLU GAMING MOUSE",
+   "price": 2299,
+   "url": "https://www.vatanbilgisayar.com/steelseries-rival-5-rgb-gaming-mouse.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 2669,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/steelseries/thumb/137437-1_small.jpg"
+  },
+  {
+   "title": "101.102.PNZ.IP.096.ORA",
+   "price": 1299,
+   "url": "https://www.vatanbilgisayar.com/panzerglass-fender-kamera-lens-koruyucu-cosmic-orange-iphone-17-pro.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1599,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/panzerglass/thumb/158191-1-1_small.jpg"
+  },
+  {
+   "title": "Karcher AF50 Hava Temizleme Cihazı",
+   "price": 17996,
+   "url": "https://www.vatanbilgisayar.com/karcher-af50-hava-temizleme-cihazi.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 18496,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/karcher/thumb/138370-1_small.jpg"
+  },
+  {
+   "title": "Lenovo Case B210 15.6\" Notebook Sırt Çantası - Mavi",
+   "price": 599,
+   "url": "https://www.vatanbilgisayar.com/lenovo-gx40q17226-b210-notebook-sirt-cantasi-mavi.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 899,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lenovo/thumb/137777-1_small.jpg"
+  },
+  {
+   "title": "STEELSERIES GAME STARTER KLAVYE MOUSE MOUSE PAD BEYAZ SET (APEX3 TKL, RIVAL3 GEN2, QCK L)",
+   "price": 3496,
+   "url": "https://www.vatanbilgisayar.com/steelseries-game-starter-klavye-mouse-mouse-pad-set-beyaz.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 4496,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/steelseries/thumb/158807-1_small.jpg"
+  },
+  {
+   "title": "LOGITECH G PRO X SUPERLIGHT 2 SE KABLOSUZ GAMING MOUSE-SİYAH",
+   "price": 5769,
+   "url": "https://www.vatanbilgisayar.com/logitech-g-pro-x-superlight-2-se-kablosuz-gaming-mouse-siyah.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 7989,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/logitech/thumb/0008-1_small.jpg"
+  },
+  {
+   "title": "Apple Watch Series 12 GPS 42mm Space Grey Aluminium Case with Navy Blue Band - S/M",
+   "price": 25719,
+   "url": "https://www.vatanbilgisayar.com/apple-watch-series-12-gps-42mm-space-grey-aluminium-case-with-navy-blue-sport-ba.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 26999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/apple/thumb/160175-1-1_small.jpg"
+  },
+  {
+   "title": "ROG KERIS WIRELESS AIMPOINT - BEYAZ",
+   "price": 3499,
+   "url": "https://www.vatanbilgisayar.com/asus-rog-keris-wireless-aimpoint-36000-dpi-gaming-mouse.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 3999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/147654-1_small.jpg"
+  },
+  {
+   "title": "Apple Watch Series 12 GPS 46mm Light Gold Aluminium Case with Sand Band - S/M",
+   "price": 27619,
+   "url": "https://www.vatanbilgisayar.com/apple-watch-series-12-gps-46mm-light-gold-aluminium-case-with-sand-band-s-m.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 28999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/apple/thumb/160192-1-1_small.jpg"
+  },
+  {
+   "title": "EXPER XERA XC255 INTEL ULTRA 5 225F 3.3GHZ 16GB 1TB SSD 8GB NVIDIA RTX5060 FREEDOS",
+   "price": 69999,
+   "url": "https://www.vatanbilgisayar.com/exper-xera-xc255-intel-ultra-5-225f-3-3ghz-16gb-1tb-ssd-8gb-nvidia-rtx5060-freedos.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 86659,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/exper/thumb/156513-1_small.jpg"
+  },
+  {
+   "title": "CP.OS.00000505.03",
+   "price": 23399,
+   "url": "https://www.vatanbilgisayar.com/dji-osmo-action-6-standard-combo-aksiyon-kamera.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 24224,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/dji/thumb/155388-1_small.jpg"
+  },
+  {
+   "title": "RZ03-05003300-R3M1",
+   "price": 7209,
+   "url": "https://www.vatanbilgisayar.com/razer-blackwidow-v4-75-phantom-green-edition-us-gaming-klavye.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 7897,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/razer/thumb/154948-1_small.jpg"
+  },
+  {
+   "title": "ROG HARPE II ACE",
+   "price": 6999,
+   "url": "https://www.vatanbilgisayar.com/asus-rog-harpe-ii-ace-42000-dpi-kablosuz-gaming-mouse.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 7439,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/153962-3-1_small.jpg"
+  },
+  {
+   "title": "HUAWEI Freebuds SE 5 MAX ANC Bluetooth Kablosuz Kulak İçi Kulaklık - Mavi",
+   "price": 3299,
+   "url": "https://www.vatanbilgisayar.com/huawei-freebuds-se-5-max-anc-bluetooth-kablosuz-kulak-ici-kulaklik-mavi.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 3699,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/huawei/thumb/161762-1_small.jpg"
+  },
+  {
+   "title": "M709 ROG AZOTH EXTREME E20/NXSW/TR/PBT",
+   "price": 32999,
+   "url": "https://www.vatanbilgisayar.com/asus-m709-rog-azoth-extreme-e20-nxsw-tr-pbt-gaming-klavye.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 34199,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/161019-1-1_small.jpg"
+  },
+  {
+   "title": "Apple Watch Series 12 GPS 46mm Dark Bronze Aluminium Case with Dark Bronze - M/L",
+   "price": 31909,
+   "url": "https://www.vatanbilgisayar.com/apple-watch-series-12-gps-46mm-dark-bronze-aluminium-case-with-olive-band-m-l-160196.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 33500,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/apple/thumb/160196-1_small.jpg"
+  },
+  {
+   "title": "Apple Watch Series 12 GPS 46mm Light Gold Aluminium Case with Sand Band - M/L",
+   "price": 29529,
+   "url": "https://www.vatanbilgisayar.com/apple-watch-series-12-gps-46mm-light-gold-aluminium-case-with-sand-band-m-l.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 31000,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/apple/thumb/160192-1_small.jpg"
+  },
+  {
+   "title": "HyperX QuadCast 2 FRS Mikrofon",
+   "price": 5999,
+   "url": "https://www.vatanbilgisayar.com/hyperx-quadcast-2-frs-mikrofon.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 8696,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/hyperx/thumb/158630-1_small.jpg"
+  },
+  {
+   "title": "HUAWEI Freebuds SE 5 MAX ANC Bluetooth Kablosuz Kulak İçi Kulaklık - Beyaz",
+   "price": 3299,
+   "url": "https://www.vatanbilgisayar.com/huawei-freebuds-se-5-max-anc-bluetooth-kablosuz-kulak-ici-kulaklik-beyaz.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 3699,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/huawei/thumb/161757-1_small.jpg"
+  },
+  {
+   "title": "101.102.PNZ.IP.063.TRA",
+   "price": 1299,
+   "url": "https://www.vatanbilgisayar.com/panzerglass-ekran-koruyucu-iphone-17-pro-max-kolay-uygulama-cerceveli.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 2199,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/panzerglass/thumb/158892-1-1_small.jpg"
+  },
+  {
+   "title": "101.102.PNZ.IP.102.SIL",
+   "price": 1299,
+   "url": "https://www.vatanbilgisayar.com/panzerglass-fender-kamera-lens-koruyucu-gumus-iphone-17-pro-max.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1599,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/panzerglass/thumb/158219-1-1_small.jpg"
+  },
+  {
+   "title": "101.102.PNZ.IP.019.WHI",
+   "price": 1299,
+   "url": "https://www.vatanbilgisayar.com/care-by-panzerglass-urban-explorer-kilif-transparan-white-magsafe-iphone-17.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/panzerglass/thumb/158155-1-1_small.jpg"
+  },
+  {
+   "title": "DSCRX100M7AB.CE3",
+   "price": 61499,
+   "url": "https://www.vatanbilgisayar.com/sony-rx100-mark-vii-kompakt-fotograf-makinesi.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 62999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/sony/thumb/149189-1_small.jpg"
+  },
+  {
+   "title": "Philips Ambilight TV 65PQS9001/62 4K UHD QLED 164 cm 65\" Dolby Atmos Virtualizer",
+   "price": 59999,
+   "url": "https://www.vatanbilgisayar.com/philips-ambilight-tv-65pqs9001-62-4k-uhd-qled-164-cm-65-dolby-atmos-virtualizer.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 64999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/philips/thumb/161503-1-1_small.jpg"
+  },
+  {
+   "title": "SONY WH-CH530 Kablosuz Bluetooth Kulak Üstü Kulaklık - Pembe",
+   "price": 4599,
+   "url": "https://www.vatanbilgisayar.com/sony-wh-ch530-kablosuz-bluetooth-kulak-ustu-kulaklik-pembe.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 5224,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/sony/thumb/161348-1_small.jpg"
+  },
+  {
+   "title": "WH1000XM6B.CE7",
+   "price": 25999,
+   "url": "https://www.vatanbilgisayar.com/sony-wh1000xm6b-kablosuz-kulaklik-siyah.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 26399,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/sony/thumb/159688-1-1_small.jpg"
+  },
+  {
+   "title": "101.102.PNZ.IP.062.TRA",
+   "price": 1599,
+   "url": "https://www.vatanbilgisayar.com/panzerglass-ekran-koruyucu-iphone-17-pro-kolay-uygulama-cerceveli.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 2199,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/panzerglass/thumb/159259-1_small.jpg"
+  },
+  {
+   "title": "SONY WH-CH530 Kablosuz Bluetooth Kulak Üstü Kulaklık - Siyah",
+   "price": 4599,
+   "url": "https://www.vatanbilgisayar.com/sony-wh-ch530-kablosuz-bluetooth-kulak-ustu-kulaklik.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 5224,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/sony/thumb/161345-1_small.jpg"
+  },
+  {
+   "title": "Apple Watch Series 12 GPS 42mm Dark Bronze Aluminium Case with Dark Bronze Loop",
+   "price": 29049,
+   "url": "https://www.vatanbilgisayar.com/apple-watch-series-12-gps-42mm-dark-bronze-aluminium-case-with-dark-bronze-loop.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 30500,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/apple/thumb/160197-1_small.jpg"
+  },
+  {
+   "title": "Apple Watch Series 12 GPS 42mm Light Gold Aluminium Case with Sand Band - M/L",
+   "price": 26669,
+   "url": "https://www.vatanbilgisayar.com/apple-watch-series-12-gps-42mm-light-gold-aluminium-case-with-sand-band-m-l.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 28000,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/apple/thumb/160181-1_small.jpg"
+  },
+  {
+   "title": "CINSAAFA(SE03)",
+   "price": 22999,
+   "url": "https://www.vatanbilgisayar.com/insta360-x4-air-8k-aksiyon-kamera-starter-bundle.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 28499,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/insta360/thumb/159208-11_small.jpg"
+  },
+  {
+   "title": "STEELSERIES AEROX 3 MAGENTA HAZE GEN 2 KABLOSUZ GAMING MOUSE",
+   "price": 3999,
+   "url": "https://www.vatanbilgisayar.com/steelseries-aerox-3-magenta-haze-gen-2-kablosuz-gaming-mouse.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 4449,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/steelseries/thumb/157571-1_small.jpg"
+  },
+  {
+   "title": "PHILIPS DLP9212/00 15W Qi 15W Wireless Dikey Şarj Standı",
+   "price": 983,
+   "url": "https://www.vatanbilgisayar.com/philips-15w-qi-15w-wireless-dikey-sarj-standi-141196.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1499,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/philips/thumb/141196-1_small.jpg"
+  },
+  {
+   "title": "HUAWEI Freebuds SE 5 MAX ANC Bluetooth Kablosuz Kulak İçi Kulaklık - Siyah",
+   "price": 3299,
+   "url": "https://www.vatanbilgisayar.com/huawei-freebuds-se-5-max-anc-bluetooth-kablosuz-kulak-ici-kulaklik.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 3699,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/huawei/thumb/161761-1_small.jpg"
+  },
+  {
+   "title": "SONY WF-C510L Tam Kablosuz Kulakiçi Kulaklık - Mavi",
+   "price": 3999,
+   "url": "https://www.vatanbilgisayar.com/sony-wfc510l-tam-kablosuz-kulakici-kulaklik-mavi.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 4274,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/sony/thumb/159648-1_small.jpg"
+  },
+  {
+   "title": "Epson LifeStudio Pop EF-61W Full HD, Google TV, 20.000 Saat Ömür, Bose, Projeksiyon",
+   "price": 32597,
+   "url": "https://www.vatanbilgisayar.com/epson-lifestudio-pop-ef-61w-full-hd-google-tv-20-000-saat-omur-bose-projeksiyon.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 33999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/epson/thumb/158312-1_small.jpg"
+  },
+  {
+   "title": "101.102.PNZ.IP.022.WHI",
+   "price": 1699,
+   "url": "https://www.vatanbilgisayar.com/care-by-panzerglass-urban-explorer-kilif-transparan-white-magsafe-iphone-17-pro-max.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 2199,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/panzerglass/thumb/158158-1-1_small.jpg"
+  },
+  {
+   "title": "HKSOUNDSTK5BEP",
+   "price": 16999,
+   "url": "https://www.vatanbilgisayar.com/harman-kardon-soundsticks-5-bluetooth-hoparlor-siyah.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 18999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/harman-kardon/thumb/155012-1_small.jpg"
+  },
+  {
+   "title": "A8012H11/A8012H12",
+   "price": 599,
+   "url": "https://www.vatanbilgisayar.com/anker-select-a8012-lightning-kablo-0-9m-siyah.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 799,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/anker/thumb/135024-1_small.jpg"
+  },
+  {
+   "title": "SONY WH-CH530 Kablosuz Bluetooth Kulak Üstü Kulaklık - Nane Yeşili",
+   "price": 4599,
+   "url": "https://www.vatanbilgisayar.com/sony-wh-ch530-kablosuz-bluetooth-kulak-ustu-kulaklik-nane-yesili.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 5224,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/sony/thumb/161346-1_small.jpg"
+  },
+  {
+   "title": "Apple Watch Series 12 GPS 46mm Dark Bronze Aluminium Case with Olive Band - S/M",
+   "price": 29529,
+   "url": "https://www.vatanbilgisayar.com/apple-watch-series-12-gps-46mm-dark-bronze-aluminium-case-with-olive-band-s-m.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 31000,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/apple/thumb/160193-1-1_small.jpg"
+  },
+  {
+   "title": "Apple Watch Series 12 GPS 42mm Dark Bronze Aluminium Case with Olive Band - M/L",
+   "price": 25719,
+   "url": "https://www.vatanbilgisayar.com/apple-watch-series-12-gps-42mm-dark-bronze-aluminium-case-with-olive-band-m-l.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 26999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/apple/thumb/160183-1-1_small.jpg"
+  },
+  {
+   "title": "101.102.PNZ.IP.099.BLU",
+   "price": 1299,
+   "url": "https://www.vatanbilgisayar.com/panzerglass-fender-kamera-lens-koruyucu-deep-blue-iphone-17-pro.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1599,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/panzerglass/thumb/158193-1-1_small.jpg"
+  },
+  {
+   "title": "Steelseries Arctis Nova 3P Bluetooth Kablosuz Gaming Kulaklık - Siyah",
+   "price": 4799,
+   "url": "https://www.vatanbilgisayar.com/arctis-nova-3p-bluetooth-kablosuz-gaming-kulaklik-siyah.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 5399,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/steelseries/thumb/153822-1-1_small.jpg"
+  },
+  {
+   "title": "JOLIE (Mint Yeşili)",
+   "price": 9139,
+   "url": "https://www.vatanbilgisayar.com/fantom-jolie-hs-1500-sac-duzlestirici-mint-yesili.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 9999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/fantom/thumb/148742-1_small.jpg"
+  },
+  {
+   "title": "Dyson R2 Nurovi",
+   "price": 29999,
+   "url": "https://www.vatanbilgisayar.com/dyson-r2-nurovi-wash-dry-robot-supurge.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 42999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/dyson/thumb/161776-1_small.jpg"
+  },
+  {
+   "title": "Ddpai Mini 2X 2K Araç İçi Kamera",
+   "price": 2299,
+   "url": "https://www.vatanbilgisayar.com/ddpai-mini-2x-2k-arac-ici-kamera.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 2899,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/ddpai/thumb/160367-1_small.jpg"
+  },
+  {
+   "title": "101.102.PNZ.IP.032.TRA",
+   "price": 1299,
+   "url": "https://www.vatanbilgisayar.com/panzerglass-2-way-privacy-ekran-koruyucu-iphone-17-pro-kolay-uygulama-cerceveli.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 2199,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/panzerglass/thumb/159260-11_small.jpg"
+  },
+  {
+   "title": "TAPO C425 KIT",
+   "price": 5099,
+   "url": "https://www.vatanbilgisayar.com/tp-link-tapo-c425-gunes-enerjili-bataryali-dis-mekan-kablosuz-ip-kamera-kiti.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 6099,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/tp-link/thumb/155422-1_small.jpg"
+  },
+  {
+   "title": "HKSOUNDSTK5WEP",
+   "price": 16999,
+   "url": "https://www.vatanbilgisayar.com/harman-kardon-soundsticks-5-bluetooth-hoparlor-beyaz.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 19999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/harman-kardon/thumb/155013-1_small.jpg"
+  },
+  {
+   "title": "Borderlands 4 Standard Edition Ps5 Oyun",
+   "price": 1499,
+   "url": "https://www.vatanbilgisayar.com/borderlands-4-standard-edition-ps5-oyun.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1566,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/cdmedia/thumb/154239-1_small.jpg"
+  },
+  {
+   "title": "SONY WH-CH530 Kablosuz Bluetooth Kulak Üstü Kulaklık - Beyaz",
+   "price": 4599,
+   "url": "https://www.vatanbilgisayar.com/sony-wh-ch530-kablosuz-bluetooth-kulak-ustu-kulaklik-beyaz.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 5224,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/sony/thumb/161350-1_small.jpg"
+  },
+  {
+   "title": "Apple Watch Series 12 GPS 46mm Space Grey Aluminium Case with Navy Blue- S/M",
+   "price": 29529,
+   "url": "https://www.vatanbilgisayar.com/apple-watch-series-12-gps-46mm-space-grey-aluminium-case-with-navy-blue-band-s.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 31000,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/apple/thumb/160188-1-1_small.jpg"
+  },
+  {
+   "title": "WH1000XM6S.CE7",
+   "price": 25999,
+   "url": "https://www.vatanbilgisayar.com/sony-wh1000xm6s-kablosuz-kulaklik-platin-gumus.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 26399,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/sony/thumb/159692-1-1_small.jpg"
+  },
+  {
+   "title": "SONY WF-LC900B LinkBuds S Tam Kablosuz Gürültü Engelleme Özellikli Kulaklık - Siyah",
+   "price": 12999,
+   "url": "https://www.vatanbilgisayar.com/sony-wflc900b-linkbuds-s-tam-kablosuz-kulaklik-siyah.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 15674,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/sony/thumb/159651-1_small.jpg"
+  },
+  {
+   "title": "SONY WF-C510W Tam Kablosuz Kulakiçi Kulaklık - Beyaz",
+   "price": 3999,
+   "url": "https://www.vatanbilgisayar.com/sony-wfc510w-tam-kablosuz-kulakici-kulaklik-beyaz.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 4499,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/sony/thumb/159649-1_small.jpg"
+  },
+  {
+   "title": "101.102.PNZ.IP.101.SIL",
+   "price": 1299,
+   "url": "https://www.vatanbilgisayar.com/panzerglass-fender-kamera-lens-koruyucu-gumus-iphone-17-pro.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1599,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/panzerglass/thumb/158218-1-1_small.jpg"
+  },
+  {
+   "title": "101.102.PNZ.IP.021.WHI",
+   "price": 1699,
+   "url": "https://www.vatanbilgisayar.com/care-by-panzerglass-urban-explorer-kilif-transparan-white-magsafe-iphone-17-pro.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 2199,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/panzerglass/thumb/cr29887-01_small.jpg"
+  },
+  {
+   "title": "ROG HARPE II ACE - KIRMIZI",
+   "price": 6999,
+   "url": "https://www.vatanbilgisayar.com/asus-rog-harpe-ii-ace-42000-dpi-kablosuz-gaming-mouse-kirmizi.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 7439,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/157398-1_small.jpg"
+  },
+  {
+   "title": "Thule Gauntlet 5 MacBook Kılıfı 16\" - Siyah",
+   "price": 3297,
+   "url": "https://www.vatanbilgisayar.com/thule-gauntlet-5-macbook-kilifi-16-siyah.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 3489,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/thule/thumb/156505-1_small.jpg"
+  },
+  {
+   "title": "CINSAAFA(SE01)",
+   "price": 18499,
+   "url": "https://www.vatanbilgisayar.com/insta360-one-x4-8k-air-starter-bundle-aksiyon-kamera.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 19499,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/insta360/thumb/154464-1-2_small.jpg"
+  },
+  {
+   "title": "ROG HARPE ACE EXTREME",
+   "price": 9999,
+   "url": "https://www.vatanbilgisayar.com/asus-rog-harpe-ace-extreme-kablosuz-gaming-mouse.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 10734,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/152918-1_small.jpg"
+  },
+  {
+   "title": "CINSAAHA(X534)",
+   "price": 29999,
+   "url": "https://www.vatanbilgisayar.com/insta360-one-x5-8k-starter-bundle-aksiyon-kamera.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 37999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/insta360/thumb/152896-1-1_small.jpg"
+  },
+  {
+   "title": "Wacom Intuos Pro S Grafik Tablet",
+   "price": 10999,
+   "url": "https://www.vatanbilgisayar.com/wacom-intuos-pro-s-grafik-tablet.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 14299,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/wacom/thumb/151307-1_small.jpg"
+  },
+  {
+   "title": "Anker Nebula Capsule 3 Akıllı Taşınabilir Projeksiyon Cihazı",
+   "price": 34999,
+   "url": "https://www.vatanbilgisayar.com/anker-nebula-capsule-3-akilli-tasinabilir-projeksiyon-cihazi.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 36999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/anker/thumb/147358-1_small.jpg"
+  },
+  {
+   "title": "Case Logic Laps Notebook Kılıfı 13,3\" Dill",
+   "price": 1597,
+   "url": "https://www.vatanbilgisayar.com/case-logic-laps-notebook-kilifi-13-3-dill.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1689,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/case-logic/thumb/139987-1_small.jpg"
+  },
+  {
+   "title": "Apple Watch Series 12 GPS 42mm Space Grey Aluminium Case with Navy Blue Band - M/L",
+   "price": 26669,
+   "url": "https://www.vatanbilgisayar.com/apple-watch-series-12-gps-42mm-space-grey-aluminium-case-with-navy-blue-band-m.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 28000,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/apple/thumb/160175-1_small.jpg"
+  },
+  {
+   "title": "Insta360 Go 3S Aksiyon Kamera (Arctic White 128GB Dahili Hafıza)",
+   "price": 18499,
+   "url": "https://www.vatanbilgisayar.com/insta360-go-3s-aksiyon-kamera-arctic-white.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 19999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/insta360/thumb/158824-1-1_small.jpg"
+  },
+  {
+   "title": "Horizon 20 Max",
+   "price": 167999,
+   "url": "https://www.vatanbilgisayar.com/xgimi-horizon-20-max-5700-projeksiyon-cihazi.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 177899,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/xgimi/thumb/156501-1_small.jpg"
+  },
+  {
+   "title": "WACOM ONE PEN DİSPLAY 14.0'' Grafik Tablet",
+   "price": 14999,
+   "url": "https://www.vatanbilgisayar.com/wacom-one-pen-display-14-0.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 17799,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/wacom/thumb/154623-1_small.jpg"
+  },
+  {
+   "title": "ROG HARPE II ACE - BEYAZ",
+   "price": 6999,
+   "url": "https://www.vatanbilgisayar.com/asus-rog-harpe-ii-ace-42000-dpi-kablosuz-gaming-mouse-beyaz.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 7439,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/153962-6-1_small.jpg"
+  },
+  {
+   "title": "Insta360 Flow 2 Pro Gimbal (Summit White)",
+   "price": 8099,
+   "url": "https://www.vatanbilgisayar.com/insta360-flow-2-pro-akilli-telefon-gimbali.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 11999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/insta360/thumb/151379-1_small.jpg"
+  },
+  {
+   "title": "Wacom Intuos Pro M Grafik tablet",
+   "price": 19899,
+   "url": "https://www.vatanbilgisayar.com/wacom-intuos-pro-m-grafik-tablet.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 23199,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/wacom/thumb/151308-1_small.jpg"
+  },
+  {
+   "title": "JOLIE (Antrasit)",
+   "price": 9139,
+   "url": "https://www.vatanbilgisayar.com/fantom-jolie-hs-1500-sac-duzlestirici-antrasit.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 9999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/fantom/thumb/148740-1_small.jpg"
+  },
+  {
+   "title": "HP SMART TANK 720 ÇOK FONKSİYONLU DUBLEKS KABLOSUZ MÜREKKEP TANKLI YAZICI",
+   "price": 17599,
+   "url": "https://www.vatanbilgisayar.com/hp-smarttank-720-tarayici-fotokopi-wifi-murekkep-tankli-yazici-6uu46a.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 17999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/hp/thumb/131209-1_small.jpg"
+  },
+  {
+   "title": "SONY WH-CH530 Kablosuz Bluetooth Kulak Üstü Kulaklık - Kobalt Mavisi",
+   "price": 4599,
+   "url": "https://www.vatanbilgisayar.com/sony-wh-ch530-kablosuz-bluetooth-kulak-ustu-kulaklik-kobalt-rengi.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 5224,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/sony/thumb/161347-1_small.jpg"
+  },
+  {
+   "title": "Apple Watch Series 12 GPS 46mm Dark Bronze Aluminium Case with Dark Bronze Loop - S/M",
+   "price": 31909,
+   "url": "https://www.vatanbilgisayar.com/apple-watch-series-12-gps-46mm-dark-bronze-aluminium-case-with-dark-bronze-milan.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 33500,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/apple/thumb/160196-1-1_small.jpg"
+  },
+  {
+   "title": "Apple Watch Series 12 GPS 42mm Black Aluminium Case with Black Band - M/L",
+   "price": 25719,
+   "url": "https://www.vatanbilgisayar.com/apple-watch-series-12-gps-42mm-black-aluminium-case-with-black-band-m-l.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 26999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/apple/thumb/160178-1_small.jpg"
+  },
+  {
+   "title": "WH1000XM6T.CE7",
+   "price": 25999,
+   "url": "https://www.vatanbilgisayar.com/sony-wh1000xm6t-kablosuz-kulaklik-platin-kum-tasi.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 26399,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/sony/thumb/159693-1-1_small.jpg"
+  },
+  {
+   "title": "WH1000XM6L.CE7",
+   "price": 25999,
+   "url": "https://www.vatanbilgisayar.com/sony-wh1000xm6l-kablosuz-kulaklik-gece-mavisi.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 26399,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/sony/thumb/159690-1-1_small.jpg"
+  },
+  {
+   "title": "SONY WF-C510Y Tam Kablosuz Kulakiçi Kulaklık - Sarı",
+   "price": 3999,
+   "url": "https://www.vatanbilgisayar.com/sony-wfc510y-tam-kablosuz-kulakici-kulaklik-sari.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 4274,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/sony/thumb/159650-1_small.jpg"
+  },
+  {
+   "title": "CINSAAFA(SE14)",
+   "price": 22999,
+   "url": "https://www.vatanbilgisayar.com/insta360-x4-air-8k-aksiyon-kamera-starter-bundle-arctic-white.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 28499,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/insta360/thumb/159209-1_small.jpg"
+  },
+  {
+   "title": "CINSAAHA(X532)",
+   "price": 23999,
+   "url": "https://www.vatanbilgisayar.com/insta360-one-x5-8k-aksiyon-kamera-satin-white-limited-edition.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 27899,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/insta360/thumb/158819-1-1_small.jpg"
+  },
+  {
+   "title": "Geske Buharlı Cilt Nemlendirici Ve Yenileyici Yüz Bakım Cihazı Mor",
+   "price": 2196,
+   "url": "https://www.vatanbilgisayar.com/geske-buharli-cilt-nemlendirici-ve-yenileyici-yuz-bakim-cihazi-mor.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 2396,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/geske/thumb/156396-2_small.jpg"
+  },
+  {
+   "title": "MARSHALL MIDDLETON II BLUETOOTH HOPARLÖR BLK&BRASS",
+   "price": 15989,
+   "url": "https://www.vatanbilgisayar.com/marshall-middleton-ii-bluetooth-hoparlor-blk-brass.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 21755,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/marshall/thumb/153243-1_small.jpg"
+  },
+  {
+   "title": "ET-SLL50LNEGWW",
+   "price": 3697,
+   "url": "https://www.vatanbilgisayar.com/samsung-galaxy-watch-8-hibrit-deri-kordon-s-m-l-lacivert.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 3839,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/1a_small.jpg"
+  },
+  {
+   "title": "Laurastar Lift Beyaz",
+   "price": 39999,
+   "url": "https://www.vatanbilgisayar.com/laurastar-buhar-jeneratorlu-utu-lift-beyaz.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 43019,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/laurastar/thumb/150543-1_small.jpg"
+  },
+  {
+   "title": "DECO BE65(3-Pack)",
+   "price": 39899,
+   "url": "https://www.vatanbilgisayar.com/tp-link-deco-be65-574mbps-2880mbps-5760mbps-tri-bant-wi-fi-7-mesh-router-3-lu.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 42989,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/tp-link/thumb/143081-1_small.jpg"
+  },
+  {
+   "title": "Barista Espresso Çekirdek K. 1000 g",
+   "price": 1609,
+   "url": "https://www.vatanbilgisayar.com/tchibo-barista-espresso-cekirdek-kahve-1000-g.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/tchibo/thumb/138818-1-1_small.jpg"
+  },
+  {
+   "title": "CA.TEBP4116PV",
+   "price": 4997,
+   "url": "https://www.vatanbilgisayar.com/thule-enroute-21l-15-6-notebook-sirt-canta-krem.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 5989,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/thule/thumb/136455-1_small.jpg"
+  },
+  {
+   "title": "CA.REFPC113BLK",
+   "price": 2247,
+   "url": "https://www.vatanbilgisayar.com/caselogic-ca-refpc113blk-reflect-notebook-kilifi-13-siyah.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 2489,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/case-logic/thumb/117583_small.jpg"
+  },
+  {
+   "title": "CA.REFPC114BLK",
+   "price": 2097,
+   "url": "https://www.vatanbilgisayar.com/caselogic-ca-refpc114blk-reflect-notebook-kilifi-14-siyah.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 2489,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/case-logic/thumb/117580_small.jpg"
+  },
+  {
+   "title": "CA.IBRS213DBL",
+   "price": 1597,
+   "url": "https://www.vatanbilgisayar.com/caselogic-ca-ibrs213dbl-ibira-notebook-kilifi-13-dress-blue.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1689,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/case-logic/thumb/115003_small.jpg"
+  },
+  {
+   "title": "GR1X-VG0072AN",
+   "price": 349999,
+   "url": "https://www.vatanbilgisayar.com/asus-proart-gr1x-nvidia-rtx-spark-n1x-cpu-64-gb-ddr5-1-tb-ssd-blackwell-gpu-w11-pro.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 384319,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/161608-1_small.jpg"
+  },
+  {
+   "title": "Wacom Cintiq 16 DTK168 Grafik Tablet",
+   "price": 41699,
+   "url": "https://www.vatanbilgisayar.com/wacom-cintiq-16-dtk168.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 48999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/wacom/thumb/161142-4_small.jpg"
+  },
+  {
+   "title": "Wacom Pro Pen 3 felt pen nibs 10pc/pack ( Keçe Kalem Uçları 10 adet )",
+   "price": 789,
+   "url": "https://www.vatanbilgisayar.com/pro-pen-3-felt-pen-nibs-10pc-pack.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1229,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/wacom/thumb/161141-1_small.jpg"
+  },
+  {
+   "title": "Wacom Pro Pen 3 Standard Nibs 5pc/pack ( Standart Kalem Uçları 5 Adet )",
+   "price": 789,
+   "url": "https://www.vatanbilgisayar.com/pro-pen-3-standard-nibs-5pc-pack.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1139,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/wacom/thumb/161140-1_small.jpg"
+  },
+  {
+   "title": "Wacom Pro Pen 2 Standard Nibs 10'lu ( Standart Uçlu Pro Pen 2 için Kalem Ucu 10 Adet )",
+   "price": 579,
+   "url": "https://www.vatanbilgisayar.com/pro-pen-2-standard-nibs-10-lu.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 759,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/wacom/thumb/161139-1_small.jpg"
+  },
+  {
+   "title": "Wacom Art Pen 2 Grafik Tablet Kalemi",
+   "price": 5799,
+   "url": "https://www.vatanbilgisayar.com/wacom-art-pen-2.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 8339,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/wacom/thumb/161138-1_small.jpg"
+  },
+  {
+   "title": "Dreame MF10 Fan",
+   "price": 14099,
+   "url": "https://www.vatanbilgisayar.com/dreame-mf10-fan.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 14399,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/dreame/thumb/159714-1_small.jpg"
+  },
+  {
+   "title": "WH1000XM6P.CE7",
+   "price": 25999,
+   "url": "https://www.vatanbilgisayar.com/sony-wh1000xm6p-kablosuz-kulaklik-kum-pembesi.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 26399,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/sony/thumb/159691-1-1_small.jpg"
+  },
+  {
+   "title": "CINSBBGA-MOTOB",
+   "price": 22699,
+   "url": "https://www.vatanbilgisayar.com/insta360-ace-pro-2-aksiyon-kamera-motorcycle-bundle.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 25999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/insta360/thumb/158822-1-2_small.jpg"
+  },
+  {
+   "title": "CINSABQB-STGR",
+   "price": 8099,
+   "url": "https://www.vatanbilgisayar.com/insta360-flow-2-pro-ai-tracker-bundle-gimbal-stone-gray.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 11999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/insta360/thumb/158821-1-1_small.jpg"
+  },
+  {
+   "title": "Fakir Airglace Saç Düzleştirici",
+   "price": 7469,
+   "url": "https://www.vatanbilgisayar.com/fakir-airglace-sac-duzlestirici.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 7999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/fakir/thumb/156621-1_small.jpg"
+  },
+  {
+   "title": "Davidoff Fine Aroma",
+   "price": 396,
+   "url": "https://www.vatanbilgisayar.com/davidoff-fine-aroma-filtre-kahve-250g.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 416,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/davidoff/thumb/155673_small.jpg"
+  },
+  {
+   "title": "CINSAAHA(X502)",
+   "price": 33999,
+   "url": "https://www.vatanbilgisayar.com/insta360-one-x5-8k-motorcycle-bundle-aksiyon-kamera.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 39999,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/insta360/thumb/154465-1-2_small.jpg"
+  },
+  {
+   "title": "Anker Solix Katlanır Solar Panel 60W - A2348",
+   "price": 11499,
+   "url": "https://www.vatanbilgisayar.com/anker-solix-katlanir-solar-panel-60w-a2348.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 14109,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/anker/thumb/153979-1_small.jpg"
+  },
+  {
+   "title": "CA.TCAM6115DS",
+   "price": 4947,
+   "url": "https://www.vatanbilgisayar.com/thule-notus-sirt-cantasi-20l-14dark-slate.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 5289,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/thule/thumb/153906-1_small.jpg"
+  },
+  {
+   "title": "CA.TEBP4216PG",
+   "price": 6647,
+   "url": "https://www.vatanbilgisayar.com/thule-enroute-23l-notebook-sirt-cantasi-pond-gray-dark.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 6989,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/thule/thumb/153905-1_small.jpg"
+  },
+  {
+   "title": "Thule Gauntlet 5 MacBook Kılıfı 16\" - Hazy Green",
+   "price": 2647,
+   "url": "https://www.vatanbilgisayar.com/thule-gauntlet-5-macbook-kilifi-16-hazy-green.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 3489,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/thule/thumb/153376-1-1_small.jpg"
+  },
+  {
+   "title": "SAMSONITE KR2-09-006 15.6\" Guard IT 3.0 İnce Notebook Çantası - Siyah",
+   "price": 4147,
+   "url": "https://www.vatanbilgisayar.com/samsonite-kr2-09-006-15-6-guard-it-3-0-ince-notebook-cantasi-siyah.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 4549,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsonite/thumb/152874-1_small.jpg"
+  },
+  {
+   "title": "MARSHALL KILBURN III BLUETOOTH HOPARLÖR BLACK",
+   "price": 20999,
+   "url": "https://www.vatanbilgisayar.com/marshall-kilburn-iii-bluetooth-hoparlor-black.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 27900,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/marshall/thumb/152725-1_small.jpg"
+  },
+  {
+   "title": "MARSHALL EMBERTON III BLUETOOTH HOPARLÖR -CREAM",
+   "price": 9449,
+   "url": "https://www.vatanbilgisayar.com/marshall-emberton-iii-bluetooth-hoparlor-cream.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 10899,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/marshall/thumb/151416-1_small.jpg"
+  },
+  {
+   "title": "MARSHALL EMBERTON III BLUETOOTH HOPARLÖR - SAGE",
+   "price": 9449,
+   "url": "https://www.vatanbilgisayar.com/marshall-emberton-iii-bluetooth-hoparlor-sage.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 10899,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/marshall/thumb/150917-1_small.jpg"
+  },
+  {
+   "title": "CA.TATB128NTR",
+   "price": 12197,
+   "url": "https://www.vatanbilgisayar.com/thule-aion-28l-notebook-sirt-cantasi-nutria.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 12899,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/thule/thumb/148481-1_small.jpg"
+  },
+  {
+   "title": "LOGITECH G PRO 2 LIGHTSPEED KABLOSUZ OYUNCU MOUSE - MAGENTA",
+   "price": 6259,
+   "url": "https://www.vatanbilgisayar.com/logitech-g-pro-2-lightspeed-kablosuz-mouse-magenta.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 8669,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/logitech/thumb/147087-1_small.jpg"
+  },
+  {
+   "title": "Geske Titreşimli, Soğutma ve Isıtmalı, Led Terapili Yüz Maskesi Bakım Cihazı Siyah",
+   "price": 3796,
+   "url": "https://www.vatanbilgisayar.com/geske-sonic-warm-cool-mask-9-in-1.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 4796,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/geske/thumb/144491-1_small.jpg"
+  },
+  {
+   "title": "Tefal Aqua Head Mop Başlık",
+   "price": 1439,
+   "url": "https://www.vatanbilgisayar.com/tefal-aqua-head-mop-baslik.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1462,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/tefal/thumb/1-7_small.jpg"
+  },
+  {
+   "title": "CA.IBRS214DBL",
+   "price": 1597,
+   "url": "https://www.vatanbilgisayar.com/caselogic-ca-ibrs213dbl-ibira-notebook-kilifi-14-dress-blue.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 1689,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/case-logic/thumb/120201_small.jpg"
+  },
+  {
+   "title": "CA.REFPC113DKBLU",
+   "price": 2247,
+   "url": "https://www.vatanbilgisayar.com/caselogic-ca-refpc113dkblu-reflect-notebook-kilifi-13-3-koyu-mavi.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 2489,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/case-logic/thumb/120198_small.jpg"
+  },
+  {
+   "title": "CA.REFPC114DKBLU",
+   "price": 2097,
+   "url": "https://www.vatanbilgisayar.com/caselogic-ca-refpc114dkblu-reflect-notebook-kilifi-14-koyu-mavi.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 2489,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/case-logic/thumb/117582_small.jpg"
+  },
+  {
+   "title": "CA.REFPC116DKBLU",
+   "price": 2097,
+   "url": "https://www.vatanbilgisayar.com/caselogic-ca-refpc116dkblu-reflect-notebook-kilifi-15-6-koyu-mavi.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 2489,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/case-logic/thumb/117579_small.jpg"
+  },
+  {
+   "title": "CA.REFPC116BLK",
+   "price": 1997,
+   "url": "https://www.vatanbilgisayar.com/caselogic-ca-refpc116blk-reflect-notebook-kilifi-15-6-siyah.html",
+   "read_at": "2026-12-28T00:58:00.000Z",
+   "old_price": 2489,
+   "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/case-logic/thumb/117578_small.jpg"
   }
  ]
 }
