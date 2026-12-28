@@ -19,3 +19,4 @@ worker/.wrangler/
 
 # the live shelf index I measure qa pages against; never a repo file
 tmp-shelves.json
+__pycache__/
