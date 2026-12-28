@@ -6180,6 +6180,13 @@ const shardRows = enrichOfferRows(data.offers, { history: PRICE_FILES, today: PR
 writeFileSync('dist/data/shard-rows.json', JSON.stringify(shardRows.rows));
 console.log(`offer extras: ${shardRows.withHist} rows with price history, ${shardRows.withAlt} with a cheaper alternative`);
 execFileSync('node', ['scripts/shards.mjs', 'dist/data/shards', 'dist/data/shard-rows.json'], { stdio: 'inherit' });
+// The two blocks under an offer page, selected once from the whole catalogue: the edge
+// renders from one shard, and a strip chosen inside one shard found something for 83.5%
+// of offers and nothing for the rest. Written in the pass that builds the offer pages,
+// because the file is per shard and does not depend on the language.
+if (ONLY.includes('ar')) {
+  execFileSync('node', ['scripts/relblocks.mjs', 'dist/data/rel', 'dist/data/shards', 'dist/data/shard-rows.json'], { stdio: 'inherit' });
+}
 // The words on an offer page, written beside the shards instead of inside them: a shard
 // is cut to 120 KB so a Function can parse one per request, and half a kilobyte of prose
 // per row would double it. Each shard gets one text file per language, fetched only when

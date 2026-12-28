@@ -177,16 +177,22 @@ H.es = { history: 'Historial de precio', today: 'Hoy', same: 'Precio sin cambios
 H.ur = { history: 'قیمت کی تاریخ', today: 'آج', same: 'قیمت میں تبدیلی نہیں', up: 'بڑھی', down: 'گھٹی', low: 'سب سے کم ریکارڈ شدہ', since: '{d} سے', none: 'اس مصنوعات کی پہلی ریکارڈنگ۔', altSame: '{store} پر سستا: {price}', altCat: 'اسی زمرے میں {store} پر سستا: {price}', altUnit: 'اسی اکائی کے لیے', pack: 'سائز', packNone: 'سائز درج نہیں', fromStore: 'سائز اسٹور سے', perKg: 'فی کلو قیمت' };
 
 const T = {
-  ar: { offers: 'عروض', price: 'السعر', was: 'كان', at: 'عند', related: 'عروض مشابهة', home: 'الرئيسية' },
-  en: { offers: 'offers', price: 'Price', was: 'Was', at: 'at', related: 'Related offers', home: 'Home' },
-  tr: { offers: 'fırsat', price: 'Fiyat', was: 'Eski fiyat', at: 'satıcı', related: 'Benzer fırsatlar', home: 'Ana sayfa' },
-  ru: { offers: 'акций', price: 'Цена', was: 'Было', at: 'в', related: 'Похожие акции', home: 'Главная' },
+  ar: { offers: 'عروض', price: 'السعر', was: 'كان', at: 'عند', related: 'عروض مشابهة', home: 'الرئيسية' , similar: 'منتجات مشابهة', samekind: 'عروض أخرى من النوع نفسه' },
+  en: { offers: 'offers', price: 'Price', was: 'Was', at: 'at', related: 'Related offers', home: 'Home' , similar: 'Similar products', samekind: 'Other offers of the same kind' },
+  tr: { offers: 'fırsat', price: 'Fiyat', was: 'Eski fiyat', at: 'satıcı', related: 'Benzer fırsatlar', home: 'Ana sayfa',
+        similar: 'Benzer ürünler', samekind: 'Aynı türden diğer fırsatlar' },
+  ru: { offers: 'акций', price: 'Цена', was: 'Было', at: 'в', related: 'Похожие акции', home: 'Главная' , similar: 'Похожие товары', samekind: 'Другие акции того же типа' },
 };
-T.fa = { offers: 'پیشنهاد', price: 'قیمت', was: 'قبلاً', at: 'در', related: 'پیشنهادهای مشابه', home: 'خانه' };
-T.de = { offers: 'Angebote', price: 'Preis', was: 'Vorher', at: 'bei', related: 'Ähnliche Angebote', home: 'Startseite' };
-T.fr = { offers: 'offres', price: 'Prix', was: 'Avant', at: 'chez', related: 'Offres similaires', home: 'Accueil' };
-T.es = { offers: 'ofertas', price: 'Precio', was: 'Antes', at: 'en', related: 'Ofertas similares', home: 'Inicio' };
-T.ur = { offers: 'پیشکش', price: 'قیمت', was: 'پہلے', at: 'پر', related: 'ملتی جلتی پیشکشیں', home: 'ہوم' };
+T.fa = { offers: 'پیشنهاد', price: 'قیمت', was: 'قبلاً', at: 'در', related: 'پیشنهادهای مشابه', home: 'خانه',
+        similar: 'محصولات مشابه', samekind: 'پیشنهادهای دیگر از همان نوع' };
+T.de = { offers: 'Angebote', price: 'Preis', was: 'Vorher', at: 'bei', related: 'Ähnliche Angebote', home: 'Startseite',
+        similar: 'Ähnliche Produkte', samekind: 'Weitere Angebote derselben Art' };
+T.fr = { offers: 'offres', price: 'Prix', was: 'Avant', at: 'chez', related: 'Offres similaires', home: 'Accueil',
+        similar: 'Produits similaires', samekind: 'Autres offres du même type' };
+T.es = { offers: 'ofertas', price: 'Precio', was: 'Antes', at: 'en', related: 'Ofertas similares', home: 'Inicio',
+        similar: 'Productos similares', samekind: 'Otras ofertas del mismo tipo' };
+T.ur = { offers: 'پیشکش', price: 'قیمت', was: 'پہلے', at: 'پر', related: 'ملتی جلتی پیشکشیں', home: 'ہوم',
+        similar: 'ملتی جلتی مصنوعات', samekind: 'اسی قسم کی دیگر پیشکشیں' };
 
 const esc = (s) => String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -1063,13 +1069,22 @@ export async function protoOffer(request, env, id, lang, plain) {
     // water page recommended six Nescafe coffees because coffee and water are both
     // "drinks". No type, or no sibling in this shard, means no strip at all: an empty
     // block is honest and six coffees are not.
-    const related = o.t
+    // Two blocks, and neither is a price comparison. /data/rel/shard-N.json is written by
+    // scripts/relblocks.mjs from the whole catalogue: "related" is other offers of the same
+    // kind (the row's product type plus a second shared word), "similar" is the matcher's
+    // same-product groups, which carry no price at all. The shard-local strip below is the
+    // fallback for a deployment that has no rel file yet.
+    const relFile = await jsonFrom(env, origin, `/data/rel/shard-${shardNo}.json`);
+    const relOf = (kind) => (relFile && relFile[kind] && relFile[kind][String(id)]) || null;
+    const relSimilar = relOf('similar');
+    const relRelated = relOf('related');
+    const related = relRelated ? [] : (o.t
       ? shard
         .filter((x) => String(x.id) !== String(id) && x.t === o.t && Number(x.price) > 0)
         .sort((a, b) => ((b.image ? 1 : 0) - (a.image ? 1 : 0))
           || (Math.abs(Number(a.price) - Number(o.price)) - Math.abs(Number(b.price) - Number(o.price))))
         .slice(0, 6)
-      : [];
+      : []);
 
     // The page is a shell plus an offer: without the shell it is a bare document with
     // no brand, no way to another store and no language switch, which is what shipped
@@ -1149,12 +1164,32 @@ export async function protoOffer(request, env, id, lang, plain) {
       ],
     }).replace(/</g, '\\u003c');
 
-    const relatedHtml = related.map((r) => `
+    const storeLabel = (st) => esc((ui.stores && ui.stores[st]) || st);
+    // The related block: other offers of the same kind, with their prices, because they
+    // are offers. It never says the two are the same product.
+    const relatedHtml = relRelated
+      ? relRelated.map(([rid, rtitle, rstore, rprice]) => `
+      <li><a href="${offerPath(rid)}">
+        <span class="pv-t">${esc(rtitle)}</span>
+        <span class="pv-s">${storeLabel(rstore)}</span>
+        <span class="pv-p2">${esc(money(rprice))}</span>
+      </a></li>`).join('')
+      : related.map((r) => `
       <li><a href="${offerPath(r.id)}">
         ${r.image ? `<img src="${esc(r.image)}" alt="${esc(r.title)}" width="160" height="160" loading="lazy">` : ''}
         <span class="pv-t">${esc(r.title)}</span>
         <span class="pv-p2">${esc(money(r.price))}</span>
       </a></li>`).join('');
+    // The similar block: the matcher's same-product groups. No price, no image, no
+    // Product or Offer markup - a price beside "the same product" reads as a comparison,
+    // and this is not one.
+    const similarHtml = relSimilar
+      ? relSimilar.map(([sid, stitle, sstore]) => `
+      <li><a href="${offerPath(sid)}">
+        <span class="pv-t">${esc(stitle)}</span>
+        <span class="pv-s">${storeLabel(sstore)}</span>
+      </a></li>`).join('')
+      : '';
 
     const L = LABELS[lang] || LABELS.ar;
     const catLabel = (catName && catName[lang]) || (catLine && catLine[lang]) || '';
@@ -1240,7 +1275,10 @@ ${alts}
 .phist h2{font-size:var(--t-md);margin:0 0 6px;color:#111827}
 /* The related-offers heading is a bare h2, so it drew at the browser default
    h2 size (1.5em of the body step = 25.5px). It names a step instead. */
-main>h2{font-size:var(--t-xl)}
+main>h2,.pv-sim h2,.pv-kind h2{font-size:var(--t-xl)}
+.pv-sim h2,.pv-kind h2{margin:22px 0 8px}
+.pv-nopic li a{display:flex;flex-direction:column;gap:2px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.pv-s{font-size:var(--t-sm);color:var(--muted)}
 .phist ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .phist li{display:flex;justify-content:space-between;gap:10px;font-size:var(--t-sm);padding:4px 8px;border:1px solid var(--line);border-radius:8px;font-variant-numeric:tabular-nums}
 .phist li b{direction:ltr;unicode-bidi:isolate;font-weight:700}
@@ -1368,9 +1406,10 @@ ${head}
     <p class="cta-note">${esc(L.note)}</p>
   </div>
 </article>
-<h2>${esc(t.related)}</h2>
-<ul class="pv-rel">${relatedHtml}
-</ul>
+${similarHtml ? `<section class="pv-sim"><h2>${esc(t.similar)}</h2><ul class="pv-rel pv-nopic">${similarHtml}
+</ul></section>` : ''}
+${relatedHtml ? `<section class="pv-kind"><h2>${esc(t.samekind)}</h2><ul class="pv-rel${relRelated ? ' pv-nopic' : ''}">${relatedHtml}
+</ul></section>` : ''}
 </main>
 ${shell && shell.foots && shell.foots[lang] ? shell.foots[lang] : ''}
 </body>
