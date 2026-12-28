@@ -79,7 +79,10 @@ if (chain === 'carrefoursa') {
       cardRows++;
       return { ...i, price: shelf, was: null, card_price: price };
     }
-    return { ...i, was: null };
+    // A card with no badge prints one plain price, and when the chain strikes a price
+    // through above it that price is a real old price. This used to be nulled on every
+    // row, so no comparison price could ever reach the file even when the parser read one.
+    return { ...i };
   });
   console.log(`carrefoursa: ${cardRows} rows priced with the store card, published at the shelf price`);
 }
