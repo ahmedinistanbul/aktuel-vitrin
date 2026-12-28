@@ -17,10 +17,12 @@ name: late-ingest
 #      can never be building at once.
 #   2. It is a no-op unless the chain's file is newer than its last merge, so a re-pushed
 #      file or a reader that wrote an unchanged read does not buy a second identical build.
-#   3. It refuses to dispatch while a site-only build is in flight: that build is between
-#      its deploy and its "commit what the build measured" step, and a second writer to
-#      main in that window is how that step fails.
-#   4. A failure names the chain it failed for, in an ::error annotation and in a red run.
+#   3. It waits while a site-only build is in flight: that build is between its deploy and
+#      its "commit what the build measured" step, and a second writer to main in that
+#      window is how that step fails. Waiting is not failing, so the run stays green - but
+#      a green run must never read as "ingested": the skip names the chains it left owed in
+#      a ::warning annotation and in the run summary, and the dispatch step is gated on it.
+#   4. A real failure names the chain it failed for, in an ::error annotation and a red run.
 
 on:
   push:
@@ -100,18 +102,36 @@ jobs:
         if: steps.chains.outputs.any != 'true'
         run: echo "no file-fed chain owes an ingest - every pushed read is already merged"
 
-      - name: Refuse to dispatch while a site-only build is in flight
+      # The wait used to be a red run. A read that landed while a site-only build was in
+      # flight is not a failure - the read is fine, the moment is wrong - and a red run
+      # sends the reader looking for a broken file that is not broken. But a green run that
+      # hides a skipped batch is worse than a red one: on 28 Dec a push of vatan's firsat
+      # capture was pushed, nothing was dispatched, and the only trace was a step name in a
+      # log. So the skip is green, gated, and named in the annotation and the run summary,
+      # with the chains it left owed and the fact that no pipeline was dispatched.
+      - name: Wait while a site-only build is in flight
+        id: siteonly
         if: steps.chains.outputs.any == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          owed=$(tr '\n' ' ' < /tmp/chains.txt)
           busy=$(curl -s -H "authorization: Bearer $GITHUB_TOKEN" -H "accept: application/vnd.github+json" \
             "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/site-only.yml/runs?per_page=10" \
             | jq -r '[.workflow_runs[] | select(.status == "in_progress" or .status == "queued")] | length')
           if [ "$busy" != "0" ]; then
-            echo "::error::late ingest not dispatched: $busy site-only run(s) in flight, and one of them is between its deploy and its commit step. The read stays owed and the next run publishes it."
-            exit 1
+            echo "wait=1" >> "$GITHUB_OUTPUT"
+            echo "::warning::NOT INGESTED: $owed still owes a read and no pipeline was dispatched - $busy site-only run(s) in flight. The read stays owed and the next late-ingest run publishes it."
+            {
+              echo "### Nothing was ingested"
+              echo ""
+              echo "Chains that still owe a read: \`$owed\`"
+              echo ""
+              echo "$busy site-only run(s) are in flight. A site-only build is between its deploy and its commit step, and a second writer to main in that window is how that step fails."
+              echo ""
+              echo "**No pipeline was dispatched.** These reads are still owed and the next late-ingest run publishes them."
+            } >> "$GITHUB_STEP_SUMMARY"
           fi
 
       # A pipeline run that never ends blocks every future ingest: this check refuses to
@@ -177,7 +197,7 @@ jobs:
       # chain that owes a read when no chain input is given, so one dispatch does the work
       # of all of them without the race.
       - name: Dispatch the pipeline once for every chain that owes a read
-        if: steps.chains.outputs.any == 'true' && steps.inflight.outputs.skip != '1'
+        if: steps.chains.outputs.any == 'true' && steps.inflight.outputs.skip != '1' && steps.siteonly.outputs.wait != '1'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
