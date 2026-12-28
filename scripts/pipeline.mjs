@@ -37,7 +37,7 @@ import { maxAgeHoursFor } from './ingest/fileSource.mjs';
 import { readSize, sizeText, unitPrice, brandFromTitle } from './ingest/packsize.mjs';
 import { enrichOffers } from './ingest/enrich.mjs';
 import { stripUnprintable, stripVerdict } from './ingest/printable.mjs';
-import { parseSize } from '../pipeline/size.mjs';
+import { parseSize, echoesTitle } from '../pipeline/size.mjs';
 
 // The KV namespace id is not in the repo: it arrives as KV_NAMESPACE_ID from the
 // workflow secret, so a public tree carries no account identifier.
@@ -876,8 +876,8 @@ await step('packsize', () => {
       const bareSize = !fromTitle && /^(kg|kilo)$/.test(bare) ? '1 kg' : !fromTitle && /^(lt|l|litre)$/.test(bare) ? '1 L' : '';
       // Same rule as scripts/ingest/enrich.mjs: the unit field is a fallback only when
       // it states a real size, never when it echoes a title token ("5 g" on a 5G phone).
-      const fromUnit = parseSize(o.title, o.unit);
-      const unitIsEcho = !(fromUnit && (fromUnit.grams || fromUnit.litres || fromUnit.pieces));
+      const unitSize = parseSize('', o.unit);
+      const unitIsEcho = echoesTitle(unitSize && unitSize.grams, o.title);
       o.size_text = fromTitle ? sizeText(fromTitle) : (bareSize || (unitIsEcho ? '' : o.unit || ''));
       sized++;
       if (!String(o.unit || '').trim() && size.text) { o.unit = size.text; o.unit_from = 'title'; filledUnit++; }

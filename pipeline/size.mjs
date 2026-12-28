@@ -17,7 +17,7 @@ const NUM = (s) => {
 // 839,980 TL per 100g, a 114,999 TL phone at 2,299,980. The unit field is still
 // preferred when it states a real weight; it is ignored when its number is the
 // network generation or the storage size the title already carries.
-function echoesTitle(grams, title) {
+export function echoesTitle(grams, title) {
   if (grams == null) return false;
   const t = String(title || '').toLowerCase();
   const net = t.match(/\b([345])g\b/);

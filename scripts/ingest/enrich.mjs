@@ -8,6 +8,7 @@
 // only fills a field that is missing and never replaces one that is there.
 // Nothing is invented either: missing stays missing and the site prints "unknown".
 import { readSize, unitPrice, sizeText, brandFromTitle } from './packsize.mjs';
+import { parseSize, echoesTitle } from '../../pipeline/size.mjs';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -89,8 +90,12 @@ export function enrichOffers(offers, { reviewedBrands = [] } = {}) {
     // the wrong one when it echoes a token from the title: vatan writes "5 g" for a 5G
     // phone and "8 g" for an 8GB card, so the page read "Samsung Galaxy S26 Ultra 5G
     // ... (5 g)". parseSize already refuses that echo, so ask it.
-    const fromUnit = parseSize(o.title, o.unit);
-    const unitIsEcho = !(fromUnit && (fromUnit.grams || fromUnit.litres || fromUnit.pieces));
+    // The unit field is read on its own, then asked whether its number is the same
+    // token the title already carries as "5G" or "8GB". A unit the parser cannot read
+    // at all ("3.6 GRAMS", "2 PIECE(S)") is not an echo and keeps its text: 343 rows
+    // changed when the first version of this guard treated "unparsed" as "echo".
+    const unitSize = parseSize('', o.unit);
+    const unitIsEcho = echoesTitle(unitSize && unitSize.grams, o.title);
     o.size_text = fromTitle ? sizeText(fromTitle) : (bareSize || (unitIsEcho ? '' : o.unit || ''));
     if (bareSize && !o.unit_price) {
       o.unit_price = { value: Math.round(o.price * 100) / 100, unit: bareSize === '1 kg' ? 'kg' : 'L' };
