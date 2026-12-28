@@ -505,7 +505,9 @@
   "comparison": "none",
   "source": "https://www.file.com.tr/",
   "scope": "weekly flyer, published as page images",
-  "blocker": "closed 26 Dec 2026: the site publishes the flyer as image banners only and its online sales run inside its own app ('Uygulamamizi indirdikten sonra...'); there is no priced product catalogue on the web. The only remaining path is the app's undocumented API, which is reverse engineering against a service whose terms do not allow it, breaks on any app update, and promises no result. Not attempted."
+  "blocker": "closed 26 Dec 2026: the site publishes the flyer as image banners only and its online sales run inside its own app ('Uygulamamizi indirdikten sonra...'); there is no priced product catalogue on the web. The only remaining path is the app's undocumented API, which is reverse engineering against a service whose terms do not allow it, breaks on any app update, and promises no result. Not attempted.",
+  "status": "excluded",
+  "note": "Excluded for good on 28 Dec 2026 (parent decision): File Market sells online only through its mobile app - the web site has no prices at all. Checked that day: file.com.tr is a corporate site with banners and departments but no product price, /urunler returns the same page, and the \"FILE Market Online\" page says the products are in the app (download, sign up, set an address). fileonline.com.tr and filemarket.com.tr do not answer. Do not retry: there is no web route."
  },
  "vestel": {
   "name": "Vestel",
