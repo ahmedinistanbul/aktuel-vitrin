@@ -18,6 +18,19 @@ on:
     # 09:05 Istanbul (UTC+3, no daylight saving), after the 07:30 run has had time to
     # finish and before the day is old enough for a late run to look like a dead one.
     - cron: '5 6 * * *'
+    # A cron that does not fire is the very thing this workflow exists to catch, so it
+    # cannot be the only thing that schedules it. On 28 Dec the 06:05Z slot produced no
+    # run at all - the previous one was 27 Dec 06:51Z - and the first anyone knew was a
+    # person asking why there had been no watchdog. A second slot four hours later costs
+    # one run and covers a dropped one.
+    - cron: '5 10 * * *'
+  # And the pipeline's own completion, which is the moment the question the watchdog asks
+  # ("a chain that publishes today with no successful run today") actually has an answer.
+  # Every trigger runs the same watch: the alert log keys each condition by chain and day,
+  # so a condition already reported is counted, not sent again.
+  workflow_run:
+    workflows: [pipeline]
+    types: [completed]
   workflow_dispatch:
     inputs:
       # A watchdog with no test mode means every test lands in his inbox: on 24 Dec a
