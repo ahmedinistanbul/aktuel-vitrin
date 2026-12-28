@@ -469,7 +469,12 @@ export async function protoCategory(request, env, slug, lang, pageNo, plain) {
       : `<header class="site-head"><div class="wrap site-head__in"><a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="brand__mark">\u20ba</span>${esc((ui.brand && ui.brand[lang]) || 'Akt\u00fcel Vitrin')}</a><div class="head-end"><div class="langs">${langLinks}</div></div></div></header>`;
     const cssHref = (shell && shell.css) || '/assets/vitrin.css';
     const buildId = (shell && shell.build) || '';
-    const canonical = plain ? SITE + '/category/' + slug + '/' : SITE + path(page);
+    // Canonical is this page, not page 1. A numbered page is noindex,follow now, and
+    // Google ignores a canonical on a noindex page: the two signals contradict each
+    // other, so a page that says "do not index me" must not also say "index page 1
+    // instead". Category and brand pages pointed at page 1 while store and home pages
+    // canonicalised to themselves - one rule for four families, measured 28 Dec.
+    const canonical = SITE + path(page);
     // The Arabic page is the x-default: it is the one the root serves. Its address is the
     // plain path, and the plain page declares the same nine alternates as its siblings
     // instead of none, so the cluster is complete from the canonical side too.
@@ -927,7 +932,7 @@ export async function protoBrand(request, env, slug, lang, pageNo, plain) {
       : `<header class="site-head"><div class="wrap site-head__in"><a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="brand__mark">\u20ba</span>${esc((ui.brand && ui.brand[lang]) || 'Akt\u00fcel Vitrin')}</a><div class="head-end"><div class="langs">${langLinks}</div></div></div></header>`;
     const cssHref = (shell && shell.css) || '/assets/vitrin.css';
     const buildId = (shell && shell.build) || '';
-    const canonical = plain ? SITE + '/brand/' + slug + '/' : SITE + path(page);
+    const canonical = SITE + path(page);
     const brAlt = (l) => SITE + '/' + (l === 'ar' ? '' : l + '/') + 'brand/' + slug + '/' + (page > 1 ? 'page/' + page + '/' : '');
     const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${brAlt(l)}">`).join('\n')
       + `\n<link rel="alternate" hreflang="x-default" href="${brAlt('ar')}">`;
