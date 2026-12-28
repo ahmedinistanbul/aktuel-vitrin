@@ -1,0 +1,48 @@
+// A _redirects file past Cloudflare's limit is not a file with a trimmed tail.
+//
+// On 28 Dec 2026 the file had 2,444 rules against a limit of 2,000 static rules, and the
+// build printed "Pages keeps 2000, so 444 will be dropped" - an inference written as a
+// fact. The measured behaviour was worse: every rule was inert. /api/ingest-status.json,
+// the first line of the file, answered 404 on the live domain, and so did all 141 old
+// comparison slugs, including the ones inside the first 2,000.
+//
+// So the comparison redirects moved out of the file and into the middleware, the build
+// refuses to publish a file over the limit, and this test holds both in place.
+// Run: node scripts/tests/redirectcap.test.mjs
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+
+let pass = 0;
+const check = (name, got, want) => { assert.deepEqual(got, want, name); pass++; };
+
+const build = readFileSync('build.mjs', 'utf8');
+const mw = readFileSync('functions/_middleware.js', 'utf8');
+
+check('the build no longer imports the rule generator', /compareRedirectRules/.test(build), false);
+check('the comparison map is published as data', build.includes("writeFileSync('dist/data/compare-redirects.json'"), true);
+check('an over-limit file stops the build instead of shipping',
+  /if \(redir\.length > 2000\) \{\s*\n\s*throw new Error/.test(build), true);
+check('and the error says what the measurement was',
+  build.includes('every rule in a 2,444-rule file answered 404'), true);
+check('the old "will be dropped" line is gone', /will be dropped/.test(build), false);
+
+// The middleware answers an old comparison address from the map, in the reader's language.
+check('the middleware reads the map', mw.includes("'/data/compare-redirects.json'"), true);
+const at = mw.indexOf('const CMP_OLD =');
+assert.ok(at > 0, 'the comparison path pattern is in the middleware');
+const re = eval(mw.slice(at + 'const CMP_OLD = '.length, mw.indexOf('\n', at)).replace(/;$/, ''));
+
+const shape = (p) => { const m = p.match(re); return m ? [m[1] || 'ar', m[2]] : null; };
+check('a bare comparison path is Arabic', shape('/compare/abc-1x2/'), ['ar', 'abc-1x2']);
+check('a prefixed comparison path keeps its language', shape('/tr/compare/abc-1x2/'), ['tr', 'abc-1x2']);
+check('the trailing slash is optional', shape('/en/compare/abc-1x2'), ['en', 'abc-1x2']);
+check('the five top-only languages are not caught here', shape('/fa/compare/abc-1x2/'), null);
+check('the index itself is not a slug', shape('/tr/compare/'), null);
+check('an offer path is not a comparison path', shape('/tr/offer/abc/'), null);
+
+check('the target keeps the language prefix off for Arabic',
+  mw.includes("const pre = lang === 'ar' ? '' : '/' + lang;"), true);
+check('a compare target keeps the language', mw.includes('`${pre}/compare/${t.slug}/`'), true);
+check('an offer target is encoded', mw.includes('`${pre}/offer/${encodeURIComponent(t.id)}/`'), true);
+
+console.log(`redirect cap: ${pass} checks passed`);

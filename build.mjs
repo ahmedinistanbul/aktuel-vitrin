@@ -15,7 +15,7 @@ import { offerText, TEXTLANGS } from './pipeline/offertext.mjs';
 import { unitLabel, sizeLabel } from './pipeline/offertext.mjs';
 import { parseSize, unitPrice } from './pipeline/size.mjs';
 import { freshnessFromDisk } from './scripts/ingest/freshness.mjs';
-import { buildCompareRedirects, compareRedirectRules } from './scripts/compare-redirects.mjs';
+import { buildCompareRedirects } from './scripts/compare-redirects.mjs';
 import { dedupeOffers } from './scripts/ingest/dedupe.mjs';
 import { cleanTitle } from './scripts/ingest/titles.mjs';
 import { isOlderThan } from './scripts/ingest/readstamp.mjs';
@@ -7077,11 +7077,15 @@ redir.push('/ru/offer/* /offer/:splat?lang=ru 301');
   }
   if (pairs.length) console.log(`id redirects: ${pairs.length} old offer addresses keep working`);
 }
-{
-  const cmpRules = compareRedirectRules(COMPARE_REDIRECTS);
-  for (const r of cmpRules) redir.push(r);
-  if (cmpRules.length) console.log(`compare redirect rules: ${cmpRules.length}`);
-}
+// The comparison redirects are NOT rules in this file. A group's address moves whenever
+// its key moves, and the map answers each old slug once and keeps answering it - but as
+// rules it was 564 lines (141 slugs x 4 languages), which is what pushed this file over
+// Cloudflare's 2,000-static-rule limit. Measured 28 Dec 2026: at 2,444 rules Pages applied
+// none of them - /api/ingest-status.json, the first line in the file, answered 404, and so
+// did all 141 comparison slugs, including the ones inside the first 2,000. The map is
+// published as data instead and functions/_middleware.js answers it, so the file keeps the
+// rules that must be static.
+writeFileSync('dist/data/compare-redirects.json', JSON.stringify(COMPARE_REDIRECTS));
 // site/_redirects carries the hand-written rules - the two read-only API paths the
 // morning health check names. It was copied into dist/ above and then overwritten by this
 // file's generated rules, so those two lines never shipped: /api/ingest-status.json
@@ -7105,7 +7109,13 @@ redir.push('/ru/offer/* /offer/:splat?lang=ru 301');
 writeFileSync('dist/_redirects', redir.join('\n') + '\n');
 // Pages keeps 2,000 static rules and drops the tail silently, which is how the /ar/
 // rules above stopped shipping. Say it out loud if the file grows past the limit again.
-if (redir.length > 2000) console.error(`_redirects has ${redir.length} rules: Pages keeps 2000, so ${redir.length - 2000} of them will be dropped`);
+// A file over the limit is not a file with a trimmed tail: measured 28 Dec 2026, at 2,444
+// rules Cloudflare applied none of them, and the first line of the file 404'd on the live
+// domain. Deploying that silently is worse than not deploying, so the build stops here.
+// The limit is 2,000 static rules plus 100 dynamic ones (Cloudflare Pages, _redirects).
+if (redir.length > 2000) {
+  throw new Error(`_redirects has ${redir.length} rules, over the 2,000 static rules Cloudflare Pages applies. A file past the limit is not trimmed, it is ignored: measured 28 Dec 2026, every rule in a 2,444-rule file answered 404 on the live domain. Move rules to the middleware or to the data the edge reads before publishing.`);
+}
 console.log(`redirects: ${redir.length}`);
 
 console.log(`built ${pages} pages, ${data.offers.length} offers, week ${data.week_label}`);

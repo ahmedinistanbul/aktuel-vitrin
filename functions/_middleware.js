@@ -209,6 +209,25 @@ const DIR = { ar: 'rtl', tr: 'ltr', en: 'ltr', ru: 'ltr', fa: 'rtl', de: 'ltr', 
 // bare path cannot match it and there is no loop.
 const TOP_ONLY = ['fa', 'de', 'fr', 'es', 'ur'];
 const TOP_ONLY_COMPARE = /^\/(fa|de|fr|es|ur)\/compare(?:\/(.*))?$/;
+// A comparison group's address is built from its key, so filling a missing brand moves the
+// URL of the same product. The build keeps the old slug -> new address map in
+// data/compare-redirects.json and answers every old slug that still resolves. Those used
+// to be rules in _redirects: 141 slugs x 4 languages = 564 lines, which is what pushed
+// that file past Cloudflare's 2,000-static-rule limit. Measured 28 Dec 2026 at 2,444
+// rules: Pages applied none of them, and /api/ingest-status.json - the first line of the
+// file - answered 404 on the live domain. The map is read here instead, for comparison
+// paths only, so the file keeps the rules that have to be static.
+const CMP_OLD = /^\/(?:(ar|en|tr|ru)\/)?compare\/([^/]+)\/?$/;
+let CMP_MAP = null;
+let CMP_AT = 0;
+async function compareRedirectMap(env, url) {
+  if (CMP_MAP && Date.now() - CMP_AT < 300000) return CMP_MAP;
+  try {
+    const res = await env.ASSETS.fetch(new Request(new URL('/data/compare-redirects.json', url).toString()));
+    if (res.ok) { CMP_MAP = await res.json(); CMP_AT = Date.now(); }
+  } catch (e) { /* no map: the path answers exactly as it did before */ }
+  return CMP_MAP || {};
+}
 // The 404 documents are built for the four languages that carry deep routes. A path in one
 // of the other five fell back to the root document, which is Arabic and rtl: a French
 // visitor got an Arabic error page with no French way back. English is the error page every
@@ -330,6 +349,21 @@ export async function onRequest(context) {
   // would have arrived from the hub, and a German speaker gets a page they can read.
   const topCompare = url.pathname.match(TOP_ONLY_COMPARE);
   if (topCompare) return Response.redirect(new URL('/en/compare/' + (topCompare[2] || ''), url).toString(), 301);
+  // An old comparison address: answered from the map the build keeps, in the language the
+  // reader asked in, before the asset lookup turns it into a 404.
+  const cmpOld = url.pathname.match(CMP_OLD);
+  if (cmpOld && (context.request.method === 'GET' || context.request.method === 'HEAD')) {
+    const map = await compareRedirectMap(context.env, url);
+    const t = map && map[cmpOld[2]];
+    if (t && t.to) {
+      const lang = cmpOld[1] || 'ar';
+      const pre = lang === 'ar' ? '' : '/' + lang;
+      const to = t.to === 'compare' ? `${pre}/compare/${t.slug}/`
+        : t.to === 'offer' ? `${pre}/offer/${encodeURIComponent(t.id)}/`
+          : `${pre}/store/${t.id}/`;
+      return Response.redirect(new URL(to, url).toString(), 301);
+    }
+  }
   // Arabic is the site's default language and every Arabic page has a plain address, so
   // /ar/... is never built: /ar/offer/<id>/ and /offer/<id>/ are one document, and the
   // sitemap used to list the prefixed one. The prefix is a real address for the other
