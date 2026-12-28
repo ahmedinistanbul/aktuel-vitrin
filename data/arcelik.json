@@ -23,10 +23,10 @@
   "note": "the rest of the sitemap (3950-5560) is not read yet",
   "re_read": "every row re-read 28 Dec by url so each carries its picture",
   "categories": {
-   "cleaning": 2,
-   "home-living": 334,
-   "other": 1219,
-   "electronics": 34
+   "cleaning": 27,
+   "home-living": 557,
+   "other": 957,
+   "electronics": 48
   }
  },
  "items": [
@@ -4812,285 +4812,311 @@
    "price": 3849.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/oyun-konsolu-aksesuarlari/microsoft-xbox-cntlr-gen9-carbon-black-hobi-oyun-gaming-urunleri",
-   "read_at": "2026-12-28T16:33:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8904431600_LO1_20231027_142830.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "MICROSOFT",
-   "category": "other"
+   "breadcrumb_top": "Elektronik",
+   "category": "electronics"
   },
   {
    "title": "S 7610 Robotto Islak Kuru Süpürge",
    "price": 11399.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/islak-kuru-supurge/s-7610-robotto-elektrikli-supurge",
-   "read_at": "2026-12-28T16:33:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8904520100_LO1_20200116_095525.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "TAH4205 Kablosuz Kulaklık Siyah Kulaklık",
    "price": 1699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kulaklik/tah4205-kablosuz-kulaklik-siyah-ses-ve-goruntu-sistemleri",
-   "read_at": "2026-12-28T16:33:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8904681600_LO1_20201225_130906.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "PHILIPS",
-   "category": "other"
+   "breadcrumb_top": "Elektronik",
+   "category": "electronics"
   },
   {
    "title": "TAH4205 Kablosuz Kulaklık Mavi Kulaklık",
    "price": 1699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kulaklik/tah4205-kablosuz-kulaklik-mavi-ses-ve-goruntu-sistemleri",
-   "read_at": "2026-12-28T16:33:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8904691600_LO1_20201225_132215.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "PHILIPS",
-   "category": "other"
+   "breadcrumb_top": "Elektronik",
+   "category": "electronics"
   },
   {
    "title": "TAH4205 Kablosuz Kulaklık beyaz Kulaklık",
    "price": 1699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kulaklik/tah4205-kablosuz-kulaklik-beyaz-ses-ve-goruntu-sistemleri",
-   "read_at": "2026-12-28T16:33:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8904711600_LO1_20201225_134720.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "PHILIPS",
-   "category": "other"
+   "breadcrumb_top": "Elektronik",
+   "category": "electronics"
   },
   {
    "title": "TAH4205 Kablosuz Kulaklık kırmızı Kulaklık",
    "price": 1699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kulaklik/tah4205-kablosuz-kulaklik-kirmizi-ses-ve-goruntu-sistemleri",
-   "read_at": "2026-12-28T16:33:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8904701600_LO1_20201225_134146.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "PHILIPS",
-   "category": "other"
+   "breadcrumb_top": "Elektronik",
+   "category": "electronics"
   },
   {
    "title": "Microsoft Xbox Series X (Gen9) Siyah Oyun Konsolu",
    "price": 32199.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/oyun-konsolu/microsoft-xbox-series-x-gen9-siyah-hobi-oyun-gaming-urunleri",
-   "read_at": "2026-12-28T16:33:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8905531600_LO1_20230516_091358.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "MICROSOFT",
-   "category": "other"
+   "breadcrumb_top": "Elektronik",
+   "category": "electronics"
   },
   {
    "title": "Ttec 2BB184S PowerSlim 20.000 Powerbank Powerbank",
    "price": 1399.9,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/powerbank/ttec-2bb184s-powerslim-20-000-powerbank-cep-telefonu-aksesuar",
-   "read_at": "2026-12-28T16:33:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8907971600_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "TTEC",
-   "category": "other"
+   "breadcrumb_top": "Elektronik",
+   "category": "electronics"
   },
   {
    "title": "TCL MT42X Movetime Family Watch Mavi Giyilebilir Teknoloji",
    "price": 6499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/giyilebilir-teknoloji/tcl-mt42x-movetime-family-watch-mavi-giyilebilir-teknoloji",
-   "read_at": "2026-12-28T16:33:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8908341600_LO1_20211108_154207.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "TCL",
-   "category": "other"
+   "breadcrumb_top": "Elektronik",
+   "category": "electronics"
   },
   {
    "title": "TCL MT42X Movetime Family Watch Pembe Giyilebilir Teknoloji",
    "price": 6499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/giyilebilir-teknoloji/tcl-mt42x-movetime-family-watch-pembe-giyilebilir-teknoloji",
-   "read_at": "2026-12-28T16:33:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8908351600_LO1_20211108_154439.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "TCL",
-   "category": "other"
+   "breadcrumb_top": "Elektronik",
+   "category": "electronics"
   },
   {
    "title": "JBL Tune 560BT Kablosuz Kulaklık, Beyaz Kulaklık",
    "price": 1699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kulaklik/jbl-tune-560bt-kablosuz-kulaklik-beyaz-ses-ve-goruntu-sistemleri",
-   "read_at": "2026-12-28T16:33:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8908431600_LO1_20211104_153255.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "JBL",
-   "category": "other"
+   "breadcrumb_top": "Elektronik",
+   "category": "electronics"
   },
   {
    "title": "JBL Tune 560BT Kablosuz Kulaklık, Mavi Kulaklık",
    "price": 1699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kulaklik/jbl-tune-560bt-kablosuz-kulaklik-mavi-ses-ve-goruntu-sistemleri",
-   "read_at": "2026-12-28T16:33:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8908441600_LO1_20211104_153449.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "JBL",
-   "category": "other"
+   "breadcrumb_top": "Elektronik",
+   "category": "electronics"
   },
   {
    "title": "JBL Tune 560BT Kablosuz Kulaklık, Pembe Kulaklık",
    "price": 1699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kulaklik/jbl-tune-560bt-kablosuz-kulaklik-pembe-ses-ve-goruntu-sistemleri",
-   "read_at": "2026-12-28T16:33:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8908451600_LO1_20211104_153721.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "JBL",
-   "category": "other"
+   "breadcrumb_top": "Elektronik",
+   "category": "electronics"
   },
   {
    "title": "Apple AirPods 3. Nesil Magsafe Şarj Kulaklık",
    "price": 6699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kulaklik/apple-airpods-3--nesil-magsafe-sarj-ses-ve-goruntu-sistemleri",
-   "read_at": "2026-12-28T16:33:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8908521600_LO1_20211117_095822.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "APPLE",
-   "category": "other"
+   "breadcrumb_top": "Elektronik",
+   "category": "electronics"
   },
   {
    "title": "Ttec 2BB163S PowerSlim Duo 10.000mAh Ta Powerbank",
    "price": 799.9,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/powerbank/ttec-2bb163s-powerslim-duo-10-000mah-ta-cep-telefonu-aksesuar",
-   "read_at": "2026-12-28T16:33:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8908511600_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "TTEC",
-   "category": "other"
+   "breadcrumb_top": "Elektronik",
+   "category": "electronics"
   },
   {
    "title": "PS 7010 BT Baskül",
    "price": 1599.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/baskul/ps-7010-bt-kisisel-bakim",
-   "read_at": "2026-12-28T16:33:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8910081600_LO1_20210401_134452.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "UVT 1000 UV Temizleme Cihazı",
    "price": 1579.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/uv-temizleme-cihazi/uvt-1000-uv-temizleme-cihazi",
-   "read_at": "2026-12-28T16:33:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8910171100_LO1_20220113_042048.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HD 9980 IONICA RED Saç Kurutma Makinesi",
    "price": 5999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-kurutma-makinesi/hd-9980-ionica-red-kisisel-bakim",
-   "read_at": "2026-12-28T16:33:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8910251600_LO1_20210927_155515.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Imperium® TSZ 6083 Toz Torbasız Süpürge",
    "price": 16999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge/imperium-tsz-6083-elektrikli-supurge",
-   "read_at": "2026-12-28T16:33:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8910401100_LO1_20210927_145038.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "TRB 3174 Toz Torbalı Süpürge",
    "price": 11999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbali-supurge/trb-3174-elektrikli-supurge",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8910861100_LO1_20210927_150132.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HD 9980 IONICA BLUE Saç Kurutma Makinesi",
    "price": 5999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-kurutma-makinesi/hd-9980-ionica-blue-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8910261600_LO1_20210927_160425.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Aria™ MasterPro BKU 9130 Kazanlı Ütü",
    "price": 15499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kazanli-utu/aria-masterpro-bku-9130-utu",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8911061100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "BEU 5124 Buharlı Ütü",
    "price": 3499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/buharli-utu/beu-5124-utu",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8910501100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "PS 4111 Baskül",
    "price": 999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/baskul/ps-4111-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8911511600_LO1_20210726_153407.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "EK 6120 I Ekmek Kızartma Makinesi",
    "price": 2329.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ekmek-kizartma-makinesi/ek-6120-i-pisirici",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8911241100_LO1_20210730_005359.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "MC 8030 Saç Sakal Kesme Makineleri",
    "price": 1399.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-sakal-kesme-makineleri/mc-8030-sac-sakal-kesme-makineleri",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8911691600_LO1_20211224_123019.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
+   "breadcrumb_top": "Saç Sakal Kesme Makineleri",
    "category": "other"
   },
   {
@@ -5098,21 +5124,23 @@
    "price": 1299.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-duzlestirici/hb-7150-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8912021600_LO1_20220114_004809.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "MC 9030 Saç Sakal Kesme Makineleri",
    "price": 1699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-sakal-kesme-makineleri/mc-9030-sac-sakal-kesme-makineleri",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8911701600_LO1_20220111_205943.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
+   "breadcrumb_top": "Saç Sakal Kesme Makineleri",
    "category": "other"
   },
   {
@@ -5120,65 +5148,71 @@
    "price": 5749.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser/mk-9250-i-karistirici-dograyici",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8912181100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "TB 9285 CI Blender",
    "price": 8779.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/blender/tb-9285-ci-karistirici-dograyici",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8912221100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "DO 9266 CI Doğrayıcı",
    "price": 6149.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/dograyici/do-9266-ci-karistirici-dograyici",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8912231100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HBS 6150 Resital El Blender",
    "price": 3399.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/el-blender/hbs-6150-resital-karistirici-dograyici",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8911451100_LO1_20230228_113526.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HBS 9285 CI El Blender",
    "price": 8599.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/el-blender/hbs-9285-ci-karistirici-dograyici",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8912241100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "MGK 9030 Saç Sakal Kesme Makineleri",
    "price": 2399.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-sakal-kesme-makineleri/mgk-9030-sac-sakal-kesme-makineleri",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8911711600_LO1_20211224_125742.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
+   "breadcrumb_top": "Saç Sakal Kesme Makineleri",
    "category": "other"
   },
   {
@@ -5186,450 +5220,491 @@
    "price": 6399.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikrodalga-firin/md-201-s-mikrodalga-firin",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8912321100_LO1_20220509_123538.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Beyaz Eşya",
+   "category": "home-living"
   },
   {
    "title": "PS 2111 Baskül",
    "price": 699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/baskul/ps-2111-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8911521600_LO1_20210426_121320.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "MD 211 DG Mikrodalga Fırın",
    "price": 7999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikrodalga-firin/md-211-dg-mikrodalga-firin",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8912351100_LO1_20220509_124125.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Beyaz Eşya",
+   "category": "home-living"
   },
   {
    "title": "MS 9130 Tıraş Makineleri",
    "price": 1899.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/tiras-makineleri/ms-9130-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8912881600_LO1_20221013_090107.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "MD 201 B Mikrodalga Fırın",
    "price": 6399.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikrodalga-firin/md-201-b-mikrodalga-firin",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8912331100_LO1_20220509_120429.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Beyaz Eşya",
+   "category": "home-living"
   },
   {
    "title": "MC 6251 Gurme Şef® Çok Amaçlı Pişirici",
    "price": 12999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/cok-amacli-pisirici/mc-6251-gurme-sef-pisirici",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8912971100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "KB 6234 T Blender",
    "price": 3659.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/blender/kb-6234-t-karistirici-dograyici",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8913001100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "MS 6210 Narenciye Sıkacağı",
    "price": 2499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/narenciye-sikacagi/ms-6210-narenciye-sikacagi",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8913761100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "FR 9284 Airfryer & Az Yağlı Fritöz",
    "price": 9499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/airfryer-az-yagli-fritoz/fr-9284-pisirici",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8913201100_LO1_20230109_160754.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Comfort-X™ 3.0 TSZ 6282 T Toz Torbasız Süpürge",
    "price": 17999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge/comfort-x-3-0-tsz-6282-t-elektrikli-supurge",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8914131100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HD 2261 Saç Kurutma Makinesi",
    "price": 999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-kurutma-makinesi/hd-2261-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8913771600_LO1_20221205_105726.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Comfort-X™ TSZ 3282 Toz Torbasız Süpürge",
    "price": 11999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge/comfort-x-tsz-3282-elektrikli-supurge",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8913671100_LO1_20221128_081936.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HS 6131 Saç Düzleştirici",
    "price": 1199.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-duzlestirici/hs-6131-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8912901600_LO1_20230222_123031.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HD 6080 B Saç Kurutma Makinesi",
    "price": 2699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-kurutma-makinesi/hd-6080-b-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8914181600_LO1_20230918_133652.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HS 6220 Saç Düzleştirici",
    "price": 1149.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-duzlestirici/hs-6220-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8914191600_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HS 8330 BotanikaTwist™ 2in1 Saç Düzleştirici",
    "price": 2499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-duzlestirici/hs-8330-botanikatwist-2in1-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8914271600_LO1_20230310_132944.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HS 8331 BotanikaTwist™ 2in1 Saç Düzleştirici",
    "price": 2499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-duzlestirici/hs-8331-botanikatwist-2in1-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8914281600_LO1_20230310_222557.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HS 4330 Saç Düzleştirici",
    "price": 1399.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-duzlestirici/hs-4330-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8914581600_LO1_20231219_133406.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HS 9330 Saç Düzleştirici",
    "price": 3499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-duzlestirici/hs-9330-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8914621600_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HS 5332 Saç Düzleştirici",
    "price": 899.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-duzlestirici/hs-5332-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8914531600_LO1_20231228_142812.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HD 8020 Saç Kurutma Makinesi",
    "price": 1299.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-kurutma-makinesi/hd-8020-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8914261600_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HD 9380 Saç Kurutma Makinesi",
    "price": 5999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-kurutma-makinesi/hd-9380-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8914641600_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HB 9350 Saç Düzleştirici",
    "price": 3199.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-duzlestirici/hb-9350-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8914631600_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Imprerium Barista EM 9495 Tam Otomatik Espresso Makinesi",
    "price": 24999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/tam-otomatik-espresso-makinesi/imprerium-barista-em-9495-kahve-makinesi",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8914721100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HS 9320 Saç Maşası",
    "price": 4999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-masasi/hs-9320-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8914611600_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Imperium® Robo 2.1 RS 9221 Robot Süpürge",
    "price": 17999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/robot-supurge/imperium-robo-2-1-rs-9221-elektrikli-supurge",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8915071100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "EM 6395 Imperium Barista® Tam Otomatik Tam Otomatik Espresso Makinesi",
    "price": 20499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/tam-otomatik-espresso-makinesi/em-6395-imperium-barista-tam-otomatik-kahve-makinesi",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8914761100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "FR 9374 Arçelik Gurme SteamFry® Airfryer & Az Yağlı Fritöz",
    "price": 8999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/airfryer-az-yagli-fritoz/fr-9374-arcelik-gurme-steamfry-pisirici",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8914811100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "AquaMaster™ SD 6341 Islak Kuru Dikey Süpürge",
    "price": 19269.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/islak-kuru-dikey-supurge/aquamaster-sd-6341-elektrikli-supurge",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8915141100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "FRA 6364 S Airfryer & Az Yağlı Fritöz",
    "price": 8249.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/airfryer-az-yagli-fritoz/fra-6364-s-pisirici",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8915591100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Imperium® Go Plus 3.0 SD 9461 Şarjlı Dikey Süpürge",
    "price": 29999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sarjli-dikey-supurge/imperium-go-plus-3-0-sd-9461-elektrikli-supurge",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8915681100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "FRA 6244 Gurme Fry Airfryer & Az Yağlı Fritöz",
    "price": 5299.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/airfryer-az-yagli-fritoz/fra-6244-gurme-fry-pisirici",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8916021100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "FRA 6334 B GurmeFry Airfryer & Az Yağlı Fritöz",
    "price": 5399.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/airfryer-az-yagli-fritoz/fra-6334-b-gurmefry-pisirici",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8915721100_LO1_20240429_153300.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Aria™ Master BKU 6030 Kazanlı Ütü",
    "price": 16999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kazanli-utu/aria-master-bku-6030-utu",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8915951100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "FK 6310 S Filtre Kahve Makinesi",
    "price": 4529.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/filtre-kahve-makinesi/fk-6310-s-kahve-makinesi",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8916151100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "EK 9320 I Ekmek Kızartma Makinesi",
    "price": 2939.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ekmek-kizartma-makinesi/ek-9320-i-pisirici",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8916171100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "CM 6342 IN Çay Makinesi",
    "price": 4999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/cay-makinesi/cm-6342-in-cay-makinesi",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8916341100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "CM 6964 G Çay Makinesi",
    "price": 5999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/cay-makinesi/cm-6964-g-cay-makinesi",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8916531100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "RHB 6050 G El Blender",
    "price": 5999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/el-blender/rhb-6050-g-karistirici-dograyici",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8916541100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "TM 6306 S Tost Makinesi",
    "price": 4149.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/tost-makinesi/tm-6306-s-pisirici",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8916601100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "MT 3810 Saç Sakal Kesme Makineleri",
    "price": 899.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-sakal-kesme-makineleri/mt-3810-sac-sakal-kesme-makineleri",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8916841600_LO1_20240307_112519.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
+   "breadcrumb_top": "Saç Sakal Kesme Makineleri",
    "category": "other"
   },
   {
@@ -5637,747 +5712,815 @@
    "price": 1999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kettle/kl-9221-i-kettle",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8916621100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "BSU 2110 S Seyahat Ütüsü",
    "price": 3699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/seyahat-utusu/bsu-2110-s-utu",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8916871100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HD 8560 Saç Kurutma Makinesi",
    "price": 3499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-kurutma-makinesi/hd-8560-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8916911600_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "EK 6420 Ekmek Kızartma Makinesi",
    "price": 2599.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ekmek-kizartma-makinesi/ek-6420-pisirici",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8916971100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "FK 9314 I Filtre Kahve Makinesi",
    "price": 7899.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/filtre-kahve-makinesi/fk-9314-i-kahve-makinesi",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8916191100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "KL 6422 Kettle",
    "price": 3159.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kettle/kl-6422-kettle",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8916991100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "FRA 9494 Gurme TrioFry® Airfryer & Az Yağlı Fritöz",
    "price": 7999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/airfryer-az-yagli-fritoz/fra-9494-gurme-triofry-pisirici",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8916981100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "KL 6412 I Kettle",
    "price": 2779.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kettle/kl-6412-i-kettle",
-   "read_at": "2026-12-28T11:43:34Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/9250231100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "AquaMaster™ Pro SD 9441 Islak Kuru Süpürge",
    "price": 33999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/islak-kuru-supurge/aquamaster-pro-sd-9441-elektrikli-supurge",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8917511100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "RHB 3410 El Blender",
    "price": 2999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/el-blender/rhb-3410-karistirici-dograyici",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8917711100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Aria™ Master Station BIU 6324 Kazanlı Ütü",
    "price": 8499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kazanli-utu/aria-master-station-biu-6324-utu",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8917621100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Imperium Barista EM 6450 Yarı Otomatik Espresso Makinesi",
    "price": 12999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/yari-otomatik-espresso-makinesi/imperium-barista-em-6450-kahve-makinesi",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8917981100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HS 7431 Saç Maşası",
    "price": 1499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-masasi/hs-7431-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8917871600_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "FRA 6464 X GurmeFry XL Airfryer & Az Yağlı Fritöz",
    "price": 5099.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/airfryer-az-yagli-fritoz/fra-6464-x-gurmefry-xl-pisirici",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8917921100_LO1_20240625_143425.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HD 8460 Saç Kurutma Makinesi",
    "price": 3999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-kurutma-makinesi/hd-8460-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8916891600_LO1_20240312_152254.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HS 7430 Saç Düzleştirici",
    "price": 2699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-duzlestirici/hs-7430-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918111600_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "KO 9420 Kahve Öğütücü",
    "price": 2089.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kahve-ogutucu/ko-9420-kahve-makinesi",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918031100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Imperium® Slim 3.0 SDI 9524 Şarjlı Dikey Süpürge",
    "price": 26999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sarjli-dikey-supurge/sdi-9524-elektrikli-supurge",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/990427100088_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "CM 6587 G Çay Makinesi",
    "price": 5999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/cay-makinesi/cm-6587-g-cay-makinesi",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918041100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HS 6231 Saç Maşası",
    "price": 2999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-masasi/hs-6231-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918121600_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HB 6450 Saç Düzleştirici",
    "price": 2999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-duzlestirici/hb-6450-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918141600_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HS 6481 Saç Düzleştirici",
    "price": 2299.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-duzlestirici/hs-6481-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918161600_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "SMC 9491 Akıllı Mutfak Robotu",
    "price": 31139.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/akilli-mutfak-robotu/smc-9491-pisirici",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918291100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HD 9483 Saç Kurutma Makinesi",
    "price": 3899.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-kurutma-makinesi/hd-9483-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918271600_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HD 9482 Saç Kurutma Makinesi",
    "price": 3899.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-kurutma-makinesi/hd-9482-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:09:40Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918261600_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HD 9481 Saç Kurutma Makinesi",
    "price": 3899.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-kurutma-makinesi/hd-9481-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918251600_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "BEU 6024 Buharlı Ütü",
    "price": 3799.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/buharli-utu/beu-6024-utu",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918321100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Imperium® Go 2.0 SD 9361 Şarjlı Dikey Süpürge",
    "price": 18999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sarjli-dikey-supurge/imperium-go-2-0-sd-9361-elektrikli-supurge",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918381100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "BKG 7122 Buharlı Kırışık Giderici",
    "price": 5999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/buharli-kirisik-giderici/bkg-7122-utu",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918351100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "STSZ 9525 Toz Torbasız Süpürge",
    "price": 24999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge/stsz-9525-elektrikli-supurge",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918411100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Imperium® Go 1.0 SD 9261 Şarjlı Dikey Süpürge",
    "price": 13499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sarjli-dikey-supurge/imperium-go-1-0-sd-9261-elektrikli-supurge",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918391100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "BEU 4024 M Buharlı Ütü",
    "price": 3499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/buharli-utu/beu-4024-m-utu",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918371100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "MT 7541 Tıraş Makineleri",
    "price": 1499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/tiras-makineleri/mt-7541-kisisel-bakim",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918511600_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "EK 6521 Ekmek Kızartma Makinesi",
    "price": 3499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ekmek-kizartma-makinesi/ek-6521-pisirici",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918521100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Imperium® Robo 4.0 RS 9551 Robot Süpürge",
    "price": 50999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/robot-supurge/imperium-robo-4-0-rs-9551-elektrikli-supurge",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918441100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HB 6410 El Blender",
    "price": 2299.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/el-blender/hb-6410-karistirici-dograyici",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918621100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "MM 6491 S Hamur Yoğurma ve Mutfak Makinesi",
    "price": 8999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/hamur-yogurma-ve-mutfak-makinesi/mm-6491-s-karistirici-dograyici",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918631100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "KB 9408 B-Fit 5in1® Blender",
    "price": 4699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/blender/kb-9408-b-fit-5in1-karistirici-dograyici",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918571100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "RHB 9410 El Blender",
    "price": 7009.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/el-blender/rhb-9410-karistirici-dograyici",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918601100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HBS 6410 El Blender",
    "price": 3999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/el-blender/hbs-6410-karistirici-dograyici",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918611100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "EM 8550 Yarı Otomatik Espresso Makinesi",
    "price": 16999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/yari-otomatik-espresso-makinesi/em-8550-kahve-makinesi",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918791100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "CM 6582 I Çay Makinesi",
    "price": 6199.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/cay-makinesi/cm-6582-i-cay-makinesi",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918781100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "KL 9513 I Kettle",
    "price": 3259.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kettle/kl-9513-i-kettle",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918971100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "BVT 65 A Halı ve Koltuk Yıkama Makineleri",
    "price": 7499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/hali-ve-koltuk-yikama-makineleri/bvt-65-a-ev-temizlik-ekipmanlari-ve-teknolojileri",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8919071100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "MS 6410 B Narenciye Sıkacağı",
    "price": 3499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/narenciye-sikacagi/ms-6410-b-narenciye-sikacagi",
-   "read_at": "2026-12-28T16:35:32Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918931100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "FK 9518 S Filtre Kahve Makinesi",
    "price": 13599.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/filtre-kahve-makinesi/fk-9518-s-kahve-makinesi",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8919011100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "MM 6491 G Hamur Yoğurma ve Mutfak Makinesi",
    "price": 8999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/hamur-yogurma-ve-mutfak-makinesi/mm-6491-g-karistirici-dograyici",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918941100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "SM 6670 Frozen ve Slush Makinesi",
    "price": 12359.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/frozen-ve-slush-makinesi/sm-6670-frozen-ve-slush-makinesi",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918991100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "CSR 55 A Cam Temizleme Makineleri ve Robotları",
    "price": 14499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/cam-temizleme-makineleri-ve-robotlari/csr-55-a-ev-temizlik-ekipmanlari-ve-teknolojileri",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8919051100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "KD 3151 Kablolu Dikey Süpürge",
    "price": 7429.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kablolu-dikey-supurge/kd-3151-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8919121100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Imperium® Slim 1.0 SDI 3575 Şarjlı Dikey Süpürge",
    "price": 12499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sarjli-dikey-supurge/imperium-slim-1-0-sdi-3575-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8919431100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "BVT 75 A Halı ve Koltuk Yıkama Makineleri",
    "price": 17499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/hali-ve-koltuk-yikama-makineleri/bvt-75-a-ev-temizlik-ekipmanlari-ve-teknolojileri",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8918421100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "EM 9595 Tam Otomatik Espresso Makinesi",
    "price": 34999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/tam-otomatik-espresso-makinesi/em-9595-kahve-makinesi",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8919181100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "TM 6046 C Tost Makinesi",
    "price": 9999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/tost-makinesi/tm-6046-c-pisirici",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8919511100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "RS 6131 Robot Süpürge",
    "price": 29999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/robot-supurge/rs-6131-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8919461100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "DO 3585 Doğrayıcı",
    "price": 2969.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/dograyici/do-3585-karistirici-dograyici",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8919651100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "TMW 6046 G Resital Tost Makinesi",
    "price": 10999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/tost-makinesi/tmw-6046-g-resital-pisirici",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8919531100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "HS 8560 Saç Düzleştirici",
    "price": 5999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sac-duzlestirici/hs-8560-kisisel-bakim",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8919591600_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "GRUNDIG",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "BSU 2110 Y Seyahat Ütüsü",
    "price": 3999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/seyahat-utusu/bsu-2110-y-utu",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8919701100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "TKO 6540 Kahve Öğütücü",
    "price": 14899.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kahve-ogutucu/tko-6540-kahve-makinesi",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8919771100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "TM 6046 CS Tost Makinesi",
    "price": 9999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/tost-makinesi/tm-6046-cs-pisirici",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8919521100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "TMD 9546 C Tost Makinesi",
    "price": 7099.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/tost-makinesi/tmd-9546-c-pisirici",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8919661100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "RS 6121 Robot Süpürge",
    "price": 29999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/robot-supurge/rs-6121-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8919451100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "KB 6534 TT Blender",
    "price": 3169.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/blender/kb-6534-tt-karistirici-dograyici",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8919931100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Aria™ Expert Pro BEU 9532 D Buharlı Ütü",
    "price": 7999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/buharli-utu/aria-expert-pro-beu-9532-d-utu",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8919891100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "CM 3626 IC Çay Makinesi",
    "price": 3899.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/cay-makinesi/cm-3626-ic-cay-makinesi",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8919961100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "KB 6534 TM Blender",
    "price": 3169.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/blender/kb-6534-tm-karistirici-dograyici",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/8919921100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "OTB 61223 M Araç Buzdolabı",
    "price": 9759.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/arac-buzdolabi/otb-61223-m-arac-buzdolabi",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9009081100_LO6_20220901_062355.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Spor ve Outdoor",
    "category": "other"
   },
   {
@@ -6385,21 +6528,23 @@
    "price": 8849.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/buz-makinesi/bym-5111-i-buz-makinesi",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9009071100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "ARCLK-FSP-40W Taşınabilir Güneş Paneli",
    "price": 4499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/tasinabilir-gunes-paneli/arclk-fsp-40w-tasinabilir-gunes-paneli",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9009101100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Arçelik Enerji Çözümleri",
    "category": "other"
   },
   {
@@ -6407,10 +6552,11 @@
    "price": 11499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/tasinabilir-gunes-paneli/arclk-fsp-100w-tasinabilir-gunes-paneli",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9009111100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Arçelik Enerji Çözümleri",
    "category": "other"
   },
   {
@@ -6418,21 +6564,23 @@
    "price": 1469.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/termos/s0115082-outdoor-ekipman",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9009301600_MDM2_LOW_1.PNG/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "SANTECO",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "ARCLK-FSB-200W Taşınabilir Güneş Paneli",
    "price": 18999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/tasinabilir-gunes-paneli/arclk-fsb-200w-tasinabilir-gunes-paneli",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9009131100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Arçelik Enerji Çözümleri",
    "category": "other"
   },
   {
@@ -6440,10 +6588,11 @@
    "price": 11999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/tasinabilir-gunes-paneli/arclk-fsb-100w-tasinabilir-gunes-paneli",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9009121100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Arçelik Enerji Çözümleri",
    "category": "other"
   },
   {
@@ -6451,32 +6600,35 @@
    "price": 1469.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/termos/s0115142-outdoor-ekipman",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9009311600_MDM2_LOW_1.PNG/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "SANTECO",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "S0115092 Termos",
    "price": 1469.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/termos/s0115092-outdoor-ekipman",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9009321600_MDM2_LOW_1.PNG/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "SANTECO",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "ARCLK-FSP-20W Taşınabilir Güneş Paneli",
    "price": 3499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/tasinabilir-gunes-paneli/arclk-fsp-20w-tasinabilir-gunes-paneli",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9009141100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Arçelik Enerji Çözümleri",
    "category": "other"
   },
   {
@@ -6484,394 +6636,433 @@
    "price": 50699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ocakli-firin/ck-90-i-firin",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9158131018_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Beyaz Eşya",
+   "category": "home-living"
   },
   {
    "title": "Hepa filter - BKS 5423 - B Toz Torbasız Süpürge Aksesuarları",
    "price": 375.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/hepa-filter---bks-5423---b-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178002417_0107.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "ön motor hepa filtre Toz Torbasız Süpürge Aksesuarları",
    "price": 375.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/on-motor-hepa-filtre-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178005623_0106.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Plastik Halı Fırçası Toz Torbalı Süpürge Aksesuarları",
    "price": 1000.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbali-supurge-aksesuarlari/plastik-hali-fircasi-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178003183_0028.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "fırça grb. Dikey Süpürge Aksesuarları",
    "price": 1100.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/dikey-supurge-aksesuarlari/firca-grb--elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178002313_0078.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Doğrayıcı üst bıçak Mikser& Blender Aksesuarları",
    "price": 450.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/dograyici-ust-bicak-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178007018_0291.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "BIÇAK KOMPLE açık GRİ Mikser& Blender Aksesuarları",
    "price": 425.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/bicak-komple-acik-gri-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9171170038_0290.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Toz kutusu kapağı grb. Toz Torbasız Süpürge Aksesuarları",
    "price": 425.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/toz-kutusu-kapagi-grb--elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178005621_0544.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Hortum Siyah Toz Torbasız Süpürge Aksesuarları",
    "price": 700.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/hortum-siyah-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178005662_0666.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Doğrayıcının üst bıçağı Mikser& Blender Aksesuarları",
    "price": 425.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/dograyicinin-ust-bicagi-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178007109_0293.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Ana fırça Toz Torbalı Süpürge Aksesuarları",
    "price": 850.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/ana-firca-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178015159_0047.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Blender Mikser& Blender Aksesuarları",
    "price": 1000.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/blender-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178007046_0140.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "ön motor filtresi Toz Torbasız Süpürge Aksesuarları",
    "price": 375.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/on-motor-filtresi-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178008911_0121.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Sürahi grb Filtre Kahve Makinesi Aksesuarları",
    "price": 750.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/filtre-kahve-makinesi-aksesuarlari/surahi-grb-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178010472_0202.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Toz Kutusu Toz Torbasız Süpürge Aksesuarları",
    "price": 2650.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/toz-kutusu-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178010800_0384.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "ön motor hepa filtresi Toz Torbasız Süpürge Aksesuarları",
    "price": 375.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/on-motor-hepa-filtresi-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178010801_0104.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "ana fırça(B09) Toz Torbasız Süpürge Aksesuarları",
    "price": 700.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/ana-fircab09-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178011299_0060.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "hortum Toz Torbasız Süpürge Aksesuarları",
    "price": 750.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/hortum-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9191512264_0673.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Sweeper II fırça Toz Torbasız Süpürge Aksesuarları",
    "price": 1900.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/sweeper-ii-firca-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178013414_0072.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Doğrama bıçağı Mikser& Blender Aksesuarları",
    "price": 475.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/dograma-bicagi-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178013821_0269.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Gweeper II fırça Toz Torbasız Süpürge Aksesuarları",
    "price": 2000.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/gweeper-ii-firca-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178013488_0075.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "metal teleskobik boru - kancalı Toz Torbasız Süpürge Aksesuarları",
    "price": 850.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/metal-teleskobik-boru---kancali-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178010845_0677/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Ana fırça Toz Torbalı Süpürge Aksesuarları",
    "price": 850.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbali-supurge-aksesuarlari/ana-firca-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178015159_0047.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Çöp Kovası VRT 94929 VV Şarjlı Süpürge Aksesuarları",
    "price": 1700.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sarjli-supurge-aksesuarlari/cop-kovasi-vrt-94929-vv-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178017865_0375.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "ŞARJ GRUBU Şarjlı Süpürge Aksesuarları",
    "price": 1800.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sarjli-supurge-aksesuarlari/sarj-grubu-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178018409_0645.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "PİL GRUBU Şarjlı Süpürge Aksesuarları",
    "price": 4500.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sarjli-supurge-aksesuarlari/pil-grubu-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178018430_0641.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "ADAPTÖR (vde) Dikey Süpürge Aksesuarları",
    "price": 525.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/dikey-supurge-aksesuarlari/adaptor-vde-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178018758_0474.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "FIRÇA GRUBU Şarjlı Süpürge Aksesuarları",
    "price": 2100.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sarjli-supurge-aksesuarlari/firca-grubu-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178018431_0064.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "BATARYA GRUBU Dikey Süpürge Aksesuarları",
    "price": 3200.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/dikey-supurge-aksesuarlari/batarya-grubu-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178018877_0642.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Su Tankı Robot Süpürge Aksesuarları",
    "price": 425.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/robot-supurge-aksesuarlari/su-tanki-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178024530_0589.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "FIRÇA GRUBU Şarjlı Süpürge Aksesuarları",
    "price": 2100.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/dikey-supurge-aksesuarlari/firca-grubu-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178018431_0064.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "BORU GRUBU Şarjlı Süpürge Aksesuarları",
    "price": 900.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sarjli-supurge-aksesuarlari/boru-grubu-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178020170_0686.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "teleskobik boru Toz Torbalı Süpürge Aksesuarları",
    "price": 800.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbali-supurge-aksesuarlari/teleskobik-boru-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178008763_0685.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Fırça Dikey Süpürge Aksesuarları",
    "price": 1300.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/dikey-supurge-aksesuarlari/firca-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178018787_0080.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Adaptör Robot Süpürge Aksesuarları",
    "price": 550.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/robot-supurge-aksesuarlari/adaptor-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178024527_0468.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Cam Sürahi Mikser& Blender Aksesuarları",
    "price": 525.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/cam-surahi-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178024160_0197.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Sürahi kapağı Mikser& Blender Aksesuarları",
    "price": 230.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/surahi-kapagi-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178024156_0483.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Bıçak Mikser& Blender Aksesuarları",
    "price": 525.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/bicak-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178022300_0298.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "0.58m  with XT60 cable Taşınabilir Güneş Paneli Aksesuarları",
    "price": 475.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/tasinabilir-gunes-paneli-aksesuarlari/0-58m--with-xt60-cable-tasinabilir-gunes-paneli-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178065910/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
+   "breadcrumb_top": "Arçelik Enerji Çözümleri",
    "category": "other"
   },
   {
@@ -6879,9 +7070,10 @@
    "price": 1600.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/tasinabilir-gunes-paneli-aksesuarlari/4-in-1-connection-cable-tasinabilir-gunes-paneli-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178065913/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
+   "breadcrumb_top": "Arçelik Enerji Çözümleri",
    "category": "other"
   },
   {
@@ -6889,9 +7081,10 @@
    "price": 425.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/tasinabilir-gunes-paneli-aksesuarlari/0-58m--with-c7909-cable-tasinabilir-gunes-paneli-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178065912/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
+   "breadcrumb_top": "Arçelik Enerji Çözümleri",
    "category": "other"
   },
   {
@@ -6899,39 +7092,43 @@
    "price": 425.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/parc-bic-kmple-beyaz-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9182001166_0284.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "DOĞR.GÖVDE GRUBU BEYAZ Mikser& Blender Aksesuarları",
    "price": 475.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/dogr-govde-grubu-beyaz-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9182001176_0221.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "KOMPLE BIÇAK-16285gri Mikser& Blender Aksesuarları",
    "price": 425.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/komple-bicak-16285gri-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9183370034_0289.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "0.58m  with Anderson cable Taşınabilir Güneş Paneli Aksesuarları",
    "price": 475.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/tasinabilir-gunes-paneli-aksesuarlari/0-58m--with-anderson-cable-tasinabilir-gunes-paneli-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178065911/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
+   "breadcrumb_top": "Arçelik Enerji Çözümleri",
    "category": "other"
   },
   {
@@ -6939,145 +7136,159 @@
    "price": 475.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/dograyici-bicak-grubu-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178007110_0268.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "KARIŞTIRMA KABI ŞEFFAF Mikser& Blender Aksesuarları",
    "price": 450.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/karistirma-kabi-seffaf-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9184667006_0337.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "K - 1252 DOĞRAYICI GÖVDE GRUBU -BEYAZ Mikser& Blender Aksesuarları",
    "price": 475.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/k---1252-dograyici-govde-grubu--beyaz-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:11Z",
    "image": "https://www.arcelik.com.tr/media/resize/9186887015_0219.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "UZATMA BORUSU Islak Kuru Süpürge Aksesuarları",
    "price": 300.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/islak-kuru-supurge-aksesuarlari/uzatma-borusu-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9189045232_0687.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "K - 1252 PARÇALAYICI BIÇAK KOMPLE - BEYA Mikser& Blender Aksesuarları",
    "price": 425.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/k---1252-parcalayici-bicak-komple---beya-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9186887003_0287.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Manyetik Kireç Önleyici Bulaşık Makinesi Temizlik ve Bakım Ürünleri",
    "price": 1600.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/bulasik-makinesi-temizlik-ve-bakim-urunleri/manyetik-kirec-onleyici-bulasik-makinesi-temizlik-ve-bakim-urunleri",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9190369002_LO1_20191217_151417.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "Quick & Shine",
-   "category": "other"
+   "breadcrumb_top": "Temizlik Ve Bakım Ürünleri",
+   "category": "cleaning"
   },
   {
    "title": "Çay & Kahve Makinesi Temizleyici Küçük Ev Aleti Temizlik ve Bakım Ürünleri",
    "price": 430.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kucuk-ev-aleti-temizlik-ve-bakim-urunleri/cay-kahve-makinesi-temizleyici-kucuk-ev-aleti-temizlik-ve-bakim-urunleri",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9190000099_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "Quick & Shine",
-   "category": "other"
+   "breadcrumb_top": "Temizlik Ve Bakım Ürünleri",
+   "category": "cleaning"
   },
   {
    "title": "Kazan Temizleyici (Vegan) Çamaşır Makinesi Temizlik ve Bakım Ürünleri",
    "price": 480.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/camasir-makinesi-temizlik-ve-bakim-urunleri/kazan-temizleyici-vegan-camasir-makinesi-temizlik-ve-bakim-urunleri",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9191470012_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "Quick & Shine",
-   "category": "other"
+   "breadcrumb_top": "Temizlik Ve Bakım Ürünleri",
+   "category": "cleaning"
   },
   {
    "title": "Kireç Çözücü Tablet Küçük Ev Aleti Temizlik ve Bakım Ürünleri",
    "price": 270.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kucuk-ev-aleti-temizlik-ve-bakim-urunleri/kirec-cozucu-tablet-kucuk-ev-aleti-temizlik-ve-bakim-urunleri",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9191470013_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "Quick & Shine",
-   "category": "other"
+   "breadcrumb_top": "Temizlik Ve Bakım Ürünleri",
+   "category": "cleaning"
   },
   {
    "title": "Bulaşık Makinesi Temizleme Sıvısı 200ml Bulaşık Makinesi Temizlik ve Bakım Ürünleri",
    "price": 480.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/bulasik-makinesi-temizlik-ve-bakim-urunleri/bulasik-makinesi-temizleme-sivisi-200ml-bulasik-makinesi-temizlik-ve-bakim-urunleri",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9191470014_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "Quick & Shine",
-   "category": "other"
+   "breadcrumb_top": "Temizlik Ve Bakım Ürünleri",
+   "category": "cleaning"
   },
   {
    "title": "ROBOT BIÇAĞI GRUBU Mikser& Blender Aksesuarları",
    "price": 425.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/robot-bicagi-grubu-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9191870020_0512.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "hepa filtre Toz Torbasız Süpürge Aksesuarları",
    "price": 500.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/hepa-filtre-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9191512171_0114.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Uç Toz Torbalı Süpürge Aksesuarları",
    "price": 230.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbali-supurge-aksesuarlari/uc-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9193015046_0083.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Kahve Makinesi Cam Hazne Demlik Sürahi Pişirici Yedek Parça ve Aksesuarları",
    "price": 750.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/pisirici-yedek-parca-ve-aksesuarlari/kahve-makinesi-cam-hazne-demlik-surahi-aksesuarlar",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9193812113_0200.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
+   "breadcrumb_top": "Yedek Parça Ve Aksesuar",
    "category": "other"
   },
   {
@@ -7085,550 +7296,603 @@
    "price": 300.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/utu-aksesuarlari/su-tabki-grb--kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9193024524_0404.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Adaptör Robot Süpürge Aksesuarları",
    "price": 550.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/dikey-supurge-aksesuarlari/adaptor-elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9178024527_0468.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "doğrayıcı kabı komple Mikser& Blender Aksesuarları",
    "price": 450.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/dograyici-kabi-komple-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197059261_0340.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "su tankı grb. Ütü Aksesuarları",
    "price": 300.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/utu-aksesuarlari/su-tanki-grb--kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9193024552_0408.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Kahve Potu (kapak ile birlikte) Filtre Kahve Makinesi Aksesuarları",
    "price": 750.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/filtre-kahve-makinesi-aksesuarlari/kahve-potu-kapak-ile-birlikte-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9193024679_0410.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Hortum Grb. Toz Torbalı Süpürge Aksesuarları",
    "price": 850.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbali-supurge-aksesuarlari/hortum-grb--elektrikli-supurge",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9193042190_0669.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "K1261 RHB RENDE ATAÇMAN GÖVDE GRUBU Mikser& Blender Aksesuarları",
    "price": 600.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/k1261-rhb-rende-atacman-govde-grubu-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197061535_0209.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "ETERNITY DEMLİK UZUN ÇELİK FİLTRESİ Çay Makinesi Aksesuarları",
    "price": 400.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/cay-makinesi-aksesuarlari/eternity-demlik-uzun-celik-filtresi-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197061644_0442.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "PLASTİK DOĞRAYICI BIÇAĞI Mikser& Blender Aksesuarları",
    "price": 425.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/plastik-dograyici-bicagi-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:36:01Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197061705_0283.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "K1261 RHB ROBOT KABI KOMPLE Mikser& Blender Aksesuarları",
    "price": 450.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/k1261-rhb-robot-kabi-komple-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197061536_0327.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "BKK2167 RHB RENDE ATAÇMAN GÖVDE GRUBU Mikser& Blender Aksesuarları",
    "price": 600.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/bkk2167-rhb-rende-atacman-govde-grubu-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197061708_0210.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "AZ Hortum Uzaktan Kuman  GRUP Süpürge Aksesuarları",
    "price": 5000.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/supurge-aksesuarlari/az-hortum-uzaktan-kuman--grup-elektrikli-supurge",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197061556_0665.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "AZ Büyük Süp Ucu   Toz Torbalı Süpürge Aksesuarları",
    "price": 1700.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbali-supurge-aksesuarlari/az-buyuk-sup-ucu---elektrikli-supurge",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197061744_0032.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Ekran Temizleyici TV & Bilgisayar Temizlik ve Bakım Ürünleri",
    "price": 420.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/tv-bilgisayar-temizlik-ve-bakim-urunleri/ekran-temizleyici-tv-bilgisayar-temizlik-ve-bakim-urunleri",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197061829_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "Quick & Shine",
-   "category": "other"
+   "breadcrumb_top": "Temizlik Ve Bakım Ürünleri",
+   "category": "cleaning"
   },
   {
    "title": "Buzdolabı İç Yüzey Temizleyicisi Buzdolabı Temizlik ve Bakım Ürünleri",
    "price": 490.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/buzdolabi-temizlik-ve-bakim-urunleri/buzdolabi-ic-yuzey-temizleyicisi-buzdolabi-temizlik-ve-bakim-urunleri",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197069510_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "Quick & Shine",
-   "category": "other"
+   "breadcrumb_top": "Temizlik Ve Bakım Ürünleri",
+   "category": "cleaning"
   },
   {
    "title": "Siyah Seri Manyetik Kireç Önleyici Bulaşık Makinesi Temizlik ve Bakım Ürünleri",
    "price": 1500.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/bulasik-makinesi-temizlik-ve-bakim-urunleri/siyah-seri-manyetik-kirec-onleyici-bulasik-makinesi-temizlik-ve-bakim-urunleri",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197061837_LO1_20191218_125017.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "Quick & Shine",
-   "category": "other"
+   "breadcrumb_top": "Temizlik Ve Bakım Ürünleri",
+   "category": "cleaning"
   },
   {
    "title": "YV AC Toz Haz Füme Ser Grb Toz Torbasız Süpürge Aksesuarları",
    "price": 950.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/yv-ac-toz-haz-fume-ser-grb-elektrikli-supurge",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197062210_0385.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Emici Fırça Toz Torbalı Süpürge Aksesuarları",
    "price": 850.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbali-supurge-aksesuarlari/emici-firca-elektrikli-supurge",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197062489_0034.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "YV Hava Giriş Filtre Grubu Toz Torbasız Süpürge Aksesuarları",
    "price": 375.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/yv-hava-giris-filtre-grubu-elektrikli-supurge",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197062211_0109.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "PLASTİK KAP 1500ml Mikser& Blender Aksesuarları",
    "price": 475.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/plastik-kap-1500ml-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197063446_0332.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "TC41 Ø35 LIK HORTUM KOMPLE (BOY 1.7M)(Sİ Süpürge Aksesuarları",
    "price": 700.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/supurge-aksesuarlari/tc41-35-lik-hortum-komple-boy-1-7msi-elektrikli-supurge",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197063626_0728.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "CAM DEMLİK GRUBU Çay Makinesi Aksesuarları",
    "price": 1000.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/cay-makinesi-aksesuarlari/cam-demlik-grubu-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197063251_0176.jpg/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "TC28 EKZOST HEPA FILTRE YENİ CONTALI (FO Toz Torbasız Süpürge Aksesuarları",
    "price": 375.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/tc28-ekzost-hepa-filtre-yeni-contali-fo-elektrikli-supurge",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197063172_0111.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "BR AR Blen Stick Par Grb CG Mikser& Blender Aksesuarları",
    "price": 900.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/br-ar-blen-stick-par-grb-cg-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197065181_0143.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "JAGUAR HEPA FİLTRE H12 (TC57 ) Toz Torbasız Süpürge Aksesuarları",
    "price": 475.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/jaguar-hepa-filtre-h12-tc57--elektrikli-supurge",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197063604_0112.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "BV AR Çırpıcı Grubu B-CG Mikser& Blender Aksesuarları",
    "price": 400.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/bv-ar-cirpici-grubu-b-cg-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197065185_0278.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "AZ YH YV Hepa Filtre H13 Siy Toz Torbalı Süpürge Aksesuarları",
    "price": 425.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbali-supurge-aksesuarlari/az-yh-yv-hepa-filtre-h13-siy-elektrikli-supurge",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197065120_0110.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "BR AR Blen Stick Par Grb B Mikser& Blender Aksesuarları",
    "price": 900.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/br-ar-blen-stick-par-grb-b-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197065212_0141.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "BR AR Blen Stick Par Grb S Mikser& Blender Aksesuarları",
    "price": 900.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/br-ar-blen-stick-par-grb-s-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197065224_0144.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "BR AR Rende Dişli Kutu Grb B-S Mikser& Blender Aksesuarları",
    "price": 600.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/br-ar-rende-disli-kutu-grb-b-s-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197065214_0428.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "BR AR Rende Hazne Grb S Düğ YP Mikser& Blender Aksesuarları",
    "price": 550.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/br-ar-rende-hazne-grb-s-dug-yp-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197065220_0393.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "BR AR Ren DiskTut-Bıçak Grb S Mikser& Blender Aksesuarları",
    "price": 400.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/br-ar-ren-disktut-bicak-grb-s-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197065227.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "BR AR RenHazne Grb AG S/AG S Mikser& Blender Aksesuarları",
    "price": 550.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/br-ar-renhazne-grb-ag-s-ag-s-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197065244_0392.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "BR AR Blen Stick Par Grb AG Mikser& Blender Aksesuarları",
    "price": 750.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikser-blender-aksesuarlari/br-ar-blen-stick-par-grb-ag-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197065239_0142.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Turmepa Genel Yüzey Temizleyici Diğer Temizlik Ürünleri",
    "price": 205.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/diger-temizlik-urunleri/turmepa-genel-yuzey-temizleyici-diger-temizlik-urunleri",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197065404_LO1_20210305_094825.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "TURMEPA",
-   "category": "other"
+   "breadcrumb_top": "Temizlik Ve Bakım Ürünleri",
+   "category": "cleaning"
   },
   {
    "title": "Turmepa Sıvı El Temizleyici Diğer Temizlik Ürünleri",
    "price": 230.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/diger-temizlik-urunleri/turmepa-sivi-el-temizleyici-diger-temizlik-urunleri",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197065405_LO1_20210305_095000.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "TURMEPA",
-   "category": "other"
+   "breadcrumb_top": "Temizlik Ve Bakım Ürünleri",
+   "category": "cleaning"
   },
   {
    "title": "Turmepa Bulaşık Deterjanı Diğer Temizlik Ürünleri",
    "price": 225.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/diger-temizlik-urunleri/turmepa-bulasik-deterjani-diger-temizlik-urunleri",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197065403_LO1_20210305_094346.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "TURMEPA",
-   "category": "other"
+   "breadcrumb_top": "Temizlik Ve Bakım Ürünleri",
+   "category": "cleaning"
   },
   {
    "title": "Turmepa Bulaşık Makinesi Jel Deterjanı Diğer Temizlik Ürünleri",
    "price": 380.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/diger-temizlik-urunleri/turmepa-bulasik-makinesi-jel-deterjani-diger-temizlik-urunleri",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197065407_LO1_20210305_095224.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "TURMEPA",
-   "category": "other"
+   "breadcrumb_top": "Temizlik Ve Bakım Ürünleri",
+   "category": "cleaning"
   },
   {
    "title": "Turmepa Sıvı Çamaşır Deterjanı Diğer Temizlik Ürünleri",
    "price": 280.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/diger-temizlik-urunleri/turmepa-sivi-camasir-deterjani-diger-temizlik-urunleri",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197065409_LO1_20210305_095437.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "TURMEPA",
-   "category": "other"
+   "breadcrumb_top": "Temizlik Ve Bakım Ürünleri",
+   "category": "cleaning"
   },
   {
    "title": "Turmepa Cam Temizleyici Diğer Temizlik Ürünleri",
    "price": 210.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/diger-temizlik-urunleri/turmepa-cam-temizleyici-diger-temizlik-urunleri",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197065410_LO1_20210305_095542.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "TURMEPA",
-   "category": "other"
+   "breadcrumb_top": "Temizlik Ve Bakım Ürünleri",
+   "category": "cleaning"
   },
   {
    "title": "Bulaşık Makinesi Kokusu (Tropikal) Bulaşık Makinesi Temizlik ve Bakım Ürünleri",
    "price": 220.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/bulasik-makinesi-temizlik-ve-bakim-urunleri/bulasik-makinesi-kokusu-tropikal-bulasik-makinesi-temizlik-ve-bakim-urunleri",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197065560_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "Quick & Shine",
-   "category": "other"
+   "breadcrumb_top": "Temizlik Ve Bakım Ürünleri",
+   "category": "cleaning"
   },
   {
    "title": "Cam ve Seramik OcakTemizleyici Ocak ve Fırın Temizlik ve Bakım Ürünleri",
    "price": 480.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ocak-ve-firin-temizlik-ve-bakim-urunleri/cam-ve-seramik-ocaktemizleyici-ocak-ve-firin-temizlik-ve-bakim-urunleri",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197065877_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "Quick & Shine",
-   "category": "other"
+   "breadcrumb_top": "Temizlik Ve Bakım Ürünleri",
+   "category": "cleaning"
   },
   {
    "title": "Bul Mak Koku Limon Quick&Shine Bulaşık Makinesi Temizlik ve Bakım Ürünleri",
    "price": 220.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/bulasik-makinesi-temizlik-ve-bakim-urunleri/bul-mak-koku-limon-quickshine-bulasik-makinesi-temizlik-ve-bakim-urunleri",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197065559_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "Quick & Shine",
-   "category": "other"
+   "breadcrumb_top": "Temizlik Ve Bakım Ürünleri",
+   "category": "cleaning"
   },
   {
    "title": "Buzdolabı Koku Giderici Buzdolabı Temizlik ve Bakım Ürünleri",
    "price": 500.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/buzdolabi-temizlik-ve-bakim-urunleri/buzdolabi-koku-giderici-buzdolabi-temizlik-ve-bakim-urunleri",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197065561_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "Quick & Shine",
-   "category": "other"
+   "breadcrumb_top": "Temizlik Ve Bakım Ürünleri",
+   "category": "cleaning"
   },
   {
    "title": "Yün Kurutma Topları Kurutma Makinesi Temizlik ve Bakım Ürünleri",
    "price": 550.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kurutma-makinesi-temizlik-ve-bakim-urunleri/yun-kurutma-toplari-kurutma-makinesi-temizlik-ve-bakim-urunleri",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197068325_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "Quick & Shine",
-   "category": "other"
+   "breadcrumb_top": "Temizlik Ve Bakım Ürünleri",
+   "category": "cleaning"
   },
   {
    "title": "Davlumbaz ve Aspiratör Izgara Tem. Davlumbaz & Aspiratör Temizlik ve Bakım Ürünleri",
    "price": 480.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/davlumbaz-aspirator-temizlik-ve-bakim-urunleri/davlumbaz-ve-aspirator-izgara-tem--davlumbaz-aspirator-temizlik-ve-bakim-urunleri",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197066107_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "Quick & Shine",
-   "category": "other"
+   "breadcrumb_top": "Temizlik Ve Bakım Ürünleri",
+   "category": "cleaning"
   },
   {
    "title": "Fırın içi & Izgara Temizleyici Ocak ve Fırın Temizlik ve Bakım Ürünleri",
    "price": 480.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ocak-ve-firin-temizlik-ve-bakim-urunleri/firin-ici-izgara-temizleyici-ocak-ve-firin-temizlik-ve-bakim-urunleri",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197066392_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "Quick & Shine",
-   "category": "other"
+   "breadcrumb_top": "Temizlik Ve Bakım Ürünleri",
+   "category": "cleaning"
   },
   {
    "title": "Klima Parfümü Klima Temizlik ve Bakım Ürünleri",
    "price": 440.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/klima-temizlik-ve-bakim-urunleri/klima-parfumu-klima-temizlik-ve-bakim-urunleri",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197069930_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "Quick & Shine",
-   "category": "other"
+   "breadcrumb_top": "Temizlik Ve Bakım Ürünleri",
+   "category": "cleaning"
   },
   {
    "title": "Bulaşık Makinesi Tuzu (2 kg) Bulaşık Makinesi Temizlik ve Bakım Ürünleri",
    "price": 300.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/bulasik-makinesi-temizlik-ve-bakim-urunleri/bulasik-makinesi-tuzu-2-kg-bulasik-makinesi-temizlik-ve-bakim-urunleri",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197066627_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "Quick & Shine",
-   "category": "other"
+   "breadcrumb_top": "Temizlik Ve Bakım Ürünleri",
+   "category": "cleaning"
   },
   {
    "title": "Süp Ucu Eski Kap SE Std HP Toz Torbasız Süpürge Aksesuarları",
    "price": 750.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/sup-ucu-eski-kap-se-std-hp-elektrikli-supurge",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197066167_0023.webp/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
-   "category": "other"
+   "breadcrumb_top": "Küçük Ev Aletleri",
+   "category": "home-living"
   },
   {
    "title": "Su Sebili Temizleme Solüsyonu Küçük Ev Aleti Temizlik ve Bakım Ürünleri",
    "price": 260.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kucuk-ev-aleti-temizlik-ve-bakim-urunleri/su-sebili-temizleme-solusyonu-kucuk-ev-aleti-temizlik-ve-bakim-urunleri",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197071848_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "Quick & Shine",
-   "category": "other"
+   "breadcrumb_top": "Temizlik Ve Bakım Ürünleri",
+   "category": "cleaning"
   },
   {
    "title": "Espresso Kahve Makinası Temizleyici Küçük Ev Aleti Temizlik ve Bakım Ürünleri",
    "price": 480.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kucuk-ev-aleti-temizlik-ve-bakim-urunleri/espresso-kahve-makinasi-temizleyici-kucuk-ev-aleti-temizlik-ve-bakim-urunleri",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9197070437_X9197070437_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "Quick & Shine",
-   "category": "other"
+   "breadcrumb_top": "Temizlik Ve Bakım Ürünleri",
+   "category": "cleaning"
   },
   {
    "title": "Atria 24 Premix Yoğuşmalı Kombi",
    "price": 40999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/premix-yogusmali-kombi/atria-24-kombi",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9201981100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Isıtma Soğutma",
    "category": "other"
   },
   {
@@ -7636,10 +7900,11 @@
    "price": 43999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/premix-yogusmali-kombi/atria-30-kombi",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9201991100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Isıtma Soğutma",
    "category": "other"
   },
   {
@@ -7647,10 +7912,11 @@
    "price": 46299.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/premix-yogusmali-kombi/massimus-24-kombi",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9202011100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Isıtma Soğutma",
    "category": "other"
   },
   {
@@ -7658,10 +7924,11 @@
    "price": 37399.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/premix-yogusmali-kombi/atria-pro-24-kombi",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9206151100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Isıtma Soğutma",
    "category": "other"
   },
   {
@@ -7669,10 +7936,11 @@
    "price": 36349.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/split-klima/07325-a-klima",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9205831100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Isıtma Soğutma",
    "category": "other"
   },
   {
@@ -7680,10 +7948,11 @@
    "price": 46299.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/premix-yogusmali-kombi/atria-35-kombi",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9202001100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Isıtma Soğutma",
    "category": "other"
   },
   {
@@ -7691,10 +7960,11 @@
    "price": 42699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/premix-yogusmali-kombi/atria-pro-35-kombi",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9206171100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Isıtma Soğutma",
    "category": "other"
   },
   {
@@ -7702,10 +7972,11 @@
    "price": 40399.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/premix-yogusmali-kombi/atria-pro-30-kombi",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9206161100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Isıtma Soğutma",
    "category": "other"
   },
   {
@@ -7713,65 +7984,71 @@
    "price": 6399.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikrodalga-firin/md-201-g-mikrodalga-firin",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9206321100_LO1_20220509_123032.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Beyaz Eşya",
+   "category": "home-living"
   },
   {
    "title": "MD 2310 W Mikrodalga Fırın",
    "price": 8007.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikrodalga-firin/md-2310-w-mikrodalga-firin",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9206811100_LO1_20220619_183315.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Beyaz Eşya",
+   "category": "home-living"
   },
   {
    "title": "MD 260 AF DB Mikrodalga Fırın",
    "price": 15361.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mikrodalga-firin/md-260-af-db-mikrodalga-firin",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9207131100_LO1_20230410_144316.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Beyaz Eşya",
+   "category": "home-living"
   },
   {
    "title": "MA 2030 B Ankastre Mikrodalga",
    "price": 19499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-mikrodalga/ma-2030-b-ankastre-mikrodalga",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9207611100_LO1_20230504_090951.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Ankastre",
+   "category": "home-living"
   },
   {
    "title": "MA 2030 S Ankastre Mikrodalga",
    "price": 18999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-mikrodalga/ma-2030-s-ankastre-mikrodalga",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9207601100_LO1_20230502_095901.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Ankastre",
+   "category": "home-living"
   },
   {
    "title": "12670 Split Klima",
    "price": 71399.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/split-klima/12670-klima",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9208011100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Isıtma Soğutma",
    "category": "other"
   },
   {
@@ -7779,10 +8056,11 @@
    "price": 55499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/split-klima/12770-al-klima",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9207931100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Isıtma Soğutma",
    "category": "other"
   },
   {
@@ -7790,21 +8068,23 @@
    "price": 25799.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-mikrodalga/ma-2521-2-g-ankastre-mikrodalga",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9207551100_LO1_20230522_113659.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Ankastre",
+   "category": "home-living"
   },
   {
    "title": "09325 A Split Klima",
    "price": 40449.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/split-klima/09325-a-klima",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9209361100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Isıtma Soğutma",
    "category": "other"
   },
   {
@@ -7812,10 +8092,11 @@
    "price": 43849.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/split-klima/12325-a-klima",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9209341100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Isıtma Soğutma",
    "category": "other"
   },
   {
@@ -7823,10 +8104,11 @@
    "price": 39749.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/split-klima/12605-klima",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9209701100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Isıtma Soğutma",
    "category": "other"
   },
   {
@@ -7834,10 +8116,11 @@
    "price": 40449.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/split-klima/15325-s-klima",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9209721100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Isıtma Soğutma",
    "category": "other"
   },
   {
@@ -7845,10 +8128,11 @@
    "price": 36649.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/split-klima/09605-klima",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9209681100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Isıtma Soğutma",
    "category": "other"
   },
   {
@@ -7856,76 +8140,83 @@
    "price": 8599.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-surgulu-aspirator/p-171-ti-ankastre-aspirator",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9209861100_LO1_20230608_085600.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Ankastre",
+   "category": "home-living"
   },
   {
    "title": "P 171 TS Ankastre Sürgülü Aspiratör",
    "price": 8599.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-surgulu-aspirator/p-171-ts-ankastre-aspirator",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9209881100_LO1_20230612_083425.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Ankastre",
+   "category": "home-living"
   },
   {
    "title": "P 171 TG Ankastre Sürgülü Aspiratör",
    "price": 8599.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-surgulu-aspirator/p-171-tg-ankastre-aspirator",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9209891100_LO1_20230608_154210.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Ankastre",
+   "category": "home-living"
   },
   {
    "title": "P 171 TB Ankastre Sürgülü Aspiratör",
    "price": 8599.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-surgulu-aspirator/p-171-tb-ankastre-aspirator",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9209871100_LO1_20230609_111746.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Ankastre",
+   "category": "home-living"
   },
   {
    "title": "P 181 TB Ankastre Sürgülü Aspiratör",
    "price": 12199.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-surgulu-aspirator/p-181-tb-ankastre-aspirator",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9210511100_LO1_20231120_113843.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Ankastre",
+   "category": "home-living"
   },
   {
    "title": "P 181 TS Ankastre Sürgülü Aspiratör",
    "price": 12199.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-surgulu-aspirator/p-181-ts-ankastre-aspirator",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9210521100_LO1_20231120_112411.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Ankastre",
+   "category": "home-living"
   },
   {
    "title": "A09D45 Inverter Split Klima 9.000 Btu/h Split Klima",
    "price": 47867.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/split-klima/a09d45-inverter-split-klima-9-000-btu-h-klima",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9211051100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Isıtma Soğutma",
    "category": "other"
   },
   {
@@ -7933,21 +8224,23 @@
    "price": 69999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-ada-tipi-davlumbaz/ada-606-s-ankastre-davlumbaz",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9210871100_LO1_20240207_184741.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Ankastre",
+   "category": "home-living"
   },
   {
    "title": "A12D45 Inverter Split Klima 12.000 Btu/h Split Klima",
    "price": 52875.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/split-klima/a12d45-inverter-split-klima-12-000-btu-h-klima",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9211031100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Isıtma Soğutma",
    "category": "other"
   },
   {
@@ -7955,10 +8248,11 @@
    "price": 2789.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ayakli-vantilator/16355-av-vantilator",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9211981100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Isıtma Soğutma",
    "category": "other"
   },
   {
@@ -7966,21 +8260,23 @@
    "price": 12199.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-surgulu-aspirator/p-181-tg-ankastre-aspirator",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9210531100_LO1_20231120_111328.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
-   "category": "other"
+   "breadcrumb_top": "Ankastre",
+   "category": "home-living"
   },
   {
    "title": "09570 HP Split Klima",
    "price": 57499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/split-klima/09570-hp-klima",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9212751100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Isıtma Soğutma",
    "category": "other"
   },
   {
@@ -7988,10 +8284,11 @@
    "price": 3999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/konvektor-isitici/ar-rhc-1800-elektrikli-isitici",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9212391100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Isıtma Soğutma",
    "category": "other"
   },
   {
@@ -7999,10 +8296,11 @@
    "price": 7999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/yagli-radyator/ar-rho-11d-elektrikli-isitici",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9212401100_LO1_20240405_113752.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Isıtma Soğutma",
    "category": "other"
   },
   {
@@ -8010,10 +8308,11 @@
    "price": 84399.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/split-klima/18570-hp-klima",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9212791100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Isıtma Soğutma",
    "category": "other"
   },
   {
@@ -8021,10 +8320,11 @@
    "price": 66649.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/split-klima/21325-t-klima",
-   "read_at": "2026-12-28T16:38:02Z",
+   "read_at": "2026-12-28T21:10:37Z",
    "image": "https://www.arcelik.com.tr/media/resize/9212261100_MDM2_LOW_1.png/1000Wx1000H/image.png",
    "image_from": "the Product node of the page the price came from",
    "brand": "ARÇELİK",
+   "breadcrumb_top": "Isıtma Soğutma",
    "category": "other"
   },
   {
