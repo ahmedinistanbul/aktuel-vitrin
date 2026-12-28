@@ -113,6 +113,12 @@ jobs:
       - name: Search card tests
         run: node scripts/tests/searchcard.test.mjs
 
+      # A run that fails must be able to say why: a const arrow declared below the
+      # failure path threw "Cannot access 'kvPut' before initialization" and turned one
+      # failure into two.
+      - name: Status push tests
+        run: node scripts/tests/statuspush.test.mjs
+
       # A committed JSON file that does not parse turns its reader into a silent no-op:
       # data/file-budget.json reached main in b51ab4e with its conflict markers and the
       # file stop line stopped being checked for every build after it.
