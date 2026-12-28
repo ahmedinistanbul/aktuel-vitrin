@@ -5306,7 +5306,17 @@ const OPS_LINE = {
 };
 
 const PHASE0 = Date.now();
-const phase = (name) => console.log(`phase ${name}: ${Math.round((Date.now() - PHASE0) / 1000)}s`);
+// Each phase prints the time it took as well as the total: a run that is killed inside
+// the page phase prints nothing until the phase ends, so a log that only carried the
+// total could not say which phase the minutes went to. That is exactly what happened on
+// 28 Dec - "phase pictures: 0s" and then ten silent minutes until the job was killed.
+let PHASE_AT = PHASE0;
+const phase = (name) => {
+  const now = Date.now();
+  const total = Math.round((now - PHASE0) / 1000);
+  console.log(`phase ${name}: ${total}s total, ${Math.round((now - PHASE_AT) / 1000)}s in the phase`);
+  PHASE_AT = now;
+};
 phase('pictures');
 // Whether a route becomes a file in a language. The page loop writes by this and the file
 // budget plans by this; while the two were separate the planner counted a different thing
@@ -6098,6 +6108,9 @@ for (const lang of LANGS) {
     checkInlineScripts(html, dir + 'index.html');
     writeFileSync(dir + 'index.html', html);
     pages++;
+    // The page phase writes every language tree and prints nothing until it ends. A
+    // line every 5,000 pages costs nothing and tells a killed run how far it got.
+    if (pages % 5000 === 0) console.log(`pages: ${pages} written, ${Math.round((Date.now() - PHASE0) / 1000)}s`);
   }
 }
 phase('pages');
