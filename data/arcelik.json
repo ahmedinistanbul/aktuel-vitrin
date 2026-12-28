@@ -17,11 +17,11 @@
    "other": 232
   },
   "stopped": "a 403 or 429 answered and the read stopped there",
-  "pictured": 898,
-  "without_picture": 691,
+  "pictured": 1005,
+  "without_picture": 584,
   "offsets_read": "0-5560 complete (0-3350 on 27 Dec, 3350-5560 on 28 Dec)",
   "note": "the rest of the sitemap (3950-5560) is not read yet",
-  "re_read": "offsets 0-150 re-read 28 Dec for pictures"
+  "re_read": "offsets 0-550 re-read 28 Dec for pictures"
  },
  "items": [
   {
@@ -556,742 +556,1166 @@
    "price": 61999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/10-kg-camasir-makinesi/10120-imp-camasir-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:07:17Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7170520100_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "1280 YKM Kurutmalı Çamaşır Makinesi",
    "price": 64499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kurutmali-camasir-makinesi/1280-ykm-kurutmali-camasir-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:07:17Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7175722600_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "9140 MP OG 9 Kg Çamaşır Makinesi",
    "price": 55939.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/9-kg-camasir-makinesi/9140-mp-og-camasir-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:07:17Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7175750900_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "10140 MP OG 10 Kg Çamaşır Makinesi",
    "price": 59499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/10-kg-camasir-makinesi/10140-mp-og-camasir-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:07:17Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7175751100_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "10140 MP O 10 Kg Çamaşır Makinesi",
    "price": 57599.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/10-kg-camasir-makinesi/10140-mp-o-camasir-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:07:17Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7178526000_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "10140 PMF 10 Kg Çamaşır Makinesi",
    "price": 79899.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/10-kg-camasir-makinesi/10140-pmf-camasir-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:07:17Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7178520900_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "1011 KMP I 10 Kg Kurutma Makinesi",
    "price": 48899.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/10-kg-kurutma-makinesi/1011-kmp-i-kurutma-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:07:17Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7184170110_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "902 KMX S 9 Kg Kurutma Makinesi",
    "price": 40899.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/9-kg-kurutma-makinesi/902-kmx-s-kurutma-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:07:17Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7184170160_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "802 KMX 8 Kg Kurutma Makinesi",
    "price": 35699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/8-kg-kurutma-makinesi/802-kmx-kurutma-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:07:17Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7184170120_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "1202 KMX 12 Kg Kurutma Makinesi",
    "price": 47899.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/12-kg-kurutma-makinesi/1202-kmx-kurutma-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:07:17Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7184170190_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "1002 KMX S 10 Kg Kurutma Makinesi",
    "price": 42999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/10-kg-kurutma-makinesi/1002-kmx-s-kurutma-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:07:17Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7184170170_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "1002 KMX 10 Kg Kurutma Makinesi",
    "price": 40899.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/10-kg-kurutma-makinesi/1002-kmx-kurutma-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:07:17Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7184170150_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "902 KMX 9 Kg Kurutma Makinesi",
    "price": 38599.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/9-kg-kurutma-makinesi/902-kmx-kurutma-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:07:17Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7184170140_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "1101 KMX 11 Kg Kurutma Makinesi",
    "price": 47799.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/11-kg-kurutma-makinesi/1101-kmx-kurutma-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:07:17Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7184270100_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "1002 KMP HA 10 Kg Kurutma Makinesi",
    "price": 53199.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/10-kg-kurutma-makinesi/1002-kmp-ha-kurutma-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:07:17Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7184270190_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "1011 KMP IG 10 Kg Kurutma Makinesi",
    "price": 49599.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/10-kg-kurutma-makinesi/1011-kmp-ig-kurutma-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:07:17Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7184270150_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "1102 KMX 11 Kg Kurutma Makinesi",
    "price": 44199.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/11-kg-kurutma-makinesi/1102-kmx-kurutma-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:07:17Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7184170180_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "931 KMP IG 9 Kg Kurutma Makinesi",
    "price": 58999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/9-kg-kurutma-makinesi/931-kmp-ig-kurutma-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:07:17Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7184270140_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "1201 KMX 12 Kg Kurutma Makinesi",
    "price": 50999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/12-kg-kurutma-makinesi/1201-kmx-kurutma-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:07:17Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7184270230_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "901 KMP IG 9 Kg Kurutma Makinesi",
    "price": 48999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/9-kg-kurutma-makinesi/901-kmp-ig-kurutma-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7188270180_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "901 KMP I 9 Kg Kurutma Makinesi",
    "price": 46299.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/9-kg-kurutma-makinesi/901-kmp-i-kurutma-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7188270150_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "1012 KMP I 10 Kg Kurutma Makinesi",
    "price": 46999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/10-kg-kurutma-makinesi/1012-kmp-i-kurutma-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7188370120_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "270475 EA Alttan Donduruculu Buzdolabı",
    "price": 64099.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/270475-ea-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7202920101_LO1_20240923_110329.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "270475 MI Alttan Donduruculu Buzdolabı",
    "price": 55899.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/270475-mi-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7202920105_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "270475 IEGC Alttan Donduruculu Buzdolabı",
    "price": 63299.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/270475-iegc-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7202920107_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "270475 IEBC Alttan Donduruculu Buzdolabı",
    "price": 63299.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/270475-iebc-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7202920108_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "270477 EB AI Alttan Donduruculu Buzdolabı",
    "price": 56999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/270477-eb-ai-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7202920110_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "270475 MB Alttan Donduruculu Buzdolabı",
    "price": 53499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/270475-mb-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7202920104_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "270475 IESC Alttan Donduruculu Buzdolabı",
    "price": 63299.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/270475-iesc-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7202920106_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "2032 MB 3 Bölmeli Derin Dondurucu",
    "price": 18799.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/3-bolmeli-derin-dondurucu/2032-mb-derin-dondurucu",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7217620111_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "570508 MI No Frost Buzdolabı",
    "price": 50499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/no-frost-buzdolabi/570508-mi-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7232520110_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "270477 EI AI Alttan Donduruculu Buzdolabı",
    "price": 59999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/270477-ei-ai-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7202920111_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "570508 EI No Frost Buzdolabı",
    "price": 53999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/no-frost-buzdolabi/570508-ei-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7232520180_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "270475 IEKC No Frost Buzdolabı",
    "price": 63299.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/no-frost-buzdolabi/270475-iekc-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7202920113_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "154140 MB Mini Buzdolabı",
    "price": 19299.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mini-buzdolabi/154140-mb-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7225120110_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "570508 MB Üstten Donduruculu Buzdolabı",
    "price": 45699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ustten-donduruculu-buzdolabi/570508-mb-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7237020102_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "570508 EB Üstten Donduruculu Buzdolabı",
    "price": 52499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ustten-donduruculu-buzdolabi/570508-eb-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7237020140_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "2032 NFB Çekmeceli Derin Dondurucu",
    "price": 27699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/cekmeceli-derin-dondurucu/2032-nfb-derin-dondurucu",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7251040410_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "570471 MB Üstten Donduruculu Buzdolabı",
    "price": 38999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ustten-donduruculu-buzdolabi/570471-mb-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7250820140_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "2072 MB 7 Bölmeli Derin Dondurucu",
    "price": 36999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/7-bolmeli-derin-dondurucu/2072-mb-derin-dondurucu",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7254120110_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "2072 MI 7 Bölmeli Derin Dondurucu",
    "price": 40999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/7-bolmeli-derin-dondurucu/2072-mi-derin-dondurucu",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7254120590_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "570475 EB Üstten Donduruculu Buzdolabı",
    "price": 51799.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ustten-donduruculu-buzdolabi/570475-eb-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7256120110_LO1_20220128_151956.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "574509 MB Üstten Donduruculu Buzdolabı",
    "price": 60199.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ustten-donduruculu-buzdolabi/574509-mb-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7263520116_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "A 1043 TS Ankastre Buzdolabı",
    "price": 37999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-buzdolabi/a-1043-ts-ankastre-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7260420110_LO3_20240108_104106.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "14785 MB Mini Buzdolabı",
    "price": 13999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mini-buzdolabi/14785-mb-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7266820113_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "D 154140 MB Statik Buzdolabı",
    "price": 29999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/statik-buzdolabi/d-154140-mb-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7276120110_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "2030 MB 3 Bölmeli Derin Dondurucu",
    "price": 13299.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/3-bolmeli-derin-dondurucu/2030-mb-derin-dondurucu",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7266920110_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "2682 NFB Çekmeceli Derin Dondurucu",
    "price": 51499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/cekmeceli-derin-dondurucu/2682-nfb-derin-dondurucu",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7278420010_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "D 14785 MB Mini Buzdolabı",
    "price": 23699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/mini-buzdolabi/d-14785-mb-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:08:13Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7266820114_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "2071 MNFB Çekmeceli Derin Dondurucu",
    "price": 40999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/cekmeceli-derin-dondurucu/2071-mnfb-derin-dondurucu",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7279720011_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "2682 NFI Çekmeceli Derin Dondurucu",
    "price": 54899.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/cekmeceli-derin-dondurucu/2682-nfi-derin-dondurucu",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7278420190_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "A 2074 NFK Ankastre Buzdolabı",
    "price": 140099.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-buzdolabi/a-2074-nfk-ankastre-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7278720101_LO1_20220324_153357.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "274533 MB Alttan Donduruculu Buzdolabı",
    "price": 68999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/274533-mb-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7281620117_LO1_20240222_130417.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "278550 EB Fit Alttan Donduruculu Buzdolabı",
    "price": 75399.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/278550-eb-fit-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7281620161_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "278551 EDI Alttan Donduruculu Buzdolabı",
    "price": 92099.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/278551-edi-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7282120136_LO1_20230606_154234.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "274532 EB Alttan Donduruculu Buzdolabı",
    "price": 73499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/274532-eb-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7281620118_LO1_20220405_224718.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "274532 EI Alttan Donduruculu Buzdolabı",
    "price": 76999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/274532-ei-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7281620197_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "278551 ESC Alttan Donduruculu Buzdolabı",
    "price": 92099.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/278551-esc-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7282120137_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "278550 EI Fit Alttan Donduruculu Buzdolabı",
    "price": 79999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/278550-ei-fit-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7282120165_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "260316 MB Alttan Donduruculu Buzdolabı",
    "price": 48299.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/260316-mb-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7282920101_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "260316 MI Alttan Donduruculu Buzdolabı",
    "price": 51699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/260316-mi-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7282920102_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "2071 NFB 7 Bölmeli Derin Dondurucu",
    "price": 45999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/7-bolmeli-derin-dondurucu/2071-nfb-derin-dondurucu",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7284740110_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "2162 NFB 6 Bölmeli Derin Dondurucu",
    "price": 42299.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/6-bolmeli-derin-dondurucu/2162-nfb-derin-dondurucu",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7285920110_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "391641 EI Gardırop Tipi Buzdolabı",
    "price": 94999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/gardirop-tipi-buzdolabi/391641-ei-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7285520143_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "278551 EGC AI Fit Alttan Donduruculu Buzdolabı",
    "price": 84599.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/278551-egc-ai-fit-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7286520155_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "278551 EBC AI Fit Alttan Donduruculu Buzdolabı",
    "price": 84599.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/278551-ebc-ai-fit-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7286520182_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "583625 IEB Fit No Frost Buzdolabı",
    "price": 73999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/no-frost-buzdolabi/583625-ieb-fit-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7289120117_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "583632 EB Fit Üstten Donduruculu Buzdolabı",
    "price": 76999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ustten-donduruculu-buzdolabi/583632-eb-fit-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7289120157_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "578557 EI Fit Üstten Donduruculu Buzdolabı",
    "price": 74999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ustten-donduruculu-buzdolabi/578557-ei-fit-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7289120155_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "583632 EI Fit Üstten Donduruculu Buzdolabı",
    "price": 81899.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ustten-donduruculu-buzdolabi/583632-ei-fit-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7289120164_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "578557 EB Fit Üstten Donduruculu Buzdolabı",
    "price": 70499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ustten-donduruculu-buzdolabi/578557-eb-fit-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7289120188_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "574509 MI Üstten Donduruculu Buzdolabı",
    "price": 61199.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ustten-donduruculu-buzdolabi/574509-mi-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7291727736_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "278552 EI AI Fit Alttan Donduruculu Buzdolabı",
    "price": 89899.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/278552-ei-ai-fit-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7291620111_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "278551 ESC AI Fit Cam Serisi Buzdolabı",
    "price": 84599.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/cam-serisi-buzdolabi/278551-esc-ai-fit-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7291620136_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "391644 IEDI AI Prime Buzdolabı",
    "price": 97299.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/prime-buzdolabi/391644-iedi-ai-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7291840458_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "383510 EI Gardırop Tipi Buzdolabı",
    "price": 89799.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/gardirop-tipi-buzdolabi/383510-ei-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7293420156_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "470503 MB Statik Buzdolabı",
    "price": 42999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/statik-buzdolabi/470503-mb-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:09:15Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7293320110_LO1_20240321_115523.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "391572 EI Gardırop Tipi Buzdolabı",
    "price": 114199.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/gardirop-tipi-buzdolabi/391572-ei-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7293720177_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "2175 JEB 7 Bölmeli Derin Dondurucu",
    "price": 53999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/7-bolmeli-derin-dondurucu/2175-jeb-derin-dondurucu",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7294220114_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "2175 JEI 7 Bölmeli Derin Dondurucu",
    "price": 58999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/7-bolmeli-derin-dondurucu/2175-jei-derin-dondurucu",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7294220194_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "2783 DEB 8 Bölmeli Derin Dondurucu",
    "price": 70899.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/8-bolmeli-derin-dondurucu/2783-deb-derin-dondurucu",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7294220115_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "2053 MB 5 Bölmeli Derin Dondurucu",
    "price": 24799.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/5-bolmeli-derin-dondurucu/2053-mb-derin-dondurucu",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7294920110_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "283655 EI AI Fit Prime Buzdolabı",
    "price": 85699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/prime-buzdolabi/283655-ei-ai-fit-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7294620155_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "2053 NFB 5 Bölmeli Derin Dondurucu",
    "price": 39499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/5-bolmeli-derin-dondurucu/2053-nfb-derin-dondurucu",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7294920116_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "283655 EB AI Fit Prime Buzdolabı",
    "price": 82899.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/prime-buzdolabi/283655-eb-ai-fit-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7294620178_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "391572 EB Gardırop Tipi Buzdolabı",
    "price": 98499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/gardirop-tipi-buzdolabi/391572-eb-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7295520166_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "283656 EI AI Fit Prime Buzdolabı",
    "price": 86499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/prime-buzdolabi/283656-ei-ai-fit-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7294620112_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "391572 ESC Gardırop Tipi Buzdolabı",
    "price": 122899.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/gardirop-tipi-buzdolabi/391572-esc-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7295520135_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "283613 EI Alttan Donduruculu Buzdolabı",
    "price": 84499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/283613-ei-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7296520137_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "283613 EB Alttan Donduruculu Buzdolabı",
    "price": 81499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/283613-eb-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7296520147_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "283616 IEBI Alttan Donduruculu Buzdolabı",
    "price": 103899.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/283616-iebi-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7296529446_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "283616 EI Alttan Donduruculu Buzdolabı",
    "price": 85299.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/alttan-donduruculu-buzdolabi/283616-ei-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7296520186_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "391572 ESS Gardırop Tipi Buzdolabı",
    "price": 115599.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/gardirop-tipi-buzdolabi/391572-ess-buzdolabi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7299420123_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "Proyo Aksesuar Kutusu Yoğurt &Kefir Makinesi",
    "price": 2979.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/yogurt-kefir-makinesi/proyo-aksesuar-kutusu-yogurt-kefir-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7410050100_LO1_20240906_172024.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "GRUNDIG",
+   "category": "other"
   },
   {
    "title": "CFM 9649 S Çay Makinesi",
    "price": 12999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/cay-makinesi/cfm-9649-s-cay-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7460020101_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "YM 9242 I Tadı Var™ Probiyotik Yoğurt &Kefir Makinesi",
    "price": 13499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/yogurt-kefir-makinesi/ym-9242-i-tadi-var-probiyotik-yogurt-kefir-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7462000100_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "TKM 3341 Telve-X Beyaz Türk Kahve Makinesi",
    "price": 3499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/tkm-3341-telve-x-beyaz-kahve-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7465000101_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "TKM 3341 Telve-X Siyah Türk Kahve Makinesi",
    "price": 3499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/tkm-3341-telve-x-siyah-kahve-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7465000102_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "TKM 6448 Telve-X Sütlü Türk Kahve Makinesi",
    "price": 5399.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/tkm-6448-telve-x-sutlu-kahve-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7466000100_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "TKM 9961 B Telve Türk Kahve Makinesi",
    "price": 10499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/tkm-9961-b-telve-kahve-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7489470101_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "TKM 9961 Z Türk Kahve Makinesi",
    "price": 10499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/tkm-9961-z-kahve-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7489470116_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "TKM 9961 S Telve Türk Kahve Makinesi",
    "price": 10499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/tkm-9961-s-telve-kahve-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7489470102_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "YM 3200 Yoğurt &Kefir Makinesi",
    "price": 11349.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/yogurt-kefir-makinesi/ym-3200-yogurt-kefir-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7464000101_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "TKM 9961 Bio Türk Kahve Makinesi",
    "price": 10499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/tkm-9961-bio-kahve-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7489470103_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "TKM 3341 Telve-X Antrasit Türk Kahve Makinesi",
    "price": 3499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/tkm-3341-telve-x-antrasit-kahve-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7465000100_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "TKM 6640 G Türk Kahve Makinesi",
    "price": 5999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/tkm-6640-g-kahve-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7466000400_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "TKM 6529 Türk Kahve Makinesi",
@@ -1305,7 +1729,11 @@
    "price": 10499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/turk-kahve-makinesi/tkm-9961-l-telve-kahve-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T13:10:22Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7489470100_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "K 3300 Mini Telve Kırmızı Türk Kahve Makinesi",
@@ -14666,5 +15094,5 @@
    "category": "other"
   }
  ],
- "pictured": 898
+ "pictured": 1005
 }
