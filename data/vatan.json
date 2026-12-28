@@ -15,7 +15,8 @@
    "price": 74999,
    "url": "https://www.vatanbilgisayar.com/samsung-galaxy-s26-plus-5g-12-256-gb-akilli-telefon-gok-mavisi.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/156540-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 79999
   },
   {
    "title": "Xiaomi 18 Pro Max 5G 12+512 GB Kırmızı Akıllı Telefon",
@@ -1100,7 +1101,8 @@
    "price": 74999,
    "url": "https://www.vatanbilgisayar.com/samsung-galaxy-s26-plus-akilli-telefon.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/156539-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 79999
   },
   {
    "title": "Vivo X300 Pro 16/512GB Akıllı Telefon Siyah",
@@ -1296,7 +1298,8 @@
    "price": 74999,
    "url": "https://www.vatanbilgisayar.com/samsung-galaxy-s26-plus-5g-12-256-gb-akilli-telefon-beyaz.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/156541-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 79999
   },
   {
    "title": "Bilicra TTX1 (Kameralı) Tuşlu Telefon Siyah",
@@ -2066,7 +2069,8 @@
    "price": 67999,
    "url": "https://www.vatanbilgisayar.com/msi-cyborg-15-13-nesil-core-i7-13420h-rtx5050-8gb-16gb-512gb-ssd-15-6inc-w11.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/msi/thumb/157980-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 69999
   },
   {
    "title": "Lenovo Ideapad Slim 3 3.Nesil Core 3 304-8Gb-512Gb Ssd-15.3inc-W11",
@@ -3473,14 +3477,16 @@
    "price": 14249,
    "url": "https://www.vatanbilgisayar.com/lenovo-tab-plus-2ghz-8gb-256gb-11-5inch-2k-android-tablet.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lenovo/thumb/149112-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 15049
   },
   {
    "title": "TCL Tab 10L Gen4 4Gb 128Gb 10.1\" - Android Tablet",
    "price": 6999,
    "url": "https://www.vatanbilgisayar.com/tcl-tab-10l-gen-4.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/tcl/thumb/158094-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 7439
   },
   {
    "title": "Lenovo Idea Tab 2.0Ghz 8Gb 128Gb 11inch 2.5K -Android Tablet",
@@ -5314,70 +5320,80 @@
    "price": 5399,
    "url": "https://www.vatanbilgisayar.com/lg-27-27g411a-b-1ms-144hz-full-hd-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lg/thumb/155293-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 5499
   },
   {
    "title": "FAZEON 23.8\" X24F182S 0.5Ms 180Hz FHD IPS GAMING MONITOR",
    "price": 3899,
    "url": "https://www.vatanbilgisayar.com/fazeon-23-8-x24f182s-1ms-180hz-fhd-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/fazeon/thumb/157223-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 3999
   },
   {
    "title": "SAMSUNG 27\" ODYSSEY G5 1Ms 200Hz 2K IPS GAMING MONITOR",
    "price": 8499,
    "url": "https://www.vatanbilgisayar.com/samsung-27-odyssey-g5-1ms-200hz-2k-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/155259-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 8834
   },
   {
    "title": "SAMSUNG 32\" ODYSSEY G5 1Ms 180Hz 2K IPS GAMING MONITOR",
    "price": 10699,
    "url": "https://www.vatanbilgisayar.com/samsung-32-odyssey-g5-1ms-180hz-2k-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/155334-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 11299
   },
   {
    "title": "FAZEON 27\" X27F182S 0.5Ms 180Hz FHD IPS GAMING MONITOR",
    "price": 4799,
    "url": "https://www.vatanbilgisayar.com/fazeon-27-x27f182s-1ms-180hz-fhd-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/fazeon/thumb/157866-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 4999
   },
   {
    "title": "SAMSUNG 24\" ODYSSEY G3 1Ms 200Hz FHD IPS GAMING MONİTÖR",
    "price": 4299,
    "url": "https://www.vatanbilgisayar.com/samsung-24-odyssey-g3-1ms-200hz-fhd-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/160853-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 4799
   },
   {
    "title": "ASUS 23,8\" TUF GAMING VG249QML5A 0.3Ms 240Hz FULL HD IPS GAMING MONITOR",
    "price": 6899,
    "url": "https://www.vatanbilgisayar.com/asus-23-8-tuf-gaming-vg249qml5a-0-3ms-240hz-full-hd-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/153479-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 6999
   },
   {
    "title": "SAMSUNG 27\" LS27HG302EUXUF 1Ms 200Hz FHD IPS GAMING MONITOR",
    "price": 5299,
    "url": "https://www.vatanbilgisayar.com/samsung-27-ls27hg302euxuf-1ms-200hz-fhd-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/160068-12_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 5799
   },
   {
    "title": "LENOVO 27\" L27-4C 1Ms 144Hz FULL HD IPS GAMING MONITOR",
    "price": 6599,
    "url": "https://www.vatanbilgisayar.com/lenovo-27-l27-4c-1ms-144hz-full-hd-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lenovo/thumb/158727-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 6999
   },
   {
    "title": "LG 31,5\" 32U701SB-B 5Ms 60Hz 4K VA SMART MONITOR",
    "price": 9599,
    "url": "https://www.vatanbilgisayar.com/lg-31-5-32u701b-b-5ms-60hz-4k-ips-smart-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lg/thumb/159374-11_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 10299
   },
   {
    "title": "ASUS 27\" TUF GAMING VG27AQE5A 0.3Ms 165Hz QHD IPS GAMING MONITOR",
@@ -5594,7 +5610,8 @@
    "price": 8599,
    "url": "https://www.vatanbilgisayar.com/samsung-27-ls27fg502euxuf-odyssey-g5-1ms-180hz-2k-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/156254-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 8999
   },
   {
    "title": "SAMSUNG 32\" LS32FM700UUXUF 4Ms 60Hz 4K SMART MONITOR",
@@ -5608,7 +5625,8 @@
    "price": 5599,
    "url": "https://www.vatanbilgisayar.com/fazeon-27-x27f241s-0-5ms-240hz-fhd-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/fazeon/thumb/157215-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 5799
   },
   {
    "title": "ASUS 27\" VA279HG 1Ms 120Hz FULL HD IPS GAMING MONITOR",
@@ -5657,7 +5675,8 @@
    "price": 5199,
    "url": "https://www.vatanbilgisayar.com/viewsonic-27-vx2479a-hd-pro-1ms-240hz-full-hd-gaming-monitor-150235.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/viewsonic/thumb/150235-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 5399
   },
   {
    "title": "ASUS 24,5\" TUF GAMING VG259QMRL5A 0.3Ms 310Hz FHD IPS GAMING MONITOR",
@@ -5678,7 +5697,8 @@
    "price": 12299,
    "url": "https://www.vatanbilgisayar.com/lg-31-5-ultragear-32g620b-b-1ms-200hz-qhd-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lg/thumb/159744-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 13199
   },
   {
    "title": "ASUS 26,5\" ROG STRIX XG27AQDMGR 0,03Ms 240Hz WOLED GAMING MONITOR",
@@ -5706,7 +5726,8 @@
    "price": 41399,
    "url": "https://www.vatanbilgisayar.com/samsung-49-ls49dg912suxuf-odyssey-g9-0-03ms-gtg-144hz-oled-curved-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/155143-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 43799
   },
   {
    "title": "ASUS 27\" TUF GAMING VG279QM5A 0.3Ms 240Hz FULL HD IPS MONITOR",
@@ -5741,7 +5762,8 @@
    "price": 8199,
    "url": "https://www.vatanbilgisayar.com/samsung-27-ls27hg402euxuf-odyssey-g4-1ms-240hz-fhd-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/158465-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 8699
   },
   {
    "title": "LG 26,5\" ULTRAGEAR 27GX704A-B 0,03Ms(GTG) 240Hz QHD OLED GAMING MONITOR",
@@ -5769,35 +5791,40 @@
    "price": 7699,
    "url": "https://www.vatanbilgisayar.com/samsung-27-ls27fm500euxuf-m5-5ms-60hz-full-hd-smart-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/155141-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 7999
   },
   {
    "title": "SAMSUNG 32\" ODYSSEY G5 1Ms 180Hz QHD CURVED GAMING MONİTÖR",
    "price": 10369,
    "url": "https://www.vatanbilgisayar.com/samsung-32-odyssey-g5-1ms-180hz-qhd-curved-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/161539-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 10999
   },
   {
    "title": "FAZEON 27\" X27F181QS 0.5Ms 180Hz QHD IPS GAMING MONITOR",
    "price": 6099,
    "url": "https://www.vatanbilgisayar.com/fazeon-23-8-x27f181qs-0-5ms-180hz-qhd-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/fazeon/thumb/157865-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 6399
   },
   {
    "title": "LG 31,5\" ULTRAGEAR 32G600A-B 1Ms 180Hz QHD VA GAMING MONITOR",
    "price": 11299,
    "url": "https://www.vatanbilgisayar.com/lg-31-5-ultragear-32g600a-b-1ms-180hz-qhd-va-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lg/thumb/156129-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 11499
   },
   {
    "title": "SAMSUNG 27\" LS27FG602SUXUF ODYSSEY G6 0.03Ms(GTG) 500Hz QHD OLED GAMING MONITOR",
    "price": 30999,
    "url": "https://www.vatanbilgisayar.com/samsung-27-ls27fg602suxuf-odyssey-g6-0-03ms-gtg-500hz-qhd-oled-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/153880-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 32799
   },
   {
    "title": "ASUS 27\" ROG STRIX XG27WCS 1Ms 180Hz 2K GAMING MONITOR",
@@ -5811,7 +5838,8 @@
    "price": 42799,
    "url": "https://www.vatanbilgisayar.com/lg-24-5-25g590b-b-1ms-300hz-full-hd-ips-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lg/thumb/161413-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 43599
   },
   {
    "title": "ASUS 27\" TUF GAMING VG27AQ5A 0.3Ms 210Hz QHD IPS GAMING MONITOR",
@@ -5825,7 +5853,8 @@
    "price": 11449,
    "url": "https://www.vatanbilgisayar.com/samsung-34-ls34h550gauxuf-5ms-gtg-120hz-qwqhd-curved-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/161121-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 12099
   },
   {
    "title": "MSI 27\" MAG 274QPF X32 0.5Ms 320Hz WQHD IPS GAMING MONİTÖR",
@@ -5839,7 +5868,8 @@
    "price": 47399,
    "url": "https://www.vatanbilgisayar.com/samsung-32-ls32hg800suxuf-odyssey-g8-0-03ms-240hz-4k-oled-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/158463-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 49999
   },
   {
    "title": "ASUS 23,8\" VY249HGR 1Ms 120Hz FULL HD IPS GAMING MONITOR",
@@ -5867,7 +5897,8 @@
    "price": 7399,
    "url": "https://www.vatanbilgisayar.com/lg-27-27g440a-b-1ms-144hz-full-hd-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lg/thumb/156115-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 7899
   },
   {
    "title": "ASUS 27'' XG279CNS ROG STRIX 0.3Ms 380Hz FULL HD IPS GAMING MONITOR",
@@ -5881,7 +5912,8 @@
    "price": 9299,
    "url": "https://www.vatanbilgisayar.com/viewsonic-vx2758a-2k-pro-3-27-1ms-240hz-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/viewsonic/thumb/148405-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 9599
   },
   {
    "title": "ASUS 27\" ROG STRIX XG27AQDNG 0,03Ms 360Hz QD-OLED GAMING MONITOR",
@@ -5895,7 +5927,8 @@
    "price": 14299,
    "url": "https://www.vatanbilgisayar.com/samsung-27-odyssey-g6-1ms-350hz-2k-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/155333-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 14499
   },
   {
    "title": "ASUS 23,8\" TUF GAMING VG249QM5A 0.3Ms 240Hz FULL HD IPS GAMING MONITOR",
@@ -5923,28 +5956,32 @@
    "price": 4599,
    "url": "https://www.vatanbilgisayar.com/lenovo-23-8-l24-4e-4ms-100hz-full-hd-ips-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lenovo/thumb/160605-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 4999
   },
   {
    "title": "FAZEON 27\" X27F241QP 0.5Ms 240Hz QHD IPS GAMING MONITOR-BEYAZ",
    "price": 8199,
    "url": "https://www.vatanbilgisayar.com/fazeon-27-x27f241qp-0-5ms-24hz-qhd-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/fazeon/thumb/157264-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 8499
   },
   {
    "title": "SAMSUNG 27\" ODYSSEY G5 0,03Ms 180Hz 2K OLED GAMING MONITOR",
    "price": 18399,
    "url": "https://www.vatanbilgisayar.com/samsung-27-odyssey-g5-0-03ms-180hz-2k-oled-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/155258-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 19499
   },
   {
    "title": "SAMSUNG 25\" OYSSEY G4 1Ms 300Hz FULL HD IPS GAMING MONİTÖR",
    "price": 7349,
    "url": "https://www.vatanbilgisayar.com/samsung-25-oyssey-g4-1ms-300hz-full-hd-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/161162-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 7599
   },
   {
    "title": "LG 34\" 34G630A-B 1Ms 240Hz WQHD VA GAMING MONITOR",
@@ -5958,7 +5995,8 @@
    "price": 47399,
    "url": "https://www.vatanbilgisayar.com/samsung-32-ls32fm902suxuf-0-03ms-gtg-165hz-4k-oled-smart-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/153611-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 50199
   },
   {
    "title": "ASUS 26.5\" ROG STRIX XG27AQDMES-R 0,03Ms 240Hz QD-OLED GAMING MONITOR",
@@ -6014,35 +6052,40 @@
    "price": 7599,
    "url": "https://www.vatanbilgisayar.com/fazeon-32-x32f240s-0-5ms-240hz-fhd-va-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/fazeon/thumb/157219-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 7999
   },
   {
    "title": "LENOVO 15,6\" L15 6Ms 60Hz FULL HD IPS TAŞINABİLİR MONİTÖR",
    "price": 6699,
    "url": "https://www.vatanbilgisayar.com/lenovo-15-6-l15-6ms-60hz-full-hd-ips-tasinabilir-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lenovo/thumb/152366-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 6999
   },
   {
    "title": "SAMSUNG 49\" LS49FG916EUXUF G9 1Ms(GTG) 144Hz DQHD CURVED GAMING MONITOR",
    "price": 32699,
    "url": "https://www.vatanbilgisayar.com/samsung-49-ls49fg916euxuf-1ms-gtg-144hz-dqhd-curved-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/151081-1-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 34599
   },
   {
    "title": "LG 31,5\" 32UN880K-B 5Ms 60Hz 4K IPS MONITOR",
    "price": 23599,
    "url": "https://www.vatanbilgisayar.com/lg-31-5-32un880k-w-5ms-60hz-4k-ips-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lg/thumb/151075-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 25399
   },
   {
    "title": "LG 27\" ULTRAGEAR 27G810A-B 1Ms 180Hz 4K IPS GAMING MONITOR",
    "price": 19599,
    "url": "https://www.vatanbilgisayar.com/lg-27-ultragear-27g810a-b-1ms-180hz-4k-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lg/thumb/156125-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 19999
   },
   {
    "title": "ASUS 15,6\" MB166C 5Ms 60Hz FULL HD IPS TASINABILIR MONITOR",
@@ -6063,14 +6106,16 @@
    "price": 17999,
    "url": "https://www.vatanbilgisayar.com/samsung-27-ls27fg702euxuf-odyssey-1ms-180hz-4k-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/155140-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 18999
   },
   {
    "title": "SAMSUNG 27\" ODYSSEY G5 1Ms 180Hz QHD CURVED GAMING MONİTÖR",
    "price": 8599,
    "url": "https://www.vatanbilgisayar.com/samsung-27-odyssey-g5-1ms-180hz-qhd-curved-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/161531-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 9099
   },
   {
    "title": "ASUS 31.5\" ROG STRIX XG32UCWG 0.03Ms 165Hz 4K WOLED GAMING MONITOR",
@@ -6091,7 +6136,8 @@
    "price": 23999,
    "url": "https://www.vatanbilgisayar.com/fazeon-49-x49f165dqp-0-5ms-165hz-qhd-va-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/fazeon/thumb/157222-2_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 24999
   },
   {
    "title": "ASUS 27\" TUF GAMING VG279QE5A 1Ms 146Hz FHD IPS GAMING MONITOR",
@@ -6119,7 +6165,8 @@
    "price": 42699,
    "url": "https://www.vatanbilgisayar.com/lg-32-ultragear-32gx850a-0-03ms-gtg-165-hzoled-4k-uhd-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lg/thumb/156961-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 43499
   },
   {
    "title": "ASUS 27'' PA278CFRV PROART 5Ms 100Hz QHD IPS MONITOR",
@@ -6133,7 +6180,8 @@
    "price": 46299,
    "url": "https://www.vatanbilgisayar.com/lg-31-5-32u889sa-w-5ms-60hz-4k-ips-smart-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lg/thumb/4-9_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 49899
   },
   {
    "title": "SAMSUNG 27\" LS27DG302EUXUF 1Ms 180Hz FHD VA GAMING MONITOR",
@@ -6154,21 +6202,24 @@
    "price": 8029,
    "url": "https://www.vatanbilgisayar.com/viewsonic-27-vx27g1-2k-1ms-180hz-qhd-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/viewsonic/thumb/156538-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 13579
   },
   {
    "title": "LG 31.5\" 32G810SA-W 1Ms 144Hz 4K SMART GAMING MONİTÖR",
    "price": 29699,
    "url": "https://www.vatanbilgisayar.com/lg-31-5-32g810sa-w-1ms-144hz-4k-smart-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lg/thumb/153113-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 31999
   },
   {
    "title": "LG 26,5\" ULTRAGEAR 27GX790B-B 0,02Ms(GTG) 540Hz QHD OLED GAMING MONITOR",
    "price": 50699,
    "url": "https://www.vatanbilgisayar.com/lg-27-ultragear-27gx790b-b-0-02ms-gtg-540hz-qhd-oled-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lg/thumb/157354-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 51599
   },
   {
    "title": "ASUS 26,5\" ROG SWIFT PG27AQWP-G ED. 0.02Ms 2K 540Hz/HD 720Hz TANDEM OLED GAMING MONITOR",
@@ -6182,7 +6233,8 @@
    "price": 73999,
    "url": "https://www.vatanbilgisayar.com/lg-44-5-45gx950a-b-0-03ms-165hz-smart-wuhd-oled-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lg/thumb/158481-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 79899
   },
   {
    "title": "ASUS 32\" ROG STRIX XG32UCDS 0.03Ms 165Hz 4K QD-OLED GAMING MONITOR",
@@ -6224,7 +6276,8 @@
    "price": 5899,
    "url": "https://www.vatanbilgisayar.com/viewsonic-24-va24g1-h-1ms-144hz-full-hd-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/viewsonic/thumb/154122-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 6099
   },
   {
    "title": "ASUS 27\" TUF GAMING VG27AQM5A 0.3Ms 300Hz QHD IPS GAMING MONITOR",
@@ -6252,7 +6305,8 @@
    "price": 17999,
    "url": "https://www.vatanbilgisayar.com/lg-27-27up850k-w-5ms-60hz-4k-ips-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lg/thumb/154301-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 19399
   },
   {
    "title": "ASUS 24,5\" TUF GAMING VG259Q5A 0.3Ms 200Hz FHD IPS GAMING MONITOR",
@@ -6273,7 +6327,8 @@
    "price": 4519,
    "url": "https://www.vatanbilgisayar.com/viewsonic-23-6-vx24g1-hd-1ms-180hz-full-hd-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/viewsonic/thumb/152100-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 6539
   },
   {
    "title": "ASUS 15,6\" ZENSCREEN MB16AHV 5Ms 60Hz FULL HD IPS TASINABILIR MONITOR",
@@ -6301,21 +6356,24 @@
    "price": 61199,
    "url": "https://www.vatanbilgisayar.com/lg-44-5-45gx90sb-b-0-03ms-240hz-smart-uwqhd-oled-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lg/thumb/160833-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 65999
   },
   {
    "title": "VIEWSONIC 34\" VA3420C-2 3,5Ms 120Hz CURVED UWQHD MONİTÖR",
    "price": 13599,
    "url": "https://www.vatanbilgisayar.com/viewsonic-34-va3420c-2-3-5ms-120hz-curved-uwqhd-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/viewsonic/thumb/158845-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 13999
   },
   {
    "title": "ASUS 31,5\" ROG SWIFT PG32UCDM3 0,03Ms 240Hz 4K OLED GAMING MONITOR",
    "price": 85499,
    "url": "https://www.vatanbilgisayar.com/asus-31-5-rog-swift-pg32ucdm3-0-03ms-240hz-4k-oled-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/157451_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 90809
   },
   {
    "title": "ASUS 24,1\" ROG STRIX XG248QSG 0.1Ms 610Hz FULL HD TN GAMING MONITOR",
@@ -6336,7 +6394,8 @@
    "price": 7999,
    "url": "https://www.vatanbilgisayar.com/viewsonic-27-vx27g31a-1ms-280hz-full-hd-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/viewsonic/thumb/161429-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 8299
   },
   {
    "title": "ASUS 27\" ROG STRIX XG27UCSR 0.3Ms 4K 160Hz/FHD 324 Hz GAMING MONITOR",
@@ -6357,7 +6416,8 @@
    "price": 24499,
    "url": "https://www.vatanbilgisayar.com/samsung-27-ls27hg612suxuf-odyssey-g6-0-03ms-gtg-240hz-qhd-oled-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/157725-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 25999
   },
   {
    "title": "ASUS 27\" ROG STRIX PULSAR XG27AQNGV 1Ms 360Hz IPS QHD GAMING MONITOR",
@@ -6385,7 +6445,8 @@
    "price": 12499,
    "url": "https://www.vatanbilgisayar.com/viewsonic-27-vx2738-2k-0-7ms-340hz-qhd-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/viewsonic/thumb/161444-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 12899
   },
   {
    "title": "ASUS 27'' XG27ACMEG ROG STRIX 0.3Ms 260Hz IPS QHD GAMING MONITOR",
@@ -6420,7 +6481,8 @@
    "price": 69899,
    "url": "https://www.vatanbilgisayar.com/lg-32-ultrafine-evo-5ms-60hz-nano-ips-6k-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lg/thumb/159084-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 75399
   },
   {
    "title": "SAMSUNG 32\" LS32HG802ESXUF ODYSSEY G8 1Ms 330Hz 6K IPS GAMING MONITOR",
@@ -6469,7 +6531,8 @@
    "price": 26199,
    "url": "https://www.vatanbilgisayar.com/viewsonic-38-va3820c-5ms-75hz-kavisli-wqhd-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/viewsonic/thumb/152099-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 26999
   },
   {
    "title": "ASUS 32\" ROG STRIX XG32WCMS 1Ms 280Hz VA GAMING MONITOR",
@@ -6497,7 +6560,8 @@
    "price": 32899,
    "url": "https://www.vatanbilgisayar.com/samsung-27-ls27fg812suxuf-odyssey-g8-0-03ms-gtg-240hz-4k-oled-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/151089-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 34599
   },
   {
    "title": "ASUS 14'' ZENSCREEN MB14AC FULL HD TASINABILIR MONITOR",
@@ -6539,14 +6603,16 @@
    "price": 11199,
    "url": "https://www.vatanbilgisayar.com/viewsonic-27-vx27g32a-2k-0-6ms-275hz-qhd-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/viewsonic/thumb/161432-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 11599
   },
   {
    "title": "VIEWSONIC 24\" VX24G31A 1Ms 280Hz FULL HD IPS GAMING MONİTÖR",
    "price": 7199,
    "url": "https://www.vatanbilgisayar.com/viewsonic-24-vx24g31a-1ms-280hz-full-hd-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/viewsonic/thumb/161426-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 7499
   },
   {
    "title": "ASUS 27'' VU279HFI-W 1Ms 100Hz FULL HD NANO IYON IPS MONITOR",
@@ -6574,14 +6640,16 @@
    "price": 31849,
    "url": "https://www.vatanbilgisayar.com/samsung-27-ls27hg806efxuf-odyssey-g8-1ms-360hz-5k-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/158500-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 33699
   },
   {
    "title": "VIEWSONIC 27\" XG2737 1Ms 520Hz FULL HD IPS GAMING MONITOR",
    "price": 19399,
    "url": "https://www.vatanbilgisayar.com/viewsonic-27-xg2737-1ms-520hz-full-hd-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/viewsonic/thumb/157424-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 19999
   },
   {
    "title": "ASUS 15,6\" MB16AMTR ZENSCREEN TASINABILIR DOKUNMATIK IPS FULL HD MONITOR",
@@ -6616,7 +6684,8 @@
    "price": 48399,
    "url": "https://www.vatanbilgisayar.com/samsung-27-ls27fg902xuxuf-odyssey-g9-1ms-gtg-165hz-4k-ips-gaming-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/samsung/thumb/152531-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 51099
   },
   {
    "title": "ASUS 31,5\" PA32UCDM PRO ART 0.1Ms 240Hz 4K OLED MONITOR",
@@ -6651,7 +6720,8 @@
    "price": 46749,
    "url": "https://www.vatanbilgisayar.com/asus-23-8-healthcare-ha2441a-5ms-75hz-ips-monitor.html",
    "image": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/asus/thumb/151280-1_small.jpg",
-   "read_at": "2026-12-27T06:59:18.000Z"
+   "read_at": "2026-12-27T06:59:18.000Z",
+   "old_price": 47289
   },
   {
    "title": "LG 32'' ULTRAGEAR 32GS95UV-B OLED 4K UHD GAMING MONITOR",
