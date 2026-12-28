@@ -17,10 +17,11 @@
    "other": 232
   },
   "stopped": "a 403 or 429 answered and the read stopped there",
-  "pictured": 848,
-  "without_picture": 741,
+  "pictured": 898,
+  "without_picture": 691,
   "offsets_read": "0-5560 complete (0-3350 on 27 Dec, 3350-5560 on 28 Dec)",
-  "note": "the rest of the sitemap (3950-5560) is not read yet"
+  "note": "the rest of the sitemap (3950-5560) is not read yet",
+  "re_read": "offsets 0-150 re-read 28 Dec for pictures"
  },
  "items": [
   {
@@ -28,350 +29,527 @@
    "price": 300.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kurutma-makinesi-temizlik-ve-bakim-urunleri/quick-and-shine-kurutucu-kokusu-fresh-kurutma-makinesi-temizlik-ve-bakim-urunleri",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/2993960100_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "Quick & Shine",
+   "category": "other"
   },
   {
    "title": "FILTRE GR KOMPLE RAL 7037 Bulaşık Makinesi Aksesuarları",
    "price": 600.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/bulasik-makinesi-aksesuarlari/filtre-gr-komple-ral-7037-beyaz-esya-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/1740800500_0495.webp/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "category": "other"
   },
   {
    "title": "MIKROFILTRE GR ALT-0 RAL 7037 Bulaşık Makinesi Aksesuarları",
    "price": 600.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/bulasik-makinesi-aksesuarlari/mikrofiltre-gr-alt-0-ral-7037-beyaz-esya-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/1740220700_0493.webp/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "category": "other"
   },
   {
    "title": "ATLANTIS ALT PERVANE GR 2 RAL 7037 Bulaşık Makinesi Aksesuarları",
    "price": 425.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/bulasik-makinesi-aksesuarlari/atlantis-alt-pervane-gr-2-ral-7037-beyaz-esya-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/1764790100_0720.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "UST PERVANE GR KOMPLE 60 cm RAL 7016 Bulaşık Makinesi Aksesuarları",
    "price": 425.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/bulasik-makinesi-aksesuarlari/ust-pervane-gr-komple-60-cm-ral-7016-beyaz-esya-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/1746200600_0692.webp/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "category": "other"
   },
   {
    "title": "LAMA IZG SINGLE BEKO 1_2 KW GR MAT Fırın Aksesuarları",
    "price": 550.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/firin-aksesuarlari/lama-izg-single-beko-1-2-kw-gr-mat-aksesuarlar",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/110247609_0420.webp/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "category": "other"
   },
   {
    "title": "KAHVE OLCU KASIGI Aksesuar",
    "price": 110.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/aksesuar/kahve-olcu-kasigi-mutfak-gerecleri",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/3001890100_0505.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "category": "other"
   },
   {
    "title": "PISIRME HAZNESI GRUBU LAL 441 TABAN Türk Kahve Makinesi Aksesuarları",
    "price": 750.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/turk-kahve-makinesi-aksesuarlari/pisirme-haznesi-grubu-lal-441-taban-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/3003750600/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "HORTUM GR KOMP.(GR01/L:1700_S-630/S-635) Toz Torbalı Süpürge Aksesuarları",
    "price": 700.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbali-supurge-aksesuarlari/hortum-gr-komp-gr01-l-1700-s-630-s-635-elektrikli-supurge",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/3000500100_0668.webp/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "category": "other"
   },
   {
    "title": "Quick and Shine Kurutucu Kokusu Fresh Kurutma Makinesi Temizlik ve Bakım Ürünleri",
    "price": 300.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kurutma-makinesi-temizlik-ve-bakim-urunleri/kurutma-makinesi-koku-kapsulu-kurutma-makinesi-temizlik-ve-bakim-urunleri",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/2993960100_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "Quick & Shine",
+   "category": "other"
   },
   {
    "title": "MIKROFILTRE GR_3(RINGSIZ)RAL 7037 Bulaşık Makinesi Aksesuarları",
    "price": 600.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/bulasik-makinesi-aksesuarlari/mikrofiltre-gr-3ringsizral-7037-beyaz-esya-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/1796080500_0494.webp/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "category": "other"
   },
   {
    "title": "PISIRME HAZNESI GRUBU AKROMID GRI Türk Kahve Makinesi Aksesuarları",
    "price": 750.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/turk-kahve-makinesi-aksesuarlari/pisirme-haznesi-grubu-akromid-gri-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/3003750900.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "UZATMA BORU.GR(ÇİN TELESKOBİK ø32 L=558) Islak Kuru Süpürge Aksesuarları",
    "price": 700.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/islak-kuru-supurge-aksesuarlari/uzatma-boru-grcin-teleskobik-32-l-558-elektrikli-supurge",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/3295160100_0682.webp/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "category": "other"
   },
   {
    "title": "UZATMA BORUSU GR.(GR01_PLASTİK_ASKISIZ) Toz Torbasız Süpürge Aksesuarları",
    "price": 500.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/toz-torbasiz-supurge-aksesuarlari/uzatma-borusu-gr-gr01-plastik-askisiz-elektrikli-supurge",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/3312030200_0688.webp/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "category": "other"
   },
   {
    "title": "CEZVE GRUBU YAPISTIRMASIZ Türk Kahve Makinesi Aksesuarları",
    "price": 750.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/turk-kahve-makinesi-aksesuarlari/cezve-grubu-yapistirmasiz-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/3583500100.webp/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "category": "other"
   },
   {
    "title": "CEZVE GRUBU MAT FIRCALI CENK Türk Kahve Makinesi Aksesuarları",
    "price": 950.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/turk-kahve-makinesi-aksesuarlari/cezve-grubu-mat-fircali-cenk-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/3584020500/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "category": "other"
   },
   {
    "title": "11140 MXA 11 Kg Çamaşır Makinesi",
    "price": 43199.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/11-kg-camasir-makinesi/11140-mxa-camasir-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/457100000013_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "11140 MX 11 Kg Çamaşır Makinesi",
    "price": 42099.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/11-kg-camasir-makinesi/11140-mx-camasir-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/457100000014_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "CEZVE GRUBU BAKIR BOYALI CENK URETIM Türk Kahve Makinesi Aksesuarları",
    "price": 950.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/turk-kahve-makinesi-aksesuarlari/cezve-grubu-bakir-boyali-cenk-uretim-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/3584020200/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "category": "other"
   },
   {
    "title": "KARAF GRUBU ARCELIK Çay Makinesi Aksesuarları",
    "price": 1200.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/cay-makinesi-aksesuarlari/karaf-grubu-arcelik-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/3585030100_0180.webp/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "category": "other"
   },
   {
    "title": "POSETLI CEKM.KAPAGI GR.(4206620100) Buzdolabı Aksesuarları",
    "price": 300.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/buzdolabi-aksesuarlari/posetli-cekm-kapagi-gr-4206620100-beyaz-esya-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/4331790100_50639.webp/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "category": "other"
   },
   {
    "title": "SU DEPOSU KAPAGI Aksesuar",
    "price": 220.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/aksesuar/su-deposu-kapagi-mutfak-gerecleri",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/3583860100_0592.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "category": "other"
   },
   {
    "title": "9120 DMX 9 Kg Çamaşır Makinesi",
    "price": 39099.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/9-kg-camasir-makinesi/9120-dmx-camasir-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/457100000020_LO1_20240122_223423.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "CEZVE GRUBU MAT SIYAH BOYALI Türk Kahve Makinesi Aksesuarları",
    "price": 950.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/turk-kahve-makinesi-aksesuarlari/cezve-grubu-mat-siyah-boyali-kucuk-ev-aletleri-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/3584020600.webp/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "category": "other"
   },
   {
    "title": "12140 MXA 12 Kg Çamaşır Makinesi",
    "price": 49199.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/12-kg-camasir-makinesi/12140-mxa-camasir-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/457100000024_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "1280 YKMP IG Kurutmalı Çamaşır Makinesi",
    "price": 61399.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kurutmali-camasir-makinesi/1280-ykmp-ig-kurutmali-camasir-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/457000010100_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "10122 SuperWash Teknolojili 10 Kg Çamaşır Makinesi",
    "price": 42999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/10-kg-camasir-makinesi/10122-superwash-teknolojili-camasir-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/457100070000_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "11142 11 Kg Çamaşır Makinesi",
    "price": 43599.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/11-kg-camasir-makinesi/11142-camasir-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/457100071200_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "1070 YKMX I Kurutmalı Çamaşır Makinesi",
    "price": 54799.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kurutmali-camasir-makinesi/1070-ykmx-i-kurutmali-camasir-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/457000009600_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "9120 TMX 9 Kg Çamaşır Makinesi",
    "price": 38699.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/9-kg-camasir-makinesi/9120-tmx-camasir-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/457100034700_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "10121 S 10 Kg Çamaşır Makinesi",
    "price": 41499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/10-kg-camasir-makinesi/10121-s-camasir-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/457100071900_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "10121 10 Kg Çamaşır Makinesi",
    "price": 39999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/10-kg-camasir-makinesi/10121-camasir-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/457100071600_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "12140 MX 12 Kg Çamaşır Makinesi",
    "price": 48299.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/12-kg-camasir-makinesi/12140-mx-camasir-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/457100000023_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "12142 A 12 Kg Çamaşır Makinesi",
    "price": 47599.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/12-kg-camasir-makinesi/12142-a-camasir-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/457100071400_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "11142 A 11 Kg Çamaşır Makinesi",
    "price": 44899.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/11-kg-camasir-makinesi/11142-a-camasir-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/457100071700_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "12142 12 Kg Çamaşır Makinesi",
    "price": 46299.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/12-kg-camasir-makinesi/12142-camasir-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/457100071500_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "2298 JEMG Sandık Tipi Derin Dondurucu",
    "price": 40999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sandik-tipi-derin-dondurucu/2298-jemg-derin-dondurucu",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/457500000156_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "13142 13 Kg Çamaşır Makinesi",
    "price": 48999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/13-kg-camasir-makinesi/13142-camasir-makinesi",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/457100072000_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "2451 E Sandık Tipi Derin Dondurucu",
    "price": 53199.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sandik-tipi-derin-dondurucu/2451-e-derin-dondurucu",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/457500000030_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "2298 JEM Sandık Tipi Derin Dondurucu",
    "price": 35999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sandik-tipi-derin-dondurucu/2298-jem-derin-dondurucu",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/457500000155_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "2360 JEM Sandık Tipi Derin Dondurucu",
    "price": 43999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sandik-tipi-derin-dondurucu/2360-jem-derin-dondurucu",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/457500000159_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "2104 E Sandık Tipi Derin Dondurucu",
    "price": 23799.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sandik-tipi-derin-dondurucu/2104-e-derin-dondurucu",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/457500000033_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "2205 JEM Sandık Tipi Derin Dondurucu",
    "price": 38299.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/sandik-tipi-derin-dondurucu/2205-jem-derin-dondurucu",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/457500000152_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "CEKMECE_KAPAK_GR_194MM_SEF_GRI286_SEKIL Buzdolabı Aksesuarları",
    "price": 400.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/buzdolabi-aksesuarlari/cekmece-kapak-gr-194mm-sef-gri286-sekil-beyaz-esya-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/4942562700_0635.webp/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "category": "other"
   },
   {
    "title": "KAPI_RAFI_GR_GRI_286_TAMPON Buzdolabı Aksesuarları",
    "price": 300.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/buzdolabi-aksesuarlari/kapi-rafi-gr-gri-286-tampon-beyaz-esya-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/4943400600_0612.webp/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "category": "other"
   },
   {
    "title": "KAPI_RAFI_GR_55MM_GRI_286_TAMPON Buzdolabı Aksesuarları",
    "price": 300.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/buzdolabi-aksesuarlari/kapi-rafi-gr-55mm-gri-286-tampon-beyaz-esya-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/4943400300_0607.webp/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "category": "other"
   },
   {
    "title": "UZAKTAN KUMANDA GR LG-BEKO (YEDEK PARÇA) Klima Aksesuarları",
    "price": 800.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/klima-aksesuarlari/uzaktan-kumanda-gr-lg-beko-yedek-parca-isitma-sogutma-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/5401219102_0577.webp/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "category": "other"
   },
   {
    "title": "CEKMECE_GR_FRZ_KUCUK_TSIZ_T215_S_HS Buzdolabı Aksesuarları",
    "price": 850.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/buzdolabi-aksesuarlari/cekmece-gr-frz-kucuk-tsiz-t215-s-hs-beyaz-esya-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/5940281000_0605.webp/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "category": "other"
   },
   {
    "title": "55MM_KAPI_RAFI_70CM_BASKISIZ_SEF_GRI_286 Buzdolabı Aksesuarları",
    "price": 300.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/buzdolabi-aksesuarlari/55mm-kapi-rafi-70cm-baskisiz-sef-gri-286-beyaz-esya-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/5721670500_0613.webp/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "category": "other"
   },
   {
    "title": "ARCELIK_YENI_YUMURTALIK_SEF286 DEMODE Buzdolabı Aksesuarları",
    "price": 300.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/buzdolabi-aksesuarlari/arcelik-yeni-yumurtalik-sef286-demode-beyaz-esya-yedek-parca-ve-aksesuarlari",
-   "read_at": "2026-12-27T08:23:10Z"
+   "read_at": "2026-12-28T11:52:53Z",
+   "image": "https://www.arcelik.com.tr/media/resize/5744100100_0205.webp/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "category": "other"
   },
   {
    "title": "10120 IMP 10 Kg Çamaşır Makinesi",
@@ -14488,5 +14666,5 @@
    "category": "other"
   }
  ],
- "pictured": 848
+ "pictured": 898
 }
