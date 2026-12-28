@@ -17,11 +17,11 @@
    "other": 232
   },
   "stopped": "a 403 or 429 answered and the read stopped there",
-  "pictured": 1035,
-  "without_picture": 554,
+  "pictured": 1067,
+  "without_picture": 522,
   "offsets_read": "0-5560 complete (0-3350 on 27 Dec, 3350-5560 on 28 Dec)",
   "note": "the rest of the sitemap (3950-5560) is not read yet",
-  "re_read": "offsets 0-750 re-read 28 Dec for pictures"
+  "re_read": "offsets 0-910 re-read 28 Dec for pictures"
  },
  "items": [
   {
@@ -2063,224 +2063,352 @@
    "price": 20999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-606-2-i-ankastre-davlumbaz",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7704330106_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "ADE 605 HB1 Ankastre Duvar Tipi Davlumbaz",
    "price": 11499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-605-hb1-ankastre-davlumbaz",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7704330121_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "ADE 606-4 G Ankastre Duvar Tipi Davlumbaz",
    "price": 15999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-606-4-g-ankastre-davlumbaz",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7704330116_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "ADE 6041 B1 Ankastre Duvar Tipi Davlumbaz",
    "price": 13499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-6041-b1-ankastre-davlumbaz",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7704330120_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "ADE 604-1 S Ankastre Duvar Tipi Davlumbaz",
    "price": 12499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-604-1-s-ankastre-davlumbaz",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7704330232_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "ADE 605 G1 Ankastre Duvar Tipi Davlumbaz",
    "price": 11299.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-605-g1-ankastre-davlumbaz",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7704330127_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "ADE 6062 B1 Ankastre Duvar Tipi Davlumbaz",
    "price": 19499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-6062-b1-ankastre-davlumbaz",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7704330122_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "ADE 6064 B1 Ankastre Duvar Tipi Davlumbaz",
    "price": 16499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-6064-b1-ankastre-davlumbaz",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7704330124_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "ADE 6062 S1 Ankastre Duvar Tipi Davlumbaz",
    "price": 18499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-6062-s1-ankastre-davlumbaz",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7704330123_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "ADE 604-1 G Ankastre Duvar Tipi Davlumbaz",
    "price": 12999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-604-1-g-ankastre-davlumbaz",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7704330234_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "ADE 606-2 G Ankastre Duvar Tipi Davlumbaz",
    "price": 18999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-606-2-g-ankastre-davlumbaz",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7704331102_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "ADE 605 S1 Ankastre Duvar Tipi Davlumbaz",
    "price": 10999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-605-s1-ankastre-davlumbaz",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7704331272_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "ADE 9062 S1 Ankastre Duvar Tipi Davlumbaz",
    "price": 31499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-9062-s1-ankastre-davlumbaz",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7705330111_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "ADE 904 S Ankastre Duvar Tipi Davlumbaz",
    "price": 23999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-904-s-ankastre-davlumbaz",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7705330101_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "ADE 9062 B1 Ankastre Duvar Tipi Davlumbaz",
    "price": 32499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/ade-9062-b1-ankastre-davlumbaz",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7705330110_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "ADT 906 I Ankastre Duvar Tipi Davlumbaz",
    "price": 31999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/ankastre-duvar-tipi-davlumbaz/adt-906-i-ankastre-davlumbaz",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7706330102_LO1_20220124_112132.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "OV 302 S Domino Ocak",
    "price": 26499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/domino-ocak/ov-302-s-ankastre-ocak",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7724070105_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "CK110S Kuzine Fırın",
    "price": 175545.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kuzine-firin/ck110s-firin",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7726520201_LO1_20171012_155812.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "CK 100 S Kuzine Fırın",
    "price": 99999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/kuzine-firin/ck-100-s-firin",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7726586415_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "OV 802 ST Vitroseramik Ocak",
    "price": 58099.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/vitroseramik-ocak/ov-802-st-ankastre-ocak",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7756388608_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "DOI 602 S Entegre Davlumbazlı Ocak",
    "price": 98199.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/entegre-davlumbazli-ocak/doi-602-s-ankastre-ocak",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7757180101_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "OI 6022 S İndüksiyonlu Ocak",
    "price": 29999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/induksiyonlu-ocak/oi-6022-s-ankastre-ocak",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7757180110_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "DOI 802 S Entegre Davlumbazlı Ocak",
    "price": 104799.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/entegre-davlumbazli-ocak/doi-802-s-ankastre-ocak",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7757180102_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "OI 603 S İndüksiyonlu Ocak",
    "price": 30099.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/induksiyonlu-ocak/oi-603-s-ankastre-ocak",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7757182146_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "OI 602-1 YS İndüksiyonlu Ocak",
    "price": 34999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/induksiyonlu-ocak/oi-602-1-ys-ankastre-ocak",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7757189027_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "OI 90213 S İndüksiyonlu Ocak",
    "price": 129299.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/induksiyonlu-ocak/oi-90213-s-ankastre-ocak",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7761970110_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "OV 647 TSI Vitroseramik Ocak",
    "price": 64899.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/vitroseramik-ocak/ov-647-tsi-ankastre-ocak",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7762670102_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "OV 645 Vitroseramik Ocak",
    "price": 35999.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/vitroseramik-ocak/ov-645-ankastre-ocak",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7762780103_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "OV 6024 B Vitroseramik Ocak",
    "price": 54499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/vitroseramik-ocak/ov-6024-b-ankastre-ocak",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:24:18Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7762770103_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "OXD T 602 ES Gazlı Cam Tablalı Ocak",
    "price": 32099.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/oxd-t-602-es-ankastre-ocak",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:26:19Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7763570201_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "OCD T 601-1 EHBD Gazlı Cam Tablalı Ocak",
    "price": 10499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-t-601-1-ehbd-ankastre-ocak",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:26:19Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7763580121_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "OCD T 601 ESR Gazlı Cam Tablalı Ocak",
    "price": 10499.0,
    "currency": "TRY",
    "url": "https://www.arcelik.com.tr/gazli-cam-tablali-ocak/ocd-t-601-esr-ankastre-ocak",
-   "read_at": "2026-12-27T08:25:02Z"
+   "read_at": "2026-12-28T15:26:19Z",
+   "image": "https://www.arcelik.com.tr/media/resize/7763580130_MDM2_LOW_1.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "ARÇELİK",
+   "category": "other"
   },
   {
    "title": "STOC 827 B Set Üstü Ocak",
@@ -15214,5 +15342,5 @@
    "category": "other"
   }
  ],
- "pictured": 1035
+ "pictured": 1067
 }
