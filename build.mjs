@@ -6606,6 +6606,23 @@ try {
         for (const row of extra.top) if (shelf.has(catOf.get(row[0]))) rows.set(row[0], row);
       }
     }
+    // A group can name what it is NOT, in its own file, when the word alone is not enough.
+    // "su" is water, and a title that ends in "su" is not: micellar water ends in it, and
+    // one cosmetics row kept appearing on and disappearing from the water shelf between
+    // builds as the category share moved (e33fcb30 had it, 52b51fde and ffc652b9 did not,
+    // and the next build had it again). A rule that reads the same catalogue the same way
+    // every time is the only way the shelf count means anything, so the exclusion is
+    // written down in data/aliases.json rather than left to a dominant-category guess.
+    if (Array.isArray(g.not) && g.not.length) {
+      const nots = g.not.map((w) => FOLD(w)).filter(Boolean);
+      const TITLE_OF = new Map(data.offers.map((o) => [o.id, FOLD(o.title || '')]));
+      let dropped = 0;
+      for (const id of [...rows.keys()]) {
+        const t = TITLE_OF.get(id) || '';
+        if (nots.some((w) => t.includes(w))) { rows.delete(id); dropped++; }
+      }
+      if (dropped) console.log(`shelf ${(g.tr || g.en || []).join('/')}: ${dropped} row(s) removed by the group's own not-list`);
+    }
     if (!rows.size) continue;
     // The shelf the chat reads. Rubi scored a question's words against product names in
     // any category, which is how an Egyptian "عندك ميه؟" came back with a shower gel and a

@@ -52,7 +52,7 @@ export const SOK_CATEGORY_IDS = {
 const RULES = [
   ['pets', ['KEDI MAMASI', 'KÖPEK MAMASI', 'KEDİ', 'KÖPEK', 'KUŞ YEMİ', 'AKVARYUM', 'EVEL DOST']],
   ['baby-kids', ['BEBEK', 'ÇOCUK', 'MAMA', 'BEBEK BEZİ', 'EMZİK', 'BİBERON', 'ISLAK HAVLU']],
-  ['personal-care', ['MASCARA', 'MASKARA', 'EYELINER', 'LIP BALM', 'LIP CARE', 'CONCEALER', 'ROLL ON', 'ROLL-ON', 'BODY MIST', 'DEO SPREY', 'PREZERVATİF', 'VAZELİN', 'BANYO LİFİ', 'YÜZ TAŞI', 'KAĞIT TÖRPÜ', 'TIRNAK MAKASI', 'CIMBIZ', 'SAÇ FIRÇA', 'SAÇ TARAĞI', 'KETEN TAÇ', 'YILBAŞI TACI', 'HİDROFİL PAMUK', 'AĞIZ BAKIM SUYU', 'MAKYAJ TEMİZLEME', 'ERİYEN MASKE', 'SAÇ KÖPÜĞÜ', 'SAÇ YAĞI', 'WAX', 'PUTTY', 'JÖLE',
+  ['personal-care', ['MASCARA', 'MASKARA', 'EYELINER', 'LIP BALM', 'LIP CARE', 'CONCEALER', 'ROLL ON', 'ROLL-ON', 'BODY MIST', 'DEO SPREY', 'PREZERVATİF', 'VAZELİN', 'BANYO LİFİ', 'YÜZ TAŞI', 'KAĞIT TÖRPÜ', 'TIRNAK MAKASI', 'CIMBIZ', 'SAÇ FIRÇA', 'SAÇ TARAĞI', 'KETEN TAÇ', 'YILBAŞI TACI', 'HİDROFİL PAMUK', 'AĞIZ BAKIM SUYU', 'MAKYAJ TEMİZLEME', 'MAKYAJ TEMİZLEYİCİ', 'MİSEL', 'ERİYEN MASKE', 'SAÇ KÖPÜĞÜ', 'SAÇ YAĞI', 'WAX', 'PUTTY', 'JÖLE',
     'ŞAMPUAN', 'DUŞ JELİ', 'DİŞ MACUNU', 'DİŞ FIRÇA', 'PARFÜM', 'DEODORANT', 'TRAŞ', 'JİLET', 'PED ', 'HİJYENİK PED', 'KREM', 'RUJ', 'MASKARA', 'SAÇ BOYASI', 'EL KREMİ', 'YÜZ TEMİZLE', 'GÜNEŞ KREMİ', 'TIRAŞ']],
   ['cleaning', ['ASPEROX', 'KİR VE YAĞ', 'LAVABO', 'FAYANS', 'DETERJAN', 'ÇAMAŞIR SUYU', 'BULAŞIK', 'YUMUŞATICI', 'TEMİZLİK', 'OVMA', 'CAM SİL', 'KİREÇ ÇÖZ', 'YAĞ ÇÖZ', 'ÇAMAŞIR SABUNU', 'BULAŞIK MAKİNESİ TABLET',
     // The bag, not what is printed on it: a lemon-scented rubbish bag is not fruit.
@@ -86,7 +86,7 @@ const STRONG_FOOD = [
 // Kahve" is a beverage, and the wrong category then feeds the related strip, the
 // search ranking and the aisle comparison at once.
 const NON_FOOD = [
-  ['personal-care', ['ŞAMPUAN', 'DİŞ MACUNU', 'DİŞ FIRÇA', 'DİŞ İPİ', 'MASKARA', 'RUJ', 'OJE', 'EYELINER', 'PARFÜM', 'DEODORANT', 'ROLL-ON', 'TIRAŞ', 'JİLET', 'HİJYENİK PED', 'ISLAK HAVLU', 'SAÇ BOYASI', 'SAÇ SPREY', 'SAÇ MASKESİ', 'SAÇ KREMİ', 'SAÇ SERUMU', 'ŞEKİLLENDİRİCİ', 'FÖN SÜTÜ', 'YÜZ TEMİZLEME', 'YÜZ TONİK', 'YÜZ KREMİ', 'BB KREM', 'EL KREMİ', 'GÜNEŞ KREMİ', 'VÜCUT LOSYON', 'EL LOSYON', 'BODY MIST', 'VÜCUT MIST', 'DUŞ JELİ', 'SABUN', 'GÖZ ALICI', 'PALETTE GÖZ', 'TONİK', 'SERUM', 'MASKARA', 'KAPATICI', 'ALLIK', 'FONDÖTEN', 'KOLAJEN KREM']],
+  ['personal-care', ['ŞAMPUAN', 'DİŞ MACUNU', 'DİŞ FIRÇA', 'DİŞ İPİ', 'MASKARA', 'RUJ', 'OJE', 'EYELINER', 'PARFÜM', 'DEODORANT', 'ROLL-ON', 'TIRAŞ', 'JİLET', 'HİJYENİK PED', 'ISLAK HAVLU', 'SAÇ BOYASI', 'SAÇ SPREY', 'SAÇ MASKESİ', 'SAÇ KREMİ', 'SAÇ SERUMU', 'ŞEKİLLENDİRİCİ', 'FÖN SÜTÜ', 'YÜZ TEMİZLEME', 'MAKYAJ TEMİZLEYİCİ', 'MİSEL', 'YÜZ TONİK', 'YÜZ KREMİ', 'BB KREM', 'EL KREMİ', 'GÜNEŞ KREMİ', 'VÜCUT LOSYON', 'EL LOSYON', 'BODY MIST', 'VÜCUT MIST', 'DUŞ JELİ', 'SABUN', 'GÖZ ALICI', 'PALETTE GÖZ', 'TONİK', 'SERUM', 'MASKARA', 'KAPATICI', 'ALLIK', 'FONDÖTEN', 'KOLAJEN KREM']],
   ['cleaning', ['DETERJAN', 'ÇAMAŞIR SUYU', 'BULAŞIK TABLET', 'YUMUŞATICI', 'OVMA KREMİ', 'KİREÇ ÇÖZÜCÜ', 'YAĞ ÇÖZÜCÜ', 'CAM TEMİZLEYİCİ', 'YÜZEY TEMİZLEYİCİ']],
   ['paper', ['PİŞİRME KAĞIDI', 'KAĞIT MENDİL', 'TUVALET KAĞIDI', 'KAĞIT HAVLU', 'PEÇETE', 'RULO KAĞIT']],
   ['home-living', ['RAF DÜZENLEYİCİ', 'KESME TAHTASI', 'ÇAMAŞIR SEPETİ', 'KURUTMALIK', 'KUPA', 'SÜRAHİ', 'VAZO', 'ÇARŞAF', 'PASPAS', 'MEZURA', 'SIRT ÇANTASI', 'ŞEMSİYE', 'TENCERE', 'TAVA ', 'FİNCAN', 'BARDAK', 'TABAK', 'ÇATAL', 'KAŞIK', 'BIÇAK SETİ', 'SAKLAMA KABI', 'NEVRESİM', 'BATTANİYE', 'HALI', 'AMPUL', 'SÜPÜRGE', ' ÜTÜ ']],
