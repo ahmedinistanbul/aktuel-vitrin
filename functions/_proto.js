@@ -514,7 +514,7 @@ export async function protoCategory(request, env, slug, lang, pageNo, plain) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(name)} \u2014 ${esc((ui.brand && ui.brand[lang]) || 'Akt\u00fcel Vitrin')}</title>
 <meta name="description" content="${esc(name)} \u00b7 ${total} ${esc(t.offers)}">
-<meta name="robots" content="index,follow">
+<meta name="robots" content="${page > 1 ? 'noindex,follow' : 'index,follow'}">
 <link rel="canonical" href="${esc(canonical)}">
 ${alts}
 <link rel="stylesheet" href="${esc(cssHref)}">
@@ -649,7 +649,7 @@ export async function protoList(request, env, lang, pageNo, plain) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(name)} \u2014 ${esc((ui.brand && ui.brand[lang]) || 'Akt\u00fcel Vitrin')}</title>
 <meta name="description" content="${esc(name)} \u00b7 ${total} ${esc(t.offers)}">
-<meta name="robots" content="index,follow">
+<meta name="robots" content="${page > 1 ? 'noindex,follow' : 'index,follow'}">
 <link rel="canonical" href="${esc(canonical)}">
 ${alts}
 <link rel="stylesheet" href="${esc(cssHref)}">
@@ -807,7 +807,7 @@ export async function protoStore(request, env, storeId, lang, pageNo, plain) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(name)} \u2014 ${esc((ui.brand && ui.brand[lang]) || 'Akt\u00fcel Vitrin')}</title>
 <meta name="description" content="${esc(name)} \u00b7 ${total} ${esc(t.offers)}">
-<meta name="robots" content="index,follow">
+<meta name="robots" content="${page > 1 ? 'noindex,follow' : 'index,follow'}">
 <link rel="canonical" href="${esc(canonical)}">
 ${alts}
 <link rel="stylesheet" href="${esc(cssHref)}">
@@ -962,7 +962,7 @@ export async function protoBrand(request, env, slug, lang, pageNo, plain) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(name)} \u2014 ${esc((ui.brand && ui.brand[lang]) || 'Akt\u00fcel Vitrin')}</title>
 <meta name="description" content="${esc(name)} \u00b7 ${total} ${esc(t.offers)}">
-<meta name="robots" content="index,follow">
+<meta name="robots" content="${page > 1 ? 'noindex,follow' : 'index,follow'}">
 <link rel="canonical" href="${esc(canonical)}">
 ${alts}
 <link rel="stylesheet" href="${esc(cssHref)}">
