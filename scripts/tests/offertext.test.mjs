@@ -1,7 +1,7 @@
 // The offer text is built from fields we hold, and a missing field means a missing
 // sentence - never an invented one. These checks pin both halves.
 import { readFileSync } from 'node:fs';
-import { offerText, offerSentences, TEXTLANGS, UNIT_NAME, unitLabel } from '../../pipeline/offertext.mjs';
+import { offerText, offerSentences, TEXTLANGS, UNIT_NAME, unitLabel, SIZE_WORD, sizeLabel } from '../../pipeline/offertext.mjs';
 import { sameLineKey } from '../../scripts/unitprice.mjs';
 
 let failures = 0;
@@ -232,5 +232,24 @@ const protoTable = (protoSrc.match(/const UNIT_NAME = \{([\s\S]*?)\n\};/) || [''
 for (const lang of TEXTLANGS) {
   const row = (protoTable.match(new RegExp(lang + ': \\{[^}]*\\}')) || [''])[0];
   for (const u of UNITS) ok(row.includes(`'${u}': '${UNIT_NAME[lang][u]}'`), `the edge agrees on ${lang}/${u}`);
+}
+console.log(`offertext: ${checks - failures} checks passed`);
+
+// ---- the pack size a chain prints -----------------------------------------------
+// "40 Adet" in an Arabic facts row is the store's word on the reader's page. The number is
+// the published fact and never changes; only the word does, and Turkish keeps its own.
+ok(sizeLabel('ar', '40 Adet') === '40 قطعة', 'Arabic says 40 qit3a');
+ok(sizeLabel('en', '40 Adet') === '40 pcs', 'English says 40 pcs');
+ok(sizeLabel('tr', '40 Adet') === '40 Adet', 'Turkish keeps 40 Adet');
+ok(sizeLabel('ar', '1 Kg') === '1 كيلو', 'Arabic says 1 kilo');
+ok(sizeLabel('ru', '6 Paket') === '6 уп.', 'Russian names the pack');
+ok(sizeLabel('en', '') === '', 'no size, no label');
+{
+  const src = readFileSync(new URL('../../functions/_proto.js', import.meta.url), 'utf8');
+  const blk = (src.match(/const SIZE_WORD = \{([\s\S]*?)\n\};/) || ['', ''])[1].replace(/\n/g, ' ');
+  for (const lang of TEXTLANGS) {
+    const row = (blk.match(new RegExp(lang + ': \\{[^}]*\\}')) || [''])[0];
+    for (const w of ['adet', 'paket', 'kg', 'gr', 'lt']) ok(row.includes(w + ": '" + SIZE_WORD[lang][w] + "'"), 'the edge agrees on the size word ' + lang + '/' + w);
+  }
 }
 console.log(`offertext: ${checks - failures} checks passed`);
