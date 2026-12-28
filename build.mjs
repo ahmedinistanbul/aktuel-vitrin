@@ -5625,47 +5625,47 @@ const STORE_CAT = {
   tr: {
     h1: (n) => `${n} aktüel — bu haftanın fırsatları`,
     title: (n, c) => `${n} aktüel katalog — ${c} ürünün fiyatı | Oferta`,
-    desc: (n, c, d) => `${n} aktüel kataloğundaki ${c} ürünün fiyatı, indirim oranı ve birim fiyatı. ` + (d ? `Katalog ${d} tarihinde okundu; fiyat o an rafta görünen fiyattır.` : 'Fiyat, kataloğun okunduğu andaki raf fiyatıdır.'),
+    desc: (n, c, d, plain) => (plain ? `${n} kataloğundaki ${c} ürünün fiyatı ve birim fiyatı; katalog indirim oranı yayınlamıyor. ` : `${n} aktüel kataloğundaki ${c} ürünün fiyatı, indirim oranı ve birim fiyatı. `) + (d ? `Katalog ${d} tarihinde okundu; fiyat o an rafta görünen fiyattır.` : 'Fiyat, kataloğun okunduğu andaki raf fiyatıdır.'),
   },
   en: {
     h1: (n) => `${n} weekly catalogue — this week's deals`,
     title: (n, c) => `${n} weekly catalogue — ${c} products priced | Oferta`,
-    desc: (n, c, d) => `Price, discount and unit price for ${c} products in ${n}'s weekly catalogue` + (d ? `, read on ${d}` : '') + `. The price is what the shelf showed when we read it.`,
+    desc: (n, c, d, plain) => (plain ? `Price and unit price for ${c} products in ${n}'s catalogue; it publishes no discount rate` : `Price, discount and unit price for ${c} products in ${n}'s weekly catalogue`) + (d ? `, read on ${d}` : '') + `. The price is what the shelf showed when we read it.`,
   },
   ar: {
     h1: (n) => `كتالوج ${n} الأسبوعي — عروض هذا الأسبوع`,
     title: (n, c) => `كتالوج ${n} الأسبوعي — ${c} منتجاً بسعرها | Oferta`,
-    desc: (n, c, d) => `سعر ${c} منتجاً من كتالوج ${n} الأسبوعي مع نسبة الخصم وسعر الوحدة` + (d ? `، مقروءة في ${d}` : '') + `. السعر هو ما كان على الرف وقت القراءة.`,
+    desc: (n, c, d, plain) => (plain ? `سعر ${c} منتجاً من كتالوج ${n} مع سعر الوحدة؛ الكتالوج لا ينشر نسبة خصم` : `سعر ${c} منتجاً من كتالوج ${n} الأسبوعي مع نسبة الخصم وسعر الوحدة`) + (d ? `، مقروءة في ${d}` : '') + `. السعر هو ما كان على الرف وقت القراءة.`,
   },
   ru: {
     h1: (n) => `Каталог ${n} на этой неделе — акции недели`,
     title: (n, c) => `Каталог ${n} на этой неделе — цены ${c} товаров | Oferta`,
-    desc: (n, c, d) => `Цены, скидки и цена за единицу для ${c} товаров из каталога ${n}` + (d ? `, прочитано ${d}` : '') + `. Цена та, что была на полке в момент чтения.`,
+    desc: (n, c, d, plain) => (plain ? `Цены и цена за единицу для ${c} товаров из каталога ${n}; скидок каталог не публикует` : `Цены, скидки и цена за единицу для ${c} товаров из каталога ${n}`) + (d ? `, прочитано ${d}` : '') + `. Цена та, что была на полке в момент чтения.`,
   },
   de: {
     h1: (n) => `${n}: Wochenkatalog — die Angebote dieser Woche`,
     title: (n, c) => `${n} Wochenkatalog — ${c} Produkte mit Preis | Oferta`,
-    desc: (n, c, d) => `Preis, Rabatt und Grundpreis für ${c} Produkte aus dem Wochenkatalog von ${n}` + (d ? `, gelesen am ${d}` : '') + `. Der Preis ist der, den das Regal beim Lesen zeigte.`,
+    desc: (n, c, d, plain) => (plain ? `Preis und Grundpreis für ${c} Produkte aus dem Katalog von ${n}; einen Rabatt weist der Katalog nicht aus` : `Preis, Rabatt und Grundpreis für ${c} Produkte aus dem Wochenkatalog von ${n}`) + (d ? `, gelesen am ${d}` : '') + `. Der Preis ist der, den das Regal beim Lesen zeigte.`,
   },
   fr: {
     h1: (n) => `${n} : catalogue de la semaine — les promos`,
     title: (n, c) => `Catalogue ${n} de la semaine — ${c} produits avec prix | Oferta`,
-    desc: (n, c, d) => `Prix, remise et prix au kilo ou au litre pour ${c} produits du catalogue de la semaine de ${n}` + (d ? `, lu le ${d}` : '') + `. Le prix est celui affiché en rayon au moment de la lecture.`,
+    desc: (n, c, d, plain) => (plain ? `Prix et prix au kilo ou au litre pour ${c} produits du catalogue de ${n} ; le catalogue n’affiche pas de remise` : `Prix, remise et prix au kilo ou au litre pour ${c} produits du catalogue de la semaine de ${n}`) + (d ? `, lu le ${d}` : '') + `. Le prix est celui affiché en rayon au moment de la lecture.`,
   },
   es: {
     h1: (n) => `${n}: catálogo de la semana — las ofertas`,
     title: (n, c) => `Catálogo de ${n} de la semana — ${c} productos con precio | Oferta`,
-    desc: (n, c, d) => `Precio, descuento y precio por unidad de ${c} productos del catálogo semanal de ${n}` + (d ? `, leído el ${d}` : '') + `. El precio es el que mostraba la estantería al leerlo.`,
+    desc: (n, c, d, plain) => (plain ? `Precio y precio por unidad de ${c} productos del catálogo de ${n}; el catálogo no publica descuento` : `Precio, descuento y precio por unidad de ${c} productos del catálogo semanal de ${n}`) + (d ? `, leído el ${d}` : '') + `. El precio es el que mostraba la estantería al leerlo.`,
   },
   fa: {
     h1: (n) => `کاتالوگ هفتگی ${n} — پیشنهادهای این هفته`,
     title: (n, c) => `کاتالوگ هفتگی ${n} — قیمت ${c} محصول | Oferta`,
-    desc: (n, c, d) => `قیمت، درصد تخفیف و قیمت واحد ${c} محصول از کاتالوگ هفتگی ${n}` + (d ? `، خوانده‌شده در ${d}` : '') + `. قیمت همان است که هنگام خواندن روی قفسه بود.`,
+    desc: (n, c, d, plain) => (plain ? `قیمت و قیمت واحد ${c} محصول از کاتالوگ ${n}؛ کاتالوگ درصد تخفیف منتشر نمی‌کند` : `قیمت، درصد تخفیف و قیمت واحد ${c} محصول از کاتالوگ هفتگی ${n}`) + (d ? `، خوانده‌شده در ${d}` : '') + `. قیمت همان است که هنگام خواندن روی قفسه بود.`,
   },
   ur: {
     h1: (n) => `${n} کا ہفتہ وار کیٹلاگ — اس ہفتے کی آفرز`,
     title: (n, c) => `${n} کا ہفتہ وار کیٹلاگ — ${c} مصنوعات کی قیمت | Oferta`,
-    desc: (n, c, d) => `${n} کے ہفتہ وار کیٹلاگ کی ${c} مصنوعات کی قیمت، رعایت اور فی یونٹ قیمت` + (d ? `، ${d} کو پڑھی گئی` : '') + `۔ قیمت وہی ہے جو پڑھتے وقت شیلف پر تھی۔`,
+    desc: (n, c, d, plain) => (plain ? `${n} کے کیٹلاگ کی ${c} مصنوعات کی قیمت اور فی یونٹ قیمت؛ کیٹلاگ رعایت جاری نہیں کرتا` : `${n} کے ہفتہ وار کیٹلاگ کی ${c} مصنوعات کی قیمت، رعایت اور فی یونٹ قیمت`) + (d ? `، ${d} کو پڑھی گئی` : '') + `۔ قیمت وہی ہے جو پڑھتے وقت شیلف پر تھی۔`,
   },
 };
 
@@ -6024,8 +6024,11 @@ for (const lang of LANGS) {
         desc = `${lead} ${countTR(nStore)} ${countWord}.`.slice(0, 300);
       } else {
         const sc = STORE_CAT[lang] || STORE_CAT.en;
+        // A store that publishes no old price gets a sentence that promises none: the
+        // count of its own reduced rows is the answer, not the chain's reputation.
+        const storeReduced = data.offers.filter((o) => o.store === s.id && Number(o.old_price) > Number(o.price)).length;
         title = sc.title(s.name, countTR(nStore));
-        desc = sc.desc(s.name, countTR(nStore), readDay).slice(0, 300);
+        desc = sc.desc(s.name, countTR(nStore), readDay, storeReduced === 0).slice(0, 300);
       }
     } else if (route.kind === 'cat') {
       const c = CAT_BY_SLUG[route.slug];
