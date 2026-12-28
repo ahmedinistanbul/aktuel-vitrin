@@ -1459,13 +1459,13 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
   };
   if (coveredQ) {
     for (const id of ids) add(shortlist.find((o) => o.id === id));
-    // The group's own cheapest three are always in a list answer. The model names the
+    // The group's own cheapest five are always in a list answer. The model names the
     // ids it wrote its sentence about, and asked «عندك خبز؟» it named four imported
     // loaves and left out the 20 ₺ ekmek: true, ordered right, and no use to a shopper
     // who asked whether there is bread. What it named, plus the cheapest three of the
     // same matched group, then one price order over the union. A comparison is not a
     // list: it keeps the two products the shopper asked about and nothing else.
-    if (!compare) shortlist.slice().sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0)).slice(0, 3).forEach(add);
+    if (!compare) shortlist.slice().sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0)).slice(0, 5).forEach(add);
     // The model named no ids but did not deny the question: show the best real
     // matches it was given, never a discount-ordered filler.
     if (!pick.length) shortlist.slice(0, 3).forEach(add);
