@@ -20,11 +20,24 @@ on:
   # pipeline runs these same tests over that data before it builds.
   push:
     branches: [main]
+    paths-ignore:
+      # The bot's catalogue, run-log and budget commits are data: the pipeline runs these
+      # same tests over that data before it builds. Ignoring them at the trigger is what
+      # stops them starting a run that only cancels someone else's.
+      - 'data/**'
   workflow_dispatch:
 
+# A push to main must finish its check. cancel-in-progress cancelled every run that
+# mattered: the bot commits data to main continuously, the bot's commits are skipped at
+# the JOB level (if: github.actor != 'aktuel-vitrin-bot') rather than at the trigger, so
+# each bot push started a run in this same group and killed the run that was actually
+# testing the code. Measured 28 Dec: ci 52344178836 on 641f64f, 52344175543 on 3aaef28,
+# 52342560113 on 67641a6 and 52342478324 on b776562 were all cancelled, so no commit had
+# been checked since b776562. A data push no longer starts a run at all, and a code run
+# is never cancelled by the next push.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   test:
@@ -99,6 +112,12 @@ jobs:
       # fields and the store's old price was not one of them.
       - name: Search card tests
         run: node scripts/tests/searchcard.test.mjs
+
+      # A committed JSON file that does not parse turns its reader into a silent no-op:
+      # data/file-budget.json reached main in b51ab4e with its conflict markers and the
+      # file stop line stopped being checked for every build after it.
+      - name: Committed JSON parses
+        run: node scripts/tests/jsonvalid.test.mjs
 
       # A page must never name a picture the build did not write: the asset-gate fails the
       # run for it, and a card with a missing image is broken either way.
