@@ -1637,7 +1637,16 @@ const PIPELINE_RUNS = (() => {
   return out;
 })();
 const BLOCKED_CHAINS = () => blockedChains({ offers: data.offers, chains: CHAINS_CFG, runs: PIPELINE_RUNS });
+// The stores that have at least one offer. Built once and reused: HEAD_NAV, the store
+// chips and the page header all ask for it, three and a half times on every page, and
+// each answer used to walk the whole catalogue (28,480 rows on 28 Dec, 203 million rows
+// per 2,000 pages, 37 percent of the page phase's time). data.offers is fixed before the
+// first page is written - it is replaced once, above, and filtered once, before the page
+// loop - so the answer cannot change inside a build. If a later change starts mutating
+// data.offers after the first page, this cache has to be dropped at that point.
+let __activeStores = null;
 const ACTIVE_STORES = () => {
+  if (__activeStores) return __activeStores;
   const seen = new Set();
   const out = [];
   for (const o of data.offers) {
@@ -1648,6 +1657,7 @@ const ACTIVE_STORES = () => {
     const cfg = CHAINS_CFG[o.store] || {};
     out.push(storeMeta(o.store));
   }
+  __activeStores = out;
   return out;
 };
 // How many offers each chain has right now. Built once and reused: HEAD_NAV runs for

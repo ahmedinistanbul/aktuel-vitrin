@@ -131,6 +131,10 @@ jobs:
       - name: Manufacturer list price tests
         run: node scripts/tests/listprice.test.mjs
 
+      # The page phase spent 37 percent of its time rebuilding one list on every page.
+      - name: Store cache tests
+        run: node scripts/tests/storecache.test.mjs
+
       # A run that fails must be able to say why: a const arrow declared below the
       # failure path threw "Cannot access 'kvPut' before initialization" and turned one
       # failure into two.
