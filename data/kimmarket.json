@@ -1,782 +1,194 @@
 {
  "chain": "kimmarket",
- "source_url": "https://www.kimmarket.com/kurumsal/insert-detay-10-22-aralik-i-marmara-353.html",
- "catalog": "10-20 Aralık 2026 - Marmara",
- "read_at": "2026-12-21T17:00:37Z",
+ "source_url": "https://www.kimmarket.com/kurumsal/insert-detay-26-31-aralik-i-marmara-357.html",
+ "catalog": "26-31 Aralık - Marmara",
+ "read_at": "2026-12-28T04:24:31Z",
  "method": "pdf-text",
  "read_by": "two independent PDF text readers (PyMuPDF spans, poppler -bbox-layout)",
  "stats": {
-  "pages": 8,
-  "read_a": 109,
-  "read_b": 109,
-  "agreed": 109,
+  "pages": 2,
+  "read_a": 25,
+  "read_b": 25,
+  "agreed": 25,
   "only_a": 0,
   "only_b": 0
  },
- "count": 109,
+ "count": 25,
  "items": [
   {
-   "title": "Dana Kuşbaşı kg.",
-   "price": 675.0,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Familia Tuvalet Kağıdı 40’lı",
-   "price": 299.99,
-   "old_price": 439.99,
-   "page": 1,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Dana Tranç kg.",
-   "price": 775.0,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Piliç Bonfile kg.",
-   "price": 199.99,
-   "old_price": 249.99,
-   "page": 1,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Dana Sarma kg.",
-   "price": 625.0,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Onur Klasik Beyaz Peynir 500 gr.",
-   "price": 225.0,
-   "old_price": 299.99,
-   "page": 1,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Torku Tost Peyniri 600 gr.",
-   "price": 269.99,
-   "old_price": 349.5,
-   "page": 1,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Sütaş Yoğurt Yarım Yağlı 3 kg.",
-   "price": 179.99,
-   "old_price": 219.5,
-   "page": 1,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "İçim Süt Yarım Yağlı 1000 ml.",
-   "price": 49.99,
-   "old_price": 59.99,
-   "page": 1,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Kimin Osmancık Pirinç 2000 gr.",
-   "price": 179.99,
-   "old_price": 215.0,
-   "page": 1,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Kimi Bulaşık Deterjanı 4 kg.",
-   "price": 170.0,
-   "old_price": null,
-   "page": 1,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Biryağ Ayçiçek Yağı 5 lt.",
+   "title": "Tahsildaroğlu Klasik Beyaz Peynir kg.",
    "price": 499.99,
-   "old_price": 580.0,
+   "old_price": 595.0,
    "page": 1,
-   "read_at": "2026-12-21T17:00:37Z"
+   "read_at": "2026-12-28T04:24:31Z"
   },
   {
-   "title": "Kaytürk Kavurma 100 gr.",
-   "price": 159.99,
-   "old_price": 199.99,
-   "page": 2,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Banvit Salam 750 gr.",
-   "price": 89.99,
-   "old_price": 119.99,
-   "page": 2,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Ahmet İpek Dana Sucuk Fermente 400 gr.",
-   "price": 299.99,
-   "old_price": 399.99,
-   "page": 2,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Pınar Aç Bitir Hindi Salam XL 60 gr.",
-   "price": 39.99,
-   "old_price": 49.99,
-   "page": 2,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Pınar Aç Bitir Hindi Füme 60 gr.",
-   "price": 44.99,
-   "old_price": 55.99,
-   "page": 2,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Beşler Kokteyl Sosis 400 gr.",
-   "price": 99.99,
-   "old_price": 119.99,
-   "page": 2,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Piliç Baget kg.",
-   "price": 99.99,
-   "old_price": 129.99,
-   "page": 2,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Kaytürk Dilimli Pastırma 100 gr.",
-   "price": 199.99,
-   "old_price": 249.99,
-   "page": 2,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Kaytürk Dana Döner 200 gr.",
-   "price": 149.99,
-   "old_price": 199.99,
-   "page": 2,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Pınar PiliçUzun Sosis 4 60 gr.",
-   "price": 69.99,
-   "old_price": 84.99,
-   "page": 2,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Pınar Doyum Hindi Salam 700 gr.",
-   "price": 239.99,
-   "old_price": 289.99,
-   "page": 2,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Banvit Nuget / Şinitsel 700 gr.",
-   "price": 149.99,
-   "old_price": 199.99,
-   "page": 2,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Zeytin Siyah Özel K.B:231-260  kg.",
-   "price": 375.0,
-   "old_price": 450.0,
-   "page": 3,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Canpetek Çiçek Balı 85 0 gr.",
-   "price": 299.0,
-   "old_price": 400.0,
-   "page": 3,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Seyidoğlu Pekmez 1300 gr. Tahin 1000 gr.",
-   "price": 225.0,
-   "old_price": 349.99,
-   "page": 3,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Gürsüt Tel Peyniri 500 gr.",
-   "price": 249.99,
-   "old_price": 299.99,
-   "page": 3,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Pınar Labne 400 gr.",
-   "price": 149.99,
-   "old_price": 174.99,
-   "page": 3,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Marmarabirlik Sepet Siyah (381-410) 400 gr.",
-   "price": 99.99,
-   "old_price": 129.99,
-   "page": 3,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Marmarabirlik Yeşil Zeytin Izgara 350 gr.",
-   "price": 159.99,
-   "old_price": 199.99,
-   "page": 3,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Sana Paket Margarin 6x250 gr.",
-   "price": 199.99,
-   "old_price": 299.99,
-   "page": 3,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Tikveşli Krema %18 Yağlı 200 ml.",
-   "price": 54.5,
-   "old_price": 69.5,
-   "page": 3,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Ülker Çokokrem 650 gr.",
-   "price": 169.99,
-   "old_price": 213.0,
-   "page": 3,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Seyidoğlu Helva Sade/ Kakao 350 gr.",
-   "price": 74.99,
-   "old_price": 99.99,
-   "page": 3,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Seğmen Reçel Çşt. 380 gr. (Vişne Hariç)",
+   "title": "Mehmet Efendi Türk Kahvesi 100 gr.",
    "price": 79.99,
-   "old_price": 99.99,
-   "page": 3,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Nevzat Kurbiye Çşt. 300 gr.",
-   "price": 99.99,
-   "old_price": 119.99,
-   "page": 3,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Untad Lavaş Çşt. 560 gr.",
-   "price": 119.99,
-   "old_price": 149.99,
-   "page": 3,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Kınalı Klasik Beyaz Peynir kg.",
-   "price": 450.0,
-   "old_price": 530.0,
-   "page": 3,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Tukaş Rendelenmiş Domates 700 gr.",
-   "price": 54.99,
-   "old_price": 64.99,
-   "page": 4,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Eriş Un 5 kg",
-   "price": 169.99,
-   "old_price": 190.0,
-   "page": 4,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "SuperFresh Ton Balığı Klasik 3x140 gr.",
-   "price": 249.99,
-   "old_price": 369.99,
-   "page": 4,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Melis Biber Turşu Çşt.",
-   "price": 89.99,
-   "old_price": 105.0,
-   "page": 4,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Kim’in Basmati Pirinç 1000 gr.",
-   "price": 159.99,
-   "old_price": 185.0,
-   "page": 4,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Kim’in Kırmızı Mercimek 2000 gr.",
-   "price": 199.99,
-   "old_price": 260.0,
-   "page": 4,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Kim’in Toz Şeker 5000 gr.",
-   "price": 239.99,
-   "old_price": 259.99,
-   "page": 4,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Kim’in Yeşil Mercimek 1000 gr.",
-   "price": 69.99,
-   "old_price": 80.0,
-   "page": 4,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Kim’in Kornişon Turşu 350 gr.",
-   "price": 69.99,
-   "old_price": 89.99,
-   "page": 4,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Tat Domates Salçası 830 gr.",
-   "price": 69.99,
-   "old_price": 89.99,
-   "page": 4,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Komili Yumuşak Ege Sızma 3 lt.",
-   "price": 899.99,
-   "old_price": null,
-   "page": 4,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Arbella Makarna Çşt. 500 gr.",
-   "price": 22.99,
-   "old_price": 35.0,
-   "page": 4,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Öncü Domates Salçası Pet 1650 gr.",
-   "price": 199.99,
-   "old_price": 239.99,
-   "page": 4,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Hasata Gönen Baldo Pirinç 2000 gr.",
-   "price": 199.99,
-   "old_price": 329.99,
-   "page": 4,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Hasata Derinkuyu Kuru Fasulye 1000 gr.",
-   "price": 159.99,
-   "old_price": 195.0,
-   "page": 4,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Duru Bulgur 1000 gr.",
-   "price": 64.99,
-   "old_price": 75.0,
-   "page": 4,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Sosi Limon Suyu 500 ml.",
-   "price": 49.99,
-   "old_price": 59.99,
-   "page": 5,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Dudomi Kore Usulü Körili 5’li",
-   "price": 69.99,
-   "old_price": 84.5,
-   "page": 5,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Calve Ketçap 600 gr. + Light Mayonez 540 gr.",
-   "price": 179.99,
-   "old_price": 280.0,
-   "page": 5,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Tamek Garnitür 550 gr.",
-   "price": 59.99,
-   "old_price": 89.99,
-   "page": 5,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Bizim Çorba Çeşitleri 65 gr.",
-   "price": 34.99,
-   "old_price": 43.99,
-   "page": 5,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Muhlamacı Mısır Unu 1000 gr.",
-   "price": 75.0,
-   "old_price": 85.0,
-   "page": 5,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Tukaş Közlenmiş Biber 680 gr.",
-   "price": 99.99,
-   "old_price": 140.0,
-   "page": 5,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Burcu Közlenmiş Patlıcan 540 gr.",
-   "price": 69.99,
-   "old_price": 79.99,
-   "page": 5,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Bizim Bulyon Çeşitleri 120 gr.",
-   "price": 39.99,
-   "old_price": 55.99,
-   "page": 5,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Sosi %100 Nar Ekşisi 470 gr.",
-   "price": 119.0,
-   "old_price": 150.0,
-   "page": 5,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Heinz Makarna Sos Çeşitleri",
-   "price": 129.0,
-   "old_price": 169.99,
-   "page": 5,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Kim’in Ihlamur 30 gr.",
-   "price": 90.0,
-   "old_price": null,
-   "page": 6,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Tchibo Filtre Kahve Gold 250 gr",
-   "price": 275.0,
-   "old_price": 380.0,
-   "page": 6,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Lipton Ice Tea Çşt. 2 lt.",
-   "price": 69.99,
-   "old_price": 90.0,
-   "page": 6,
-   "read_at": "2026-12-21T17:00:37Z"
+   "old_price": 110.0,
+   "page": 1,
+   "read_at": "2026-12-28T04:24:31Z"
   },
   {
    "title": "Coca-Cola 2 lt.",
    "price": 69.99,
    "old_price": 90.0,
-   "page": 6,
-   "read_at": "2026-12-21T17:00:37Z"
+   "page": 1,
+   "read_at": "2026-12-28T04:24:31Z"
   },
   {
-   "title": "Lipton Yellow Label /Earl Grey Demlik Poşet Pouch 120’li 384 gr.",
+   "title": "Nutella Fındık Kreması 750 gr.",
    "price": 249.99,
-   "old_price": 389.99,
-   "page": 6,
-   "read_at": "2026-12-21T17:00:37Z"
+   "old_price": 314.99,
+   "page": 1,
+   "read_at": "2026-12-28T04:24:31Z"
   },
   {
-   "title": "Doğuş Karadeniz Siyah Çay 1000 gr.",
-   "price": 329.99,
+   "title": "Doğuş Karadeniz Siyah Çay 1000ml.",
+   "price": 299.99,
    "old_price": 400.0,
-   "page": 6,
-   "read_at": "2026-12-21T17:00:37Z"
+   "page": 1,
+   "read_at": "2026-12-28T04:24:31Z"
   },
   {
-   "title": "Doğuş Black Label&amp; Early Grey Bardak Poşet 25+25’li",
-   "price": 129.99,
+   "title": "Beşler Gold Fermente Dana Sucuk 300 gr.",
+   "price": 249.99,
+   "old_price": 329.99,
+   "page": 1,
+   "read_at": "2026-12-28T04:24:31Z"
+  },
+  {
+   "title": "Redbull Enerji İçeçeği Çşt. 250 ml.",
+   "price": 59.99,
+   "old_price": 80.0,
+   "page": 2,
+   "read_at": "2026-12-28T04:24:31Z"
+  },
+  {
+   "title": "Milka Tablet  Çikolata Çşt.",
+   "price": 79.99,
+   "old_price": 189.99,
+   "page": 2,
+   "read_at": "2026-12-28T04:24:31Z"
+  },
+  {
+   "title": "Master Potato 2’li Ekşi Krema &amp; Orijinal Cips 220 gr.",
+   "price": 125.0,
+   "old_price": 160.0,
+   "page": 2,
+   "read_at": "2026-12-28T04:24:31Z"
+  },
+  {
+   "title": "Sütaş Süt Y. Yağlı 1 lt.",
+   "price": 49.99,
+   "old_price": 65.0,
+   "page": 2,
+   "read_at": "2026-12-28T04:24:31Z"
+  },
+  {
+   "title": "Dalan Sıvı Sabun Çşt. 3000 ml.",
+   "price": 99.99,
    "old_price": 149.99,
-   "page": 6,
-   "read_at": "2026-12-21T17:00:37Z"
+   "page": 2,
+   "read_at": "2026-12-28T04:24:31Z"
   },
   {
-   "title": "Hatır Türk Kahvesi 100 gr.",
-   "price": 69.99,
-   "old_price": 79.99,
-   "page": 6,
-   "read_at": "2026-12-21T17:00:37Z"
+   "title": "Fairy Yüzey Mendili 100’lü",
+   "price": 99.99,
+   "old_price": 149.99,
+   "page": 2,
+   "read_at": "2026-12-28T04:24:31Z"
   },
   {
-   "title": "Kahve Dünyası 3’ü 1 &amp; 2’si 1 Arada Klasik 8’li",
-   "price": 59.99,
-   "old_price": 70.0,
-   "page": 6,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Jacobs Gold Eko 100 gr.",
+   "title": "Bingo Tablet Kapsül Pro 36 ‘lı",
    "price": 199.99,
-   "old_price": 400.0,
-   "page": 6,
-   "read_at": "2026-12-21T17:00:37Z"
+   "old_price": 349.99,
+   "page": 2,
+   "read_at": "2026-12-28T04:24:31Z"
   },
   {
-   "title": "Juss Meyve Suyu Çeşitleri 1 lt.",
-   "price": 39.99,
-   "old_price": 50.0,
-   "page": 6,
-   "read_at": "2026-12-21T17:00:37Z"
+   "title": "Elidor Şampuan Çşt. 400 ml.",
+   "price": 99.99,
+   "old_price": 200.0,
+   "page": 2,
+   "read_at": "2026-12-28T04:24:31Z"
   },
   {
-   "title": "Uludağ Gazoz Az Kalorili Çşt. 1,5 lt.",
-   "price": 59.99,
-   "old_price": 70.0,
-   "page": 6,
-   "read_at": "2026-12-21T17:00:37Z"
+   "title": "Can Taze Kaşar Peyniri 600 gr.",
+   "price": 249.99,
+   "old_price": 310.0,
+   "page": 2,
+   "read_at": "2026-12-28T04:24:31Z"
   },
   {
-   "title": "Ülker Halley 7’li 210 gr.",
-   "price": 69.99,
-   "old_price": 95.0,
-   "page": 6,
-   "read_at": "2026-12-21T17:00:37Z"
+   "title": "Tat Ketçap 650 + Mayonez 560 gr.",
+   "price": 139.99,
+   "old_price": 249.99,
+   "page": 2,
+   "read_at": "2026-12-28T04:24:31Z"
   },
   {
-   "title": "Ülker Çikolatalı Gofret 36 gr.",
-   "price": 14.5,
-   "old_price": 18.0,
-   "page": 6,
-   "read_at": "2026-12-21T17:00:37Z"
+   "title": "İçim Yoğurt Tam Yağlı 2000gr.",
+   "price": 149.5,
+   "old_price": 209.5,
+   "page": 2,
+   "read_at": "2026-12-28T04:24:31Z"
   },
   {
-   "title": "Sırma Meyveli Soda 6x200 ml.",
-   "price": 74.99,
-   "old_price": 88.99,
-   "page": 6,
-   "read_at": "2026-12-21T17:00:37Z"
+   "title": "Ünal Eski Kaşar 250 gr.",
+   "price": 179.99,
+   "old_price": 245.0,
+   "page": 2,
+   "read_at": "2026-12-28T04:24:31Z"
   },
   {
-   "title": "Kızılay Maden Suyu 6x200 ml.",
-   "price": 54.99,
-   "old_price": 65.99,
-   "page": 6,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Mispak Su 5 lt.",
-   "price": 29.99,
-   "old_price": 35.0,
-   "page": 6,
-   "read_at": "2026-12-21T17:00:37Z"
+   "title": "Ünal Çeçil Peyniri 200 gr.",
+   "price": 135.0,
+   "old_price": 185.0,
+   "page": 2,
+   "read_at": "2026-12-28T04:24:31Z"
   },
   {
    "title": "Domestos Çamaşır Suyu 1850 ml.",
-   "price": 149.99,
+   "price": 99.99,
    "old_price": 195.0,
-   "page": 7,
-   "read_at": "2026-12-21T17:00:37Z"
+   "page": 2,
+   "read_at": "2026-12-28T04:24:31Z"
   },
   {
-   "title": "Familia Kağıt Havlu 16’lı",
-   "price": 199.99,
-   "old_price": 299.99,
-   "page": 7,
-   "read_at": "2026-12-21T17:00:37Z"
+   "title": "Muz Yerli kg.",
+   "price": 89.9,
+   "old_price": null,
+   "page": 2,
+   "read_at": "2026-12-28T04:24:31Z"
   },
   {
-   "title": "Yumoş Bahar Tazeliği Çşt. 5 lt.",
-   "price": 199.99,
-   "old_price": 279.99,
-   "page": 7,
-   "read_at": "2026-12-21T17:00:37Z"
+   "title": "Portakal Washington kg.",
+   "price": 29.9,
+   "old_price": null,
+   "page": 2,
+   "read_at": "2026-12-28T04:24:31Z"
   },
   {
-   "title": "Sleepy Islak Havlu Çeşitleri 90’lı",
-   "price": 45.0,
-   "old_price": 59.99,
-   "page": 7,
-   "read_at": "2026-12-21T17:00:37Z"
+   "title": "Kestane kg.",
+   "price": 269.9,
+   "old_price": null,
+   "page": 2,
+   "read_at": "2026-12-28T04:24:31Z"
   },
   {
-   "title": "Dalin Şampuan 900 ml.",
-   "price": 169.99,
-   "old_price": 249.99,
-   "page": 7,
-   "read_at": "2026-12-21T17:00:37Z"
+   "title": "Familia- Solo Tuvalet Kağıdı 40’lı",
+   "price": 275.0,
+   "old_price": null,
+   "page": 2,
+   "read_at": "2026-12-28T04:24:31Z"
   },
   {
-   "title": "Finish Quantum 80’li",
-   "price": 499.99,
-   "old_price": 599.99,
-   "page": 7,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Vernel Max 1440 ml.",
-   "price": 129.99,
-   "old_price": 179.99,
-   "page": 7,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Cif Kireç / Yağ 1000 ml.",
-   "price": 99.99,
-   "old_price": 159.99,
-   "page": 7,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Mr. Oxy Sıvı Deterjan 1480 ml.",
-   "price": 129.99,
-   "old_price": 169.99,
-   "page": 7,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Kotex Ultra 4’lü",
-   "price": 119.99,
-   "old_price": 199.99,
-   "page": 7,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Sleepy Yüzey Mendili 100’lü",
-   "price": 129.99,
-   "old_price": 169.99,
-   "page": 7,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Hobby Duş Jeli Çeşitleri 500 ml.",
-   "price": 69.99,
-   "old_price": 99.99,
-   "page": 7,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Duru Şampuan Çşt. 900 ml.",
-   "price": 159.99,
-   "old_price": 200.0,
-   "page": 7,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Sıvı Sabun 3000 ml. Çşt.",
-   "price": 119.99,
-   "old_price": 149.99,
-   "page": 7,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Parex Mikrofiber Temizlik Bezi 4’lü Eko",
-   "price": 99.99,
-   "old_price": 179.99,
-   "page": 8,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Parex Sünger Klasik Çşt. 5’li",
-   "price": 69.99,
-   "old_price": 130.0,
-   "page": 8,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Cook Doğal Kesilmiş Pişirme Kağıdı 32’li",
-   "price": 99.99,
-   "old_price": 150.0,
-   "page": 8,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Derby Köpük Normal / Okyanus 200 ml.",
-   "price": 99.99,
-   "old_price": 140.0,
-   "page": 8,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Sensodyne Tam Koruma Beyazlatıcı 50+50 ml.",
-   "price": 199.99,
-   "old_price": 350.0,
-   "page": 8,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Colgate Üçlü Etki Ağız Bakım Suyu 500 ml.",
-   "price": 99.99,
-   "old_price": 179.99,
-   "page": 8,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Koleston Naturals Çeşitleri 110 ml.",
-   "price": 149.99,
-   "old_price": 199.99,
-   "page": 8,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Extrem Bambu Çubuklu Koku Çşt. 100 ml.",
-   "price": 99.99,
-   "old_price": 150.0,
-   "page": 8,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Duru Beyaz Klasik 800 gr.",
-   "price": 129.99,
-   "old_price": 189.99,
-   "page": 8,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Fairy Sıvı Sabun Çeşitleri 750 ml.",
-   "price": 99.99,
-   "old_price": 150.0,
-   "page": 8,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Gillette Blue3 Comfort Tıraş Bıçağı 6+2’li",
-   "price": 350.0,
-   "old_price": 499.99,
-   "page": 8,
-   "read_at": "2026-12-21T17:00:37Z"
-  },
-  {
-   "title": "Koroplast Çöp Poşeti Dev Eko Çşt. 20’li",
-   "price": 79.99,
-   "old_price": 160.0,
-   "page": 8,
-   "read_at": "2026-12-21T17:00:37Z"
+   "title": "Elma Granny-Golden- Starking Eko.  kg.",
+   "price": 39.9,
+   "old_price": null,
+   "page": 2,
+   "read_at": "2026-12-28T04:24:31Z"
   }
  ]
 }
