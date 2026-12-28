@@ -3351,7 +3351,14 @@ const EMPTY_STORE_PAGE = isEmptyStorePage(route, offers, BLOCKED_PAGE);
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(String(title).replace(/[\u2066-\u2069]/g, ''))}</title>
 <meta name="description" content="${esc(desc)}">
-${route.kind === 'search' || route.kind === 'searchIndex' || EMPTY_STORE_PAGE ? '<meta name="robots" content="noindex,follow">' : ''}
+  // A numbered page is a slice of a list whose page 1 already lists the same offers:
+  // it answers nothing a shopper searched for and it competes with page 1 for the same
+  // words. Measured 28 Dec: 1,035 such pages across the four listing families, nine
+  // languages each, every one of them index,follow and self-canonical. noindex,follow
+  // keeps the crawler walking through them - the offers behind them are only reachable
+  // this way - while telling it not to keep the slice itself.
+  const NOINDEX_LIST = route.kind === 'page';
+${route.kind === 'search' || route.kind === 'searchIndex' || NOINDEX_LIST || EMPTY_STORE_PAGE ? '<meta name="robots" content="noindex,follow">' : ''}
 <link rel="canonical" href="${esc(url(route, lang))}">
 ${pagerLinks}
 <link rel="manifest" href="/manifest.webmanifest">
