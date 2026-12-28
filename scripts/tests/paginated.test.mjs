@@ -30,8 +30,11 @@ check('a row with no image at all carries nothing', 'i' in chunkRow(offer({ imag
 
 // 4. The function reads that field and falls back to the neutral tile, not to an empty box.
 const proto = readFileSync(new URL('../../functions/_proto.js', import.meta.url), 'utf8');
-check('the function uses the catalogue image', (proto.match(/const img = thumb \? '\/assets\/thumbs\/' \+ thumb : \(o\.i \|\| '\/assets\/ph\.svg'\);/g) || []).length, 3);
-check('and every card image names the product', (proto.match(/alt="\$\{esc\(o\.t\)\}"/g) || []).length, 3);
+// Four edge-rendered card lists now: the offer page's siblings, a category page, a store
+// page and a brand page. Each one must be the same card, so the count is exact - a fifth
+// copy that drifts shows up here.
+check('the function uses the catalogue image', (proto.match(/const img = thumb \? '\/assets\/thumbs\/' \+ thumb : \(o\.i \|\| '\/assets\/ph\.svg'\);/g) || []).length, 4);
+check('and every card image names the product', (proto.match(/alt="\$\{esc\(o\.t\)\}"/g) || []).length, 4);
 
 // 5. The stylesheet styles the markup the function writes; without rules the card was
 //    924px wide with a 420px picture and the titles overlapped the next row.

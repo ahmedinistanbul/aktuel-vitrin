@@ -60,6 +60,16 @@ function checkLinks(dist) {
   const offers = rows.offers || rows;
   const ids = new Set(offers.map((o) => o.id));
   const stores = new Set(offers.map((o) => o.store));
+  // A brand page is a built file for ar, en, tr and ru, and rendered at the edge for the
+  // five top-only languages from the index the build writes. A slug that index does not
+  // hold is still a 404, so this reads the index rather than answering yes to any brand.
+  let brandSlugs = null;
+  const brands = () => {
+    if (brandSlugs) return brandSlugs;
+    try { brandSlugs = new Set(Object.keys(JSON.parse(readFileSync(join(dist, 'data/idx/brands.json'), 'utf8')))); }
+    catch (e) { brandSlugs = new Set(); }
+    return brandSlugs;
+  };
   // A route the edge renders from data: it is not a file, and it is not a 404. Only the
   // shapes functions/_proto.js actually answers are listed here - a route nobody renders
   // belongs in the failures, not in this list.
@@ -68,6 +78,7 @@ function checkLinks(dist) {
     if (LANGSET.has(seg[0])) seg.shift();
     const n = seg.length;
     if (seg[0] === 'offer' && n === 2) return ids.has(seg[1]);
+    if (seg[0] === 'brand' && n === 2) return brands().has(seg[1]);
     if (seg[0] === 'store' && (n === 2 || (n === 4 && seg[2] === 'page'))) return stores.has(seg[1]);
     if ((seg[0] === 'cat' || seg[0] === 'category') && (n === 2 || (n === 4 && seg[2] === 'page'))) return true;
     if (seg[0] === 'search' && n >= 2) return true;
@@ -141,6 +152,15 @@ function checkLanguages(dist) {
   const offers = rows.offers || rows;
   const ids = new Set(offers.map((o) => o.id));
   const stores = new Set(offers.map((o) => o.store));
+  // A brand page exists as a file for ar, en, tr and ru and is rendered at the edge for
+  // the five top-only languages; the index is the list of slugs that really exist.
+  let brandSlugs2 = null;
+  const brands2 = () => {
+    if (brandSlugs2) return brandSlugs2;
+    try { brandSlugs2 = new Set(Object.keys(JSON.parse(readFileSync(join(dist, 'data/idx/brands.json'), 'utf8')))); }
+    catch (e) { brandSlugs2 = new Set(); }
+    return brandSlugs2;
+  };
   const SITE = /^https?:\/\/[^/]+/;
   const resolve = (url) => {
     let p = String(url || '').trim();
@@ -156,6 +176,7 @@ function checkLanguages(dist) {
     if (LANGSET.has(seg[0])) seg.shift();
     const n = seg.length;
     if (seg[0] === 'offer' && n === 2) return ids.has(seg[1]);
+    if (seg[0] === 'brand' && n === 2) return brands2().has(seg[1]);
     if (seg[0] === 'store' && (n === 2 || (n === 4 && seg[2] === 'page'))) return stores.has(seg[1]);
     if ((seg[0] === 'cat' || seg[0] === 'category') && (n === 2 || (n === 4 && seg[2] === 'page'))) return true;
     if (seg[0] === 'search' && n >= 2) return true;
