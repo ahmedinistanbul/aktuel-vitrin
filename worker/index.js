@@ -971,7 +971,18 @@ async function loadChatFor(env, question) {
       rows.push(rowOf(row));
     }
     hitWords.length = 0;
-    hitWords.push(fallback ? usedWord.key : phrase);
+    // The quoted word is the shopper's product word on this path too, not the sentence
+    // around it. Only the fallback path used it: a French "avez-vous du lait ?" was
+    // answered « avez vous lait » and a Spanish "¿tienen leche?" « tienen leche », while
+    // the same question in German quoted « milch » - because the German word resolved a
+    // target and the French and Spanish ones landed on the shelf. The word is the one
+    // the catalogue's own rows use as the product, in the language it was asked in.
+    // A phrase the dictionary knows as a product keeps its words: «زيت زيتون» is olive
+    // oil, not any oil, and quoting «زيت» there answers a different question. A phrase
+    // that is only a question quotes the one word that is the product.
+    const phraseIsProduct = Boolean(lexiconName(words.join(' ')));
+    const quoted = usedWord || (perWord.length ? await pickTargetWord(perWord) : null);
+    hitWords.push(phraseIsProduct || !quoted ? phrase : quoted.key);
     if (!fallback) total = Math.max(shelf.n, rows.length);
   }
   // One word is a product too, and the cheapest row on its shelf is often not the
