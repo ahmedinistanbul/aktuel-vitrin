@@ -37,6 +37,27 @@ const LANGS = ['ar', 'en', 'tr', 'ru', 'fa', 'de', 'fr', 'es', 'ur'];
 const TEXT_LANGS = ['ar', 'tr', 'en', 'ru', 'de', 'fr', 'es', 'fa', 'ur'];
 // The five codes the offer page carries on top of the four the site is built in.
 // They have no static pages yet, so their header links point at the English page.
+// The unit a price is quoted against, in the reader's language. A copy, not an import:
+// the Functions bundle carries only functions/, so a relative import out of it fails at
+// deploy time (the same reason TEXT_LANGS is copied here). scripts/tests/sitepages.test.mjs
+// and the unit check in scripts/tests/offertext.test.mjs fail when the copies drift apart.
+const UNIT_NAME = {
+  ar: { 'kg': 'كيلو', 'L': 'لتر', '100g': '100 جرام', '100ml': '100 مل', 'adet': 'قطعة' },
+  en: { 'kg': 'kg', 'L': 'L', '100g': '100 g', '100ml': '100 ml', 'adet': 'piece' },
+  tr: { 'kg': 'kg', 'L': 'lt', '100g': '100 g', '100ml': '100 ml', 'adet': 'adet' },
+  ru: { 'kg': 'кг', 'L': 'л', '100g': '100 г', '100ml': '100 мл', 'adet': 'шт.' },
+  de: { 'kg': 'kg', 'L': 'l', '100g': '100 g', '100ml': '100 ml', 'adet': 'Stück' },
+  fr: { 'kg': 'kg', 'L': 'l', '100g': '100 g', '100ml': '100 ml', 'adet': 'pièce' },
+  es: { 'kg': 'kg', 'L': 'l', '100g': '100 g', '100ml': '100 ml', 'adet': 'unidad' },
+  fa: { 'kg': 'کیلوگرم', 'L': 'لیتر', '100g': '100 گرم', '100ml': '100 میلی‌لیتر', 'adet': 'عدد' },
+  ur: { 'kg': 'کلوگرام', 'L': 'لیٹر', '100g': '100 گرام', '100ml': '100 ملی لیٹر', 'adet': 'عدد' },
+};
+const unitLabel = (lang, unit) => {
+  const u = String(unit == null ? '' : unit).trim();
+  if (!u) return '';
+  const table = UNIT_NAME[lang] || UNIT_NAME.en;
+  return table[u] || table[u.toLowerCase()] || u;
+};
 const DIR = { ar: 'rtl', tr: 'ltr', en: 'ltr', ru: 'ltr' };
 DIR.fa = 'rtl'; DIR.ur = 'rtl'; DIR.de = 'ltr'; DIR.fr = 'ltr'; DIR.es = 'ltr';
 const HTML_LANG = { ar: 'ar', tr: 'tr', en: 'en', ru: 'ru' };
@@ -1089,7 +1110,7 @@ ${head}
       ${sizeText ? `<div><dt>${esc(L.pack)}</dt><dd>${esc(sizeText)}${sizeFromStore ? `<span class="sizenote">${esc(HH.fromStore)}</span>` : ''}</dd></div>` : ''}
       ${soldByWeight ? `<div><dt>${esc(HH.perKg)}</dt><dd>${esc(money(o.price))}</dd></div>` : ''}
       ${!sizeText && !soldByWeight ? `<div><dt>${esc(L.pack)}</dt><dd>${esc(HH.packNone)}</dd></div>` : ''}
-      ${o.unit_price && o.unit_price.value ? `<div><dt>${esc(L.unit)}</dt><dd>${esc(money(o.unit_price.value))}/${esc(o.unit_price.unit || '')}</dd></div>` : ''}
+      ${o.unit_price && o.unit_price.value ? `<div><dt>${esc(L.unit)}</dt><dd>${esc(money(o.unit_price.value))}/${esc(unitLabel(lang, o.unit_price.unit))}</dd></div>` : ''}
       <div><dt>${esc(L.store)}</dt><dd>${esc(storeName)}</dd></div>
       ${o.url ? `<div><dt>${esc(L.source)}</dt><dd><a href="${esc(o.url)}" target="_blank" rel="noopener nofollow">${esc(storeName)} \u2197</a></dd></div>` : ''}
       ${catLabel ? `<div><dt>${esc(L.cat)}</dt><dd><a href="${esc(pathFor({ kind: 'cat', slug: o.category }, lang))}">${esc(catLabel)}</a></dd></div>` : ''}
@@ -1119,7 +1140,7 @@ ${head}
       const label = (o.alt.same ? HH.altSame : HH.altCat).replace('{store}', st).replace('{price}', money(o.alt.price));
       const href = lang === 'ar' ? offerPath(o.alt.id) : `/${lang}/offer/${encodeURIComponent(o.alt.id)}/`;
       const up = o.alt.unit_price && Number(o.alt.unit_price.value) > 0
-        ? ` <span class="muted">\u00b7 ${esc(HH.altUnit)} ${esc(money(o.alt.unit_price.value))}/${esc(o.alt.unit_price.unit || '')}</span>` : '';
+        ? ` <span class="muted">\u00b7 ${esc(HH.altUnit)} ${esc(money(o.alt.unit_price.value))}/${esc(unitLabel(lang, o.alt.unit_price.unit))}</span>` : '';
       return `<p class="altline"><a href="${esc(href)}">${esc(label)}</a>${up}</p>`;
     })() : ''}
     <p class="cta-note">${esc(L.note)}</p>
