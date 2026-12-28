@@ -40,6 +40,21 @@ HEADERS = {
     'Sec-Fetch-Site': 'none',
 }
 LD = re.compile(r'<script[^>]*application/ld\+json[^>]*>([\s\S]*?)</script>', re.I)
+OG = re.compile(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']', re.I)
+OG_REV = re.compile(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']', re.I)
+
+# The product's own place in the catalogue, from the page's BreadcrumbList, mapped to the
+# site's existing slugs. Anything not listed goes to other rather than being guessed from
+# the product name - a name is what put a toaster under bakery on Vestel.
+ARCELIK_CATEGORY = {
+    'Beyaz Eşya': 'home-living',
+    'Ankastre': 'home-living',
+    'Küçük Ev Aletleri': 'home-living',
+    'Ev Aletleri': 'home-living',
+    'İklimlendirme': 'home-living',
+    'Elektronik': 'electronics',
+    'Akıllı Ürünler': 'electronics',
+}
 
 
 def fetch(url, timeout=60):
@@ -83,6 +98,51 @@ def offer_of(node):
     return offers if isinstance(offers, dict) else None
 
 
+def picture_of(node, html):
+    """The product's own picture from the same Product node the price came from."""
+    raw = node.get('image') if isinstance(node, dict) else None
+    for cand in (raw if isinstance(raw, list) else [raw]):
+        if isinstance(cand, str) and cand.startswith('http'):
+            return cand
+        if isinstance(cand, dict):
+            url = cand.get('url') or cand.get('contentUrl')
+            if isinstance(url, str) and url.startswith('http'):
+                return url
+    for rx in (OG, OG_REV):
+        m = rx.search(html or '')
+        if m:
+            return m.group(1)
+    return None
+
+
+def brand_of(node):
+    b = node.get('brand') if isinstance(node, dict) else None
+    if isinstance(b, str):
+        return b.strip() or None
+    if isinstance(b, dict):
+        name = b.get('name')
+        return name.strip() if isinstance(name, str) and name.strip() else None
+    return None
+
+
+def breadcrumb_top(html):
+    for m in LD.finditer(html or ''):
+        try:
+            data = json.loads(m.group(1))
+        except ValueError:
+            continue
+        graph = data.get('@graph') if isinstance(data, dict) else None
+        for node in (graph if isinstance(graph, list) else []):
+            if isinstance(node, dict) and node.get('@type') == 'BreadcrumbList':
+                names = [it.get('name') for it in node.get('itemListElement', []) if isinstance(it, dict)]
+                names = [n for n in names if isinstance(n, str) and n.strip()]
+                if len(names) >= 2:
+                    return names[1].strip()
+                if names:
+                    return names[0].strip()
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default='data/arcelik.json')
@@ -120,7 +180,8 @@ def main():
             if blocked:
                 return
         try:
-            node = product_node(fetch(url))
+            html = fetch(url)
+            node = product_node(html)
         except urllib.error.HTTPError as e:
             with lock:
                 failed.append({'url': url, 'why': f'HTTP {e.code}'})
@@ -141,16 +202,28 @@ def main():
             with lock:
                 failed.append({'url': url, 'why': 'no Product price in the page'})
             return
+        row = {'title': node.get('name') or '', 'price': round(price, 2),
+               'currency': offer.get('priceCurrency') or 'TRY', 'url': url, 'read_at': now}
+        pic = picture_of(node, html)
+        if pic:
+            row['image'] = pic
+            row['image_from'] = 'the Product node of the page the price came from'
+        brand = brand_of(node)
+        if brand:
+            row['brand'] = brand
+        top = breadcrumb_top(html)
+        if top:
+            row['breadcrumb_top'] = top
+        row['category'] = ARCELIK_CATEGORY.get(top, 'other')
         with lock:
-            items.append({'title': node.get('name') or '', 'price': round(price, 2),
-                          'currency': offer.get('priceCurrency') or 'TRY',
-                          'url': url, 'read_at': now})
+            items.append(row)
 
     with ThreadPoolExecutor(max_workers=max(1, args.threads)) as pool:
         list(pool.map(one, window))
 
     stats = dict(products_in_sitemap=len(urls), attempted=len(window),
                  published=len(items),
+                 pictured=sum(1 for i in items if i.get('image')),
                  no_price=sum(1 for f in failed if f['why'] == 'no Product price in the page'),
                  failed=len(failed), stopped_early=blocked)
     if args.dry:
@@ -168,6 +241,7 @@ def main():
                read_by='product sitemap + each product page JSON-LD offers.price (browser headers, no browser)',
                method='http',
                count=len(items),
+               pictured=sum(1 for i in items if i.get('image')),
                partial=len(items) < len(urls),
                stats=stats,
                failed=failed[:50],
