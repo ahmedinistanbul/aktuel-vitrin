@@ -3185,13 +3185,13 @@ function pageShell({ lang, route, title, desc, body, offers, allOffers, h1, lead
       '@type': 'ListItem',
       position: i + 1,
       name: o.title,
-      url: `${SITE}/${lang}/offer/${o.id}/`,
+      url: `${SITE}${offerPath(lang, o.id)}`,
       offers: {
         '@type': 'Offer',
         price: Number(o.price).toFixed(2),
         priceCurrency: 'TRY',
         availability: 'https://schema.org/InStock',
-        url: `${SITE}/${lang}/offer/${o.id}/`,
+        url: `${SITE}${offerPath(lang, o.id)}`,
       },
     });
     const list = (rows) => {
