@@ -125,4 +125,17 @@ files that were touched, before pushing.
 | `scripts/visitorgate.mjs` | `visitorgate.test.mjs` and `brandlangs.test.mjs` |
 
 And never resolve a conflict by taking one side of a whole file: a rebase keeps both
-changes or it drops one of them without saying so.
+changes or it drops one of them without saying so. That is not one change lost, it is
+every commit that touched the file from the other side - the same rebase that took the
+no-discount sentence also took the whole brand index out of `build.mjs` and `protoBrand`
+out of `functions/_proto.js`, and nothing failed, because the commit that added them was
+still an ancestor of main and only the code was gone.
+
+So before a push, after a rebase, diff the files that were resolved:
+
+```bash
+git diff <sha-before-rebase>..HEAD -- build.mjs functions/_proto.js scripts/visitorgate.mjs
+```
+
+If a hunk you did not touch shows up as removed, the rebase ate it. The tests catch some
+of it; the diff catches all of it.
