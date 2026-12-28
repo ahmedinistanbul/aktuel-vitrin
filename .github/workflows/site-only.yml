@@ -32,7 +32,14 @@ jobs:
       contents: write
       # The Alerts step reads this run's own job record to name the step it died in.
       actions: read
-    timeout-minutes: 60
+    # 60 was tuned to a 41-minute build. Measured 28 Dec, after the lists went from 40
+    # offers a page to 80: the pages phase went from 365-400s a language pass to 617-644s,
+    # and the build as a whole from 41 minutes to about 71. A ceiling below the work does
+    # not make the work finish - it kills the run, and this one died at 60 minutes with the
+    # deploy still to come, so #108 published nothing and its record says "failure" for a
+    # build that had already printed "built 7690 pages". The pipeline allows 100 for the
+    # same build; this job now allows the same, and the phase timers still name what grew.
+    timeout-minutes: 100
     steps:
       # main as it is when this job starts, not the ref the dispatch happened to name.
       # A dispatch is a request to publish the site, and the site is main: between the
