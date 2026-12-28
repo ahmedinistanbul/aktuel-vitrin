@@ -1,0 +1,1989 @@
+{
+ "heading": {
+  "ar": "عن الموقع",
+  "en": "About the site",
+  "tr": "Site hakkında",
+  "ru": "О сайте",
+  "de": "Über die Seite",
+  "fr": "À propos du site",
+  "es": "Sobre el sitio",
+  "fa": "دربارهٔ سایت",
+  "ur": "سائٹ کے بارے میں"
+ },
+ "pages": [
+  {
+   "slug": "about",
+   "nav": {
+    "ar": "عن أوفيرتا",
+    "en": "About",
+    "tr": "Oferta hakkında",
+    "ru": "О сайте",
+    "de": "Über Oferta",
+    "fr": "À propos",
+    "es": "Sobre Oferta",
+    "fa": "دربارهٔ اوفیرتا",
+    "ur": "اوفیرتا کے بارے میں"
+   },
+   "title": {
+    "ar": "عن أوفيرتا",
+    "en": "About Oferta",
+    "tr": "Oferta hakkında",
+    "ru": "Об Oferta",
+    "de": "Über Oferta",
+    "fr": "À propos d’Oferta",
+    "es": "Sobre Oferta",
+    "fa": "دربارهٔ اوفیرتا",
+    "ur": "اوفیرتا کے بارے میں"
+   },
+   "description": {
+    "ar": "مين بيعمل أوفيرتا، ليه بدأ، ومين اللي بيختار العروض اللي تظهر فيه. صفحة عن الموقع نفسه وإزاي بيشتغل.",
+    "en": "Who runs Oferta, why it exists, and who decides which offers appear. A page about the site itself and how it works.",
+    "tr": "Oferta’yı kim işletiyor, neden var ve hangi fırsatların görüneceğine kim karar veriyor. Sitenin kendisi ve nasıl çalıştığı.",
+    "ru": "Кто ведёт Oferta, зачем он существует и кто решает, какие предложения видны. Страница о самом сайте и о том, как он работает.",
+    "de": "Wer Oferta betreibt, warum es die Seite gibt und wer entscheidet, welche Angebote erscheinen. Eine Seite über die Seite selbst.",
+    "fr": "Qui fait vivre Oferta, pourquoi le site existe et qui décide quelles offres apparaissent. Une page sur le site lui-même et son fonctionnement.",
+    "es": "Quién lleva Oferta, por qué existe y quién decide qué ofertas aparecen. Una página sobre el propio sitio y cómo funciona.",
+    "fa": "اوفیرتا را چه کسی می‌گرداند، چرا ساخته شده و چه کسی تعیین می‌کند کدام پیشنهادها دیده شوند. صفحه‌ای دربارهٔ خود سایت و کار آن.",
+    "ur": "اوفیرتا کون چلاتا ہے، یہ کیوں بنا اور کون طے کرتا ہے کہ کون سی پیشکشیں نظر آئیں۔ خود سائٹ اور اس کے کام کے بارے میں ایک صفحہ۔"
+   },
+   "updated_line": {
+    "ar": "آخر تحديث: ٢٨ ديسمبر ٢٠٢٦",
+    "en": "Last updated: 28 December 2026",
+    "tr": "Son güncelleme: 28 Aralık 2026",
+    "ru": "Обновлено 28 декабря 2026",
+    "de": "Zuletzt aktualisiert: 28. Dezember 2026",
+    "fr": "Dernière mise à jour : 28 décembre 2026",
+    "es": "Última actualización: 28 de diciembre de 2026",
+    "fa": "آخرین به‌روزرسانی: ۲۸ دسامبر ۲۰۲۶",
+    "ur": "آخری تازہ کاری: 28 دسمبر 2026"
+   },
+   "sections_by_lang": {
+    "ar": [
+     {
+      "heading": "",
+      "body": [
+       {
+        "type": "p",
+        "text": "أوفيرتا موقع بيجمع العروض الأسبوعية (aktüel) بتاعة المتاجر التركية في مكان واحد: كل عرض بسعره، وحجمه، وسعر الوحدة، وتاريخ آخر قراءة، ولينك صفحته عند المتجر."
+       }
+      ]
+     },
+     {
+      "heading": "ليه عملنا الموقع",
+      "body": [
+       {
+        "type": "p",
+        "text": "المتاجر هنا بتنشر كتالوجاتها كل أسبوع على مواقعها، وكل متجر بطريقته: صفحة عادية، أو ملف PDF، أو صور. اللي بيتكلم تركي وبيتابع متجرين يقدر يتابعهم، لكن مش {stores} متجر، ومش حد لسه بيتعلم تركي أو عايش هنا بلغة تانية. أوفيرتا بتقرا الكتالوجات دي، وتوحّدها في جدول واحد، وتعرضها بتسع لغات."
+       },
+       {
+        "type": "p",
+        "text": "الموقع بدأ في ديسمبر ٢٠٢٦ وبيتطور كل يوم."
+       }
+      ]
+     },
+     {
+      "heading": "مين بيشغّل الموقع",
+      "body": [
+       {
+        "type": "p",
+        "text": "الموقع مملوك ومُدار بواسطة M919 Group، شركة مسجّلة في مصر ومقرها القاهرة، وشغل الكتالوجات بيتم من إسطنبول. المؤسس أحمد منتصر، ومقره بين القاهرة وإسطنبول. لأي استفسار: info@m919ltd.com."
+       },
+       {
+        "type": "p",
+        "text": "الأسعار والأسماء والصور مش مكتوبة بإيد: السكربت بيقراها من صفحات المتاجر الرسمية، والصفحات بتتولد من نفس البيانات. اللي مكتوب بإيد هو الصفحات زي دي، وصفحة طريقة العمل، وصفحة الخصوصية."
+       }
+      ]
+     },
+     {
+      "heading": "الموقع بيعمل إيه",
+      "body": [
+       {
+        "type": "ul",
+        "items": [
+         "صفحة لكل عرض: السعر، والسعر القديم، والخصم، وسعر الوحدة، وتاريخ القراءة.",
+         "مقارنة نفس المنتج بين المتاجر اللي بتنشره في نفس الأسبوع.",
+         "تاريخ السعر: بنحفظ كل قراءة، فالصفحة بتوريك السعر ثابت ولا اتغيّر.",
+         "روبي: شات بيسأل عن العروض، وبيبني سلة بميزانية معينة.",
+         "تسع لغات: عربي، إنجليزي، تركي، روسي، فارسي، ألماني، فرنسي، إسباني، أردو."
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "مين بيختار العروض",
+      "body": [
+       {
+        "type": "p",
+        "text": "الترتيب والاختيار بيتحددوا بالسعر والبيانات اللي جاية من الكتالوج: مفيش متجر بيدفع عشان يظهر، ومفيش عرض بيطلع فوق لأنه مدفوع. لو ظهر إعلان في صفحة، هيكون معلَّم كإعلان، ومش بيدخل في ترتيب العروض ولا في السعر."
+       }
+      ]
+     },
+     {
+      "heading": "لو لقيت غلط",
+      "body": [
+       {
+        "type": "p",
+        "text": "ابعت لينك الصفحة على info@m919ltd.com. صفحة التواصل فيها اللي بنحتاجه منك عشان نصلّح بسرعة."
+       }
+      ]
+     }
+    ],
+    "en": [
+     {
+      "heading": "",
+      "body": [
+       {
+        "type": "p",
+        "text": "Oferta collects the weekly aktüel offers of Turkish supermarket chains in one place: every offer with its price, its pack size, its unit price, the date we read it, and a link to the store’s own product page."
+       }
+      ]
+     },
+     {
+      "heading": "Why it exists",
+      "body": [
+       {
+        "type": "p",
+        "text": "Turkish chains publish their catalogues every week on their own sites, each one differently: a plain page, a PDF, or photographs. Someone who reads Turkish and follows two chains can keep up with two. Nobody can keep up with {stores} chains, and anyone still learning Turkish cannot read them at all. Oferta does that work: it reads the catalogues, puts them in one table, and shows them in nine languages."
+       },
+       {
+        "type": "p",
+        "text": "The site started in December 2026 and changes every day."
+       }
+      ]
+     },
+     {
+      "heading": "Who runs it",
+      "body": [
+       {
+        "type": "p",
+        "text": "The site is owned and operated by M919 Group, a company registered in Egypt with its office in Cairo; the catalogue work is done from Istanbul. The founder is Ahmed Montaser, who works between Cairo and Istanbul. Anything can be sent to info@m919ltd.com."
+       },
+       {
+        "type": "p",
+        "text": "The prices, names and pictures are not typed by hand: a script reads them from the stores’ own pages and the pages are generated from that data. What is written by hand is pages like this one, the page on how prices are collected, and the privacy policy."
+       }
+      ]
+     },
+     {
+      "heading": "What the site does",
+      "body": [
+       {
+        "type": "ul",
+        "items": [
+         "One page per offer: the price, the price before the discount, the discount, the unit price, and the date it was read.",
+         "The same product compared across the chains that carry it in the same week.",
+         "Price history: every read is kept, so a page shows whether a price has moved or stayed.",
+         "Rubi, a chat that answers questions about the offers and builds a basket for a budget.",
+         "Nine languages: Arabic, English, Turkish, Russian, Farsi, German, French, Spanish and Urdu."
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "Who decides what appears",
+      "body": [
+       {
+        "type": "p",
+        "text": "Order and selection come from the price and from the catalogue data. No chain pays to appear, and no offer ranks higher because someone paid for it. If an ad ever appears on a page it will be marked as an ad, and it will not change the order of the offers or their price."
+       }
+      ]
+     },
+     {
+      "heading": "If something is wrong",
+      "body": [
+       {
+        "type": "p",
+        "text": "Send the link of the page to info@m919ltd.com. The contact page says what to include so a correction can be made quickly."
+       }
+      ]
+     }
+    ],
+    "tr": [
+     {
+      "heading": "",
+      "body": [
+       {
+        "type": "p",
+        "text": "Oferta, Türkiye’deki market zincirlerinin haftalık aktüel fırsatlarını tek yerde toplar: her fırsat fiyatıyla, ambalajıyla, birim fiyatıyla, okunduğu tarihle ve marketin kendi ürün sayfasının bağlantısıyla."
+       }
+      ]
+     },
+     {
+      "heading": "Neden var",
+      "body": [
+       {
+        "type": "p",
+        "text": "Zincirler kataloglarını her hafta kendi sitelerinde yayımlıyor ve her biri farklı biçimde: düz bir sayfa, bir PDF ya da fotoğraflar. Türkçe okuyan biri iki zinciri takip edebilir; {stores} zinciri kimse takip edemez, Türkçe öğrenen biri ise hiç okuyamaz. Oferta bu işi yapıyor: katalogları okuyor, tek tabloda topluyor ve dokuz dilde gösteriyor."
+       },
+       {
+        "type": "p",
+        "text": "Site Aralık 2026’da başladı ve her gün değişiyor."
+       }
+      ]
+     },
+     {
+      "heading": "Kim işletiyor",
+      "body": [
+       {
+        "type": "p",
+        "text": "Site, Mısır’da kayıtlı ve merkezi Kahire’de olan M919 Group’a aittir ve onun tarafından işletilir; katalog işi İstanbul’dan yürütülür. Kurucusu Ahmed Montaser, Kahire ile İstanbul arasında çalışıyor. Her konu için: info@m919ltd.com."
+       },
+       {
+        "type": "p",
+        "text": "Fiyatlar, adlar ve görseller elle yazılmıyor: bir betik bunları marketlerin kendi sayfalarından okuyor ve sayfalar bu veriden üretiliyor. Elle yazılan, bunun gibi sayfalar, fiyatların nasıl toplandığını anlatan sayfa ve gizlilik politikası."
+       }
+      ]
+     },
+     {
+      "heading": "Site ne yapıyor",
+      "body": [
+       {
+        "type": "ul",
+        "items": [
+         "Her fırsat için bir sayfa: fiyat, indirimden önceki fiyat, indirim, birim fiyat ve okunma tarihi.",
+         "Aynı ürünün, o hafta satan zincirler arasında karşılaştırması.",
+         "Fiyat geçmişi: her okuma saklanır, sayfa fiyatın değişip değişmediğini gösterir.",
+         "Rubi: fırsatlar hakkında soruları yanıtlayan ve bütçeye göre sepet kuran sohbet.",
+         "Dokuz dil: Arapça, İngilizce, Türkçe, Rusça, Farsça, Almanca, Fransızca, İspanyolca ve Urduca."
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "Ne görüneceğine kim karar veriyor",
+      "body": [
+       {
+        "type": "p",
+        "text": "Sıra ve seçim fiyattan ve katalog verisinden gelir. Hiçbir zincir görünmek için ödeme yapmaz ve hiçbir fırsat ödeme yapıldığı için üste çıkmaz. Sayfada bir reklam görünürse reklam olarak işaretlenir; fırsatların sırasını ve fiyatını değiştirmez."
+       }
+      ]
+     },
+     {
+      "heading": "Bir yanlış varsa",
+      "body": [
+       {
+        "type": "p",
+        "text": "Sayfanın bağlantısını info@m919ltd.com adresine gönderin. İletişim sayfası, düzeltmenin hızlı olması için neyin gerektiğini yazıyor."
+       }
+      ]
+     }
+    ],
+    "ru": [
+     {
+      "heading": "",
+      "body": [
+       {
+        "type": "p",
+        "text": "Oferta собирает недельные акции (aktüel) турецких торговых сетей в одном месте: каждое предложение со своей ценой, объёмом упаковки, ценой за единицу, датой прочтения и ссылкой на страницу товара у самой сети."
+       }
+      ]
+     },
+     {
+      "heading": "Зачем он нужен",
+      "body": [
+       {
+        "type": "p",
+        "text": "Сети публикуют каталоги каждую неделю на своих сайтах, и каждая по-своему: обычная страница, PDF или фотографии. Тот, кто читает по-турецки и следит за двумя сетями, успевает за двумя. За {stores} сетями не успевает никто, а кто только учит турецкий, не прочтёт их вовсе. Oferta делает эту работу: читает каталоги, сводит их в одну таблицу и показывает на девяти языках."
+       },
+       {
+        "type": "p",
+        "text": "Сайт начался в декабре 2026 года и меняется каждый день."
+       }
+      ]
+     },
+     {
+      "heading": "Кто его ведёт",
+      "body": [
+       {
+        "type": "p",
+        "text": "Сайт принадлежит и управляется компанией M919 Group, зарегистрированной в Египте со офисом в Каире; работа с каталогами идёт из Стамбула. Основатель — Ахмед Монтасер, работает между Каиром и Стамбулом. Писать можно на info@m919ltd.com."
+       },
+       {
+        "type": "p",
+        "text": "Цены, названия и фотографии не набраны вручную: скрипт читает их со страниц самих сетей, а страницы создаются из этих данных. Вручную написаны страницы вроде этой, страница о том, как собираются цены, и политика конфиденциальности."
+       }
+      ]
+     },
+     {
+      "heading": "Что делает сайт",
+      "body": [
+       {
+        "type": "ul",
+        "items": [
+         "Страница для каждого предложения: цена, цена до скидки, скидка, цена за единицу и дата прочтения.",
+         "Сравнение одного товара между сетями, которые продают его на этой неделе.",
+         "История цены: каждое прочтение сохраняется, и страница показывает, изменилась цена или нет.",
+         "Rubi — чат, который отвечает на вопросы о предложениях и собирает корзину под бюджет.",
+         "Девять языков: арабский, английский, турецкий, русский, фарси, немецкий, французский, испанский и урду."
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "Кто решает, что видно",
+      "body": [
+       {
+        "type": "p",
+        "text": "Порядок и отбор задают цена и данные каталога. Ни одна сеть не платит за то, чтобы попасть на сайт, и ни одно предложение не поднимается выше потому, что за него заплатили. Если на странице появится реклама, она будет помечена как реклама и не изменит ни порядка предложений, ни их цены."
+       }
+      ]
+     },
+     {
+      "heading": "Если что-то не так",
+      "body": [
+       {
+        "type": "p",
+        "text": "Пришлите ссылку на страницу на info@m919ltd.com. На странице контактов написано, что приложить, чтобы исправление заняло меньше времени."
+       }
+      ]
+     }
+    ],
+    "de": [
+     {
+      "heading": "",
+      "body": [
+       {
+        "type": "p",
+        "text": "Oferta sammelt die wöchentlichen Aktüel-Angebote türkischer Supermarktketten an einer Stelle: jedes Angebot mit Preis, Packungsgröße, Grundpreis, dem Datum, an dem wir es gelesen haben, und einem Link zur Produktseite der Kette."
+       }
+      ]
+     },
+     {
+      "heading": "Warum es die Seite gibt",
+      "body": [
+       {
+        "type": "p",
+        "text": "Die Ketten veröffentlichen ihre Kataloge jede Woche auf ihren eigenen Seiten, jede anders: eine einfache Seite, ein PDF oder Fotos. Wer Türkisch liest und zwei Ketten verfolgt, kommt bei zwei mit. Bei {stores} Ketten kommt niemand mit, und wer Türkisch noch lernt, kann sie gar nicht lesen. Oferta macht diese Arbeit: Kataloge lesen, in eine Tabelle bringen und in neun Sprachen zeigen."
+       },
+       {
+        "type": "p",
+        "text": "Die Seite startete im Dezember 2026 und ändert sich jeden Tag."
+       }
+      ]
+     },
+     {
+      "heading": "Wer sie betreibt",
+      "body": [
+       {
+        "type": "p",
+        "text": "Die Seite gehört der M919 Group und wird von ihr betrieben, einer in Ägypten eingetragenen Gesellschaft mit Sitz in Kairo; die Katalogarbeit läuft von Istanbul aus. Gründer ist Ahmed Montaser, der zwischen Kairo und Istanbul arbeitet. Alles erreicht info@m919ltd.com."
+       },
+       {
+        "type": "p",
+        "text": "Preise, Namen und Bilder sind nicht von Hand getippt: ein Skript liest sie von den Seiten der Ketten, und die Seiten entstehen aus diesen Daten. Von Hand geschrieben sind Seiten wie diese, die Seite darüber, wie Preise gesammelt werden, und die Datenschutzerklärung."
+       }
+      ]
+     },
+     {
+      "heading": "Was die Seite tut",
+      "body": [
+       {
+        "type": "ul",
+        "items": [
+         "Eine Seite pro Angebot: Preis, Preis vor dem Rabatt, Rabatt, Grundpreis und Lesedatum.",
+         "Dasselbe Produkt im Vergleich der Ketten, die es in dieser Woche führen.",
+         "Preisverlauf: jede Lesung wird gespeichert, die Seite zeigt, ob ein Preis sich bewegt hat.",
+         "Rubi, ein Chat, der Fragen zu den Angeboten beantwortet und einen Korb für ein Budget baut.",
+         "Neun Sprachen: Arabisch, Englisch, Türkisch, Russisch, Farsi, Deutsch, Französisch, Spanisch und Urdu."
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "Wer entscheidet, was erscheint",
+      "body": [
+       {
+        "type": "p",
+        "text": "Reihenfolge und Auswahl ergeben sich aus dem Preis und aus den Katalogdaten. Keine Kette zahlt für einen Platz, und kein Angebot steht weiter oben, weil jemand dafür gezahlt hat. Erscheint auf einer Seite Werbung, ist sie als Werbung gekennzeichnet und ändert weder Reihenfolge noch Preis der Angebote."
+       }
+      ]
+     },
+     {
+      "heading": "Wenn etwas falsch ist",
+      "body": [
+       {
+        "type": "p",
+        "text": "Schicken Sie den Link der Seite an info@m919ltd.com. Die Kontaktseite sagt, was dazugehört, damit eine Korrektur schnell geht."
+       }
+      ]
+     }
+    ],
+    "fr": [
+     {
+      "heading": "",
+      "body": [
+       {
+        "type": "p",
+        "text": "Oferta rassemble les offres hebdomadaires (aktüel) des enseignes turques au même endroit : chaque offre avec son prix, son format, son prix au kilo, la date à laquelle nous l’avons lue et un lien vers la page du produit chez l’enseigne."
+       }
+      ]
+     },
+     {
+      "heading": "Pourquoi le site existe",
+      "body": [
+       {
+        "type": "p",
+        "text": "Les enseignes publient leurs catalogues chaque semaine sur leurs propres sites, chacune à sa manière : une page simple, un PDF ou des photos. Qui lit le turc et suit deux enseignes arrive à suivre deux enseignes. Personne ne suit {stores} enseignes, et qui apprend encore le turc ne peut pas les lire du tout. Oferta fait ce travail : lire les catalogues, les mettre dans un seul tableau et les afficher en neuf langues."
+       },
+       {
+        "type": "p",
+        "text": "Le site a démarré en décembre 2026 et change chaque jour."
+       }
+      ]
+     },
+     {
+      "heading": "Qui le fait vivre",
+      "body": [
+       {
+        "type": "p",
+        "text": "Le site appartient à M919 Group et est exploité par cette société, immatriculée en Égypte et basée au Caire ; le travail sur les catalogues se fait depuis Istanbul. Le fondateur est Ahmed Montaser, qui travaille entre Le Caire et Istanbul. Tout peut être envoyé à info@m919ltd.com."
+       },
+       {
+        "type": "p",
+        "text": "Les prix, les noms et les images ne sont pas saisis à la main : un script les lit sur les pages des enseignes et les pages sont produites à partir de ces données. Ce qui est écrit à la main, ce sont des pages comme celle-ci, la page sur la collecte des prix et la politique de confidentialité."
+       }
+      ]
+     },
+     {
+      "heading": "Ce que fait le site",
+      "body": [
+       {
+        "type": "ul",
+        "items": [
+         "Une page par offre : le prix, le prix avant remise, la remise, le prix au kilo et la date de lecture.",
+         "Le même produit comparé entre les enseignes qui le proposent la même semaine.",
+         "L’historique des prix : chaque lecture est conservée, la page montre si un prix a bougé.",
+         "Rubi, un chat qui répond aux questions sur les offres et compose un panier selon un budget.",
+         "Neuf langues : arabe, anglais, turc, russe, persan, allemand, français, espagnol et ourdou."
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "Qui décide de ce qui apparaît",
+      "body": [
+       {
+        "type": "p",
+        "text": "L’ordre et la sélection viennent du prix et des données du catalogue. Aucune enseigne ne paie pour figurer, et aucune offre ne remonte parce que quelqu’un a payé. Si une publicité apparaît sur une page, elle sera signalée comme publicité et ne changera ni l’ordre des offres ni leur prix."
+       }
+      ]
+     },
+     {
+      "heading": "Si quelque chose est faux",
+      "body": [
+       {
+        "type": "p",
+        "text": "Envoyez le lien de la page à info@m919ltd.com. La page de contact indique quoi joindre pour qu’une correction aille vite."
+       }
+      ]
+     }
+    ],
+    "es": [
+     {
+      "heading": "",
+      "body": [
+       {
+        "type": "p",
+        "text": "Oferta reúne las ofertas semanales (aktüel) de las cadenas turcas en un solo lugar: cada oferta con su precio, su formato, su precio por unidad, la fecha en que la leímos y un enlace a la página del producto en la cadena."
+       }
+      ]
+     },
+     {
+      "heading": "Por qué existe",
+      "body": [
+       {
+        "type": "p",
+        "text": "Las cadenas publican sus catálogos cada semana en sus propias webs, cada una a su manera: una página normal, un PDF o fotos. Quien lee turco y sigue dos cadenas llega a dos. A {stores} cadenas no llega nadie, y quien todavía aprende turco no puede leerlas. Oferta hace ese trabajo: lee los catálogos, los pone en una sola tabla y los muestra en nueve idiomas."
+       },
+       {
+        "type": "p",
+        "text": "El sitio empezó en diciembre de 2026 y cambia cada día."
+       }
+      ]
+     },
+     {
+      "heading": "Quién lo lleva",
+      "body": [
+       {
+        "type": "p",
+        "text": "El sitio pertenece a M919 Group y lo opera esa empresa, registrada en Egipto y con oficina en El Cairo; el trabajo de catálogos se hace desde Estambul. El fundador es Ahmed Montaser, que trabaja entre El Cairo y Estambul. Todo llega a info@m919ltd.com."
+       },
+       {
+        "type": "p",
+        "text": "Los precios, los nombres y las fotos no están escritos a mano: un script los lee de las páginas de las cadenas y las páginas se generan con esos datos. Escritas a mano están páginas como esta, la de cómo se recogen los precios y la política de privacidad."
+       }
+      ]
+     },
+     {
+      "heading": "Qué hace el sitio",
+      "body": [
+       {
+        "type": "ul",
+        "items": [
+         "Una página por oferta: el precio, el precio anterior, el descuento, el precio por unidad y la fecha de lectura.",
+         "El mismo producto comparado entre las cadenas que lo tienen esa semana.",
+         "Historial de precio: cada lectura se guarda y la página muestra si el precio se movió.",
+         "Rubi, un chat que responde preguntas sobre las ofertas y arma una cesta para un presupuesto.",
+         "Nueve idiomas: árabe, inglés, turco, ruso, persa, alemán, francés, español y urdu."
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "Quién decide qué aparece",
+      "body": [
+       {
+        "type": "p",
+        "text": "El orden y la selección salen del precio y de los datos del catálogo. Ninguna cadena paga por aparecer y ninguna oferta sube porque alguien haya pagado. Si algún día hay publicidad en una página, estará marcada como publicidad y no cambiará el orden de las ofertas ni su precio."
+       }
+      ]
+     },
+     {
+      "heading": "Si algo está mal",
+      "body": [
+       {
+        "type": "p",
+        "text": "Manda el enlace de la página a info@m919ltd.com. La página de contacto dice qué incluir para que la corrección sea rápida."
+       }
+      ]
+     }
+    ],
+    "fa": [
+     {
+      "heading": "",
+      "body": [
+       {
+        "type": "p",
+        "text": "اوفیرتا پیشنهادهای هفتگی (aktüel) فروشگاه‌های زنجیره‌ای ترکیه را یک‌جا جمع می‌کند: هر پیشنهاد با قیمت، اندازهٔ بسته، قیمت واحد، تاریخ خواندن و پیوند به صفحهٔ محصول در خود فروشگاه."
+       }
+      ]
+     },
+     {
+      "heading": "چرا ساخته شد",
+      "body": [
+       {
+        "type": "p",
+        "text": "فروشگاه‌ها کاتالوگ‌هایشان را هر هفته روی سایت خودشان منتشر می‌کنند، هر کدام به شکلی: یک صفحهٔ ساده، یک فایل PDF یا چند عکس. کسی که ترکی می‌خواند و دو فروشگاه را دنبال می‌کند از دو تا باخبر می‌شود؛ از {stores} فروشگاه هیچ‌کس، و کسی که تازه ترکی یاد می‌گیرد هیچ‌کدام را نمی‌خواند. اوفیرتا این کار را می‌کند: کاتالوگ‌ها را می‌خواند، در یک جدول می‌آورد و به نُه زبان نشان می‌دهد."
+       },
+       {
+        "type": "p",
+        "text": "سایت از دسامبر ۲۰۲۶ شروع شد و هر روز تغییر می‌کند."
+       }
+      ]
+     },
+     {
+      "heading": "چه کسی آن را می‌گرداند",
+      "body": [
+       {
+        "type": "p",
+        "text": "سایت متعلق به M919 Group است و همان شرکت آن را می‌گرداند؛ شرکتی ثبت‌شده در مصر با دفتر در قاهره، و کار کاتالوگ‌ها از استانبول انجام می‌شود. بنیان‌گذار احمد منتصر است که میان قاهره و استانبول کار می‌کند. هر چیزی را می‌توان به info@m919ltd.com فرستاد."
+       },
+       {
+        "type": "p",
+        "text": "قیمت‌ها، نام‌ها و عکس‌ها با دست نوشته نشده‌اند: یک اسکریپت آن‌ها را از صفحه‌های خود فروشگاه‌ها می‌خواند و صفحه‌ها از همین داده ساخته می‌شوند. آنچه با دست نوشته شده صفحه‌هایی مانند همین صفحه، صفحهٔ روش جمع‌آوری قیمت‌ها و سیاست حریم خصوصی است."
+       }
+      ]
+     },
+     {
+      "heading": "سایت چه می‌کند",
+      "body": [
+       {
+        "type": "ul",
+        "items": [
+         "یک صفحه برای هر پیشنهاد: قیمت، قیمت پیش از تخفیف، تخفیف، قیمت واحد و تاریخ خواندن.",
+         "مقایسهٔ یک محصول میان فروشگاه‌هایی که آن را در همان هفته دارند.",
+         "تاریخ قیمت: هر خواندن ذخیره می‌شود و صفحه نشان می‌دهد قیمت ثابت مانده یا تغییر کرده.",
+         "روبی: چتی که به پرسش‌ها دربارهٔ پیشنهادها پاسخ می‌دهد و برای یک بودجه سبد می‌سازد.",
+         "نُه زبان: عربی، انگلیسی، ترکی، روسی، فارسی، آلمانی، فرانسوی، اسپانیایی و اردو."
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "چه کسی تعیین می‌کند چه دیده شود",
+      "body": [
+       {
+        "type": "p",
+        "text": "ترتیب و انتخاب از قیمت و دادهٔ کاتالوگ می‌آید. هیچ فروشگاهی برای دیده‌شدن پول نمی‌دهد و هیچ پیشنهادی به‌خاطر پرداخت بالاتر نمی‌رود. اگر روزی آگهی در صفحه‌ای بیاید، به‌عنوان آگهی مشخص می‌شود و ترتیب پیشنهادها و قیمتشان را تغییر نمی‌دهد."
+       }
+      ]
+     },
+     {
+      "heading": "اگر چیزی اشتباه بود",
+      "body": [
+       {
+        "type": "p",
+        "text": "پیوند صفحه را به info@m919ltd.com بفرستید. صفحهٔ تماس می‌گوید چه چیزی همراه بفرستید تا اصلاح سریع‌تر انجام شود."
+       }
+      ]
+     }
+    ],
+    "ur": [
+     {
+      "heading": "",
+      "body": [
+       {
+        "type": "p",
+        "text": "اوفیرتا ترکی کے چین اسٹورز کی ہفتہ وار پیشکشیں (aktüel) ایک جگہ جمع کرتا ہے: ہر پیشکش اپنی قیمت، پیکنگ کے حجم، فی وحدت قیمت، پڑھنے کی تاریخ اور اسٹور کے اپنے پروڈکٹ صفحے کے لنک کے ساتھ۔"
+       }
+      ]
+     },
+     {
+      "heading": "یہ کیوں بنا",
+      "body": [
+       {
+        "type": "p",
+        "text": "اسٹورز اپنے کیٹلاگ ہر ہفتے اپنی ویب سائٹس پر شائع کرتے ہیں، ہر ایک اپنے انداز میں: سادہ صفحہ، PDF یا تصاویر۔ جو ترکی پڑھتا ہے اور دو اسٹورز دیکھتا ہے وہ دو تک پہنچ جاتا ہے۔ {stores} اسٹورز تک کوئی نہیں پہنچتا، اور جو ابھی ترکی سیکھ رہا ہے وہ انہیں پڑھ ہی نہیں سکتا۔ اوفیرتا یہ کام کرتا ہے: کیٹلاگ پڑھنا، ایک جدول میں لانا اور نو زبانوں میں دکھانا۔"
+       },
+       {
+        "type": "p",
+        "text": "سائٹ دسمبر 2026 میں شروع ہوئی اور روز بدلتی ہے۔"
+       }
+      ]
+     },
+     {
+      "heading": "اسے کون چلاتا ہے",
+      "body": [
+       {
+        "type": "p",
+        "text": "سائٹ M919 Group کی ملکیت ہے اور اسی کے زیرِ انتظام ہے، جو مصر میں رجسٹرڈ کمپنی ہے اور اس کا دفتر قاہرہ میں ہے؛ کیٹلاگ کا کام استنبول سے ہوتا ہے۔ بانی احمد منتصر ہیں، جو قاہرہ اور استنبول کے درمیان کام کرتے ہیں۔ ہر بات info@m919ltd.com پر بھیجی جا سکتی ہے۔"
+       },
+       {
+        "type": "p",
+        "text": "قیمتیں، نام اور تصاویر ہاتھ سے نہیں لکھے گئے: ایک اسکرپٹ انہیں اسٹورز کے اپنے صفحات سے پڑھتا ہے اور صفحات اسی ڈیٹا سے بنتے ہیں۔ ہاتھ سے لکھے گئے یہ صفحے، قیمتیں جمع کرنے کا صفحہ اور رازداری کی پالیسی ہیں۔"
+       }
+      ]
+     },
+     {
+      "heading": "سائٹ کیا کرتی ہے",
+      "body": [
+       {
+        "type": "ul",
+        "items": [
+         "ہر پیشکش کے لیے ایک صفحہ: قیمت، رعایت سے پہلے کی قیمت، رعایت، فی وحدت قیمت اور پڑھنے کی تاریخ۔",
+         "ایک ہی پروڈکٹ کا ان اسٹورز کے درمیان موازنہ جو اسے اسی ہفتے رکھتے ہیں۔",
+         "قیمت کی تاریخ: ہر قراءت محفوظ رہتی ہے، صفحہ دکھاتا ہے قیمت بدلی یا وہی رہی۔",
+         "روبی: ایک چیٹ جو پیشکشوں کے بارے میں جواب دیتی ہے اور بجٹ کے مطابق ٹوکری بناتی ہے۔",
+         "نو زبانیں: عربی، انگریزی، ترکی، روسی، فارسی، جرمن، فرانسیسی، ہسپانوی اور اردو۔"
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "کون طے کرتا ہے کیا نظر آئے",
+      "body": [
+       {
+        "type": "p",
+        "text": "ترتیب اور انتخاب قیمت اور کیٹلاگ کے ڈیٹا سے آتے ہیں۔ کوئی اسٹور دکھنے کے لیے پیسے نہیں دیتا اور کوئی پیشکش پیسے دینے کی وجہ سے اوپر نہیں آتی۔ اگر کسی صفحے پر اشتہار آئے تو اسے اشتہار کے طور پر نشان زد کیا جائے گا اور وہ پیشکشوں کی ترتیب یا قیمت نہیں بدلے گا۔"
+       }
+      ]
+     },
+     {
+      "heading": "اگر کچھ غلط ہو",
+      "body": [
+       {
+        "type": "p",
+        "text": "صفحے کا لنک info@m919ltd.com پر بھیجیں۔ رابطہ کا صفحہ بتاتا ہے کہ کیا ساتھ بھیجیں تاکہ درستی جلدی ہو۔"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "slug": "contact",
+   "nav": {
+    "ar": "تواصل معنا",
+    "en": "Contact",
+    "tr": "İletişim",
+    "ru": "Контакты",
+    "de": "Kontakt",
+    "fr": "Contact",
+    "es": "Contacto",
+    "fa": "تماس با ما",
+    "ur": "رابطہ"
+   },
+   "title": {
+    "ar": "تواصل معنا",
+    "en": "Contact",
+    "tr": "İletişim",
+    "ru": "Контакты",
+    "de": "Kontakt",
+    "fr": "Contact",
+    "es": "Contacto",
+    "fa": "تماس با ما",
+    "ur": "رابطہ"
+   },
+   "description": {
+    "ar": "إيميل واحد لكل حاجة: تصحيح عرض، سؤال عن الموقع، طلب خصوصية، أو ملاحظة. وإيه اللي بنصلحه وإيه اللي مش من شغلنا.",
+    "en": "One address for everything: a wrong offer, a question about the site, a privacy request or a note. What we can fix and what is not ours to fix.",
+    "tr": "Her şey için tek adres: yanlış bir fırsat, site hakkında bir soru, gizlilik talebi ya da bir not. Neyi düzeltebiliyoruz, ne bizim işimiz değil.",
+    "ru": "Один адрес для всего: неверное предложение, вопрос о сайте, запрос о данных или замечание. Что мы можем исправить, а что не наша работа.",
+    "de": "Eine Adresse für alles: ein falsches Angebot, eine Frage zur Seite, eine Datenschutzanfrage oder eine Anmerkung. Was wir beheben und was nicht unsere Sache ist.",
+    "fr": "Une seule adresse pour tout : une offre erronée, une question sur le site, une demande de confidentialité ou une remarque. Ce que nous corrigeons et ce qui ne nous appartient pas.",
+    "es": "Una sola dirección para todo: una oferta equivocada, una duda sobre el sitio, una petición de privacidad o un aviso. Qué corregimos y qué no es cosa nuestra.",
+    "fa": "یک نشانی برای همه‌چیز: پیشنهاد نادرست، پرسش دربارهٔ سایت، درخواست حریم خصوصی یا یک یادداشت. چه چیزی را درست می‌کنیم و چه چیزی کار ما نیست.",
+    "ur": "ہر بات کے لیے ایک پتہ: غلط پیشکش، سائٹ کے بارے میں سوال، رازداری کی درخواست یا کوئی نوٹ۔ ہم کیا درست کر سکتے ہیں اور کیا ہمارا کام نہیں۔"
+   },
+   "updated_line": {
+    "ar": "آخر تحديث: ٢٨ ديسمبر ٢٠٢٦",
+    "en": "Last updated: 28 December 2026",
+    "tr": "Son güncelleme: 28 Aralık 2026",
+    "ru": "Обновлено 28 декабря 2026",
+    "de": "Zuletzt aktualisiert: 28. Dezember 2026",
+    "fr": "Dernière mise à jour : 28 décembre 2026",
+    "es": "Última actualización: 28 de diciembre de 2026",
+    "fa": "آخرین به‌روزرسانی: ۲۸ دسامبر ۲۰۲۶",
+    "ur": "آخری تازہ کاری: 28 دسمبر 2026"
+   },
+   "sections_by_lang": {
+    "ar": [
+     {
+      "heading": "",
+      "body": [
+       {
+        "type": "p",
+        "text": "أي حاجة تخص أوفيرتا بتوصلنا على إيميل واحد: info@m919ltd.com. بنقراه بالعربي والإنجليزي والتركي، وبنرد على نفس الإيميل لو محتاج رد."
+       }
+      ]
+     },
+     {
+      "heading": "عرض غلط أو سعر غلط",
+      "body": [
+       {
+        "type": "p",
+        "text": "ابعت لينك صفحة العرض من الموقع، واسم المتجر، ولينك صفحة المتجر لو معاك. بنقارن بالكتالوج الرسمي: لو الغلط عندنا بنصلّحه، ولو العرض خلص بنشيله من القوايم."
+       }
+      ]
+     },
+     {
+      "heading": "حاجات الموقع مش بيعملها",
+      "body": [
+       {
+        "type": "p",
+        "text": "أوفيرتا مش متجر: مفيش شراء ولا دفع ولا توصيل ولا استرجاع. لو المشكلة في طلب اشتريته، الحل عند المتجر نفسه، ولينك صفحته موجود في صفحة العرض."
+       }
+      ]
+     },
+     {
+      "heading": "الخصوصية",
+      "body": [
+       {
+        "type": "p",
+        "text": "طلبات الخصوصية ومسح البيانات بتوصل على نفس الإيميل، والتفاصيل كلها في سياسة الخصوصية اللي في تذييل كل صفحة."
+       }
+      ]
+     },
+     {
+      "heading": "المتاجر والشراكات",
+      "body": [
+       {
+        "type": "p",
+        "text": "لو أنت من متجر وعايز عرض يتشال أو يتصحح، ابعت من إيميل رسمي للمتجر، واكتب لينك العرض أو المنتج."
+       }
+      ]
+     },
+     {
+      "heading": "العنوان",
+      "body": [
+       {
+        "type": "p",
+        "text": "M919 Group، عمارات العبور، صلاح سالم، القاهرة ١١٨١١، مصر. شغل الكتالوجات بيتم من إسطنبول، تركيا."
+       }
+      ]
+     }
+    ],
+    "en": [
+     {
+      "heading": "",
+      "body": [
+       {
+        "type": "p",
+        "text": "Everything about Oferta reaches one address: info@m919ltd.com. We read it in Arabic, English and Turkish, and reply to the same address when a reply is needed."
+       }
+      ]
+     },
+     {
+      "heading": "A wrong offer or a wrong price",
+      "body": [
+       {
+        "type": "p",
+        "text": "Send the link of the offer page on this site, the chain’s name, and a link to the chain’s own page if you have one. We check it against the official catalogue: if the mistake is ours we correct it, and if the offer has ended we take it off the lists."
+       }
+      ]
+     },
+     {
+      "heading": "What the site does not do",
+      "body": [
+       {
+        "type": "p",
+        "text": "Oferta is not a shop: there is no buying, no payment, no delivery and no returns. If the problem is with an order you placed, the chain is the one to settle it, and the offer page carries the link to that chain."
+       }
+      ]
+     },
+     {
+      "heading": "Privacy",
+      "body": [
+       {
+        "type": "p",
+        "text": "Privacy requests and deletion requests go to the same address, and the privacy policy linked in the footer of every page has the details."
+       }
+      ]
+     },
+     {
+      "heading": "Stores and partnerships",
+      "body": [
+       {
+        "type": "p",
+        "text": "If you work for a chain and want an offer corrected or removed, write from the chain’s own address and include the link of the offer or the product."
+       }
+      ]
+     },
+     {
+      "heading": "Address",
+      "body": [
+       {
+        "type": "p",
+        "text": "M919 Group, El Obour Buildings, Salah Salem, Cairo 11811, Egypt. The catalogue work is done from Istanbul, Turkey."
+       }
+      ]
+     }
+    ],
+    "tr": [
+     {
+      "heading": "",
+      "body": [
+       {
+        "type": "p",
+        "text": "Oferta ile ilgili her şey tek adrese ulaşır: info@m919ltd.com. Arapça, İngilizce ve Türkçe okuyoruz; yanıt gerekiyorsa aynı adrese yazıyoruz."
+       }
+      ]
+     },
+     {
+      "heading": "Yanlış fırsat ya da yanlış fiyat",
+      "body": [
+       {
+        "type": "p",
+        "text": "Sitedeki fırsat sayfasının bağlantısını, zincirin adını ve varsa zincirin kendi sayfasının bağlantısını gönderin. Resmî katalogla karşılaştırıyoruz: hata bizdeyse düzeltiyoruz, fırsat bittiyse listelerden çıkarıyoruz."
+       }
+      ]
+     },
+     {
+      "heading": "Sitenin yapmadığı şeyler",
+      "body": [
+       {
+        "type": "p",
+        "text": "Oferta bir mağaza değil: satın alma, ödeme, teslimat ve iade yok. Sorun verdiğiniz bir siparişteyse çözüm zincire aittir; fırsat sayfasında o zincirin bağlantısı var."
+       }
+      ]
+     },
+     {
+      "heading": "Gizlilik",
+      "body": [
+       {
+        "type": "p",
+        "text": "Gizlilik ve veri silme talepleri aynı adrese gider; ayrıntılar her sayfanın altındaki gizlilik politikasında."
+       }
+      ]
+     },
+     {
+      "heading": "Marketler ve iş birlikleri",
+      "body": [
+       {
+        "type": "p",
+        "text": "Bir zincirde çalışıyorsanız ve bir fırsatın düzeltilmesini ya da kaldırılmasını istiyorsanız, zincirin kendi adresinden yazın ve fırsatın ya da ürünün bağlantısını ekleyin."
+       }
+      ]
+     },
+     {
+      "heading": "Adres",
+      "body": [
+       {
+        "type": "p",
+        "text": "M919 Group, El Obour Buildings, Salah Salem, Kahire 11811, Mısır. Katalog işi İstanbul, Türkiye’den yürütülür."
+       }
+      ]
+     }
+    ],
+    "ru": [
+     {
+      "heading": "",
+      "body": [
+       {
+        "type": "p",
+        "text": "Всё, что касается Oferta, приходит на один адрес: info@m919ltd.com. Мы читаем по-арабски, по-английски и по-турецки и отвечаем на тот же адрес, если ответ нужен."
+       }
+      ]
+     },
+     {
+      "heading": "Неверное предложение или цена",
+      "body": [
+       {
+        "type": "p",
+        "text": "Пришлите ссылку на страницу предложения на сайте, название сети и, если есть, ссылку на страницу самой сети. Мы сверяем с официальным каталогом: если ошибка наша, исправляем; если акция закончилась, убираем из списков."
+       }
+      ]
+     },
+     {
+      "heading": "Чего сайт не делает",
+      "body": [
+       {
+        "type": "p",
+        "text": "Oferta — не магазин: здесь нет покупки, оплаты, доставки и возврата. Если проблема с заказом, который вы сделали, решает её сеть, а ссылка на неё есть на странице предложения."
+       }
+      ]
+     },
+     {
+      "heading": "Данные и конфиденциальность",
+      "body": [
+       {
+        "type": "p",
+        "text": "Запросы о данных и удалении идут на тот же адрес; подробности — в политике конфиденциальности, ссылка на неё внизу каждой страницы."
+       }
+      ]
+     },
+     {
+      "heading": "Сети и сотрудничество",
+      "body": [
+       {
+        "type": "p",
+        "text": "Если вы работаете в сети и хотите, чтобы предложение исправили или убрали, напишите с адреса самой сети и приложите ссылку на предложение или товар."
+       }
+      ]
+     },
+     {
+      "heading": "Адрес",
+      "body": [
+       {
+        "type": "p",
+        "text": "M919 Group, El Obour Buildings, Salah Salem, Каир 11811, Египет. Работа с каталогами идёт из Стамбула, Турция."
+       }
+      ]
+     }
+    ],
+    "de": [
+     {
+      "heading": "",
+      "body": [
+       {
+        "type": "p",
+        "text": "Alles zu Oferta erreicht eine Adresse: info@m919ltd.com. Wir lesen Arabisch, Englisch und Türkisch und antworten an dieselbe Adresse, wenn eine Antwort nötig ist."
+       }
+      ]
+     },
+     {
+      "heading": "Falsches Angebot oder falscher Preis",
+      "body": [
+       {
+        "type": "p",
+        "text": "Schicken Sie den Link der Angebotsseite auf dieser Website, den Namen der Kette und, wenn vorhanden, einen Link zur Seite der Kette. Wir vergleichen mit dem offiziellen Katalog: liegt der Fehler bei uns, korrigieren wir ihn; ist das Angebot vorbei, nehmen wir es aus den Listen."
+       }
+      ]
+     },
+     {
+      "heading": "Was die Seite nicht macht",
+      "body": [
+       {
+        "type": "p",
+        "text": "Oferta ist kein Geschäft: kein Kauf, keine Zahlung, keine Lieferung, keine Rückgabe. Geht es um eine Bestellung, die Sie aufgegeben haben, ist die Kette zuständig; die Angebotsseite enthält den Link dorthin."
+       }
+      ]
+     },
+     {
+      "heading": "Datenschutz",
+      "body": [
+       {
+        "type": "p",
+        "text": "Datenschutz- und Löschanfragen gehen an dieselbe Adresse; die Einzelheiten stehen in der Datenschutzerklärung, die jede Seite unten verlinkt."
+       }
+      ]
+     },
+     {
+      "heading": "Märkte und Partnerschaften",
+      "body": [
+       {
+        "type": "p",
+        "text": "Arbeiten Sie bei einer Kette und soll ein Angebot korrigiert oder entfernt werden, schreiben Sie von der Adresse der Kette und legen Sie den Link des Angebots oder Produkts bei."
+       }
+      ]
+     },
+     {
+      "heading": "Anschrift",
+      "body": [
+       {
+        "type": "p",
+        "text": "M919 Group, El Obour Buildings, Salah Salem, Kairo 11811, Ägypten. Die Katalogarbeit läuft von Istanbul, Türkei."
+       }
+      ]
+     }
+    ],
+    "fr": [
+     {
+      "heading": "",
+      "body": [
+       {
+        "type": "p",
+        "text": "Tout ce qui concerne Oferta arrive à une adresse : info@m919ltd.com. Nous lisons l’arabe, l’anglais et le turc, et répondons à la même adresse quand une réponse est utile."
+       }
+      ]
+     },
+     {
+      "heading": "Une offre ou un prix erroné",
+      "body": [
+       {
+        "type": "p",
+        "text": "Envoyez le lien de la page de l’offre sur ce site, le nom de l’enseigne et, si vous l’avez, un lien vers la page de l’enseigne. Nous comparons au catalogue officiel : si l’erreur vient de nous, nous la corrigeons ; si l’offre est terminée, nous la retirons des listes."
+       }
+      ]
+     },
+     {
+      "heading": "Ce que le site ne fait pas",
+      "body": [
+       {
+        "type": "p",
+        "text": "Oferta n’est pas un magasin : pas d’achat, pas de paiement, pas de livraison, pas de retour. Si le problème concerne une commande que vous avez passée, c’est l’enseigne qui le règle, et la page de l’offre contient le lien vers elle."
+       }
+      ]
+     },
+     {
+      "heading": "Confidentialité",
+      "body": [
+       {
+        "type": "p",
+        "text": "Les demandes de confidentialité et de suppression vont à la même adresse ; les détails sont dans la politique de confidentialité liée en bas de chaque page."
+       }
+      ]
+     },
+     {
+      "heading": "Enseignes et partenariats",
+      "body": [
+       {
+        "type": "p",
+        "text": "Si vous travaillez pour une enseigne et voulez qu’une offre soit corrigée ou retirée, écrivez depuis l’adresse de l’enseigne et joignez le lien de l’offre ou du produit."
+       }
+      ]
+     },
+     {
+      "heading": "Adresse",
+      "body": [
+       {
+        "type": "p",
+        "text": "M919 Group, El Obour Buildings, Salah Salem, Le Caire 11811, Égypte. Le travail sur les catalogues se fait depuis Istanbul, Turquie."
+       }
+      ]
+     }
+    ],
+    "es": [
+     {
+      "heading": "",
+      "body": [
+       {
+        "type": "p",
+        "text": "Todo lo de Oferta llega a una dirección: info@m919ltd.com. Leemos árabe, inglés y turco, y respondemos a la misma dirección cuando hace falta respuesta."
+       }
+      ]
+     },
+     {
+      "heading": "Una oferta o un precio equivocado",
+      "body": [
+       {
+        "type": "p",
+        "text": "Manda el enlace de la página de la oferta en este sitio, el nombre de la cadena y, si lo tienes, un enlace a la página de la cadena. Lo comparamos con el catálogo oficial: si el error es nuestro lo corregimos, y si la oferta terminó la quitamos de las listas."
+       }
+      ]
+     },
+     {
+      "heading": "Lo que el sitio no hace",
+      "body": [
+       {
+        "type": "p",
+        "text": "Oferta no es una tienda: no hay compra, ni pago, ni entrega, ni devoluciones. Si el problema es con un pedido que hiciste, lo resuelve la cadena, y la página de la oferta lleva su enlace."
+       }
+      ]
+     },
+     {
+      "heading": "Privacidad",
+      "body": [
+       {
+        "type": "p",
+        "text": "Las peticiones de privacidad y de borrado van a la misma dirección; los detalles están en la política de privacidad enlazada al pie de cada página."
+       }
+      ]
+     },
+     {
+      "heading": "Cadenas y colaboraciones",
+      "body": [
+       {
+        "type": "p",
+        "text": "Si trabajas en una cadena y quieres que una oferta se corrija o se retire, escribe desde la dirección de la cadena e incluye el enlace de la oferta o del producto."
+       }
+      ]
+     },
+     {
+      "heading": "Dirección",
+      "body": [
+       {
+        "type": "p",
+        "text": "M919 Group, El Obour Buildings, Salah Salem, El Cairo 11811, Egipto. El trabajo de catálogos se hace desde Estambul, Turquía."
+       }
+      ]
+     }
+    ],
+    "fa": [
+     {
+      "heading": "",
+      "body": [
+       {
+        "type": "p",
+        "text": "هر چیزی دربارهٔ اوفیرتا به یک نشانی می‌رسد: info@m919ltd.com. عربی، انگلیسی و ترکی می‌خوانیم و اگر پاسخ لازم باشد به همان نشانی می‌نویسیم."
+       }
+      ]
+     },
+     {
+      "heading": "پیشنهاد یا قیمت نادرست",
+      "body": [
+       {
+        "type": "p",
+        "text": "پیوند صفحهٔ پیشنهاد در سایت، نام فروشگاه و اگر دارید پیوند صفحهٔ خود فروشگاه را بفرستید. با کاتالوگ رسمی مقایسه می‌کنیم: اگر اشتباه از ما باشد درستش می‌کنیم و اگر پیشنهاد تمام شده باشد از فهرست‌ها برمی‌داریم."
+       }
+      ]
+     },
+     {
+      "heading": "کارهایی که سایت نمی‌کند",
+      "body": [
+       {
+        "type": "p",
+        "text": "اوفیرتا فروشگاه نیست: خرید، پرداخت، ارسال و بازگشت کالا ندارد. اگر مشکل دربارهٔ سفارشی است که داده‌اید، حل آن با خود فروشگاه است و پیوندش در صفحهٔ پیشنهاد هست."
+       }
+      ]
+     },
+     {
+      "heading": "حریم خصوصی",
+      "body": [
+       {
+        "type": "p",
+        "text": "درخواست‌های حریم خصوصی و پاک کردن داده به همان نشانی می‌رود؛ جزئیات در سیاست حریم خصوصی است که پایین هر صفحه پیوند دارد."
+       }
+      ]
+     },
+     {
+      "heading": "فروشگاه‌ها و همکاری",
+      "body": [
+       {
+        "type": "p",
+        "text": "اگر در یک فروشگاه کار می‌کنید و می‌خواهید پیشنهادی اصلاح یا حذف شود، از نشانی رسمی فروشگاه بنویسید و پیوند پیشنهاد یا محصول را بگذارید."
+       }
+      ]
+     },
+     {
+      "heading": "نشانی",
+      "body": [
+       {
+        "type": "p",
+        "text": "M919 Group، El Obour Buildings، Salah Salem، قاهره ۱۱۸۱۱، مصر. کار کاتالوگ‌ها از استانبول، ترکیه انجام می‌شود."
+       }
+      ]
+     }
+    ],
+    "ur": [
+     {
+      "heading": "",
+      "body": [
+       {
+        "type": "p",
+        "text": "اوفیرتا سے متعلق ہر بات ایک پتے پر پہنچتی ہے: info@m919ltd.com۔ ہم عربی، انگریزی اور ترکی پڑھتے ہیں اور جواب ضروری ہو تو اسی پتے پر لکھتے ہیں۔"
+       }
+      ]
+     },
+     {
+      "heading": "غلط پیشکش یا غلط قیمت",
+      "body": [
+       {
+        "type": "p",
+        "text": "سائٹ پر پیشکش کے صفحے کا لنک، اسٹور کا نام اور اگر ہو تو اسٹور کے اپنے صفحے کا لنک بھیجیں۔ ہم سرکاری کیٹلاگ سے موازنہ کرتے ہیں: غلطی ہماری ہو تو درست کرتے ہیں اور پیشکش ختم ہو چکی ہو تو فہرستوں سے ہٹا دیتے ہیں۔"
+       }
+      ]
+     },
+     {
+      "heading": "سائٹ کیا نہیں کرتی",
+      "body": [
+       {
+        "type": "p",
+        "text": "اوفیرتا دکان نہیں: نہ خرید، نہ ادائیگی، نہ ڈیلیوری، نہ واپسی۔ اگر مسئلہ آپ کے کیے ہوئے آرڈر کا ہے تو اسے اسٹور حل کرے گا، اور پیشکش کے صفحے پر اس کا لنک موجود ہے۔"
+       }
+      ]
+     },
+     {
+      "heading": "رازداری",
+      "body": [
+       {
+        "type": "p",
+        "text": "رازداری اور ڈیٹا مٹانے کی درخواستیں اسی پتے پر جاتی ہیں؛ تفصیل رازداری کی پالیسی میں ہے جو ہر صفحے کے نیچے لنک ہے۔"
+       }
+      ]
+     },
+     {
+      "heading": "اسٹورز اور شراکت",
+      "body": [
+       {
+        "type": "p",
+        "text": "اگر آپ کسی اسٹور میں کام کرتے ہیں اور کوئی پیشکش درست یا ہٹوانا چاہتے ہیں تو اسٹور کے سرکاری پتے سے لکھیں اور پیشکش یا پروڈکٹ کا لنک شامل کریں۔"
+       }
+      ]
+     },
+     {
+      "heading": "پتہ",
+      "body": [
+       {
+        "type": "p",
+        "text": "M919 Group, El Obour Buildings, Salah Salem, قاہرہ 11811، مصر۔ کیٹلاگ کا کام استنبول، ترکی سے ہوتا ہے۔"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "slug": "method",
+   "nav": {
+    "ar": "إزاي بنجمع الأسعار",
+    "en": "How prices are collected",
+    "tr": "Fiyatlar nasıl toplanıyor",
+    "ru": "Как мы собираем цены",
+    "de": "Wie wir Preise sammeln",
+    "fr": "Comment nous collectons les prix",
+    "es": "Cómo recogemos los precios",
+    "fa": "قیمت‌ها چگونه جمع می‌شوند",
+    "ur": "قیمتیں کیسے جمع ہوتی ہیں"
+   },
+   "title": {
+    "ar": "إزاي بنجمع الأسعار",
+    "en": "How we collect prices",
+    "tr": "Fiyatları nasıl topluyoruz",
+    "ru": "Как мы собираем цены",
+    "de": "Wie wir Preise sammeln",
+    "fr": "Comment nous collectons les prix",
+    "es": "Cómo recogemos los precios",
+    "fa": "قیمت‌ها را چگونه جمع می‌کنیم",
+    "ur": "ہم قیمتیں کیسے جمع کرتے ہیں"
+   },
+   "description": {
+    "ar": "من فين بييجي كل سعر، كل قد إيه بيتحدّث، إزاي بنحسب سعر الوحدة، إيه اللي بيحصل لما الكتالوج يخلص، وإيه اللي مش بنضمنه.",
+    "en": "Where every price comes from, how often it changes, how the unit price is worked out, what happens when a catalogue ends, and what we do not promise.",
+    "tr": "Her fiyat nereden geliyor, ne sıklıkla değişiyor, birim fiyat nasıl hesaplanıyor, katalog bitince ne oluyor ve neyi garanti etmiyoruz.",
+    "ru": "Откуда берётся каждая цена, как часто она меняется, как считается цена за единицу, что происходит по окончании каталога и чего мы не обещаем.",
+    "de": "Woher jeder Preis kommt, wie oft er sich ändert, wie der Grundpreis gerechnet wird, was am Ende eines Katalogs geschieht und was wir nicht versprechen.",
+    "fr": "D’où vient chaque prix, à quelle fréquence il change, comment le prix au kilo est calculé, ce qui arrive à la fin d’un catalogue et ce que nous ne promettons pas.",
+    "es": "De dónde sale cada precio, cada cuánto cambia, cómo se calcula el precio por unidad, qué pasa al terminar un catálogo y qué no prometemos.",
+    "fa": "هر قیمت از کجا می‌آید، هر چند وقت تغییر می‌کند، قیمت واحد چگونه حساب می‌شود، پایان کاتالوگ چه می‌شود و چه چیزی را تضمین نمی‌کنیم.",
+    "ur": "ہر قیمت کہاں سے آتی ہے، کتنی بار بدلتی ہے، فی وحدت قیمت کیسے نکالی جاتی ہے، کیٹلاگ ختم ہونے پر کیا ہوتا ہے اور ہم کیا ضمانت نہیں دیتے۔"
+   },
+   "updated_line": {
+    "ar": "آخر تحديث: ٢٨ ديسمبر ٢٠٢٦",
+    "en": "Last updated: 28 December 2026",
+    "tr": "Son güncelleme: 28 Aralık 2026",
+    "ru": "Обновлено 28 декабря 2026",
+    "de": "Zuletzt aktualisiert: 28. Dezember 2026",
+    "fr": "Dernière mise à jour : 28 décembre 2026",
+    "es": "Última actualización: 28 de diciembre de 2026",
+    "fa": "آخرین به‌روزرسانی: ۲۸ دسامبر ۲۰۲۶",
+    "ur": "آخری تازہ کاری: 28 دسمبر 2026"
+   },
+   "sections_by_lang": {
+    "ar": [
+     {
+      "heading": "المصدر",
+      "body": [
+       {
+        "type": "p",
+        "text": "كل سعر في الموقع مقروء من صفحة رسمية للمتجر: صفحة الكتالوج، أو ملف الكتالوج اللي المتجر بينشره، أو صفحة المنتج في متجره الأونلاين. مفيش سعر بنكتبه بإيد، ومفيش سعر بناخده من موقع تجميع تاني."
+       },
+       {
+        "type": "p",
+        "text": "مع كل عرض بنحفظ: السعر، والسعر القديم لو المتجر كتبه، والحجم أو الوزن، ولينك صفحة المنتج عند المتجر، وتاريخ الكتالوج لو المتجر بينشره."
+       },
+       {
+        "type": "p",
+        "text": "الكتالوجات بتتقرا باسكربت بتملكه وتشغّله M919 Group، مش بحد بيدخل يكتب الأسعار بإيده."
+       }
+      ]
+     },
+     {
+      "heading": "كل قد إيه بيتحدّث",
+      "body": [
+       {
+        "type": "p",
+        "text": "السكربت بيشتغل مرتين في اليوم، ٧:٣٠ الصبح و٦:٣٠ بالليل بتوقيت إسطنبول. في كل تشغيل بيسأل: مين المتاجر اللي بتنشر كتالوجها النهارده؟ ويقرا المتاجر دي بس. يعني المتجر اللي بينشر مرة في الأسبوع بيتقرا مرة في الأسبوع، واللي بينشر كل يوم بيتقرا كل يوم."
+       },
+       {
+        "type": "p",
+        "text": "دلوقتي بنقرا {stores} متجر و{offers} عرض. كل صفحة عرض بتقول تاريخ آخر قراءة، ولو التاريخ قديم يبقى المتجر ما نشرش جديد: مش بنغيّر التاريخ عشان الصفحة تبان أحدث."
+       }
+      ]
+     },
+     {
+      "heading": "سعر الوحدة",
+      "body": [
+       {
+        "type": "p",
+        "text": "سعر الوحدة (للكيلو، أو للتر، أو للقطعة) بنحسبه من سعر العرض والحجم اللي المتجر كتبه. الرقم ده هو اللي بيخلي مقارنة عبوة ٥٠٠ جرام بعبوة ١ كيلو ممكنة. لو الحجم مش مكتوب، مفيش سعر وحدة، ومش بنقدّره."
+       }
+      ]
+     },
+     {
+      "heading": "لما العرض يخلص",
+      "body": [
+       {
+        "type": "p",
+        "text": "لو المتجر كتب تاريخ نهاية للكتالوج، العرض بيفضل في الموقع لحد اليوم ده، وبعد كده بيخرج من القوايم الحية. كل متجر عنده أرشيف أسابيع: صفحات فيها اللي اتسجل في كل أسبوع بالسعر اللي كان وقتها."
+       },
+       {
+        "type": "p",
+        "text": "ولو المتجر مش بينشر تاريخ نهاية، بنكتب ده صريح على الصفحة، ومش بنخترع تاريخ."
+       }
+      ]
+     },
+     {
+      "heading": "إيه اللي مش بنضمنه",
+      "body": [
+       {
+        "type": "ul",
+        "items": [
+         "السعر النهائي عند الكاشير: ممكن المتجر يغيّره أو الكمية تخلص قبل ما نقرا التحديث.",
+         "سعر البطاقة: العروض اللي مكتوب عليها سعر بطاقة بتكون لحامل بطاقة المتجر، ومش متاحة لكل الناس.",
+         "المخزون في الفرع: إحنا بنعرض اللي المتجر نشره، ومش بنعرف كل فرع فيه إيه.",
+         "الصور: من كتالوجات المتاجر، وملكها ليهم."
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "لو لقيت غلط",
+      "body": [
+       {
+        "type": "p",
+        "text": "ابعت لينك الصفحة على info@m919ltd.com، وصفحة التواصل فيها التفاصيل."
+       }
+      ]
+     }
+    ],
+    "en": [
+     {
+      "heading": "Where the prices come from",
+      "body": [
+       {
+        "type": "p",
+        "text": "Every price on the site is read from the chain’s own page: the catalogue page, the catalogue file the chain publishes, or the product page in the chain’s online shop. No price is typed by hand, and no price is taken from another offers site."
+       },
+       {
+        "type": "p",
+        "text": "With every offer we keep the price, the earlier price when the chain prints one, the size or weight, the link to the product page at the chain, and the catalogue date when the chain publishes it."
+       },
+       {
+        "type": "p",
+        "text": "The catalogues are read by a script that M919 Group owns and runs, not by someone typing prices in."
+       }
+      ]
+     },
+     {
+      "heading": "How often it changes",
+      "body": [
+       {
+        "type": "p",
+        "text": "The script runs twice a day, at 07:30 and 18:30 Istanbul time. Each run asks which chains publish a catalogue that day and reads only those. A chain that publishes once a week is read once a week; a chain that publishes daily is read daily."
+       },
+       {
+        "type": "p",
+        "text": "Today the site reads {stores} chains and {offers} offers. Every offer page carries the date it was last read, and an old date means the chain has not published anything new: the date is never moved forward to make a page look fresher."
+       }
+      ]
+     },
+     {
+      "heading": "The unit price",
+      "body": [
+       {
+        "type": "p",
+        "text": "The unit price, per kilo, per litre or per piece, is worked out from the offer price and the size the chain printed. That number is what makes a 500 g pack comparable with a 1 kg pack. When the size is missing there is no unit price, and none is estimated."
+       }
+      ]
+     },
+     {
+      "heading": "When an offer ends",
+      "body": [
+       {
+        "type": "p",
+        "text": "When the chain printed an end date, the offer stays on the site until that day and then leaves the live lists. Every chain keeps a week archive: pages showing what was recorded each week, at the price shown then."
+       },
+       {
+        "type": "p",
+        "text": "When the chain printed no end date, the page says so plainly. No date is invented."
+       }
+      ]
+     },
+     {
+      "heading": "What we do not promise",
+      "body": [
+       {
+        "type": "ul",
+        "items": [
+         "The price at the till: a chain can change it, or sell out, before the next read.",
+         "A card price: offers marked with a card price are for holders of that chain’s card, not for everyone.",
+         "Stock in a particular branch: the site shows what the chain published, not what a shelf holds.",
+         "The pictures: they come from the chains’ catalogues and belong to the chains."
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "If something is wrong",
+      "body": [
+       {
+        "type": "p",
+        "text": "Send the link of the page to info@m919ltd.com. The contact page lists what helps a correction go quickly."
+       }
+      ]
+     }
+    ],
+    "tr": [
+     {
+      "heading": "Fiyatlar nereden geliyor",
+      "body": [
+       {
+        "type": "p",
+        "text": "Sitedeki her fiyat zincirin kendi sayfasından okunur: katalog sayfası, zincirin yayımladığı katalog dosyası ya da zincirin online mağazasındaki ürün sayfası. Hiçbir fiyat elle yazılmaz ve hiçbir fiyat başka bir fırsat sitesinden alınmaz."
+       },
+       {
+        "type": "p",
+        "text": "Her fırsatla birlikte fiyatı, zincirin yazdığı eski fiyatı, ambalajı ya da ağırlığı, zincirdeki ürün sayfasının bağlantısını ve zincir yayımlıyorsa katalog tarihini saklıyoruz."
+       },
+       {
+        "type": "p",
+        "text": "Kataloglar M919 Group’a ait ve onun tarafından işletilen bir betikle okunur; fiyatları kimse elle yazmaz."
+       }
+      ]
+     },
+     {
+      "heading": "Ne sıklıkla güncelleniyor",
+      "body": [
+       {
+        "type": "p",
+        "text": "Betik günde iki kez çalışır: İstanbul saatiyle 07:30 ve 18:30. Her çalışma o gün hangi zincirlerin katalog yayımladığını sorar ve yalnızca onları okur. Haftada bir yayımlayan zincir haftada bir, her gün yayımlayan zincir her gün okunur."
+       },
+       {
+        "type": "p",
+        "text": "Bugün {stores} zincir ve {offers} fırsat okuyoruz. Her fırsat sayfası son okunma tarihini yazar; tarih eskiyse zincir yeni bir şey yayımlamamıştır. Tarih, sayfa daha yeni görünsün diye ileri alınmaz."
+       }
+      ]
+     },
+     {
+      "heading": "Birim fiyat",
+      "body": [
+       {
+        "type": "p",
+        "text": "Birim fiyat (kilosu, litresi ya da adedi) fırsat fiyatından ve zincirin yazdığı ambalajdan hesaplanır. 500 gramlık bir paketi 1 kilolukla karşılaştırılabilir yapan bu sayıdır. Ambalaj yazmıyorsa birim fiyat yoktur ve tahmin edilmez."
+       }
+      ]
+     },
+     {
+      "heading": "Fırsat bitince",
+      "body": [
+       {
+        "type": "p",
+        "text": "Zincir bir bitiş tarihi yazdıysa fırsat o güne kadar sitede kalır, sonra canlı listelerden çıkar. Her zincirin bir hafta arşivi var: her hafta ne kaydedildiğini, o zamanki fiyatla gösteren sayfalar."
+       },
+       {
+        "type": "p",
+        "text": "Zincir bitiş tarihi yazmadıysa sayfa bunu açıkça söyler. Tarih uydurulmaz."
+       }
+      ]
+     },
+     {
+      "heading": "Neyi garanti etmiyoruz",
+      "body": [
+       {
+        "type": "ul",
+        "items": [
+         "Kasadaki fiyat: zincir bir sonraki okumadan önce fiyatı değiştirebilir ya da ürün bitebilir.",
+         "Kart fiyatı: kart fiyatı yazılan fırsatlar o zincirin kartını taşıyanlar içindir, herkes için değil.",
+         "Belirli bir şubedeki stok: site zincirin yayımladığını gösterir, rafı değil.",
+         "Görseller: zincirlerin kataloglarından gelir ve onlara aittir."
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "Bir yanlış varsa",
+      "body": [
+       {
+        "type": "p",
+        "text": "Sayfanın bağlantısını info@m919ltd.com adresine gönderin. İletişim sayfası düzeltmeye neyin yardım ettiğini listeliyor."
+       }
+      ]
+     }
+    ],
+    "ru": [
+     {
+      "heading": "Откуда берутся цены",
+      "body": [
+       {
+        "type": "p",
+        "text": "Каждая цена на сайте прочитана со страницы самой сети: страницы каталога, файла каталога, который сеть публикует, или страницы товара в её интернет-магазине. Ни одна цена не набрана вручную и не взята с другого сайта со скидками."
+       },
+       {
+        "type": "p",
+        "text": "Вместе с каждым предложением мы храним цену, прежнюю цену, если сеть её печатает, объём или вес, ссылку на страницу товара у сети и дату каталога, если сеть её публикует."
+       },
+       {
+        "type": "p",
+        "text": "Каталоги читает скрипт, принадлежащий M919 Group и работающий под её управлением; цены никто не набирает вручную."
+       }
+      ]
+     },
+     {
+      "heading": "Как часто обновляется",
+      "body": [
+       {
+        "type": "p",
+        "text": "Скрипт запускается дважды в день, в 07:30 и 18:30 по стамбульскому времени. Каждый запуск спрашивает, какие сети публикуют каталог в этот день, и читает только их. Сеть, которая публикует раз в неделю, читается раз в неделю; та, что публикует ежедневно, читается ежедневно."
+       },
+       {
+        "type": "p",
+        "text": "Сейчас сайт читает {stores} сетей и {offers} предложений. На каждой странице предложения стоит дата последнего прочтения; старая дата значит, что сеть не публиковала ничего нового. Дату мы не сдвигаем, чтобы страница выглядела свежее."
+       }
+      ]
+     },
+     {
+      "heading": "Цена за единицу",
+      "body": [
+       {
+        "type": "p",
+        "text": "Цена за единицу — за килограмм, за литр или за штуку — считается из цены предложения и объёма, который напечатала сеть. Именно это число позволяет сравнить упаковку 500 г с упаковкой 1 кг. Если объёма нет, цены за единицу нет, и мы её не оцениваем."
+       }
+      ]
+     },
+     {
+      "heading": "Когда акция заканчивается",
+      "body": [
+       {
+        "type": "p",
+        "text": "Если сеть напечатала дату окончания, предложение остаётся на сайте до этого дня, а потом уходит из живых списков. У каждой сети есть архив недель: страницы с тем, что было записано в каждую неделю, по тогдашней цене."
+       },
+       {
+        "type": "p",
+        "text": "Если даты окончания нет, страница прямо об этом говорит. Дату мы не придумываем."
+       }
+      ]
+     },
+     {
+      "heading": "Чего мы не обещаем",
+      "body": [
+       {
+        "type": "ul",
+        "items": [
+         "Цену на кассе: сеть может изменить её или распродать товар до следующего прочтения.",
+         "Цену по карте: предложения с ценой по карте — для держателей карты этой сети, а не для всех.",
+         "Наличие в конкретном магазине: сайт показывает то, что опубликовала сеть, а не полку.",
+         "Фотографии: они из каталогов сетей и принадлежат им."
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "Если что-то не так",
+      "body": [
+       {
+        "type": "p",
+        "text": "Пришлите ссылку на страницу на info@m919ltd.com. На странице контактов перечислено, что помогает исправить быстро."
+       }
+      ]
+     }
+    ],
+    "de": [
+     {
+      "heading": "Woher die Preise kommen",
+      "body": [
+       {
+        "type": "p",
+        "text": "Jeder Preis auf der Seite ist von der Seite der Kette gelesen: die Katalogseite, die Katalogdatei, die die Kette veröffentlicht, oder die Produktseite in ihrem Onlineshop. Kein Preis ist getippt, und keiner stammt von einer anderen Angebotsseite."
+       },
+       {
+        "type": "p",
+        "text": "Zu jedem Angebot speichern wir den Preis, den früheren Preis, wenn die Kette einen druckt, Größe oder Gewicht, den Link zur Produktseite bei der Kette und das Katalogdatum, wenn die Kette es veröffentlicht."
+       },
+       {
+        "type": "p",
+        "text": "Gelesen werden die Kataloge von einem Skript der M919 Group; Preise tippt niemand ab."
+       }
+      ]
+     },
+     {
+      "heading": "Wie oft es sich ändert",
+      "body": [
+       {
+        "type": "p",
+        "text": "Das Skript läuft zweimal am Tag, um 07:30 und 18:30 Istanbuler Zeit. Jeder Lauf fragt, welche Ketten an diesem Tag einen Katalog veröffentlichen, und liest nur diese. Eine Kette mit wöchentlichem Katalog wird wöchentlich gelesen, eine mit täglichem täglich."
+       },
+       {
+        "type": "p",
+        "text": "Heute liest die Seite {stores} Ketten und {offers} Angebote. Jede Angebotsseite nennt das Datum der letzten Lesung; ein altes Datum heißt, dass die Kette nichts Neues veröffentlicht hat. Das Datum wird nicht vorgestellt, damit eine Seite frischer aussieht."
+       }
+      ]
+     },
+     {
+      "heading": "Der Grundpreis",
+      "body": [
+       {
+        "type": "p",
+        "text": "Der Grundpreis pro Kilo, pro Liter oder pro Stück wird aus dem Angebotspreis und der von der Kette gedruckten Größe gerechnet. Diese Zahl macht eine 500-g-Packung mit einer 1-kg-Packung vergleichbar. Fehlt die Größe, gibt es keinen Grundpreis, und keiner wird geschätzt."
+       }
+      ]
+     },
+     {
+      "heading": "Wenn ein Angebot endet",
+      "body": [
+       {
+        "type": "p",
+        "text": "Hat die Kette ein Enddatum gedruckt, bleibt das Angebot bis zu diesem Tag auf der Seite und verlässt danach die laufenden Listen. Jede Kette hat ein Wochenarchiv: Seiten, die zeigen, was in jeder Woche zum damaligen Preis erfasst wurde."
+       },
+       {
+        "type": "p",
+        "text": "Ohne Enddatum sagt die Seite das offen. Ein Datum wird nicht erfunden."
+       }
+      ]
+     },
+     {
+      "heading": "Was wir nicht versprechen",
+      "body": [
+       {
+        "type": "ul",
+        "items": [
+         "Den Preis an der Kasse: eine Kette kann ihn ändern oder ausverkauft sein, bevor wir wieder lesen.",
+         "Einen Kartenpreis: Angebote mit Kartenpreis gelten für Inhaber der Kette-Karte, nicht für alle.",
+         "Bestand in einer Filiale: die Seite zeigt, was die Kette veröffentlicht hat, nicht das Regal.",
+         "Die Bilder: sie stammen aus den Katalogen der Ketten und gehören ihnen."
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "Wenn etwas falsch ist",
+      "body": [
+       {
+        "type": "p",
+        "text": "Schicken Sie den Link der Seite an info@m919ltd.com. Die Kontaktseite listet, was eine Korrektur beschleunigt."
+       }
+      ]
+     }
+    ],
+    "fr": [
+     {
+      "heading": "D’où viennent les prix",
+      "body": [
+       {
+        "type": "p",
+        "text": "Chaque prix du site est lu sur la page de l’enseigne : la page du catalogue, le fichier de catalogue publié par l’enseigne, ou la page du produit dans sa boutique en ligne. Aucun prix n’est saisi à la main et aucun ne vient d’un autre site d’offres."
+       },
+       {
+        "type": "p",
+        "text": "Avec chaque offre, nous gardons le prix, le prix précédent quand l’enseigne l’imprime, le format ou le poids, le lien de la page du produit chez l’enseigne et la date du catalogue quand elle la publie."
+       },
+       {
+        "type": "p",
+        "text": "Les catalogues sont lus par un script que M919 Group possède et exploite ; personne ne saisit les prix à la main."
+       }
+      ]
+     },
+     {
+      "heading": "Fréquence de mise à jour",
+      "body": [
+       {
+        "type": "p",
+        "text": "Le script tourne deux fois par jour, à 07:30 et 18:30 heure d’Istanbul. Chaque passage demande quelles enseignes publient un catalogue ce jour-là et ne lit que celles-là. Une enseigne qui publie une fois par semaine est lue une fois par semaine ; une enseigne quotidienne est lue chaque jour."
+       },
+       {
+        "type": "p",
+        "text": "Aujourd’hui le site lit {stores} enseignes et {offers} offres. Chaque page d’offre porte la date de sa dernière lecture ; une date ancienne veut dire que l’enseigne n’a rien publié de neuf. La date n’est jamais avancée pour faire paraître une page plus fraîche."
+       }
+      ]
+     },
+     {
+      "heading": "Le prix au kilo",
+      "body": [
+       {
+        "type": "p",
+        "text": "Le prix au kilo, au litre ou à la pièce est calculé à partir du prix de l’offre et du format imprimé par l’enseigne. C’est ce chiffre qui rend un paquet de 500 g comparable à un paquet de 1 kg. Sans format, il n’y a pas de prix au kilo, et aucun n’est estimé."
+       }
+      ]
+     },
+     {
+      "heading": "Quand une offre se termine",
+      "body": [
+       {
+        "type": "p",
+        "text": "Si l’enseigne a imprimé une date de fin, l’offre reste sur le site jusqu’à ce jour, puis quitte les listes actives. Chaque enseigne garde une archive des semaines : des pages montrant ce qui a été relevé chaque semaine, au prix de l’époque."
+       },
+       {
+        "type": "p",
+        "text": "Sans date de fin, la page le dit clairement. Aucune date n’est inventée."
+       }
+      ]
+     },
+     {
+      "heading": "Ce que nous ne promettons pas",
+      "body": [
+       {
+        "type": "ul",
+        "items": [
+         "Le prix en caisse : une enseigne peut le changer ou être en rupture avant notre prochaine lecture.",
+         "Un prix carte : les offres marquées prix carte sont réservées aux porteurs de la carte de l’enseigne.",
+         "Le stock d’un magasin précis : le site montre ce que l’enseigne a publié, pas le rayon.",
+         "Les images : elles viennent des catalogues des enseignes et leur appartiennent."
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "Si quelque chose est faux",
+      "body": [
+       {
+        "type": "p",
+        "text": "Envoyez le lien de la page à info@m919ltd.com. La page de contact indique ce qui accélère une correction."
+       }
+      ]
+     }
+    ],
+    "es": [
+     {
+      "heading": "De dónde salen los precios",
+      "body": [
+       {
+        "type": "p",
+        "text": "Cada precio del sitio está leído de la página de la cadena: la página del catálogo, el archivo de catálogo que la cadena publica o la página del producto en su tienda online. Ningún precio se escribe a mano y ninguno viene de otro sitio de ofertas."
+       },
+       {
+        "type": "p",
+        "text": "Con cada oferta guardamos el precio, el precio anterior cuando la cadena lo imprime, el tamaño o el peso, el enlace a la página del producto en la cadena y la fecha del catálogo cuando la cadena la publica."
+       },
+       {
+        "type": "p",
+        "text": "Los catálogos los lee un script de M919 Group y bajo su control; nadie escribe los precios a mano."
+       }
+      ]
+     },
+     {
+      "heading": "Cada cuánto se actualiza",
+      "body": [
+       {
+        "type": "p",
+        "text": "El script corre dos veces al día, a las 07:30 y a las 18:30 hora de Estambul. En cada pasada pregunta qué cadenas publican catálogo ese día y lee solo esas. Una cadena que publica una vez por semana se lee una vez por semana; una que publica a diario se lee a diario."
+       },
+       {
+        "type": "p",
+        "text": "Hoy el sitio lee {stores} cadenas y {offers} ofertas. Cada página de oferta lleva la fecha de su última lectura; una fecha vieja significa que la cadena no publicó nada nuevo. La fecha no se adelanta para que una página parezca más reciente."
+       }
+      ]
+     },
+     {
+      "heading": "El precio por unidad",
+      "body": [
+       {
+        "type": "p",
+        "text": "El precio por kilo, por litro o por pieza se calcula con el precio de la oferta y el tamaño que imprimió la cadena. Ese número es lo que hace comparable un paquete de 500 g con uno de 1 kg. Si falta el tamaño no hay precio por unidad, y no se estima."
+       }
+      ]
+     },
+     {
+      "heading": "Cuando una oferta termina",
+      "body": [
+       {
+        "type": "p",
+        "text": "Si la cadena imprimió una fecha de fin, la oferta sigue en el sitio hasta ese día y luego sale de las listas vivas. Cada cadena tiene un archivo de semanas: páginas con lo registrado cada semana, al precio de entonces."
+       },
+       {
+        "type": "p",
+        "text": "Si la cadena no publicó fecha de fin, la página lo dice claramente. No se inventa ninguna fecha."
+       }
+      ]
+     },
+     {
+      "heading": "Lo que no prometemos",
+      "body": [
+       {
+        "type": "ul",
+        "items": [
+         "El precio en caja: la cadena puede cambiarlo o agotar el producto antes de la siguiente lectura.",
+         "Un precio de tarjeta: las ofertas con precio de tarjeta son para quien tiene la tarjeta de esa cadena.",
+         "El stock de una tienda concreta: el sitio muestra lo que publicó la cadena, no la estantería.",
+         "Las fotos: vienen de los catálogos de las cadenas y son suyas."
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "Si algo está mal",
+      "body": [
+       {
+        "type": "p",
+        "text": "Manda el enlace de la página a info@m919ltd.com. La página de contacto indica qué ayuda a corregir rápido."
+       }
+      ]
+     }
+    ],
+    "fa": [
+     {
+      "heading": "قیمت‌ها از کجا می‌آیند",
+      "body": [
+       {
+        "type": "p",
+        "text": "هر قیمت در سایت از صفحهٔ خود فروشگاه خوانده شده است: صفحهٔ کاتالوگ، فایل کاتالوگی که فروشگاه منتشر می‌کند، یا صفحهٔ محصول در فروشگاه اینترنتی آن. هیچ قیمتی با دست نوشته نمی‌شود و هیچ قیمتی از سایت دیگری گرفته نمی‌شود."
+       },
+       {
+        "type": "p",
+        "text": "با هر پیشنهاد این‌ها را نگه می‌داریم: قیمت، قیمت پیشین اگر فروشگاه نوشته باشد، اندازه یا وزن، پیوند صفحهٔ محصول در فروشگاه، و تاریخ کاتالوگ اگر منتشر شود."
+       },
+       {
+        "type": "p",
+        "text": "کاتالوگ‌ها را اسکریپتی می‌خواند که متعلق به M919 Group است و خودش آن را می‌گرداند؛ کسی قیمت‌ها را با دست نمی‌نویسد."
+       }
+      ]
+     },
+     {
+      "heading": "هر چند وقت به‌روز می‌شود",
+      "body": [
+       {
+        "type": "p",
+        "text": "اسکریپت روزی دو بار اجرا می‌شود، ساعت ۰۷:۳۰ و ۱۸:۳۰ به وقت استانبول. هر اجرا می‌پرسد کدام فروشگاه‌ها آن روز کاتالوگ منتشر می‌کنند و فقط همان‌ها را می‌خواند. فروشگاهی که هفته‌ای یک بار منتشر می‌کند هفته‌ای یک بار خوانده می‌شود و فروشگاهی که هر روز منتشر می‌کند هر روز."
+       },
+       {
+        "type": "p",
+        "text": "امروز سایت {stores} فروشگاه و {offers} پیشنهاد را می‌خواند. هر صفحهٔ پیشنهاد تاریخ آخرین خواندن را می‌نویسد؛ تاریخ کهنه یعنی فروشگاه چیز تازه‌ای منتشر نکرده است. تاریخ را جلو نمی‌بریم تا صفحه تازه‌تر به نظر برسد."
+       }
+      ]
+     },
+     {
+      "heading": "قیمت واحد",
+      "body": [
+       {
+        "type": "p",
+        "text": "قیمت واحد (هر کیلو، هر لیتر یا هر عدد) از قیمت پیشنهاد و اندازه‌ای که فروشگاه نوشته حساب می‌شود. همین عدد است که مقایسهٔ بستهٔ ۵۰۰ گرمی با بستهٔ یک‌کیلویی را ممکن می‌کند. اگر اندازه نوشته نشده باشد قیمت واحد نداریم و آن را تخمین نمی‌زنیم."
+       }
+      ]
+     },
+     {
+      "heading": "وقتی پیشنهاد تمام می‌شود",
+      "body": [
+       {
+        "type": "p",
+        "text": "اگر فروشگاه تاریخ پایان نوشته باشد، پیشنهاد تا همان روز در سایت می‌ماند و بعد از فهرست‌های زنده بیرون می‌رود. هر فروشگاه بایگانی هفته‌ها دارد: صفحه‌هایی که نشان می‌دهد هر هفته چه ثبت شده، با قیمت همان زمان."
+       },
+       {
+        "type": "p",
+        "text": "اگر تاریخ پایان نباشد، صفحه صریح همین را می‌گوید. تاریخی از خودمان نمی‌سازیم."
+       }
+      ]
+     },
+     {
+      "heading": "چه چیزی را تضمین نمی‌کنیم",
+      "body": [
+       {
+        "type": "ul",
+        "items": [
+         "قیمت صندوق: ممکن است فروشگاه پیش از خواندن بعدی قیمت را عوض کند یا کالا تمام شود.",
+         "قیمت کارت: پیشنهادهایی با قیمت کارت برای دارندگان کارت همان فروشگاه است، نه همه.",
+         "موجودی یک شعبهٔ مشخص: سایت آنچه فروشگاه منتشر کرده را نشان می‌دهد، نه قفسه را.",
+         "عکس‌ها: از کاتالوگ فروشگاه‌ها می‌آیند و مال خودشان است."
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "اگر چیزی اشتباه بود",
+      "body": [
+       {
+        "type": "p",
+        "text": "پیوند صفحه را به info@m919ltd.com بفرستید. صفحهٔ تماس می‌گوید چه چیزی اصلاح را سریع‌تر می‌کند."
+       }
+      ]
+     }
+    ],
+    "ur": [
+     {
+      "heading": "قیمتیں کہاں سے آتی ہیں",
+      "body": [
+       {
+        "type": "p",
+        "text": "سائٹ کی ہر قیمت اسٹور کے اپنے صفحے سے پڑھی گئی ہے: کیٹلاگ کا صفحہ، اسٹور کی شائع کردہ کیٹلاگ فائل، یا اسٹور کی آن لائن دکان میں پروڈکٹ کا صفحہ۔ کوئی قیمت ہاتھ سے نہیں لکھی جاتی اور کوئی قیمت کسی دوسری پیشکش سائٹ سے نہیں لی جاتی۔"
+       },
+       {
+        "type": "p",
+        "text": "ہر پیشکش کے ساتھ ہم قیمت، پچھلی قیمت اگر اسٹور نے لکھی ہو، حجم یا وزن، اسٹور پر پروڈکٹ صفحے کا لنک اور کیٹلاگ کی تاریخ اگر شائع ہو، محفوظ رکھتے ہیں۔"
+       },
+       {
+        "type": "p",
+        "text": "کیٹلاگ ایک اسکرپٹ پڑھتا ہے جو M919 Group کی ملکیت ہے اور اسی کے زیرِ انتظام چلتا ہے؛ قیمتیں کوئی ہاتھ سے نہیں لکھتا۔"
+       }
+      ]
+     },
+     {
+      "heading": "کتنی بار تازہ ہوتی ہے",
+      "body": [
+       {
+        "type": "p",
+        "text": "اسکرپٹ دن میں دو بار چلتا ہے، استنبول کے وقت 07:30 اور 18:30 پر۔ ہر بار پوچھتا ہے کہ آج کون سے اسٹورز کیٹلاگ شائع کر رہے ہیں اور صرف انہیں پڑھتا ہے۔ جو اسٹور ہفتے میں ایک بار شائع کرتا ہے وہ ہفتے میں ایک بار پڑھا جاتا ہے، اور جو روز شائع کرتا ہے وہ روز۔"
+       },
+       {
+        "type": "p",
+        "text": "آج سائٹ {stores} اسٹورز اور {offers} پیشکشیں پڑھ رہی ہے۔ ہر پیشکش کا صفحہ آخری قراءت کی تاریخ بتاتا ہے؛ پرانی تاریخ کا مطلب ہے کہ اسٹور نے کچھ نیا شائع نہیں کیا۔ تاریخ آگے نہیں بڑھاتے تاکہ صفحہ تازہ تر لگے۔"
+       }
+      ]
+     },
+     {
+      "heading": "فی وحدت قیمت",
+      "body": [
+       {
+        "type": "p",
+        "text": "فی وحدت قیمت (فی کلو، فی لیٹر یا فی عدد) پیشکش کی قیمت اور اسٹور کے لکھے حجم سے نکالی جاتی ہے۔ یہی عدد 500 گرام کے پیک کو 1 کلو کے پیک سے موازنہ کرنے کے قابل بناتا ہے۔ حجم نہ لکھا ہو تو فی وحدت قیمت نہیں ہوتی، اور اس کا اندازہ نہیں لگایا جاتا۔"
+       }
+      ]
+     },
+     {
+      "heading": "پیشکش ختم ہونے پر",
+      "body": [
+       {
+        "type": "p",
+        "text": "اگر اسٹور نے اختتام کی تاریخ لکھی ہو تو پیشکش اسی دن تک سائٹ پر رہتی ہے اور پھر زندہ فہرستوں سے نکل جاتی ہے۔ ہر اسٹور کے پاس ہفتوں کا آرکائیو ہے: صفحے جو دکھاتے ہیں ہر ہفتے کیا ریکارڈ ہوا، اُس وقت کی قیمت کے ساتھ۔"
+       },
+       {
+        "type": "p",
+        "text": "اگر اختتام کی تاریخ نہ ہو تو صفحہ صاف بتا دیتا ہے۔ ہم تاریخ نہیں بناتے۔"
+       }
+      ]
+     },
+     {
+      "heading": "ہم کیا ضمانت نہیں دیتے",
+      "body": [
+       {
+        "type": "ul",
+        "items": [
+         "کاؤنٹر پر قیمت: اسٹور اگلی قراءت سے پہلے قیمت بدل سکتا ہے یا سامان ختم ہو سکتا ہے۔",
+         "کارڈ کی قیمت: کارڈ قیمت والی پیشکشیں اسی اسٹور کے کارڈ رکھنے والوں کے لیے ہیں، سب کے لیے نہیں۔",
+         "کسی خاص برانچ کا اسٹاک: سائٹ وہ دکھاتی ہے جو اسٹور نے شائع کیا، شیلف نہیں۔",
+         "تصاویر: اسٹورز کے کیٹلاگ سے آتی ہیں اور انہی کی ملکیت ہیں۔"
+        ]
+       }
+      ]
+     },
+     {
+      "heading": "اگر کچھ غلط ہو",
+      "body": [
+       {
+        "type": "p",
+        "text": "صفحے کا لنک info@m919ltd.com پر بھیجیں۔ رابطہ کا صفحہ بتاتا ہے کہ کیا درستی کو تیز کرتا ہے۔"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
