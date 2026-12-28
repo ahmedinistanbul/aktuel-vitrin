@@ -252,6 +252,17 @@ const TOY_WORDS = ['HOT WHEELS', 'RAVENSBURGER', 'FISHER PRICE', 'PLAY-DOH', 'MY
 // Maybelline and Koleston are cosmetics, Cappy and Fuse Tea are drinks, Domestos and
 // Koroplast are cleaning.
 const OTHER_RESCUE = [
+  // 'other' is where a teknosa row landed when its own page stopped giving an aisle at
+  // all: 98 of its 400 rows on 28 Dec, an iPad and a MacBook among them, because the
+  // rule only ever read a title when the aisle had said something first. A name that
+  // says IPAD is electronics wherever the row came from.
+  // Only the words that name the device itself: "Ekran Bezi" is a screen cloth and
+  // "Airfryer Kağıdı" is paper, so EKRAN and AIRFRYER would have taken 20 rows of
+  // something else into electronics to rescue the ones that belong there.
+  ['electronics', ['IPAD', 'MACBOOK', 'IPHONE', 'NOTEBOOK', 'LAPTOP', 'UHD', 'OLED', 'QLED', 'SMART TV',
+    'TELEVIZYON', 'MONITOR', 'KULAKLIK', 'HOPARLOR', 'KLAVYE', 'MOUSE', 'YAZICI', 'MODEM', 'ROUTER', 'SUPURGE',
+    'KLIMA', 'BUZDOLABI', 'CAMASIR MAKINESI', 'BULASIK MAKINESI', 'PLAYSTATION', 'XBOX', 'NINTENDO',
+    'SMART WATCH', 'AKILLI SAAT']],
   ['personal-care', ['MAYBELLINE', 'LOREAL', "L'OREAL", 'KOLESTON', 'GARNIER', 'NYX', 'ESSENCE', 'GOLDEN ROSE',
     'FLORMAR', 'RIMMEL', 'MAX FACTOR', 'BOURJOIS', 'VICHY', 'LA ROCHE', 'NIVEA', 'PANTENE', 'ELSEVE', 'GLISS',
     'SYOSS', 'PALMOLIVE', 'REXONA', 'GILLETTE', 'ORAL-B', 'COLGATE', 'SENSODYNE', 'SIGNAL', 'DUDAK', 'NEMLENDIRICI',
