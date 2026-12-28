@@ -540,13 +540,13 @@
    5,
    6
   ],
-  "enabled": false,
+  "enabled": true,
   "comparison": "read",
   "file_fed": true,
   "min_products": 10,
   "source": "https://www.arcelik.com.tr/",
   "scope": "Üretici kataloğu: ürün sitemap'i (5,560 ürün) + her ürün sayfasının JSON-LD offers.price değeri; tarayıcı başlıklarıyla düz HTTP (başlıksız istek 403), indirim filtresi yok",
   "group": "diverse",
-  "note": "Registered 27 Dec 2026 with a partial read: 742 rows with a price from the first 3,350 of 5,560 sitemap products (391 appliances, 232 small appliances and other, 119 spare parts). The read stopped when the site answered 403, so the remaining 2,210 products are read tomorrow from offset 3350, 3 threads and a 0.5s pause; a second block waits a full day rather than retrying harder."
+  "note": "Registered 27 Dec 2026 with a partial read: 742 rows with a price from the first 3,350 of 5,560 sitemap products (391 appliances, 232 small appliances and other, 119 spare parts). The read stopped when the site answered 403, so the remaining 2,210 products are read tomorrow from offset 3350, 3 threads and a 0.5s pause; a second block waits a full day rather than retrying harder. | 28 Dec 2026: every one of the 1,589 rows now carries its own picture and brand from the page Product node, so the image guard passes; the chain is back in the build. Measured that day: of 1,610 pages in the tail, 877 (54%) state no price - sold out or accessory only - so the catalogue is ~1,600 sellable products, not 5,560."
  }
 }

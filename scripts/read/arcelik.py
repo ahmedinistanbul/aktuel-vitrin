@@ -150,11 +150,18 @@ def main():
     ap.add_argument('--offset', type=int, default=0)
     ap.add_argument('--pause', type=float, default=0.1)
     ap.add_argument('--threads', type=int, default=6)
+    ap.add_argument('--urls', default='', help='read exactly these product URLs (one per line) instead of a sitemap window')
     ap.add_argument('--dry', action='store_true')
     args = ap.parse_args()
 
+    if args.urls:
+        with open(args.urls, encoding='utf-8') as f:
+            urls = [ln.strip() for ln in f if ln.strip()]
+        if not urls:
+            print(json.dumps({'chain': 'arcelik', 'written': False, 'why': f'{args.urls} listed no URLs'}, indent=1))
+            raise SystemExit(3)
     try:
-        urls = product_urls()
+        urls = urls if args.urls else product_urls()
     except (urllib.error.URLError, OSError) as e:
         print(json.dumps({'chain': 'arcelik', 'written': False,
                           'why': f'the product sitemap did not answer: {e}'}, indent=1))
