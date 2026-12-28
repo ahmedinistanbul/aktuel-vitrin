@@ -139,3 +139,21 @@ git diff <sha-before-rebase>..HEAD -- build.mjs functions/_proto.js scripts/visi
 
 If a hunk you did not touch shows up as removed, the rebase ate it. The tests catch some
 of it; the diff catches all of it.
+
+## Two writers to main: wait, do not share a concurrency group
+
+A site-only build and a pipeline run both write main (the record commit at the end of each).
+Run at the same time, one of them loses its commit step - measured 28 Dec 2026, site-only
+52323127223 and pipeline 52326322980 overlapped and both pushed.
+
+The obvious fix is one concurrency group for both. Do not do it: GitHub keeps only ONE
+pending run per group and **cancels the older pending one**, so a queued dispatch would
+disappear silently, which is worse than the collision it prevents.
+
+What is in place instead:
+- site-only waits for an in-flight pipeline run before it builds, capped at 45 minutes, and
+  fails with the run ids it waited on. It never starts a second writer.
+- the pipeline never waits. A pipeline run is what commits the reads; delaying it only moves
+  the collision later.
+- the pipeline runs at 05:00 and 19:00Z, so do not dispatch a site-only build in the hour
+  after either unless something is broken and needs it.
