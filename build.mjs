@@ -5514,6 +5514,18 @@ const CHEAP_PAGE = {
 // store, the catalogue's own name, how many products, when we read it, and the biggest
 // discounts of the week. /stores/ is the standing index of stores; this page moves with
 // the week, which is why it is not a copy of it.
+// The link from the catalogue hub into the list chain, in the page's language.
+const ALL_OFFERS = {
+  tr: 'Tüm fırsatlar — hepsi tek listede',
+  en: 'All offers, in one list',
+  ar: 'كل العروض في قائمة واحدة',
+  ru: 'Все акции одним списком',
+  de: 'Alle Angebote in einer Liste',
+  fr: 'Toutes les offres, en une liste',
+  es: 'Todas las ofertas, en una lista',
+  fa: 'همه پیشنهادها در یک فهرست',
+  ur: 'تمام آفرز ایک فہرست میں',
+};
 const AKTUEL_T = {
   tr: {
     nav: 'Aktüel kataloglar',
@@ -5817,7 +5829,13 @@ for (const lang of LANGS) {
         const note = (st.catalogNote && st.catalogNote[lang]) || '';
         return `<li><a href="${esc(pathFor({ kind: 'store', store: st.id }, lang))}"><b>${esc(st.name)}</b><span class="n">${n}</span></a><p>${esc(note)}</p></li>`;
       }).join('');
-      body = `<ul class="store-list">${rows}</ul>`;
+      // The crawl path into the catalogue: /<lang>/page/2/ is the second page of the one
+      // ordered list every offer sits on, and the chain carries rel=next to the last page.
+      // The hub that people land on linked none of it, so the list was 672 pages deep and
+      // reachable only from the home page's next arrow.
+      const listPage = (n) => `${lang === 'ar' ? '' : '/' + lang}/page/${n}/`;
+      body = `<ul class="store-list">${rows}</ul>`
+        + `<p class="backlink"><a href="${esc(listPage(2))}">${esc(ALL_OFFERS[lang] || ALL_OFFERS.en)}</a></p>`;
     } else if (route.kind === 'best') {
       scope = 'best';
       const bt = BEST_PAGE[lang] || BEST_PAGE.en;
@@ -5957,7 +5975,13 @@ for (const lang of LANGS) {
         .filter((o) => Number(o.discount_pct) > 0 && Number(o.price) > 0)
         .sort((a, b) => b.discount_pct - a.discount_pct)
         .slice(0, 10);
+      // The crawl path into the catalogue: /<lang>/page/2/ is the second page of the one
+      // ordered list every offer sits on, and the chain carries rel=next to the last page.
+      // The hub that people land on linked none of it, so the list was 672 pages deep and
+      // reachable only from the home page's next arrow.
+      const listPage = (n) => `${lang === 'ar' ? '' : '/' + lang}/page/${n}/`;
       body = `<ul class="store-list">${rows}</ul>`
+        + `<p class="backlink"><a href="${esc(listPage(2))}">${esc(ALL_OFFERS[lang] || ALL_OFFERS.en)}</a></p>`
         + (top.length ? `<h2 class="h2">${esc(at.topTitle)}</h2><div class="grid">${top.map((o) => cardHTML(o, lang)).join('\n')}</div>` : '');
     } else if (route.kind === 'calendar') {
       scope = 'calendar';
@@ -7756,7 +7780,7 @@ ${NAV_TOGGLE(lang)}</div></header>
     </div>
   </article>
   ${related.length ? `<section class="related"><h2>${esc(l.related)}</h2><div class="grid">${related.map((r) => cardHTML(r, lang)).join('\n')}</div></section>` : ''}
-  <p class="backlink"><a href="${esc(pathFor({ kind: 'home' }, lang))}"><svg class="icon-back" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg> ${esc(l.back)}</a></p>
+  <p class="backlink"><a href="${esc(pathFor({ kind: 'store', store: o.store }, lang))}"><svg class="icon-back" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg> ${esc(storeMeta(o.store).name)} — ${esc(l.back)}</a> · <a href="${esc(pathFor({ kind: 'home' }, lang))}">${esc(t.home || l.home || 'Ana sayfa')}</a></p>
 </main>
 <footer class="site-foot"><div class="wrap foot-in">
   <div><h2>${esc(t.sources)}</h2><ul>${ACTIVE_STORES().map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener nofollow">${esc(s.name)} — ${esc(s.catalogNote[lang])}</a></li>`).join('')}</ul><p class="small">${esc(t.sourcesNote)}</p></div>
@@ -7826,7 +7850,7 @@ if (ONLY.includes('ar') && !SHARDS_READY) {
       return mine2 > 0 && theirs > 0 && theirs <= mine2 * 4 && theirs >= mine2 * 0.25;
     };
     const related = []; const relSeen = new Set();
-    const relTake = (x) => { if (!relSeen.has(x.id)) { relSeen.add(x.id); related.push(x); } return related.length >= 6; };
+    const relTake = (x) => { if (!relSeen.has(x.id)) { relSeen.add(x.id); related.push(x); } return related.length >= 40; };
     const otherStore = (x) => x.id !== o.id && x.store !== o.store;
     // 1. same thing (a shared kind word, in the same price league)
     if (mine.size) {
@@ -7839,9 +7863,9 @@ if (ONLY.includes('ar') && !SHARDS_READY) {
     }
     // 2. same kind, 3. same aisle, 4. same chain, each only if the strip is still short
     const relCat = relByCat.get(o.category) || [];
-    if (related.length < 6) for (const x of relCat) { if (otherStore(x) && shares(x) && league(x) && relTake(x)) break; }
-    if (related.length < 6) for (const x of relCat) { if (otherStore(x) && league(x) && relTake(x)) break; }
-    if (related.length < 6) for (const x of (relByStore.get(o.store) || [])) { if (x.id !== o.id && x.category === o.category && league(x) && relTake(x)) break; }
+    if (related.length < 40) for (const x of relCat) { if (otherStore(x) && shares(x) && league(x) && relTake(x)) break; }
+    if (related.length < 40) for (const x of relCat) { if (otherStore(x) && league(x) && relTake(x)) break; }
+    if (related.length < 40) for (const x of (relByStore.get(o.store) || [])) { if (x.id !== o.id && x.category === o.category && league(x) && relTake(x)) break; }
     const dir = 'dist/offer/' + o.id + '/';
     const html = pageOfferAll(o, related, OFFER_LANGS);
     jobs.push({ dir, html });

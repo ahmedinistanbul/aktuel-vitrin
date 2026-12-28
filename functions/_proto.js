@@ -327,7 +327,11 @@ async function goneToStore(env, origin, id, lang) {
 // 5,135-offer category is 719 KB in one file, which is the whole free-plan CPU budget.
 // Page 12 of a category and page 13 read the same chunk once each; the chunk is cached
 // per isolate for five minutes, so a run of pages costs one read, not one per page.
-const CAT_PAGE = 40;
+// 80, not 40: the built page 1 has always shown 80 offers, and the edge pages took 40,
+// so page 2 started at offer 41 - forty rows appeared on two pages, and the catalogue
+// was 672 pages deep for a site Google indexes slowly. 80 makes page 2 start where page
+// 1 stops and halves the depth. A phone loads the first screen and the rest is lazy.
+const CAT_PAGE = 80;
 const CAT_CHUNK = 500;
 let CATS_JSON = null;
 let CATS_AT = 0;
