@@ -1476,6 +1476,23 @@ export async function ask(env, snapshot, question, lang, history, prevIds, ctx) 
   // price; an answer that lists products is the same list and takes the same order. A
   // comparison keeps its own order: it answers which of two, not which is cheapest.
   if (!compare) pick.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+  // The sentence must describe the list under it. The model writes about the rows it
+  // chose, and once the list is ordered by price the first card can be a product the
+  // sentence never mentions: asked «عندك خبز؟» the cards opened at 15 ₺ under a sentence
+  // naming a 111,97 ₺ loaf, and the shopper reads the sentence as the answer. A list
+  // answer's sentence is now printed from the same rows, first card first, so the two
+  // cannot disagree. A comparison keeps the model's sentence: it is weighing two
+  // products, not listing what is cheapest.
+  if (!compare && pick.length) {
+    const best = pick[0];
+    const line = (o) => `${o.title} (${STORE_NAME[o.store] || o.store}) ${moneyFor(lang, o.price)}`;
+    const head = (PRICE_LINE[lang] || PRICE_LINE.en)(best.title, moneyFor(lang, best.price), STORE_NAME[best.store] || best.store);
+    const rest = pick.slice(1, 3).map(line);
+    const top = rest.join(lang === 'ar' || lang === 'fa' || lang === 'ur' ? '، ' : ', ');
+    const joined = top ? ' ' + (lang === 'ar' ? `ومعاهم: ${top}.` : lang === 'tr' ? `Yanında: ${top}.` : lang === 'de' ? `Daneben: ${top}.` : lang === 'fr' ? `Aussi : ${top}.` : lang === 'es' ? `También: ${top}.` : lang === 'ru' ? `Ещё: ${top}.` : lang === 'fa' ? `همچنین: ${top}.` : lang === 'ur' ? `نیز: ${top}۔` : `Also: ${top}.`) : '';
+    const q = parseQty(question);
+    answer = head + joined + (q ? qtyLine(best, q, lang) : '');
+  }
   return {
     answer,
     model,
