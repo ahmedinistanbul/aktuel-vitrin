@@ -7068,14 +7068,17 @@ redir.push('/tr/offer/* /offer/:splat?lang=tr 301');
 redir.push('/ru/offer/* /offer/:splat?lang=ru 301');
 // An offer that was republished under a new id keeps the address a visitor already has.
 // kimmarket and koctas renumbered every row on 21 December; these are those links.
+// An offer republished under a new id keeps the address a visitor already has - but not
+// as rules in this file. Each pair was five rules (the plain path and four languages), and
+// the map grows with churn: it held 360 pairs on 28 Dec at 07:03 and 1,271 at 11:29, which
+// is 6,355 rules on its own. That is how this file reached 6,435 rules and stopped being
+// applied at all. The map is published as data and functions/_proto.js answers it when the
+// id it was asked for is not in the catalogue, which is the only time it can matter.
 {
   const map = (() => { try { return JSON.parse(readFileSync('data/id-redirects.json', 'utf8')); } catch (e) { console.error('data/id-redirects.json could not be read (' + e.message + '): no redirect will be written'); return {}; } })();
-  const pairs = Object.entries(map).filter(([from, to]) => from && to && from !== to);
-  for (const [from, to] of pairs) {
-    redir.push(`/offer/${from}/ /offer/${to}/ 301`);
-    for (const l of ['ar', 'tr', 'en', 'ru']) redir.push(`/${l}/offer/${from}/ /${l}/offer/${to}/ 301`);
-  }
-  if (pairs.length) console.log(`id redirects: ${pairs.length} old offer addresses keep working`);
+  const pairs = Object.fromEntries(Object.entries(map).filter(([from, to]) => from && to && from !== to));
+  writeFileSync('dist/data/id-redirects.json', JSON.stringify(pairs));
+  if (Object.keys(pairs).length) console.log(`id redirects: ${Object.keys(pairs).length} old offer addresses keep working, answered by the edge`);
 }
 // The comparison redirects are NOT rules in this file. A group's address moves whenever
 // its key moves, and the map answers each old slug once and keeps answering it - but as

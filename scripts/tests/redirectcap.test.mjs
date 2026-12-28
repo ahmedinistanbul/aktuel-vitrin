@@ -26,6 +26,18 @@ check('and the error says what the measurement was',
   build.includes('every rule in a 2,444-rule file answered 404'), true);
 check('the old "will be dropped" line is gone', /will be dropped/.test(build), false);
 
+// The id redirects left the file too: five rules a pair, and the map grew from 360 pairs
+// to 1,271 in one day, which is 6,355 rules on its own.
+check('no per-id redirect rule is written', /redir\.push\(`\/offer\/\$\{from\}/.test(build), false);
+check('the id map is published as data', build.includes("writeFileSync('dist/data/id-redirects.json'"), true);
+const proto = readFileSync('functions/_proto.js', 'utf8');
+const goneAt = proto.indexOf('async function goneToStore');
+assert.ok(goneAt > 0, 'goneToStore is still the fallback for an id the catalogue lost');
+const gone = proto.slice(goneAt, proto.indexOf('\n}', goneAt));
+check('a moved offer is answered before the store page', gone.indexOf('idRedirectMap') < gone.indexOf('offer-ui.json'), true);
+check('the move keeps the language', gone.includes("lang === 'ar' ? '/offer/'"), true);
+check('the move is a 301', gone.includes('x-proto-moved'), true);
+
 // The middleware answers an old comparison address from the map, in the reader's language.
 check('the middleware reads the map', mw.includes("'/data/compare-redirects.json'"), true);
 const at = mw.indexOf('const CMP_OLD =');

@@ -299,8 +299,31 @@ function sentence(o, lang, storeName, catLine, catName) {
 // <store>-<number> - so the redirect needs no list to keep in step.
 // Anything that does not name a known chain falls through to the site's own 404, which
 // is what an id that never existed should get.
+let ID_MAP = null;
+let ID_MAP_AT = 0;
+async function idRedirectMap(env, origin) {
+  if (ID_MAP && Date.now() - ID_MAP_AT < 300000) return ID_MAP;
+  try {
+    const m = await jsonFrom(env, origin, '/data/id-redirects.json');
+    if (m && typeof m === 'object') { ID_MAP = m; ID_MAP_AT = Date.now(); }
+  } catch (e) { /* no map: the store page below is still the answer */ }
+  return ID_MAP || {};
+}
+
 async function goneToStore(env, origin, id, lang) {
   const prefix = String(id).split('-')[0];
+  // Republished under a new id: the visitor keeps the product they came for, in the
+  // language they asked in. These pairs used to be five rules each in _redirects - the
+  // plain path and four languages - which is how that file reached 6,435 rules and stopped
+  // being applied at all. Answered here, only for an id the catalogue no longer holds.
+  const moved = (await idRedirectMap(env, origin))[String(id)];
+  if (moved && String(moved) !== String(id)) {
+    const to = lang === 'ar' ? '/offer/' + encodeURIComponent(moved) + '/' : '/' + lang + '/offer/' + encodeURIComponent(moved) + '/';
+    return new Response(null, {
+      status: 301,
+      headers: { location: SITE + to, 'cache-control': 'public, max-age=3600', 'x-proto-moved': '1' },
+    });
+  }
   const ui = (await jsonFrom(env, origin, '/data/offer-ui.json')) || {};
   const stores = ui.stores || {};
   if (!prefix || !stores[prefix]) return null;
