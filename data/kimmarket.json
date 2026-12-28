@@ -105,7 +105,10 @@
    "price": 99.99,
    "old_price": 149.99,
    "page": 2,
-   "read_at": "2026-12-28T04:24:31Z"
+   "read_at": "2026-12-28T04:24:31Z",
+   "id": "kimmarket-20261226-006",
+   "image": "/assets/kim/kimmarket-20261226-006.jpg",
+   "image_from": "the 26-31 Aralik insert card photo, cropped by scripts/read/kim_pictures.py"
   },
   {
    "title": "Fairy Yüzey Mendili 100’lü",
@@ -133,7 +136,10 @@
    "price": 249.99,
    "old_price": 310.0,
    "page": 2,
-   "read_at": "2026-12-28T04:24:31Z"
+   "read_at": "2026-12-28T04:24:31Z",
+   "id": "kimmarket-20261226-007",
+   "image": "/assets/kim/kimmarket-20261226-007.jpg",
+   "image_from": "the 26-31 Aralik insert card photo, cropped by scripts/read/kim_pictures.py"
   },
   {
    "title": "Tat Ketçap 650 + Mayonez 560 gr.",
@@ -162,8 +168,8 @@
    "old_price": 185.0,
    "page": 2,
    "read_at": "2026-12-28T04:24:31Z",
-   "id": "kimmarket-20261226-006",
-   "image": "/assets/kim/kimmarket-20261226-006.jpg",
+   "id": "kimmarket-20261226-008",
+   "image": "/assets/kim/kimmarket-20261226-008.jpg",
    "image_from": "the 26-31 Aralik insert card photo, cropped by scripts/read/kim_pictures.py"
   },
   {
@@ -172,8 +178,8 @@
    "old_price": 195.0,
    "page": 2,
    "read_at": "2026-12-28T04:24:31Z",
-   "id": "kimmarket-20261226-007",
-   "image": "/assets/kim/kimmarket-20261226-007.jpg",
+   "id": "kimmarket-20261226-009",
+   "image": "/assets/kim/kimmarket-20261226-009.jpg",
    "image_from": "the 26-31 Aralik insert card photo, cropped by scripts/read/kim_pictures.py"
   },
   {
@@ -181,21 +187,30 @@
    "price": 89.9,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-28T04:24:31Z"
+   "read_at": "2026-12-28T04:24:31Z",
+   "id": "kimmarket-20261226-010",
+   "image": "/assets/kim/kimmarket-20261226-010.jpg",
+   "image_from": "the 26-31 Aralik insert card photo, cropped by scripts/read/kim_pictures.py"
   },
   {
    "title": "Portakal Washington kg.",
    "price": 29.9,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-28T04:24:31Z"
+   "read_at": "2026-12-28T04:24:31Z",
+   "id": "kimmarket-20261226-011",
+   "image": "/assets/kim/kimmarket-20261226-011.jpg",
+   "image_from": "the 26-31 Aralik insert card photo, cropped by scripts/read/kim_pictures.py"
   },
   {
    "title": "Kestane kg.",
    "price": 269.9,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-28T04:24:31Z"
+   "read_at": "2026-12-28T04:24:31Z",
+   "id": "kimmarket-20261226-012",
+   "image": "/assets/kim/kimmarket-20261226-012.jpg",
+   "image_from": "the 26-31 Aralik insert card photo, cropped by scripts/read/kim_pictures.py"
   },
   {
    "title": "Familia- Solo Tuvalet Kağıdı 40’lı",
@@ -203,8 +218,8 @@
    "old_price": null,
    "page": 2,
    "read_at": "2026-12-28T04:24:31Z",
-   "id": "kimmarket-20261226-008",
-   "image": "/assets/kim/kimmarket-20261226-008.jpg",
+   "id": "kimmarket-20261226-013",
+   "image": "/assets/kim/kimmarket-20261226-013.jpg",
    "image_from": "the 26-31 Aralik insert card photo, cropped by scripts/read/kim_pictures.py"
   },
   {
@@ -212,7 +227,10 @@
    "price": 39.9,
    "old_price": null,
    "page": 2,
-   "read_at": "2026-12-28T04:24:31Z"
+   "read_at": "2026-12-28T04:24:31Z",
+   "id": "kimmarket-20261226-014",
+   "image": "/assets/kim/kimmarket-20261226-014.jpg",
+   "image_from": "the 26-31 Aralik insert card photo, cropped by scripts/read/kim_pictures.py"
   }
  ]
 }

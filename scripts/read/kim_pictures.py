@@ -100,16 +100,29 @@ def picture_for(card, images):
 
 
 def badges(page):
-    """The red price badges, which are drawn over the photos and must not be in a crop."""
+    """The small filled blocks that hold a price, whatever colour they are printed in.
+
+    The badge is not always red (a struck-through old price sits in a black block, a plain
+    price in a white one), so the colour cannot be the test. What every badge has is a price
+    inside it: the badge is the smallest filled shape on the page that contains a price box.
+    """
     out = []
     for dr in page.get_drawings():
-        f = dr.get('fill')
-        if not f:
+        if not dr.get('fill'):
             continue
-        r, g, b = f
-        if r > 0.6 and g < 0.4 and b < 0.4 and dr['rect'].width > 25 and dr['rect'].height > 12:
-            out.append(dr['rect'])
+        r = dr['rect']
+        if 20 <= r.width <= 200 and 12 <= r.height <= 90:
+            out.append(r)
     return out
+
+
+def badge_of(rects, card):
+    """The badge a card's price is printed in: the smallest block containing its price box."""
+    cx = (card['box'][0] + card['box'][2]) / 2
+    cy = (card['box'][1] + card['box'][3]) / 2
+    hits = [r for r in rects if r.x0 - 1 <= cx <= r.x1 + 1 and r.y0 - 1 <= cy <= r.y1 + 1]
+    hits.sort(key=lambda r: r.get_area())
+    return hits[0] if hits else None
 
 
 def without_badge(rect, badge):
@@ -217,12 +230,20 @@ def main():
             # The page's red drawings include whole banners, so the badge is taken as the red
             # rectangle nearest this card's own price box, and the crop's own pixels decide
             # whether it is really out of the picture (drop_badge_pixels).
-            near = sorted(reds, key=lambda b: abs(b.y0 - card['box'][3]) + abs((b.x0 + b.x1) / 2 - (card['box'][0] + card['box'][2]) / 2))
-            trimmed = without_badge(rect, near[0] if near else None)
+            badge = badge_of(reds, card)
+            trimmed = without_badge(rect, badge)
             if trimmed is None:
                 skipped.append({**{k: card[k] for k in ('page', 'title', 'price')},
                                 'why': 'the price badge covers more than half the photo'})
                 continue
+            # The crop must not contain the badge at all: a badge that survived the cut would
+            # be printed next to our own price on the card, which is what the owner rejected.
+            if badge is not None:
+                left = fitz.Rect(trimmed) & fitz.Rect(badge)
+                if not left.is_empty and left.get_area() > 4:
+                    skipped.append({**{k: card[k] for k in ('page', 'title', 'price')},
+                                    'why': 'the badge is still inside the crop'})
+                    continue
             jpeg, frac = drop_badge_pixels(crop(page, trimmed))
             if jpeg is None:
                 skipped.append({**{k: card[k] for k in ('page', 'title', 'price')},
