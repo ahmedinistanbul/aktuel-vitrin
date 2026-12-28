@@ -140,6 +140,62 @@ export function sameProduct(a, b, brandSet, vocab) {
   return { shared, size: sa, sizeDiff: diff, tier: diff <= SIZE_TOL ? 1 : 2 };
 }
 
+// Similar, never the same.
+//
+// The price table needs a product that is provably one product: same brand, same size,
+// no qualifier on one side only. That rule is why the table covers 4.7% of the
+// catalogue. This second layer exists to give a reader somewhere to go from a page that
+// has no counterpart, and it is deliberately weaker and deliberately separate: it asks
+// for the same size type and at least three shared type words, it is rendered under its
+// own heading that says "similar products", and it never shows a price difference -
+// a cheaper similar product is not the same product cheaper, and saying so would be a
+// lie a shopper cannot check.
+export function similarGroups(offers, { minShared = 3 } = {}) {
+  const brandSet = learnBrands(offers);
+  const vocab = brandVocab(offers);
+  const sizeKind = (o) => {
+    const s = (o && o.size) || {};
+    for (const k of ['grams', 'litres', 'pieces']) if (typeof s[k] === 'number' && s[k] > 0) return k;
+    return null;
+  };
+  const pool = [];
+  const byWord = new Map();
+  for (const o of offers) {
+    const tw = tokens(o.title).filter((w) => !brandSet.has(w));
+    const kind = sizeKind(o);
+    if (tw.length < minShared || !kind) continue;
+    const item = { o, tw: new Set(tw), kind };
+    pool.push(item);
+    for (const w of item.tw) {
+      if (!byWord.has(w)) byWord.set(w, []);
+      byWord.get(w).push(pool.length - 1);
+    }
+  }
+  const used = new Set();
+  const groups = [];
+  for (let i = 0; i < pool.length; i++) {
+    if (used.has(i)) continue;
+    const a = pool[i];
+    const group = [a.o];
+    for (const w of a.tw) {
+      for (const j of byWord.get(w) || []) {
+        if (j === i || used.has(j)) continue;
+        const b = pool[j];
+        if (b.o.store === a.o.store) continue;
+        if (b.kind !== a.kind) continue;
+        let shared = 0;
+        for (const x of a.tw) if (b.tw.has(x)) shared++;
+        if (shared < minShared) continue;
+        if (!sameBrand(a.o, b.o, vocab)) continue;
+        group.push(b.o);
+        used.add(j);
+      }
+    }
+    if (group.length > 1) { used.add(i); groups.push({ offers: group, stores: new Set(group.map((o) => o.store)), sizeKind: a.kind }); }
+  }
+  return { groups };
+}
+
 // Groups of offers that are the same product, keyed by the sorted ids.
 export function matchAll(offers) {
   const brandSet = learnBrands(offers);
