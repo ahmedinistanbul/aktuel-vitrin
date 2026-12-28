@@ -140,4 +140,30 @@ check('every card-price row is one the renderer would show',
 check('every saving row really has an old price above it',
   real.saving.filter((o) => !(Number(o.old_price) > Number(o.price))).length, 0);
 
+// The guard that keeps a card price out of the old-price field lives in
+// scripts/ingest/fileSource.mjs (`old && old > price ? old : null`) and in every chain's
+// row path. These two checks assert that guard on what actually ships rather than on the
+// raw snapshot, because the snapshot is written by hand sometimes: on 28 Dec 2026 a
+// browser read of carrefoursa's substitute listing wrote 36 card prices into old_price
+// (a 98,50 row "was" 69,95), and the guard is the only reason none of them reached the
+// site. A test on the snapshot itself would have gone red and stayed red.
+{
+  const atOrBelow = offers.filter((o) => o.old_price != null && Number(o.old_price) <= Number(o.price));
+  check('no shipped row carries an old price at or below its own price', atOrBelow.length, 0);
+
+  // A price that is a size taken out of the row's own title, and low enough that nothing
+  // of that size could cost it, is a mis-read rather than a price. The same 28 Dec read
+  // priced a 0,33 L bottle of water at 0,33 TL. The size must be written with a unit, so
+  // an ordinary cheap row ("Kasa Poşeti" at 1 TL) is never caught by this.
+  const sizeInTitle = /(\d+(?:[.,]\d+)?)\s*(kg|gr|g|lt|l|ml|cl|adet)\b/i;
+  const pricedLikeASize = offers.filter((o) => {
+    const p = Number(o.price);
+    if (!(p > 0) || p >= 5) return false;
+    const m = String(o.title || '').match(sizeInTitle);
+    return !!(m && Math.abs(Number(m[1].replace(',', '.')) - p) < 0.005);
+  });
+  check('no shipped price is a size taken out of its own title', pricedLikeASize.length, 0);
+  console.log(`price sanity: ${offers.length} rows, ${atOrBelow.length} with an old price at or below the price, ${pricedLikeASize.length} priced like a size`);
+}
+
 console.log(`discount: ${pass} checks passed`);
