@@ -3343,6 +3343,13 @@ const EMPTY_STORE_PAGE = isEmptyStorePage(route, offers, BLOCKED_PAGE);
     [20, 30, 50].map((d) => `<button class="chip" data-f-disc="${d}" aria-pressed="false">${d}%+<span class="n">${countTR(discN['d' + d])}</span></button>`).join('');
   const priceChips = `<button class="chip" data-f-price="" aria-pressed="true">${esc(t.price)}: ${esc(t.any)}</button>` +
     ['u50', '50-100', '100-200', '200p'].map((k) => `<button class="chip" data-f-price="${k}" aria-pressed="false">${esc(t.priceBands[k])}</button>`).join('');
+  // A numbered page is a slice of a list whose page 1 already lists the same offers: it
+  // answers nothing a shopper searched for and it competes with page 1 for the same
+  // words. Measured 28 Dec: 1,035 such pages across the four listing families, nine
+  // languages each, every one of them index,follow and self-canonical. noindex,follow
+  // keeps a crawler walking through them - on a store page 94.7% of the catalogue is
+  // only reachable this way - while telling it not to keep the slice itself.
+  const NOINDEX_LIST = route.kind === 'page';
   const first = sortOffers(offers).slice(0, 40);
   return `<!doctype html>
 <html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-generated="${BUILT_AT}" data-build="${ASSET_V}" data-offers-src="/data/page.json?v=${PAGE_V}" data-offer-base="${lang === 'ar' ? '/offer/' : '/' + lang + '/offer/'}">
@@ -3351,13 +3358,6 @@ const EMPTY_STORE_PAGE = isEmptyStorePage(route, offers, BLOCKED_PAGE);
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(String(title).replace(/[\u2066-\u2069]/g, ''))}</title>
 <meta name="description" content="${esc(desc)}">
-  // A numbered page is a slice of a list whose page 1 already lists the same offers:
-  // it answers nothing a shopper searched for and it competes with page 1 for the same
-  // words. Measured 28 Dec: 1,035 such pages across the four listing families, nine
-  // languages each, every one of them index,follow and self-canonical. noindex,follow
-  // keeps the crawler walking through them - the offers behind them are only reachable
-  // this way - while telling it not to keep the slice itself.
-  const NOINDEX_LIST = route.kind === 'page';
 ${route.kind === 'search' || route.kind === 'searchIndex' || NOINDEX_LIST || EMPTY_STORE_PAGE ? '<meta name="robots" content="noindex,follow">' : ''}
 <link rel="canonical" href="${esc(url(route, lang))}">
 ${pagerLinks}
@@ -6521,7 +6521,14 @@ for (const o of data.offers) {
     // card already knows how to use it. Without it every result on the search page went
     // back to the chain's own CDN (measured: 0 of 116 cards local) while the home page
     // was fully local, so the fix only ever reached one page.
-    e.top.push([o.id, o.title, Math.round(o.price * 100) / 100, o.store, o.unit || '', thumbFileOf(o) || '']);
+    // The row carried six fields and the store's old price was not one of them, so the
+    // search card could not draw what the offer page draws: /search/milk/ rendered 108
+    // cards with 29 crossed-out prices behind them and not one badge, and a discounted
+    // row looked exactly like a full-price one in the one list where the difference is
+    // the reason to click. The old price travels as a seventh field, 0 when the row has
+    // none, and the card derives the same percentage the pipeline does.
+    e.top.push([o.id, o.title, Math.round(o.price * 100) / 100, o.store, o.unit || '', thumbFileOf(o) || '',
+      o.old_price && Number(o.old_price) > Number(o.price) ? Math.round(o.old_price * 100) / 100 : 0]);
   }
 }
 for (const e of wordIndex.values()) e.top.sort((a, b) => a[2] - b[2]);

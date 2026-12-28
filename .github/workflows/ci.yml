@@ -95,6 +95,11 @@ jobs:
       - name: Pagination link tests
         run: node scripts/tests/pager.test.mjs
 
+      # A discounted row and a full-price row drew the same search card: the row was six
+      # fields and the store's old price was not one of them.
+      - name: Search card tests
+        run: node scripts/tests/searchcard.test.mjs
+
       # A page must never name a picture the build did not write: the asset-gate fails the
       # run for it, and a card with a missing image is broken either way.
       - name: Asset name tests
