@@ -26,6 +26,28 @@
 
 const n = (v) => (Number.isFinite(Number(v)) ? Number(v) : null);
 
+// The unit a price is quoted against, in the reader's language. The catalogue writes kg, L,
+// 100g, 100ml and adet; "45,00 ₺/100g" inside an Arabic sentence is half a translation, and
+// the unit is the one word a shopper needs in order to compare a small pack with a large one.
+// A unit this table does not know is printed exactly as the catalogue wrote it, never dropped.
+export const UNIT_NAME = {
+  ar: { 'kg': 'كيلو', 'L': 'لتر', '100g': '100 جرام', '100ml': '100 مل', 'adet': 'قطعة' },
+  en: { 'kg': 'kg', 'L': 'L', '100g': '100 g', '100ml': '100 ml', 'adet': 'piece' },
+  tr: { 'kg': 'kg', 'L': 'lt', '100g': '100 g', '100ml': '100 ml', 'adet': 'adet' },
+  ru: { 'kg': 'кг', 'L': 'л', '100g': '100 г', '100ml': '100 мл', 'adet': 'шт.' },
+  de: { 'kg': 'kg', 'L': 'l', '100g': '100 g', '100ml': '100 ml', 'adet': 'Stück' },
+  fr: { 'kg': 'kg', 'L': 'l', '100g': '100 g', '100ml': '100 ml', 'adet': 'pièce' },
+  es: { 'kg': 'kg', 'L': 'l', '100g': '100 g', '100ml': '100 ml', 'adet': 'unidad' },
+  fa: { 'kg': 'کیلوگرم', 'L': 'لیتر', '100g': '100 گرم', '100ml': '100 میلی‌لیتر', 'adet': 'عدد' },
+  ur: { 'kg': 'کلوگرام', 'L': 'لیٹر', '100g': '100 گرام', '100ml': '100 ملی لیٹر', 'adet': 'عدد' },
+};
+export const unitLabel = (lang, unit) => {
+  const u = String(unit == null ? '' : unit).trim();
+  if (!u) return '';
+  const table = UNIT_NAME[lang] || UNIT_NAME.en;
+  return table[u] || table[u.toLowerCase()] || u;
+};
+
 // Prices print with a comma decimal in every language here, because that is how the
 // catalogue's own pages print them: 32,50 and not 32.50.
 const num = (v) => {
@@ -781,7 +803,7 @@ export function offerSentences(o, ctx = {}) {
     oldMoney: P.money(old),
     diffMoney: price && old ? P.money(old - price) : null,
     unitMoney: up ? P.money(up.value) : null,
-    unitName: up ? up.unit : null,
+    unitName: up ? unitLabel(lang, up.unit) : null,
     disc: disc ? Math.round(disc) : null,
     readDay: P.day(ctx.readDate) || (ctx.readDate ? String(ctx.readDate) : null),
     // Both come off the offer row, with the caller's context as a fallback, so a pack
