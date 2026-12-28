@@ -43,7 +43,15 @@ jobs:
   test:
     if: github.actor != 'aktuel-vitrin-bot'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Ten minutes stopped being enough on 28 Dec: the job reached the build's page
+    # phase and was killed there, and a killed job reports "cancelled", which reads
+    # like the concurrency problem this workflow was just fixed for. Measured: run
+    # 52360309320 on 0758609 finished in 9m41s; run 52388522136 on b784322 printed
+    # "phase pictures" at 21:31:55 and was killed at 21:40:53 with no output after it,
+    # inside the page phase, which prints nothing until it is done. The catalogue
+    # grew 1,600 offers that day, so the build is slower, not stuck: 25 minutes lets
+    # it finish and still bounds a real hang.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
 
