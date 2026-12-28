@@ -53,6 +53,17 @@ function parseText(raw) {
     }
   }
 
+  // A multipack of pieces: "3x20'li" is 60 pieces, not 20. The weight rule above only
+  // covers "6 x 200 ml", so "3x20'li" fell through to the single-count rule and the
+  // parser read the 20. Measured 28 Dec on cagri: 16 rows whose per-piece price
+  // disagreed with the feed only because the pack was counted as one of its parts.
+  const packPieces = text.match(new RegExp('(\\d{1,3})\\s*[x×]\\s*(\\d{1,3})\\s*(?:\'|’)?\\s*(?:li|lı|lu|lü|adetli|adet)(?![a-zçğıöşü0-9])'));
+  if (packPieces) {
+    const n = NUM(packPieces[1]);
+    const each = NUM(packPieces[2]);
+    if (n && each) pieces = n * each;
+  }
+
   // A count of pieces: "12'li", "6 lı", "10 adet", "32 parça". A "parça" count never
   // multiplies a weight the way "36 g 36'lı" does: the rules below fire only on the
   // li/lı/adet form, so a set sold as "24 parça" gains a per-piece price and keeps its size.
