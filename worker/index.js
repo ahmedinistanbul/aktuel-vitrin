@@ -961,7 +961,7 @@ async function loadChatFor(env, question) {
           // French "avez-vous du lait ?" answered « avez vous lait » because the phrase
           // was quoted whenever a target resolved, and only the fallback path used the
           // matched word. One word names what the list is, a question does not.
-          return { generated_at: full.generated_at, offers: hits.slice(0, 40), words: [usedWord ? usedWord.key : phrase], total: hits.length, indexSeen: true };
+          return { generated_at: full.generated_at, offers: hits.slice(0, 40), words: [usedWord ? (usedWord.w || usedWord.key) : phrase], total: hits.length, indexSeen: true };
         }
       }
     }
@@ -982,7 +982,9 @@ async function loadChatFor(env, question) {
     // that is only a question quotes the one word that is the product.
     const phraseIsProduct = Boolean(lexiconName(words.join(' ')));
     const quoted = usedWord || (perWord.length ? await pickTargetWord(perWord) : null);
-    hitWords.push(phraseIsProduct || !quoted ? phrase : quoted.key);
+    // The word the shopper wrote, not the dictionary's key for it: the key is Turkish, so
+    // a French «avez-vous du lait ?» quoted « sut ». w is the question's own word.
+    hitWords.push(phraseIsProduct || !quoted ? phrase : (quoted.w || quoted.key));
     if (!fallback) total = Math.max(shelf.n, rows.length);
   }
   // One word is a product too, and the cheapest row on its shelf is often not the
