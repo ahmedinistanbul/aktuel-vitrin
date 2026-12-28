@@ -2,24 +2,24 @@
  "chain": "arcelik",
  "source_url": "https://www.arcelik.com.tr/",
  "catalog": "Arçelik ürün kataloğu (product sitemap)",
- "read_at": "2026-12-28T08:20:15Z",
+ "read_at": "2026-12-28T10:30:11Z",
  "read_by": "product sitemap + each product page JSON-LD: the Product node gives offers.price, image and brand; the BreadcrumbList top level gives the category (browser headers, no browser)",
  "method": "http",
- "count": 864,
+ "count": 884,
  "partial": true,
  "stats": {
   "products_in_sitemap": 5560,
   "attempted": 3950,
-  "published": 864,
+  "published": 884,
   "kinds": {
    "appliance": 391,
    "accessory": 119,
    "other": 232
   },
   "stopped": "a 403 or 429 answered and the read stopped there",
-  "pictured": 122,
+  "pictured": 142,
   "without_picture": 742,
-  "offsets_read": "0-3350 (27 Dec) + 3350-3950 (28 Dec)",
+  "offsets_read": "0-3350 (27 Dec) + 3350-4100 (28 Dec)",
   "note": "the rest of the sitemap (3950-5560) is not read yet"
  },
  "items": [
@@ -6558,7 +6558,227 @@
    "image_from": "the Product node of the page the price came from",
    "brand": "TTEC",
    "category": "other"
+  },
+  {
+   "title": "iPhone 15 128GB Pembe iPhone 15",
+   "price": 59999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/iphone-15/iphone-15-128gb-pembe-cep-telefonu",
+   "read_at": "2026-12-28T10:30:11Z",
+   "image": "https://www.arcelik.com.tr/media/resize/9232881600_LO1_20230922_001240.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "APPLE",
+   "category": "other"
+  },
+  {
+   "title": "iPhone 15 128GB Sarı iPhone 15",
+   "price": 59999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/iphone-15/iphone-15-128gb-sari-cep-telefonu",
+   "read_at": "2026-12-28T10:30:11Z",
+   "image": "https://www.arcelik.com.tr/media/resize/9232891600_LO1_20230922_001501.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "APPLE",
+   "category": "other"
+  },
+  {
+   "title": "iPhone 15 128GB Mavi iPhone 15",
+   "price": 59999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/iphone-15/iphone-15-128gb-mavi-cep-telefonu",
+   "read_at": "2026-12-28T10:30:11Z",
+   "image": "https://www.arcelik.com.tr/media/resize/9232901600_LO1_20230922_080234.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "APPLE",
+   "category": "other"
+  },
+  {
+   "title": "iPhone 15 128GB Yeşil iPhone 15",
+   "price": 59999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/iphone-15/iphone-15-128gb-yesil-cep-telefonu",
+   "read_at": "2026-12-28T10:30:11Z",
+   "image": "https://www.arcelik.com.tr/media/resize/9232911600_LO1_20230922_081117.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "APPLE",
+   "category": "other"
+  },
+  {
+   "title": "iPhone 15 128GB Siyah iPhone 15",
+   "price": 59999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/iphone-15/iphone-15-128gb-siyah-cep-telefonu",
+   "read_at": "2026-12-28T10:30:11Z",
+   "image": "https://www.arcelik.com.tr/media/resize/9233311600_LO1_20230922_102417.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "APPLE",
+   "category": "other"
+  },
+  {
+   "title": "iPhone 16 128GB Siyah iPhone 16",
+   "price": 77999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/iphone-16/iphone-16-128gb-siyah-cep-telefonu",
+   "read_at": "2026-12-28T10:30:11Z",
+   "image": "https://www.arcelik.com.tr/media/resize/9234901600_LO1_20240911_162452.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "APPLE",
+   "category": "other"
+  },
+  {
+   "title": "iPhone 16 128GB Pembe iPhone 16",
+   "price": 77999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/iphone-16/iphone-16-128gb-pembe-cep-telefonu",
+   "read_at": "2026-12-28T10:30:11Z",
+   "image": "https://www.arcelik.com.tr/media/resize/9234911600_LO1_20240913_114215.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "APPLE",
+   "category": "other"
+  },
+  {
+   "title": "iPhone 16 128GB Beyaz iPhone 16",
+   "price": 77999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/iphone-16/iphone-16-128gb-beyaz-cep-telefonu",
+   "read_at": "2026-12-28T10:30:11Z",
+   "image": "https://www.arcelik.com.tr/media/resize/9234921600_LO1_20240913_114407.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "APPLE",
+   "category": "other"
+  },
+  {
+   "title": "iPhone 16 128GB Mavi iPhone 16",
+   "price": 77999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/iphone-16/iphone-16-128gb-mavi-cep-telefonu",
+   "read_at": "2026-12-28T10:30:11Z",
+   "image": "https://www.arcelik.com.tr/media/resize/9234931600_LO1_20240913_114618.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "APPLE",
+   "category": "other"
+  },
+  {
+   "title": "iPhone 16 256GB Siyah iPhone 16",
+   "price": 82999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/iphone-16/iphone-16-256gb-siyah-cep-telefonu",
+   "read_at": "2026-12-28T10:30:11Z",
+   "image": "https://www.arcelik.com.tr/media/resize/9234951600_LO1_20240912_135757.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "APPLE",
+   "category": "other"
+  },
+  {
+   "title": "iPhone 16 128GB Yeşil iPhone 16",
+   "price": 77999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/iphone-16/iphone-16-128gb-yesil-cep-telefonu",
+   "read_at": "2026-12-28T10:30:11Z",
+   "image": "https://www.arcelik.com.tr/media/resize/9234941600_LO2_20240912_135429.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "APPLE",
+   "category": "other"
+  },
+  {
+   "title": "iPhone 16 256GB Pembe iPhone 16",
+   "price": 82999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/iphone-16/iphone-16-256gb-pembe-cep-telefonu",
+   "read_at": "2026-12-28T10:30:11Z",
+   "image": "https://www.arcelik.com.tr/media/resize/9234961600_LO1_20240912_140427.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "APPLE",
+   "category": "other"
+  },
+  {
+   "title": "iPhone 16 256GB Mavi iPhone 16",
+   "price": 82999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/iphone-16/iphone-16-256gb-mavi-cep-telefonu",
+   "read_at": "2026-12-28T10:30:11Z",
+   "image": "https://www.arcelik.com.tr/media/resize/9234981600_LO1_20240912_160102.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "APPLE",
+   "category": "other"
+  },
+  {
+   "title": "iPhone 16 256GB Beyaz iPhone 16",
+   "price": 82999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/iphone-16/iphone-16-256gb-beyaz-cep-telefonu",
+   "read_at": "2026-12-28T10:30:11Z",
+   "image": "https://www.arcelik.com.tr/media/resize/9234971600_LO1_20240912_141049.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "APPLE",
+   "category": "other"
+  },
+  {
+   "title": "iPhone 16 256GB Yeşil iPhone 16",
+   "price": 82999.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/iphone-16/iphone-16-256gb-yesil-cep-telefonu",
+   "read_at": "2026-12-28T10:30:11Z",
+   "image": "https://www.arcelik.com.tr/media/resize/9234991600_LO1_20240912_142043.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "APPLE",
+   "category": "other"
+  },
+  {
+   "title": "iPhone 16 Plus 128GB Siyah iPhone 16 Plus",
+   "price": 77499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/iphone-16-plus/iphone-16-plus-128gb-siyah-cep-telefonu",
+   "read_at": "2026-12-28T10:30:11Z",
+   "image": "https://www.arcelik.com.tr/media/resize/9235051600_LO1_20240912_144439.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "APPLE",
+   "category": "other"
+  },
+  {
+   "title": "iPhone 16 Plus 128GB Pembe iPhone 16 Plus",
+   "price": 77499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/iphone-16-plus/iphone-16-plus-128gb-pembe-cep-telefonu",
+   "read_at": "2026-12-28T10:30:11Z",
+   "image": "https://www.arcelik.com.tr/media/resize/9235061600_LO1_20240910_163953.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "APPLE",
+   "category": "other"
+  },
+  {
+   "title": "iPhone 16 Plus 128GB Beyaz iPhone 16 Plus",
+   "price": 77499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/iphone-16-plus/iphone-16-plus-128gb-beyaz-cep-telefonu",
+   "read_at": "2026-12-28T10:30:11Z",
+   "image": "https://www.arcelik.com.tr/media/resize/9235071600_LO1_20240910_164919.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "APPLE",
+   "category": "other"
+  },
+  {
+   "title": "iPhone 16 Plus 128GB Mavi iPhone 16 Plus",
+   "price": 77499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/iphone-16-plus/iphone-16-plus-128gb-mavi-cep-telefonu",
+   "read_at": "2026-12-28T10:30:11Z",
+   "image": "https://www.arcelik.com.tr/media/resize/9235081600_LO1_20240910_165823.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "APPLE",
+   "category": "other"
+  },
+  {
+   "title": "iPhone 16 Plus 128GB Yeşil iPhone 16 Plus",
+   "price": 77499.0,
+   "currency": "TRY",
+   "url": "https://www.arcelik.com.tr/iphone-16-plus/iphone-16-plus-128gb-yesil-cep-telefonu",
+   "read_at": "2026-12-28T10:30:11Z",
+   "image": "https://www.arcelik.com.tr/media/resize/9235091600_LO1_20240910_170726.png/1000Wx1000H/image.png",
+   "image_from": "the Product node of the page the price came from",
+   "brand": "APPLE",
+   "category": "other"
   }
  ],
- "pictured": 122
+ "pictured": 142
 }
