@@ -180,6 +180,13 @@
 
   function card(row, pics) {
     var id = row[0], title = row[1], price = row[2], store = row[3], unit = row[4], thumb = row[5] || '';
+    // The seventh field is the store's own old price, 0 when there is none. Without it
+    // this card drew a discounted row and a full-price row identically: /search/milk/
+    // showed 108 cards, 29 of the rows behind them carried an old price, and none of the
+    // 29 said so. The percentage is the one the pipeline computes, so the badge and the
+    // crossed price can never disagree.
+    var was = Number(row[6]) || 0;
+    var off = was > price ? Math.round((1 - price / was) * 100) : 0;
     var href = '/offer/' + encodeURIComponent(id) + '/' + (LANG === 'ar' ? '' : '?lang=' + LANG);
     // A local thumbnail first, then the product's own picture from the image index,
     // then the placeholder the site ships (ph.svg; ph.webp does not exist).
@@ -196,10 +203,11 @@
     var add = '<button class="add" type="button" data-add="' + esc(id) + '" aria-label="' + esc(strings.addToList || 'Add to list') + '">+</button>';
     var storeline = '<div class="storeline"><span class="sdot" style="background:' + esc(COLOR[store] || '#103D2C') + '"></span><b>' + esc(BADGE[store] || store) + '</b></div>';
     return '<a class="card" href="' + esc(href) + '">'
-      + '<div class="thumb">' + img + '</div>'
+      + '<div class="thumb">' + (off ? '<span class="disc">\u2212' + esc(String(off)) + '%</span>' : '') + img + '</div>'
       + '<div class="body">' + storeline + '<h3 class="title">' + esc(title) + '</h3>'
       + (unit ? '<div class="unitp">' + esc(unit) + '</div>' : '')
-      + '<div class="prices"><span class="price"><span class="num">' + esc(money(price)) + '</span><span class="cur"> ₺</span></span>' + add + '</div>'
+      + '<div class="prices"><span class="price"><span class="num">' + esc(money(price)) + '</span><span class="cur"> ₺</span></span>'
+      + (off ? '<span class="old">' + esc(money(was)) + ' ₺</span>' : '') + add + '</div>'
       + '</div></a>';
   }
 
