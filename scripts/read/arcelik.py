@@ -48,6 +48,11 @@ OG_REV = re.compile(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og
 # the product name - a name is what put a toaster under bakery on Vestel.
 ARCELIK_CATEGORY = {
     'Beyaz Eşya': 'home-living',
+    'Temizlik Ve Bakım Ürünleri': 'cleaning',
+    'Yedek Parça ve Aksesuarlar': 'home-living',
+    'Küçük Ev Aletleri': 'home-living',
+    'Isıtma ve Soğutma': 'home-living',
+    'Mutfak': 'home-living',
     'Ankastre': 'home-living',
     'Küçük Ev Aletleri': 'home-living',
     'Ev Aletleri': 'home-living',
@@ -126,20 +131,35 @@ def brand_of(node):
 
 
 def breadcrumb_top(html):
+    """The level under the site's home page, from the page's own BreadcrumbList.
+
+    Arcelik publishes the breadcrumb as a block of its own, not inside @graph (Vestel's is in
+    @graph), so both shapes are read - the first version of this only looked in @graph and
+    every Arcelik row came back with no category at all.
+    """
     for m in LD.finditer(html or ''):
         try:
             data = json.loads(m.group(1))
         except ValueError:
             continue
+        nodes = []
+        if isinstance(data, dict) and data.get('@type') == 'BreadcrumbList':
+            nodes.append(data)
         graph = data.get('@graph') if isinstance(data, dict) else None
-        for node in (graph if isinstance(graph, list) else []):
-            if isinstance(node, dict) and node.get('@type') == 'BreadcrumbList':
-                names = [it.get('name') for it in node.get('itemListElement', []) if isinstance(it, dict)]
-                names = [n for n in names if isinstance(n, str) and n.strip()]
-                if len(names) >= 2:
-                    return names[1].strip()
-                if names:
-                    return names[0].strip()
+        if isinstance(graph, list):
+            nodes += [n for n in graph if isinstance(n, dict) and n.get('@type') == 'BreadcrumbList']
+        for node in nodes:
+            names = []
+            for it in node.get('itemListElement', []):
+                if not isinstance(it, dict):
+                    continue
+                item = it.get('item')
+                name = (item.get('name') if isinstance(item, dict) else None) or it.get('name')
+                if isinstance(name, str) and name.strip():
+                    names.append(name.strip())
+            names = [n for n in names if 'ana sayfa' not in n.lower()]
+            if names:
+                return names[0]
     return None
 
 
