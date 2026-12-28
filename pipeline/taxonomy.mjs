@@ -349,10 +349,38 @@ export function normalizeCategory(raw, title, store) {
   // moved 579 rows, most of them wrongly; these four words move only the ware itself.
   for (const w of KITCHENWARE) if (hasWord(t, w)) return 'home-living';
   const mapped = KNOWN.has(r) ? r : (RAW_CATEGORY_MAP[r] || 'other');
+  const DRINK_WORD = /(?<![A-ZÇĞİÖŞÜ])(SUT|KAHVE|CAY|CAYI|SU|SUYU|SULARI|KOLA|GAZOZ|ICECEK|AYRAN|LIMONATA|SODA|SALGAM|MEYVE SUYU)(?![A-ZÇĞİÖŞÜ])/;
+  // "Su" is a drink and also the first word of "Su Bazlı" (water-based) and "Su Geçirmez"
+  // (waterproof), which is how a Flormar lip stain and a Rossmann mascara sat in drinks
+  // and answered a water question. When the only drink word in a title is "su" used as a
+  // modifier, that is not evidence of a drink, and the cosmetic rescue below may fire.
+  const SU_AS_MODIFIER = /SU\s+(BAZLI|GECIRMEZ|ISI|ITICI|PUANI|KAYNAGI|SEVER)/;
+  const OTHER_DRINK = /(SUT|KAHVE|CAY|CAYI|KOLA|GAZOZ|ICECEK|AYRAN|LIMONATA|SODA|SALGAM|MEYVE SUYU|MADEN SUYU)/;
+  // The folded title is ASCII (foldTr upper-cases, maps İ to I, strips the marks), so
+  // every keyword below is written the way it comes out: SUT, CAY, ICECEK, MISEL,
+  // GECIRMEZ. Written with Turkish letters they never matched, the drink evidence was
+  // mostly dead, and the aisle rescue fired on rows it should have left alone - which is
+  // how 348 rows changed category on every build.
+  // Micellar water is a make-up remover, not water. "Misel Su" and "Makyaj Temizleyici"
+  // carry the drink word "su", so they counted as drinks and a 879 ₺ make-up remover
+  // became the cheapest answer to a question about the price of water: it is on the
+  // water shelf because the shelf is built from this category. The cosmetic words
+  // cancel the drink evidence here, and the rescue below files the row.
+  const MICELLAR = /(MISEL|MAKYAJ|TEMIZLEYICI)/;
+  // A name that carries one of these is not a drink, whatever drink word it also carries:
+  // a scent ("Yeşil Çay Kokulu"), a ware ("Çay Fincanı"), a solid ("Çay Saati Kek"). The
+  // drink word was moving them into drinks and the object word was moving them back.
+  const NOT_A_DRINK = /(SABUN|SPREY|SAMPUAN|KREM|LOSYON|SERUM|PARFUM|KOLONYA|TEMIZLEYICI|MISEL|MAKYAJ|DETERJAN|CAMASIR|FINCAN|BARDAK|TABAK|KASE|KEK|BISKUVI|CIKOLATA|GOFRET|KURABIYE|PARCA)/;
+  const hasAnyStem = (text, words) => { for (const w of words) if (hasWordStem(text, w)) return true; return false; };
+  const drinkEvidence = DRINK_WORD.test(t) && !(SU_AS_MODIFIER.test(t) && !OTHER_DRINK.test(t)) && !MICELLAR.test(t);
   // Some chains file by a rule of their own: Macrocenter puts hair dye in "drinks"
   // because of the shade name "kahve", and toothbrushes in "electronics" because they
   // charge. A title that names the product decides those, whatever the aisle says.
   for (const [slug, words] of META_OVERRIDE) {
+    // Same reason as the object override below: a soft drink that names a fruit is the
+    // drink. "Limonlu Gazlı İçecek" went to fruit and veg from this table and the juice
+    // rule brought it back to drinks, so the row changed aisle every build.
+    if (slug === 'fruits-vegetables' && drinkEvidence) continue;
     for (const w of words) if (hasWordStem(t, w)) return slug;
   }
   // The object in the name decides a row the aisle filed by its scent or its ingredient:
@@ -366,6 +394,10 @@ export function normalizeCategory(raw, title, store) {
     // says "Bebek" keeps the aisle it came from: 23 rows stay in baby-kids.
     for (const [slug, words] of OBJECT_OVERRIDE) {
       if (slug === 'snacks' && FROZEN_FORM.test(t)) continue;
+      // A drink named after a fruit is the drink: "Limonlu Gazlı İçecek" was being read
+      // as a lemon and moved to fruit and veg, and the juice rule then moved it back to
+      // drinks - the row changed aisle every build.
+      if (slug === 'fruits-vegetables' && drinkEvidence) continue;
       for (const w of words) if (hasWordStem(t, w)) return slug;
     }
   }
@@ -377,8 +409,13 @@ export function normalizeCategory(raw, title, store) {
     for (const w of TOY_WORDS) if (hasWordStem(t, w)) return 'toys';
     if (mapped === 'stationery') return mapped;
   }
-  for (const [slug, words] of NEVER_FOOD) {
-    for (const w of words) if (hasWord(t, w)) return slug;
+  // A toy is a toy whatever the chain's aisle said: this table has no aisle gate, so it
+  // took a Lego set that had already been read as toys and filed it under stationery,
+  // and the toy rule then read it back - the row moved every build.
+  if (mapped !== 'toys') {
+    for (const [slug, words] of NEVER_FOOD) {
+      for (const w of words) if (hasWord(t, w)) return slug;
+    }
   }
   // The title only overrides an aisle that would otherwise claim food.
   // A protein bar filed under personal care is a misfile too, so the title can also
@@ -423,20 +460,9 @@ export function normalizeCategory(raw, title, store) {
   // drinks stayed there. These overrides only fire when the title carries a strong
   // word of one category and no word of the category the aisle claims, so a real
   // "çikolatalı süt" stays a drink.
-  const DRINK_WORD = /(?<![A-ZÇĞİÖŞÜ])(SÜT|KAHVE|ÇAY|ÇAYI|SU|KOLA|GAZOZ|İÇECEK|AYRAN|LİMONATA|SODA|ŞALGAM|MEYVE SUYU)(?![A-ZÇĞİÖŞÜ])/;
-  // "Su" is a drink and also the first word of "Su Bazlı" (water-based) and "Su Geçirmez"
-  // (waterproof), which is how a Flormar lip stain and a Rossmann mascara sat in drinks
-  // and answered a water question. When the only drink word in a title is "su" used as a
-  // modifier, that is not evidence of a drink, and the cosmetic rescue below may fire.
-  const SU_AS_MODIFIER = /SU\s+(BAZLI|GEÇİRMEZ|GECIRMEZ|ISI|ITICI|PUANI|KAYNAĞI|SEVER)/;
-  const OTHER_DRINK = /(SÜT|KAHVE|ÇAY|ÇAYI|KOLA|GAZOZ|İÇECEK|AYRAN|LİMONATA|SODA|ŞALGAM|MEYVE SUYU|MADEN SUYU)/;
-  // Micellar water is a make-up remover, not water. "Misel Su" and "Makyaj Temizleyici"
-  // carry the drink word "su", so they counted as drinks and a 879 ₺ make-up remover
-  // became the cheapest answer to a question about the price of water: it is on the
-  // water shelf because the shelf is built from this category. The cosmetic words
-  // cancel the drink evidence here, and the rescue below files the row.
-  const MICELLAR = /(M[İI]SEL|MAKYAJ|TEM[İI]ZLEY[İI]C[İI])/;
-  const drinkEvidence = DRINK_WORD.test(t) && !(SU_AS_MODIFIER.test(t) && !OTHER_DRINK.test(t)) && !MICELLAR.test(t);
+  // "Suyu" is the drink: limon suyu, portakal suyu, meyve suyu. It was not read as one, so
+  // a lemon juice that sat in drinks was taken back out to fruit and veg by the aisle
+  // rescue, and the next build read it as a drink again - the row moved every build.
   if (mapped === 'drinks' && !drinkEvidence) {
     for (const [slug, words] of STRICT_TITLE) {
       for (const w of words) if (hasWordStem(t, w)) return slug;
@@ -453,6 +479,16 @@ export function normalizeCategory(raw, title, store) {
   }
   if (FOODISH.has(mapped)) {
     for (const [slug, words] of TITLE_FIX) {
+      // A rule that reads one word of a name can carry a row back to the aisle it was
+      // just taken out of, and then every build moves it again: "Yeşil Çay Kokulu Sıvı
+      // Sabun" went personal care -> drinks -> personal care, "Sıvı Saç Kremi Kolajen"
+      // went personal care -> supplements -> personal care. 348 rows of the 26,860 on
+      // 28 Dec were doing this. The name says what the thing is, so an object word holds
+      // the row where it already is.
+      if (slug === 'drinks' && (!drinkEvidence || NOT_A_DRINK.test(t))) continue;
+      // and the fruit a drink is named after is not the row either
+      if (slug === 'fruits-vegetables' && drinkEvidence) continue;
+      if (slug === 'supplements' && hasAnyStem(t, COSMETIC_WORD)) continue;
       for (const w of words) if (hasWord(t, w)) return slug;
     }
   }
