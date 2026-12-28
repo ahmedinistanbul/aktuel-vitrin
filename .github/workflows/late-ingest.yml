@@ -65,6 +65,7 @@ jobs:
         env:
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.sha }}
+          EVENT: ${{ github.event_name }}
         run: |
           set -euo pipefail
           node - <<'NODE' > /tmp/chains.txt
@@ -73,12 +74,24 @@ jobs:
           const cfg = JSON.parse(fs.readFileSync('data/chains.json', 'utf8'));
           const before = process.env.BEFORE || '';
           const after = process.env.AFTER || 'HEAD';
+          // A manual dispatch has no before and after. github.event.before is empty there,
+          // so the diff became `git diff --name-only HEAD` - the working tree against HEAD,
+          // which is empty in a fresh checkout - and the run said "no file-fed chain owes an
+          // ingest" and went green while data/vatan.json's read_at was four hours newer than
+          // its state. Measured 28 Dec on run 52276137075. A person who dispatches this
+          // workflow is asking for what is owed, so a dispatch takes the owed set from the
+          // files themselves and never looks at a diff.
+          const manual = process.env.EVENT === 'workflow_dispatch';
           let files = [];
-          try {
-            files = execSync(`git diff --name-only ${before} ${after}`, { encoding: 'utf8' }).trim().split('\n').filter(Boolean);
-          } catch (e) {
-            console.error('could not diff ' + before + '..' + after + ': ' + e.message);
-            process.exit(1);
+          if (manual) {
+            files = Object.keys(cfg).map((id) => 'data/' + id + '.json');
+          } else {
+            try {
+              files = execSync(`git diff --name-only ${before} ${after}`, { encoding: 'utf8' }).trim().split('\n').filter(Boolean);
+            } catch (e) {
+              console.error('could not diff ' + before + '..' + after + ': ' + e.message);
+              process.exit(1);
+            }
           }
           for (const f of files) {
             const m = /^data\/([a-z0-9]+)\.json$/.exec(f);
