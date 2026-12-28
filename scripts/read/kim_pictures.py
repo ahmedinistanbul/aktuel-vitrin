@@ -99,11 +99,95 @@ def picture_for(card, images):
     return (best[0], best[1]), None
 
 
+def badges(page):
+    """The red price badges, which are drawn over the photos and must not be in a crop."""
+    out = []
+    for dr in page.get_drawings():
+        f = dr.get('fill')
+        if not f:
+            continue
+        r, g, b = f
+        if r > 0.6 and g < 0.4 and b < 0.4 and dr['rect'].width > 25 and dr['rect'].height > 12:
+            out.append(dr['rect'])
+    return out
+
+
+def without_badge(rect, badge):
+    """The photo rectangle with the badge cut away, or None when the badge covers too much.
+
+    The badge is printed over the photo's corner, so the crop stops at the badge's edge -
+    from below when the badge sits across the bottom, from the right when it sits at the
+    side. A crop that would lose more than half the photo is refused instead of published.
+    """
+    if badge is None:
+        return rect
+    inter = fitz.Rect(rect) & fitz.Rect(badge)
+    if inter.is_empty:
+        return rect
+    best = None
+    # cut from below
+    if badge.y0 > rect.y0 + 0.25 * rect.height:
+        cand = fitz.Rect(rect.x0, rect.y0, rect.x1, min(rect.y1, badge.y0 - 1))
+        if cand.height >= 0.5 * rect.height and cand.width >= 0.5 * rect.width:
+            best = cand
+    # cut from the right
+    if badge.x0 > rect.x0 + 0.25 * rect.width:
+        cand = fitz.Rect(rect.x0, rect.y0, min(rect.x1, badge.x0 - 1), rect.y1)
+        if cand.height >= 0.5 * rect.height and cand.width >= 0.5 * rect.width:
+            if best is None or cand.get_area() > best.get_area():
+                best = cand
+    return best
+
+
 def crop(page, rect, quality=78, max_px=420):
     zoom = max_px / max(rect.width, rect.height)
     zoom = min(zoom, 4.0)
     pix = page.get_pixmap(clip=rect, matrix=fitz.Matrix(zoom, zoom), alpha=False)
     return pix.tobytes('jpeg', jpg_quality=quality)
+
+
+def drop_badge_pixels(jpeg):
+    """Cut the printed red price badge out of a crop, in the picture itself.
+
+    The badge is a red block with white type, printed over the photo. Rather than trusting
+    where the page says it is, this looks at the pixels: a red block that reaches the crop's
+    bottom or right edge is cut away there. Returns (jpeg, kept_fraction) or (None, 0) when
+    what is left is less than half the picture - a crop that loses the product is refused.
+    """
+    from PIL import Image
+    im = Image.open(io.BytesIO(jpeg)).convert('RGB')
+    w, h = im.size
+    px = im.load()
+    red_cols, red_rows = set(), set()
+    for y in range(0, h, 2):
+        for x in range(0, w, 2):
+            r, g, b = px[x, y]
+            if r > 140 and g < 90 and b < 90:
+                red_cols.add(x)
+                red_rows.add(y)
+    if not red_cols:
+        return jpeg, 1.0
+    cut_right, cut_bottom = w, h
+    if max(red_cols) >= w - 3 and red_cols:
+        # the badge touches the right edge: cut at the leftmost red pixel of that block
+        edge = [x for x in red_cols if x > 0.5 * w]
+        if edge:
+            cut_right = min(edge) - 2
+    if max(red_rows) >= h - 3 and red_rows:
+        edge = [y for y in red_rows if y > 0.5 * h]
+        if edge:
+            cut_bottom = min(edge) - 2
+    cut_right = max(cut_right, 1)
+    cut_bottom = max(cut_bottom, 1)
+    kept = (cut_right * cut_bottom) / float(w * h)
+    if cut_right >= w and cut_bottom >= h:
+        return jpeg, 1.0
+    if kept < 0.5:
+        return None, kept
+    out = im.crop((0, 0, cut_right, cut_bottom))
+    buf = io.BytesIO()
+    out.save(buf, 'JPEG', quality=78)
+    return buf.getvalue(), kept
 
 
 def main():
@@ -121,6 +205,7 @@ def main():
     for pno in range(doc.page_count):
         page = doc[pno]
         images = page_images(page)
+        reds = badges(page)
         for card in page_cards(page, pno + 1):
             cards.append(card)
             best, why = picture_for(card, images)
@@ -128,7 +213,22 @@ def main():
                 skipped.append({**{k: card[k] for k in ('page', 'title', 'price')}, 'why': why})
                 continue
             rect = best[0]
-            kept.append({'card': card, 'rect': rect, 'jpeg': crop(page, rect)})
+            # the badge nearest this card's own price box is the one printed over its photo
+            # The page's red drawings include whole banners, so the badge is taken as the red
+            # rectangle nearest this card's own price box, and the crop's own pixels decide
+            # whether it is really out of the picture (drop_badge_pixels).
+            near = sorted(reds, key=lambda b: abs(b.y0 - card['box'][3]) + abs((b.x0 + b.x1) / 2 - (card['box'][0] + card['box'][2]) / 2))
+            trimmed = without_badge(rect, near[0] if near else None)
+            if trimmed is None:
+                skipped.append({**{k: card[k] for k in ('page', 'title', 'price')},
+                                'why': 'the price badge covers more than half the photo'})
+                continue
+            jpeg, frac = drop_badge_pixels(crop(page, trimmed))
+            if jpeg is None:
+                skipped.append({**{k: card[k] for k in ('page', 'title', 'price')},
+                                'why': 'cutting the badge would lose the product'})
+                continue
+            kept.append({'card': card, 'rect': trimmed, 'jpeg': jpeg})
 
     print(json.dumps({'pages': doc.page_count, 'cards': len(cards), 'with_picture': len(kept),
                       'without_picture': len(skipped),
