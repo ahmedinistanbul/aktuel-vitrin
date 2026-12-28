@@ -1537,6 +1537,25 @@ for (const [id, c] of Object.entries(CHAINS_CFG)) {
   if (STORES.some((x) => x.id === id)) continue;
   STORES.push({ id, name: (c && c.name) || id, url: (c && c.source) || '', catalogNote: { ...GENERIC_NOTE } });
 }
+// A chain that sells its own products at its own list price. There is no catalogue
+// discount to speak of, so a page that calls them "this week's offers" says something
+// untrue: Arçelik and Vestel are the manufacturer's own catalogue, read off each
+// product page's JSON-LD, and neither publishes a discount rate at all. Marked in
+// data/chains.json beside the chain it belongs to, so a third manufacturer is one line.
+const MAKER = new Set(Object.entries(CHAINS_CFG)
+  .filter(([, c]) => c && c.manufacturer === true)
+  .map(([id]) => id));
+const MAKER_NOTE = {
+  ar: 'أسعار قائمة المصنع، مش عرض خصم',
+  tr: 'Üretici liste fiyatı, indirim değil',
+  en: 'Manufacturer list price, not a discount',
+  ru: 'Цена по прайсу производителя, не скидка',
+  de: 'Listenpreis des Herstellers, kein Rabatt',
+  fr: 'Prix catalogue du fabricant, pas une remise',
+  es: 'Precio de lista del fabricante, no un descuento',
+  fa: 'قیمت فهرست کارخانه است، نه تخفیف',
+  ur: 'یہ فیکٹری لسٹ قیمت ہے، رعایت نہیں',
+};
 // Russian names for the same catalogue lines. Added here, beside the stores, so a
 // new chain needs its Russian note in the same edit as the others.
 const RU_STORE_NOTES = {
@@ -3098,7 +3117,11 @@ function storeFactsBlock(lang, storeId, offers, topCats, catCounts, priceStore) 
   const heading = priceStore ? T.hp(s.name, countTR(n))
     : reduced === n ? T.h(s.name, countTR(n))
       : T.h2(s.name, countTR(n));
-  return `<section class="sfacts"><h2 class="h2">${esc(heading)}</h2><p>${esc(pre)}${catsHtml}${esc(post)}</p><p class="sfacts__links">${links}</p></section>`;
+  // A manufacturer's own catalogue has no discount to disclose, and the sentence above
+  // already says so in its own words; this line says it once, plainly, in the page's
+  // language, so nobody reads a list price as a saving.
+  const maker = MAKER.has(s.id) ? `<p class="sfacts__maker">${esc(MAKER_NOTE[lang] || MAKER_NOTE.en)}</p>` : '';
+  return `<section class="sfacts"><h2 class="h2">${esc(heading)}</h2><p>${esc(pre)}${catsHtml}${esc(post)}</p>${maker}<p class="sfacts__links">${links}</p></section>`;
 }
 
 // A store page held the answers to the queries it ranks for and said none of them:
@@ -5711,6 +5734,27 @@ const STORE_CAT = {
   },
 };
 
+// The same page for a manufacturer's own catalogue: no "weekly" and no "offers", because
+// the price is a list price that does not change with a catalogue week. The count and the
+// store name are the same two facts the other store pages carry.
+const MAKER_STORE = {
+  ar: { h1: (n) => `كتالوج ${n} — أسعار قائمة المصنع`, title: (n, c) => `كتالوج ${n} — ${c} منتجاً بسعر قائمة المصنع | Oferta` },
+  tr: { h1: (n) => `${n} kataloğu — üretici liste fiyatları`, title: (n, c) => `${n} kataloğu — ${c} ürünün üretici liste fiyatı | Oferta` },
+  en: { h1: (n) => `${n} catalogue — manufacturer list prices`, title: (n, c) => `${n} catalogue — ${c} products at manufacturer list price | Oferta` },
+  ru: { h1: (n) => `Каталог ${n} — цены производителя`, title: (n, c) => `Каталог ${n} — цены ${c} товаров по прайсу производителя | Oferta` },
+  de: { h1: (n) => `${n}: Herstellerkatalog — Listenpreise`, title: (n, c) => `${n} Herstellerkatalog — ${c} Produkte zum Listenpreis | Oferta` },
+  fr: { h1: (n) => `${n} : catalogue fabricant — prix catalogue`, title: (n, c) => `Catalogue fabricant ${n} — ${c} produits au prix catalogue | Oferta` },
+  es: { h1: (n) => `${n}: catálogo del fabricante — precios de lista`, title: (n, c) => `Catálogo de ${n} — ${c} productos a precio de lista | Oferta` },
+  fa: { h1: (n) => `کاتالوگ ${n} — قیمت فهرست کارخانه`, title: (n, c) => `کاتالوگ ${n} — قیمت ${c} محصول به نرخ کارخانه | Oferta` },
+  ur: { h1: (n) => `${n} کا کیٹلاگ — فیکٹری لسٹ قیمت`, title: (n, c) => `${n} کا کیٹلاگ — ${c} مصنوعات کی فیکٹری لسٹ قیمت | Oferta` },
+};
+const storeH1 = (lang, s) => (MAKER.has(s.id)
+  ? (MAKER_STORE[lang] || MAKER_STORE.en).h1(s.name)
+  : (STORE_CAT[lang] || STORE_CAT.en).h1(s.name));
+const storeTitle = (lang, s, count) => (MAKER.has(s.id)
+  ? (MAKER_STORE[lang] || MAKER_STORE.en).title(s.name, count)
+  : (STORE_CAT[lang] || STORE_CAT.en).title(s.name, count));
+
 let pages = 0;
 for (const lang of LANGS) {
   const t = T[lang];
@@ -6054,14 +6098,14 @@ for (const lang of LANGS) {
       } else if (readAtOf(s.id)) {
         const d = fmtDate(String(readAtOf(s.id)).slice(0, 10), lang);
         readDay = d;
-        h1 = (STORE_CAT[lang] || STORE_CAT.en).h1(s.name);
+        h1 = storeH1(lang, s);
         lead = lang === 'ar'
           ? `كل عروض ${s.name} كما قرأناها من كتالوج المتجر في ${d}. السعر هو ما كان معروضاً في تلك اللحظة، وليس سعر اليوم.`
           : lang === 'tr'
             ? `${s.name} fırsatlarının tamamı, kataloğundan ${d} tarihinde okunduğu gibi. Fiyat o an rafta görünen fiyattır, bugünün fiyatı değildir.`
             : lang === 'es' ? `Todas las ofertas de ${s.name} tal como las leímos del catálogo de la tienda el ${d}. El precio es el que mostraba la estantería entonces, no el de hoy.` : lang === 'ur' ? `${s.name} کی تمام آفرز جیسے ہم نے ${d} کو اسٹور کے کیٹلاگ سے پڑھیں۔ قیمت وہی ہے جو اُس وقت شیلف پر تھی، آج کی نہیں۔` : lang === 'fa' ? `همه پیشنهادهای ${s.name} همان‌طور که در ${d} از کاتالوگ فروشگاه خواندیم. قیمت همان چیزی است که آن لحظه روی قفسه بود، نه قیمت امروز.` : `Every ${s.name} offer as we read it from the store catalogue on ${d}. The price is what the shelf showed then, not today's price.`;
       } else {
-        h1 = (STORE_CAT[lang] || STORE_CAT.en).h1(s.name);
+        h1 = storeH1(lang, s);
         lead = lang === 'ar' ? `كل عروض ${s.name} من الكتالوج الرسمي، مع السعر قبل الخصم ونسبة التخفيض.` : lang === 'tr' ? `${s.name} kataloğundaki tüm fırsatlar; indirimli fiyat, eski fiyat ve indirim oranıyla.` : lang === 'de' ? `Alle Angebote von ${s.name} aus seinem eigenen Katalog, mit dem alten Preis und dem angezeigten Rabatt.` : lang === 'fr' ? `Toutes les offres de ${s.name} de son propre catalogue, avec l’ancien prix et la remise affichés.` : lang === 'es' ? `Todas las ofertas de ${s.name} de su propio catálogo, con el precio anterior y el descuento.` : lang === 'ur' ? `${s.name} کی تمام آفرز اُس کے اپنے کیٹلاگ سے، پہلی قیمت اور رعایت کے ساتھ۔` : lang === 'fa' ? `همه پیشنهادهای ${s.name} از کاتالوگ رسمی، با قیمت پیش از تخفیف و درصد تخفیف.` : `Every ${s.name} offer from its own catalogue, with the old price and the discount shown.`;
       }
       // The title and the description answer the brand query with the number it is
@@ -6081,7 +6125,7 @@ for (const lang of LANGS) {
         // A store that publishes no old price gets a sentence that promises none: the
         // count of its own reduced rows is the answer, not the chain's reputation.
         const storeReduced = data.offers.filter((o) => o.store === s.id && Number(o.old_price) > Number(o.price)).length;
-        title = sc.title(s.name, countTR(nStore));
+        title = storeTitle(lang, s, countTR(nStore));
         desc = sc.desc(s.name, countTR(nStore), readDay, storeReduced === 0).slice(0, 300);
       }
     } else if (route.kind === 'cat') {
@@ -7360,6 +7404,10 @@ writeFileSync('dist/data/offer-ui.json', JSON.stringify({
   // so it cannot import that file: the strings travel as data like every other string
   // the generated page needs.
   cardNote: Object.fromEntries(LANGS.map((l) => [l, AVCARD.sentence(l)])),
+  // The manufacturer's list-price line, and the chains it belongs to. The offer page is
+  // drawn at the edge, whose bundle carries only functions/, so the sentence travels as
+  // data like every other string that page needs.
+  listPrice: { stores: [...MAKER], text: MAKER_NOTE },
 }).replace(/</g, '\\u003c'));
 // The shell every built page carries, for the one page that is no longer built. The
 // offer page is rendered at the edge now (functions/_proto.js), so the header, its
@@ -7770,6 +7818,7 @@ ${NAV_TOGGLE(lang)}</div></header>
       ${o.brand ? `<div class="brandline">${BRAND_BY_SLUG.has(slugOf(o.brand)) ? `<a href="${esc(pathFor({ kind: 'brand', slug: slugOf(o.brand) }, lang))}">${esc(o.brand)}</a>` : esc(o.brand)}</div>` : ''}
       <div class="offer-price"><span class="price-big"><span class="num">${esc(moneyParts(o.price, lang).num)}</span><span class="cur">₺</span></span>${o.old_price ? `<span class="old">${money(o.old_price, lang)}</span>` : ''}${o.discount_pct ? `<span class="save">−${o.discount_pct}%</span>` : ''}${o.old_price && Number(o.old_price) > Number(o.price) ? `<span class="savelira">${esc(SAVE_T[lang] || SAVE_T.en)} ${esc(money(Number(o.old_price) - Number(o.price), lang))}</span>` : ''}</div>
       ${o.store === 'bizimtoptan' ? `<div class="casenote">${esc(t.casePrice)}</div>` : ''}
+      ${MAKER.has(o.store) ? `<div class="makernote">${esc(MAKER_NOTE[lang] || MAKER_NOTE.en)}</div>` : ''}
       ${isLive && liveIso ? `<div class="offer-end"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(t.priceReadOn.replace('{d}', fmtDate(liveIso, lang)))}</div>` : ''}
       ${endIso ? `<div class="offer-end"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>${esc(t.endsOn.replace('{d}', fmtDate(endIso, lang)))}</div>` : ''}
       <button class="btn-add" type="button" data-add="${esc(o.id)}"><span aria-hidden="true">+</span> ${esc(t.addToList)}</button>

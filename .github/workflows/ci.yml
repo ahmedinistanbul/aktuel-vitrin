@@ -126,6 +126,11 @@ jobs:
       - name: Size echo tests
         run: node scripts/tests/sizeecho.test.mjs
 
+      # /store/arcelik/ called a list price "this week's offers" over 1,568 rows with no
+      # discount at all: a manufacturer's catalogue read as a saving.
+      - name: Manufacturer list price tests
+        run: node scripts/tests/listprice.test.mjs
+
       # A run that fails must be able to say why: a const arrow declared below the
       # failure path threw "Cannot access 'kvPut' before initialization" and turned one
       # failure into two.

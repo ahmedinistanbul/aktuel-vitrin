@@ -147,6 +147,18 @@ const cardNote = (o, lang, ui) => {
   return `<p class="cardprice-note">${esc(sentence)} <b>${esc(money(card))}</b></p>`;
 };
 
+// A manufacturer sells its own products at its own list price: there is no catalogue
+// discount behind that number, and a page that draws it like a saving is telling the
+// reader something the shop never said. One line, in the page's language, from
+// /data/offer-ui.json - the bundle carries only functions/, so the sentence and the
+// chain list travel as data like every other string this page needs.
+export const makerNote = (o, lang, ui) => {
+  const lp = ui && ui.listPrice;
+  if (!lp || !Array.isArray(lp.stores) || !lp.stores.includes(String(o && o.store))) return '';
+  const text = (lp.text && (lp.text[lang] || lp.text.en)) || '';
+  return text ? `<p class="makernote">${esc(text)}</p>` : '';
+};
+
 const fmtDate = (iso, lang) => {
   const d = new Date(iso + 'T12:00:00Z');
   return `${d.getUTCDate()} ${MONTHS[lang][d.getUTCMonth()]}`;
@@ -1271,6 +1283,7 @@ ${alts}
 .btn-share{display:inline-block;margin:.5rem 0 0 .5rem;padding:10px 16px;border-radius:12px;border:1px solid var(--line);color:var(--brand);font-weight:700;text-decoration:none;font-size:var(--t-md)}
 .btn-share::before{content:"\\2197";margin-inline-end:6px}
 .offer-sentence{color:#4B5563;font-size:var(--t-md);margin:4px 0 12px;text-align:start}
+.makernote{display:inline-block;margin:2px 0 6px;padding:4px 10px;border-radius:8px;background:#eef2ee;border:1px solid #dde4de;color:#103d2c;font-size:var(--t-sm);font-weight:700}
 .facts{margin:0 0 16px;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .facts>div{display:flex;justify-content:flex-start;direction:inherit;gap:10px;font-size:var(--t-md);line-height:1.45;border-bottom:1px dashed var(--line);padding:0 0 7px}
 .facts dt{color:var(--muted);min-width:92px;font-weight:600;text-align:start}
@@ -1366,6 +1379,7 @@ ${head}
     ${o.brand ? `<div class="brandline">${esc(o.brand)}</div>` : ''}
     <div class="offer-price"><span class="price-big"><span class="num">${esc(money(o.price).replace(' \u20ba', ''))}</span><span class="cur">\u20ba</span></span>${o.old_price && Number(o.old_price) > Number(o.price) ? `<span class="old">${esc(money(o.old_price))}</span><span class="save">\u2212${Math.round((1 - Number(o.price) / Number(o.old_price)) * 100)}%</span><span class="savelira">${esc(SAVE_T[lang] || SAVE_T.en)} ${esc(money(Number(o.old_price) - Number(o.price)))}</span>` : ''}</div>
     ${cardNote(o, lang, ui)}
+    ${makerNote(o, lang, ui)}
     <button class="btn-add" type="button" data-add="${esc(o.id)}"><span aria-hidden="true">+</span> ${esc(L.add)}</button>
     ${cmp ? `<a class="btn-compare" href="${esc(cmpPath(cmp[0], lang))}">${esc(CMP_TITLE[lang] || CMP_TITLE.en)} <span class="num">${esc(String(cmp[1]))}</span></a>` : ''}
     <a class="btn-share" href="https://wa.me/?text=${esc(encodeURIComponent(`${o.title} \u00b7 ${money(o.price)} \u00b7 ${storeName} \u00b7 ${SITE}${offerPath(o.id)}`))}" target="_blank" rel="noopener nofollow">${esc(L.share)}</a>

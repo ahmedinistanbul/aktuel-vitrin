@@ -576,6 +576,10 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 .chains404 { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
 .chains404 a { display: inline-block; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; color: inherit; }
 .casenote { display: inline-block; margin: .35rem 0 0; padding: 4px 10px; border-radius: 8px; background: #103d2c; color: #fff; font-size: var(--t-sm); font-weight: 700; }
+/* A manufacturer's own catalogue: the price is a list price, not a saving. Same shape as
+   the case-price note, in the muted ink a disclosure uses rather than the brand fill an
+   offer uses. */
+.makernote { display: inline-block; margin: .35rem 0 0; padding: 4px 10px; border-radius: 8px; background: #eef2ee; border: 1px solid #dde4de; color: #103d2c; font-size: var(--t-sm); font-weight: 700; }
 
 /* 10. Keyboard: a visible focus ring everywhere it matters, and a skip link. */
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
