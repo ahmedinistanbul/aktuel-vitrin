@@ -16,6 +16,7 @@ sitemaps, and PRODUCT-tr carries every product URL (5,560 on 27 Dec 2026).
 """
 import argparse
 import gzip
+import html as html_mod
 import json
 import re
 import sys
@@ -46,19 +47,28 @@ OG_REV = re.compile(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og
 # The product's own place in the catalogue, from the page's BreadcrumbList, mapped to the
 # site's existing slugs. Anything not listed goes to other rather than being guessed from
 # the product name - a name is what put a toaster under bakery on Vestel.
+# Keys are the exact strings the pages publish (28 Dec 2026). "Isıtma Soğutma" carries no
+# "ve" - the first version listed "Isıtma ve Soğutma" and every climate product fell to other.
 ARCELIK_CATEGORY = {
     'Beyaz Eşya': 'home-living',
     'Temizlik Ve Bakım Ürünleri': 'cleaning',
     'Yedek Parça ve Aksesuarlar': 'home-living',
+    'Yedek Parça Ve Aksesuar': 'home-living',
     'Küçük Ev Aletleri': 'home-living',
+    'Isıtma Soğutma': 'home-living',
     'Isıtma ve Soğutma': 'home-living',
     'Mutfak': 'home-living',
     'Ankastre': 'home-living',
-    'Küçük Ev Aletleri': 'home-living',
     'Ev Aletleri': 'home-living',
     'İklimlendirme': 'home-living',
+    'Su Sebili & Su Arıtma': 'home-living',
     'Elektronik': 'electronics',
+    'Televizyon': 'electronics',
+    'Ses Grubu': 'electronics',
     'Akıllı Ürünler': 'electronics',
+    'Anne Ve Bebek': 'baby-kids',
+    'Evcil Hayvan Ürünleri Koleksiyonu': 'pets',
+    'Saç Sakal Kesme Makineleri': 'personal-care',
 }
 
 
@@ -157,6 +167,7 @@ def breadcrumb_top(html):
                 name = (item.get('name') if isinstance(item, dict) else None) or it.get('name')
                 if isinstance(name, str) and name.strip():
                     names.append(name.strip())
+            names = [html_mod.unescape(n) for n in names]
             names = [n for n in names if 'ana sayfa' not in n.lower()]
             if names:
                 return names[0]
