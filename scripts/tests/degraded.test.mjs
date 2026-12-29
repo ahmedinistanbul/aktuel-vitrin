@@ -71,9 +71,11 @@ check('and degraded.chains', /chains: deploy \? \(Array\.isArray\(deploy\.degrad
 
 // The age of a read is shown in the chain's own terms: "read 98 hours ago, expected
 // every 168" is judgeable, where "stale" alone is an argument. The rule itself - stale
-// when two of its own cycles are missed - lives in freshness.mjs and is not repeated.
+// at the freshness gate's own limit, 1.5x the chain's schedule - lives in freshness.mjs
+// and is not repeated here or in the worker.
 const freshSrc = readSrc(new URL('../ingest/freshness.mjs', import.meta.url), 'utf8');
-check('stale is two missed cycles of its own schedule', /missedCycles >= 2/.test(freshSrc), true);
+check('stale uses the gate cadence', /cadenceHours\(days\) \* LIMIT/.test(freshSrc), true);
+check('and the gate limit decides it', /ageHours > limitHours/.test(freshSrc), true);
 check('the status row carries the cycle length', /cycle_hours:/.test(workerSrc), true);
 check('and the age in its own terms', /read \$\{Math\.round\(\(now - new Date\(c\.last_ok_at\)\) \/ 36e5\)\} hours ago, expected every/.test(workerSrc), true);
 
