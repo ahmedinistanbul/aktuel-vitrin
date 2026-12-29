@@ -392,6 +392,70 @@ const staleBar = (chainId, lang) => {
 // them. So: if the newest price on the store's own offers is not today, and the chain was
 // due today, the visitor is told the date. A weekly chain is silent on the other six days,
 // because nothing was expected then.
+// A catalogue that ended and was not replaced: the store page simply shows fewer offers
+// and says nothing. BİM on 30 Dec is the case - 105 rows ended on the 29th, the chain is
+// read on Sunday, Tuesday and Friday, so the page goes from 231 offers to 126 with no
+// explanation, and no stale warning either because its freshness window is 84 hours and it
+// was read 19 hours ago. Every number here comes from the data: how many rows that were on
+// the site before this build are gone and had passed their own end date, and which day the
+// chain's schedule names next. When the read lands the count goes to zero by itself.
+const PREV_ROWS = (() => {
+  try { return JSON.parse(readFileSync('data/offers.prev.json', 'utf8')).offers || []; } catch { return []; }
+})();
+const EXPIRED_BY_STORE = (() => {
+  const nowIds = new Set(data.offers.map((o) => o.id));
+  const newestRead = new Map();
+  for (const o of data.offers) {
+    const d = o.read_at ? String(o.read_at).slice(0, 10) : null;
+    if (!d) continue;
+    if (!newestRead.has(o.store) || d > newestRead.get(o.store)) newestRead.set(o.store, d);
+  }
+  const m = new Map();
+  for (const o of PREV_ROWS) {
+    if (nowIds.has(o.id)) continue;
+    const end = o.valid && o.valid.end ? String(o.valid.end) : null;
+    if (!end || end >= TODAY) continue;          // it left for another reason, or has not ended
+    const read = newestRead.get(o.store) || null;
+    if (read && read > end) continue;            // a read landed after the end: nothing to explain
+    const cur = m.get(o.store) || { n: 0, end: null };
+    cur.n += 1;
+    if (!cur.end || end > cur.end) cur.end = end;
+    m.set(o.store, cur);
+  }
+  return m;
+})();
+const EXPIRED_T = {
+  ar: { next: (d) => d, line: (v) => `${v.n} عرضاً من هذا الكتالوج انتهى في ${v.date}${v.next ? `، والكتالوج التالي متوقع ${v.next}` : ''}.` },
+  en: { next: (d) => `on ${d}`, line: (v) => `${v.n} offers from this catalogue ended on ${v.date}${v.next ? `; the next catalogue is expected ${v.next}` : ''}.` },
+  tr: { next: (d) => `${d} günü`, line: (v) => `Bu katalogdan ${v.n} ürün ${v.date} tarihinde sona erdi${v.next ? `; yeni katalog ${v.next} bekleniyor` : ''}.` },
+  ru: { next: (d) => `в ${d}`, line: (v) => `${v.n} предложений этого каталога закончились ${v.date}${v.next ? `; следующий каталог ожидается ${v.next}` : ''}.` },
+  de: { next: (d) => `am ${d}`, line: (v) => `${v.n} Angebote dieses Katalogs endeten am ${v.date}${v.next ? `; der nächste Katalog wird ${v.next} erwartet` : ''}.` },
+  fr: { next: (d) => `le ${d}`, line: (v) => `${v.n} offres de ce catalogue ont pris fin le ${v.date}${v.next ? ` ; le prochain catalogue est attendu ${v.next}` : ''}.` },
+  es: { next: (d) => `el ${d}`, line: (v) => `${v.n} ofertas de este catálogo terminaron el ${v.date}${v.next ? `; el próximo catálogo se espera ${v.next}` : ''}.` },
+  fa: { next: (d) => d, line: (v) => `${v.n} پیشنهاد از این کاتالوگ در ${v.date} پایان یافت${v.next ? `؛ کاتالوگ بعدی ${v.next} انتظار می‌رود` : ''}.` },
+  ur: { next: (d) => d, line: (v) => `اس کیٹلاگ کی ${v.n} پیشکشیں ${v.date} کو ختم ہوئیں${v.next ? `؛ اگلا کیٹلاگ ${v.next} کو متوقع ہے` : ''}۔` },
+};
+// The next day the chain's own schedule names, counted from the build's day.
+const nextCatalogueDay = (chainId) => {
+  const days = ((CHAINS_CFG[chainId] || {}).days || []).map(Number).filter((d) => d >= 0 && d <= 6);
+  if (!days.length) return null;
+  const [y, m, d] = TODAY.split('-').map(Number);
+  const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  for (let i = 1; i <= 7; i += 1) {
+    const w = (wd + i) % 7;
+    if (days.includes(w)) return w;
+  }
+  return null;
+};
+const storeExpiredNote = (chainId, lang) => {
+  const f = EXPIRED_BY_STORE.get(chainId);
+  if (!f || !f.n) return '';
+  const T = EXPIRED_T[lang] || EXPIRED_T.en;
+  const w = nextCatalogueDay(chainId);
+  const next = w === null ? '' : T.next((WD[lang] || WD.en)[w]);
+  return `<p class="stalebar stalebar--ended" role="status">${esc(T.line({ n: countTR(f.n), date: fmtDate(f.end, lang), next }))}</p>`;
+};
+
 const storeReadBar = (chainId, lang) => {
   const f = STALE.get(chainId);
   const verdict = storeBar({
@@ -3529,6 +3593,7 @@ ${NAV_TOGGLE(lang)}</div></header>`}
       <h1 class="h1">${esc(h1)}</h1>
       <div class="meta"><span><b class="num">${countTR(scope === 'best' ? bestRowCount() : (scope === 'stores' || scope === 'compareHub' ? data.offers.length : (allOffers || offers).length))}</b> ${esc(t.offers)}</span>${scope === 'store' ? `<span><b class="num">${countTR(topCats.length)}</b> ${esc(t.categories)}</span>` : scope === 'cat' || scope === 'search' ? '' : `<span><b class="num">${countTR(ACTIVE_STORES().length)}</b> ${esc(t.storeN || t.stores)}</span>`}<span class="week-m">${esc(updatedLabel(lang))}</span><i class="dot"></i></div>
       ${scope === 'store' ? storeReadBar(route.store, lang) : ''}
+      ${scope === 'store' ? storeExpiredNote(route.store, lang) : ''}
     </div>
     <form class="search" role="search" action="${esc(pathFor({ kind: 'searchIndex' }, lang))}" method="get">
       <span class="search__ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
@@ -3539,6 +3604,7 @@ ${NAV_TOGGLE(lang)}</div></header>`}
     ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'baskets' || OWN_LIST(scope)) ? '' : `<span class="weekline"><span class="live"></span>${scope === 'store' ? '' : `<span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · `}<b id="topcount">${(scope === 'compare' ? (COMPARE_BY_SLUG.get(route.slug) || { offers: [] }).offers.length : (allOffers || offers).length)}</b> ${esc(t.offers)}</span>`}
     <h1 class="h1-compact">${esc(h1)}</h1>
     ${scope === 'store' ? storeReadBar(route.store, lang) : ''}
+    ${scope === 'store' ? storeExpiredNote(route.store, lang) : ''}
     ${(() => {
       // A page nobody links to is a page nobody finds: the store page points at its
       // week archive, and each archive page points back at the store.

@@ -713,6 +713,9 @@ html[dir="rtl"] .sfacts p{line-height:1.7}
    border and no weight: the notice rendered as a plain grey line under the title, found by
    looking at the mobile screenshot on 29 Dec. Same warning palette as the card marks. */
 .stalebar{margin:var(--s-3) 0 0;padding:10px var(--s-3);background:#FFF6E0;border:1px solid #F3DEC0;border-radius:var(--r-sm);color:var(--warn);font-size:var(--t-md);font-weight:var(--w-m)}
+/* A catalogue that ended and has not been re-read: fewer offers, and the reason. Not a
+   warning about freshness - the chain is not late - so it reads quieter than the bar. */
+.stalebar--ended{background:var(--n-1);border-color:var(--n-3);color:var(--ink-2);font-weight:400}
 .archlink{display:inline-block;margin-top:var(--s-2);font-size:var(--t-sm);color:var(--n-4);text-decoration:underline;text-underline-offset:3px}
 .filterbtn{display:none}
 @media (max-width:900px){.filterbtn{display:inline-flex;align-items:center;gap:6px;height:38px;padding-inline:var(--s-3);border:1px solid var(--n-3);border-radius:var(--r-md);background:var(--n-0);font-size:var(--t-sm)}}

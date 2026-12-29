@@ -595,6 +595,7 @@ html[dir="rtl"] .card .disc { inset-inline-start: 8px; inset-inline-end: auto; d
 /* A chain whose prices are older than its own cadence says so, where its prices
    are: a quiet note would be the same as no note. */
 .stalebar { margin: .75rem 0 0; padding: 10px 12px; border-radius: 10px; background: #FFF4E5; border: 1px solid #F0C36D; color: #6b4a00; font-size: var(--t-md); font-weight: 600; }
+.stalebar--ended { background: #F4F6F5; border-color: #D8DEDA; color: #46524c; font-weight: 400; }
 .calstale { display: inline-block; margin-inline-start: .4rem; padding: 2px 8px; border-radius: 999px; background: #FFF4E5; border: 1px solid #F0C36D; color: #6b4a00; font-size: var(--t-sm); font-weight: 700; }
 
 /* The list's three actions are one block: stacked full width on a phone, side by

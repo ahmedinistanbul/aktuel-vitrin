@@ -220,6 +220,16 @@ jobs:
       - name: Which build a page came from
         run: node scripts/tests/buildid.test.mjs
 
+      # One run, one day: the pipeline crosses midnight normally, and the invariant used to
+      # recompute today from the clock and fail itself.
+      - name: The run's own day
+        run: node scripts/tests/builddayonce.test.mjs
+
+      # A catalogue that ended and was not replaced says how many rows ended and when the
+      # next one is expected.
+      - name: When a catalogue ended
+        run: node scripts/tests/expirednote.test.mjs
+
       # Every page fetched the 1.57 MB catalogue at idle for a list bar most visitors never
       # open; the list now loads it when the visitor shows they want it, and says so while
       # it arrives instead of looking empty.
