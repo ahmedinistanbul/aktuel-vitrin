@@ -1,4 +1,11 @@
-// One address for the Arabic offer page, and it is the plain one.
+// One address for an offer page, and which one is primary.
+//
+// 28 Dec: the sitemap <loc>, the built page and the edge renderer name /tr/offer/<id>/
+// as the product's primary address and as x-default, because the site sells to Turkey
+// and the Arabic base was being kept for 917 offer URLs. The plain /offer/<id>/ is still
+// the Arabic alternate and still answers 200 in Arabic. This file pinned the older
+// decision (plain path as x-default) and failed the 07:35 pipeline on 29 Dec at step 40
+// after the change shipped - the test has to name the decision that is in force.
 //
 // Until 27 Dec the build named /ar/offer/<id>/ as the canonical of the unprefixed
 // document and declared no alternates on it, while the middleware served /ar/offer/<id>/
@@ -25,8 +32,8 @@ const pageOfferAll = build.slice(build.indexOf('function pageOfferAll'), build.i
 
 check('the default offer page declares every language the middleware serves',
   pageOfferAll.includes('...LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${l === \'ar\' ? SITE + \'/offer/\' + o.id + \'/\' : `${SITE}/${l}/offer/${o.id}/`}">`)'), true);
-check('and names the plain path as x-default',
-  pageOfferAll.includes('`<link rel="alternate" hreflang="x-default" href="${SITE}/offer/${o.id}/">`'), true);
+check('and names the Turkish path as x-default',
+  pageOfferAll.includes('`<link rel="alternate" hreflang="x-default" href="${SITE}/tr/offer/${o.id}/">`'), true);
 check('the default page canonicalises to itself',
   pageOfferAll.includes("const url = SITE + '/offer/' + o.id + '/';") && pageOfferAll.includes('`<link rel="canonical" href="${url}">`'), true);
 check('and the document itself writes no redirect',
@@ -39,20 +46,21 @@ check('the redirect runs before the prototype and the static site can answer',
   mw.indexOf('const arPrefix') < mw.indexOf('const m = url.pathname.match(/^\\/(ar|en|tr|ru|fa|de|fr|es|ur)\\/offer\\/'), true);
 check('the middleware strips every alternate before writing its own',
   mw.includes('<link rel="alternate" hreflang="[^"]*" href="[^"]*">'), true);
-check('the middleware writes ten, naming the plain path for Arabic and for x-default',
+check('the middleware writes ten, naming the plain path for Arabic and the Turkish one for x-default',
   mw.includes('href="${l === \'ar\' ? `${origin}/offer/${id}/` : `${origin}/${l}/offer/${id}/`}"')
-  && mw.includes('hreflang="x-default" href="${origin}/offer/${id}/"'), true);
+  && mw.includes('hreflang="x-default" href="${origin}/tr/offer/${id}/"'), true);
 
 check('the prototype writes the same ten on a rendered page, plain or not',
   proto.includes("const offerAlt = (l) => (l === 'ar' ? SITE + offerPath(o.id) : `${SITE}/${l}/offer/${encodeURIComponent(o.id)}/`);")
-  && proto.includes("+ `\\n<link rel=\"alternate\" hreflang=\"x-default\" href=\"${offerAlt('ar')}\">`"), true);
+  && proto.includes("+ `\\n<link rel=\"alternate\" hreflang=\"x-default\" href=\"${offerAlt('tr')}\">`"), true);
 check('and its category, list and store alternates name the plain path for Arabic',
   proto.includes("const catAlt = (l) => SITE + '/' + (l === 'ar' ? '' : l + '/')")
   && proto.includes("const listAlt = (l) => SITE + '/' + (l === 'ar' ? '' : l + '/')")
   && proto.includes("const storeAlt = (l) => SITE + '/' + (l === 'ar' ? '' : l + '/')"), true);
 
-check('the sitemap lists the plain path for the Arabic offer page',
-  build.includes("const langUrl = (l) => SITE + '/' + (l === 'ar' ? '' : l + '/') + 'offer/' + o.id + '/';"), true);
+check('the sitemap lists the Turkish path as the offer page address',
+  build.includes("const langUrl = (l) => SITE + '/' + (l === 'ar' ? '' : l + '/') + 'offer/' + o.id + '/';")
+  && build.includes("`\\n    <xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"${langUrl('tr')}\"/>`"), true);
 check('and no code writes the prefixed Arabic offer address any more',
   !/SITE \+ '\/ar\/offer\//.test(build) && !/origin\}\/ar\/offer\//.test(mw), true);
 

@@ -59,7 +59,10 @@ check('the root is left alone', target('/'), null);
 
 check('the build no longer writes the two rules that never shipped',
   !build.includes("redir.push('/ar/* /:splat 301')") && !build.includes("redir.push('/ar/ / 301')"), true);
-check('and says so when _redirects outgrows the 2,000 rules Pages keeps',
-  build.includes('if (redir.length > 2000) console.error('), true);
+// The build stopped warning about this and started refusing: a 2,444-rule file on 28 Dec
+// answered 404 for every rule in it, so a file past the limit is not trimmed, it is
+// ignored. The assertion kept looking for the console.error that was replaced.
+check('and refuses to publish when _redirects outgrows the 2,000 rules Pages keeps',
+  build.includes('if (redir.length > 2000) {') && build.includes('_redirects has ${redir.length} rules, over the 2,000'), true);
 
 console.log(`arprefix: ${pass}/${pass} passed`);
