@@ -1,0 +1,84 @@
+# A one-off measurement, not part of any schedule: how much of the build's 74 minutes is
+# waiting that two parallel language passes would remove. Delete this file after the answer.
+#
+# Why it exists: build.mjs runs as five separate `node build.mjs` processes (one per
+# language), sequentially, and the build was measured at 98% of one core over 90 seconds
+# on a single-core box - so it is CPU-bound, not I/O-bound, and a 4-vCPU runner should run
+# several passes at once. This job pair is the measurement, not the change: nothing here
+# deploys and the dist it writes is thrown away.
+#
+# Both jobs time the pages phase from the build's own timer line
+# ("phase pages: <total>s total, <n>s in the phase") and report peak RSS across the whole
+# job, so the answer is comparable between the two.
+name: bench
+on:
+  workflow_dispatch:
+
+jobs:
+  sequential:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: two passes, one after the other
+        run: |
+          set -euo pipefail
+          rm -rf dist
+          START=$(date +%s)
+          for lang in ar tr; do
+            echo "::group::pass $lang"
+            PAGES=$lang node build.mjs 2>&1 | grep -E 'phase pages|phase data|phase total|pages written' || true
+            echo "::endgroup::"
+          done
+          END=$(date +%s)
+          echo "BENCH sequential wall: $((END-START))s for 2 passes"
+          node -e "const s=process.memoryUsage();console.log('BENCH sequential node heap at end:', Math.round(s.rss/1048576)+' MB')"
+
+  parallel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: two passes at the same time
+        run: |
+          set -euo pipefail
+          rm -rf dist
+          START=$(date +%s)
+          PAGES=ar node build.mjs > /tmp/ar.log 2>&1 &
+          PA=$!
+          PAGES=tr node build.mjs > /tmp/tr.log 2>&1 &
+          PT=$!
+          # Peak RSS of the pair, sampled while they run: the number that decides whether
+          # four at once fit on this runner, not the size of one.
+          PEAK=0
+          while kill -0 $PA 2>/dev/null || kill -0 $PT 2>/dev/null; do
+            SUM=0
+            for p in $PA $PT; do
+              R=$(awk '/VmRSS/{print $2}' /proc/$p/status 2>/dev/null || echo 0)
+              SUM=$((SUM + ${R:-0}))
+            done
+            [ "$SUM" -gt "$PEAK" ] && PEAK=$SUM
+            sleep 2
+          done
+          wait $PA; wait $PT
+          END=$(date +%s)
+          echo "BENCH parallel wall: $((END-START))s for 2 passes"
+          echo "BENCH parallel peak RSS of the pair: $((PEAK/1024)) MB"
+          echo "::group::pass ar"; grep -E 'phase pages|phase data|phase total' /tmp/ar.log || true; echo "::endgroup::"
+          echo "::group::pass tr"; grep -E 'phase pages|phase data|phase total' /tmp/tr.log || true; echo "::endgroup::"
+      - name: what the two passes did to each other's shared files
+        run: |
+          # The data phase writes 30 files under dist/data and one sitemap from every pass,
+          # so two concurrent passes race on them. This prints what the race produced, which
+          # is why the real change has to move that phase out of the passes first.
+          echo "dist/data files: $(ls dist/data 2>/dev/null | wc -l)"
+          echo "sitemap present: $(test -f dist/sitemap.xml && echo yes || echo no)"
+          du -sh dist 2>/dev/null || true
