@@ -124,14 +124,25 @@ jobs:
       # 52326322980 ran at the same time and both wrote main.
       #
       # The pipeline never waits for a site-only. A pipeline run is what commits the reads;
-      # delaying it only moves the collision later. The wait is capped at 45 minutes and the
-      # failure names the run it was waiting on, so a stuck wait is visible rather than silent.
+      # delaying it only moves the collision later.
+      #
+      # The cap is 95 minutes because that is the pipeline's own job timeout (100) minus a
+      # margin: a pipeline run measured 45 to 86 minutes of job time on 28-29 Dec, so a cap
+      # of 45 made this step fail in more than half the cases by construction. Measured on
+      # run 52462455110 (29 Dec): it waited 45 minutes for pipeline 52457810147, gave up,
+      # deployed nothing, mailed the owner a failure alert and wrote a failure record to
+      # main - for a run in which nothing was broken.
+      #
+      # A wait that runs out is a no-op, not a failure: it exits 0 with ready=false, the
+      # build step is skipped by that output, and no alert is sent. "I waited and there was
+      # no slot" is not a defect, and the owner's inbox is not the place to find out.
       - name: Wait for an in-flight pipeline run
+        id: wait
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          deadline=$(( $(date -u +%s) + 45*60 ))
+          deadline=$(( $(date -u +%s) + 95*60 ))
           waited=""
           while :; do
             busy=$(curl -s -H "authorization: Bearer $GITHUB_TOKEN" -H "accept: application/vnd.github+json" \
@@ -140,15 +151,18 @@ jobs:
             [ -z "$busy" ] && break
             waited="$busy"
             if [ "$(date -u +%s)" -ge "$deadline" ]; then
-              echo "::error::site-only waited 45 minutes for pipeline run(s) $waited and gave up. Nothing was built or deployed; dispatch again once the pipeline is done."
-              exit 1
+              echo "ready=false" >> "$GITHUB_OUTPUT"
+              echo "::warning::skipped: pipeline in flight - waited 95 minutes for pipeline run(s) $waited. Nothing was built or deployed, nothing is broken, and no alert was sent; dispatch again once the pipeline is done."
+              exit 0
             fi
             echo "waiting for pipeline run(s) $busy"
             sleep 60
           done
+          echo "ready=true" >> "$GITHUB_OUTPUT"
           if [ -n "$waited" ]; then echo "::notice::waited for pipeline run(s) $waited before building"; fi
 
       - name: build, gate, deploy and publish the index
+        if: steps.wait.outputs.ready == 'true'
         env:
           DROP_REASON: ${{ inputs.drop_reason }}
           SITE_ONLY: '1'
@@ -218,6 +232,9 @@ jobs:
             }
           } catch { /* the API is a nicety: the generic line below is still true */ }
 
+          // A wait that ran out is not a failure: nothing was built, nothing is broken, and
+          // it must not reach the owner's inbox or land on main as a red record.
+          const isWait = !!failedStep && /^Wait for an in-flight pipeline/i.test(failedStep);
           const record = {
             at: new Date().toISOString(),
             run_id: runId,
@@ -226,21 +243,27 @@ jobs:
             dry: false,
             steps: [{
               step: failedStep || 'site-only',
-              result: 'failed',
-              detail: failedStep
-                ? 'the site-only run failed at the "' + failedStep + '" step, before the pipeline recorded its own failure'
-                : 'the site-only run stopped before the pipeline recorded its own failure; the failing step is named in the run log',
+              result: isWait ? 'skipped' : 'failed',
+              detail: isWait
+                ? 'skipped: pipeline in flight - the site-only gave up waiting for a pipeline run; nothing was built and nothing is broken'
+                : failedStep
+                  ? 'the site-only run failed at the "' + failedStep + '" step, before the pipeline recorded its own failure'
+                  : 'the site-only run stopped before the pipeline recorded its own failure; the failing step is named in the run log',
             }],
           };
           // The run log is the record every later question is answered from, so this run
           // gets its line whether or not the pipeline reached its own.
           if (!mine) fs.appendFileSync('data/pipeline-runs.jsonl', JSON.stringify(record) + '\n');
           fs.writeFileSync('/tmp/alert-source.json', JSON.stringify(record));
-          fs.writeFileSync('/tmp/alert-decision.json', JSON.stringify({ send: !tailAttempted, mine, tailAttempted }));
-          console.log(JSON.stringify({ run_id: runId, failedStep, mine, tailAttempted }));
+          fs.writeFileSync('/tmp/alert-decision.json', JSON.stringify({ send: !tailAttempted && !isWait, mine, tailAttempted, isWait }));
+          console.log(JSON.stringify({ run_id: runId, failedStep, mine, tailAttempted, isWait }));
           NODE
           if [ "$(node -e 'process.stdout.write(String(require("/tmp/alert-decision.json").send))')" != "true" ]; then
-            echo "the pipeline tail already attempted this run's alert; not sending a second copy"
+            if [ "$(node -e 'process.stdout.write(String(require("/tmp/alert-decision.json").isWait))')" = "true" ]; then
+              echo "skipped: the site-only waited for a pipeline slot and gave up - nothing was built and nothing is broken, so no alert"
+            else
+              echo "the pipeline tail already attempted this run's alert; not sending a second copy"
+            fi
           else
             # alert.mjs reads data/pipeline-last.json, so it is given this run's failure in
             # a private copy of the tree: nothing here may overwrite a real result.
@@ -259,7 +282,11 @@ jobs:
           git config user.name "aktuel-vitrin-bot"
           git config user.email "bot@users.noreply.github.com"
           git add data/pipeline-runs.jsonl data/alert-log.jsonl || true
-          git diff --cached --quiet || git commit -m "site-only run ${GITHUB_RUN_ID}: failure record"
+          if [ "$(node -e 'process.stdout.write(String(require("/tmp/alert-decision.json").isWait))')" = "true" ]; then
+            git diff --cached --quiet || git commit -m "site-only run ${GITHUB_RUN_ID}: skipped (pipeline in flight)"
+          else
+            git diff --cached --quiet || git commit -m "site-only run ${GITHUB_RUN_ID}: failure record"
+          fi
           if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && git push; then
             echo "failure record pushed"
           else
@@ -273,7 +300,7 @@ jobs:
       # record entirely, and the only way to tell which one was live was to pin each
       # deployment hostname and compare what it served.
       - name: Release record
-        if: always()
+        if: always() && steps.wait.outputs.ready == 'true'
         run: |
           node - <<'NODE'
           const { execSync } = require('child_process');

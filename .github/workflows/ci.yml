@@ -178,6 +178,12 @@ jobs:
       - name: Reading a chain's second page into its file
         run: node scripts/tests/readmerge.test.mjs
 
+      # A site-only that waits for a pipeline and gives up must not fail the run, mail the
+      # owner or write a red record: measured 29 Dec, it did all three for a run where
+      # nothing was broken, because its cap was shorter than a pipeline run.
+      - name: The site-only wait and what running out of it means
+        run: node scripts/tests/siteonlywait.test.mjs
+
       # CarrefourSA had no test in either gate: its fixture was recorded on 26 Dec,
       # before the reader was rewritten for the chain's rendered page, so it parsed 0
       # cards and every assertion failed for a reason that said nothing about the
