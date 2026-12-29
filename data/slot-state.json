@@ -1,29 +1,5 @@
 {
  "slots": {
-  "2026-12-27:morning": {
-   "slot": "morning",
-   "day": "2026-12-27",
-   "window": {
-    "open": "2026-12-27T03:30:00.000Z",
-    "closes": "2026-12-27T06:00:00.000Z"
-   },
-   "runs": 1,
-   "ok": true,
-   "kind": "ok",
-   "cause": null,
-   "run_id": "52057207561",
-   "runs_detail": [
-    {
-     "id": "52057207561",
-     "conclusion": "success",
-     "created_at": "2026-12-27T04:32:04Z",
-     "started_at": "2026-12-27T04:32:12Z",
-     "updated_at": "2026-12-27T05:27:57Z",
-     "step": null,
-     "error": null
-    }
-   ]
-  },
   "2026-12-28:evening": {
    "slot": "evening",
    "day": "2026-12-28",
@@ -72,6 +48,30 @@
     }
    ]
   },
+  "2026-12-29:evening": {
+   "slot": "evening",
+   "day": "2026-12-29",
+   "window": {
+    "open": "2026-12-29T14:30:00.000Z",
+    "closes": "2026-12-29T17:00:00.000Z"
+   },
+   "runs": 1,
+   "ok": false,
+   "kind": "gate",
+   "cause": "failed at step \"Freshness gate\"",
+   "run_id": "52553163071",
+   "runs_detail": [
+    {
+     "id": "52553163071",
+     "conclusion": "failure",
+     "created_at": "2026-12-29T15:31:25Z",
+     "started_at": "2026-12-29T15:31:40Z",
+     "updated_at": "2026-12-29T16:37:02Z",
+     "step": "Freshness gate",
+     "error": null
+    }
+   ]
+  },
   "2026-12-29:morning": {
    "slot": "morning",
    "day": "2026-12-29",
@@ -80,28 +80,29 @@
     "closes": "2026-12-29T06:00:00.000Z"
    },
    "runs": 1,
-   "ok": false,
-   "kind": "reliability",
-   "cause": "ended \"unknown\" with no cause recorded",
+   "ok": true,
+   "kind": "ok",
+   "cause": null,
    "run_id": "52457810147",
    "runs_detail": [
     {
      "id": "52457810147",
-     "conclusion": null,
+     "conclusion": "success",
      "created_at": "2026-12-29T05:37:05Z",
      "started_at": "2026-12-29T06:12:03Z",
-     "updated_at": "2026-12-29T06:12:04Z",
+     "updated_at": "2026-12-29T07:38:37Z",
      "step": null,
      "error": null
     }
    ]
   }
  },
- "updated_at": "2026-12-29T07:24:26.882Z",
+ "updated_at": "2026-12-29T17:45:50.968Z",
  "sent": {
   "slot:2026-12-26:evening": "2026-12-26T17:34:15.351Z",
   "slot:2026-12-26:morning": "2026-12-26T17:34:15.425Z",
   "slot:2026-12-28:morning": "2026-12-28T07:31:54.232Z",
-  "slot:2026-12-29:morning": "2026-12-29T07:24:27.066Z"
+  "slot:2026-12-29:morning": "2026-12-29T07:24:27.066Z",
+  "slot:2026-12-29:evening": "2026-12-29T17:45:51.104Z"
  }
 }
