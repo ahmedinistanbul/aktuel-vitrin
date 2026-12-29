@@ -11,47 +11,47 @@
   // "Cannot read properties of undefined (reading 'count')" before painting anything:
   // the list page was a blank block with a heading (measured 22 Dec).
   var S_ALL = {
-    ar: { empty: 'قائمتك فارغة. أضف منتجات من أي عرض بزر + .', browse: 'اتفرج على عروض النهاردة', remove: 'حذف', less: 'أنقص', more: 'أضف واحداً',
+    ar: { unavailable: "مش قادرين نحمّل أسعار القائمة دلوقتي. جرّب تحديث الصفحة بعد لحظات.", loading: 'بنجهّز قائمتك… لحظة', empty: 'قائمتك فارغة. أضف منتجات من أي عرض بزر + .', browse: 'اتفرج على عروض النهاردة', remove: 'حذف', less: 'أنقص', more: 'أضف واحداً',
           perChain: 'تكلفة القائمة في كل متجر', cheapest: 'الأرخص', missing: 'ينقصه {n}', complete: 'كل الأصناف متوفرة',
           clear: 'إفراغ القائمة', share: 'شارك على واتساب', copy: 'انسخ رابط القائمة', copied: 'تم نسخ الرابط', soon: 'ينتهي قريباً', shareText: 'قائمتي من عروض هذا الأسبوع:', count: { one: 'صنف واحد', many: '{n} صنف' }, qty: { one: 'قطعة واحدة', many: '{n} قطعة' }, nudge: { one: 'صنف واحد في قائمتك ينتهي عرضه خلال يومين أو أقل.', many: '{n} صنفاً في قائمتك ينتهي عرضه خلال يومين أو أقل.' }, noComplete: 'لا يوجد متجر واحد فيه كل الأصناف - الأرقام أدناه لما يوفره كل متجر.', each: 'الحبة',
           addedAt: 'أضفته بـ{price} في {day}', sameSince: 'السعر زي ما هو', upSince: 'زاد {amt} ({pct}%)', downSince: 'قل {amt} ({pct}%)',
           cmpTitle: 'نفس المنتج في متاجر تانية', cmpNone: 'مفيش سلسلة تانية بتبيع نفس العبوة النهاردة', cmpHere: 'اللي في قائمتك' },
-    en: { empty: 'Your list is empty. Add products from any offer with the + button.', browse: 'Browse today\u2019s offers', remove: 'Remove', less: 'One less', more: 'One more',
+    en: { unavailable: "We can't load the list prices right now. Try refreshing in a moment.", loading: 'Getting your list ready…', empty: 'Your list is empty. Add products from any offer with the + button.', browse: 'Browse today\u2019s offers', remove: 'Remove', less: 'One less', more: 'One more',
           perChain: 'What this list costs at each store', cheapest: 'Cheapest', missing: '{n} missing', complete: 'has everything',
           clear: 'Empty the list', share: 'Share on WhatsApp', copy: 'Copy the list link', copied: 'Link copied', soon: 'Ends soon', shareText: 'My list from this week\u2019s offers:', count: { one: '1 item', many: '{n} items' }, qty: { one: '1 unit', many: '{n} units' }, nudge: { one: '1 item on your list ends within two days or less.', many: '{n} items on your list end within two days or less.' }, noComplete: 'No single store has everything on this list - the totals below cover what each one carries.', each: 'each',
           addedAt: 'Added at {price} on {day}', sameSince: 'price unchanged', upSince: 'up {amt} ({pct}%)', downSince: 'down {amt} ({pct}%)',
           cmpTitle: 'Same product at other chains', cmpNone: 'No other chain lists the same pack today', cmpHere: 'the one on your list' },
-    tr: { empty: 'Listeniz boş. Herhangi bir fırsattan + düğmesiyle ürün ekleyin.', browse: 'Bugünün fırsatlarına bak', remove: 'Kaldır', less: 'Bir eksilt', more: 'Bir ekle',
+    tr: { unavailable: "Liste fiyatları şu anda yüklenemiyor. Birazdan sayfayı yenileyin.", loading: 'Listeniz hazırlanıyor…', empty: 'Listeniz boş. Herhangi bir fırsattan + düğmesiyle ürün ekleyin.', browse: 'Bugünün fırsatlarına bak', remove: 'Kaldır', less: 'Bir eksilt', more: 'Bir ekle',
           perChain: 'Bu listenin her marketteki tutarı', cheapest: 'En ucuz', missing: '{n} eksik', complete: 'hepsi var',
           clear: 'Listeyi boşalt', share: "WhatsApp'ta paylaş", copy: 'Liste bağlantısını kopyala', copied: 'Bağlantı kopyalandı', soon: 'Yakında bitiyor', shareText: 'Bu haftanın fırsatlarından listem:', count: { one: '1 ürün', many: '{n} ürün' }, qty: { one: '1 adet', many: '{n} adet' }, nudge: { one: 'Listenizdeki 1 ürünün fırsatı iki gün veya daha kısa sürede bitiyor.', many: 'Listenizdeki {n} ürünün fırsatı iki gün veya daha kısa sürede bitiyor.' }, noComplete: 'Bu listedeki her şeyi taşıyan tek bir market yok - aşağıdaki tutarlar her marketin taşıdığını kapsıyor.', each: 'adet',
           addedAt: '{day} tarihinde {price} ile eklendi', sameSince: 'fiyat aynı', upSince: '{amt} arttı (%{pct})', downSince: '{amt} düştü (%{pct})',
           cmpTitle: 'Aynı ürün diğer marketlerde', cmpNone: 'Bugün aynı paketi satan başka market yok', cmpHere: 'listenizdeki' },
-    ru: { empty: 'Ваш список пуст. Добавляйте товары из любой акции кнопкой +.', browse: 'Смотреть сегодняшние акции', remove: 'Удалить', less: 'На один меньше', more: 'Добавить один',
+    ru: { unavailable: "Не удалось загрузить цены списка. Обновите страницу через минуту.", loading: 'Готовим ваш список…', empty: 'Ваш список пуст. Добавляйте товары из любой акции кнопкой +.', browse: 'Смотреть сегодняшние акции', remove: 'Удалить', less: 'На один меньше', more: 'Добавить один',
           perChain: 'Стоимость этого списка в каждом магазине', cheapest: 'Дешевле всего', missing: 'не хватает {n}', complete: 'есть всё',
           clear: 'Очистить список', share: 'Поделиться в WhatsApp', copy: 'Скопировать ссылку', copied: 'Ссылка скопирована', soon: 'Скоро закончится', shareText: 'Мой список из акций этой недели:', count: { one: '1 товар', many: '{n} товаров' }, qty: { one: '1 шт.', many: '{n} шт.' }, nudge: { one: 'У одного товара в списке акция заканчивается в течение двух дней.', many: 'У {n} товаров в списке акция заканчивается в течение двух дней.' }, noComplete: 'Нет магазина, где есть всё из списка: суммы ниже покрывают то, что есть в каждом.', each: 'шт.',
           addedAt: 'Добавлено по {price} {day}', sameSince: 'цена не изменилась', upSince: 'выросла на {amt} ({pct}%)', downSince: 'упала на {amt} ({pct}%)',
           cmpTitle: 'Тот же товар в других сетях', cmpNone: 'Сегодня эту же упаковку не продаёт ни одна другая сеть', cmpHere: 'из вашего списка' },
-    de: { empty: 'Ihre Liste ist leer. Fügen Sie Produkte über die + Taste aus jedem Angebot hinzu.', browse: 'Heutige Angebote ansehen', remove: 'Entfernen', less: 'Eins weniger', more: 'Eins mehr',
+    de: { unavailable: "Die Listenpreise lassen sich gerade nicht laden. Bitte gleich neu laden.", loading: 'Ihre Liste wird vorbereitet…', empty: 'Ihre Liste ist leer. Fügen Sie Produkte über die + Taste aus jedem Angebot hinzu.', browse: 'Heutige Angebote ansehen', remove: 'Entfernen', less: 'Eins weniger', more: 'Eins mehr',
           perChain: 'Was diese Liste bei jedem Markt kostet', cheapest: 'Am günstigsten', missing: '{n} fehlen', complete: 'hat alles',
           clear: 'Liste leeren', share: 'Auf WhatsApp teilen', copy: 'Link zur Liste kopieren', copied: 'Link kopiert', soon: 'Endet bald', shareText: 'Meine Liste aus den Angeboten dieser Woche:', count: { one: '1 Artikel', many: '{n} Artikel' }, qty: { one: '1 Stück', many: '{n} Stück' }, nudge: { one: '1 Artikel auf Ihrer Liste endet in zwei Tagen oder weniger.', many: '{n} Artikel auf Ihrer Liste enden in zwei Tagen oder weniger.' }, noComplete: 'Kein einzelner Markt hat alles auf dieser Liste - die Summen unten decken ab, was jeder führt.', each: 'Stück',
           addedAt: 'Hinzugefügt für {price} am {day}', sameSince: 'Preis unverändert', upSince: '{amt} teurer ({pct}%)', downSince: '{amt} günstiger ({pct}%)',
           cmpTitle: 'Dasselbe Produkt bei anderen Ketten', cmpNone: 'Keine andere Kette führt heute dieselbe Packung', cmpHere: 'das von Ihrer Liste' },
-    fr: { empty: "Votre liste est vide. Ajoutez des produits depuis n'importe quelle offre avec le bouton +.", browse: 'Voir les offres du jour', remove: 'Retirer', less: 'Un de moins', more: 'Un de plus',
+    fr: { unavailable: "Impossible de charger les prix de la liste. Réessayez dans un instant.", loading: 'Préparation de votre liste…', empty: "Votre liste est vide. Ajoutez des produits depuis n'importe quelle offre avec le bouton +.", browse: 'Voir les offres du jour', remove: 'Retirer', less: 'Un de moins', more: 'Un de plus',
           perChain: 'Ce que cette liste coûte dans chaque magasin', cheapest: 'Le moins cher', missing: '{n} manquants', complete: 'tout y est',
           clear: 'Vider la liste', share: 'Partager sur WhatsApp', copy: 'Copier le lien de la liste', copied: 'Lien copié', soon: 'Bientôt terminé', shareText: 'Ma liste des offres de cette semaine :', count: { one: '1 article', many: '{n} articles' }, qty: { one: '1 unité', many: '{n} unités' }, nudge: { one: '1 article de votre liste se termine dans deux jours ou moins.', many: '{n} articles de votre liste se terminent dans deux jours ou moins.' }, noComplete: "Aucun magasin n'a tout ce qui figure sur cette liste - les totaux ci-dessous couvrent ce que chacun propose.", each: 'unité',
           addedAt: 'Ajouté à {price} le {day}', sameSince: 'prix inchangé', upSince: 'en hausse de {amt} ({pct}%)', downSince: 'en baisse de {amt} ({pct}%)',
           cmpTitle: 'Le même produit dans d\u2019autres enseignes', cmpNone: "Aucune autre enseigne ne propose le même paquet aujourd'hui", cmpHere: 'celui de votre liste' },
-    es: { empty: 'Su lista está vacía. Añada productos desde cualquier oferta con el botón +.', browse: 'Ver las ofertas de hoy', remove: 'Quitar', less: 'Uno menos', more: 'Uno más',
+    es: { unavailable: "No podemos cargar los precios de la lista. Recargue en un momento.", loading: 'Preparando su lista…', empty: 'Su lista está vacía. Añada productos desde cualquier oferta con el botón +.', browse: 'Ver las ofertas de hoy', remove: 'Quitar', less: 'Uno menos', more: 'Uno más',
           perChain: 'Lo que cuesta esta lista en cada tienda', cheapest: 'Más barato', missing: 'faltan {n}', complete: 'lo tiene todo',
           clear: 'Vaciar la lista', share: 'Compartir en WhatsApp', copy: 'Copiar el enlace de la lista', copied: 'Enlace copiado', soon: 'Termina pronto', shareText: 'Mi lista de las ofertas de esta semana:', count: { one: '1 artículo', many: '{n} artículos' }, qty: { one: '1 unidad', many: '{n} unidades' }, nudge: { one: '1 artículo de su lista termina en dos días o menos.', many: '{n} artículos de su lista terminan en dos días o menos.' }, noComplete: 'Ninguna tienda sola tiene todo lo de esta lista: los totales de abajo cubren lo que tiene cada una.', each: 'unidad',
           addedAt: 'Añadido a {price} el {day}', sameSince: 'precio sin cambios', upSince: 'sube {amt} ({pct}%)', downSince: 'baja {amt} ({pct}%)',
           cmpTitle: 'El mismo producto en otras cadenas', cmpNone: 'Hoy ninguna otra cadena tiene el mismo paquete', cmpHere: 'el de su lista' },
-    fa: { empty: 'فهرست شما خالی است. از هر پیشنهادی با دکمه + کالا اضافه کنید.', browse: 'پیشنهادهای امروز را ببینید', remove: 'حذف', less: 'یکی کمتر', more: 'یکی بیشتر',
+    fa: { unavailable: "قیمت‌های فهرست اکنون بارگذاری نمی‌شود. کمی بعد صفحه را تازه کنید.", loading: 'فهرست شما آماده می‌شود…', empty: 'فهرست شما خالی است. از هر پیشنهادی با دکمه + کالا اضافه کنید.', browse: 'پیشنهادهای امروز را ببینید', remove: 'حذف', less: 'یکی کمتر', more: 'یکی بیشتر',
           perChain: 'هزینه این فهرست در هر فروشگاه', cheapest: 'ارزان‌ترین', missing: '{n} کم است', complete: 'همه‌چیز هست',
           clear: 'خالی کردن فهرست', share: 'اشتراک در واتس‌اپ', copy: 'کپی پیوند فهرست', copied: 'پیوند کپی شد', soon: 'به‌زودی تمام می‌شود', shareText: 'فهرست من از پیشنهادهای این هفته:', count: { one: '۱ کالا', many: '{n} کالا' }, qty: { one: '۱ عدد', many: '{n} عدد' }, nudge: { one: '۱ کالای فهرست شما تا دو روز یا کمتر تمام می‌شود.', many: '{n} کالای فهرست شما تا دو روز یا کمتر تمام می‌شود.' }, noComplete: 'هیچ فروشگاهی همه فهرست را ندارد - جمع‌های زیر آنچه هر فروشگاه دارد را پوشش می‌دهند.', each: 'عدد',
           addedAt: 'با {price} در {day} اضافه شد', sameSince: 'قیمت تغییر نکرده', upSince: '{amt} گران‌تر ({pct}%)', downSince: '{amt} ارزان‌تر ({pct}%)',
           cmpTitle: 'همان کالا در زنجیره‌های دیگر', cmpNone: 'امروز هیچ زنجیره دیگری همین بسته را ندارد', cmpHere: 'همان که در فهرست شماست' },
-    ur: { empty: 'آپ کی فہرست خالی ہے۔ کسی بھی پیشکش سے + بٹن سے مصنوعات شامل کریں۔', browse: 'آج کی پیشکشیں دیکھیں', remove: 'ہٹائیں', less: 'ایک کم', more: 'ایک زیادہ',
+    ur: { unavailable: "فہرست کی قیمتیں ابھی لوڈ نہیں ہو سکیں۔ کچھ دیر بعد صفحہ ریفریش کریں۔", loading: 'آپ کی فہرست تیار ہو رہی ہے…', empty: 'آپ کی فہرست خالی ہے۔ کسی بھی پیشکش سے + بٹن سے مصنوعات شامل کریں۔', browse: 'آج کی پیشکشیں دیکھیں', remove: 'ہٹائیں', less: 'ایک کم', more: 'ایک زیادہ',
           perChain: 'ہر دکان میں اس فہرست کی لاگت', cheapest: 'سب سے سستا', missing: '{n} کم ہیں', complete: 'سب کچھ موجود',
           clear: 'فہرست خالی کریں', share: 'واٹس ایپ پر شیئر کریں', copy: 'فہرست کا لنک کاپی کریں', copied: 'لنک کاپی ہو گیا', soon: 'جلد ختم ہو رہا ہے', shareText: 'اس ہفتے کی پیشکشوں سے میری فہرست:', count: { one: '1 چیز', many: '{n} چیزیں' }, qty: { one: '1 عدد', many: '{n} عدد' }, nudge: { one: 'آپ کی فہرست کی 1 چیز دو دن یا کم میں ختم ہو رہی ہے۔', many: 'آپ کی فہرست کی {n} چیزیں دو دن یا کم میں ختم ہو رہی ہیں۔' }, noComplete: 'کوئی ایک دکان یہ پوری فہرست نہیں رکھتی - نیچے کے اعداد و شمار ہر دکان کا سامان بتاتے ہیں۔', each: 'فی عدد',
           addedAt: '{day} کو {price} پر شامل کیا', sameSince: 'قیمت وہی ہے', upSince: '{amt} زیادہ ({pct}%)', downSince: '{amt} کم ({pct}%)',
@@ -163,16 +163,22 @@
   // picture is trying to paint. It is fetched when the browser is idle instead: the
   // data still arrives, just not ahead of the paint.
   var catPromise = null;
+  var catState = 'idle'; // idle | loading | ready | failed
   function loadCatalogue() {
     if (catPromise) return catPromise;
+    catState = 'loading';
 
     catPromise = fetch(SRC, { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : []; })
-      .then(function (j) { if (!Object.keys(byId).length) index(j); computeCompare(); render(); return byId; })
-      .catch(function () { return byId; });
+      .then(function (j) { if (!Object.keys(byId).length) index(j); catState = 'ready'; computeCompare(); render(); return byId; })
+      .catch(function () { catState = 'failed'; render(); return byId; });
     return catPromise;
   }
-  var whenIdle = window.requestIdleCallback || function (f) { return setTimeout(f, 1500); };
-  whenIdle(loadCatalogue, { timeout: 3000 });
+  // The catalogue used to be fetched when the browser went idle, on every page, for a list
+  // bar most visitors never open: 1.57 MB compressed (9.39 MB raw) measured on the live
+  // site on 29 Dec 2026, on a search page that needed 124 KB of index for its results.
+  // It is fetched when the visitor shows they want the list: the first add to the list
+  // starts it in the background, and the list page itself starts it on arrival.
+  function prefetchForList() { if (!catPromise) loadCatalogue(); }
 
 
 
@@ -300,6 +306,20 @@
     // An empty list page had no button and no link on it at all: a visitor who arrived
     // here with nothing saved had exactly one option, the back button. The empty state
     // now carries the way out, to the page the list is filled from.
+    if (!items.length && catState !== 'ready' && catState !== 'failed') {
+      // An empty list and a list whose prices are still arriving look the same on the page
+      // and are not the same thing. Saying "empty" while the catalogue is on its way is how
+      // a visitor deletes their own list, and a total drawn before the prices arrive is
+      // worse than no total.
+      root.innerHTML = '<p class="listempty">' + esc(S.loading || S.empty) + '</p>';
+      return;
+    }
+    if (!items.length && catState === 'failed' && read().length) {
+      // The list is not empty, the prices just did not arrive: saying "empty" here would
+      // invite a visitor to clear a list they still have.
+      root.innerHTML = '<p class="listempty">' + esc(S.unavailable || S.empty) + '</p>';
+      return;
+    }
     if (!items.length) {
       root.innerHTML = '<p class="listempty">' + S.empty + '</p>'
         + '<p class="listempty-act"><a class="btn" href="' + (LANG === 'ar' ? '/' : '/' + LANG + '/') + '">' + esc(S.browse) + '</a></p>';
@@ -382,6 +402,7 @@
     if (add) {
       e.preventDefault(); e.stopPropagation();
       window.avList.add(add.getAttribute('data-add'));
+      prefetchForList();
       if (add.classList && add.classList.contains('btn-add')) {
         add.classList.add('done');
         setTimeout(function () { add.classList.remove('done'); }, 1200);
@@ -416,6 +437,8 @@
     }
   });
 
+  var onListPage = !!document.getElementById('list-root');
+  if (onListPage) prefetchForList();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { render(); syncBar(); loadCompare(); });
   else { render(); syncBar(); loadCompare(); }
 })();

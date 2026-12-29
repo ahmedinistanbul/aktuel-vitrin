@@ -194,6 +194,12 @@ jobs:
       - name: When a store page dates its prices
         run: node scripts/tests/storebar.test.mjs
 
+      # Every page fetched the 1.57 MB catalogue at idle for a list bar most visitors never
+      # open; the list now loads it when the visitor shows they want it, and says so while
+      # it arrives instead of looking empty.
+      - name: When the shopping list loads its catalogue
+        run: node scripts/tests/listload.test.mjs
+
       # CarrefourSA had no test in either gate: its fixture was recorded on 26 Dec,
       # before the reader was rewritten for the chain's rendered page, so it parsed 0
       # cards and every assertion failed for a reason that said nothing about the
