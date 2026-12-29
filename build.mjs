@@ -7215,6 +7215,34 @@ const lastmodOf = (route) => {
   if (route && route.kind === 'store') return String(lastReadAtOf(route.store) || data.generated_at).slice(0, 10);
   return data.generated_at.slice(0, 10);
 };
+// ---- what the sitemap nominates ------------------------------------------------------
+// Decided 29 Dec on the numbers the live sitemap measured: 30,659 URLs, of which 29,325
+// were offer pages - a week's price, republished under a new id when the chain renumbers,
+// and 710 of them sitting in Search Console as crawled and left out. An offer page is
+// still built, still linked and still crawlable; it is simply not submitted any more.
+// What is submitted is what stays: stores, categories, brands, catalogues and the standing
+// pages, in every language the page exists in.
+//
+// The files are per language and per type so Search Console reports a language's coverage
+// on its own, and so a brand layer that is thin in a language cannot hide inside a total.
+const SITEMAP_TYPES = ['brands', 'stores', 'categories', 'catalogs', 'pages'];
+// The four languages that carry a catalogue, the shelf questions and a brand layer. The
+// five top-only languages keep their stores and categories, which stand on their own; a
+// 1,007-brand layer translated over a Turkish offer set is the thin layer this sitemap is
+// meant to stop submitting.
+const DEEP_LANGS = ['ar', 'en', 'tr', 'ru'];
+const typeOf = (route) => (route.kind === 'brand' ? 'brands'
+  : route.kind === 'store' ? 'stores'
+    : route.kind === 'cat' ? 'categories'
+      : route.kind === 'catalog' ? 'catalogs'
+        : 'pages');
+const langsForType = (type) => (type === 'brands' || type === 'catalogs' ? DEEP_LANGS : LANGS);
+const byFile = new Map();
+const pushEntry = (lang, type, entry) => {
+  const key = `${lang}-${type}`;
+  if (!byFile.has(key)) byFile.set(key, []);
+  byFile.get(key).push(entry);
+};
 const urls = [];
 for (const route of routes) {
   // A search result page is a way in, not a page to index: it was 83 of the sitemap's
@@ -7234,8 +7262,12 @@ for (const route of routes) {
   // Arabic path inside <loc> is not a URL a sitemap consumer will fetch: measured on
   // 24 Dec, 11 Arabic links in the sitemap returned 400 until they were encoded. The
   // path a browser builds is encoded for it, so the sitemap encodes the same way.
+  // The languages this page is nominated in. A brand page is nominated only where the
+  // brand layer is real, and its alternates name exactly the same languages: an alternate
+  // that is not itself nominated is a one-way hreflang, which Search Console reports back.
+  const listed = langs.filter((l) => langsForType(typeOf(route)).includes(l));
   const sitemapLink = (l) => encodeURI(route.kind === 'search' ? SITE + staplePath(route.q, l) : url(route, l));
-  const alts = langs.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${sitemapLink(l)}"/>`).join('\n')
+  const alts = listed.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${sitemapLink(l)}"/>`).join('\n')
     + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${sitemapLink('ar')}"/>`;
   // Three kinds of URL leave the sitemap, decided 26 Dec on their own numbers: a search
   // page is noindex (88 URLs), a comparison page carries under 150 words (2,813), and a
@@ -7247,7 +7279,7 @@ for (const route of routes) {
   // itself), so submitting it can only earn "Submitted URL marked noindex" in Search
   // Console. Measured 26 Dec: 11 such URLs sat in the sitemap.
   if (route.kind === 'search') continue;
-  for (const l of langs) {
+  for (const l of listed) {
     if (route.kind === 'search' && route.lang !== l) continue;
     urls.push(`  <url>\n    <loc>${sitemapLink(l)}</loc>\n    <lastmod>${lastmodOf(route)}</lastmod>\n${alts}\n  </url>`);
   }
@@ -8149,13 +8181,12 @@ for (let i = 0; i < jobs.length; i += 40) {
 // on the same day, which is true of none of them. A store page changes when that
 // chain was last read, an offer page when its own row was read, everything else when
 // the build ran.
-const allUrls = [];
 for (const route of routes) {
   // The blog is Turkish: one alternate per URL, and only the Turkish one.
   if (route.kind === 'blog' || route.kind === 'post') {
     const here = url(route, 'tr');
     const alts = `    <xhtml:link rel="alternate" hreflang="tr" href="${here}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${here}"/>`;
-    allUrls.push(`  <url>\n    <loc>${here}</loc>\n    <lastmod>${route.kind === 'post' ? (BLOG.find((b) => b.slug === route.slug) || {}).date || data.generated_at.slice(0, 10) : data.generated_at.slice(0, 10)}</lastmod>\n${alts}\n  </url>`);
+    pushEntry('tr', 'pages', `  <url>\n    <loc>${here}</loc>\n    <lastmod>${route.kind === 'post' ? (BLOG.find((b) => b.slug === route.slug) || {}).date || data.generated_at.slice(0, 10) : data.generated_at.slice(0, 10)}</lastmod>\n${alts}\n  </url>`);
     continue;
   }
   // Comparison pages used to stay out of the sitemap as "a utility, not content". They
@@ -8175,8 +8206,12 @@ for (const route of routes) {
   // Arabic path inside <loc> is not a URL a sitemap consumer will fetch: measured on
   // 24 Dec, 11 Arabic links in the sitemap returned 400 until they were encoded. The
   // path a browser builds is encoded for it, so the sitemap encodes the same way.
+  // The languages this page is nominated in. A brand page is nominated only where the
+  // brand layer is real, and its alternates name exactly the same languages: an alternate
+  // that is not itself nominated is a one-way hreflang, which Search Console reports back.
+  const listed = langs.filter((l) => langsForType(typeOf(route)).includes(l));
   const sitemapLink = (l) => encodeURI(route.kind === 'search' ? SITE + staplePath(route.q, l) : url(route, l));
-  const alts = langs.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${sitemapLink(l)}"/>`).join('\n')
+  const alts = listed.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${sitemapLink(l)}"/>`).join('\n')
     + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${sitemapLink('ar')}"/>`;
   // Three kinds of URL leave the sitemap, decided 26 Dec on their own numbers: a search
   // page is noindex (88 URLs), a comparison page carries under 150 words (2,813), and a
@@ -8184,7 +8219,7 @@ for (const route of routes) {
   // noindex URL is a contradiction Search Console reports back; listing a slice spends
   // crawl budget on a page that says nothing page 1 does not.
   if (route.kind === 'search' || route.kind === 'compare' || route.kind === 'page') continue;
-  for (const l of langs) {
+  for (const l of listed) {
     if (route.kind === 'search' && route.lang !== l) continue;
     // /de/compare/, /fr/compare/ and the other three top-only compare hubs answer 301 to
     // /en/compare/. A sitemap that lists a redirect asks a search engine to index a URL
@@ -8197,11 +8232,11 @@ for (const route of routes) {
     // the sitemap. Categories are listed for the five top-only languages too; brand pages
     // are not, because those really are 404 there.
     if (TOP_ONLY.includes(l) && !TOP_KINDS.has(route.kind) && !STORE_KIND(route) && route.kind !== 'cat') continue;
-    // One address per page, the plain Arabic one, with every language kept as an
-    // hreflang alternate inside it. Four copies of each page is what made the sitemap
-    // 112,280 URLs for 7,847 pages on 28 Dec.
-    if (l !== (langs.includes('ar') ? 'ar' : langs[0])) continue;
-    allUrls.push(`  <url>\n    <loc>${sitemapLink(l)}</loc>\n    <lastmod>${lastmodOf(route)}</lastmod>\n${alts}\n  </url>`);
+    // One entry per language the page exists in, in that language's own file. The
+    // sitemap used to list only the Arabic address and hang every other language off it
+    // as an alternate, so the Turkish stores and the five top-only languages were never
+    // submitted at all while 29,325 Turkish offer pages were.
+    pushEntry(l, typeOf(route), `  <url>\n    <loc>${sitemapLink(l)}</loc>\n    <lastmod>${lastmodOf(route)}</lastmod>\n${alts}\n  </url>`);
   }
 }
 // The five top-only languages serve a category page for every category - the edge renders
@@ -8218,7 +8253,7 @@ for (const route of routes) {
     for (const slug of [''].concat(catSlugs)) {
       const alts = LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${catUrl(x, slug)}"/>`).join('\n')
         + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${catUrl('ar', slug)}"/>`;
-      allUrls.push(`  <url>\n    <loc>${catUrl(l, slug)}</loc>\n    <lastmod>${lm}</lastmod>\n${alts}\n  </url>`);
+      pushEntry(l, 'categories', `  <url>\n    <loc>${catUrl(l, slug)}</loc>\n    <lastmod>${lm}</lastmod>\n${alts}\n  </url>`);
     }
   }
 }
@@ -8229,63 +8264,51 @@ for (const route of routes) {
   for (const qa of QA_PAGES) {
     const alts = LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${qaUrl(x, qa.slug)}"/>`).join('\n')
       + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${qaUrl('ar', qa.slug)}"/>`;
-    for (const l of SITEMAP_LANGS) {
-      allUrls.push(`  <url>\n    <loc>${qaUrl(l, qa.slug)}</loc>\n    <lastmod>${lm}</lastmod>\n${alts}\n  </url>`);
+    for (const l of DEEP_LANGS) {
+      pushEntry(l, 'pages', `  <url>\n    <loc>${qaUrl(l, qa.slug)}</loc>\n    <lastmod>${lm}</lastmod>\n${alts}\n  </url>`);
     }
   }
 }
-// One address per language, once each. The four used to be one Arabic URL with the
-// other three hung off it as ?lang= alternates, which told a search engine there was
-// one document in four languages when there were four documents to index.
-for (const o of data.offers) {
-  // An offer with no picture is a price and a title and nothing to look at: 275 of the
-  // 26,860 on 28 Dec. A sitemap is a list of pages worth a search engine's time.
-  if (!o.image) continue;
-  // The Arabic offer page is the plain path: /ar/offer/<id>/ redirects to it, and a
-  // sitemap that lists a redirect asks a search engine to index a URL that moves.
-  const langUrl = (l) => SITE + '/' + (l === 'ar' ? '' : l + '/') + 'offer/' + o.id + '/';
-  // All nine, not the four the other pages use: the offer page itself declares nine
-  // alternates plus x-default (pageOfferAll, and the edge page after it), so an entry
-  // naming four was a second source saying something different about the same page.
-  // The <loc> is still one URL; the alternates are annotations, not extra entries.
-  const offerLangs = LANGS;
-  const alts = offerLangs.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${langUrl(l)}"/>`).join('\n')
-    + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${langUrl('tr')}"/>`;
-  const lm = String(o.read_at || data.generated_at).slice(0, 10);
-  // One address, not one per language. Measured 28 Dec: 112,280 URLs against 7,847
-  // built pages - four copies of every offer - and Google had indexed 2.32K of them
-  // with 652 more crawled and left out. The other languages are still named, as the
-  // hreflang alternates inside this one entry, which is how a search engine finds them.
-  allUrls.push(`  <url>\n    <loc>${langUrl('tr')}</loc>\n    <lastmod>${lm}</lastmod>\n${alts}\n  </url>`);
+// One entry per address per file. The route loop and the category/qa blocks can name the
+// same address (a category route and the top-only list), and a duplicate is not a second
+// page: it is crawl budget spent on nothing.
+const files = [];
+for (const type of SITEMAP_TYPES) {
+  for (const lang of LANGS) {
+    const key = `${lang}-${type}`;
+    const entries = dedupeSitemapBlocks(byFile.get(key) || []);
+    if (!entries.length) continue;
+    files.push({ lang, type, entries });
+  }
 }
-// One <loc> per address. The route loop writes an offer page once per language for every
-// offer route, and the offer loop writes the same addresses again, so the file carried
-// 298,689 entries for 197,579 addresses: every fa, de, fr, es and ur offer URL appeared
-// twice (101,110 extra entries, measured 26 Dec on the live sitemap). A duplicate is not
-// a second page; it is crawl budget spent on nothing.
-const uniqueUrls = dedupeSitemapBlocks(allUrls);
-allUrls.length = 0;
-for (const b of uniqueUrls) allUrls.push(b);
+const xmlHead = '<?xml version="1.0" encoding="UTF-8"?>';
+const urlsetNs = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml"';
 if (process.env.SITEMAP === '1') {
-  // One 8.5 MB file of 14,775 URLs, each with six hreflang alternates, is what Google
-  // answered "Couldn't fetch" to for two days while the file itself served 200
-  // application/xml. Split into parts of at most 5,000 URLs, and keep /sitemap.xml as
-  // the one URL robots.txt and Search Console already know: it is now the index that
-  // lists the parts, still a 200 XML answer at the same address, never a 404.
-  const SITEMAP_PART = 5000;
-  const parts = [];
-  for (let i = 0; i < allUrls.length; i += SITEMAP_PART) parts.push(allUrls.slice(i, i + SITEMAP_PART));
-  const xmlHead = '<?xml version="1.0" encoding="UTF-8"?>';
-  const urlsetNs = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml"';
-  parts.forEach((chunk, n) => {
-    writeFileSync(`dist/sitemap-${n + 1}.xml`, `${xmlHead}\n<urlset ${urlsetNs}>\n${chunk.join('\n')}\n</urlset>\n`);
-  });
-  const indexBody = parts.map((_, n) => `  <sitemap>\n    <loc>${SITE}/sitemap-${n + 1}.xml</loc>\n    <lastmod>${data.generated_at.slice(0, 10)}</lastmod>\n  </sitemap>`).join('\n');
+  // One file per language and type, and /sitemap.xml stays the address robots.txt and
+  // Search Console already know: an index that lists the parts, still a 200 XML answer.
+  // The parts are far under the 50,000-URL and 50 MB limits - the largest is a language's
+  // brand layer - so a part never needs splitting again by size.
+  for (const f of files) {
+    writeFileSync(`dist/sitemap-${f.lang}-${f.type}.xml`, `${xmlHead}\n<urlset ${urlsetNs}>\n${f.entries.join('\n')}\n</urlset>\n`);
+  }
+  const lm = data.generated_at.slice(0, 10);
+  const indexBody = files.map((f) => `  <sitemap>\n    <loc>${SITE}/sitemap-${f.lang}-${f.type}.xml</loc>\n    <lastmod>${lm}</lastmod>\n  </sitemap>`).join('\n');
   writeFileSync('dist/sitemap.xml', `${xmlHead}\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexBody}\n</sitemapindex>\n`);
-  console.log(`sitemap index: ${parts.length} files, ${allUrls.length} urls`);
+}
+// The counts print on every build, not only the pass that writes the files: a structure
+// whose shape nobody prints is a structure nobody can tell changed, and the cheap build
+// the ci gate runs is where a wrong shape is caught first.
+{
+  const total = files.reduce((a, f) => a + f.entries.length, 0);
+  console.log(`sitemap: ${files.length} files, ${total} urls`);
+  for (const l of LANGS) {
+    const mine = files.filter((f) => f.lang === l);
+    if (!mine.length) continue;
+    console.log(`  ${l}: ${mine.reduce((a, f) => a + f.entries.length, 0)} (${mine.map((f) => `${f.type} ${f.entries.length}`).join(', ')})`);
+  }
 }
 phase('sitemap');
-console.log(`built ${offerPages} offer pages (${ONLY.join(',')}), sitemap urls ${allUrls.length}`);
+console.log(`built ${offerPages} offer pages (${ONLY.join(',')}), sitemap urls ${files.reduce((a, f) => a + f.entries.length, 0)}`);
 phase('total');
 
 

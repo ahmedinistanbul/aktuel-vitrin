@@ -58,9 +58,10 @@ check('and its category, list and store alternates name the plain path for Arabi
   && proto.includes("const listAlt = (l) => SITE + '/' + (l === 'ar' ? '' : l + '/')")
   && proto.includes("const storeAlt = (l) => SITE + '/' + (l === 'ar' ? '' : l + '/')"), true);
 
-check('the sitemap lists the Turkish path as the offer page address',
-  build.includes("const langUrl = (l) => SITE + '/' + (l === 'ar' ? '' : l + '/') + 'offer/' + o.id + '/';")
-  && build.includes("`\\n    <xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"${langUrl('tr')}\"/>`"), true);
+// The offer page itself still declares all nine alternates (the checks above), but from
+// 29 Dec the sitemap does not list the address at all: an offer page is a week's price.
+check('the sitemap no longer lists an offer address',
+  !build.includes("+ 'offer/' + o.id + '/'"), true);
 check('and no code writes the prefixed Arabic offer address any more',
   !/SITE \+ '\/ar\/offer\//.test(build) && !/origin\}\/ar\/offer\//.test(mw), true);
 
