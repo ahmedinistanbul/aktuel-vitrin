@@ -215,6 +215,11 @@ jobs:
       - name: When the install bar may exist
         run: node scripts/tests/installbar.test.mjs
 
+      # data-build is the code's version, data-generated is the catalogue's; the commit is
+      # the one number that answers "which build is live".
+      - name: Which build a page came from
+        run: node scripts/tests/buildid.test.mjs
+
       # Every page fetched the 1.57 MB catalogue at idle for a list bar most visitors never
       # open; the list now loads it when the visitor shows they want it, and says so while
       # it arrives instead of looking empty.

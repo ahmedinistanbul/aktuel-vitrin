@@ -194,6 +194,18 @@ const decodeEnt = (v) => String(v == null ? '' : v)
 // who had loaded the site once. Every asset URL now carries a hash of the assets
 // themselves: a deploy that changes them changes the URL, and the old copy in a
 // browser cache is simply never asked for again.
+// Which build a page came from, in a number that means one thing.
+//
+// data-build is ASSET_V: a hash of the code and the assets, and it is what the asset URLs
+// are versioned by. It does not move when data moves - on 29 Dec deploy 963684f0 changed
+// shelves.json and data-build still read 907c5b35 in thirteen places - so anyone using it
+// to prove which build is live is reading the code's version, not the deploy's.
+// data-generated is the catalogue's own built_at, which moves with the catalogue build.
+//
+// The deploy id cannot be written here: Cloudflare assigns it after these files are
+// uploaded, so putting it in the HTML would need a second deploy. The commit can be, it is
+// what the deploy ships, and it is what the release record names - so the page carries it.
+const BUILD_SHA = (process.env.GITHUB_SHA || '').trim().slice(0, 7) || 'local';
 const ASSET_V = (() => {
   // site/sw.js is hashed as its template, before __BUILD__ is substituted, so a
   // change to the worker alone moves the version too: a worker fix that kept the
@@ -3428,7 +3440,7 @@ const EMPTY_STORE_PAGE = isEmptyStorePage(route, offers, BLOCKED_PAGE);
   const NOINDEX_LIST = route.kind === 'page';
   const first = sortOffers(offers).slice(0, 40);
   return `<!doctype html>
-<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-generated="${BUILT_AT}" data-build="${ASSET_V}" data-offers-src="/data/page.json?v=${PAGE_V}" data-offer-base="${lang === 'ar' ? '/offer/' : '/' + lang + '/offer/'}">
+<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-generated="${BUILT_AT}" data-build="${ASSET_V}" data-commit="${BUILD_SHA}" data-offers-src="/data/page.json?v=${PAGE_V}" data-offer-base="${lang === 'ar' ? '/offer/' : '/' + lang + '/offer/'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -3759,7 +3771,7 @@ const BLOG_T = {
 function blogShell({ lang, title, desc, canonical, bodyHtml, jsonLd }) {
   const t = T[lang];
   return `<!doctype html>
-<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-alt-langs="tr" data-build="${ASSET_V}" data-generated="${BUILT_AT}">
+<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-alt-langs="tr" data-build="${ASSET_V}" data-commit="${BUILD_SHA}" data-generated="${BUILT_AT}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -4065,7 +4077,7 @@ function notFoundPage(lang) {
   const t = T[lang];
   const home = pathFor({ kind: 'home' }, lang);
   return `<!doctype html>
-<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-build="${ASSET_V}" data-generated="${BUILT_AT}">
+<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-build="${ASSET_V}" data-commit="${BUILD_SHA}" data-generated="${BUILT_AT}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -4159,7 +4171,7 @@ function pageQa(lang, page, shelfRows) {
 <table class="qatable"><thead><tr><th>#</th><th>${esc(t.allOffers)}</th><th>${esc(T2.store)}</th><th>${esc(T2.price)}</th><th>${esc(T2.unit)}</th></tr></thead><tbody>${list}</tbody></table>
 <section><h2>${esc(T2.more)}</h2><ul class="seolist">${others}</ul></section>`;
   return `<!doctype html>
-<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-build="${ASSET_V}" data-generated="${BUILT_AT}">
+<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-build="${ASSET_V}" data-commit="${BUILD_SHA}" data-generated="${BUILT_AT}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -4229,7 +4241,7 @@ ${(sec.body || []).map(block).join('\n')}
     ? `<p class="legal-updated">${esc(page.updated_line[lang])}</p>`
     : '';
   return `<!doctype html>
-<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-build="${ASSET_V}" data-generated="${BUILT_AT}">
+<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-build="${ASSET_V}" data-commit="${BUILD_SHA}" data-generated="${BUILT_AT}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -4301,7 +4313,7 @@ function pageCatHub(lang) {
     .sort((a, b) => (catCountsAll[b.slug] || 0) - (catCountsAll[a.slug] || 0));
   const body = `<ul class="catlist">${cats.map((c) => `<li><a href="${esc(pathFor({ kind: 'cat', slug: c.slug }, lang))}">${esc(c[lang] || c.en || c.slug)}</a> <span class="num">${countTR(catCountsAll[c.slug])}</span></li>`).join('')}</ul>`;
   return `<!doctype html>
-<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-build="${ASSET_V}" data-generated="${BUILT_AT}">
+<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-build="${ASSET_V}" data-commit="${BUILD_SHA}" data-generated="${BUILT_AT}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8091,7 +8103,7 @@ function pageOffer(lang, o, related) {
     ],
   });
   return `<!doctype html>
-<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-generated="${BUILT_AT}" data-build="${ASSET_V}" data-offer-base="${lang === 'ar' ? '/offer/' : '/' + lang + '/offer/'}">
+<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-generated="${BUILT_AT}" data-build="${ASSET_V}" data-commit="${BUILD_SHA}" data-offer-base="${lang === 'ar' ? '/offer/' : '/' + lang + '/offer/'}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
