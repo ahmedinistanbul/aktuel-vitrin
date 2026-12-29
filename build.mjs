@@ -6707,7 +6707,18 @@ const bucketOf = (w) => {
 // the catalogue spells and for a word an alias points at: an Arabic name reaches the
 // shelf through an alias, and a cap of 24 there made every Arabic search look like a
 // 24-item shelf while the index said sixty-four.
-const MORE_CAP = 200;
+//
+// The cap is also a ceiling on every two-word query, because the page answers one by
+// intersecting two of these lists: a word truncated at 200 can only ever meet the other
+// word inside those 200. Measured on the live catalogue of 29,496 offers (29 Dec):
+// "çikolata bitter" returned 31 while 59 offers carry both words, and the intersection
+// of the two shipped lists is exactly 31 - "çikolata" has 429 offers and the index
+// carried the 200 cheapest. 115 words carry more than 200 rows, 58,394 rows between them
+// that no search could reach. At 600 the word shards grow from 20.1 MB to 22.6 MB
+// (+12.6%), 22,748 rows become reachable, the capped words ship whole (çikolata 429) and
+// the same query answers 59. 26 words are still over the cap, and they are the
+// category-shaped ones ("personal", "care", "home") where nobody searches a phrase.
+const MORE_CAP = 600;
 const wordIndex = new Map();
 for (const o of data.offers) {
   const words = new Set(FOLD([o.title, o.brand, o.category].filter(Boolean).join(' ')).split(' ').filter((w) => w.length >= 3));
@@ -7022,7 +7033,7 @@ const byMore = new Map();
 // One file per language held every word and grew to half a megabyte, so the page could
 // not load it and a shopper saw twelve results out of sixty-four. A shard is fetched
 // only when someone searches a word in it, and a shard can hold a long tail: the cap is
-// two hundred, not twenty-four.
+// six hundred, not twenty-four. See MORE_CAP for why the number is what it is.
 const shardOf = (w) => {
   const c = w[0] || '_';
   if (/[a-z0-9]/.test(c)) return c;

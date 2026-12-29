@@ -104,3 +104,19 @@ rows over the ceiling" - which was true and useless. The right check runs the sa
 `num()` the pipeline will run, so it measures **what would be published**, not only
 what would be refused. On that count: 85 of 127 Teknosa rows refused and 42 published
 inflated. Always audit a field by what the pipeline will do with it.
+
+## The word index capped every two-word question at 200 (29 Dec 2026)
+
+The search page answers a phrase by intersecting two of the index's per-word lists, and
+each list stops at `MORE_CAP` rows. The cap was never only an index-size limit: it was the
+recall of every two-word search. On the 29 Dec catalogue (29,496 offers) "çikolata bitter"
+answered 31 while 59 offers carry both words, and 31 is exactly the intersection of the two
+shipped lists - "çikolata" has 429 offers and the index carried its 200 cheapest. 115 words
+carry more than 200 rows, 58,394 rows that no search could reach.
+
+The cap is now 600. The word shards grow from 20.1 MB to 22.6 MB (+12.6%), 22,748 rows
+become reachable, and the same query answers 59. 26 words are still over the cap, and they
+are the category-shaped ones ("personal", "care", "home"), where nobody searches a phrase.
+Against the Pages ceiling the change is free in the only currency that binds: it creates no
+files, so the deployment's file count is unchanged, and the largest single shard goes from
+1.31 MB (`more/s/s.json`) to about 2.31 MB against the 25 MiB per-file limit.
