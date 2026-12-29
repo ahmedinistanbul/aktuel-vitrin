@@ -8,7 +8,17 @@
  *
  * It is shown only on a phone, only when something can actually be installed, and only
  * until the visitor closes it or installs it: one localStorage key, checked before the
- * banner is built. It never covers the basket pill - it sits in the strip above it.
+ * banner is built.
+ *
+ * Measured on 29 Dec on a 390x844 phone: the banner was a 370x78 card that appeared the
+ * moment Chromium fired beforeinstallprompt, sitting at y=548 - over the product list -
+ * while the cookie bar took the bottom 140px. Together they covered 25% of the first
+ * screen, and a first-time visitor's first look at a price site was two overlays.
+ *
+ * So it waits now: for the cookie answer first (never two overlays at once, and the
+ * install ask is not a legal one), then for the visitor to show interest - one screen of
+ * scrolling or 22 seconds on the page - and it appears as a thin bar at the bottom, never
+ * over a card. Dismissing is still forever.
  */
 (function () {
   var KEY = 'av:install-dismissed';
@@ -50,10 +60,33 @@
   }
 
   var deferred = null;
+  // Three things have to be true before the bar exists: something can be installed, the
+  // visitor has answered the cookie bar, and the visitor has shown interest. The order
+  // matters - a consent question and an install question at the same moment is the
+  // overlay pile this change is undoing.
+  var pending = null;
+  var ready = false;
+  var engaged = false;
+  function consentAnswered() {
+    // A page with no cookie bar has nothing to wait for.
+    if (!document.getElementById('cookiebar')) return true;
+    try { return !!(window.avConsent && window.avConsent.get()); } catch (e) { return false; }
+  }
+  function maybeShow() { if (pending && ready && engaged) show(pending); }
+  ready = consentAnswered();
+  document.addEventListener('av:consent', function () { ready = true; maybeShow(); });
+  window.addEventListener('scroll', function () {
+    if (engaged) return;
+    if (window.scrollY > 600) { engaged = true; maybeShow(); }
+  }, { passive: true });
+  // Twenty-two seconds on the page is interest too, for a visitor who reads without
+  // scrolling. Both paths end in the same one bar.
+  setTimeout(function () { engaged = true; maybeShow(); }, 22000);
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferred = e;
-    show('chromium');
+    pending = 'chromium';
+    maybeShow();
   });
   window.addEventListener('appinstalled', function () { dismiss(); hide(); });
 
@@ -61,7 +94,7 @@
   function hide() { if (box && box.parentNode) box.parentNode.removeChild(box); box = null; }
 
   function show(mode) {
-    if (!phone() || installed() || dismissed() || webview() || box) return;
+    if (!phone() || installed() || dismissed() || webview() || box || !ready || !engaged) return;
     var lang = (document.documentElement.getAttribute('lang') || 'ar').slice(0, 2);
     var t = T[lang] || T.en;
     var rtl = (document.documentElement.getAttribute('dir') || '') === 'rtl';
@@ -71,12 +104,13 @@
     if (!document.getElementById('av-install-style')) {
       var st = document.createElement('style');
       st.id = 'av-install-style';
-      st.textContent = '.av-install{position:fixed;inset-inline:10px;bottom:calc(var(--cookiebar-h,0px) + 78px);z-index:54;display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--ink,#103d2c);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.28);font:inherit}'
-        + '.av-install-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}'
-        + '.av-install-text b{font-size:15px;line-height:1.2}'
-        + '.av-install-text span{font-size:12.5px;line-height:1.35;opacity:.86}'
-        + '.av-install-go{flex:none;border:0;border-radius:999px;padding:9px 14px;background:var(--lime,#c8f169);color:#103d2c;font-weight:700;font-size:13px}'
-        + '.av-install-x{flex:none;background:transparent;border:0;color:#fff;opacity:.7;font-size:22px;line-height:1;padding:2px 6px}';
+      st.textContent = '.av-install{position:fixed;inset-inline:0;bottom:var(--cookiebar-h,0px);z-index:54;display:flex;gap:10px;align-items:center;padding:8px 12px;background:#0d3326;color:#fff;border-top:1px solid rgba(255,255,255,.14);box-shadow:0 -6px 20px rgba(0,0,0,.22);font:inherit}'
+        + '.av-install-ic{flex:none;width:26px;height:26px;border-radius:8px;background:var(--lime,#c8f169);color:#0d3326;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;line-height:1}'
+        + '.av-install-text{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}'
+        + '.av-install-text b{font-size:13.5px;line-height:1.25;font-weight:700}'
+        + '.av-install-text span{font-size:11.5px;line-height:1.3;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+        + '.av-install-go{flex:none;border:0;border-radius:999px;padding:7px 12px;background:var(--lime,#c8f169);color:#0d3326;font-weight:700;font-size:12.5px}'
+        + '.av-install-x{flex:none;background:transparent;border:0;color:#fff;opacity:.7;font-size:19px;line-height:1;padding:2px 6px}';
       document.head.appendChild(st);
     }
     box = document.createElement('div');
@@ -84,7 +118,8 @@
     box.setAttribute('role', 'dialog');
     box.setAttribute('dir', rtl ? 'rtl' : 'ltr');
     var action = mode === 'chromium' ? '<button type="button" class="av-install-go">' + t.cta + '</button>' : '';
-    box.innerHTML = '<div class="av-install-text"><b>' + t.title + '</b><span>' +
+    box.innerHTML = '<span class="av-install-ic" aria-hidden="true">O</span>' +
+      '<div class="av-install-text"><b>' + t.title + '</b><span>' +
       (mode === 'chromium' ? t.body : t.ios) + '</span></div>' + action +
       '<button type="button" class="av-install-x" aria-label="' + t.close + '">\u00d7</button>';
     document.body.appendChild(box);
@@ -99,8 +134,9 @@
 
   function start() {
     if (dismissed() || installed() || webview() || !phone()) return;
-    // iOS has no event to wait for, so it is offered once the page is quiet.
-    if (iosSafari()) setTimeout(function () { show('ios'); }, 6000);
+    // iOS has no event to wait for: it arms the same gate, so the bar appears there at
+    // the same moment it appears on Android.
+    if (iosSafari()) { pending = 'ios'; maybeShow(); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();

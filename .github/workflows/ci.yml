@@ -199,6 +199,11 @@ jobs:
       - name: The checks that read a built page
         run: node scripts/tests/renderchecks.test.mjs
 
+      # The install bar waits for the cookie answer and for interest, and it sits where it
+      # cannot cover a price.
+      - name: When the install bar may exist
+        run: node scripts/tests/installbar.test.mjs
+
       # Every page fetched the 1.57 MB catalogue at idle for a list bar most visitors never
       # open; the list now loads it when the visitor shows they want it, and says so while
       # it arrives instead of looking empty.
