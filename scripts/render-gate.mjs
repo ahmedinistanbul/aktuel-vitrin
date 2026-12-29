@@ -22,6 +22,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { storeBar } from './storebar.mjs';
 import { unitParts, statesSize } from '../functions/_shared/sizeecho.mjs';
+import { freshnessFromDisk } from './ingest/freshness.mjs';
 
 // ---- visible text ----------------------------------------------------------------
 // What a reader sees: scripts, styles and comments removed, tags stripped, entities
@@ -194,12 +195,19 @@ export function scanStaleBars(dir, { offersPath = 'data/offers.json', chainsPath
     const seen = newest.get(o.store);
     if (!seen || t > seen.t) newest.set(o.store, { t, at: o.read_at });
   }
+  // The build decides `never_read` from the same freshness files it reads for the cards,
+  // so the check reads them too: a chain the build calls never read carries the "never"
+  // bar, and a check that did not know that would fail a page that is right.
+  let stale = new Map();
+  try { stale = new Map(freshnessFromDisk('.').filter((f) => f.stale).map((f) => [f.chain, f])); } catch { /* no state on disk: judge on the dates alone */ }
   const want = new Map();
   for (const chain of Object.keys(chains)) {
+    const f = stale.get(chain);
     const v = storeBar({
       chainDays: ((chains[chain] || {}).days || []),
       generatedAt: data.generated_at,
       priceReadAt: (newest.get(chain) || {}).at || null,
+      neverRead: Boolean(f && f.never_read),
     });
     want.set(chain, v);
   }
