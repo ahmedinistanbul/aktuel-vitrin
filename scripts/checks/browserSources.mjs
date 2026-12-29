@@ -1,8 +1,22 @@
-// The browser-read chain and the file source behind it.
+// The browser-read chain and the file source behind it - a MANUAL check, not a gate.
 //
-// The parser tests run against real markup captured from each chain's own page (see
-// scripts/tests/fixtures), because a parser tested against markup I wrote myself
-// proves only that I can write markup.
+// It lives here, not in scripts/tests/, because it cannot pass: the CarrefourSA fixture
+// under scripts/tests/fixtures was recorded on 26 Dec, before the reader was rewritten
+// for the chain's rendered Next.js document, and the parser now looks for
+// <article data-product-index="N"> cards the old capture does not contain. It parsed 0
+// cards of 0, so every assertion here failed for a reason that says nothing about the
+// parser.
+//
+// A test that fails every time teaches everyone to ignore the suite, so it is out of it
+// until the fixture is re-recorded from a rendered page - which needs the browser, and
+// belongs with the browser-reads work. Until then the CarrefourSA reader has NO test in
+// either gate: that is the real gap, and it is bigger than this file.
+//
+// Run it by hand with: node scripts/checks/browserSources.mjs
+//
+// The parser tests that do run in the gates use real markup captured from each chain's
+// own page (see scripts/tests/fixtures), because a parser tested against markup I wrote
+// myself proves only that I can write markup.
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
