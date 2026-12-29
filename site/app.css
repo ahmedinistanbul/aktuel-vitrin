@@ -1159,3 +1159,12 @@ body:has(.nav.open) .rubi-fab{opacity:0;pointer-events:none}
    unit price under it, so nothing wraps inside a four-column table on a phone. */
 .fiyat-list li.cheap{border-color:var(--accent,#12805a);box-shadow:0 0 0 1px var(--accent,#12805a) inset}
 .fiyat-list .badge-cheap{display:inline-block;margin-inline-start:6px;padding:1px 7px;border-radius:999px;background:#e7f6ee;color:#0f6b4a;font-size:var(--t-xs,11px);font-weight:700;vertical-align:middle}
+
+/* ---- the blog (Turkish editorial pages) ---------------------------------------- */
+.bloglist{list-style:none;padding:0;margin:18px 0}
+.blogrow{display:block;padding:14px 0;border-bottom:1px solid rgba(0,0,0,.08)}
+.blogrow a{font-size:17px;font-weight:700;text-decoration:none}
+.blogmeta{display:block;font-size:13px;color:#6b7280;margin:4px 0 6px}
+.blogsum{display:block;font-size:15px;color:#374151;line-height:1.6}
+.bloglead{font-size:17px;line-height:1.75;color:#374151}
+.blogbyline{font-size:14px;color:#6b7280;margin:6px 0 14px}
