@@ -2134,8 +2134,10 @@ export default {
           stale_hours: lastIso ? Math.round((now - new Date(c.last_ok_at)) / 36e5) : null,
           // The age in the chain's own terms, because "stale" alone is an argument and
           // "read 98 hours ago, expected every 168" is something a person can judge. A
-          // chain is stale when it has missed two of its own cycles - that rule lives in
-          // scripts/ingest/freshness.mjs and is not repeated here.
+          // chain is stale at the freshness gate's own limit, 1.5 times its schedule -
+          // that rule lives in scripts/ingest/freshness.mjs and is not repeated here.
+          // It used to be two missed cycles, which let a chain sit 46 hours old on a
+          // daily schedule with every public indicator reading clean.
           cycle_hours: (c.days || []).length ? Math.round(168 / (c.days || []).length) : null,
           reading: (c.days || []).length && lastIso
             ? `read ${Math.round((now - new Date(c.last_ok_at)) / 36e5)} hours ago, expected every ${Math.round(168 / (c.days || []).length)}`
