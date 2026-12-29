@@ -157,3 +157,13 @@ falls back to containment - any title carrying the word - and the shelf is marke
 rather than hide. A closed list of attribute names (the colours, plus renkli, desenli,
 cizgili, buyuk, kucuk, orta, seti) may not open a shelf by either route; seven groups in the
 29 Dec catalogue are blocked that way.
+
+**The size that made the fallback dangerous.** Containment is safe for a word nothing else
+is called - "marul" - and wrong for a generic one. The first measurement of the fallback
+found a shelf called "home" holding 1,338 offers, 46% of them in "other", plus "paket" 172,
+"kutu" 134, "tam" 199, "likit" 127 and "kablosuz" 96: each would have answered almost any
+question with almost anything. The closed attribute list now carries them, along with the
+English category words that arrive through aliases (home, drinks, personal, pets, paper) and
+the adjectives and gerunds that describe a product rather than being one. After that list,
+28 names still fall back to containment and they hold 780 offers between them; the largest
+are lego 267, makyaj 179, nescafe 72, tirnak 67. Sixty names are blocked by the list.

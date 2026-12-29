@@ -6794,7 +6794,22 @@ try {
   // ends a title and is never the product, and the same is true of the shapes and sizes
   // around it. Seven groups in the 29 Dec catalogue are blocked by this list: kirmizi,
   // beyaz, siyah, yesil, mavi, sari, seffaf.
-  const ATTRIBUTE_NAMES = new Set([...COLOURS, 'renkli', 'desenli', 'cizgili', 'buyuk', 'kucuk', 'orta', 'seti']);
+  const ATTRIBUTE_NAMES = new Set([...COLOURS,
+    // Shapes and sizes around a colour.
+    'renkli', 'desenli', 'cizgili', 'buyuk', 'kucuk', 'orta', 'seti', 'paket', 'kutu',
+    // English category words that reach a group through an alias: a shelf called "home"
+    // held 1,338 offers, 46% of them in "other", and would have answered almost any
+    // question with almost anything.
+    'home', 'drinks', 'personal', 'pets', 'paper',
+    // Adjectives and gerunds that describe a product rather than being one. Measured on
+    // the containment shelves of 29 Dec: each of these was answering questions with the
+    // whole aisle it sits in.
+    'tam', 'tum', 'likit', 'kati', 'kablosuz', 'turk', 'yuksek', 'islak', 'derin', 'kalin',
+    'dar', 'hizli', 'gunluk', 'gunduz', 'aninda', 'suzme', 'tahilli', 'domatesli', 'aroma',
+    'leke', 'hacim', 'dokulme', 'kirisiklik', 'kirisik', 'pas', 'dolgu', 'kurulama',
+    'temizleme', 'ten', 'tuy', 'kas', 'goz', 'dudak', 'oda', 'orman', 'evcil', 'yavru',
+    'koyun', 'maden', 'dus', 'bulasik', 'okul', 'masaj', 'akne', 'odul', 'takviye',
+  ]);
   const headWordOf = (title) => {
     const toks = FOLD(title).split(' ').filter((t) => t && !NUMERIC.test(t) && !SIZE_GLUED.test(t) && !MULTIPACK.test(t) && !SHORT_HEAD_STOP.has(t) && !COLOURS.has(t));
     return toks.length ? toks[toks.length - 1] : '';

@@ -60,6 +60,8 @@ check('a product the head rule cannot find falls back to containment rather than
   build.includes("via = 'containment'"), true);
 check('the attribute list is closed and carries the colours',
   build.includes('ATTRIBUTE_NAMES') && build.includes("'beyaz'") && build.includes("'siyah'"), true);
+check('a generic noun cannot open a shelf by containment either: "home" held 1,338 offers',
+  build.includes("'home'") && build.includes("'paket'") && build.includes("'tum'"), true);
 
 const catalogue = JSON.parse(readFileSync('data/offers.json', 'utf8'));
 const offers = Array.isArray(catalogue) ? catalogue : (catalogue.offers || []);
