@@ -121,6 +121,11 @@ jobs:
       - name: Search card tests
         run: node scripts/tests/searchcard.test.mjs
 
+      # The index cap is a ceiling on every two-word query, not only on the index: a word
+      # truncated at MORE_CAP can only meet the other word inside the rows that survived.
+      - name: Index cap tests
+        run: node scripts/tests/indexcap.test.mjs
+
       # A phone titled "5G" read "(5 g)": size_text fell back to the chain's unit field
       # even when the size parser had already refused that unit as a title echo.
       - name: Size echo tests
