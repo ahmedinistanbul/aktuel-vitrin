@@ -7,10 +7,6 @@
    "live_before": 943,
    "read_after": 549,
    "decision": "owner decision 27 Dec 2026: publish the 549 rather than hold the 19 Dec copy"
-  },
-  "hakmarexpress": {
-   "reason": "104 of 208: the flyers that ended on 29 and 30 December stopped publishing. Every remaining row is from a catalogue running today (5, 7, 12 and 20 January), checked row by row against its own catalogue's end date - not a smaller read, the same read with the ended flyers gone",
-   "checked_at": "2026-12-30"
   }
  }
 }

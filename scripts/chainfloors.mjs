@@ -30,6 +30,14 @@ export const MIN_WORKING_DAYS = 3;
 // with no sentence in the file is judged exactly as before.
 export function evaluateFloors(rows, today, opts = {}) {
   const pct = opts.pct ?? FLOOR_PCT;
+  // A chain whose catalogue is meant to halve - Hakmar's flyers start on different days
+  // and run a week, so two ending in one week takes the catalogue from 208 to 104 - is
+  // held to its own percentage rather than to 80%. This is not an exemption: the chain is
+  // still judged, on the floor its own rhythm actually produces, and a read that returns
+  // 60 rows against that floor still stops the run. A per-run pass in data/drop-allow.json
+  // was the wrong tool: it would have waived the floor for that chain for ever, and the
+  // next genuinely broken read would have walked through it.
+  const pctFor = typeof opts.pctFor === 'function' ? opts.pctFor : () => pct;
   const minDays = opts.minWorkingDays ?? MIN_WORKING_DAYS;
   const allowed = opts.allowed || {};
   const floors = {};
@@ -41,8 +49,10 @@ export function evaluateFloors(rows, today, opts = {}) {
     floors[chain] = worked.length ? Math.min(...worked) : n;
     if (worked.length < minDays) continue;
     const floor = floors[chain];
-    if (n < (floor * pct) / 100) {
-      const line = `${chain}: ${n} today, floor ${floor} over ${worked.length} working days, last ${series.length} days ${series.join(' ')}`;
+    const own = Number(pctFor(chain));
+    const chainPct = Number.isFinite(own) && own > 0 ? own : pct;
+    if (n < (floor * chainPct) / 100) {
+      const line = `${chain}: ${n} today, floor ${floor} over ${worked.length} working days${chainPct === pct ? '' : ` at its own ${chainPct}%`}, last ${series.length} days ${series.join(' ')}`;
       if (allowed[chain]) allowedToday.push(`${line} - allowed: ${allowed[chain]}`);
       else fails.push(line);
     }

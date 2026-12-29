@@ -54,7 +54,33 @@ const days = (counts) => counts.map((c, i) => ({ day: `2026-12-${String(17 + i).
   assert.equal(fails.length, 0);
 }
 
-console.log('chainfloors: 6 cases pass');
+// Hakmar's flyer turnover, 30 Dec 2026: the flyers that ended on the 29th and the 30th
+// stopped publishing, so the same read is 104 rows where the site showed 208 - and every
+// remaining row is from a catalogue still running. 80% of its own floor refuses that,
+// correctly, because it looks exactly like a broken read. The chain's own percentage is
+// the fix; the per-run exemption in data/drop-allow.json is not, because it would waive
+// this chain's floor for ever and wave the next broken read through.
+{
+  const before = days([{ hakmarexpress: 208 }, { hakmarexpress: 208 }, { hakmarexpress: 208 }]);
+  const plain = evaluateFloors(before, { hakmarexpress: 104 });
+  assert.equal(plain.fails.length, 1, 'at the default 80% a seasonal halving stops the run');
+  assert.match(plain.fails[0], /hakmarexpress: 104 today, floor 208/, 'and the line names the chain and the floor');
+
+  const own = evaluateFloors(before, { hakmarexpress: 104 }, { pctFor: (c) => (c === 'hakmarexpress' ? 50 : undefined) });
+  assert.equal(own.fails.length, 0, 'at its own 50% the seasonal halving publishes');
+  assert.equal(own.allowedToday.length, 0, 'with no exemption involved');
+
+  const broken = evaluateFloors(before, { hakmarexpress: 60 }, { pctFor: (c) => (c === 'hakmarexpress' ? 50 : undefined) });
+  assert.equal(broken.fails.length, 1, 'a genuinely broken read still stops the run');
+  assert.match(broken.fails[0], /at its own 50%/, 'and the line says which percentage it was judged at');
+
+  const mixed = days([{ hakmarexpress: 208, bim: 300 }, { hakmarexpress: 208, bim: 300 }, { hakmarexpress: 208, bim: 300 }]);
+  const otherChain = evaluateFloors(mixed, { hakmarexpress: 104, bim: 60 }, { pctFor: (c) => (c === 'hakmarexpress' ? 50 : undefined) });
+  assert.equal(otherChain.fails.length, 1, 'another chain is still judged at 80%');
+  assert.match(otherChain.fails[0], /^bim: 60 today/, 'and named');
+}
+
+console.log('chainfloors: 11 cases pass');
 
 // The owner's one-chain exception, 27 Dec 2026: macrocenter's read really did shrink, and
 // the 549 publish instead of the run holding the 19 Dec copy. The exception is per chain

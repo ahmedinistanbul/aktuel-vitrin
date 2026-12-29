@@ -1312,7 +1312,11 @@ await step('chain-floors', () => {
   const allowed = Object.fromEntries(Object.entries(allowFile.chains || {})
     .filter(([, v]) => v && v.reason && v.checked_at)
     .map(([k, v]) => [k, `${v.reason} (checked ${v.checked_at})`]));
-  const { floors, fails, allowedToday } = evaluateFloors(prevRows, today, { allowed });
+  // A chain whose catalogue is meant to halve carries its own floor percentage in
+  // data/chains.json (floor_pct); every other chain is judged at 80% of its own floor.
+  const chainsCfg = readJson('data/chains.json', {});
+  const pctFor = (chain) => Number((chainsCfg[chain] || {}).floor_pct);
+  const { floors, fails, allowedToday } = evaluateFloors(prevRows, today, { allowed, pctFor });
   const keep = [...prevRows, { day, counts: today }].slice(-7);
   // The floors live in the repo, written every build, so the number is visible rather
   // than recomputed in someone's head.
