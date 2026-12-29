@@ -1,0 +1,511 @@
+{
+ "posts": [
+  {
+   "author": "Oferta Yayın Ekibi",
+   "sections": [
+    {
+     "h": "İki fiyat, iki farklı soru",
+     "p": [
+      "Bir ürünün etiketinde iki sayı görürsünüz. Birincisi ödediğiniz fiyat: kasada çıkan tutar. İkincisi birim fiyat: aynı ürünün bir kilogramı, bir litresi veya bir adedi ne kadara geliyor. İlki bütçenizi, ikincisi kararınızı ilgilendirir.",
+      "Bu haftaki katalogda 26.649 ürün var ve bunların 17.493’ünde birim fiyat hesaplanabiliyor. Kalan 9.156 üründe market gramaj, hacim veya adet yazmadığı için hesap yapılamıyor. Oferta o ürünlerde sayı uydurmuyor; birim fiyat alanını boş bırakıyor."
+     ]
+    },
+    {
+     "h": "Üç işlem: 100 gram, litre, adet",
+     "p": [
+      "Hesap her zaman aynı üç işlemden biri. Gramajlı üründe 100 gram fiyatı: paket fiyatı bölü gramaj, çarpı 100. Sıvıda litre fiyatı: paket fiyatı bölü mililitre, çarpı 1000. Adetli üründe adet fiyatı: paket fiyatı bölü adet sayısı.",
+      "Örnek: 500 gramlık bir paket 60 liraysa 100 gramı 12 lira, kilosu 120 lira olur. 1 kiloluk paket 100 liraysa kilosu 100 liradır. İkinci paket daha pahalı görünür ama kilosu daha ucuzdur. Katalog okurken gözünüzün aradığı fark tam olarak bu."
+     ]
+    },
+    {
+     "h": "Örnek 1: ayran ve litre hesabı",
+     "p": [
+      "BİM kataloğunda 200 mililitrelik ayran 9,00 lira. Şişedeki hacim litre hesabına çevrildiğinde litre fiyatı 45,00 lira çıkıyor. Bu sayı, aynı raftaki 1 litrelik ayranla karşılaştırmanın tek yolu: küçük şişe 9 lira diye ucuz görünüyor, oysa litresi 45 lira.",
+      "Süt, ayran, meyve suyu ve sıvı yağda bu hesap her hafta işe yarar. Markette aynı ürünün üç farklı hacmi durur ve hangisinin ucuz olduğu etiketten anlaşılmaz. Litre fiyatı yazıldığında cevap tek bakışta görünür."
+     ]
+    },
+    {
+     "h": "Örnek 2: tuvalet kağıdında adet değil rulo",
+     "p": [
+      "Kim Market kataloğunda Familia tuvalet kağıdı 40’lı paket 299,99 lira; etikette 439,99 lira yazıyor. Paket fiyatı tek başına bir şey anlatmıyor çünkü rafın yanında 16’lı ve 24’lü paketler de var. Rulo başına fiyat yaklaşık 7,50 lira; karşılaştırma bu sayıyla yapılır.",
+      "Aynı mantık çöp torbası, ıslak mendil, çay poşeti ve yumurtada da geçerli. Bu ürünlerde paket büyüdükçe adet fiyatı genelde düşer ama her zaman değil. İndirimli küçük paket, indirimsiz büyük paketten adet başına daha ucuza gelebilir."
+     ]
+    },
+    {
+     "h": "Örnek 3: 100 gram hesabı nerede kurtarıyor",
+     "p": [
+      "Şok kataloğunda Bahs. Whey Protein Tozu 406 gram 899,00 lira; önceki fiyat 1.299,00 lira. Paket fiyatı 899 lira kulağa büyük geliyor. 100 gram fiyatı 221,43 lira; aynı raftaki 1 kiloluk ürünle karşılaştırmak ancak bu sayıyla mümkün.",
+      "Kahve, kuruyemiş, peynir, zeytin ve baharatta da aynı şey geçerli. Bu reyonlarda paketler 100 gram, 250 gram, 400 gram ve 1 kilo olarak yan yana durur. Etiket fiyatı en küçük pakette en düşük görünür; 100 gram fiyatı ise gerçeği söyler."
+     ]
+    },
+    {
+     "h": "Neden 9.156 üründe birim fiyat yok",
+     "p": [
+      "Bu hafta katalogdaki 9.156 üründe market gramaj veya hacim yazmamış. Bazılarında ambalaj adedi de belirtilmemiş; örneğin poşet içinde kaç adet olduğu yalnızca fotoğrafta görünüyor. Oferta bu ürünlerde birim fiyat üretmiyor.",
+      "Bu bir eksiklik gibi görünse de bilerek yapılıyor: fotoğraftan okunan bir sayı tahmin olur ve yanlış karşılaştırma yaptırır. Katalogda yazmayan bir gramajı yazmak, kullanıcıyı yanlış ürüne yönlendirmenin en kolay yolu."
+     ]
+    },
+    {
+     "h": "Paket büyüdüğünde her zaman ucuzlar mı",
+     "p": [
+      "Hayır. Büyük paket indirimsiz, küçük paket indirimliyse küçük paket birim başına daha ucuza gelir. Bu hafta indirimli ürünlerin oranı katalogun yaklaşık yarısı: 26.649 ürünün 14.224’ünde indirim etiketi var. Yani her iki üründen biri indirimsiz ve büyük paketin avantajı o üründe kaybolabiliyor.",
+      "Pratik kural: iki paketi karşılaştırırken önce birim fiyata bakın, sonra indirim oranına. Birim fiyatı olmayan üründe karşılaştırmayı kafanızda yapmayın; gramaj yazmıyorsa zaten karşılaştırma yapılamaz."
+     ]
+    },
+    {
+     "h": "Kasada kontrol edilecek üç şey",
+     "p": [
+      "Birincisi kasa fiyatı: katalog fiyatı ile kasadaki fiyat aynı olmayabilir, hafta ortasında değişebilir. İkincisi kart fiyatı: bazı zincirler kartlı ve kartsız iki fiyat yayımlıyor, birim fiyat hesabı hangi fiyattan yapıldıysa ona göre okunmalı. Üçüncüsü stok: katalog Türkiye geneli, raftaki ürün mağazaya göre değişiyor.",
+      "Bu üçünü bilerek alışveriş yapmak, indirim avucunuzdan kayıyor hissini ortadan kaldırıyor. Karar verirken etikete değil birim fiyata bakıyorsanız, kasa sürprizi fiyatı değiştirse bile hangi ürünün gerçekten ucuz olduğunu bilirsiniz."
+     ]
+    },
+    {
+     "h": "Bu yazı nasıl hazırlandı",
+     "p": [
+      "Yazıdaki fiyatlar Oferta’nın 28 Aralık haftası kataloğundan: 33 marketin resmî katalog sayfalarından okunan 26.649 ürün. Birim fiyatlar katalogdaki gramaj ve adet bilgisinden hesaplandı; hesap yapılamayan ürünler açıkça belirtildi. Fiyatlar mağazada değişebilir, katalog ise hafta boyunca geçerli olduğu sürece doğrudur."
+     ]
+    },
+    {
+     "h": "Karşılaştırırken sık yapılan üç hata",
+     "p": [
+      "Birinci hata, aynı markanın iki farklı ürününü karşılaştırmak. Yağlı ve yağsız süt, kokulu ve kokusuz deterjan, aynı gramajda olsalar bile aynı ürün değil. Birim fiyat ancak ürün gerçekten aynıysa anlamlı.",
+      "İkinci hata, indirim oranını birim fiyat sanmak. Yüzde 40 indirimli bir ürün, indirimsiz ama birim başına daha ucuz bir üründen pahalı olabilir. İndirim oranı fiyatın kendi geçmişine göre nerede olduğunu söyler, raftaki diğer ürünlere göre nerede olduğunu söylemez.",
+      "Üçüncü hata, kart fiyatını gözden kaçırmak. Kartlı fiyat yalnızca o zincirin kartını taşıyanlar için geçerli; kart yoksa ödediğiniz tutar katalogdaki yüksek fiyattır ve birim fiyat da o fiyattan hesaplanmalı."
+     ]
+    },
+    {
+     "h": "Birim fiyatı nerede bulursunuz",
+     "p": [
+      "Oferta her ürün sayfasında birim fiyatı fiyatın hemen altında gösteriyor: 100 gram, litre veya adet. Ürünün gramajı katalogda yazmıyorsa alan boş kalıyor ve sayfa bunu saklamıyor.",
+      "Katalogların kendi PDF’lerinde birim fiyat çoğu zaman yok. Bu yüzden hesabı kendiniz yapmak zorunda kalıyorsunuz; cep telefonunun hesap makinesiyle üç saniyelik iş. Oferta bu hesabı önceden yapıp ürünün yanına yazıyor ki rafta telefonla uğraşmayın.",
+      "Bu hesabı bir kez yaptığınızda alışkanlık oluyor: etiketteki büyük sayıya değil, altındaki küçük sayıya bakıyorsunuz. Raftaki üç paketten hangisinin gerçekten ucuz olduğu, marketin hangi ürünü öne çıkardığından bağımsız olarak ortaya çıkıyor."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "name": "BİM aktüel ürünler",
+     "url": "https://www.bim.com.tr/Categories/100/aktuel-urunler.aspx"
+    },
+    {
+     "name": "Şok Market",
+     "url": "https://www.sokmarket.com.tr/"
+    },
+    {
+     "name": "Migros",
+     "url": "https://www.migros.com.tr/"
+    }
+   ],
+   "slug": "birim-fiyat-nasil-hesaplanir",
+   "date": "2026-12-29",
+   "title": "Birim fiyat nasıl hesaplanır? Paket fiyatına değil, 100 gramına bakın",
+   "description": "Katalogda iki fiyat var: ödediğiniz fiyat ve birim fiyat. 100 gram, litre ve adet hesabını gerçek katalog örnekleriyle adım adım gösteriyoruz; hangi üründe birim fiyat hesaplanamıyor ve neden?",
+   "lead": "Market kataloğunda büyük yazan fiyat, ödediğiniz fiyattır; küçük yazan birim fiyat ise iki paketi karşılaştırmanızı sağlayan tek sayıdır. Bu yazı birim fiyatın nasıl hesaplandığını, hangi üründe işe yaradığını ve Oferta’nın neden bazı ürünlerde birim fiyat yazmadığını anlatıyor."
+  },
+  {
+   "author": "Oferta Yayın Ekibi",
+   "sections": [
+    {
+     "h": "Bu haftanın tablosu: kim ne kadar indirim yapıyor",
+     "p": [
+      "Bu hafta katalogdaki 26.649 ürünün 14.224’ünde basılı indirim etiketi var. Yani ürünlerin yaklaşık yarısı indirimli, yarısı raf fiyatıyla yayımlanmış. İndirim oranlarının ortancası zincirlere göre çok farklı: Macrocenter yüzde 40, Mopaş yüzde 34, Migros yüzde 28, Çağrı Market yüzde 25, IKEA yüzde 19, Karaca yüzde 13.",
+      "Ortanca, uç değerlerden etkilenmeyen sayı olduğu için ortalama yerine onu kullandık. Bir zincirin tek bir üründe yüzde 70 indirim yapması ortalamayı yukarı çeker ama tipik indirimin ne olduğunu göstermez. Ortanca, o zincirin kataloğunda tipik ürünün ne kadar indirimli olduğunu söyler."
+     ]
+    },
+    {
+     "h": "Dört zincir bu hafta indirim oranı yayımlamadı",
+     "p": [
+      "Rossmann, Vatan Bilgisayar, Vestel ve CarrefourSA kataloglarında önceki fiyat yazmıyor; yalnızca raf fiyatı var. Bu onların pahalı olduğu anlamına gelmiyor, indirim oranı hesaplanamıyor demek.",
+      "Bu ayrım önemli çünkü iki farklı şeyi aynı kefeye koymak kolay: indirim yapmayan market ile indirim oranını yayımlamayan market. İlki fiyatını düşürmemiş, ikincisi düşürüp düşürmediğini yazmamış. Oferta ikisini de aynı tabloya koyuyor ama indirim oranı alanını boş bırakıyor."
+     ]
+    },
+    {
+     "h": "İndirim etiketinin söylemediği birinci şey: bitiş tarihi",
+     "p": [
+      "Bu hafta 26.649 ürünün yalnızca 597’sinde bir bitiş tarihi yazıyor. Geri kalan 26.052 üründe katalog ne zaman bitecek söylemiyor. Yani indirimli fiyat, hafta sonuna kadar geçerli diye bir söz değil; yarın kalkmış olabilir.",
+      "Pratik sonucu şu: indirimli bir ürünü almaya karar verdiyseniz o hafta içinde alın. Ertesi hafta katalog yenilendiğinde ürün ya katalogdan çıkar ya da fiyatı değişir. Tarihi yazılmamış bir indirimi gelecek haftaya planlamak, elinizde olmayan bir sözü beklemek olur."
+     ]
+    },
+    {
+     "h": "İkinci şey: indirimin neye göre hesaplandığı",
+     "p": [
+      "Yüzde 40 indirim, marketin kendi önceki fiyatına göre. Bu fiyatın ne kadar süre geçerli olduğunu katalog söylemiyor. Bir ürün iki hafta önce 100 lirayken bu hafta 60 liraysa indirim gerçek; ama üç aydır 60 liraysa etiket yalnızca kâğıt üzerinde indirim gösteriyor.",
+      "Bunu ayırmanın tek yolu fiyat geçmişi. Oferta her okumada fiyatı sakladığı için ürün sayfasında son okumaları görebiliyorsunuz. Fiyatın son üç okumada değişmediği bir üründe indirim etiketi yeni bir kampanya değil, aynı fiyatın devamı olabilir."
+     ]
+    },
+    {
+     "h": "Üçüncü şey: hangi üründe indirim var",
+     "p": [
+      "İndirimlerin dağılımı rastgele değil. Bu hafta en kalabalık kategoriler kişisel bakım (6.835 ürün), ev ve yaşam (2.958), atıştırmalık (2.133), elektronik (1.569) ve temel gıda (1.542). İndirim etiketi en çok bu reyonlarda görünüyor.",
+      "Yani katalogun yüzde 50’si indirimli görünüyor diye her reyonda aynı oranda indirim beklemeyin. Sepetinizin yarısı temel gıdaysa, indirimli ürün oranı sizin sepetinizde katalog ortalamasının altında kalabilir."
+     ]
+    },
+    {
+     "h": "Ortanca indirim yüksek olan market her zaman ucuz mu",
+     "p": [
+      "Hayır. Ortanca indirim, o zincirin indirimli ürünlerinde tipik indirimin ne kadar derin olduğunu gösterir; fiyat seviyesinin düşük olduğunu göstermez. Her hafta yüzde 40 indirim yapan bir market, indirim sonrası fiyatı hâlâ başka bir marketin raf fiyatından yüksek olabilir.",
+      "Bu yüzden iki soruyu ayrı tutmak gerekiyor: bu market bu hafta indirim yaptı mı, ve bu ürün bu hafta nerede en ucuz. Birincisi katalog okumakla, ikincisi ürün karşılaştırmakla cevaplanır. Oferta’nın kategori ve market sayfaları ikinci soru için var."
+     ]
+    },
+    {
+     "h": "İndirim oranını nasıl kullanmalı",
+     "p": [
+      "Üç adım yeterli. Birincisi: indirim oranı yüksek diye ürünü almaya karar vermeyin, önce birim fiyata bakın. İkincisi: aynı ürünü başka bir zincirde arayın; katalogdaki karşılaştırma bu hafta için referans sağlar. Üçüncüsü: tarihi yazılmamış indirimi bu hafta içinde değerlendirin.",
+      "Bu üç adım, indirim etiketini bir karar aracı değil, bir başlangıç noktası olarak kullanmayı sağlıyor. Etiket sizi ürüne götürür; alıp almamaya birim fiyat ve fiyat geçmişi karar verir."
+     ]
+    },
+    {
+     "h": "Bu yazı nasıl hazırlandı",
+     "p": [
+      "Bütün sayılar Oferta’nın 28 Aralık haftası kataloğundan: 33 marketin resmî katalog sayfalarından okunan 26.649 ürün. Zincir bazlı ortanca indirimler yalnızca o zincirin kendi kataloğunda yayımladığı önceki fiyat ve indirim oranlarından hesaplandı; indirim oranı yayımlamayan zincirler tabloda boş bırakıldı. Fiyatlar mağazada değişebilir."
+     ]
+    },
+    {
+     "h": "Katalog fiyatı ile kasa fiyatı neden farklı",
+     "p": [
+      "Katalog bir hafta için basılır, kasa ise günlük fiyatla çalışır. Hafta ortasında bir ürünün fiyatı değişebilir, kampanya erken bitebilir veya ürün raftan kalkabilir. Bu yüzden katalogdaki indirim oranı, kasada gördüğünüz tutarın garantisi değil.",
+      "Oferta bunu ürün sayfasında iki ayrı bilgiyle gösteriyor: katalog fiyatı ve ürünün en son ne zaman okunduğu. Son okuma tarihi eskiyse fiyatın değişmiş olma ihtimali artıyor. Alışverişe çıkmadan önce o tarihe bakmak, hayal kırıklığını baştan önlüyor."
+     ]
+    },
+    {
+     "h": "Katalog kalabalığı nerede yoğunlaşıyor",
+     "p": [
+      "Zincir bazında ürün sayıları da indirim kadar farklı. Bu hafta Çağrı Market 5.571 ürün yayımladı; onu Karaca 3.979, Migros 3.349, Rossmann 2.007 ve IKEA 1.669 ürünle izliyor. Macrocenter 943, Avon 808, Gürmar 803, Vestel 784, CarrefourSA 730 ve Mopaş 676 ürünle geliyor.",
+      "Bu sayılar bir marketin ne kadar geniş bir katalog yayımladığını gösteriyor, ucuz olduğunu değil. Büyük katalogda indirimli ürün de çok, indirimsiz ürün de çok; oran ise yukarıdaki ortanca sayılarda."
+     ]
+    },
+    {
+     "h": "Bu yazıdan çıkan tek cümle",
+     "p": [
+      "İndirim oranı bir ipucudur, kanıt değil. Etiket sizi ürüne götürür; alıp almamaya birim fiyat, fiyat geçmişi ve katalog tarihi karar verir. Bu üçüne bakan bir alışverişçi, katalogun en büyük yüzdesinin peşinden gitmez.",
+      "Bu haftanın sayıları bir sonraki katalogda değişecek. Değişmeyen şey yöntem: yüzdeye değil birim fiyata bakmak, tarihi yazılmamış indirimi bu hafta içinde değerlendirmek ve aynı ürünü başka zincirde aramak.",
+      "Aynı soru her hafta sorulabilir: bu market bu hafta ne yaptı? Cevap katalogda yazıyor, ama yalnızca doğru sayıya bakan için. Yüzde büyük yazılmış olsa da karar veren sayı o değil."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "name": "Migros",
+     "url": "https://www.migros.com.tr/"
+    },
+    {
+     "name": "CarrefourSA",
+     "url": "https://www.carrefoursa.com/"
+    },
+    {
+     "name": "Rossmann",
+     "url": "https://www.rossmann.com.tr/"
+    }
+   ],
+   "slug": "indirim-orani-neden-yaniltici",
+   "date": "2026-12-29",
+   "title": "İndirim oranı neden yanıltıcı? Bu haftanın katalog sayıları",
+   "description": "Bu hafta 26.649 ürünün 14.224’ünde indirim etiketi var ama yalnızca 597’sinde bitiş tarihi yazıyor. Zincir zincir ortanca indirim oranları ve indirim etiketinin söylemediği üç şey.",
+   "lead": "Katalogda yüzde 50 yazan bir etiket her zaman yarı yarıya ucuzluk demek değil. Bu haftaki 26.649 ürünün indirim oranlarını zincir zincir ayırdık; ortanca indirimin ne anlattığını, neyi sakladığını ve hangi zincirde hiç indirim oranı yayımlanmadığını yazdık."
+  },
+  {
+   "author": "Oferta Yayın Ekibi",
+   "sections": [
+    {
+     "h": "Neden önce ihtiyaç, sonra katalog",
+     "p": [
+      "Katalogla başlayan alışverişin sonu her zaman aynı: sepette ihtiyacınız olmayan üç şey ve eksik kalan bir temel gıda. Sebebi basit, katalog sizi ürünlere bakmaya çağırıyor; liste ise neye ihtiyacınız olduğunu soruyor.",
+      "Bu yüzden sıra tersine çevrilir: önce buzdolabına ve dolaba bakılır, eksikler yazılır, sonra katalog açılır. Katalog bir arama aracı, keşif aracı değil. Bu sırayla açtığınızda katalogda geçirdiğiniz süre beş dakikaya iniyor."
+     ]
+    },
+    {
+     "h": "Adım 1: kategorileri ayırın",
+     "p": [
+      "Bu haftaki katalogda en kalabalık kategoriler kişisel bakım (6.835 ürün), ev ve yaşam (2.958), atıştırmalık (2.133), elektronik (1.569), temel gıda (1.542), içecek (1.457) ve süt-kahvaltı (919). Bu dağılım listeyi kurarken işe yarıyor: katalogun yarısı gıda dışı ve sizin listenizde gıda dışı kalem muhtemelen iki üç tane.",
+      "Kategori sayfaları bu yüzden var. Bütün kataloğu kaydırmak yerine yalnızca ihtiyacınız olan kategoriyi açın; temel gıda listesi olan biri için elektronik reyonunu okumak boşa zaman."
+     ]
+    },
+    {
+     "h": "Adım 2: birim fiyatı listeye yazın",
+     "p": [
+      "Listeye ürün adını yazarken yanına birim fiyatı da yazın. Bu hafta katalogdaki 17.493 üründe birim fiyat hesaplanabiliyor; 9.156 üründe market gramaj yazmadığı için hesaplanamıyor. Birim fiyat yazılı bir liste, rafta iki paket arasında kaldığınızda kararı saniyeye indiriyor.",
+      "Örnek: listeye ayran yazdıysanız yanına litre fiyatını not edin. BİM kataloğunda ayran 9,00 lira, litre fiyatı 45,00 lira. Rafta 1 litrelik şişe 42 liraysa hangisinin ucuz olduğu tartışmasız: litrelik olan."
+     ]
+    },
+    {
+     "h": "Adım 3: indirim oranına değil, geçmişe bakın",
+     "p": [
+      "İndirim oranı katalogun en gürültülü sayısı. Bu hafta 26.649 ürünün 14.224’ünde indirim etiketi var; yani ürünlerin yarısı indirimli görünüyor. Hepsini listelemek liste değil, katalog kopyası olur.",
+      "Listeye girecek ürün için tek soru yeterli: bu fiyat gerçekten düştü mü? Ürün sayfasındaki son okumalara bakın. Fiyat son üç okumada aynıysa indirim etiketi yeni bir kampanya değil, aynı fiyatın devamı olabilir; o zaman ürünü indirimli diye değil, ihtiyaç olduğu için listeye koyun."
+     ]
+    },
+    {
+     "h": "Adım 4: tarihi olan ürünleri öne alın",
+     "p": [
+      "Bu hafta yalnızca 597 üründe bitiş tarihi yazıyor. Geri kalan 26.052 üründe katalog ne zaman bitecek söylemiyor. Bu, listenin sırasını belirliyor: tarihi yazılmış indirimler haftanın ilk günlerine, tarihi olmayanlar hafta sonuna.",
+      "Pratik kural: tarihi yazılmamış bir indirimli ürünü almaya karar verdiyseniz o hafta alın. Bir sonraki katalogda ürün ya katalogdan çıkıyor ya da fiyatı değişiyor. İndirimi gelecek haftaya planlamak, elinizde olmayan bir sözü beklemek olur."
+     ]
+    },
+    {
+     "h": "Adım 5: kaç mağaza gezilecek",
+     "p": [
+      "Zincirlerin katalog büyüklüğü çok farklı: bu hafta Çağrı Market 5.571, Karaca 3.979, Migros 3.349, Rossmann 2.007, IKEA 1.669 ürün yayımladı. Macrocenter 943, Vatan Bilgisayar 945, Avon 808, Gürmar 803, Vestel 784, CarrefourSA 730, Mopaş 676 ürünle geliyor.",
+      "Listeyi tek mağazaya göre kurmak, kalan ürünleri başka yerde almak zorunda kalmak demek. İki mağazalı bir plan çoğu hafta en verimlisi: biri temel gıda ve temizlik için, diğeri indirimli ürünler için. Üçüncü mağaza ancak liste oraya özel bir kalem içeriyorsa mantıklı."
+     ]
+    },
+    {
+     "h": "Adım 6: listeyi tek sayfada tutun",
+     "p": [
+      "Liste telefonun notlarında ya da kâğıtta olabilir, önemli olan tek yerde olması. İkinci bir liste, ilkini geçersiz kılıyor ve marka karışıklığı başlıyor. Alışveriş sırasında liste sırayla okunur: reyon sırasına göre yazılmış bir liste, markette geri dönüş yürüyüşünü bitiriyor.",
+      "Bu haftanın listesinden bir örnek: BİM ayran 9,00 lira (litresi 45,00), Migros Solo 12’li kağıt havlu 159,95 lira (adet 13,33), Kim Market Familia 40’lı tuvalet kağıdı 299,99 lira (rulo 7,50), Çağrı Market Sera çöp torbası 24,95 lira. Dördü de bu hafta katalogda yayımlanan fiyatlar; birim fiyatı yazılanlarda karşılaştırma rafta saniyeler sürüyor."
+     ]
+    },
+    {
+     "h": "Bu yöntemin sınırı",
+     "p": [
+      "Hiçbir liste, kasadaki fiyatı garanti etmiyor. Katalog haftalık, kasa günlük; hafta ortasında fiyat değişebilir, ürün bitebilir. Liste sizi doğru ürüne götürür, ödemeyi kasa belirler.",
+      "İkinci sınır stok: katalog Türkiye geneli yayımlanıyor, raftaki ürün mağazaya göre değişiyor. Küçük mağazada katalogun tamamı hiç olmuyor. Listeyi mağazada gözden geçirmek, katalogdaki sıraya körü körüne bağlı kalmaktan iyi."
+     ]
+    },
+    {
+     "h": "Bu yazı nasıl hazırlandı",
+     "p": [
+      "Yazıdaki sayılar Oferta’nın 28 Aralık haftası kataloğundan: 33 marketin resmî katalog sayfalarından okunan 26.649 ürün. Birim fiyat, kategori ve zincir sayıları aynı tablodan; örnek fiyatlar katalogda yazan fiyatlar. Fiyatlar mağazada değişebilir."
+     ]
+    },
+    {
+     "h": "Listeyi kaç kaleme indirmeli",
+     "p": [
+      "On beş ila yirmi kalem, tek seferlik bir alışveriş için sağlıklı üst sınır. Daha uzun liste markette okunmuyor; insan ilk on satırdan sonra gözüyle reyon arıyor. Haftada iki kez alışveriş yapıyorsanız listeyi ikiye bölmek, tek uzun listeden daha işlevli.",
+      "Listeye yazılmayan şey de önemli: son anda sepete giren ürünlerin çoğu kasaya yakın raflardan geliyor. Listeyi kasa sırasına göre değil reyon sırasına göre yazmak, o raflara uğrama sayısını azaltıyor."
+     ]
+    },
+    {
+     "h": "Kart ve kupon listeye girmeden önce",
+     "p": [
+      "Kart fiyatı yalnızca o zincirin kartını taşıyanlar için geçerli ve bazı zincirler kartlı kartsız iki fiyat yayımlıyor. Listeye ürün yazarken hangi fiyatı not ettiğinizi bilin: kartsız gidiyorsanız katalogdaki yüksek fiyat sizin fiyatınız, birim fiyat da o fiyattan hesaplanmalı.",
+      "Kupon ve puan ayrı bir katman. Kuponla düşen tutar katalogda görünmüyor, kasada düşüyor. Bu yüzden liste fiyatı ile kasa tutarı arasındaki fark her zaman hata değil; bazen kupon, bazen hafta ortası fiyat değişikliği.",
+      "Bu altı adımı bir kez uyguladıktan sonra liste haftalar boyunca aynı iskeletle çıkıyor: kategori başlıkları, altında ürünler, yanlarında birim fiyat ve varsa katalog tarihi. Katalog her hafta değişiyor ama iskelet kalıyor.",
+      "İskelet oturduğunda katalog okumak on dakikadan uzun sürmüyor; asıl zaman alan kısım listenin ilk kurulduğu hafta."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "name": "BİM aktüel ürünler",
+     "url": "https://www.bim.com.tr/Categories/100/aktuel-urunler.aspx"
+    },
+    {
+     "name": "Migros",
+     "url": "https://www.migros.com.tr/"
+    },
+    {
+     "name": "Çağrı Market",
+     "url": "https://www.cagrimarket.com.tr/"
+    }
+   ],
+   "slug": "haftalik-alisveris-listesi-nasil-cikarilir",
+   "date": "2026-12-29",
+   "title": "Haftalık alışveriş listesi nasıl çıkarılır? Katalogdan listeye altı adım",
+   "description": "33 marketin kataloğu aynı hafta yayımlanıyor ve hepsini okumak saatler alıyor. İhtiyaçtan listeye giden altı adımlık yöntem, bu haftanın katalog sayılarıyla birlikte.",
+   "lead": "Katalog okumak ayrı iş, alışveriş listesi çıkarmak ayrı iş. Birincisi elinizde 26.649 ürün olması demek, ikincisi bu ürünlerden sizin eve girecek on beşini seçmek demek. Bu yazı ikinci işi altı adıma ayırıyor ve her adımı bu haftanın gerçek sayılarıyla gösteriyor."
+  },
+  {
+   "author": "Oferta Yayın Ekibi",
+   "sections": [
+    {
+     "h": "Bu hafta katalogda hangi zincirler var",
+     "p": [
+      "Bu haftaki katalogda elektronik ve ev ürünleri yayımlayan zincirler şöyle: Vatan Bilgisayar 945 ürün, Vestel 784, Teknosa 399, MediaMarkt 56, Koçtaş 48 ve Decathlon 38. Bu altı zincirin hiçbiri kataloğunda önceki fiyat yazmıyor; yalnızca raf fiyatı var.",
+      "Bu, indirim oranı alanının bu ürünlerde boş kalması demek. Market kataloğunda indirim oranı hesaplanabiliyor çünkü market önceki fiyatı da basıyor. Elektronikte marketin kendi etiketi tek fiyat taşıyor ve karşılaştırma tamamen size kalıyor."
+     ]
+    },
+    {
+     "h": "Birim fiyat neden burada işe yaramıyor",
+     "p": [
+      "Birim fiyat aynı ürünün farklı paketlerini karşılaştırır. Bir buzdolabının 100 gramı, bir televizyonun litresi diye bir şey yok. Elektronikte karşılaştırma birimi ürünün kendisi: aynı model numarası, aynı garanti süresi, aynı taksit sayısı.",
+      "Market kataloğunda yüzde 40 indirim bir şey ifade ediyor çünkü ürün standart: bir litre süt, her yerde bir litre süt. Elektronikte yüzde 20 indirim, iki farklı modelin iki farklı fiyatı arasında kaybolur. Model numarası aynı değilse yüzde karşılaştırması anlamsız."
+     ]
+    },
+    {
+     "h": "Karar verirken bakılacak dört şey",
+     "p": [
+      "Birincisi model numarası: katalogdaki ürün ile raftaki ürün aynı model mi? İkincisi garanti: kaç yıl, hangi servis, yerinde mi merkezde mi. Üçüncüsü taksit: peşin fiyat ile taksitli fiyat çoğu zaman aynı değil, katalogda küçük yazıyla yazılıyor.",
+      "Dördüncüsü kurulum ve nakliye: beyaz eşyada katalog fiyatına dahil mi, ayrı mı ödeniyor? Bu dört kalem toplandığında iki mağaza arasındaki fiyat farkı tersine dönebiliyor. Yalnızca büyük yazan fiyata bakan bir alışverişçi bunu kasada öğreniyor."
+     ]
+    },
+    {
+     "h": "Katalog ne zaman okunmalı",
+     "p": [
+      "Elektronik katalogları market katalogları kadar sık yenilenmiyor. Bir model haftalarca aynı fiyatla kalabiliyor; bu yüzden katalog tarihi markette olduğundan daha önemli. Oferta her ürün sayfasında ürünün en son ne zaman okunduğunu gösteriyor.",
+      "Bir ürünü almaya karar verdiyseniz fiyatı bir hafta izlemek, katalogda indirim var diye aynı gün almaktan çoğu zaman daha iyi sonuç veriyor. Elektronikte stok dalgalı: aynı model bir hafta sonra başka bir kampanyayla gelebiliyor."
+     ]
+    },
+    {
+     "h": "Market kataloğu ile elektronik kataloğu aynı sepete konmaz",
+     "p": [
+      "Bir market kataloğu haftalık bir fiyat listesi; elektronik kataloğu ise çoğu zaman bir sezon kampanyası. Birincisinde karar birim fiyatla verilir, ikincisinde model ve garantiyle. İkisini aynı tabloda görmek kafa karıştırıcı ama Oferta ikisini de aynı sayfada tutuyor çünkü ikisi de aynı soruyu cevaplıyor: bu ürün şu an kaç lira.",
+      "Karşılaştırmayı yaparken kategoriyi doğru seçmek bu yüzden önemli. Elektronik kategorisinde birim fiyat sütunu çoğu üründe boş kalır; bu bir eksiklik değil, ürünün doğası. Boş sütun, karşılaştırmanın model üzerinden yapılması gerektiğini söylüyor."
+     ]
+    },
+    {
+     "h": "Bu yazı nasıl hazırlandı",
+     "p": [
+      "Zincir ve ürün sayıları Oferta’nın 28 Aralık haftası kataloğundan: 33 marketin resmî katalog sayfalarından okunan 26.649 ürün. Elektronik ve ev zincirlerinin indirim oranı yayımlamadığı bilgisi katalogların kendi sayfalarından doğrulandı. Fiyatlar mağazada değişebilir."
+     ]
+    },
+    {
+     "h": "Küçük ev aletlerinde birim fiyat yeniden işe yarıyor",
+     "p": [
+      "Elektroniğin tamamı model karşılaştırması değil. Süpürge torbası, filtre, kahve kapsülü, aydınlatma ampulü ve mutfak gereci gibi ürünlerde paket adedi ve gramaj yine karşılaştırma birimi. Bu hafta katalogda Koçtaş 48, Decathlon 38 ürün yayımladı; bu ürünlerin bir kısmı tam olarak bu tür sarf malzemesi.",
+      "Kural şu: ürünün bir tüketim birimi varsa birim fiyat işe yarar, yoksa model numarası. Bir ampulün ömrü saatle, bir filtrenin kullanım sayısıyla ölçülüyor; bir televizyonun ömrü ölçülmüyor. Bu ayrımı yaptığınızda hangi üründe hangi sayıya bakacağınız kendiliğinden ortaya çıkıyor."
+     ]
+    },
+    {
+     "h": "Fiyat geçmişi olmadan elektronik karşılaştırması eksik kalır",
+     "p": [
+      "Elektronikte fiyat haftalar içinde dalgalanıyor ve katalog bunu göstermiyor. Bir modelin bu haftaki fiyatı, üç hafta önceki fiyatından yüksek olabilir. Bunu görmenin tek yolu fiyatı kaydetmek; Oferta her okumada fiyatı saklıyor ve ürün sayfasında son okumaları gösteriyor.",
+      "Fiyat geçmişi olmayan bir karşılaştırma, iki mağazanın bugünkü fiyatını kıyaslar ama ürünün ne zaman pahalandığını söylemez. Kampanya döneminde alışveriş yaptığınızı sanıp normal fiyatı ödemiş olabilirsiniz. Geçmişe bakmak bunu ayırıyor."
+     ]
+    },
+    {
+     "h": "Sık yapılan üç hata",
+     "p": [
+      "Birincisi, farklı model numaralarını karşılaştırmak. İki televizyon aynı ekran boyutunda olsa da panel, yenileme hızı ve garanti süresi farklıysa aynı ürün değil. Katalogda model numarası yazmıyorsa karşılaştırmayı yapmayın.",
+      "İkincisi, taksitli fiyatı peşin fiyat sanmak. Katalogda büyük yazan tutarın peşin mi taksitli mi olduğu kampanyaya göre değişiyor; taksitli tutar küçük yazıda duruyor ve toplamda daha yüksek oluyor. Üçüncüsü, kurulum ve nakliyeyi hesaba katmamak. Beyaz eşyada bu iki kalem fiyat farkını tersine çevirebiliyor."
+     ]
+    },
+    {
+     "h": "Elektronik katalogda ne kadar yer tutuyor",
+     "p": [
+      "Bu hafta katalogdaki 26.649 ürünün 1.569’u elektronik kategorisinde. Yani katalogun yaklaşık yüzde 6’sı. Kişisel bakım 6.835 ürünle listenin başında, onu 2.958 ürünle ev ve yaşam izliyor. Elektronik üçüncü sırada değil, dördüncü sırada ve bu hafta katalogun küçük bir bölümü.",
+      "Bu sayı, elektronik alışverişini katalog üzerinden planlamanın neden zor olduğunu da açıklıyor: seçenek az, ürünler arası fark büyük ve katalog haftalık değil. Elektronik için katalog bir başlangıç noktası, kararın kendisi değil."
+     ]
+    },
+    {
+     "h": "Garanti ve servis katalogda yazmıyor",
+     "p": [
+      "Katalog fiyatın yanında garanti süresini çoğu zaman yazmıyor; yazsa da servis kapsamını yazmıyor. Aynı fiyata iki yıl garantili ürün ile üç yıl garantili ürün arasındaki fark, katalogda görünmeyen bir fiyat farkı.",
+      "Pratik kural: elektronik bir ürünü katalogdan seçtikten sonra üretici sayfasından garanti süresini doğrulayın. Katalogda iki ürün aynı görünüyorsa ayrım genellikle orada çıkıyor.",
+      "Bu yüzden elektronik kataloğunu okurken ilk soru fiyat değil, ürünün ne olduğu. Fiyat ikinci soru; üçüncü soru ise aynı ürünün başka bir mağazada, aynı garantiyle kaça satıldığı. Bu üç sorunun cevabı olmadan katalogdaki yüzde hiçbir şey söylemiyor.",
+      "Katalogdaki her sayı bir başlangıç; karar sizin elinizdeki model bilgisiyle tamamlanıyor."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "name": "Vatan Bilgisayar",
+     "url": "https://www.vatanbilgisayar.com/"
+    },
+    {
+     "name": "Teknosa",
+     "url": "https://www.teknosa.com/"
+    },
+    {
+     "name": "Koçtaş",
+     "url": "https://www.koctas.com.tr/"
+    }
+   ],
+   "slug": "elektronik-kataloglari-nasil-okunur",
+   "date": "2026-12-29",
+   "title": "Elektronik katalogları nasıl okunur? Market kataloğundan farkı ne",
+   "description": "Bu hafta katalogda Vatan Bilgisayar 945, Vestel 784, Teknosa 399, MediaMarkt 56, Koçtaş 48 ve Decathlon 38 ürün var. Elektronikte indirim oranı neden yok, fiyat karşılaştırması nasıl yapılır?",
+   "lead": "Market kataloğunda birim fiyata bakıp karar veriyorsunuz; elektronikte aynı yöntem çalışmıyor. Bu yazı elektronik ve ev kataloglarının market kataloglarından nerede ayrıldığını, fiyat karşılaştırmasının neden model üzerinden yapıldığını bu haftaki katalog sayılarıyla anlatıyor."
+  },
+  {
+   "slug": "bu-hafta-hangi-markette-ne-alinir",
+   "date": "2026-12-28",
+   "author": "Oferta Yayın Ekibi",
+   "title": "Bu hafta hangi markette ne alınır? 28 Aralık haftası",
+   "description": "26.649 ürün ve 33 market: bu haftanın kataloglarında hangi zincir ne kadar indirim yapıyor, hangi sayıya bakmalısınız ve katalogların çoğu neden bitiş tarihi yazmıyor?",
+   "lead": "Bu hafta 33 marketin kataloğunu okuduk ve 26.649 ürünü tek tabloya indirdik. Bu yazı kataloğun kendisinde görünmeyen soruları yanıtlıyor: hangi zincir gerçekten indirim yapıyor, hangisi yalnızca raf fiyatı yayımlıyor, bir ürünü alırken hangi sayıya bakmanız gerekiyor ve bitiş tarihi yok ne demek?",
+   "sections": [
+    {
+     "h": "Bu hafta katalogda ne var",
+     "p": [
+      "28 Aralık haftasında 33 marketin kataloglarında toplam 26.649 ürün var. Bunların 14.224’ü basılı bir indirim etiketi taşıyor; yani katalogdaki ürünlerin yaklaşık yarısında market önceki fiyatı da yazmış, yarısında yalnızca raf fiyatı var. İkisini aynı sepete koymamak gerekiyor: indirimli ürünün fiyatı katalogda sabit görünürken raf fiyatı mağazada değişebiliyor.",
+      "En çok ürün yayımlayan zincir Çağrı Market: 5.571 ürün. Onu Karaca (3.979), Migros (3.349), Rossmann (2.007) ve IKEA (1.669) izliyor. Bu sayı tek başına bir şey söylemiyor; bir marketin çok ürün yayımlaması daha ucuz olduğu anlamına gelmiyor. Asıl bakılacak sayı indirim oranı."
+     ]
+    },
+    {
+     "h": "İndirim oranı ne anlatıyor, ne anlatmıyor",
+     "p": [
+      "Bir zincirin kataloğundaki indirimlerin ortancası, o zincirin bu hafta ne kadar agresif fiyatladığını gösteriyor. Bu hafta ortanca indirim Macrocenter’da %40, Mopaş’ta %34, Migros’ta %28, Çağrı Market’te %25, IKEA’da %19 ve Karaca’da %13.",
+      "Buradaki tuzak şu: Rossmann, Vatan Bilgisayar, Vestel ve CarrefourSA bu hafta basılı indirim oranı yayımlamadı. Bu onların pahalı olduğu anlamına gelmiyor; sadece kataloglarında önceki fiyat yazmadıkları anlamına geliyor. İndirim yüzdesi olmayan zinciri kötü saymak yanlış olur, ama indirimli ürün arıyorsanız o zincirde arayacağınız şey farklı: raf fiyatının kendisi."
+     ]
+    },
+    {
+     "h": "Katalogda en çok ne var",
+     "p": [
+      "Ürün sayısına göre bu haftanın en kalabalık kategorileri kişisel bakım (6.835 ürün), sınıflandırılamayan ürünler (4.634), ev ve yaşam (2.958), atıştırmalık (2.133), elektronik (1.569), temel gıda (1.542) ve içecek (1.457).",
+      "Bu dağılım alışveriş listesi yaparken işe yarıyor: katalogun yarısı gıda dışı. Yalnızca aktüel kelimesine bakıp marketin her şeyde indirim yaptığını sanmak kolay, oysa bu hafta en büyük hareket kişisel bakım ve ev ürünlerinde."
+     ]
+    },
+    {
+     "h": "Fiyatı karşılaştırmanın tek doğru yolu: birim fiyat",
+     "p": [
+      "Bir ürünün etiketinde iki fiyat var: ödediğiniz fiyat ve birim fiyat. Küçük paketle büyük paketi kıyaslarken ilkine bakarsanız yanılırsınız. Örnek: 500 gramlık paket 60 liraysa kilosu 120 lira; 1 kiloluk paket 100 liraysa kilosu 100 lira. İkinci paket daha pahalı görünür ama kilosu daha ucuz.",
+      "Bu hafta katalogdaki 17.493 üründe birim fiyat hesaplanabildi. Kalan 9.156 üründe market gramaj veya hacim yazmadığı için birim fiyat yok; Oferta o ürünlerde tahmin yürütmüyor, boş bırakıyor. Bir marketin gramaj yazmaması kendi tercihi, ama sizin karşılaştırma yapabilmeniz için gerekli bilgi."
+     ]
+    },
+    {
+     "h": "Bu haftanın pratik listesi",
+     "p": [
+      "Kataloğu tararken şu ürünler öne çıktı; hepsi bu hafta yayımlanan fiyatlarla:"
+     ],
+     "ul": [
+      "BİM’de ayran 9,00 lira; litre fiyatı 45,00 lira. Her hafta alınan bir üründe asıl bakılacak sayı litre fiyatı.",
+      "Migros’ta Solo Ultra Organik Bambu Havlu 12’li 159,95 lira; etikette 299,95 lira yazıyor, yani %47 indirim. Adet başına 13,33 lira düşüyor.",
+      "Şok’ta Bahs. Whey Protein Tozu 406 gram 899,00 lira (1.299,00 liradan). 100 gram başına 221,43 lira; protein tozunda paket fiyatı değil, 100 gram fiyatı kıyaslanır.",
+      "Kim Market’te Familia Tuvalet Kağıdı 40’lı 299,99 lira (439,99 liradan); rulo başına yaklaşık 7,50 lira.",
+      "Çağrı Market’te Sera çöp torbası 24,95 lira (74,95 liradan); indirim oranı %67, mutfakta her hafta biten bir ürün."
+     ]
+    },
+    {
+     "h": "Bitiş tarihi yok ne demek",
+     "p": [
+      "Bu hafta katalogdaki 26.649 ürünün yalnızca 597’sinde market bir bitiş tarihi yazmış. Geri kalan 26.052 üründe tarih yok; çoğu zincir kataloğun ne zaman biteceğini yazmıyor.",
+      "Oferta bu ürünlerde tarih uydurmuyor. Sayfada katalog için “bitiş tarihi yayımlanmadı” notu duruyor ve ürünün en son ne zaman okunduğu yazıyor. Alışverişe çıkarken bunu bilmek işe yarıyor: tarihi yazılmamış bir indirim, hafta sonuna kadar sürecek diye bir söz değil."
+     ]
+    },
+    {
+     "h": "Fiyat geçmişi neden önemli",
+     "p": [
+      "Bir ürünün indirimli fiyatı, geçen haftaki fiyatından yüksek olabilir. Bunu görmenin tek yolu fiyatı haftalar boyunca kaydetmek. Oferta her okumada fiyatı saklıyor ve ürün sayfasında son okumaları gösteriyor.",
+      "Bu hafta listeye giren ürünlerin bir kısmında fiyat son üç okumada hiç değişmemiş. Yani indirim etiketi yeni bir kampanya değil, aynı fiyatın devamı olabilir. Karar verirken etikete değil, geçmişe bakın."
+     ]
+    },
+    {
+     "h": "Almadan önce iki kez bakılacak üç şey",
+     "p": [
+      "Birincisi kasa fiyatı: katalogda yazan fiyat ile kasada ödediğiniz fiyat aynı olmayabilir, zincir hafta ortasında fiyat değiştirebilir ya da ürün bitebilir. İkincisi kart fiyatı: bazı zincirler kartla diye ayrı fiyat yayımlıyor ve o fiyat yalnızca o zincirin kartını taşıyanlar için geçerli. Üçüncüsü stok: katalog Türkiye geneli, raftaki ürün mağazaya göre değişiyor.",
+      "Bu üçünü bilerek alışveriş yapmak, indirim avcılığının en can sıkıcı kısmını ortadan kaldırıyor: kasada sürprizle karşılaşmamak."
+     ]
+    },
+    {
+     "h": "Elektronik ve ev katalogları neden ayrı okunmalı",
+     "p": [
+      "Bu hafta katalogda Vatan Bilgisayar 945, Vestel 784, Teknosa 399, MediaMarkt 56, Koçtaş 48 ve Decathlon 38 ürünle var. Bu zincirlerin hiçbiri basılı indirim oranı yayımlamıyor; fiyatlar raf fiyatı.",
+      "Bu onları listeye katmamak için bir sebep değil, ama bir market kataloğuyla aynı sepete koymak anlamsız: bir buzdolabının yüzde 20 indirimi ile bir litrelik sütün yüzde 20 indirimi aynı şey değil. Elektronikte karar verirken birim fiyat yerine model, garanti ve taksit sayısına bakmak gerekiyor. Oferta bu ürünlerde fiyatı ve katalog tarihini gösteriyor, ama karşılaştırmayı sizin yapmanız gerekiyor."
+     ]
+    },
+    {
+     "h": "Bu yazı nasıl hazırlandı",
+     "p": [
+      "Yazıdaki bütün sayılar Oferta’nın 28 Aralık haftası kataloğundan: 33 marketin resmî katalog sayfalarından okunan 26.649 ürün. İndirim ortancaları, zincirin kendi kataloğunda yayımladığı indirim yüzdelerinden hesaplandı; kategori sayıları ve birim fiyat kapsamı aynı tablodan. Ürün fiyatları yazının hazırlandığı günkü katalog fiyatı ve mağazada değişebilir.",
+      "Bu yazıyı her hafta katalog yenilendiğinde güncelliyoruz; sayılar 28 Aralık haftasına ait ve bir sonraki katalogda değişecek. Oferta fiyatları taradığı kataloglardan alır, hiçbir rakamı tahmin etmez."
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "name": "BİM aktüel ürünler",
+     "url": "https://www.bim.com.tr/Categories/100/aktuel-urunler.aspx"
+    },
+    {
+     "name": "Migros",
+     "url": "https://www.migros.com.tr/"
+    },
+    {
+     "name": "Şok Market",
+     "url": "https://www.sokmarket.com.tr/"
+    }
+   ]
+  }
+ ]
+}
