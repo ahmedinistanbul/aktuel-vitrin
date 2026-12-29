@@ -7233,7 +7233,10 @@ const SITEMAP_TYPES = ['brands', 'stores', 'categories', 'catalogs', 'pages'];
 const DEEP_LANGS = ['ar', 'en', 'tr', 'ru'];
 const typeOf = (route) => (route.kind === 'brand' ? 'brands'
   : route.kind === 'store' ? 'stores'
-    : route.kind === 'cat' ? 'categories'
+    // The category index belongs with the categories in every language. It was counted
+    // in pages for the four deep languages and in categories for the five top-only ones,
+    // which is how 21 and 22 came out of the same site on 29 Dec.
+    : route.kind === 'cat' || route.kind === 'catHub' ? 'categories'
       : route.kind === 'catalog' ? 'catalogs'
         : 'pages');
 const langsForType = (type) => (type === 'brands' || type === 'catalogs' ? DEEP_LANGS : LANGS);
@@ -7277,8 +7280,10 @@ for (const route of routes) {
   if (route.kind === 'search' || route.kind === 'compare' || route.kind === 'page') continue;
   // A search result page is noindex,follow with a canonical to /search/ (see the page
   // itself), so submitting it can only earn "Submitted URL marked noindex" in Search
-  // Console. Measured 26 Dec: 11 such URLs sat in the sitemap.
-  if (route.kind === 'search') continue;
+  // Console. Measured 26 Dec: 11 such URLs sat in the sitemap. The search index itself
+  // (/search/) carries the same noindex tag, so it leaves with them - it was still in the
+  // pages file on 29 Dec after the offers came out.
+  if (route.kind === 'search' || route.kind === 'searchIndex') continue;
   for (const l of listed) {
     if (route.kind === 'search' && route.lang !== l) continue;
     urls.push(`  <url>\n    <loc>${sitemapLink(l)}</loc>\n    <lastmod>${lastmodOf(route)}</lastmod>\n${alts}\n  </url>`);
