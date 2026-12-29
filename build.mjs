@@ -402,13 +402,15 @@ const staleBar = (chainId, lang) => {
 // What the site published last, which is the only honest baseline for "the page is short by
 // this much". published.json is committed, so a site-only build has it too; offers.prev.json
 // is written by the pipeline and is gitignored, so it is the fallback rather than the source.
-const PREV_ROWS = (() => {
+// Lazy on purpose: this sits above TODAY's definition in the file, and a build with no store
+// page to draw should not pay 19 MB to answer a question nobody asked.
+let EXPIRED_CACHE = null;
+const expiredByStore = () => {
+  if (EXPIRED_CACHE) return EXPIRED_CACHE;
+  let prev = [];
   for (const f of ['data/published.json', 'data/offers.prev.json']) {
-    try { const j = JSON.parse(readFileSync(f, 'utf8')); if (Array.isArray(j.offers) && j.offers.length) return j.offers; } catch { /* try the next */ }
+    try { const j = JSON.parse(readFileSync(f, 'utf8')); if (Array.isArray(j.offers) && j.offers.length) { prev = j.offers; break; } } catch { /* try the next */ }
   }
-  return [];
-})();
-const EXPIRED_BY_STORE = (() => {
   const nowIds = new Set(data.offers.map((o) => o.id));
   const newestRead = new Map();
   for (const o of data.offers) {
@@ -417,7 +419,7 @@ const EXPIRED_BY_STORE = (() => {
     if (!newestRead.has(o.store) || d > newestRead.get(o.store)) newestRead.set(o.store, d);
   }
   const m = new Map();
-  for (const o of PREV_ROWS) {
+  for (const o of prev) {
     if (nowIds.has(o.id)) continue;
     const end = o.valid && o.valid.end ? String(o.valid.end) : null;
     if (!end || end >= TODAY) continue;          // it left for another reason, or has not ended
@@ -428,8 +430,9 @@ const EXPIRED_BY_STORE = (() => {
     if (!cur.end || end > cur.end) cur.end = end;
     m.set(o.store, cur);
   }
+  EXPIRED_CACHE = m;
   return m;
-})();
+};
 const EXPIRED_T = {
   ar: { next: (d) => d, line: (v) => `${v.n} عرضاً من هذا الكتالوج انتهى في ${v.date}${v.next ? `، والكتالوج التالي متوقع ${v.next}` : ''}.` },
   en: { next: (d) => `on ${d}`, line: (v) => `${v.n} offers from this catalogue ended on ${v.date}${v.next ? `; the next catalogue is expected ${v.next}` : ''}.` },
@@ -454,7 +457,7 @@ const nextCatalogueDay = (chainId) => {
   return null;
 };
 const storeExpiredNote = (chainId, lang) => {
-  const f = EXPIRED_BY_STORE.get(chainId);
+  const f = expiredByStore().get(chainId);
   if (!f || !f.n) return '';
   const T = EXPIRED_T[lang] || EXPIRED_T.en;
   const w = nextCatalogueDay(chainId);
