@@ -596,6 +596,15 @@ const INFOPAGES = (() => {
   try { return JSON.parse(readFileSync('data/site-pages.json', 'utf8')); } catch (e) { console.error('data/site-pages.json could not be read (' + e.message + '): the about, contact and method pages will be empty'); return { pages: [] }; }
 })();
 const INFO_PAGES = Array.isArray(INFOPAGES.pages) ? INFOPAGES.pages.filter((p) => p && p.slug) : [];
+// The blog: the site's own writing. Turkish only, because it is written for the shopper in
+// a Turkish market; every entry lives in data/blog.json as text, and a page that is not in
+// the manifest is not built, linked or listed.
+const BLOG = (() => {
+  try {
+    const j = JSON.parse(readFileSync('data/blog.json', 'utf8'));
+    return (Array.isArray(j.posts) ? j.posts : []).filter((x) => x && x.slug && x.title).sort((x, y) => String(y.date).localeCompare(String(x.date)));
+  } catch (e) { console.error('data/blog.json could not be read (' + e.message + '): the blog will be empty'); return []; }
+})();
 const ONLY = (process.env.PAGES || 'ar,en,tr').split(',');
 const CLEAN = process.env.CLEAN !== '0';
 const MONTHS = {
@@ -2031,6 +2040,8 @@ const pathFor = (route, lang) => {
     return `${base}page/${route.n}/`;
   }
   if (route.kind === 'legal') return `${base}${route.slug}/`;
+  if (route.kind === 'blog') return '/tr/blog/';
+  if (route.kind === 'post') return '/tr/blog/' + route.slug + '/';
   if (route.kind === 'chat') return `${base}chat/`;
   return base;
 };
@@ -3729,6 +3740,96 @@ const SEARCH_TERMS = topTerms(data.offers, { limit: 40 });
 const routes = [{ kind: 'home' }, { kind: 'stores' }, ...(AKTUEL_READY() ? [{ kind: 'aktuel' }] : []), ...(cheapestRows().length ? [{ kind: 'cheapest' }] : []), ...fiyatGroups().map((g) => ({ kind: 'fiyat', slug: g.slug })), { kind: 'calendar' }, { kind: 'list' }, { kind: 'searchIndex' }, { kind: 'monthly' }, { kind: 'best' }, ...(dropsReady() ? [{ kind: 'drops' }] : []), { kind: 'baskets' }];
 for (const lp of LEGAL_PAGES) routes.push({ kind: 'legal', slug: lp.slug });
 for (const sp of INFO_PAGES) routes.push({ kind: 'legal', slug: sp.slug });
+if (BLOG.length) {
+  routes.push({ kind: 'blog' });
+  for (const b of BLOG) routes.push({ kind: 'post', slug: b.slug });
+}
+const TR_MONTH_LONG = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const trDate = (iso) => {
+  const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return String(iso || '');
+  return `${Number(m[3])} ${TR_MONTH_LONG[Number(m[2]) - 1]} ${m[1]}`;
+};
+const BLOG_T = {
+  nav: 'Yazılar', title: 'Yazılar', lead: 'Oferta yayın ekibinin yazdığı rehberler ve haftalık fiyat yazıları. Kataloğun söylemediğini burada anlatıyoruz: ne alınır, ne beklenir, hangi market hangi üründe daha iyi.',
+  desc: 'Oferta yayın ekibinden market rehberleri ve haftalık fiyat yazıları: hangi ürün ne zaman alınır, hangi market daha uygun.',
+  readMore: 'Yazıyı oku', back: 'Bütün yazılar', sources: 'Kaynaklar', byline: 'Oferta Yayın Ekibi',
+  related: 'Diğer yazılar', empty: 'Henüz yazı yok.',
+};
+function blogShell({ lang, title, desc, canonical, bodyHtml, jsonLd }) {
+  const t = T[lang];
+  return `<!doctype html>
+<html lang="${t.htmlLang}" dir="${t.dir}" data-lang="${lang}" data-alt-langs="tr" data-build="${ASSET_V}" data-generated="${BUILT_AT}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="article">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${esc(canonical)}">
+<meta property="og:site_name" content="${esc(BRAND[lang])}">
+<meta property="og:image" content="${SITE}/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="${esc(canonical)}">
+<link rel="alternate" hreflang="tr" href="${esc(canonical)}">
+<link rel="alternate" hreflang="x-default" href="${esc(canonical)}">
+${ICON_LINKS}
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/manrope-latin.woff2" crossorigin>
+<link rel="stylesheet" href="${asset('app.css')}">
+<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
+</head>
+<body data-lang="${lang}">
+<header class="site-head"><div class="wrap head-in"><a class="brand" href="${esc(pathFor({ kind: 'home' }, lang))}"><span class="dot">₺</span>${esc(BRAND[lang])}</a>
+${HEAD_NAV(lang, t)}${NAV_TOGGLE(lang)}</div></header>
+<main class="wrap legal" id="main">
+${bodyHtml}
+<p class="backlink"><a href="${esc(pathFor({ kind: 'home' }, lang))}">Fırsatlara dön</a></p>
+</main>
+<footer class="site-foot"><div class="wrap foot-in">
+  <div><h2>${esc(t.sources)}</h2><ul>${ACTIVE_STORES().map((st) => `<li><a href="${esc(st.url)}" target="_blank" rel="noopener nofollow">${esc(st.name)}</a></li>`).join('')}</ul></div>
+  <div><h2>${esc(t.updated)}</h2><p>${esc(updatedLabel(lang))} · ${esc(t.lastChecked)}</p><p class="small">${esc(t.disclaimer)}</p></div>
+  ${legalLinks(lang)}
+</div></footer>
+</body></html>`;
+}
+function pageBlogIndex() {
+  const lang = 'tr';
+  const canonical = SITE + '/tr/blog/';
+  const items = BLOG.map((b) => `<li class="blogrow"><a href="/tr/blog/${esc(b.slug)}/"><b>${esc(b.title)}</b></a><span class="blogmeta">${esc(trDate(b.date))} · ${esc(b.author || BLOG_T.byline)}</span><span class="blogsum">${esc(b.description)}</span></li>`).join('');
+  const body = `<h1>${esc(BLOG_T.title)}</h1>
+<p class="bloglead">${esc(BLOG_T.lead)}</p>
+${BLOG.length ? `<ul class="bloglist">${items}</ul>` : `<p>${esc(BLOG_T.empty)}</p>`}`;
+  return blogShell({
+    lang, title: `${BLOG_T.title} — ${BRAND[lang]}`, desc: BLOG_T.desc, canonical, bodyHtml: body,
+    jsonLd: { '@context': 'https://schema.org', '@type': 'Blog', name: BLOG_T.title, description: BLOG_T.desc, url: canonical, inLanguage: 'tr', publisher: { '@type': 'Organization', name: 'M919 Group' }, blogPost: BLOG.slice(0, 20).map((b) => ({ '@type': 'BlogPosting', headline: b.title, url: SITE + '/tr/blog/' + b.slug + '/', datePublished: b.date })) },
+  });
+}
+function pagePost(post) {
+  const lang = 'tr';
+  const canonical = SITE + '/tr/blog/' + post.slug + '/';
+  const secs = (post.sections || []).map((sec) => `<section>
+${sec.h ? `<h2>${esc(sec.h)}</h2>` : ''}
+${(sec.p || []).map((x) => `<p>${esc(x)}</p>`).join('\n')}
+${(sec.ul && sec.ul.length) ? `<ul>${sec.ul.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+</section>`).join('\n');
+  const sources = (post.sources && post.sources.length)
+    ? `<section><h2>${esc(BLOG_T.sources)}</h2><ul class="seolist">${post.sources.map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener nofollow">${esc(x.name)}</a></li>`).join('')}</ul></section>` : '';
+  const others = BLOG.filter((b) => b.slug !== post.slug).slice(0, 5)
+    .map((b) => `<li><a href="/tr/blog/${esc(b.slug)}/">${esc(b.title)}</a></li>`).join('');
+  const body = `<h1>${esc(post.title)}</h1>
+<p class="blogbyline">${esc(post.author || BLOG_T.byline)} · ${esc(trDate(post.date))}</p>
+${post.lead ? `<p class="bloglead">${esc(post.lead)}</p>` : ''}
+${secs}
+${sources}
+${others ? `<section><h2>${esc(BLOG_T.related)}</h2><ul class="seolist">${others}</ul></section>` : ''}`;
+  return blogShell({
+    lang, title: `${post.title} — ${BRAND[lang]}`, desc: post.description || post.lead || post.title, canonical, bodyHtml: body,
+    jsonLd: { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, description: post.description || '', url: canonical, datePublished: post.date, dateModified: post.date, inLanguage: 'tr', author: { '@type': 'Organization', name: post.author || BLOG_T.byline }, publisher: { '@type': 'Organization', name: 'M919 Group', url: 'https://m919ltd.com/' }, mainEntityOfPage: { '@type': 'WebPage', '@id': canonical } },
+  });
+}
 // A comparison page per group that two chains actually sell. Not in the sitemap:
 // the site's index should not fill up with thin pages.
 for (const g of COMPARE_BY_SLUG.values()) routes.push({ kind: 'compare', slug: g.slug });
@@ -5389,7 +5490,7 @@ phase('pictures');
 // from the build and told the picture step there was no room while there was.
 function writesPage(lang, route) {
   if (route.lang && route.lang !== lang) return false;
-  if (route.kind === 'legal') return false;
+  if (route.kind === 'legal' || route.kind === 'blog' || route.kind === 'post') return false;
   // Category pages are rendered at the edge (functions/_proto.js, protoCategory) from
   // data/idx/cat-<slug>-<n>.json for every language, so the files are not written any
   // more. The routes stay in the list: the sitemap and the internal links read them.
@@ -7485,6 +7586,7 @@ function FOOT_HTML(lang) {
       <li><a href="${esc(pathFor({ kind: 'list' }, lang))}">${esc(t.myList)}</a></li>
       <li><a href="${esc(pathFor({ kind: 'searchIndex' }, lang))}">${esc(t.searchWord)}</a></li>
       ${INFO_PAGES.map((sp) => `<li><a href="${esc(pathFor({ kind: 'legal', slug: sp.slug }, lang))}">${esc((sp.nav && (sp.nav[lang] || sp.nav.en)) || sp.slug)}</a></li>`).join('')}
+      ${BLOG.length ? `<li><a href="/tr/blog/">Yazılar</a></li>` : ''}
     </ul></div>
     <div><h2>${esc(t.sources)}</h2><ul>${LEGAL_PAGES.slice(0, 5).map((lp) => `<li><a href="${esc(pathFor({ kind: 'legal', slug: lp.slug }, lang))}">${esc((lp.nav && (lp.nav[lang] || lp.nav.en)) || lp.slug)}</a></li>`).join('')}<li><button type="button" class="linklike" data-consent-open>${esc((CT[lang] || CT.en).settings)}</button></li></ul></div>
   </div>
@@ -8033,13 +8135,29 @@ for (let i = 0; i < jobs.length; i += 40) {
   offerPages += Math.min(40, jobs.length - i);
 }
 
-// sitemap, now with every offer page
+// sitemap, now with every offer page  // The blog is Turkish and written once per build, not once per language pass.
+  if (BLOG.length) {
+    mkdirSync('dist/tr/blog', { recursive: true });
+    writeFileSync('dist/tr/blog/index.html', pageBlogIndex());
+    for (const post of BLOG) {
+      mkdirSync('dist/tr/blog/' + post.slug, { recursive: true });
+      writeFileSync('dist/tr/blog/' + post.slug + '/index.html', pagePost(post));
+    }
+  }
+
 // A single lastmod for all 14,795 URLs told a search engine that every page changed
 // on the same day, which is true of none of them. A store page changes when that
 // chain was last read, an offer page when its own row was read, everything else when
 // the build ran.
 const allUrls = [];
 for (const route of routes) {
+  // The blog is Turkish: one alternate per URL, and only the Turkish one.
+  if (route.kind === 'blog' || route.kind === 'post') {
+    const here = url(route, 'tr');
+    const alts = `    <xhtml:link rel="alternate" hreflang="tr" href="${here}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${here}"/>`;
+    allUrls.push(`  <url>\n    <loc>${here}</loc>\n    <lastmod>${route.kind === 'post' ? (BLOG.find((b) => b.slug === route.slug) || {}).date || data.generated_at.slice(0, 10) : data.generated_at.slice(0, 10)}</lastmod>\n${alts}\n  </url>`);
+    continue;
+  }
   // Comparison pages used to stay out of the sitemap as "a utility, not content". They
   // are the only pages that answer "which chains carry this product, at what price",
   // the hub links every one of them, and a page nothing indexes is a page nobody
