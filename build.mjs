@@ -8234,7 +8234,12 @@ for (const route of routes) {
   // paginated page is a slice of a list whose page 1 is already listed (10,216). Listing a
   // noindex URL is a contradiction Search Console reports back; listing a slice spends
   // crawl budget on a page that says nothing page 1 does not.
-  if (route.kind === 'search' || route.kind === 'compare' || route.kind === 'page') continue;
+  // The search index carries the same noindex,follow tag as every generated search page,
+  // so it leaves with them. It was still in the pages file on 29 Dec because the skip in
+  // this writer named 'search' only - the earlier fix went into the fallback writer above,
+  // which is not the one that ships a SITEMAP=1 build. Two writers, one rule: the test now
+  // reads this file's shipping path.
+  if (route.kind === 'search' || route.kind === 'searchIndex' || route.kind === 'compare' || route.kind === 'page') continue;
   for (const l of listed) {
     if (route.kind === 'search' && route.lang !== l) continue;
     // /de/compare/, /fr/compare/ and the other three top-only compare hubs answer 301 to

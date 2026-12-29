@@ -51,4 +51,12 @@ check('category pages are listed for the five top-only languages',
 check('and a category index exists in every language',
   build.includes('writeFileSync(dir + \'/index.html\', pageCatHub(lang));'), true);
 
+// Two writers build a sitemap in build.mjs: the fallback one and the one that ships when
+// SITEMAP=1. On 29 Dec a fix went into the fallback and the live /search/ URL survived a
+// whole deploy, so the check names the shipping writer's own skip line.
+check('the shipping sitemap writer drops the search index too',
+  build.includes("if (route.kind === 'search' || route.kind === 'searchIndex' || route.kind === 'compare' || route.kind === 'page') continue;"), true);
+check('and the fallback writer skips it as well',
+  (build.match(/route\.kind === 'search' \|\| route\.kind === 'searchIndex'/g) || []).length >= 3, true);
+
 console.log(`sitemap languages: ${pass} checks passed`);
