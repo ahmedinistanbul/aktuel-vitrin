@@ -9,6 +9,10 @@
 // and runs exactly what they run. If a gate gains a test, this picks it up the same day;
 // if this file and the workflows ever disagree, the workflows win.
 //
+// A pre-push hook runs it: scripts/hooks/pre-push, enabled once per clone with
+//   git config core.hooksPath scripts/hooks
+// A rule that depends on remembering it is not a rule.
+//
 //   node scripts/tests/run-pipeline-tests.mjs          # everything both gates run
 //   node scripts/tests/run-pipeline-tests.mjs pipeline # only what the pipeline runs
 //   node scripts/tests/run-pipeline-tests.mjs ci       # only what ci runs

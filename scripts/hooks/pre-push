@@ -1,0 +1,18 @@
+#!/bin/sh
+# Refuse a push whose code fails a gate's own tests.
+#
+# On 29 Dec the 07:35 pipeline died on a test nobody had run before pushing, and the site
+# went a day without a deploy. scripts/tests/run-pipeline-tests.mjs reads the workflows and
+# runs exactly what they run; this hook is what makes it a rule instead of a habit.
+#
+# Enable once per clone:  git config core.hooksPath scripts/hooks
+set -e
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+echo "pre-push: running every test the gates run..."
+if ! node scripts/tests/run-pipeline-tests.mjs; then
+  echo
+  echo "pre-push: a test the pipeline or ci runs is failing. Push refused."
+  echo "pre-push: fix it, or push with --no-verify if the failure is in a test you are changing in this same push."
+  exit 1
+fi
