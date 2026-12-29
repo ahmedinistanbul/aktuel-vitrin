@@ -4,6 +4,7 @@
 // nothing on the page to say so: the chain's state file dated a merge that carried the old
 // rows forward, so the bar that reads the state never fired. The rule now reads the date on
 // the prices, and only speaks on a day the chain was due.
+import { readFileSync } from 'node:fs';
 import { storeBar } from '../storebar.mjs';
 
 let pass = 0;
@@ -40,6 +41,21 @@ eq('a merge that carried yesterday rows forward is dated',
 eq('a read whose merge has not run yet says nothing',
   storeBar({ chainDays: DAILY, generatedAt: NOW, priceReadAt: '2026-12-29T05:30:00Z', stateReadAt: '2026-12-27T05:00:00Z' }),
   null);
+
+// The rule was right and the page still had no bar: storeReadBar() was called only inside
+// the legacy topbar, and every store page renders the modern page head, so on 29 Dec the
+// live /store/arcelik/ carried 1,568 prices from the 28th with nothing to say so while
+// this file was green. The unit tests below prove the rule; these prove the bar reaches
+// the layout that actually draws the page.
+const build = readFileSync('build.mjs', 'utf8');
+const headStart = build.indexOf('<div class="page-head-wrap">');
+const legacyStart = build.indexOf('<section class="topbar">');
+const modernHead = headStart >= 0 && legacyStart > headStart ? build.slice(headStart, legacyStart) : '';
+const legacyHead = legacyStart >= 0 ? build.slice(legacyStart, legacyStart + 4000) : '';
+eq('the modern store layout renders the bar', modernHead.includes('storeReadBar(route.store'), true);
+eq('the legacy layout still renders it', legacyHead.includes('storeReadBar(route.store'), true);
+const css = readFileSync('site/app.css', 'utf8');
+eq('the bar has a style to render with', /\.stalebar\s*\{/.test(css), true);
 
 console.log(`${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

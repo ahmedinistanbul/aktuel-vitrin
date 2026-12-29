@@ -3505,6 +3505,7 @@ ${NAV_TOGGLE(lang)}</div></header>`}
       <div class="kicker">${esc(t.readLine.replace('{d}', readDate))}</div>
       <h1 class="h1">${esc(h1)}</h1>
       <div class="meta"><span><b class="num">${countTR(scope === 'best' ? bestRowCount() : (scope === 'stores' || scope === 'compareHub' ? data.offers.length : (allOffers || offers).length))}</b> ${esc(t.offers)}</span>${scope === 'store' ? `<span><b class="num">${countTR(topCats.length)}</b> ${esc(t.categories)}</span>` : scope === 'cat' || scope === 'search' ? '' : `<span><b class="num">${countTR(ACTIVE_STORES().length)}</b> ${esc(t.storeN || t.stores)}</span>`}<span class="week-m">${esc(updatedLabel(lang))}</span><i class="dot"></i></div>
+      ${scope === 'store' ? storeReadBar(route.store, lang) : ''}
     </div>
     <form class="search" role="search" action="${esc(pathFor({ kind: 'searchIndex' }, lang))}" method="get">
       <span class="search__ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
