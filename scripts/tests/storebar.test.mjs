@@ -54,8 +54,13 @@ const modernHead = headStart >= 0 && legacyStart > headStart ? build.slice(headS
 const legacyHead = legacyStart >= 0 ? build.slice(legacyStart, legacyStart + 4000) : '';
 eq('the modern store layout renders the bar', modernHead.includes('storeReadBar(route.store'), true);
 eq('the legacy layout still renders it', legacyHead.includes('storeReadBar(route.store'), true);
-const css = readFileSync('site/app.css', 'utf8');
-eq('the bar has a style to render with', /\.stalebar\s*\{/.test(css), true);
+// Two sheets, two layouts: a store page renders the modern head and loads vitrin.css, and
+// on 29 Dec the bar's rule sat only in app.css, so it shipped with no background and no
+// border and read as a grey line under the title. The style has to be in the sheet the
+// page that draws it actually loads.
+for (const sheet of ['site/app.css', 'site/vitrin.css']) {
+  eq(`the bar has a style in ${sheet}`, /\.stalebar\s*\{/.test(readFileSync(sheet, 'utf8')), true);
+}
 
 console.log(`${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);
