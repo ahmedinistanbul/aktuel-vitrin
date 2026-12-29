@@ -420,7 +420,11 @@ await step('fetch-parse-validate', async () => {
     // sentence instead of the generic "no products parsed" it would otherwise log.
     if (cat.error) check.problems = check.problems.map((p) => (p === 'no products parsed' ? cat.error : p));
     if (!check.ok) { bumpFailure(chain.id, `validation: ${check.problems.join('; ')}`); failures.push(`${chain.id}: validation failed - ${check.problems.join('; ')}`); results.push(`${chain.id}: FAILED validation - ${check.problems.join('; ')}`); continue; }
-    const live = stillOnSale(cat.offers);
+    // The run's own day, not the clock: this pipeline is long enough that a run starting
+    // at 23:09 reaches the invariant after midnight, and asking the clock again there made
+    // the check fail itself - bim built 231 rows with its catalogue still valid, then
+    // recomputed 126 against the next day and called it a disagreement (29 Dec).
+    const live = stillOnSale(cat.offers, BUILD_DAY);
     // A re-read that mints a new id for a row we already published breaks a link a
     // visitor already has and makes the publish guard count a loss that never happened:
     // kimmarket (109) and koctas (48) changed every id on 21 December with the same rows.
@@ -488,7 +492,7 @@ await step('fetch-parse-validate', async () => {
     // A row that was published and is missing from this read is not a product that left
     // the shop: it stays for one cycle and is dropped on the second consecutive miss. The
     // rules and their measurement live in mergecarry.mjs.
-    const todayISO = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const todayISO = BUILD_DAY;
     // Every row this read returned is dated with the time of the read, before it is
     // merged: a row that arrived without a date (Avon's search API never set one) stops
     // being undated the next time its chain is read.
@@ -1355,7 +1359,7 @@ await step('publish-guard', () => {
   // ended on 21 December while the other 329 rows of the same read were published). So an
   // id this run's read still holds, with an end date before today, is expired and does not
   // count. An id with no end date, or one still running, counts exactly as it did.
-  const todayISO = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const todayISO = BUILD_DAY;
   const readById = new Map();
   try {
     const cat = readJson(PATHS.offers, { offers: [] });
@@ -1552,7 +1556,7 @@ await step('reconcile-state', () => {
     const st = readState(store);
     if ((st.count || 0) === n) continue;
     const snap = st.fingerprint ? readJson(`${PATHS.snapshots}/${store}-${st.fingerprint}.json`, null) : null;
-    if (snap && stillOnSale(snap.offers).length === n) {
+    if (snap && stillOnSale(snap.offers, BUILD_DAY).length === n) {
       writeState(store, { ...st, count: n, parsed_count: (snap.offers || []).length });
       repaired.push(`${store} ${st.count || 0} -> ${n} of ${(snap.offers || []).length} parsed`);
       continue;
@@ -1580,7 +1584,7 @@ await step('invariant', () => {
   const isOff = (id) => !!(chainsCfg[id] && (chainsCfg[id].paused === true || chainsCfg[id].enabled === false));
   const published = readJson('data/published.json', { offers: [] }).offers;
   const built = perChain(published);
-  const live = perChain(stillOnSale(readJson(PATHS.offers, { offers: [] }).offers).filter((o) => !isOff(o.store)));
+  const live = perChain(stillOnSale(readJson(PATHS.offers, { offers: [] }).offers, BUILD_DAY).filter((o) => !isOff(o.store)));
   const drifted = Object.keys({ ...built, ...live }).filter((s) => (built[s] || 0) !== (live[s] || 0));
   if (drifted.length) {
     throw new Error('built pages and on-sale offers disagree: ' + drifted.map((s) => `${s} built ${built[s] || 0} vs on sale ${live[s] || 0}`).join(', '));
