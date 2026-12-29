@@ -185,3 +185,8 @@
 {"at":"2026-12-29T21:16:40.632Z","key":"stale:farmasi:2026-12-25","subject":"Oferta: farmasi prices are stale (2026-12-25 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-29T21:16:40.719Z","key":"stale:vestel:2026-12-28","subject":"Oferta: vestel prices are stale (2026-12-28 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-29T21:16:40.799Z","key":"stale:arcelik:2026-12-28","subject":"Oferta: arcelik prices are stale (2026-12-28 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-29T21:21:04.471Z","key":"missing:sok:2026-12-30","subject":"Oferta: Şok has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-29T21:21:04.532Z","key":"missing:hakmar:2026-12-30","subject":"Oferta: Hakmar has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-29T21:21:04.572Z","key":"missing:happy:2026-12-30","subject":"Oferta: Happy Center has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-29T21:21:04.610Z","key":"missing:watsons:2026-12-30","subject":"Oferta: watsons has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-29T21:21:04.651Z","key":"missing:teknosa:2026-12-30","subject":"Oferta: teknosa has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
