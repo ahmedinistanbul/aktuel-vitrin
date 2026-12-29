@@ -39,6 +39,22 @@ MAX_WIDTH = 420
 MAX_MATCH_DISTANCE = 60
 
 
+def last_valid_day(ended):
+    """The last day a catalogue is on sale, as YYYY-MM-DD.
+
+    `ended` is the moment the window closes, so the last day it is valid is the day
+    before: a flyer that ends 2027-01-12T00:00 is on sale through 11 January. No end
+    date at all means no row-level window - the row stays without one rather than
+    borrowing a date that would silently hide it.
+    """
+    if not ended:
+        return None
+    try:
+        d = datetime.fromisoformat(str(ended))
+    except Exception:
+        return None
+    return (d.date() - timedelta(days=1)).isoformat()
+
 def product_images(page):
     """Every placed image on a page that could be a card photo."""
     pw, ph = page.rect.width, page.rect.height
@@ -304,6 +320,12 @@ def main():
                     continue
                 assign_images(doc, doc[page_no - 1], page_no, prows, images, match_stats, e['header'])
             doc.close()
+            # A catalogue's window ends for every row in it, and the file used to carry
+            # one valid_until for the whole read - the latest catalogue's. On 30 Dec that
+            # kept 125 offers on the site from flyers that had ended on the 29th and 30th,
+            # because nothing on the row said when it stopped. The row carries it now.
+            for r in kept:
+                r['ended'] = e['ended']
             rows += kept
             per_catalogue.append(dict(header=e['header'], group=e['group'], read=max(len(ra), len(rb)),
                                       published=len(kept), ended=e['ended'], pdf=e['pdf']))
@@ -335,6 +357,7 @@ def main():
                items=[dict(title=r['title'], price=r['price'], old_price=r['old'],
                            page=r['page'], image=r.get('image'),
                            image_missing_reason=None if r.get('image') else r.get('no_image_reason'),
+                           valid=dict(end=last_valid_day(r.get('ended'))),
                            read_at=now_iso) for r in unique])
     if args.dry:
         print(json.dumps({**stats, 'rows': unique[:12]}, indent=1, ensure_ascii=False))

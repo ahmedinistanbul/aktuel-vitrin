@@ -159,7 +159,11 @@ export function loadFileSource({ id, now = new Date(), maxAgeHours = maxAgeHours
       url: String(it.url || raw.source_url || ''),
       source_url: String(raw.source_url || ''),
       category: it.category ? String(it.category) : classifyBim(title, row.brand),
-      valid: null,
+      // A file-fed row can carry its own window: hakmar's flyers each end on their own
+      // date, and one valid_until for the whole read kept 125 expired offers on the site
+      // on 30 Dec. A row with no window of its own stays null - never borrowed from the
+      // file - because a wrong end date either hides a live price or sells a dead one.
+      valid: it.valid && /^\d{4}-\d{2}-\d{2}$/.test(String((it.valid || {}).end || '')) ? { end: String(it.valid.end) } : null,
       catalog: String(raw.catalog || ''),
       // The one field that makes a file-fed price honest: when we looked.
       read_at: new Date(readAt).toISOString(),

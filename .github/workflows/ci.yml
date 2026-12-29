@@ -231,6 +231,11 @@ jobs:
       - name: The run's time limits
         run: node scripts/tests/runbudget.test.mjs
 
+      # A row's own window: a flyer that ended must not keep selling because the file's
+      # single valid_until belonged to the latest catalogue.
+      - name: Each row's own end date
+        run: node scripts/tests/rowvalid.test.mjs
+
       # A catalogue that ended and was not replaced says how many rows ended and when the
       # next one is expected.
       - name: When a catalogue ended
