@@ -8,6 +8,7 @@
 // Every step is recorded. A failing step stops the run before the next one, so a
 // broken parse can never reach the site, and the last good deploy stays live.
 
+import { STEP_TIMEOUT_MIN, PASS_BUDGET_MIN, LATEST_PASS_START_MIN, passFits } from './runbudget.mjs';
 import { readFileSync, writeFileSync, existsSync, appendFileSync, readdirSync, statSync, unlinkSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { evaluateFloors } from './chainfloors.mjs';
@@ -116,23 +117,38 @@ const phaseSummary = () => {
 // A heartbeat every five minutes: the last line in a killed run's log then names the
 // phase and how long it had been there. Unref'd, so it never keeps the process alive.
 const HEARTBEAT_MS = 300000;
-const CEILING_MIN = 85;   // the workflow's shell timeout is 85 minutes; the job's is 90
 const heartbeat = setInterval(() => {
   const totalMin = Math.round((Date.now() - started) / 60000);
   console.log(`still running ${totalMin}min: ${phaseSummary()}`);
-  if (totalMin >= CEILING_MIN - 5) {
-    console.log(`::warning::${totalMin} minutes in, the ceiling is ${CEILING_MIN}: ${phaseSummary()}`);
+  // The warning is not the ceiling. It says how close the run is to the step timeout
+  // so the log names it before anything is killed; the hard stop is in the build,
+  // where a pass that cannot finish must not start.
+  if (totalMin >= LATEST_PASS_START_MIN - 5) {
+    console.log(`::warning::${totalMin} minutes in, the step timeout is ${STEP_TIMEOUT_MIN} and a pass needs ${PASS_BUDGET_MIN}: ${phaseSummary()}`);
   }
 }, HEARTBEAT_MS);
 if (heartbeat.unref) heartbeat.unref();
-// The shell in the workflow sends SIGTERM five minutes before the job's own timeout,
-// so the run can say what it was doing and exit non-zero instead of vanishing. Without
-// this the job dies at the job timeout and the Alerts step never runs.
+// GitHub sends SIGTERM to the step's process when the step's own timeout fires, so the
+// run can say what it was doing and exit non-zero instead of vanishing - and, since
+// the steps after this one are `if: always()`, the run log still gets committed.
 for (const sig of ['SIGTERM', 'SIGINT']) {
   process.on(sig, () => {
     closePhase();
     console.log(`::error::killed at the run ceiling (${sig}) after ${Math.round((Date.now() - started) / 60000)} minutes; phases: ${phaseSummary()}`);
     console.log(`ceiling: ${phaseSummary()}`);
+    // A killed run is still a run, and the log is where the next person looks for it.
+    // Run 52617080722 was killed at the job timeout and left no line in
+    // data/pipeline-runs.jsonl at all: the workflow commits that file after the Pipeline
+    // step, and the job died before it got there. Writing the record here means the run
+    // that ran out of time is the one you can still measure afterwards.
+    try {
+      run.killed = sig;
+      run.phases = { ...phaseTotals };
+      run.duration_ms = Date.now() - started;
+      run.finished_at = new Date().toISOString();
+      appendFileSync('data/pipeline-runs.jsonl', JSON.stringify({ ...run, dry: DRY }) + '\n');
+      writeLastRun();
+    } catch { /* the exit below is what matters */ }
     try { process.exit(1); } catch { /* nothing left to do */ }
   });
 }
@@ -566,7 +582,18 @@ const buildStep = () => {
   const fullBuild = () => {
     const t0 = Date.now();
     const times = [];
-    const timed = (name, fn) => { const s = Date.now(); fn(); times.push(name + ' ' + Math.round((Date.now() - s) / 1000) + 's'); };
+    // A pass is the longest single step in the run, so it is the one thing that must not
+    // start without room to finish: a pass cut in half by the step timeout writes a
+    // partial language tree and the deploy that follows publishes it. The run stops
+    // itself instead, says which passes ran and which did not, and leaves the previous
+    // deploy live.
+    const timed = (name, fn) => {
+      const elapsedMin = (Date.now() - started) / 60000;
+      if (!passFits(elapsedMin)) {
+        throw new Error(`no room for the ${name} pass: ${Math.round(elapsedMin)} minutes in, a pass needs ${PASS_BUDGET_MIN} and the step timeout is ${STEP_TIMEOUT_MIN} (ran: ${times.join(', ') || 'none'})`);
+      }
+      const s = Date.now(); fn(); times.push(name + ' ' + Math.round((Date.now() - s) / 1000) + 's');
+    };
     timed('ar', () => pass('ar'));
     timed('en', () => pass('en', { CLEAN: '0' }));
     timed('tr', () => pass('tr', { CLEAN: '0' }));

@@ -225,6 +225,12 @@ jobs:
       - name: The run's own day
         run: node scripts/tests/builddayonce.test.mjs
 
+      # The three time limits a run lives inside only work as a set: a pass may not start
+      # unless it fits, the step must die before the job so the `if: always()` steps still
+      # run, and the module's numbers must be the workflow's numbers.
+      - name: The run's time limits
+        run: node scripts/tests/runbudget.test.mjs
+
       # A catalogue that ended and was not replaced says how many rows ended and when the
       # next one is expected.
       - name: When a catalogue ended

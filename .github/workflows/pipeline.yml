@@ -399,6 +399,12 @@ jobs:
       - name: The run's own day
         run: node scripts/tests/builddayonce.test.mjs
 
+      # The three time limits a run lives inside only work as a set: a pass may not start
+      # unless it fits, the step must die before the job so the `if: always()` steps still
+      # run, and the module's numbers must be the workflow's numbers.
+      - name: The run's time limits
+        run: node scripts/tests/runbudget.test.mjs
+
       # A catalogue that ended and was not replaced says how many rows ended and when the
       # next one is expected.
       - name: When a catalogue ended
@@ -477,6 +483,17 @@ jobs:
 
       - name: Pipeline
         if: steps.guard.outputs.skip != 'true'
+        # Shorter than the job's own 100 minutes on purpose. The steps after this one -
+        # the run log, the catalogue commit, the alerts - carry `if: always()`, and they
+        # only get to run if the job is still alive. Run 52617080722 hit the job timeout
+        # inside this step, so the job died before the commit step and the run left no
+        # line in data/pipeline-runs.jsonl at all: the run that published the catalogue
+        # was the one we could not measure afterwards.
+        #
+        # The pipeline also stops itself before this: no language pass starts unless it
+        # fits inside this limit (scripts/runbudget.mjs). Both numbers live there and a
+        # test reads them back out of this file.
+        timeout-minutes: 94
         env:
           # Named, never filled in here. Set these in the repository settings:
           #   CLOUDFLARE_API_TOKEN  - Pages deploy + KV write
