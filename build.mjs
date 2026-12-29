@@ -6809,6 +6809,13 @@ try {
     'leke', 'hacim', 'dokulme', 'kirisiklik', 'kirisik', 'pas', 'dolgu', 'kurulama',
     'temizleme', 'ten', 'tuy', 'kas', 'goz', 'dudak', 'oda', 'orman', 'evcil', 'yavru',
     'koyun', 'maden', 'dus', 'bulasik', 'okul', 'masaj', 'akne', 'odul', 'takviye',
+    // The second pass, after the shelf rules shipped on 29 Dec: the containment shelves
+    // that survived were read one by one and these are the ones that describe a property
+    // or a place rather than a product. "roll" and "rulo" are a form, "gunes" and "bahce"
+    // are places, "tat" is a taste, "premium" and "taze" and "kilitli" are adjectives, and
+    // "kagit" is a material - the same reason "paper" was blocked in the first pass.
+    'roll', 'rulo', 'gunes', 'yuzey', 'tat', 'alici', 'premium', 'taze', 'kilitli',
+    'sebzeli', 'bahce', 'ucu', 'soganli', 'antibakteriyel', 'frozen', 'kagit',
   ]);
   const headWordOf = (title) => {
     const toks = FOLD(title).split(' ').filter((t) => t && !NUMERIC.test(t) && !SIZE_GLUED.test(t) && !MULTIPACK.test(t) && !SHORT_HEAD_STOP.has(t) && !COLOURS.has(t));
@@ -7060,6 +7067,12 @@ try {
     if (words.length === 1) {
       wordIndex.set(words[0], { n: s.n, top: s.top });
       NAME_KEYS[words[0]] = dominantCat(s.top.map((r) => r[0]));
+      // A curated shelf, and the only second source there is. Every other shelf is built
+      // from the catalogue by the head-noun rule above; these come from data/synonyms.json,
+      // a list a person wrote and can argue with, for words the catalogue never spells -
+      // a borrowed brand, a transliteration, an Arabic name for a shelf Turkish titles name
+      // differently. They carry no `via` field on purpose: they did not go through the
+      // rule, and reading that as a missing field would be reading it wrong.
       SHELVES.push({ keys: [s.word], tr: [], cats: [], ids: s.ids });
       synonymKeys++;
     } else if (s.ids.length) {
