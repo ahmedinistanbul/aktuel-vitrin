@@ -8,6 +8,7 @@
 // These assertions read the workflow itself, because that is where both the cap and the
 // alert decision live; a number in a comment proves nothing.
 import { readFileSync } from 'node:fs';
+import { WAIT_CAP_MIN, BUILD_BUDGET_MIN, MARGIN_MIN, jobTimeoutNeeds } from '../workflowbudget.mjs';
 
 let pass = 0;
 let fail = 0;
@@ -21,6 +22,12 @@ const pipelineTimeout = Number((pipeline.match(/timeout-minutes: (\d+)/) || [])[
 
 // A cap shorter than a normal pipeline run fails the run it was meant to protect.
 ok('site-only: the wait cap is measured in minutes and at least 90', capMin >= 90);
+// And the job has to outlive the wait it allows: 95 minutes of waiting plus a 20-minute
+// build did not fit in a 100-minute job, and run 52476333927 died proving it.
+ok('site-only: the workflow wait cap is the budget cap', capMin === WAIT_CAP_MIN);
+ok('site-only: the job timeout leaves room for the wait and the build',
+  pipelineTimeout >= 0 && Number((yml.match(/timeout-minutes: (\d+)/) || [])[1]) >= jobTimeoutNeeds());
+ok('site-only: the budget itself is the sum of its parts', jobTimeoutNeeds() === WAIT_CAP_MIN + BUILD_BUDGET_MIN + MARGIN_MIN);
 ok('site-only: the cap leaves room inside the pipeline own job timeout', capMin < pipelineTimeout);
 
 // Running out of wait is a no-op, not a failure.

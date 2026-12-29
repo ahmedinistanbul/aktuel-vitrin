@@ -30,5 +30,16 @@ eq('the day is the Istanbul day', storeBar({ chainDays: DAILY, generatedAt: NOW,
 // One minute earlier is still the 28th there, and the page dates it.
 eq('one minute earlier is yesterday in Istanbul', storeBar({ chainDays: DAILY, generatedAt: NOW, priceReadAt: '2026-12-28T20:59:00Z' }), { kind: 'dated', day: '2026-12-28' });
 
+// The two cases that produced this rule, written as the guard against going back to the
+// chain's state file: a merge can carry yesterday's rows forward without reading them, and
+// a read can land without the merge that follows it. The bar must answer from the price
+// date in both, so a state value passed in is ignored on purpose.
+eq('a merge that carried yesterday rows forward is dated',
+  storeBar({ chainDays: DAILY, generatedAt: NOW, priceReadAt: '2026-12-28T05:01:00Z', stateReadAt: NOW }),
+  { kind: 'dated', day: '2026-12-28' });
+eq('a read whose merge has not run yet says nothing',
+  storeBar({ chainDays: DAILY, generatedAt: NOW, priceReadAt: '2026-12-29T05:30:00Z', stateReadAt: '2026-12-27T05:00:00Z' }),
+  null);
+
 console.log(`${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);
