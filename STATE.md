@@ -148,3 +148,12 @@ offers answers "where is the cheapest X" as well as a shelf of two hundred, and 
 these shelves have pages at all, so there is no thin-content argument either. The build
 prints the distribution (1-3, 4-9, 10-19, 20+) and names the shelves that rest on one or two
 head-noun offers, so a catalogue change cannot take one away quietly.
+
+**The fallback.** A head rule alone would have taken real products off the shelves: "Marul
+Göbek", "Brokoli Demet" and "Pogaça 4'lü" all end in another word, so their shelf is empty
+and the chat stops answering for lettuce at all. A name whose head offers are none now
+falls back to containment - any title carrying the word - and the shelf is marked `via:
+"containment"` and counted in the build log, because a loose shelf is a fact to report
+rather than hide. A closed list of attribute names (the colours, plus renkli, desenli,
+cizgili, buyuk, kucuk, orta, seti) may not open a shelf by either route; seven groups in the
+29 Dec catalogue are blocked that way.

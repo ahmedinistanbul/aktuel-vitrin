@@ -6790,6 +6790,11 @@ try {
   const MULTIPACK = /^\d+(x\d+)+[a-z]*$/;
   const NUMERIC = /^[\d.,x*/]+$/;
   const COLOURS = new Set(['beyaz', 'siyah', 'mavi', 'yesil', 'kirmizi', 'sari', 'pembe', 'mor', 'turuncu', 'kahverengi', 'gri', 'lacivert', 'bej', 'altin', 'gumus', 'seffaf', 'ekru']);
+  // A closed, short list of words that must never open a shelf, by either route. A colour
+  // ends a title and is never the product, and the same is true of the shapes and sizes
+  // around it. Seven groups in the 29 Dec catalogue are blocked by this list: kirmizi,
+  // beyaz, siyah, yesil, mavi, sari, seffaf.
+  const ATTRIBUTE_NAMES = new Set([...COLOURS, 'renkli', 'desenli', 'cizgili', 'buyuk', 'kucuk', 'orta', 'seti']);
   const headWordOf = (title) => {
     const toks = FOLD(title).split(' ').filter((t) => t && !NUMERIC.test(t) && !SIZE_GLUED.test(t) && !MULTIPACK.test(t) && !SHORT_HEAD_STOP.has(t) && !COLOURS.has(t));
     return toks.length ? toks[toks.length - 1] : '';
@@ -6937,15 +6942,30 @@ try {
       if (nameSet.has(h) || DEVICE_HEADS.has(h)) shelfRows.set(id, row);
     }
     const nameHeads = [...nameSet].filter((w) => !w.includes(' ')).reduce((best, w) => Math.max(best, headsAsProduct(w)), 0);
-    if (shelfRows.size && nameHeads > 0) {
+    // The head rule can find nothing for a real product: "Marul Gobek", "Brokoli Demet",
+    // "Pogaca 4'lu" all end in another word, so a lettuce shelf built from heads alone is
+    // empty and the chat stops answering for lettuce at all. Dropping the name is worse
+    // than keeping a slightly loose shelf, so a name with no head offers falls back to
+    // containment - any title carrying the word - and is marked, because a loose shelf is
+    // a fact to report, not to hide. The attribute list above is what keeps a colour from
+    // coming back through this door.
+    let via = 'head';
+    if (!shelfRows.size && ![...nameSet].some((w) => ATTRIBUTE_NAMES.has(w))) {
+      for (const [id, row] of rows) {
+        if (FOLD(titleOf.get(id) || '').split(' ').some((t) => nameSet.has(t))) shelfRows.set(id, row);
+      }
+      if (shelfRows.size) via = 'containment';
+    }
+    if (shelfRows.size && (nameHeads > 0 || via === 'containment')) {
       SHELVES.push({
         keys: [...(g.tr || []), ...(g.ar || []), ...(g.en || []), ...(g.ru || [])],
         tr: g.tr || [],
         cats: [...new Set([...shelfRows.keys()].map((id) => catOf.get(id)))].sort(),
         ids: [...shelfRows.keys()],
         heads: nameHeads,
+        via,
       });
-    } else if (shelfRows.size) {
+    } else if (shelfRows.size || [...nameSet].some((w) => ATTRIBUTE_NAMES.has(w))) {
       attributeGroups++;
     }
     // Twenty-four, not five: an Arabic word reaches the catalogue through an alias, and
@@ -7056,6 +7076,8 @@ console.log(`shelves: ${SHELVES.length} groups written to dist/data/shelves.json
   // A shelf whose name is a head noun only once is one catalogue change away from being an
   // attribute, and the next build would drop it without a word. Naming them here is how
   // that stays visible instead of quiet.
+  const contained = SHELVES.filter((s) => s.via === 'containment');
+  console.log(`shelves: ${contained.length} opened by containment because the head rule found nothing, ${contained.reduce((n, s) => n + s.ids.length, 0)} offers between them${contained.length ? ' (' + contained.slice(0, 20).map((s) => (s.tr[0] || s.keys[0]) + ' ' + s.ids.length).join(', ') + ')' : ''}`);
   const fragile = SHELVES.filter((s) => s.heads <= 2);
   console.log(`shelves: ${fragile.length} rest on 1 or 2 head-noun offers${fragile.length ? ' (' + fragile.map((s) => (s.tr[0] || s.keys[0]) + ' ' + s.heads).slice(0, 15).join(', ') + ')' : ''}`);
 }

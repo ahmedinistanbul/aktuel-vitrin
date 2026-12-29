@@ -56,6 +56,10 @@ check('a form of the product is not the product: vinegar and puree stay out of t
   build.includes("'sirkesi'") || build.includes("'puresi'"), false);
 check('there is no minimum shelf size: size is reported, not acted on',
   /SHELF_MIN|MIN_SHELF|shelfFloor/.test(build), false);
+check('a product the head rule cannot find falls back to containment rather than vanishing',
+  build.includes("via = 'containment'"), true);
+check('the attribute list is closed and carries the colours',
+  build.includes('ATTRIBUTE_NAMES') && build.includes("'beyaz'") && build.includes("'siyah'"), true);
 
 const catalogue = JSON.parse(readFileSync('data/offers.json', 'utf8'));
 const offers = Array.isArray(catalogue) ? catalogue : (catalogue.offers || []);
@@ -69,6 +73,14 @@ for (const o of offers) {
 for (const name of ['elma', 'limon', 'portakal', 'cilek', 'somon', 'sut', 'cikolata', 'makarna', 'deterjan']) {
   const n = heads.get(name) || 0;
   assert.ok(n > 0, `"${name}" is never a head noun in this catalogue any more, so its shelf disappears: the titles moved the product word out of the head position`);
+  pass++;
+}
+// The fallback exists for exactly these: real products whose titles never end in the
+// product word. They must still be reachable, and a colour must not be.
+for (const name of ['marul', 'brokoli', 'pogaca']) {
+  const titles = offers.filter((o) => FOLD(o.title || '').split(' ').includes(name)).length;
+  const n = heads.get(name) || 0;
+  assert.ok(n === 0 && titles > 0, `"${name}" now has ${n} head offers and ${titles} containing it: the containment fallback case changed, so either the catalogue or the rule moved`);
   pass++;
 }
 for (const name of ['beyaz', 'siyah']) {
