@@ -30,7 +30,7 @@ body {
   margin: 0;
   /* The consent bar is fixed to the bottom (consent.js measures it and publishes
      --cookiebar-h), so the last line of the page must not sit underneath it. */
-  padding-bottom: var(--cookiebar-h, 0);
+  padding-bottom: calc(var(--cookiebar-h, 0px) + var(--installbar-h, 0px));
   overflow-x: hidden;
   background: var(--bg);
   color: var(--ink);

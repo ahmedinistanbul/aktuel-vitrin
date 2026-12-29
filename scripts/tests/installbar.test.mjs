@@ -28,8 +28,17 @@ check('the bar spans the width', /\.av-install\{position:fixed;inset-inline:0;/.
 check('and it is not a rounded floating card', /\.av-install\{[^}]*border-radius:16px/.test(src), false);
 check('it sits on top of the cookie bar height', /bottom:var\(--cookiebar-h,0px\)/.test(src), true);
 check('it carries an app mark so it is not mistaken for the cookie bar', /av-install-ic/.test(src), true);
-check('the page reserves the bar height so no card sits under it',
-  /html\.install-open body\{padding-bottom:calc\(var\(--cookiebar-h,0px\) \+ var\(--installbar-h,0px\)\)\}/.test(src), true);
+// The reserve lives in the sheets, because each layout has its own: app.css pads the body
+// by the cookie bar only, vitrin.css by a fixed 64px for the mobile action bar. A bar that
+// publishes its height into a page that never reads it is the same failure twice over.
+const app = readFileSync('site/app.css', 'utf8');
+const vitrin = readFileSync('site/vitrin.css', 'utf8');
+check('the legacy sheet reserves both bar heights',
+  /padding-bottom: calc\(var\(--cookiebar-h, 0px\) \+ var\(--installbar-h, 0px\)\)/.test(app), true);
+check('the modern sheet reserves its own padding plus both bars',
+  /body\{padding-bottom:calc\(64px \+ var\(--cookiebar-h,0px\) \+ var\(--installbar-h,0px\)\)\}/.test(vitrin), true);
+check('and the mobile action bar sits above them',
+  /\.mbar\{[^}]*bottom:calc\(var\(--cookiebar-h,0px\) \+ var\(--installbar-h,0px\)\)/.test(vitrin), true);
 check('and the floating pill moves above it',
   /html\.install-open \.rubi-fab,html\.install-open \.listbar\{bottom:calc\(var\(--cookiebar-h,0px\) \+ var\(--installbar-h,0px\) \+ 16px\)\}/.test(src), true);
 check('the height is measured when it appears', /setProperty\('--installbar-h'/.test(src), true);

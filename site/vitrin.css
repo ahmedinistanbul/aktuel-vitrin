@@ -481,9 +481,13 @@ html[dir="rtl"] .sfacts p{line-height:1.7}
   .shead{align-items:center}
   .shead .h2{font-size:var(--t-md);white-space:nowrap}
   .shead__count{font-size:var(--t-sm)}
-  .mbar{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);position:fixed;inset-inline:0;bottom:0;
+  /* Both bars are fixed at the bottom edge and each publishes its height; the action bar
+     and the page's own reserve have to account for them, or the last row sits under a bar
+     the visitor cannot scroll past. Measured 29 Dec: the cookie bar is 140px and the page
+     reserved 64px for this action bar alone. */
+  .mbar{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);position:fixed;inset-inline:0;bottom:calc(var(--cookiebar-h,0px) + var(--installbar-h,0px));
     background:var(--n-0);border-top:1px solid var(--n-3);padding:var(--s-2) var(--s-4);z-index:40}
-  body{padding-bottom:64px}
+  body{padding-bottom:calc(64px + var(--cookiebar-h,0px) + var(--installbar-h,0px))}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3)}
   .card__title{font-size:var(--t-sm);min-height:36px}
   .price__now{font-size:var(--t-lg)}

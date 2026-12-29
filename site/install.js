@@ -116,10 +116,11 @@
         + '.av-install-text span{font-size:11.5px;line-height:1.3;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
         + '.av-install-go{flex:none;border:0;border-radius:999px;padding:7px 12px;background:var(--lime,#c8f169);color:#0d3326;font-weight:700;font-size:12.5px}'
         + '.av-install-x{flex:none;background:transparent;border:0;color:#fff;opacity:.7;font-size:19px;line-height:1;padding:2px 6px}'
-        // The bar is fixed, so without this the last card on the page sits under it and
-        // cannot be scrolled clear - measured on 29 Dec: two cards sat under a 61px bar.
-        // The cookie bar reserves its own height the same way (--cookiebar-h).
-        + 'html.install-open body{padding-bottom:calc(var(--cookiebar-h,0px) + var(--installbar-h,0px))}'
+        // The bar is fixed, so without reserved space the last card sits under it and cannot
+        // be scrolled clear - measured on 29 Dec: two cards under a 61px bar. The sheets own
+        // the page's own bottom reserve (each layout has a different one) and add both bar
+        // heights to it; the floating pill is lifted here because it is positioned in JS's
+        // own sheet and has no rule for the install bar.
         + 'html.install-open .rubi-fab,html.install-open .listbar{bottom:calc(var(--cookiebar-h,0px) + var(--installbar-h,0px) + 16px)}';
       document.head.appendChild(st);
     }
