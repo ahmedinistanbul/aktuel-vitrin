@@ -194,6 +194,11 @@ jobs:
       - name: When a store page dates its prices
         run: node scripts/tests/storebar.test.mjs
 
+      # The same two questions asked of the built page: the bar a store page owes its
+      # visitor, and a size the title states printed again in the meta description.
+      - name: The checks that read a built page
+        run: node scripts/tests/renderchecks.test.mjs
+
       # Every page fetched the 1.57 MB catalogue at idle for a list bar most visitors never
       # open; the list now loads it when the visitor shows they want it, and says so while
       # it arrives instead of looking empty.

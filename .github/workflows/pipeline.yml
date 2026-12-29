@@ -381,6 +381,11 @@ jobs:
       - name: Render gate tests
         run: node scripts/tests/rendergate.test.mjs
 
+      # The gate now reads the built pages for two shapes a unit test cannot see: a store
+      # page that should carry the price bar and does not, and a size printed twice.
+      - name: The checks that read a built page
+        run: node scripts/tests/renderchecks.test.mjs
+
       # What the grid is allowed to show: a saving line or a named reason, counted on the
       # catalogue this run is about to publish.
       - name: Discount rule tests

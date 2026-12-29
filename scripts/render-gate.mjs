@@ -20,6 +20,8 @@
 // Run: node scripts/render-gate.mjs [dist]
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { storeBar } from './storebar.mjs';
+import { unitParts, statesSize } from '../functions/_shared/sizeecho.mjs';
 
 // ---- visible text ----------------------------------------------------------------
 // What a reader sees: scripts, styles and comments removed, tags stripped, entities
@@ -165,6 +167,106 @@ export function htmlFiles(dir) {
   return out;
 }
 
+// ---- the bar a store page owes its visitor -------------------------------------------
+// The rule (scripts/storebar.mjs) and the call site (build.mjs) can both be right and the
+// page can still ship without the bar: on 29 Dec the live /store/arcelik/ served 1,568
+// prices from the 28th with nothing to say so, because the call sat in the layout that no
+// store page uses. The unit test was green and the page was wrong.
+//
+// So the gate asks the question of the built HTML: for each store page, is this chain's
+// newest price older than today and was it due today? If yes the page must carry the bar,
+// and if no it must not. The date comes from the same data the build read.
+export function scanStaleBars(dir, { offersPath = 'data/offers.json', chainsPath = 'data/chains.json' } = {}) {
+  const findings = [];
+  let data;
+  let chains;
+  try {
+    data = JSON.parse(readFileSync(offersPath, 'utf8'));
+    chains = JSON.parse(readFileSync(chainsPath, 'utf8'));
+  } catch (e) {
+    return { checked: 0, findings, skipped: String((e && e.message) || e) };
+  }
+  const newest = new Map();
+  for (const o of data.offers || []) {
+    if (!o.read_at) continue;
+    const t = Date.parse(o.read_at);
+    if (Number.isNaN(t)) continue;
+    const seen = newest.get(o.store);
+    if (!seen || t > seen.t) newest.set(o.store, { t, at: o.read_at });
+  }
+  const want = new Map();
+  for (const chain of Object.keys(chains)) {
+    const v = storeBar({
+      chainDays: ((chains[chain] || {}).days || []),
+      generatedAt: data.generated_at,
+      priceReadAt: (newest.get(chain) || {}).at || null,
+    });
+    want.set(chain, v);
+  }
+  let checked = 0;
+  for (const f of htmlFiles(dir)) {
+    const rel = relative(dir, f).split('\\').join('/');
+    const m = rel.match(/(?:^|\/)(?:([a-z]{2})\/)?store\/([^/]+)\/index\.html$/);
+    if (!m) continue;
+    const lang = m[1] || 'en';
+    const chain = m[2];
+    if (!want.has(chain)) continue;
+    let html = '';
+    try { html = readFileSync(f, 'utf8'); } catch { continue; }
+    checked++;
+    const has = /class="stalebar"/.test(html);
+    const expected = want.get(chain);
+    if (expected && !has) {
+      findings.push({ rule: 'stalebar', path: rel, lang, text: `${chain} prices dated ${expected.day} and no bar on the page` });
+    } else if (!expected && has) {
+      findings.push({ rule: 'stalebar', path: rel, lang, text: `${chain} prices are today's (or the chain was not due) and the page still warns` });
+    }
+  }
+  return { checked, findings };
+}
+
+// ---- a size printed twice ------------------------------------------------------------
+// An offer page whose title already states the size printed it again in the meta
+// description: "Nivea Men Tıraş Jeli Hassas 200 ml" came with "(200 ml)" in the sentence
+// under it. The build drops that parenthetical when the title states the size, and nothing
+// checked the built page - the 20-row sample found it by hand on 29 Dec.
+//
+// The check reads the page: if the title states the size the offer's unit names, then no
+// parenthetical in the description may repeat that size. It only judges parentheticals it
+// can read as a size (a number and a Latin unit), so a localised label in Arabic or Urdu is
+// left to the sample rather than guessed at here.
+export function scanUnitDuplicates(dir, { offersPath = 'data/offers.json' } = {}) {
+  const findings = [];
+  let data;
+  try { data = JSON.parse(readFileSync(offersPath, 'utf8')); } catch (e) { return { checked: 0, findings, skipped: String((e && e.message) || e) }; }
+  const byId = new Map();
+  for (const o of data.offers || []) if (o.unit) byId.set(String(o.id), o);
+  let checked = 0;
+  for (const f of htmlFiles(dir)) {
+    const rel = relative(dir, f).split('\\').join('/');
+    const m = rel.match(/(?:^|\/)(?:([a-z]{2})\/)?offer\/([^/]+)\/index\.html$/);
+    if (!m) continue;
+    const offer = byId.get(m[2]);
+    if (!offer) continue;
+    // The retailer's own brackets in the name are not the page stating a size: "Naturel
+    // (600 Ml)" names the jar that way, so the size is judged on the words around them.
+    const plainTitle = String(offer.title || '').replace(/\([^)]*\)?/g, ' ');
+    if (!statesSize(offer.unit, plainTitle)) continue;
+    let html = '';
+    try { html = readFileSync(f, 'utf8'); } catch { continue; }
+    const meta = (html.match(/<meta name="description" content="([\s\S]*?)"/) || [, ''])[1];
+    checked++;
+    for (const paren of meta.match(/\(([^)]{1,24})\)/g) || []) {
+      const inner = paren.slice(1, -1);
+      if (!unitParts(inner)) continue;
+      if (!statesSize(inner, plainTitle)) continue;
+      findings.push({ rule: 'size-duplicate', path: rel, lang: m[1] || 'en', text: `${inner} repeats a size the title states` });
+      break;
+    }
+  }
+  return { checked, findings };
+}
+
 export function scanDist(dir = 'dist') {
   const findings = [];
   const files = htmlFiles(dir);
@@ -184,11 +286,17 @@ if (isMain) {
     console.log(`::error title=render gate::could not read ${dir}: ${String((e && e.message) || e)}`);
     process.exit(1);
   }
+  const bars = scanStaleBars(dir);
+  if (bars.skipped) console.log(`::warning title=render gate::store bar check skipped: ${bars.skipped}`);
+  res.findings.push(...bars.findings);
+  const dups = scanUnitDuplicates(dir);
+  if (dups.skipped) console.log(`::warning title=render gate::size check skipped: ${dups.skipped}`);
+  res.findings.push(...dups.findings);
   const byRule = res.findings.reduce((m, f) => ({ ...m, [f.rule]: (m[f.rule] || 0) + 1 }), {});
   for (const f of res.findings.slice(0, 40)) {
     console.log(`::error title=render gate ${f.rule}::${f.path} [${f.lang}] ${f.text}`);
   }
   if (res.findings.length > 40) console.log(`... and ${res.findings.length - 40} more`);
-  console.log(`render gate: ${res.files} pages, ${res.findings.length} finding(s)${res.findings.length ? ' ' + JSON.stringify(byRule) : ''}`);
+  console.log(`render gate: ${res.files} pages, ${bars.checked || 0} store page(s) checked for the price bar, ${dups.checked || 0} offer page(s) checked for a repeated size, ${res.findings.length} finding(s)${res.findings.length ? ' ' + JSON.stringify(byRule) : ''}`);
   process.exit(res.findings.length ? 1 : 0);
 }
