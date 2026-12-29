@@ -178,6 +178,14 @@ jobs:
       - name: Reading a chain's second page into its file
         run: node scripts/tests/readmerge.test.mjs
 
+      # CarrefourSA had no test in either gate: its fixture was recorded on 26 Dec,
+      # before the reader was rewritten for the chain's rendered page, so it parsed 0
+      # cards and every assertion failed for a reason that said nothing about the
+      # parser. The fixture now comes from the live rendered listing, recorded the same
+      # day the test was written.
+      - name: CarrefourSA reader and file source
+        run: node scripts/tests/carrefoursa.test.mjs
+
       - name: Run history tests
         run: node scripts/tests/runs.test.mjs
 
