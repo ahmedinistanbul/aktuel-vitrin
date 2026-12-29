@@ -365,6 +365,20 @@ const staleBar = (chainId, lang) => {
   const txt = f.never_read ? (STALE_T[lang] || STALE_T.en).never : (STALE_T[lang] || STALE_T.en).bar.replace('{d}', fmtDate(f.last_read_date, lang));
   return `<p class="stalebar" role="status">${esc(txt)}</p>`;
 };
+// A store page carries the same bar one step earlier: as soon as a read we expected has
+// not landed, the prices on the page are yesterday's and the visitor has to be told. The
+// old rule waited for two missed cycles, so on 29 Dec vatan's page showed 1,182 offers at
+// 28 Dec prices with nothing but a small "آخر قراءة 28 ديسمبر" line to say so - and a site
+// that sells itself as a price reference cannot let a stale number look like today's.
+// The card-level marks stay at the stricter rule: one late read is not a reason to stamp
+// every card on every page.
+const LATE = new Map(FRESH.filter((f) => f && (f.stale || (typeof f.missed_cycles === 'number' && f.missed_cycles >= 1))).map((f) => [f.chain, f]));
+const storeReadBar = (chainId, lang) => {
+  const f = LATE.get(chainId);
+  if (!f) return '';
+  const txt = f.never_read ? (STALE_T[lang] || STALE_T.en).never : (STALE_T[lang] || STALE_T.en).bar.replace('{d}', fmtDate(f.last_read_date, lang));
+  return `<p class="stalebar" role="status">${esc(txt)}</p>`;
+};
 
 let decodedTitles = 0;
 for (const o of data.offers) {
@@ -3485,7 +3499,7 @@ ${NAV_TOGGLE(lang)}</div></header>`}
   </div></div>` : `  <section class="topbar">
     ${(scope === 'calendar' || scope === 'list' || scope === 'searchIndex' || scope === 'monthly' || scope === 'best' || scope === 'baskets' || OWN_LIST(scope)) ? '' : `<span class="weekline"><span class="live"></span>${scope === 'store' ? '' : `<span class="wk"><bdi dir="${t.dir}">${esc(t.readLine.replace('{d}', readDate))}</bdi></span> · `}<b id="topcount">${(scope === 'compare' ? (COMPARE_BY_SLUG.get(route.slug) || { offers: [] }).offers.length : (allOffers || offers).length)}</b> ${esc(t.offers)}</span>`}
     <h1 class="h1-compact">${esc(h1)}</h1>
-    ${scope === 'store' ? staleBar(route.store, lang) : ''}
+    ${scope === 'store' ? storeReadBar(route.store, lang) : ''}
     ${(() => {
       // A page nobody links to is a page nobody finds: the store page points at its
       // week archive, and each archive page points back at the store.
