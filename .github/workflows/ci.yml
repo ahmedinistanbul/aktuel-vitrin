@@ -126,6 +126,12 @@ jobs:
       - name: Index cap tests
         run: node scripts/tests/indexcap.test.mjs
 
+      # A shelf is opened by a product, not by an attribute: "beyaz" is a colour and heads
+      # no title at all, while lemons, oranges and salmon do. Membership is the head noun,
+      # so apple cider vinegar leaves the apple shelf and a coffee grinder stays on coffee.
+      - name: Shelf identity tests
+        run: node scripts/tests/shelfidentity.test.mjs
+
       # A phone titled "5G" read "(5 g)": size_text fell back to the chain's unit field
       # even when the size parser had already refused that unit as a title echo.
       - name: Size echo tests

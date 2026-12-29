@@ -6748,7 +6748,7 @@ for (const e of wordIndex.values()) e.top.sort((a, b) => a[2] - b[2]);
 // types "حليب" or "milk" or "молоко" gets the rows that "süt" already holds. Aliases
 // only add a key; they never replace a word the catalogue itself carries, and a group
 // with no offer behind it writes nothing.
-let aliasGroups = 0, aliasKeys = 0, aliasMerged = 0;
+let aliasGroups = 0, aliasKeys = 0, aliasMerged = 0, attributeGroups = 0;
 // The keys that are a name for a shelf rather than a word a Turkish title happens to
 // carry. The search page reads this to know that a phrase's word is the answer, not a
 // filter on it.
@@ -6780,10 +6780,47 @@ try {
   // product name carries its head noun last - "Badem Pınarı Su", "Saka Su 0,5 L" - so a
   // short name counts only where the head is, and the ingredient and the adjective stop
   // reaching the shelf. Sizes and pack words are not the head.
-  const SHORT_HEAD_STOP = new Set(['ml', 'cl', 'gr', 'g', 'kg', 'lt', 'l', 'adet', 'paket', 'kutu', 'li', 'lu', 'lü', 'lı', 'cm', 'mm', 'x']);
+  const SHORT_HEAD_STOP = new Set(['ml', 'cl', 'gr', 'g', 'kg', 'lt', 'l', 'adet', 'paket', 'kutu', 'li', 'lu', 'lü', 'lı', 'cm', 'mm', 'x', 'cc']);
+  // A size travels glued to its number ("250g", "500ml", "950cc"), a multipack as "6x180"
+  // or "2li", and a colour ends a title as often as a product does. In the head position
+  // none of them is the product: without this, "Davidoff Filtre Kahve 250g" had the head
+  // "250g" and left the coffee shelf, and 293 titles ending in "Beyaz" made a colour look
+  // like the product. Measured on the catalogue of 29,496 offers, 29 Dec.
+  const SIZE_GLUED = /^\d+([.,]\d+)?(ml|cl|gr|g|kg|lt|l|adet|li|lu|lü|lı|cm|mm|cc|x)$/;
+  const MULTIPACK = /^\d+(x\d+)+[a-z]*$/;
+  const NUMERIC = /^[\d.,x*/]+$/;
+  const COLOURS = new Set(['beyaz', 'siyah', 'mavi', 'yesil', 'kirmizi', 'sari', 'pembe', 'mor', 'turuncu', 'kahverengi', 'gri', 'lacivert', 'bej', 'altin', 'gumus', 'seffaf', 'ekru']);
   const headWordOf = (title) => {
-    const toks = FOLD(title).split(' ').filter((t) => t && !/^\d+([.,]\d+)?$/.test(t) && !SHORT_HEAD_STOP.has(t));
+    const toks = FOLD(title).split(' ').filter((t) => t && !NUMERIC.test(t) && !SIZE_GLUED.test(t) && !MULTIPACK.test(t) && !SHORT_HEAD_STOP.has(t) && !COLOURS.has(t));
     return toks.length ? toks[toks.length - 1] : '';
+  };
+  // Head nouns that name a device or a tool for the shelf's subject. A coffee grinder and
+  // a water dispenser belong to coffee and to water; an apple cider vinegar does not
+  // belong to apples. Taken from the catalogue, not from imagination: these are the heads
+  // that appear on offers carrying a shelf name inside that shelf's own category.
+  // "sirkesi" (vinegar) and "puresi" (puree) are deliberately absent - a form of the
+  // product is not the product, which is the whole point of the rule.
+  const DEVICE_HEADS = new Set(['makinesi', 'ekipmanlari', 'takimi', 'kapsul', 'cekirdegi', 'bardagi', 'sebili', 'sisesi', 'torbasi', 'serisi']);
+  // A word opens a shelf only if it is a product rather than an attribute, and the test is
+  // whether the catalogue ever uses it as a head noun. Measured on 29,496 offers, 29 Dec:
+  // "elma" heads 20% of its titles, "sut" 59%, "cikolata" 51%, "limon" 35%, "portakal"
+  // 34%, "somon" 38% - and "beyaz" and "siyah" head none at all, because a colour ends a
+  // title and is never the thing being sold. That is a cleaner line than category
+  // concentration, which put lemons (0.23) and whites (0.23) in the same place and would
+  // have taken lemons, oranges, strawberries and salmon off the shelves to remove a colour.
+  // This decides identity, never size: a shelf of two offers is a fine answer for an
+  // assistant, and only ten of these shelves have a page at all.
+  const titleOf = new Map(data.offers.map((o) => [o.id, o.title || '']));
+  let headCounts = null;
+  const headsAsProduct = (w) => {
+    if (headCounts === null) {
+      headCounts = new Map();
+      for (const o of data.offers) {
+        const h = headWordOf(o.title || '');
+        if (h) headCounts.set(h, (headCounts.get(h) || 0) + 1);
+      }
+    }
+    return headCounts.get(w) || 0;
   };
   const shortLookup = (w) => {
     const k = FOLD(w);
@@ -6888,12 +6925,29 @@ try {
     // lip balm: the English "water" inside those names. The chat must not keep its own
     // copy of this rule, so the build publishes it - for each group, the names that open
     // it, the categories those names agree on, and the offers on the shelf.
-    SHELVES.push({
-      keys: [...(g.tr || []), ...(g.ar || []), ...(g.en || []), ...(g.ru || [])],
-      tr: g.tr || [],
-      cats: [...new Set([...rows.keys()].map((id) => catOf.get(id)))].sort(),
-      ids: [...rows.keys()],
-    });
+    // Membership is the head noun, not the substring: an offer is on the shelf when the
+    // last real word of its title is one of the group's names, or a device for them.
+    // "Tarihi Odun Pazarı Elma Sirkesi" left the apple shelf and "Grundig Kahve Öğütücü"
+    // stayed on the coffee shelf. The rows the group contributes to the search index are
+    // left alone: this changes what the chat treats as a shelf, not what a search returns.
+    const nameSet = new Set([...(g.tr || []), ...(g.ar || []), ...(g.en || []), ...(g.ru || [])].map((k) => FOLD(k)).filter(Boolean));
+    const shelfRows = new Map();
+    for (const [id, row] of rows) {
+      const h = headWordOf(titleOf.get(id) || '');
+      if (nameSet.has(h) || DEVICE_HEADS.has(h)) shelfRows.set(id, row);
+    }
+    const nameHeads = [...nameSet].filter((w) => !w.includes(' ')).reduce((best, w) => Math.max(best, headsAsProduct(w)), 0);
+    if (shelfRows.size && nameHeads > 0) {
+      SHELVES.push({
+        keys: [...(g.tr || []), ...(g.ar || []), ...(g.en || []), ...(g.ru || [])],
+        tr: g.tr || [],
+        cats: [...new Set([...shelfRows.keys()].map((id) => catOf.get(id)))].sort(),
+        ids: [...shelfRows.keys()],
+        heads: nameHeads,
+      });
+    } else if (shelfRows.size) {
+      attributeGroups++;
+    }
     // Twenty-four, not five: an Arabic word reaches the catalogue through an alias, and
     // a five-row alias made every such word look like a five-item shelf.
     const top = [...rows.values()].sort((a, b) => a[2] - b[2]).slice(0, MORE_CAP);
@@ -6991,7 +7045,20 @@ writeFileSync('dist/data/shelves.json', JSON.stringify({
   rule: "a group's shelf is the categories its Turkish names agree on; a name in another language only reaches offers already on it",
   groups: SHELVES,
 }).replace(/</g, '\\u003c'));
-console.log(`shelves: ${SHELVES.length} groups written to dist/data/shelves.json`);
+console.log(`shelves: ${SHELVES.length} groups written to dist/data/shelves.json, ${attributeGroups} names dropped as attributes rather than products`);
+// Size is reported, never acted on: a shelf of two offers answers "where is the cheapest
+// X" as well as a shelf of two hundred, and only ten of these shelves have a page.
+{
+  const sizes = SHELVES.map((s) => s.ids.length).sort((a, b) => a - b);
+  const bucket = { '1-3': 0, '4-9': 0, '10-19': 0, '20+': 0 };
+  for (const n of sizes) bucket[n <= 3 ? '1-3' : n <= 9 ? '4-9' : n <= 19 ? '10-19' : '20+']++;
+  console.log(`shelves: sizes 1-3 ${bucket['1-3']}, 4-9 ${bucket['4-9']}, 10-19 ${bucket['10-19']}, 20+ ${bucket['20+']}, median ${sizes.length ? sizes[Math.floor(sizes.length / 2)] : 0}`);
+  // A shelf whose name is a head noun only once is one catalogue change away from being an
+  // attribute, and the next build would drop it without a word. Naming them here is how
+  // that stays visible instead of quiet.
+  const fragile = SHELVES.filter((s) => s.heads <= 2);
+  console.log(`shelves: ${fragile.length} rest on 1 or 2 head-noun offers${fragile.length ? ' (' + fragile.map((s) => (s.tr[0] || s.keys[0]) + ' ' + s.heads).slice(0, 15).join(', ') + ')' : ''}`);
+}
 // The shelf question pages, written here because the shelf index decides which products
 // a page may draw from: the same groups the chat answers from, so a page cannot count a
 // biscuit as milk. A question whose shelf is not in the index writes no page at all -

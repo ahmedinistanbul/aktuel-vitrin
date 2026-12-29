@@ -120,3 +120,31 @@ are the category-shaped ones ("personal", "care", "home"), where nobody searches
 Against the Pages ceiling the change is free in the only currency that binds: it creates no
 files, so the deployment's file count is unchanged, and the largest single shard goes from
 1.31 MB (`more/s/s.json`) to about 2.31 MB against the 25 MiB per-file limit.
+
+## A shelf is opened by a product, not by an attribute (29 Dec 2026)
+
+The chat answers "where is the cheapest X" from a shelf: a name, the categories it agrees
+on, and the offers on it. Two things were wrong with how a shelf was built.
+
+**Identity.** Any word that appeared in enough titles opened a shelf, so "beyaz" (white)
+became an electronics shelf of 174 offers, and "elma" (apple) held apple cider vinegar.
+Category concentration was tried first as the test and rejected on measurement: it scored
+lemons 0.23 and whites 0.23 alike, so removing the colour would have taken lemons, oranges,
+strawberries and salmon off the shelves too. The line that works is the head noun. On the
+29,496-offer catalogue: elma heads 20% of the titles carrying it, sut 59%, cikolata 51%,
+limon 35%, portakal 34%, somon 38%, and beyaz and siyah head none at all - a colour ends a
+title and is never the product. A name opens a shelf only if the catalogue uses it as a
+head noun somewhere.
+
+**Membership.** The shelf held every offer carrying the name, so vinegar sat on the apple
+shelf. It now holds the offers whose head noun is one of the group's names, or a device for
+them. The device list is short and taken from the catalogue: makinesi, ekipmanlari, takimi,
+kapsul, cekirdegi, bardagi, sebili, sisesi, torbasi, serisi - which is how a coffee grinder
+stays on the coffee shelf while "Elma Sirkesi" leaves the apple shelf. "sirkesi" and
+"puresi" are deliberately absent: a form of the product is not the product.
+
+**Size is reported, never acted on.** A floor of ten was drafted and dropped: a shelf of two
+offers answers "where is the cheapest X" as well as a shelf of two hundred, and only ten of
+these shelves have pages at all, so there is no thin-content argument either. The build
+prints the distribution (1-3, 4-9, 10-19, 20+) and names the shelves that rest on one or two
+head-noun offers, so a catalogue change cannot take one away quietly.
