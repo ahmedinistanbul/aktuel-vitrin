@@ -53,6 +53,20 @@ check('a bar on a day the chain was not due is a finding',
 put('store/bim/index.html', page());
 check('and a quiet weekly chain is clean', scanStaleBars(dir, { offersPath: dataPath, chainsPath }).findings, []);
 
+// metro on 29 Dec: paused, page still built, prices from 22 Dec, no bar - and right to
+// have none, because a chain the build leaves out is not making a read to be late for.
+writeFileSync(chainsPath, JSON.stringify({
+  arcelik: { days: [0, 1, 2, 3, 4, 5, 6] },
+  metro: { days: [0, 1, 2, 3, 4, 5, 6], paused: true },
+}));
+writeFileSync(dataPath, JSON.stringify({
+  generated_at: '2026-12-29T08:43:53.812Z',
+  offers: [{ id: 'm1', store: 'metro', read_at: '2026-12-22T10:00:00Z' }],
+}));
+put('store/metro/index.html', page());
+put('store/arcelik/index.html', page()); // the earlier case left a bar on this file
+check('a paused chain is not asked for a bar', scanStaleBars(dir, { offersPath: dataPath, chainsPath }).findings, []);
+
 // ---- a size printed twice -----------------------------------------------------------
 writeFileSync(dataPath, JSON.stringify({
   generated_at: '2026-12-29T08:43:53.812Z',

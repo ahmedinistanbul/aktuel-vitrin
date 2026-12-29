@@ -202,6 +202,10 @@ export function scanStaleBars(dir, { offersPath = 'data/offers.json', chainsPath
   try { stale = new Map(freshnessFromDisk('.').filter((f) => f.stale).map((f) => [f.chain, f])); } catch { /* no state on disk: judge on the dates alone */ }
   const want = new Map();
   for (const chain of Object.keys(chains)) {
+    // A paused chain keeps its page and its prices but is out of the build's catalogue
+    // (metro, 29 Dec): the page is not the place to date a read nobody is making, and a
+    // check that expected a bar there failed a build that was right.
+    if (chains[chain] && (chains[chain].paused === true || chains[chain].enabled === false)) continue;
     const f = stale.get(chain);
     const v = storeBar({
       chainDays: ((chains[chain] || {}).days || []),
