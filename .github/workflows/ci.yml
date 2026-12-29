@@ -190,6 +190,10 @@ jobs:
       - name: The size the title already states
         run: node scripts/tests/statesSize.test.mjs
 
+      # A store page that shows yesterday's prices must say so on a day the chain was due.
+      - name: When a store page dates its prices
+        run: node scripts/tests/storebar.test.mjs
+
       # CarrefourSA had no test in either gate: its fixture was recorded on 26 Dec,
       # before the reader was rewritten for the chain's rendered page, so it parsed 0
       # cards and every assertion failed for a reason that said nothing about the

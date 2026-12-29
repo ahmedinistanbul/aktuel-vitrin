@@ -22,6 +22,7 @@ import { cleanTitle } from './scripts/ingest/titles.mjs';
 import { isOlderThan } from './scripts/ingest/readstamp.mjs';
 import { dedupeSitemapBlocks } from './scripts/sitemap-urls.mjs';
 import { lastReadAt } from './scripts/storepage.mjs';
+import { storeBar } from './scripts/storebar.mjs';
 import { calendarRows, chainModuleIds, missingModuleLine } from './scripts/chainset.mjs';
 import { topDiscounts, cheapestPerAisle, publishingDays, renderStoreSeo } from './scripts/storeseo.mjs';
 import { pickCheapest, shelfCounts, matchesShelf } from './scripts/qapages.mjs';
@@ -372,11 +373,25 @@ const staleBar = (chainId, lang) => {
 // that sells itself as a price reference cannot let a stale number look like today's.
 // The card-level marks stay at the stricter rule: one late read is not a reason to stamp
 // every card on every page.
-const LATE = new Map(FRESH.filter((f) => f && (f.stale || (typeof f.missed_cycles === 'number' && f.missed_cycles >= 1))).map((f) => [f.chain, f]));
+// What decides the bar is the date on the PRICES, not the chain's state file. Measured
+// on 29 Dec 2026: /store/arcelik/ showed 1,568 offers at 28 Dec prices with no bar at all,
+// because data/state/arcelik.json said last_ok_at that morning - the state records when the
+// chain was last merged, and a merge can carry yesterday's rows forward without re-reading
+// them. So: if the newest price on the store's own offers is not today, and the chain was
+// due today, the visitor is told the date. A weekly chain is silent on the other six days,
+// because nothing was expected then.
 const storeReadBar = (chainId, lang) => {
-  const f = LATE.get(chainId);
-  if (!f) return '';
-  const txt = f.never_read ? (STALE_T[lang] || STALE_T.en).never : (STALE_T[lang] || STALE_T.en).bar.replace('{d}', fmtDate(f.last_read_date, lang));
+  const f = STALE.get(chainId);
+  const verdict = storeBar({
+    chainDays: ((CHAINS_CFG[chainId] || {}).days || []),
+    generatedAt: data.generated_at,
+    priceReadAt: readAtOf(chainId),
+    neverRead: Boolean(f && f.never_read),
+  });
+  if (!verdict) return '';
+  const txt = verdict.kind === 'never'
+    ? (STALE_T[lang] || STALE_T.en).never
+    : (STALE_T[lang] || STALE_T.en).bar.replace('{d}', fmtDate(verdict.day, lang));
   return `<p class="stalebar" role="status">${esc(txt)}</p>`;
 };
 

@@ -1,0 +1,34 @@
+// When a store page must say its prices are not today's.
+//
+// Written on 29 Dec 2026 after /store/arcelik/ showed 1,568 offers at 28 Dec prices with
+// nothing on the page to say so: the chain's state file dated a merge that carried the old
+// rows forward, so the bar that reads the state never fired. The rule now reads the date on
+// the prices, and only speaks on a day the chain was due.
+import { storeBar } from '../storebar.mjs';
+
+let pass = 0;
+let fail = 0;
+const eq = (name, got, want) => {
+  const same = JSON.stringify(got) === JSON.stringify(want);
+  if (same) pass++; else { fail++; console.log(`FAIL ${name}: got ${JSON.stringify(got)} want ${JSON.stringify(want)}`); }
+};
+
+const NOW = '2026-12-29T08:43:53.812Z'; // a Tuesday, Istanbul morning
+const DAILY = [0, 1, 2, 3, 4, 5, 6];
+const WEEKLY_WED = [3];
+
+eq('prices read today say nothing', storeBar({ chainDays: DAILY, generatedAt: NOW, priceReadAt: '2026-12-29T06:19:02Z' }), null);
+eq('prices from yesterday on a daily chain are dated', storeBar({ chainDays: DAILY, generatedAt: NOW, priceReadAt: '2026-12-28T11:51:31Z' }), { kind: 'dated', day: '2026-12-28' });
+eq('a weekly chain is silent on a day it was not due', storeBar({ chainDays: WEEKLY_WED, generatedAt: NOW, priceReadAt: '2026-12-23T10:00:00Z' }), null);
+eq('a weekly chain is dated on its own day when the read did not land', storeBar({ chainDays: [2], generatedAt: NOW, priceReadAt: '2026-12-23T10:00:00Z' }), { kind: 'dated', day: '2026-12-23' });
+eq('a chain with no schedule is treated as due every day', storeBar({ chainDays: [], generatedAt: NOW, priceReadAt: '2026-12-27T10:00:00Z' }), { kind: 'dated', day: '2026-12-27' });
+eq('a chain never read says so, with no date', storeBar({ chainDays: DAILY, generatedAt: NOW, priceReadAt: null, neverRead: true }), { kind: 'never', day: null });
+eq('no price date and no never_read flag says nothing', storeBar({ chainDays: DAILY, generatedAt: NOW, priceReadAt: null }), null);
+// The day is the Istanbul day, not the UTC one: 21:30Z on the 28th is 00:30 on the 29th in
+// Istanbul, so a price read then is today's price and the page says nothing.
+eq('the day is the Istanbul day', storeBar({ chainDays: DAILY, generatedAt: NOW, priceReadAt: '2026-12-28T21:30:00Z' }), null);
+// One minute earlier is still the 28th there, and the page dates it.
+eq('one minute earlier is yesterday in Istanbul', storeBar({ chainDays: DAILY, generatedAt: NOW, priceReadAt: '2026-12-28T20:59:00Z' }), { kind: 'dated', day: '2026-12-28' });
+
+console.log(`${pass} passed, ${fail} failed`);
+if (fail) process.exit(1);
