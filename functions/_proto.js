@@ -74,6 +74,25 @@ const sizeLabel = (lang, text) => {
   return t.replace(/[A-Za-zÇĞİÖŞÜçğıöşü]+/g, (w) => table[w.toLowerCase()] || w);
 };
 
+// The chain's unit field sometimes echoes a token from the title instead of stating a
+// weight: vatan writes "5 g" for a 5G phone and "8 g" for an 8GB card. The pipeline
+// stopped writing that echo into size_text on 28 Dec, but this page rebuilt the text
+// from `unit` when size_text was empty - so the fix reached the data and not the page,
+// and vatan-156552 still read "... 12/512 Gb (5 g)" in its description and its facts.
+// Same rule as echoesTitle in pipeline/size.mjs, which this bundle cannot import;
+// sizeecho.test.mjs fails if the two ever disagree.
+const echoesTitle = (unit, title) => {
+  const m = String(unit == null ? '' : unit).match(/^(\d{1,3})\s*g$/i);
+  if (!m) return false;
+  const n = Number(m[1]);
+  const t = String(title || '').toLowerCase();
+  const net = t.match(/\b([345])g\b/);
+  if (net && Number(net[1]) === n) return true;
+  const stor = t.match(/\b(\d+)\s?(gb|tb)\b/);
+  return Boolean(stor && Number(stor[1]) === n);
+};
+export const unitEchoesTitle = echoesTitle;
+
 const unitLabel = (lang, unit) => {
   const u = String(unit == null ? '' : unit).trim();
   if (!u) return '';
@@ -295,7 +314,7 @@ function sentence(o, lang, storeName, catLine, catName) {
   // open its description with an Arabic phrase. English is the honest second choice.
   const cat = (catLine && catLine[lang]) || (catName && catName[lang]) || (catLine && catLine.en) || (catName && catName.en) || (catLine && catLine.ar) || '';
   const brand = o.brand ? (lang === 'tr' ? `${o.brand} ` : lang === 'ar' ? `من ${o.brand} ` : lang === 'ru' ? `от ${o.brand} ` : lang === 'de' ? `von ${o.brand} ` : lang === 'fr' ? `de ${o.brand} ` : lang === 'es' ? `de ${o.brand} ` : lang === 'ur' ? `${o.brand} کی طرف سے ` : lang === 'fa' ? `از ${o.brand} ` : `by ${o.brand} `) : '';
-  const unit = o.unit ? ` (${sizeLabel(lang, o.unit)})` : '';
+  const unit = o.unit && !echoesTitle(o.unit, o.title) ? ` (${sizeLabel(lang, o.unit)})` : '';
   const price = money(o.price);
   const was = o.old_price ? (lang === 'ar' ? ` بدل ${money(o.old_price)}` : lang === 'tr' ? `, eski fiyat ${money(o.old_price)}` : lang === 'ru' ? ` вместо ${money(o.old_price)}` : lang === 'de' ? `, statt ${money(o.old_price)}` : lang === 'fr' ? `, au lieu de ${money(o.old_price)}` : lang === 'es' ? `, antes ${money(o.old_price)}` : lang === 'ur' ? `، پہلے ${money(o.old_price)}` : lang === 'fa' ? ` به‌جای ${money(o.old_price)}` : `, down from ${money(o.old_price)}`) : '';
   if (lang === 'ar') return `${cat}: ${o.title}${unit} ${brand}معروض في ${storeName} بسعر ${price}${was}${when}.`;
@@ -1218,7 +1237,7 @@ export async function protoOffer(request, env, id, lang, plain) {
     // line instead of passing it off as the product's stated size.
     const sizeText = String(o.size_text || '').trim()
       || (o.size && Number(o.size.qty) > 0 ? `${o.size.qty} ${o.size.base || ''}`.trim() : '')
-      || (String(o.unit || '').toLowerCase() === 'kg' ? '' : String(o.unit || '').trim());
+      || (String(o.unit || '').toLowerCase() === 'kg' || echoesTitle(o.unit, o.title) ? '' : String(o.unit || '').trim());
     const normS = (v) => String(v || '').toLowerCase().replace(/\s+/g, ' ').trim();
     const sizeFromStore = !!sizeText && o.unit_from !== 'title' && normS(sizeText) === normS(o.unit);
     // A chain that sells by weight publishes "kg" and no pack: there the price IS the

@@ -15,6 +15,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { enrichOffers } from '../ingest/enrich.mjs';
 import { echoesTitle, parseSize } from '../../pipeline/size.mjs';
+import { unitEchoesTitle } from '../../functions/_proto.js';
 
 let pass = 0;
 const check = (name, got, want) => { assert.deepEqual(got, want, name); pass++; };
@@ -61,6 +62,26 @@ if (existsSync(cat)) {
   const lost = offs.filter((o, i) => before[i] && !String(o.size_text || '') && !echoesTitle((parseSize('', units[i]) || {}).grams, o.title));
   check('no row loses an honest size text', lost.length, 0);
   check('the row that started this carries no size text', (offs.find((o) => o.id === 'vatan-156552') || {}).size_text, '');
+}
+
+// The edge renderer keeps its own copy of the rule, because its bundle carries only
+// functions/ and cannot import pipeline/size.mjs. Two copies of one rule drift, so the
+// cases are run through both and must agree. This is the copy that was wrong on 29 Dec:
+// the data said size_text "" and the page still printed "(5 g)" from the unit field.
+const CASES = [
+  ['5 g', 'Samsung Galaxy S26 Ultra 5G 12/512 Gb Akıllı Telefon Gök Mavisi', true],
+  ['8 g', 'Ekran Kartı 8GB RTX 3050 8G OC', true],
+  ['3 g', 'Franke Neptune 3G TC XS C Gri Ocak', true],
+  ['4 g', 'O-Kam OK-332 Premium 4G 12MP Kamera', true],
+  ['80 g', 'Çikolata 80 g', false],
+  ['500 g', 'Makarna 500 g', false],
+  ['1 L', 'Süt', false],
+  ['3.6 GRAMS', 'Anew Canlandırıcı Serum Ruj', false],
+  ['2 PIECE(S)', 'Kiss & Glow Dudak Bakım Yağı Hediye Seti', false],
+  ['kg', 'Dana Kuşbaşı kg.', false],
+];
+for (const [unit, title, want] of CASES) {
+  check(`both copies agree on "${unit}" / ${title.slice(0, 28)}`, [unitEchoesTitle(unit, title), echoesTitle((parseSize('', unit) || {}).grams, title)], [want, want]);
 }
 
 console.log(`sizeecho: ${pass} checks passed`);
