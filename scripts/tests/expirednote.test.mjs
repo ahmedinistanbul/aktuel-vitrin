@@ -12,7 +12,9 @@ const check = (name, got, want) => { assert.deepEqual(got, want, name); pass++; 
 const src = readFileSync('build.mjs', 'utf8');
 
 check('the count comes from the rows that were on the site and have ended',
-  /const PREV_ROWS = /.test(src) && /data\/offers\.prev\.json/.test(src), true);
+  /const PREV_ROWS = /.test(src) && /data\/published\.json/.test(src), true);
+check('published.json first, because it is committed and a site-only build has it too',
+  src.indexOf("'data/published.json', 'data/offers.prev.json'") > 0, true);
 check('a row that left for another reason is not counted', /if \(!end \|\| end >= TODAY\) continue;/.test(src), true);
 check('and a read that landed after the end means nothing to explain', /if \(read && read > end\) continue;/.test(src), true);
 check('the next day comes from the chain schedule, not a hard-coded date',

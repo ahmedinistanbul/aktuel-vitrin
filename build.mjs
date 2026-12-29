@@ -399,8 +399,14 @@ const staleBar = (chainId, lang) => {
 // was read 19 hours ago. Every number here comes from the data: how many rows that were on
 // the site before this build are gone and had passed their own end date, and which day the
 // chain's schedule names next. When the read lands the count goes to zero by itself.
+// What the site published last, which is the only honest baseline for "the page is short by
+// this much". published.json is committed, so a site-only build has it too; offers.prev.json
+// is written by the pipeline and is gitignored, so it is the fallback rather than the source.
 const PREV_ROWS = (() => {
-  try { return JSON.parse(readFileSync('data/offers.prev.json', 'utf8')).offers || []; } catch { return []; }
+  for (const f of ['data/published.json', 'data/offers.prev.json']) {
+    try { const j = JSON.parse(readFileSync(f, 'utf8')); if (Array.isArray(j.offers) && j.offers.length) return j.offers; } catch { /* try the next */ }
+  }
+  return [];
 })();
 const EXPIRED_BY_STORE = (() => {
   const nowIds = new Set(data.offers.map((o) => o.id));
