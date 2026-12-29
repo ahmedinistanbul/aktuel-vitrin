@@ -104,7 +104,12 @@ for (const f of files) {
   // language versions. Such a page is checked for its canonical only; every other
   // page still has to declare each language.
   const oneUrlManyLanguages = /class="langsec"/.test(html);
-  const missing = oneUrlManyLanguages ? [] : LANGS.filter((l) => !alts.includes(l));
+  // A page that declares its own alternate set (data-alt-langs) is checked against that
+  // set: the Turkish blog has no Arabic or English version, and declaring one would be a
+  // lie a search engine acts on.
+  const declared = (html.match(/data-alt-langs="([a-z,-]+)"/) || [])[1];
+  const want = declared ? declared.split(',') : LANGS;
+  const missing = oneUrlManyLanguages ? [] : want.filter((l) => !alts.includes(l));
   if (missing.length) problems.push({ url, problem: `hreflang missing ${missing.join(',')}` });
 
   // A tag that is never closed swallows whatever follows it. An unterminated
