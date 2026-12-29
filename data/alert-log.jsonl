@@ -163,3 +163,8 @@
 {"at":"2026-12-29T06:58:37.236Z","key":"fail:52462455110:site-only","subject":"Oferta: run 52462455110 attempt 1 failed at site-only","to":"ahmedinistanbul@gmail.com","result":"sent","run_id":"52462455110","run_attempt":"1","step":"site-only","reason":"the site-only run stopped before the pipeline recorded its own failure; the failing step is named in the run log"}
 {"at":"2026-12-29T07:16:37.170Z","key":"stuck:52457810147","subject":"Oferta: the pipeline run has been going 100 minutes","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-29T07:24:27.066Z","key":"slot:2026-12-29:morning","subject":"pipeline: the 2026-12-29 morning scheduled run did not finish green","result":"sent"}
+{"at":"2026-12-29T07:38:56.072Z","key":"late:vatan:2026-12-29","subject":"Oferta: vatan read at 04:39 UTC, not ingested","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-29T07:38:56.189Z","key":"late:hakmarexpress:2026-12-29","subject":"Oferta: hakmarexpress read at 04:18 UTC, not ingested","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-29T07:38:56.310Z","key":"missing:cagri:2026-12-29","subject":"Oferta: cagri has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-29T07:38:56.422Z","key":"late:avon:2026-12-29","subject":"Oferta: avon read at 07:19 UTC, not ingested","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-29T07:38:56.541Z","key":"missing:yvesrocher:2026-12-29","subject":"Oferta: yvesrocher has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
