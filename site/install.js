@@ -91,7 +91,12 @@
   window.addEventListener('appinstalled', function () { dismiss(); hide(); });
 
   var box = null;
-  function hide() { if (box && box.parentNode) box.parentNode.removeChild(box); box = null; }
+  function hide() {
+    if (box && box.parentNode) box.parentNode.removeChild(box);
+    box = null;
+    document.documentElement.classList.remove('install-open');
+    document.documentElement.style.removeProperty('--installbar-h');
+  }
 
   function show(mode) {
     if (!phone() || installed() || dismissed() || webview() || box || !ready || !engaged) return;
@@ -110,7 +115,12 @@
         + '.av-install-text b{font-size:13.5px;line-height:1.25;font-weight:700}'
         + '.av-install-text span{font-size:11.5px;line-height:1.3;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
         + '.av-install-go{flex:none;border:0;border-radius:999px;padding:7px 12px;background:var(--lime,#c8f169);color:#0d3326;font-weight:700;font-size:12.5px}'
-        + '.av-install-x{flex:none;background:transparent;border:0;color:#fff;opacity:.7;font-size:19px;line-height:1;padding:2px 6px}';
+        + '.av-install-x{flex:none;background:transparent;border:0;color:#fff;opacity:.7;font-size:19px;line-height:1;padding:2px 6px}'
+        // The bar is fixed, so without this the last card on the page sits under it and
+        // cannot be scrolled clear - measured on 29 Dec: two cards sat under a 61px bar.
+        // The cookie bar reserves its own height the same way (--cookiebar-h).
+        + 'html.install-open body{padding-bottom:calc(var(--cookiebar-h,0px) + var(--installbar-h,0px))}'
+        + 'html.install-open .rubi-fab,html.install-open .listbar{bottom:calc(var(--cookiebar-h,0px) + var(--installbar-h,0px) + 16px)}';
       document.head.appendChild(st);
     }
     box = document.createElement('div');
@@ -123,6 +133,8 @@
       (mode === 'chromium' ? t.body : t.ios) + '</span></div>' + action +
       '<button type="button" class="av-install-x" aria-label="' + t.close + '">\u00d7</button>';
     document.body.appendChild(box);
+    document.documentElement.classList.add('install-open');
+    document.documentElement.style.setProperty('--installbar-h', box.offsetHeight + 'px');
     box.querySelector('.av-install-x').addEventListener('click', function () { dismiss(); hide(); });
     var go = box.querySelector('.av-install-go');
     if (go) go.addEventListener('click', function () {

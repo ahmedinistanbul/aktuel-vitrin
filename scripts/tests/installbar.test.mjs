@@ -28,6 +28,12 @@ check('the bar spans the width', /\.av-install\{position:fixed;inset-inline:0;/.
 check('and it is not a rounded floating card', /\.av-install\{[^}]*border-radius:16px/.test(src), false);
 check('it sits on top of the cookie bar height', /bottom:var\(--cookiebar-h,0px\)/.test(src), true);
 check('it carries an app mark so it is not mistaken for the cookie bar', /av-install-ic/.test(src), true);
+check('the page reserves the bar height so no card sits under it',
+  /html\.install-open body\{padding-bottom:calc\(var\(--cookiebar-h,0px\) \+ var\(--installbar-h,0px\)\)\}/.test(src), true);
+check('and the floating pill moves above it',
+  /html\.install-open \.rubi-fab,html\.install-open \.listbar\{bottom:calc\(var\(--cookiebar-h,0px\) \+ var\(--installbar-h,0px\) \+ 16px\)\}/.test(src), true);
+check('the height is measured when it appears', /setProperty\('--installbar-h'/.test(src), true);
+check('and released when it goes', /removeProperty\('--installbar-h'\)/.test(src), true);
 check('dismissing is still forever', /localStorage\.setItem\(KEY, '1'\)/.test(src), true);
 
 console.log(`${pass} passed, 0 failed`);
