@@ -236,6 +236,11 @@ jobs:
       - name: Each row's own end date
         run: node scripts/tests/rowvalid.test.mjs
 
+      # A pass writes only its own directory: the five files outside dist are written by
+      # the pass that cleans it, so the passes can run at the same time.
+      - name: One writer for the shared files
+        run: node scripts/tests/sharedwrites.test.mjs
+
       # A catalogue that ended and was not replaced says how many rows ended and when the
       # next one is expected.
       - name: When a catalogue ended

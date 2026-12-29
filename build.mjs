@@ -606,6 +606,18 @@ console.log(`images: ${imageUpgraded} offers now point at the chain's largest fi
   console.log(`images: ${small} offers are on chains that publish nothing wider than 500px ${JSON.stringify(byStore)}`);
 }
 
+// The pass that cleans dist is the pass that owns the files outside it. The five language
+// passes are meant to run at the same time one day, each writing only its own directory:
+// dist/<lang>/ is private to a pass, but data/published.json, data/dedupe-last.json, the
+// compare maps and the picture report are not, and five passes writing them is five
+// writers racing over one file. CLEAN is the marker the pipeline already sets on the
+// first pass and clears on the rest (pass('ar') then CLEAN:'0' for en, tr, ru and the
+// sitemap), so it decides who writes them: one pass per run, and a single-pass build
+// (which is always clean) still writes them all.
+const ONLY = (process.env.PAGES || 'ar,en,tr').split(',');
+const CLEAN = process.env.CLEAN !== '0';
+const OWNS_SHARED = CLEAN;
+
 // One product under two product codes is one card, not two. The rule and its guards
 // live in scripts/ingest/dedupe.mjs; here it is applied to the catalogue the site is
 // built from, so the pages, dist/data/offers.json and data/published.json all show
@@ -624,7 +636,7 @@ data.offers = DEDUPE.offers;
     by_store: DEDUPE.byStore,
     rows: DEDUPE.removed,
   };
-  writeFileSync('data/dedupe-last.json', JSON.stringify(record, null, 1));
+  if (OWNS_SHARED) writeFileSync('data/dedupe-last.json', JSON.stringify(record, null, 1));
   // The build runs once per language; one line per pipeline run is enough, and the
   // first pass is the one that writes it.
   const firstPass = (process.env.PAGES || 'ar,en,tr').split(',')[0] === 'ar';
@@ -690,8 +702,6 @@ const BLOG = (() => {
     return (Array.isArray(j.posts) ? j.posts : []).filter((x) => x && x.slug && x.title).sort((x, y) => String(y.date).localeCompare(String(x.date)));
   } catch (e) { console.error('data/blog.json could not be read (' + e.message + '): the blog will be empty'); return []; }
 })();
-const ONLY = (process.env.PAGES || 'ar,en,tr').split(',');
-const CLEAN = process.env.CLEAN !== '0';
 const MONTHS = {
   ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
   en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
@@ -3798,10 +3808,10 @@ console.log(`compare: ${COMPARE_BY_SLUG.size} groups sold by two or more chains 
   const built = buildCompareRedirects({ prev, map, live, offers: offerStore, stores: liveStores });
   const keys = Object.keys(built.map);
   const kept = keys.length > 400 ? Object.fromEntries(keys.slice(keys.length - 400).map((k) => [k, built.map[k]])) : built.map;
-  writeFileSync('data/compare-redirects.json', JSON.stringify(kept, null, 0));
+  if (OWNS_SHARED) writeFileSync('data/compare-redirects.json', JSON.stringify(kept, null, 0));
   const nowKeys = {};
   for (const c of COMPARE_BY_SLUG.values()) nowKeys[c.slug] = { ids: c.offers.map((o) => o.id), stores: [...c.stores] };
-  writeFileSync('data/compare-keys.json', JSON.stringify(nowKeys, null, 0));
+  if (OWNS_SHARED) writeFileSync('data/compare-keys.json', JSON.stringify(nowKeys, null, 0));
   COMPARE_REDIRECTS = kept;
   console.log(`compare redirects: ${built.seen} old group address(es) seen, ${built.added} new pair(s) made, ${Object.keys(kept).length} answered, ${built.refused.length} refused`);
   for (const r of built.refused.slice(0, 20)) console.log(`  refused /compare/${r.slug}/ - ${r.why}`);
@@ -4118,7 +4128,7 @@ const sources = (data.sources || []).map((s) => {
 for (const store of Object.keys(countsByStore)) {
   if (!sources.some((s) => s.store === store)) sources.push({ store, status: 'ok', offers: countsByStore[store] });
 }
-writeFileSync('data/published.json', JSON.stringify({
+if (OWNS_SHARED) writeFileSync('data/published.json', JSON.stringify({
   // The build stamp, not the catalogue's: /api/meta.json is written from this file, and
   // it lagged two hours behind the pages it described (02:55 in meta, 05:04 on the page).
   generated_at: BUILT_AT,
@@ -5505,7 +5515,7 @@ const THUMBS = await (async () => {
         .map(([store, v]) => ({ store, tried: v.tried, failed: v.failed, pct: Math.round((v.failed / v.tried) * 100) }));
       for (const b of bad) console.log(`pictures DEGRADED: ${b.store} ${b.failed} of ${b.tried} failed (${b.pct}%) - the cards keep the chain's own URL`);
       if (res.stats.failures && res.stats.failures.length) {
-        writeFileSync('data/picture-report.json', JSON.stringify({
+        if (OWNS_SHARED) writeFileSync('data/picture-report.json', JSON.stringify({
           at: new Date().toISOString(),
           tried: res.stats.attempted, ok: res.stats.ok, failed: res.stats.failed,
           codes: res.stats.codes || {}, degraded: bad,
