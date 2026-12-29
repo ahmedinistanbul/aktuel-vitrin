@@ -174,3 +174,8 @@
 {"at":"2026-12-29T10:51:43.796Z","key":"late:avon:2026-12-29","subject":"Oferta: avon read at 07:19 UTC, not ingested","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-29T10:51:43.830Z","key":"missing:yvesrocher:2026-12-29","subject":"Oferta: yvesrocher has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-29T10:51:43.860Z","key":"late:vestel:2026-12-29","subject":"Oferta: vestel read at 23:47 UTC, not ingested","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-29T16:37:19.920Z","key":"late:hakmarexpress:2026-12-29","subject":"Oferta: hakmarexpress read at 04:18 UTC, not ingested","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-29T16:37:20.008Z","key":"missing:cagri:2026-12-29","subject":"Oferta: cagri has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-29T16:37:20.077Z","key":"late:avon:2026-12-29","subject":"Oferta: avon read at 07:19 UTC, not ingested","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-29T16:37:20.148Z","key":"missing:yvesrocher:2026-12-29","subject":"Oferta: yvesrocher has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-29T16:37:20.213Z","key":"late:vestel:2026-12-29","subject":"Oferta: vestel read at 23:47 UTC, not ingested","to":"ahmedinistanbul@gmail.com","result":"sent"}
