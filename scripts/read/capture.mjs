@@ -10,15 +10,19 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { parseCarrefoursa } from './parse-carrefoursa.mjs';
 import { parseVatan } from './parse-vatan.mjs';
+import { mergeRows } from './mergeRead.mjs';
 
 const args = process.argv.slice(2);
 const arg = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
 const chain = arg('chain');
 const htmlPath = arg('html');
 const rowsPath = arg('rows');
+// A chain whose listing is two pages needs the second one merged into the file the first
+// one wrote, or the chain publishes the half that has no comparison prices.
+const mergePath = arg('merge-rows');
 const readAt = new Date(arg('read-at', new Date().toISOString())).toISOString();
-if (!chain || (!htmlPath && !rowsPath)) {
-  console.error('usage: node scripts/read/capture.mjs --chain <carrefoursa> (--html FILE | --rows FILE) [--read-at ISO]');
+if (!chain || (!htmlPath && !rowsPath && !mergePath)) {
+  console.error('usage: node scripts/read/capture.mjs --chain <carrefoursa> (--html FILE | --rows FILE | --merge-rows FILE) [--read-at ISO]');
   process.exit(2);
 }
 
@@ -38,6 +42,39 @@ const CATALOGS = {
   teknosa: 'Tekno Fırsat',
   vatan: 'Kampanyalar',
 };
+// Merge mode: a second page of the same chain's listing, folded into the file the first
+// page already wrote. Nothing is re-parsed and no row is invented; the rules live in
+// mergeRead.mjs and are tested in scripts/tests/readmerge.test.mjs.
+if (mergePath) {
+  const target = `data/${chain}.json`;
+  let prev;
+  try { prev = JSON.parse(readFileSync(target, 'utf8')); } catch (e) {
+    console.error(`refusing to merge into ${target}: the file is missing or unreadable, and a merge is not a first read`);
+    process.exit(4);
+  }
+  const rawMerge = JSON.parse(readFileSync(mergePath, 'utf8'));
+  const incoming = Array.isArray(rawMerge) ? rawMerge : (rawMerge.items || []);
+  const stringPrices = incoming.map((i, n) => ({ n, v: i && i.price })).filter((x) => typeof x.v === 'string');
+  if (stringPrices.length) {
+    console.error(`refusing to merge into ${target}: ${stringPrices.length} of ${incoming.length} rows carry the price as text, which is ambiguous ("15.999" is 15999 or 15.999). Convert them to numbers in the reader.`);
+    for (const x of stringPrices.slice(0, 5)) console.error(`  row ${x.n}: ${JSON.stringify(x.v)}`);
+    process.exit(3);
+  }
+  const m = mergeRows({ rows: incoming, into: prev.items || [], readAt, sourceUrl: arg('source-url', null) });
+  const doc = {
+    ...prev,
+    read_at: readAt,
+    count: m.items.length,
+    items: m.items,
+    merged: { source_url: m.sourceUrl, read_at: readAt, rows_read: incoming.length, added: m.added, matched: m.matched, repriced: m.repriced, with_old_price: m.oldPrices },
+  };
+  mkdirSync('data', { recursive: true });
+  writeFileSync(target, JSON.stringify(doc, null, 1) + '\n');
+  console.log(`${chain}: merged ${incoming.length} rows into ${target} - ${m.added} new, ${m.matched} already there (${m.repriced} repriced), ${m.oldPrices} of ${m.items.length} now carry the price they are reduced from`);
+  if (m.dropped.length) console.log(`${chain}: ${m.dropped.length} merged row(s) dropped for having no title or no positive price`);
+  process.exit(0);
+}
+
 let items = [];
 let cards = null;
 let unpriced = 0;

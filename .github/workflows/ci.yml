@@ -172,6 +172,12 @@ jobs:
       - name: A101 capture
         run: node scripts/tests/a101capture.test.mjs
 
+      # Vatan's listing is two pages and only one of them prints the price each product
+      # is reduced from. A capture that takes one page publishes reference prices with no
+      # discount, and the chain's gate blocks it - which is what happened on 29 Dec.
+      - name: Reading a chain's second page into its file
+        run: node scripts/tests/readmerge.test.mjs
+
       - name: Run history tests
         run: node scripts/tests/runs.test.mjs
 
