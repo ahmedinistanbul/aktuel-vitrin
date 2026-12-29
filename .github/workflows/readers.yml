@@ -79,6 +79,36 @@ jobs:
           print(f"hakmarexpress: read_at {d.get('read_at')} rows {d.get('count')}")
           PY
 
+      # The two manufacturers answer a plain HTTP request, so they need no browser and
+      # belong on this box with the flyer reader. Both were read by hand every morning
+      # until 29 Dec, and on 30 Dec the freshness gate failed a run because vestel's file
+      # was 47.8 hours old: the gate was right, and nothing was scheduled to move it.
+      # Their rows carry the maker's own list price from each product page's JSON-LD, and
+      # the catalogue reference is the product sitemap.
+      - name: Vestel product reader
+        id: vestel
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 scripts/read/vestel.py 2>&1 | tail -20
+          python3 - <<'PY'
+          import json
+          d = json.load(open('data/vestel.json'))
+          print(f"vestel: read_at {d.get('read_at')} rows {d.get('count')}")
+          PY
+
+      - name: Arcelik product reader
+        id: arcelik
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 scripts/read/arcelik.py 2>&1 | tail -20
+          python3 - <<'PY'
+          import json
+          d = json.load(open('data/arcelik.json'))
+          print(f"arcelik: read_at {d.get('read_at')} rows {d.get('count')}")
+          PY
+
       # The state of every file-fed chain, read from the files themselves, so a reader
       # that has stopped is named on the day it stops instead of a week later.
       - name: Reader freshness
@@ -132,39 +162,85 @@ jobs:
       # committing that would have taken 75 products off the site at the next merge. A
       # partial read that loses more than a tenth of the rows already published is not
       # committed; it is printed with its numbers and left for a person to look at.
+      # A read that loses rows it should have found is not committed: on 26 Dec the
+      # scheduled hakmar run published 133 rows where the same reader on a laptop
+      # published 208, and committing that would have taken 75 products off the site.
+      #
+      # But the rule as first written compared the new count with the published count and
+      # nothing else, and it deadlocked at every catalogue boundary: hakmar's flyers end
+      # on 29 and 30 Dec, so on 30 Dec the honest read carried 104 rows where 208 had been
+      # published, the check refused it, the file kept a read from the 28th, and the
+      # freshness gate failed every pipeline run from then on. Two gates, each correct
+      # alone, holding each other shut while the site sold expired flyers.
+      #
+      # So the comparison is now against what the previous read still had on sale: the
+      # rows whose own catalogue window has not ended. A read may shrink when the
+      # catalogue it replaces has expired; it may not shrink while the old catalogue is
+      # still running. A file with no per-catalogue record (the manufacturers) is
+      # compared against its own committed count, as before.
       - name: Check the read before committing it
         id: check
         run: |
           python3 - <<'PY'
-          import json, subprocess, sys
-          new = json.load(open('data/hakmarexpress.json'))
-          count = int(new.get('count') or 0)
-          partial = new.get('partial') is True
-          try:
-              old = json.loads(subprocess.check_output(['git', 'show', 'HEAD:data/hakmarexpress.json']))
-              before = int(old.get('count') or 0)
-          except Exception:
-              before = 0
-          print(f"read {count} rows (before {before}), partial={partial}")
-          drop = before and count < before * 0.9
-          if partial and drop:
-              print(f"::warning title=reader disagreement::hakmar read {count} rows where {before} were published, and marks the read partial - not committing")
-              print('skip=1', file=open('/tmp/readskip', 'w'))
+          import json, subprocess, datetime
+          accepted = []
+          def committed(path):
+              try:
+                  return json.loads(subprocess.check_output(['git', 'show', f'HEAD:{path}']))
+              except Exception:
+                  return None
+          def on_sale_then(old):
+              # Rows of the previous read whose own catalogue window had not ended.
+              cats = ((old or {}).get('stats') or {}).get('catalogues') or []
+              if not cats:
+                  return int((old or {}).get('count') or 0)
+              now = datetime.datetime.now(datetime.timezone.utc)
+              alive = 0
+              for c in cats:
+                  try:
+                      end = datetime.datetime.fromisoformat(c.get('ended'))
+                  except Exception:
+                      alive += int(c.get('published') or 0)
+                      continue
+                  if end > now:
+                      alive += int(c.get('published') or 0)
+              return alive
+          for chain in ('hakmarexpress', 'vestel', 'arcelik'):
+              path = f'data/{chain}.json'
+              new = json.load(open(path))
+              count = int(new.get('count') or 0)
+              partial = new.get('partial') is True
+              base = on_sale_then(committed(path))
+              if partial and base and count < base * 0.9:
+                  print(f"::warning title=reader disagreement::{chain} read {count} rows where {base} were still on sale, and marks the read partial - not committing")
+                  continue
+              accepted.append((chain, count))
+              print(f"{chain}: read {count} rows (was {base} on sale), partial={partial} - committing")
+          with open('/tmp/accepted', 'w') as f:
+              for chain, count in accepted:
+                  f.write(f'{chain} {count}\n')
           PY
-          if [ -f /tmp/readskip ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+          echo "chains=$(cut -d' ' -f1 /tmp/accepted | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
+          echo "summary=$(awk '{printf "%s%s %s", sep, $1, $2; sep=", "}' /tmp/accepted)" >> "$GITHUB_OUTPUT"
 
       - name: Commit the reads
-        if: steps.check.outputs.skip != '1'
+        if: steps.check.outputs.chains != ''
         run: |
-          if git diff --quiet -- data/hakmarexpress.json data/hakmarexpress-images.json; then
+          FILES=""
+          for c in ${{ steps.check.outputs.chains }}; do
+            case "$c" in
+              hakmarexpress) FILES="$FILES data/hakmarexpress.json data/hakmarexpress-images.json" ;;
+              *) FILES="$FILES data/$c.json" ;;
+            esac
+          done
+          if git diff --quiet -- $FILES; then
             echo "no reader changed its file"
             exit 0
           fi
           git config user.name "aktuel-vitrin readers"
           git config user.email "readers@aktuel-vitrin.pages.dev"
-          git add data/hakmarexpress.json data/hakmarexpress-images.json
-          ROWS=$(python3 -c 'import json;print(json.load(open("data/hakmarexpress.json")).get("count"))')
-          git commit -q -m "read $(date -u +%Y-%m-%d): hakmar express $ROWS published"
+          for f in $FILES; do [ -f "$f" ] && git add "$f"; done
+          git commit -q -m "read $(date -u +%Y-%m-%d): ${{ steps.check.outputs.summary }}"
           for i in 1 2 3; do
             git pull --rebase --autostash origin main && git push && exit 0
             sleep 5
