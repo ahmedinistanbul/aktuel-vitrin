@@ -6828,6 +6828,9 @@ try {
     // "kagit" is a material - the same reason "paper" was blocked in the first pass.
     'roll', 'rulo', 'gunes', 'yuzey', 'tat', 'alici', 'premium', 'taze', 'kilitli',
     'sebzeli', 'bahce', 'ucu', 'soganli', 'antibakteriyel', 'frozen', 'kagit',
+    // And the ones the widened membership below would otherwise let back in: a head noun
+    // that is a shelf name but describes the product rather than being it.
+    'cesitleri', 'klasik', 'sade', 'meyveli', 'cam', 'set', 'bakim',
   ]);
   const headWordOf = (title) => {
     const toks = FOLD(title).split(' ').filter((t) => t && !NUMERIC.test(t) && !SIZE_GLUED.test(t) && !MULTIPACK.test(t) && !SHORT_HEAD_STOP.has(t) && !COLOURS.has(t));
@@ -6974,6 +6977,20 @@ try {
     for (const [id, row] of rows) {
       const h = headWordOf(titleOf.get(id) || '');
       if (nameSet.has(h) || DEVICE_HEADS.has(h)) shelfRows.set(id, row);
+    }
+    // Widened membership: an offer whose head noun is one of the group's own names joins
+    // the shelf even when its category sits outside the shelf's, because the head noun is
+    // the product and the category agreement was only ever a way to guess at it. Measured
+    // on the 29 Dec catalogue, the ceiling for this is 2,144 offers across 357 names, and
+    // the descriptive heads above are what keep it from being a catch-all. The shelf's
+    // identity is unchanged: only a group that already passed the head test reaches here.
+    for (const k of nameSet) {
+      if (ATTRIBUTE_NAMES.has(k)) continue;
+      const e = wordIndex.get(k) || shortLookup(k);
+      if (!e) continue;
+      for (const row of e.top) {
+        if (headWordOf(titleOf.get(row[0]) || '') === k) shelfRows.set(row[0], row);
+      }
     }
     const nameHeads = [...nameSet].filter((w) => !w.includes(' ')).reduce((best, w) => Math.max(best, headsAsProduct(w)), 0);
     // The head rule can find nothing for a real product: "Marul Gobek", "Brokoli Demet",
