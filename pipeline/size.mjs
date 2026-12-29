@@ -17,15 +17,11 @@ const NUM = (s) => {
 // 839,980 TL per 100g, a 114,999 TL phone at 2,299,980. The unit field is still
 // preferred when it states a real weight; it is ignored when its number is the
 // network generation or the storage size the title already carries.
-export function echoesTitle(grams, title) {
-  if (grams == null) return false;
-  const t = String(title || '').toLowerCase();
-  const net = t.match(/\b([345])g\b/);
-  if (net && Number(net[1]) === grams) return true;
-  const stor = t.match(/\b(\d+)\s?(gb|tb)\b/);
-  if (stor && Number(stor[1]) === grams) return true;
-  return false;
-}
+// The definition lives in functions/_shared/sizeecho.mjs and is imported by the edge
+// renderer too, so the two cannot drift: this file re-exports it rather than keeping a
+// second copy that looks the same today and stops matching in a month.
+export { echoesTitle, statesSize, unitParts } from '../functions/_shared/sizeecho.mjs';
+import { echoesTitle } from '../functions/_shared/sizeecho.mjs';
 
 export function parseSize(title, unit) {
   // The merchant's own unit field wins over a guess from the title: it is the

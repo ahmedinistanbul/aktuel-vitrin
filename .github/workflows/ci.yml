@@ -184,6 +184,12 @@ jobs:
       - name: The site-only wait and what running out of it means
         run: node scripts/tests/siteonlywait.test.mjs
 
+      # The edge printed "400 g (400 g)" on 8,060 rows because its copy of the rule only
+      # caught the 5G/8GB echo. One definition now lives in functions/_shared/sizeecho.mjs
+      # and both sides import it; this test proves the imports and runs twenty real rows.
+      - name: The size the title already states
+        run: node scripts/tests/statesSize.test.mjs
+
       # CarrefourSA had no test in either gate: its fixture was recorded on 26 Dec,
       # before the reader was rewritten for the chain's rendered page, so it parsed 0
       # cards and every assertion failed for a reason that said nothing about the

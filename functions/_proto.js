@@ -79,19 +79,17 @@ const sizeLabel = (lang, text) => {
 // stopped writing that echo into size_text on 28 Dec, but this page rebuilt the text
 // from `unit` when size_text was empty - so the fix reached the data and not the page,
 // and vatan-156552 still read "... 12/512 Gb (5 g)" in its description and its facts.
-// Same rule as echoesTitle in pipeline/size.mjs, which this bundle cannot import;
-// sizeecho.test.mjs fails if the two ever disagree.
+// The rule is not written here: functions/_shared/sizeecho.mjs holds it and the pipeline
+// imports the same file, so a change lands on both sides or on neither. This bundle used to
+// carry its own narrow copy that only caught the 5G/8GB echo, and every other duplicate
+// reached the page: 8,060 rows measured on 29 Dec 2026.
+import { echoesTitle as echoRule, statesSize } from './_shared/sizeecho.mjs';
 const echoesTitle = (unit, title) => {
-  const m = String(unit == null ? '' : unit).match(/^(\d{1,3})\s*g$/i);
-  if (!m) return false;
-  const n = Number(m[1]);
-  const t = String(title || '').toLowerCase();
-  const net = t.match(/\b([345])g\b/);
-  if (net && Number(net[1]) === n) return true;
-  const stor = t.match(/\b(\d+)\s?(gb|tb)\b/);
-  return Boolean(stor && Number(stor[1]) === n);
+  const m = String(unit == null ? '' : unit).match(/^(\d+(?:[.,]\d+)?)\s*g$/i);
+  return m ? echoRule(Number(m[1].replace(',', '.')), title) : false;
 };
 export const unitEchoesTitle = echoesTitle;
+export { statesSize };
 
 const unitLabel = (lang, unit) => {
   const u = String(unit == null ? '' : unit).trim();
@@ -314,7 +312,7 @@ function sentence(o, lang, storeName, catLine, catName) {
   // open its description with an Arabic phrase. English is the honest second choice.
   const cat = (catLine && catLine[lang]) || (catName && catName[lang]) || (catLine && catLine.en) || (catName && catName.en) || (catLine && catLine.ar) || '';
   const brand = o.brand ? (lang === 'tr' ? `${o.brand} ` : lang === 'ar' ? `من ${o.brand} ` : lang === 'ru' ? `от ${o.brand} ` : lang === 'de' ? `von ${o.brand} ` : lang === 'fr' ? `de ${o.brand} ` : lang === 'es' ? `de ${o.brand} ` : lang === 'ur' ? `${o.brand} کی طرف سے ` : lang === 'fa' ? `از ${o.brand} ` : `by ${o.brand} `) : '';
-  const unit = o.unit && !echoesTitle(o.unit, o.title) ? ` (${sizeLabel(lang, o.unit)})` : '';
+  const unit = o.unit && !statesSize(o.unit, o.title) ? ` (${sizeLabel(lang, o.unit)})` : '';
   const price = money(o.price);
   const was = o.old_price ? (lang === 'ar' ? ` بدل ${money(o.old_price)}` : lang === 'tr' ? `, eski fiyat ${money(o.old_price)}` : lang === 'ru' ? ` вместо ${money(o.old_price)}` : lang === 'de' ? `, statt ${money(o.old_price)}` : lang === 'fr' ? `, au lieu de ${money(o.old_price)}` : lang === 'es' ? `, antes ${money(o.old_price)}` : lang === 'ur' ? `، پہلے ${money(o.old_price)}` : lang === 'fa' ? ` به‌جای ${money(o.old_price)}` : `, down from ${money(o.old_price)}`) : '';
   if (lang === 'ar') return `${cat}: ${o.title}${unit} ${brand}معروض في ${storeName} بسعر ${price}${was}${when}.`;
