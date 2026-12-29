@@ -190,3 +190,6 @@
 {"at":"2026-12-29T21:21:04.572Z","key":"missing:happy:2026-12-30","subject":"Oferta: Happy Center has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-29T21:21:04.610Z","key":"missing:watsons:2026-12-30","subject":"Oferta: watsons has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-29T21:21:04.651Z","key":"missing:teknosa:2026-12-30","subject":"Oferta: teknosa has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-29T23:01:53.745Z","key":"drop:bim","subject":"Oferta: BİM dropped 45% (231 -> 126)","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-29T23:01:53.879Z","key":"stale:hakmarexpress:2026-12-28","subject":"Oferta: hakmarexpress prices are stale (2026-12-28 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-29T23:01:54.016Z","key":"stale:vestel:2026-12-28","subject":"Oferta: vestel prices are stale (2026-12-28 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
