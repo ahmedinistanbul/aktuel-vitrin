@@ -38,12 +38,18 @@ class Throttled extends Error {}
 // new one shows up in the log instead of becoming a silent 'adet'.
 const UNKNOWN_UNITS = {};
 
+// Rounding to two decimals, at module scope: feedUnitPrice and perPieceFromCount both use
+// it, and it used to live inside feedUnitPrice only, so perPieceFromCount threw
+// "round2 is not defined" the first time a multi-piece row reached it. Measured 29 Dec
+// 2026: that error stopped every Çağrı read for 42 hours, and a stale chain is what
+// turned the pipeline's freshness gate red on run 52553163071.
+const round2 = (n) => Math.round(n * 100) / 100;
+
 // The unit price a row publishes, from the two numbers the feed sends and nothing else.
 // Published as printed; hidden when the feed's number is above the pack price (that is
 // not a unit price); nothing when the feed sends no number, because this API carries no
 // pack count and a divisor guessed from the title is arithmetic of ours, not theirs.
 export function feedUnitPrice({ per, price, feedPer, unknown = () => {} }) {
-  const round2 = (n) => Math.round(n * 100) / 100;
   // The labels this feed sends, read from the API on 26 Dec. 'Litre' used to fall through
   // to 'adet', which is the 1,092 rows whose number was per litre and whose label said
   // per piece; '100g' and '100ml' fell through to nothing at all.
