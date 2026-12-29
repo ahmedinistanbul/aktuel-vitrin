@@ -39,11 +39,12 @@ jobs:
     # deploy still to come, so #108 published nothing and its record says "failure" for a
     # build that had already printed "built 7690 pages". The pipeline allows 100 for the
     # same build; this job now allows the same, and the phase timers still name what grew.
-    # The wait cap above is 95 minutes and the build that follows it takes 15 to 20, so a
-    # 100-minute job ended a run that was working exactly as designed: measured on 29 Dec,
-    # site-only 52476333927 waited 95 minutes for pipeline 52476276554 and was cancelled
-    # three minutes into its own build. The two numbers have to fit inside each other.
-    timeout-minutes: 160
+    # The wait cap is 95 minutes and the build that follows it took 66 and 43 minutes in
+    # the two measured runs, so a 100-minute job ended a run working exactly as designed:
+    # site-only 52476333927 waited 95 minutes and was cancelled three minutes into its
+    # build. The budget in scripts/workflowbudget.mjs is the sum of its parts and the test
+    # fails if this number drops below it.
+    timeout-minutes: 200
     steps:
       # main as it is when this job starts, not the ref the dispatch happened to name.
       # A dispatch is a request to publish the site, and the site is main: between the
