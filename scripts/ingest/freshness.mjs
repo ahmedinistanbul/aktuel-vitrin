@@ -1,13 +1,22 @@
 // Read age against each chain's own cadence.
 //
 // The site's promise is that a price was read when the page says it was read. A
-// chain that has missed more than one of its own publication days is stale: its
-// prices are still shown, because a frozen site helps nobody, but they are marked
-// and they are recorded as degraded.
+// chain whose read is older than the pipeline's own limit (1.5x its schedule) is
+// stale: its prices are still shown, because a frozen site helps nobody, but they
+// are marked and they are recorded as degraded.
+//
+// One threshold, not three. Until 29 Dec this file called a chain stale only after
+// it had missed two whole publication days, while the freshness gate failed a run at
+// 1.5x the schedule and the product card drew its own 48-hour bar. On that day cagri
+// sat at 46 hours - two cycles late, seven failed reads - with `stale: false` in the
+// public status feed, because 28 Dec to 29 Dec is a single missed day. The gate is the
+// promise the pipeline makes, so the flag is computed from the gate's own limit now,
+// and missed_cycles stays as the display figure it always was.
 //
 // The only inputs are the chain's configured days and the last successful read in
 // data/state/<chain>.json. Nothing here estimates a price or invents a date.
 import { readFileSync, readdirSync } from 'node:fs';
+import { cadenceHours, LIMIT } from '../freshness-gate.mjs';
 
 const DAY_MS = 86400000;
 export const iso = (v) => String(v || '').slice(0, 10);
@@ -100,9 +109,12 @@ export function chainFreshness({ chains, stateOf, todayIso, override }) {
     const neverRead = !lastReadDate;
     const judged = days.length > 0;
     const missedCycles = !judged || neverRead ? null : cyclesBetween(days, lastReadDate, todayIso);
-    // More than one missed cycle is stale. One missed day can be a late run or a
-    // chain that published nothing; two in a row is a read that did not happen.
-    const stale = !judged ? false : neverRead ? true : missedCycles >= 2;
+    // The pipeline's own limit, not a second opinion: a chain is stale exactly when the
+    // freshness gate would call it overdue. cadenceHours() falls back to a weekly
+    // cadence for a store with no configured days, which is how the gate judges it too.
+    const limitHours = cadenceHours(days) * LIMIT;
+    const ageHours = lastReadAt ? (Date.now() - new Date(lastReadAt).getTime()) / 3600000 : null;
+    const stale = neverRead ? true : ageHours === null || Number.isNaN(ageHours) ? false : ageHours > limitHours;
     out.push({
       chain: id,
       days,
@@ -112,6 +124,8 @@ export function chainFreshness({ chains, stateOf, todayIso, override }) {
       missed_cycles: missedCycles,
       never_read: neverRead,
       stale,
+      limit_hours: limitHours,
+      age_hours: ageHours === null || Number.isNaN(ageHours) ? null : Math.round(ageHours * 10) / 10,
       cadence_unknown: !judged,
       forced: Boolean(forced),
       count: st.count || 0,
