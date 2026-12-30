@@ -261,6 +261,11 @@ jobs:
       - name: A paused chain reports nothing published
         run: node scripts/tests/pausedstatus.test.mjs
 
+      # The store summary block and the category header: two components that work on one
+      # template and were missing on another.
+      - name: The mobile chrome on store and category pages
+        run: node scripts/tests/mobilechrome.test.mjs
+
       # A catalogue that ended and was not replaced says how many rows ended and when the
       # next one is expected.
       - name: When a catalogue ended

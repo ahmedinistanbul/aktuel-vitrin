@@ -542,7 +542,7 @@ export async function protoCategory(request, env, slug, lang, pageNo, plain) {
     });
 
     const html = `<!doctype html>
-<html lang="${HTML_LANG[lang] || lang}" dir="${dir}" data-lang="${lang}" data-build="${esc(buildId)}" data-cat="${esc(slug)}" data-page="${page}">
+<html lang="${HTML_LANG[lang] || lang}" dir="${dir}" data-lang="${lang}" data-build="${esc(buildId)}" data-design="v2" data-cat="${esc(slug)}" data-page="${page}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

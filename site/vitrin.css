@@ -1280,3 +1280,18 @@ body:has(.nav.open) .rubi-fab{opacity:0;pointer-events:none}
 .card.is-hidden{display:none!important}
 .brandmore-wrap{display:flex;justify-content:center;padding:14px 0 6px}
 .brandmore{font:inherit;font-weight:800;padding:12px 22px;border-radius:999px;border:1px solid #DDE4DE;background:#fff;color:#103D2C;cursor:pointer}
+
+/* The store page's summary block: a schedule line, then the cheapest item in each aisle,
+   then the biggest drops. It had no rules at all - the markup carried h2.h2 and ul.seolist
+   and nothing styled them - so on a phone the three headings rendered as ordinary body
+   text with no weight and no spacing, running straight into the paragraphs and the list
+   items, which is the part of the page that looked broken. Measured on /tr/store/migros/
+   at 390 wide, 30 Dec. */
+.sseo{margin:20px 0 8px;display:grid;gap:6px}
+.sseo .h2{font-size:17px;font-weight:800;line-height:1.3;color:#103D2C;margin:16px 0 2px}
+.sseo p{margin:0 0 2px;line-height:1.55;color:#3b4a41}
+.sseo .seolist{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:0}
+.sseo .seolist li{padding:9px 0;border-bottom:1px solid #EDEFEC;line-height:1.5}
+.sseo .seolist li:last-child{border-bottom:0}
+.sseo .seolist a{color:inherit;text-decoration:none;font-weight:600}
+.sseo .seolist .muted{color:#6f675d;font-weight:500}
