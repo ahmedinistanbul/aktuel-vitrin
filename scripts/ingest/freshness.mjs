@@ -73,7 +73,7 @@ export function overrideMap(env = process.env) {
   return m;
 }
 
-export function chainFreshness({ chains, stateOf, todayIso, override, fileOf, holds = null }) {
+export function chainFreshness({ chains, stateOf, todayIso, override, fileOf, holds = null, rowsOf = null }) {
   const out = [];
   for (const [id, cfg] of Object.entries(chains || {})) {
     if (!cfg || cfg.enabled === false) continue;
@@ -125,7 +125,15 @@ export function chainFreshness({ chains, stateOf, todayIso, override, fileOf, ho
     const held = holds && holds.get(id);
     const heldApplies = Boolean(held && held.verdict && held.verdict.applies);
     const heldAt = heldApplies ? (held.hold.last_ok_at || held.hold.held_at || null) : null;
-    const lastReadAt = heldAt || (forced === 'never' ? null : forced ? forced + 'T00:00:00.000Z' : (fileFed ? (fileRead || stateRead) : (stateRead || fileRead)));
+    // The date on the prices, not the date on the read. Measured 30 Dec: macrocenter's
+    // state said it was read on 27 Dec and every one of the 943 rows it published was
+    // stamped 19 Dec, so the status called a chain with no new data since 19 Dec "57.6h
+    // old". A read that returns nothing new is not freshness, and the number that matters
+    // is the newest row the chain actually publishes. A quiet chain is not punished by
+    // this: if the read genuinely found unchanged prices it re-stamps the rows and the
+    // number follows them.
+    const rowRead = rowsOf ? rowsOf(id) : null;
+    const lastReadAt = heldAt || (forced === 'never' ? null : forced ? forced + 'T00:00:00.000Z' : (rowRead || (fileFed ? (fileRead || stateRead) : (stateRead || fileRead))));
     const lastReadDate = lastReadAt ? istDayOf(lastReadAt) : null;
     const expected = expectedReadDate(days, todayIso);
     const neverRead = !lastReadDate;
@@ -141,7 +149,7 @@ export function chainFreshness({ chains, stateOf, todayIso, override, fileOf, ho
       chain: id,
       days,
       last_read_at: lastReadAt,
-      read_source: fileFed && fileRead ? 'file' : (stateRead ? 'state' : (fileRead ? 'file' : null)),
+      read_source: rowRead ? 'rows' : (fileFed && fileRead ? 'file' : (stateRead ? 'state' : (fileRead ? 'file' : null))),
       last_read_date: lastReadDate,
       expected_read_date: expected,
       missed_cycles: missedCycles,
@@ -163,6 +171,24 @@ export function chainFreshness({ chains, stateOf, todayIso, override, fileOf, ho
     });
   }
   return out;
+}
+
+// The newest read stamp among the rows a chain publishes. Read once per call, not once per
+// chain: data/published.json is the largest file the pipeline writes.
+export function publishedRowDates(root = '.') {
+  const map = new Map();
+  let snap = null;
+  try { snap = JSON.parse(readFileSync(root + '/data/published.json', 'utf8')); } catch { return map; }
+  for (const o of (snap && Array.isArray(snap.offers) ? snap.offers : [])) {
+    if (!o || !o.store || !o.read_at) continue;
+    const t = Date.parse(o.read_at);
+    if (Number.isNaN(t)) continue;
+    const prev = map.get(o.store);
+    if (prev === undefined || t > prev) map.set(o.store, t);
+  }
+  const iso = new Map();
+  for (const [k, t] of map) iso.set(k, new Date(t).toISOString());
+  return iso;
 }
 
 export function freshnessFromDisk(root = '.') {
@@ -192,5 +218,6 @@ export function freshnessFromDisk(root = '.') {
   // verdict the pipeline and the build used.
   let holds = null;
   try { holds = holdsByStore({ chains, dropAllow: read(root + '/data/drop-allow.json', null), root }); } catch { holds = null; }
-  return chainFreshness({ chains, stateOf, todayIso, override: overrideMap(), fileOf, holds });
+  const rows = publishedRowDates(root);
+  return chainFreshness({ chains, stateOf, todayIso, override: overrideMap(), fileOf, holds, rowsOf: (id) => rows.get(id) || null });
 }
