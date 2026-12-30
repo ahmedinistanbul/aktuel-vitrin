@@ -77,3 +77,4 @@
 {"at":"2026-12-29T16:30:42.010Z","live":29496,"untraced_active":0,"untraced_paused":0,"carried":1118,"by_chain":{}}
 {"at":"2026-12-29T21:16:08.051Z","live":29496,"untraced_active":0,"untraced_paused":0,"carried":1116,"by_chain":{}}
 {"at":"2026-12-29T22:59:31.313Z","live":29496,"untraced_active":168,"untraced_paused":0,"carried":1123,"by_chain":{"flormar":1,"cagri":40,"decathlon":3,"karaca":64,"mediamarkt":10,"watsons":50}}
+{"at":"2026-12-30T04:47:54.397Z","live":29523,"untraced_active":66,"untraced_paused":0,"carried":1103,"by_chain":{"a101":17,"koctas":9,"yunus":40}}
