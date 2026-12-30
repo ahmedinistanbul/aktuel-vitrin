@@ -73,6 +73,29 @@ const row = (id, title, extra = {}) => ({ id, store: 'shop', title, price: 10, .
   ok(r.offers.length === 1 && r.carried.length === 0, 'an empty previous read carries nothing');
 }
 
+// 8. a carry is bounded in time: a row read longer ago than the chain's limit is not a
+//    row we missed, it is a row nobody has read. Measured 30 Dec 2026: 761 macrocenter
+//    rows carried from a 19 Dec read were still on the site eleven days later.
+{
+  const live = [row('a1', 'Süt 1 L')];
+  const previous = [row('a1', 'Süt 1 L'), row('old1', 'Yoğurt', { read_at: '2026-12-19T15:51:40Z' }), row('new1', 'Peynir', { read_at: '2026-12-29T05:00:00Z' })];
+  const r = carryPrevious({ live, previous, carriedLastCycle: [], today: '2026-12-30', maxAgeHours: 108, now: new Date('2026-12-30T09:00:00Z') });
+  ok(r.carried.length === 1 && r.carried[0].id === 'new1', 'a row inside the limit is carried: got ' + JSON.stringify(r.carried.map((o) => o.id)));
+  ok(r.tooOld.length === 1 && r.tooOld[0] === 'old1', 'a row past the limit is dropped by age');
+  ok(!r.offers.some((o) => o.id === 'old1'), 'the old row is not published');
+}
+
+// 8b. no limit given keeps the old one-cycle rule, and an undated row is never dropped
+//     for its age: a missing field must not lose a product
+{
+  const previous = [row('old1', 'Yoğurt', { read_at: '2026-12-01T00:00:00Z' }), row('und1', 'Ekmek')];
+  const r = carryPrevious({ live: [], previous, carriedLastCycle: [], today: '2026-12-30', maxAgeHours: 108, now: new Date('2026-12-30T09:00:00Z') });
+  ok(r.tooOld.length === 1, 'only the dated old row is dropped');
+  ok(r.carried.some((o) => o.id === 'und1'), 'an undated row keeps the old rule');
+  const r2 = carryPrevious({ live: [], previous, carriedLastCycle: [], today: '2026-12-30' });
+  ok(r2.tooOld.length === 0 && r2.carried.length === 2, 'with no limit the age rule is not applied');
+}
+
 // 7. the title key folds case, punctuation and Turkish letters
 ok(titleKey('SÜT  1,5 L') === titleKey('süt 1 5 l'), 'the title key is stable across case and punctuation');
 

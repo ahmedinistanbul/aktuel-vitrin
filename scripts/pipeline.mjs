@@ -515,7 +515,7 @@ await step('fetch-parse-validate', async () => {
     const readAtISO = cat.read_at ? new Date(cat.read_at).toISOString() : new Date().toISOString();
     const stamped = stampReadAt(live, chain.id, readAtISO, live.map((o) => o.id));
     if (stamped) results.push(`${chain.id}: ${stamped} row(s) dated ${readAtISO.slice(0, 16).replace('T', ' ')}`);
-    const carry = carryPrevious({ live, previous: prevPublished, carriedLastCycle: prev.carried_ids || [], today: todayISO });
+    const carry = carryPrevious({ live, previous: prevPublished, carriedLastCycle: prev.carried_ids || [], today: todayISO, maxAgeHours: maxAgeHoursFor(chain.id) });
     const mergedOffers = others.concat(carry.offers);
     // The counts are derived, so they are recomputed here rather than carried over
     // from whatever the file said last time: 571 total beside 869 offers is a lie a
@@ -540,7 +540,8 @@ await step('fetch-parse-validate', async () => {
     writeState(chain.id, { ...prev, failures: 0, last_failure_at: null, last_failure: null, fingerprint: fp, reader: readerHash(chain.id), catalogue_id: cat.catalogueId, catalogue_date: cat.catalogueDate || null, last_ok_at: staleRead || new Date().toISOString(), last_read_at: cat.read_at || new Date().toISOString(), blocked: null, count: live.length, parsed_count: cat.offers.length, expired_count: cat.offers.length - live.length, advertised: advertised, duplicate_links: duplicateLinks, cards: cards, carried_ids: carry.carried.map((o) => o.id), last_result: staleRead ? 'stale' : 'ok' });
     const carryLine = (carry.carried.length ? `, ${carry.carried.length} kept from the previous read` : '')
       + (carry.droppedSecond.length ? `, ${carry.droppedSecond.length} dropped after a second miss` : '')
-      + (carry.skippedDuplicate.length ? `, ${carry.skippedDuplicate.length} duplicates in the new read` : '');
+      + (carry.skippedDuplicate.length ? `, ${carry.skippedDuplicate.length} duplicates in the new read` : '')
+      + (carry.tooOld && carry.tooOld.length ? `, ${carry.tooOld.length} dropped - read older than the ${maxAgeHoursFor(chain.id)}h limit` : '');
     results.push(`${chain.id}: ${live.length} published (${cat.offers.length} parsed)${carryLine}${staleRead ? `, not updated - last read ${staleRead.slice(0, 10)}` : ''}`);
   }
   const skipped = skippedWhy();
