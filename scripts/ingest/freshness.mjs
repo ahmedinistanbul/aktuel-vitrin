@@ -15,7 +15,7 @@
 //
 // The only inputs are the chain's configured days and the last successful read in
 // data/state/<chain>.json. Nothing here estimates a price or invents a date.
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { cadenceHours, LIMIT } from '../freshness-gate.mjs';
 
 const DAY_MS = 86400000;
@@ -72,7 +72,7 @@ export function overrideMap(env = process.env) {
   return m;
 }
 
-export function chainFreshness({ chains, stateOf, todayIso, override }) {
+export function chainFreshness({ chains, stateOf, todayIso, override, fileOf }) {
   const out = [];
   for (const [id, cfg] of Object.entries(chains || {})) {
     if (!cfg || cfg.enabled === false) continue;
@@ -93,13 +93,7 @@ export function chainFreshness({ chains, stateOf, todayIso, override }) {
         last_read_date: null, expected_read_date: null, missed_cycles: null,
         never_read: false, stale: false,
         paused: true, paused_reason: cfg.paused_reason || null,
-        cadence_unknown: !days.length, forced: false,
-        // The count is what the SITE publishes, which for a paused chain is nothing: the
-        // page drops its rows. It used to be the state's own row count, so the status said
-        // "metro 10 offers" while a visitor got an empty page - and on 30 Dec that made a
-        // reader raise an alarm about a chain behaving exactly as decided. What the last
-        // read found stays on the row as last_read_count, so the number is not lost.
-        count: 0, last_read_count: st.count || 0,
+        cadence_unknown: !days.length, forced: false, count: st.count || 0,
       });
       continue;
     }
@@ -109,7 +103,15 @@ export function chainFreshness({ chains, stateOf, todayIso, override }) {
     // as the fallback for state written before that key existed. scripts/freshness-gate.mjs
     // already reads the pair this way.
     const forced = override && override.get(id);
-    const lastReadAt = forced === 'never' ? null : forced ? forced + 'T00:00:00.000Z' : (st.last_read_at || st.last_ok_at || null);
+    // The file a file-fed reader wrote is the read, exactly as the freshness gate reads
+    // it. Judging those chains on the state file made the flag disagree with the gate:
+    // on 30 Dec vestel's file was written at 04:11 and its state still said 27 Dec, so
+    // the gate passed while the status page called a chain read this morning stale.
+    const fileFed = cfg.file_fed === true;
+    const fileRec = fileOf ? fileOf(id) : null;
+    const fileRead = fileRec && fileRec.read_at ? fileRec.read_at : null;
+    const stateRead = st.last_read_at || st.last_ok_at || null;
+    const lastReadAt = forced === 'never' ? null : forced ? forced + 'T00:00:00.000Z' : (fileFed ? (fileRead || stateRead) : (stateRead || fileRead));
     const lastReadDate = lastReadAt ? istDayOf(lastReadAt) : null;
     const expected = expectedReadDate(days, todayIso);
     const neverRead = !lastReadDate;
@@ -125,6 +127,7 @@ export function chainFreshness({ chains, stateOf, todayIso, override }) {
       chain: id,
       days,
       last_read_at: lastReadAt,
+      read_source: fileFed && fileRead ? 'file' : (stateRead ? 'state' : (fileRead ? 'file' : null)),
       last_read_date: lastReadDate,
       expected_read_date: expected,
       missed_cycles: missedCycles,
@@ -154,6 +157,14 @@ export function freshnessFromDisk(root = '.') {
     chains[id] = { name: id, days: [], enabled: true, cadence_unknown: true };
   }
   const stateOf = (id) => read(root + '/data/state/' + id + '.json', {});
+  // Same file the gate judges a file-fed chain on, so the two cannot disagree.
+  const market = read(root + '/data/market.json', {});
+  const marketStores = new Set(Array.isArray(market.offers) ? market.offers.map((o) => o && o.store).filter(Boolean) : []);
+  const fileOf = (id) => {
+    if (existsSync(root + '/data/' + id + '.json')) return read(root + '/data/' + id + '.json', null);
+    if (marketStores.has(id) && market.generated_at) return { read_at: market.generated_at };
+    return null;
+  };
   const todayIso = istDay();
-  return chainFreshness({ chains, stateOf, todayIso, override: overrideMap() });
+  return chainFreshness({ chains, stateOf, todayIso, override: overrideMap(), fileOf });
 }
