@@ -211,3 +211,4 @@
 {"at":"2026-12-30T05:21:18.937Z","key":"stale:hakmarexpress:2026-12-28","subject":"Oferta: hakmarexpress prices are stale (2026-12-28 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-30T05:21:19.055Z","key":"stale:vestel:2026-12-28","subject":"Oferta: vestel prices are stale (2026-12-28 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-30T05:21:19.163Z","key":"stale:arcelik:2026-12-28","subject":"Oferta: arcelik prices are stale (2026-12-28 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-30T06:38:05.658Z","key":"drop:bim","subject":"Oferta: BİM dropped 45% (231 -> 126)","to":"ahmedinistanbul@gmail.com","result":"sent"}

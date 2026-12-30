@@ -1,10 +1,10 @@
 {
-  "at": "2026-12-30T04:04:24.481Z",
-  "tried": 435,
-  "ok": 16,
+  "at": "2026-12-30T05:35:31.476Z",
+  "tried": 414,
+  "ok": 0,
   "failed": 5,
   "codes": {
-    "200": 19,
+    "200": 3,
     "403": 1,
     "404": 1
   },
@@ -43,32 +43,32 @@
     {
       "store": "bim",
       "tried": 40,
-      "stored": 2,
-      "cached": 38,
+      "stored": 0,
+      "cached": 40,
       "local": 0,
       "none": 0,
       "failed": 0,
-      "bytes": 70420
+      "bytes": 0
     },
     {
       "store": "yunus",
       "tried": 40,
-      "stored": 2,
-      "cached": 38,
+      "stored": 0,
+      "cached": 40,
       "local": 0,
       "none": 0,
       "failed": 0,
-      "bytes": 519934
+      "bytes": 0
     },
     {
       "store": "mf",
       "tried": 40,
-      "stored": 4,
-      "cached": 36,
+      "stored": 0,
+      "cached": 40,
       "local": 0,
       "none": 0,
       "failed": 0,
-      "bytes": 749282
+      "bytes": 0
     },
     {
       "store": "carrefoursa",
@@ -83,12 +83,12 @@
     {
       "store": "sok",
       "tried": 40,
-      "stored": 5,
-      "cached": 35,
+      "stored": 0,
+      "cached": 40,
       "local": 0,
       "none": 0,
       "failed": 0,
-      "bytes": 221444
+      "bytes": 0
     },
     {
       "store": "migros",
@@ -113,18 +113,18 @@
     {
       "store": "a101",
       "tried": 40,
-      "stored": 3,
-      "cached": 37,
+      "stored": 0,
+      "cached": 40,
       "local": 0,
       "none": 0,
       "failed": 0,
-      "bytes": 473698
+      "bytes": 0
     },
     {
       "store": "rossmann",
-      "tried": 40,
+      "tried": 21,
       "stored": 0,
-      "cached": 40,
+      "cached": 21,
       "local": 0,
       "none": 0,
       "failed": 0,
@@ -135,16 +135,6 @@
       "tried": 12,
       "stored": 0,
       "cached": 12,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "gratis",
-      "tried": 3,
-      "stored": 0,
-      "cached": 3,
       "local": 0,
       "none": 0,
       "failed": 0,
@@ -172,6 +162,16 @@
     },
     {
       "store": "mopas",
+      "tried": 1,
+      "stored": 0,
+      "cached": 1,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 0
+    },
+    {
+      "store": "gratis",
       "tried": 1,
       "stored": 0,
       "cached": 1,
@@ -281,16 +281,6 @@
       "bytes": 0
     },
     {
-      "store": "arcelik",
-      "tried": 1,
-      "stored": 0,
-      "cached": 1,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
       "store": "teknosa",
       "tried": 1,
       "stored": 0,
@@ -302,6 +292,16 @@
     },
     {
       "store": "mediamarkt",
+      "tried": 1,
+      "stored": 0,
+      "cached": 1,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 0
+    },
+    {
+      "store": "arcelik",
       "tried": 1,
       "stored": 0,
       "cached": 1,
