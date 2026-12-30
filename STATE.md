@@ -167,3 +167,20 @@ English category words that arrive through aliases (home, drinks, personal, pets
 the adjectives and gerunds that describe a product rather than being one. After that list,
 28 names still fall back to containment and they hold 780 offers between them; the largest
 are lego 267, makyaj 179, nescafe 72, tirnak 67. Sixty names are blocked by the list.
+
+## Teknosa's listing is virtualised: a count taken without the slow pass is not a count (30 Dec 2026)
+
+Measured on 30 Dec. One fast scroll pass - 500px steps, 180ms per step, a single pass over
+the height the page reported - gave 20 cards on /telefon-c-100 and 28 on
+/bilgisayar-tablet-c-116. Three passes at 400ms per step, with 1.2-1.5s to settle between
+them, gave 122 and 170 on the same two pages, with the same extraction. The cards mount as
+they scroll into view, so a pass that outruns the mount reports a fraction of the page and
+looks like a chain whose catalogue shrank.
+
+The pass that is the read: three full passes over document.body.scrollHeight, 500px per
+step, 400ms per step, 1.2-1.5s settle after each pass, scroll back to the top, then extract.
+The other four pages of the same read (tv-ses, beyaz-esya, elektrikli-ev-aletleri) came back
+at 41, 140 and 144 cards with that pass.
+
+So a Teknosa count that falls is a reason to check the pass before reporting a fall. A fast
+pass is not a cheaper read, it is a different and smaller catalogue.
