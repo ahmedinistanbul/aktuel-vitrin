@@ -1217,8 +1217,11 @@ const deployStep = async () => {
   // number so a suppressed row is visible in /api/ingest-status.json instead of vanishing.
   const unitGuard = readJson('dist/data/unit-guard.json', {}) || {};
   writeJson('/tmp/deploy-last.json', {
-    unit_suppressed: Number(unitGuard.suppressed) || 0,
-    unit_absurd: Number(unitGuard.unit_absurd) || 0,
+    // A count and a threshold, named as such: `unit_absurd: 1000` was read as a thousand
+    // rows on 30 Dec when 1000 is the multiplier.
+    unit_suppressed_rows: Number(unitGuard.unit_suppressed_rows) || 0,
+    unit_absurd_threshold: Number(unitGuard.unit_absurd_threshold) || 0,
+    unit_suppressed_by_rule: unitGuard.unit_suppressed_by_rule || null,
     id,
     at: new Date().toISOString(),
     pages: Number(pages),

@@ -17,7 +17,7 @@ import { unitLabel, sizeLabel } from './pipeline/offertext.mjs';
 import { parseSize, unitPrice } from './pipeline/size.mjs';
 import { freshnessFromDisk } from './scripts/ingest/freshness.mjs';
 import { buildCompareRedirects } from './scripts/compare-redirects.mjs';
-import { UNIT_ABSURD, PER_100_CAP, absurdUnitPrice } from './scripts/unitguard.mjs';
+import { UNIT_ABSURD, PER_100_CAP, absurdRule } from './scripts/unitguard.mjs';
 import { dedupeOffers } from './scripts/ingest/dedupe.mjs';
 import { cleanTitle } from './scripts/ingest/titles.mjs';
 import { isOlderThan } from './scripts/ingest/readstamp.mjs';
@@ -2214,15 +2214,19 @@ const NO_UNIT_CATS = new Set(['clothing']);
 // keeps its price and loses only the per-unit line, and the count is published so a
 // suppressed row is visible instead of silently hidden.
 let UNIT_SUPPRESSED = 0;
+// Split by the rule that fired: a count nobody can decompose gets read as the wrong thing.
+const UNIT_BY_RULE = { 1: 0, 2: 0, 3: 0 };
 const withUnitPrice = (o) => {
   if (NO_UNIT_CATS.has(o.category)) return o;
   const size = parseSize(o.title, o.unit);
   if (size.grams || size.litres || size.pieces) o.size = size;
   const up = unitPrice(o.price, size);
   if (up) o.unit_price = { value: Math.round(up.value * 100) / 100, unit: up.unit };
-  if (absurdUnitPrice(o.unit_price, o.price, o.category)) {
+  const rule = absurdRule(o.unit_price, o.price, o.category);
+  if (rule) {
     o.unit_price = null;
     UNIT_SUPPRESSED += 1;
+    UNIT_BY_RULE[rule] += 1;
   }
   return o;
 };
@@ -6545,8 +6549,16 @@ phase('pages');
 
 // data + robots + sitemap
 writeFileSync('dist/data/offers.json', JSON.stringify(data));
-writeFileSync('dist/data/unit-guard.json', JSON.stringify({ unit_absurd: UNIT_ABSURD, suppressed: UNIT_SUPPRESSED }));
-if (UNIT_SUPPRESSED) console.log(`unit price: ${UNIT_SUPPRESSED} row(s) print no per-unit line - a weight or volume figure on a category that is not sold by weight, or above ${PER_100_CAP} per 100 g/ml, or above ${UNIT_ABSURD}x the item's price`);
+// Named so the threshold and the count cannot be confused: on 30 Dec the deploy record
+// carried `unit_absurd: 1000` and it was read as a thousand absurd rows, when 1000 is the
+// multiplier. Every number says what it measures.
+writeFileSync('dist/data/unit-guard.json', JSON.stringify({
+  unit_absurd_threshold: UNIT_ABSURD,
+  per_100_cap: PER_100_CAP,
+  unit_suppressed_rows: UNIT_SUPPRESSED,
+  unit_suppressed_by_rule: UNIT_BY_RULE,
+}));
+if (UNIT_SUPPRESSED) console.log(`unit price: ${UNIT_SUPPRESSED} row(s) print no per-unit line (rule 1: ${UNIT_BY_RULE[1]}, rule 2: ${UNIT_BY_RULE[2]}, rule 3: ${UNIT_BY_RULE[3]}) - a weight or volume figure on a category that is not sold by weight, or above ${PER_100_CAP} per 100 g/ml, or above ${UNIT_ABSURD}x the item's price`);
 // The offer pages are what make this deployment too big: one document per offer is
 // 9,598 files today and 14,648 with the chains waiting, against a ceiling of 20,000.
 // They are served from data instead - functions/_proto.js reads one shard per request -

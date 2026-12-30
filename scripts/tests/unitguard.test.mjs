@@ -3,7 +3,7 @@
 // Run: node scripts/tests/unitguard.test.mjs
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { UNIT_ABSURD, PER_100_CAP, absurdUnitPrice } from '../unitguard.mjs';
+import { UNIT_ABSURD, PER_100_CAP, absurdUnitPrice, absurdRule } from '../unitguard.mjs';
 
 let pass = 0;
 const check = (name, got, want) => { assert.deepEqual(got, want, name); pass++; };
@@ -32,9 +32,18 @@ check('a zero price is not judged', absurdUnitPrice({ value: 500, unit: 'kg' }, 
 
 const build = readFileSync('build.mjs', 'utf8');
 const proto = readFileSync('functions/_proto.js', 'utf8');
-check('the build uses the shared guard with the category', build.includes('absurdUnitPrice(o.unit_price, o.price, o.category)'), true);
+check('the build uses the shared guard with the category', build.includes('absurdRule(o.unit_price, o.price, o.category)'), true);
+// Which rule fired, because a bare count cannot be read: 466 suppressed said nothing about
+// what it was made of, and 1,000 (the multiplier) was read as a thousand rows.
+check('rule 1: a weight on a category nobody sells by weight', absurdRule({ value: 19999.8, unit: 'kg' }, 99999, 'electronics'), 1);
+check('rule 2: over the per-100g/ml cap', absurdRule({ value: 300000, unit: 'kg' }, 50, 'pantry'), 2);
+check('rule 3: over 1000x the item price on a piece', absurdRule({ value: 30000, unit: 'adet' }, 29.99, 'personal-care'), 3);
+check('nothing fired', absurdRule({ value: 84.95, unit: 'kg' }, 42.5, 'pantry'), 0);
+check('a home-living weight is judged by the cap, not by the category', absurdRule({ value: 100, unit: 'kg' }, 99, 'home-living'), 0);
+check('the deploy record carries the count, named as a count', readFileSync('scripts/pipeline.mjs', 'utf8').includes('unit_suppressed_rows'), true);
+check('the deploy record carries the threshold, named as a threshold', readFileSync('scripts/pipeline.mjs', 'utf8').includes('unit_absurd_threshold'), true);
+check('the build splits the count by rule', build.includes('unit_suppressed_by_rule'), true);
 check('the build publishes the count', build.includes("writeFileSync('dist/data/unit-guard.json'"), true);
-check('the deploy record carries the count', readFileSync('scripts/pipeline.mjs', 'utf8').includes('unit_suppressed'), true);
 check('the edge carries the same category list', proto.includes('electronics|toys|clothing|stationery'), true);
 check('the edge carries the same ceiling', proto.includes('per100 > 20000'), true);
 check('the edge carries the same ratio', proto.includes('Number(up.value) > Number(o.price) * 1000'), true);

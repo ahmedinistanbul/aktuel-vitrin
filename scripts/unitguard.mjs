@@ -40,15 +40,22 @@ const per100 = (value, unit) => {
   return null;
 };
 
-export const absurdUnitPrice = (unitPrice, price, category) => {
+// Which rule suppressed a row: 1 (a weight on a category nobody sells by weight), 2 (over
+// the per-100g/ml cap), 3 (the 1000x safety net), 0 (nothing did). The count alone could
+// not be read: on 30 Dec the deploy record said 466 suppressed and the only way to say
+// what it was made of was to read this file. A number nobody can decompose gets reported
+// as the wrong thing - and was: 1,000 (the multiplier) was read as a thousand rows.
+export const absurdRule = (unitPrice, price, category) => {
   const v = Number(unitPrice && unitPrice.value) || 0;
   const p = Number(price) || 0;
-  if (!(v > 0)) return false;
+  if (!(v > 0)) return 0;
   const basis = basisOf(unitPrice && unitPrice.unit);
   if (basis !== 'piece') {
-    if (NO_WEIGHT_CATS.has(String(category || ''))) return true;
+    if (NO_WEIGHT_CATS.has(String(category || ''))) return 1;
     const w = per100(v, unitPrice && unitPrice.unit);
-    return w !== null && w > PER_100_CAP;
+    return w !== null && w > PER_100_CAP ? 2 : 0;
   }
-  return p > 0 && v > p * UNIT_ABSURD;
+  return p > 0 && v > p * UNIT_ABSURD ? 3 : 0;
 };
+
+export const absurdUnitPrice = (unitPrice, price, category) => absurdRule(unitPrice, price, category) > 0;
