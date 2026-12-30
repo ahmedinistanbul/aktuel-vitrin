@@ -211,6 +211,9 @@ jobs:
       - name: GA4 consent gate
         run: node scripts/tests/ga4tag.test.mjs
 
+      - name: Site-only catalogue guard
+        run: node scripts/tests/sitecatalogue.test.mjs
+
       # The same two questions asked of the built page: the bar a store page owes its
       # visitor, and a size the title states printed again in the meta description.
       - name: The checks that read a built page

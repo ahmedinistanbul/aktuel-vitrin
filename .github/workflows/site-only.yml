@@ -100,6 +100,18 @@ jobs:
           if [ "$HEAD_SHA" != "$MAIN_SHA" ]; then
             echo "::warning::main moved during this run: building $HEAD_SHA, main is $MAIN_SHA"
           fi
+      # A site-only build reads the catalogue the SITE is serving, not the copy in the
+      # repo. Measured 30 Dec 2026: site-only c4387628 built from 553e620 while main lagged
+      # the pipeline's own catalogue commit, and took the live catalogue from 29,518 offers
+      # (hakmar 229) to 29,495 (hakmar 208) - green, and a store's data reverted.
+      #
+      # A code change does not need new prices, but it must not need old ones either. This
+      # step takes whichever catalogue is newer and says which; if the live one cannot be
+      # read, it stops the run instead of building from a copy that may be older than what
+      # the site is serving. scripts/tests/sitecatalogue.test.mjs holds the decision.
+      - name: Take the catalogue the site is serving
+        run: node scripts/sitecatalogue.mjs data/offers.json
+
       # A build that reports success while a file it ships does not parse is the same
       # lie the worker deploy told on 24 Dec. Everything the site ships is parsed
       # here, before anything is built or uploaded.
