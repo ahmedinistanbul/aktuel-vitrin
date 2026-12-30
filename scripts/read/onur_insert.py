@@ -20,6 +20,7 @@ read beats a full catalogue of guesses.
     python3 scripts/read/onur_insert.py --pdf /tmp/onur.pdf --dry
 """
 import argparse
+import images_file
 import base64
 import io
 import json
@@ -317,8 +318,9 @@ def main():
     with open(args.out, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
     img_path = (args.out[:-5] if args.out.endswith('.json') else args.out) + '-images.json'
-    with open(img_path, 'w', encoding='utf-8') as f:
-        json.dump(dict(chain='onurmarket', images=images), f)
+    # Merge, never replace: see scripts/read/images_file.py for the 30 Dec run that died
+    # because a smaller read orphaned the pictures the committed catalogue still named.
+    images_file.merge_write(img_path, 'onurmarket', images)
     print(json.dumps({**stats, 'out': args.out}, indent=1, ensure_ascii=False))
 
 

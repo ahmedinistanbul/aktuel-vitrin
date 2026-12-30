@@ -19,6 +19,7 @@ pairing by position is only safe when the two lists are the same length.
     python3 scripts/read/crop_from_pdf.py --chain hakmarexpress --pdf /tmp/x.pdf
 """
 import argparse
+import images_file
 import base64
 import io
 import json
@@ -105,8 +106,8 @@ def main():
     if args.dry:
         print(json.dumps(stats, indent=1))
         return
-    with open(f'data/{args.chain}-images.json', 'w', encoding='utf-8') as f:
-        json.dump(dict(chain=args.chain, source=os.path.basename(args.pdf), images=images), f)
+    # Merge, never replace: see scripts/read/images_file.py.
+    images_file.merge_write(f'data/{args.chain}-images.json', args.chain, images)
     with open(data_path, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
     print(json.dumps({**stats, 'images_file': f'data/{args.chain}-images.json'}, indent=1))

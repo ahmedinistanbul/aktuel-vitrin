@@ -19,6 +19,7 @@ price. A row is published only when exactly one name block satisfies the equatio
     python3 scripts/read/metro_unit.py --pdf /tmp/metro.pdf --source-url <page> --catalog "<dates>"
 """
 import argparse
+import images_file
 import json
 import re
 from datetime import datetime, timezone
@@ -212,8 +213,8 @@ def main():
     with open(args.out, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
     if images:
-        with open('data/metro-images.json', 'w', encoding='utf-8') as f:
-            json.dump(dict(chain='metro', images=images), f)
+        # Merge, never replace: see scripts/read/images_file.py.
+        images_file.merge_write('data/metro-images.json', 'metro', images)
     print(json.dumps({**stats, 'out': args.out}, indent=1, ensure_ascii=False))
 
 
