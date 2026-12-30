@@ -36,4 +36,12 @@ check('no ceiling is hard-coded in the pipeline', /CEILING_MIN/.test(src), false
 check('the SIGTERM handler appends the run line', /run\.killed = sig/.test(src), true);
 check('and writes the last-run record', /writeLastRun\(\);/.test(src.slice(src.indexOf('run.killed = sig'), src.indexOf('run.killed = sig') + 900)), true);
 
+// The run log has to answer "was that long?" in the log itself, not in the jobs API:
+// on 30 Dec it took four API calls to say whether a 70-minute build was normal.
+const pipeline = readFileSync(new URL('../pipeline.mjs', import.meta.url), 'utf8');
+check('every step prints its duration in minutes or seconds', pipeline.includes('${fmtDur(entry.duration_ms)}'), true);
+check('a failed step prints its duration too', /FAIL \$\{name\}\s+\$\{fmtDur/.test(pipeline), true);
+check('the run ends with elapsed against the job limit and the headroom', pipeline.includes('of the ${JOB_TIMEOUT_MIN}min job limit') && pipeline.includes('min headroom'), true);
+check('the slowest steps are named in the same log', pipeline.includes('slowest steps: '), true);
+
 console.log(`${pass} passed, 0 failed`);

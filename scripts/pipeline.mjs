@@ -8,7 +8,7 @@
 // Every step is recorded. A failing step stops the run before the next one, so a
 // broken parse can never reach the site, and the last good deploy stays live.
 
-import { STEP_TIMEOUT_MIN, PASS_BUDGET_MIN, LATEST_PASS_START_MIN, passFits } from './runbudget.mjs';
+import { JOB_TIMEOUT_MIN, STEP_TIMEOUT_MIN, PASS_BUDGET_MIN, LATEST_PASS_START_MIN, passFits } from './runbudget.mjs';
 import { readFileSync, writeFileSync, existsSync, appendFileSync, readdirSync, statSync, unlinkSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { evaluateFloors } from './chainfloors.mjs';
@@ -110,6 +110,10 @@ function enterPhase(name) {
   openPhase = name;
   openPhaseAt = Date.now();
 }
+// A step's duration in the unit a person reads it in. "3996000ms" is a number; "66.6min"
+// is the answer to "was that long?", and on 30 Dec the only way to say whether a 70-minute
+// build was normal was to query the jobs API for four other runs.
+const fmtDur = (ms) => (ms >= 60000 ? `${(ms / 60000).toFixed(1)}min` : `${Math.round(ms / 1000)}s`);
 const phaseSummary = () => {
   const parts = Object.entries(phaseTotals).filter(([, ms]) => ms > 0).map(([k, ms]) => `${k} ${Math.round(ms / 1000)}s`);
   const open = openPhase ? `, ${openPhase} ${Math.round((Date.now() - openPhaseAt) / 1000)}s so far` : '';
@@ -179,7 +183,7 @@ async function step(name, fn, opts = {}) {
     entry.result = 'ok';
     entry.detail = typeof out === 'string' ? out : (out && out.detail) || '';
     entry.duration_ms = Date.now() - t0;
-    console.log(`ok   ${name}  ${entry.duration_ms}ms  ${entry.detail}`);
+    console.log(`ok   ${name}  ${fmtDur(entry.duration_ms)}  ${entry.detail}`);
     if (FAIL_AT && FAIL_AT === name) throw new Error(`deliberate failure at ${name} (--fail-at): the deploy-gate self-test`);
     return out;
   } catch (e) {
@@ -193,7 +197,7 @@ async function step(name, fn, opts = {}) {
     entry.detail = clip(full, 300);
     if (full.length > entry.detail.length) entry.detail_full = clip(full, 4000);
     entry.duration_ms = Date.now() - t0;
-    console.log(`FAIL ${name}  ${entry.detail}`);
+    console.log(`FAIL ${name}  ${fmtDur(entry.duration_ms)}  ${entry.detail}`);
     run.ok = false;
     // A failure after the site data was rewritten must leave the previous data in
     // place, with no manual step: the live deploy is untouched, and the next run
@@ -2172,7 +2176,15 @@ await runTail();
 // The tail catches its own failures so that the alert always runs, which means a run
 // can reach this line with a failed status or alert step. A green Actions run whose
 // steps failed is worse than no signal at all: the exit code comes from the run.
-console.log(`pipeline finished in ${Math.round((Date.now() - started) / 1000)}s${run.ok ? '' : ' with failures'}`);
+// Where the run ended against the limit that actually kills it. The step timeout (94) is
+// not the ceiling that matters: the job is 100, and a run killed by the job leaves nothing
+// after it - no committed run log, no freshness gate. The slowest steps ride on the same
+// line so a run that grew has a name and a number in its own log.
+const elapsedMin = (Date.now() - started) / 60000;
+const slowest = steps.filter((s2) => s2.duration_ms).sort((a, b) => b.duration_ms - a.duration_ms).slice(0, 5)
+  .map((s2) => `${s2.step} ${fmtDur(s2.duration_ms)}`).join(', ');
+console.log(`pipeline finished in ${Math.round((Date.now() - started) / 1000)}s${run.ok ? '' : ' with failures'} - ${elapsedMin.toFixed(1)} of the ${JOB_TIMEOUT_MIN}min job limit, ${(JOB_TIMEOUT_MIN - elapsedMin).toFixed(1)}min headroom`);
+console.log(`slowest steps: ${slowest || 'none'}`);
 process.exit(run.ok ? 0 : 1);
 
 
