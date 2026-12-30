@@ -194,6 +194,10 @@ select.sortsel {
 .price-big { font-size: clamp(28px, 7vw, 38px); font-weight: 800; letter-spacing: -0.03em; }
 .save { background: var(--accent); color: #fff; font-weight: 800; font-size: var(--t-sm); padding: 4px 9px; border-radius: 999px; }
 .offer-sentence { color: #4B5563; font-size: var(--t-md); margin: 4px 0 12px; }
+/* A description written from the listing (scripts/descgen.mjs). Set apart from the one-line
+   sentence above it, and capped to a readable measure rather than the full card width. */
+.offer-desc { color: #374151; font-size: var(--t-md); line-height: 1.6; margin: 0 0 14px; max-width: 62ch; }
+.offer-desc + .facts { margin-top: 4px; }
 .facts { margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
 .facts > div { display: flex; gap: 10px; font-size: var(--t-md); border-bottom: 1px dashed var(--line); padding-bottom: 7px; }
 .facts dt { color: var(--muted); min-width: 92px; font-weight: 600; text-align: start; }

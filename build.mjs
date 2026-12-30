@@ -10,6 +10,7 @@ import { matchAll, sameProduct } from './pipeline/match.mjs';
 import { plannedBaseFiles } from './scripts/budget.mjs';
 import { MF_CAT as MFCATS } from './pipeline/mfcats.mjs';
 import { largeImage, chainMaxWidth } from './pipeline/images.mjs';
+import { offerDescOf } from './scripts/offerdesc.mjs';
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, rmSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
 import { fixBrandUnit, fixDiscount, brandFromTitle, brandKey } from './scripts/ingest/rowrules.mjs';
 import { offerText, TEXTLANGS } from './pipeline/offertext.mjs';
@@ -8320,7 +8321,10 @@ function pageOffer(lang, o, related) {
   const catName = CAT_BY_SLUG[o.category] ? CAT_BY_SLUG[o.category][lang] : '';
   const sentence = offerSentence(o, lang);
   const title = `${o.title}${o.brand ? ' · ' + o.brand : ''} — ${storeName} ${money(o.price, lang)} | ${BRAND[lang]}`;
-  const desc = sentence.slice(0, 300);
+  // A gated description, when this offer has one in this language. `o.desc` is feed copy
+  // with literal translations and is deliberately not consulted; see scripts/offerdesc.mjs.
+  const genDesc = offerDescOf(o, lang);
+  const desc = (genDesc || sentence).slice(0, 300);
   const img = imgOf(o);
   // One address per language, and the Arabic one is the plain path this document is served
   // from. offerPath2 ignores its language argument, so every alternate used to name the
@@ -8422,6 +8426,7 @@ ${NAV_TOGGLE(lang)}</div></header>
       ${(() => { const g = compareGroupOf(o); return g ? `<a class="btn-compare" href="${esc(pathFor({ kind: 'compare', slug: g.slug }, lang))}">${esc((COMPARE_T[lang] || COMPARE_T.en).title)} \u2066${g.stores.size}\u2069</a>` : ''; })()}
       <a class="btn-share" href="${esc('https://wa.me/?text=' + encodeURIComponent(`${o.title} · ${money(o.price, lang)} · ${storeName} · ${SITE}${offerPath2(lang, o.id)}`))}" target="_blank" rel="noopener nofollow">${esc(t.shareWhats)}</a>
       <p class="offer-sentence">${esc(offerLine(o, lang) || sentence)}</p>
+      ${genDesc ? `<p class="offer-desc">${esc(genDesc)}</p>` : ''}
       <dl class="facts">
         ${o.brand ? `<div><dt>${esc(l.brand)}</dt><dd>${esc(o.brand)}</dd></div>` : ''}
         ${o.unit ? `<div><dt>${esc(l.size)}</dt><dd>\u2066${esc(o.unit)}\u2069</dd></div>` : ''}
