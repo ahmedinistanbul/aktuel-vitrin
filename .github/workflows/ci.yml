@@ -246,6 +246,11 @@ jobs:
       - name: Which pictures were stored
         run: node scripts/tests/pictureweight.test.mjs
 
+      # The offer page hero: a dead picture or none at all shows the card's neutral tile,
+      # not the browser's broken-image glyph with the product name inside the box.
+      - name: The offer hero's tile
+        run: node scripts/tests/offertile.test.mjs
+
       # A catalogue that ended and was not replaced says how many rows ended and when the
       # next one is expected.
       - name: When a catalogue ended

@@ -524,7 +524,7 @@ export async function protoCategory(request, env, slug, lang, pageNo, plain) {
       const href = lang === 'ar' ? offerPath(o.id) : `/${lang}/offer/${encodeURIComponent(o.id)}/`;
       const was = o.w != null && Number(o.w) > Number(o.p) ? `<s>${esc(money(o.w))}</s>` : '';
       const off = o.d ? `<span class="pv-off">%${String(o.d).replace('.', ',')}</span>` : '';
-      return `<li class="pv-card"><a href="${esc(href)}">${img ? `<img src="${esc(img)}" alt="${esc(o.t)}" loading="lazy" width="420" height="420">` : ''}<b>${esc(o.t)}</b><span class="pv-price">${esc(money(o.p))} ${was} ${off}</span><span class="pv-store">${esc(storeName(o.s))}</span></a></li>`;
+      return `<li class="pv-card"><a href="${esc(href)}">${img ? `<img src="${esc(img)}" alt="${esc(o.t)}" loading="lazy" width="420" height="420" onerror="this.onerror=null;this.style.display='none'">` : ''}<b>${esc(o.t)}</b><span class="pv-price">${esc(money(o.p))} ${was} ${off}</span><span class="pv-store">${esc(storeName(o.s))}</span></a></li>`;
     }).join('');
 
     const nav = [];
@@ -659,7 +659,7 @@ export async function protoList(request, env, lang, pageNo, plain) {
       const href = lang === 'ar' ? offerPath(o.id) : `/${lang}/offer/${encodeURIComponent(o.id)}/`;
       const was = o.w != null && Number(o.w) > Number(o.p) ? `<s>${esc(money(o.w))}</s>` : '';
       const off = o.d ? `<span class="pv-off">%${String(o.d).replace('.', ',')}</span>` : '';
-      return `<li class="pv-card"><a href="${esc(href)}">${img ? `<img src="${esc(img)}" alt="${esc(o.t)}" loading="lazy" width="420" height="420">` : ''}<b>${esc(o.t)}</b><span class="pv-price">${esc(money(o.p))} ${was} ${off}</span><span class="pv-store">${esc(storeName(o.s))}</span></a></li>`;
+      return `<li class="pv-card"><a href="${esc(href)}">${img ? `<img src="${esc(img)}" alt="${esc(o.t)}" loading="lazy" width="420" height="420" onerror="this.onerror=null;this.style.display='none'">` : ''}<b>${esc(o.t)}</b><span class="pv-price">${esc(money(o.p))} ${was} ${off}</span><span class="pv-store">${esc(storeName(o.s))}</span></a></li>`;
     }).join('');
 
     const nav = [];
@@ -817,7 +817,7 @@ export async function protoStore(request, env, storeId, lang, pageNo, plain) {
       const href = lang === 'ar' ? offerPath(o.id) : `/${lang}/offer/${encodeURIComponent(o.id)}/`;
       const was = o.w != null && Number(o.w) > Number(o.p) ? `<s>${esc(money(o.w))}</s>` : '';
       const off = o.d ? `<span class="pv-off">%${String(o.d).replace('.', ',')}</span>` : '';
-      return `<li class="pv-card"><a href="${esc(href)}">${img ? `<img src="${esc(img)}" alt="${esc(o.t)}" loading="lazy" width="420" height="420">` : ''}<b>${esc(o.t)}</b><span class="pv-price">${esc(money(o.p))} ${was} ${off}</span><span class="pv-store">${esc(storeName(o.s))}</span></a></li>`;
+      return `<li class="pv-card"><a href="${esc(href)}">${img ? `<img src="${esc(img)}" alt="${esc(o.t)}" loading="lazy" width="420" height="420" onerror="this.onerror=null;this.style.display='none'">` : ''}<b>${esc(o.t)}</b><span class="pv-price">${esc(money(o.p))} ${was} ${off}</span><span class="pv-store">${esc(storeName(o.s))}</span></a></li>`;
     }).join('');
 
     const nav = [];
@@ -972,7 +972,7 @@ export async function protoBrand(request, env, slug, lang, pageNo, plain) {
       const href = lang === 'ar' ? offerPath(o.id) : `/${lang}/offer/${encodeURIComponent(o.id)}/`;
       const was = o.w != null && Number(o.w) > Number(o.p) ? `<s>${esc(money(o.w))}</s>` : '';
       const off = o.d ? `<span class="pv-off">%${String(o.d).replace('.', ',')}</span>` : '';
-      return `<li class="pv-card"><a href="${esc(href)}">${img ? `<img src="${esc(img)}" alt="${esc(o.t)}" loading="lazy" width="420" height="420">` : ''}<b>${esc(o.t)}</b><span class="pv-price">${esc(money(o.p))} ${was} ${off}</span><span class="pv-store">${esc(storeName(o.s))}</span></a></li>`;
+      return `<li class="pv-card"><a href="${esc(href)}">${img ? `<img src="${esc(img)}" alt="${esc(o.t)}" loading="lazy" width="420" height="420" onerror="this.onerror=null;this.style.display='none'">` : ''}<b>${esc(o.t)}</b><span class="pv-price">${esc(money(o.p))} ${was} ${off}</span><span class="pv-store">${esc(storeName(o.s))}</span></a></li>`;
     }).join('');
 
     const nav = [];
@@ -1210,7 +1210,7 @@ export async function protoOffer(request, env, id, lang, plain) {
       </a></li>`).join('')
       : related.map((r) => `
       <li><a href="${offerPath(r.id)}">
-        ${r.image ? `<img src="${esc(r.image)}" alt="${esc(r.title)}" width="160" height="160" loading="lazy">` : ''}
+        ${r.image ? `<img src="${esc(r.image)}" alt="${esc(r.title)}" width="160" height="160" loading="lazy" onerror="this.onerror=null;this.style.display='none'">` : ''}
         <span class="pv-t">${esc(r.title)}</span>
         <span class="pv-p2">${esc(money(r.price))}</span>
       </a></li>`).join('');
@@ -1279,6 +1279,15 @@ ${alts}
 .offer{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start;padding-block:8px 10px}
 .offer-img{position:relative;background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;place-items:center}
 .offer-img img{width:100%;max-width:420px;height:auto;object-fit:contain}
+/* A hero whose picture the chain no longer serves - or an offer with no picture at all -
+   shows the same neutral tile a card shows, not the browser's broken-image glyph with the
+   product name in bold inside the box. Measured on /offer/avon-27529/ at 390 wide on
+   30 Dec: a white box with the whole title in it and a torn-page icon in the corner, on
+   the most-seen image on the site. The name stays above the picture, where it belongs,
+   which is also why the image carries an empty alt: it would be the title twice. */
+.offer-ph{display:none;align-items:center;justify-content:center;width:100%;max-width:420px;aspect-ratio:1;background:#efece6;color:#6f675d;border-radius:16px}
+.offer-img.noimg .offer-ph,.offer-img img.broken + .offer-ph{display:flex}
+.offer-img img.broken{display:none}
 .offer-img .store{position:absolute;inset-block-start:10px;inset-inline-start:10px;border-radius:6px;font-size:var(--t-sm);font-weight:800;padding:3px 8px}
 .store{font-size:var(--t-sm);font-weight:800;padding:3px 7px;border-radius:7px;color:#103D2C;background:#EEF2EE;border:1px solid #DDE4DE}
 .row1{display:flex;align-items:center;gap:6px}
@@ -1388,7 +1397,7 @@ ${head}
 <nav class="pv-crumbs" aria-label="${esc(t.home)}"><a href="${pathFor({ kind: 'home' }, lang)}">${esc(t.home)}</a> › <a href="${pathFor({ kind: 'store', store: o.store }, lang)}">${esc(storeName)}</a> › <span aria-current="page">${esc(o.title)}</span></nav>
 <article class="offer">
   <div class="offer-media">
-    <div class="offer-img"><span class="store ${esc(o.store)}">${esc(storeName)}</span>${img ? `<img src="${esc(absImg)}" alt="${esc((o.brand ? o.brand + ' ' : '') + o.title)}" width="600" height="600" fetchpriority="high" decoding="async">` : ''}</div>
+    <div class="offer-img${img ? '' : ' noimg'}"><span class="store ${esc(o.store)}">${esc(storeName)}</span>${img ? `<img src="${esc(absImg)}" alt="" width="600" height="600" fetchpriority="high" decoding="async" onerror="this.onerror=null;this.classList.add('broken')">` : ''}<span class="offer-ph" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7.5 12 3l9 4.5v9L12 21 3 16.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg></span></div>
   </div>
   <div class="offer-body">
     <div class="row1"><span class="store ${esc(o.store)}">${esc(storeName)}</span>${catLabel ? `<span class="cat">${esc(catLabel)}</span>` : ''}</div>
