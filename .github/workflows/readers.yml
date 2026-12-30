@@ -247,3 +247,57 @@ jobs:
           done
           echo "::error::the reader commit could not be pushed after three attempts"
           exit 1
+
+      # A green run is not evidence that every chain was read. Every reader step carries
+      # continue-on-error, on purpose: one chain being down must not cost the chains that
+      # are up. The cost of that design is this step - hakmar's run on 29 December went
+      # green while its file was never updated, and nobody noticed for two days because
+      # the workflow's own colour said the work had been done. So the run now says, per
+      # chain, whether the reader ran, whether the check accepted what it wrote, and how
+      # many rows it carried; and a run that read fewer chains than it has says so in a
+      # warning that names them.
+      - name: What this run actually read
+        if: always()
+        env:
+          HAKMAR: ${{ steps.hakmar.outcome }}
+          VESTEL: ${{ steps.vestel.outcome }}
+          ARCELIK: ${{ steps.arcelik.outcome }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          readers = [('hakmarexpress', os.environ.get('HAKMAR', 'not run')),
+                     ('vestel', os.environ.get('VESTEL', 'not run')),
+                     ('arcelik', os.environ.get('ARCELIK', 'not run'))]
+          accepted = {}
+          try:
+              for line in open('/tmp/accepted'):
+                  parts = line.split()
+                  if len(parts) == 2:
+                      accepted[parts[0]] = int(parts[1])
+          except Exception:
+              pass
+          rows = []
+          for chain, outcome in readers:
+              count = None
+              try:
+                  count = int(json.load(open(f'data/{chain}.json')).get('count') or 0)
+              except Exception:
+                  pass
+              ok = outcome == 'success'
+              took = 'yes' if chain in accepted else ('not read' if not ok else 'refused by the check')
+              rows.append((chain, outcome, took, count))
+          width = max(len(r[0]) for r in rows)
+          print(f"{'chain':{width}}  {'reader':10}  {'published':22}  rows")
+          for chain, outcome, took, count in rows:
+              print(f"{chain:{width}}  {outcome:10}  {took:22}  {count if count is not None else '?'}")
+          read = [r for r in rows if r[1] == 'success']
+          failed = [r[0] for r in rows if r[1] != 'success']
+          print(f"read {len(read)} of {len(rows)} chains" + (f"; reader failed: {', '.join(failed)}" if failed else ""))
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+              f.write('### readers\n\n| chain | reader | published | rows |\n| --- | --- | --- | --- |\n')
+              for chain, outcome, took, count in rows:
+                  f.write(f"| {chain} | {outcome} | {took} | {count if count is not None else '?'} |\n")
+              f.write(f"\nread {len(read)} of {len(rows)} chains\n")
+          if failed:
+              print(f"::warning title=readers incomplete::{len(read)} of {len(rows)} chains read, {', '.join(failed)} did not")
+          PY
