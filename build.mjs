@@ -2107,6 +2107,19 @@ CT.ru = {
  "settings": "Настройки cookie"
 };
 ;
+// GA4 for oferta.com.tr: property 571984672, web stream 16654646840, G-WESJMEWVV8.
+//
+// The tag does not load until the visitor has said yes. The site is Turkish, so KVKK wants
+// consent for analytics cookies, and the cookie bar already records that choice under
+// av:consent:v1 and fires an av:consent event - the tag follows that, and nothing else.
+// No choice, no tag; accept, tag; the choice changes later, the tag follows it. Loading
+// gtag.js unconditionally would put a _ga cookie on a visitor who never agreed, and the
+// bar's own text promises the opposite.
+//
+// The strings below (the storage key and the event name) are the ones in site/consent.js;
+// scripts/tests/ga4tag.test.mjs reads both files and fails if they drift apart.
+const GA4_ID = 'G-WESJMEWVV8';
+const GA4_TAG = `<script>(function(){var ID='${GA4_ID}';function ok(){try{var s=JSON.parse(localStorage.getItem('av:consent:v1')||'null');return !!(s&&s.v==='accept');}catch(e){return false;}}function load(){if(window.__ga4)return;window.__ga4=1;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+ID;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag('js',new Date());gtag('config',ID);}if(ok())load();document.addEventListener('av:consent',function(e){if(e&&e.detail&&e.detail.v==='accept')load();});})();</script>`;
 const cookieBar = (lang) => {
   const c = CT[lang] || CT.en;
   const storage = pathFor({ kind: 'legal', slug: 'storage' }, lang);
@@ -3642,6 +3655,7 @@ ${ICON_LINKS}
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"${esc(BRAND[lang])}","url":"${esc(SITE)}","inLanguage":["ar","en","tr","ru"],"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"${esc(SITE)}/search/{search_term_string}/"},"query-input":"required name=search_term_string"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"${esc(BRAND[lang])}","url":"${esc(SITE)}","logo":"${esc(SITE)}/apple-touch-icon.png"}</script>
 ${ITEM_LIST}
+${GA4_TAG}
 ${scope === 'searchIndex' || scope === 'search' ? `<script>(function(){var q='';try{q=(new URLSearchParams(location.search).get('q')||'').trim();}catch(e){}if(!q){var m=/\\/search\\/(.+)$/.exec(location.pathname.replace(/\\/+$/,''));if(m){try{q=decodeURIComponent(m[1]);}catch(e){q=m[1];}}}
 if(!q)return;var f=function(v){return String(v==null?'':v).toLowerCase().replace(/\u0131/g,'i').replace(/\u0130/g,'i').replace(/\u015f/g,'s').replace(/\u011f/g,'g').replace(/\u00fc/g,'u').replace(/\u00f6/g,'o').replace(/\u00e7/g,'c').replace(/\u00e2/g,'a').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\u0600-\u06FF\u0400-\u04FF]+/g,' ').trim();};
 var t=f(q).split(' ')[0]||'_';var c=t.charAt(0)||'_';var cp=c.codePointAt(0);var b=/[a-z0-9]/.test(c)?c:(cp>=0x600&&cp<=0x6ff?'ar':(cp>=0x400&&cp<=0x4ff?'ru':'_'));
