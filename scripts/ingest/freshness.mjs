@@ -93,7 +93,12 @@ export function chainFreshness({ chains, stateOf, todayIso, override, fileOf }) 
         last_read_date: null, expected_read_date: null, missed_cycles: null,
         never_read: false, stale: false,
         paused: true, paused_reason: cfg.paused_reason || null,
-        cadence_unknown: !days.length, forced: false, count: st.count || 0,
+        cadence_unknown: !days.length, forced: false,
+        // The count is what the SITE publishes, which for a paused chain is nothing: the
+        // page drops its rows. What the last read found stays on the row as
+        // last_read_count, so the number is not lost. (Restored 30 Dec: 1d02c91 dropped
+        // it by accident while adding the file-fed precedence, and ci went red on it.)
+        count: 0, last_read_count: st.count || 0,
       });
       continue;
     }
