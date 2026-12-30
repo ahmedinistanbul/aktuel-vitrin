@@ -207,3 +207,7 @@
 {"at":"2026-12-30T04:59:00.957Z","key":"missing:vatan:2026-12-30","subject":"Oferta: vatan has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-30T04:59:01.105Z","key":"missing:gurmar:2026-12-30","subject":"Oferta: gurmar has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-30T04:59:01.242Z","key":"late:onurmarket:2026-12-30","subject":"Oferta: onurmarket read at 04:58 UTC, not ingested","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-30T05:21:18.802Z","key":"fail:52685087372:Picture references","subject":"Oferta: run 52685087372 attempt 1 failed at Picture references","to":"ahmedinistanbul@gmail.com","result":"sent","run_id":"52685087372","run_attempt":"1","step":"Picture references","reason":"the run failed at the \"Picture references\" step, before the pipeline recorded its own failure"}
+{"at":"2026-12-30T05:21:18.937Z","key":"stale:hakmarexpress:2026-12-28","subject":"Oferta: hakmarexpress prices are stale (2026-12-28 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-30T05:21:19.055Z","key":"stale:vestel:2026-12-28","subject":"Oferta: vestel prices are stale (2026-12-28 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-30T05:21:19.163Z","key":"stale:arcelik:2026-12-28","subject":"Oferta: arcelik prices are stale (2026-12-28 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
