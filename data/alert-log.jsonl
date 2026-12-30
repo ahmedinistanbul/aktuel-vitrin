@@ -212,3 +212,8 @@
 {"at":"2026-12-30T05:21:19.055Z","key":"stale:vestel:2026-12-28","subject":"Oferta: vestel prices are stale (2026-12-28 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-30T05:21:19.163Z","key":"stale:arcelik:2026-12-28","subject":"Oferta: arcelik prices are stale (2026-12-28 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-30T06:38:05.658Z","key":"drop:bim","subject":"Oferta: BİM dropped 45% (231 -> 126)","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-30T07:00:30.635Z","key":"missing:hakmar:2026-12-30","subject":"Oferta: Hakmar has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-30T07:00:30.676Z","key":"late:vatan:2026-12-30","subject":"Oferta: vatan read at 04:02 UTC, not ingested","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-30T07:00:30.712Z","key":"missing:gurmar:2026-12-30","subject":"Oferta: gurmar has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-30T07:00:30.748Z","key":"late:onurmarket:2026-12-30","subject":"Oferta: onurmarket read at 06:43 UTC, not ingested","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-30T07:00:30.789Z","key":"late:avon:2026-12-30","subject":"Oferta: avon read at 07:19 UTC, not ingested","to":"ahmedinistanbul@gmail.com","result":"sent"}
