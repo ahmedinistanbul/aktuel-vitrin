@@ -53,3 +53,16 @@ check('the 403 note lives beside the picture rules',
   /arcelik\.com\.tr answered 403 to 1,408/.test(pictures) && /404/.test(pictures), true);
 
 console.log(`${pass} passed, 0 failed`);
+
+// A Product with no image is the one field the structured-data audit found missing: 307
+// offer pages, every one of them an offer with no picture in the catalogue. The page
+// shows the neutral tile, which is an SVG drawn by CSS and not a Product image Google
+// accepts, so the field names the site's own PNG instead of being absent.
+{
+  const proto = readFileSync('functions/_proto.js', 'utf8');
+  const build = readFileSync('build.mjs', 'utf8');
+  check('the edge renderer always names an image', /image: img \? absImg : SITE \+ '\/assets\/og\.png'/.test(proto), true);
+  check('and so does the built page', /image: img \? \(\/\^https\?:\/\.test\(img\) \? img : SITE \+ img\) : SITE \+ '\/assets\/og\.png'/.test(build), true);
+  check('the fallback is a PNG, not the SVG tile', /og\.png/.test(proto) && !/image: img \? absImg : SITE \+ '\/assets\/ph\.svg'/.test(proto), true);
+}
+console.log('4 more checks pass');

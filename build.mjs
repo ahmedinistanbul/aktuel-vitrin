@@ -8311,7 +8311,9 @@ function pageOffer(lang, o, related) {
   const jsonld = JSON.stringify({
     '@context': 'https://schema.org', '@type': 'Product',
     name: o.title, brand: o.brand ? { '@type': 'Brand', name: o.brand } : undefined,
-    image: img ? (/^https?:/.test(img) ? img : SITE + img) : undefined, category: catName,
+    // Same rule as the edge renderer: an offer with no picture still names one image,
+    // because a Product without an image is the field the audit found missing on 307 pages.
+    image: img ? (/^https?:/.test(img) ? img : SITE + img) : SITE + '/assets/og.png', category: catName,
     offers: {
       '@type': 'Offer', price: o.price.toFixed(2), priceCurrency: 'TRY',
       availability: 'https://schema.org/InStock',

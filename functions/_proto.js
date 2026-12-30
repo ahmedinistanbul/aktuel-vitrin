@@ -1177,7 +1177,11 @@ export async function protoOffer(request, env, id, lang, plain) {
       '@context': 'https://schema.org', '@type': 'Product',
       name: o.title,
       brand: o.brand ? { '@type': 'Brand', name: o.brand } : undefined,
-      image: img ? absImg : undefined,
+      // A Product with no image is the one required-ish field the structured-data audit
+      // found missing (307 offer pages, all offers with no picture). The page shows the
+      // neutral tile, which is an SVG drawn by CSS and is not a Product image Google
+      // accepts, so the field names the site's own PNG instead of being absent.
+      image: img ? absImg : SITE + '/assets/og.png',
       category: (catName && catName[lang]) || undefined,
       offers: {
         '@type': 'Offer', price: Number(o.price).toFixed(2), priceCurrency: 'TRY',
