@@ -93,7 +93,13 @@ export function chainFreshness({ chains, stateOf, todayIso, override }) {
         last_read_date: null, expected_read_date: null, missed_cycles: null,
         never_read: false, stale: false,
         paused: true, paused_reason: cfg.paused_reason || null,
-        cadence_unknown: !days.length, forced: false, count: st.count || 0,
+        cadence_unknown: !days.length, forced: false,
+        // The count is what the SITE publishes, which for a paused chain is nothing: the
+        // page drops its rows. It used to be the state's own row count, so the status said
+        // "metro 10 offers" while a visitor got an empty page - and on 30 Dec that made a
+        // reader raise an alarm about a chain behaving exactly as decided. What the last
+        // read found stays on the row as last_read_count, so the number is not lost.
+        count: 0, last_read_count: st.count || 0,
       });
       continue;
     }

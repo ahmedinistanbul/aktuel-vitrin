@@ -430,6 +430,11 @@ jobs:
       - name: Brand page weight
         run: node scripts/tests/brandcap.test.mjs
 
+      # A paused chain publishes nothing, so the status must not report the rows its last
+      # read found as offers a visitor can see.
+      - name: A paused chain reports nothing published
+        run: node scripts/tests/pausedstatus.test.mjs
+
       # A catalogue that ended and was not replaced says how many rows ended and when the
       # next one is expected.
       - name: When a catalogue ended
