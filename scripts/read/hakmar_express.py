@@ -369,8 +369,27 @@ def main():
         raise SystemExit(3)
     with open(args.out, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
+    # The images file is what the build writes /assets/hakmarexpress/ from, and a read
+    # that carries fewer rows writes fewer pictures: on 30 Dec the flyers that ended on
+    # the 29th and 30th took the read from 208 rows to 104, so the file dropped from 152
+    # pictures to 81 while data/offers.json still carried the old rows and their
+    # hakmarexpress-082..167 references. The pipeline's Picture references check runs
+    # before the build, saw 86 references to pictures that no longer existed, and failed
+    # two runs in a row - correctly, because that state deploys dead /assets paths.
+    #
+    # So the file keeps what the previous read wrote and adds to it. A name the catalogue
+    # still references stays resolvable until the next build drops the row; the pipeline
+    # prunes what nothing references any more, not the reader, which cannot see the
+    # catalogue it is about to be published into.
+    try:
+        with open('data/hakmarexpress-images.json', encoding='utf-8') as f:
+            prev_images = (json.load(f) or {}).get('images') or {}
+    except Exception:
+        prev_images = {}
+    merged = dict(prev_images)
+    merged.update(images)
     with open('data/hakmarexpress-images.json', 'w', encoding='utf-8') as f:
-        json.dump(dict(chain='hakmarexpress', images=images), f)
+        json.dump(dict(chain='hakmarexpress', images=merged), f)
     print(json.dumps({**stats, 'out': args.out}, indent=1, ensure_ascii=False))
 
 
