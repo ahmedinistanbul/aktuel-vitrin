@@ -1,0 +1,71 @@
+name: visitor-check
+
+# Every other check in this repo inspects dist/ before publishing. This one runs after
+# the fact against the published site, and reports only what got worse since the last
+# clean run: a page that stopped returning 200, a page that crossed 10 MB, an image that
+# became a 404, a Product block that lost its image. Those are exactly the defects a
+# dist-gate cannot see, and on 30 Dec 2026 all four were live on the site while every
+# gate was green.
+#
+# It never fails the job and never blocks a deploy. Its failure mode has to be a report,
+# not a red build, because a red build here would be a measurement taken after shipping
+# trying to un-ship something.
+#
+# A 403 is never a defect: several retailer CDNs refuse datacenter addresses and serve
+# the same URL to a real browser (arcelik and vatan, measured 30 Dec 2026). Only a 404
+# is an image a visitor cannot see.
+#
+# A run that is blocked - the site unreachable, or a large share of pages not answering -
+# is inconclusive: it says so, leaves the baseline untouched, and exits green. Overwriting
+# the baseline from a blocked run would make every later run report a healthy site.
+
+on:
+  schedule:
+    # 01:00 UTC = 04:00 Europe/Istanbul, after the day's deploys and before the 07:30 run.
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: visitor-check
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install requests
+        run: python -m pip install --quiet requests
+
+      - name: Measure the published site
+        # Never fails the job: this is a measurement, and a measurement taken after a
+        # deploy cannot be allowed to fail the deploy.
+        continue-on-error: true
+        run: python scripts/visitor-check.py
+
+      - name: Record the run
+        run: |
+          set -eu
+          if git diff --quiet -- visitor-check; then
+            echo "nothing changed in visitor-check/"
+            exit 0
+          fi
+          git config user.name "visitor-check"
+          git config user.email "visitor-check@users.noreply.github.com"
+          git add visitor-check
+          git commit -m "visitor-check $(date -u +%Y-%m-%dT%H:%M:%SZ): $(grep -m1 '^## Last run' -A2 visitor-check/report.md | tail -1)"
+          for i in 1 2 3; do
+            git pull --rebase --autostash -q && git push -q && exit 0
+            sleep 5
+          done
+          echo "could not push the report; the measurement stands, the record did not land"
+          exit 0
