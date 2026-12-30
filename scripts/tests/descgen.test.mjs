@@ -53,6 +53,21 @@ ok('the good text passes', validate(good, full, ctx).ok);
 }
 check('a two-line stub is under the word floor', validate('Pınar Süt 1 L, 32,50 TL.', full, ctx).ok, false);
 
+// --- a size the title already states is not repeated
+{
+  const o = { ...full, id: 'rep-1', title: 'Banvit Piliç Jumbo Sosis 330 G', size_text: '330 g', brand: 'Banvit' };
+  const text = describe(o, ctx).text;
+  const hits = (text.match(/330/g) || []).length;
+  check('the size appears once, through the title', hits, 1);
+  ok('and the sentence still stands on its own (' + text + ')', text.length > 0 && validate(text, o, ctx).ok);
+  ok('the size still counts as a field used', validate(text, o, ctx).fields.includes('ambalaj'));
+}
+{
+  const o = { ...full, id: 'rep-2', title: 'Pınar Süt 1 L', size_text: '1 L' };
+  const text = describe(o, ctx).text;
+  check('a size in the title is not restated there either', (text.match(/1 L/g) || []).length, 1);
+}
+
 // --- thin listings stay empty
 const thin = { id: 'arcelik-9', title: 'Arçelik Buzdolabı', brand: 'Arçelik', price: 18999, store: 'arcelik' };
 {

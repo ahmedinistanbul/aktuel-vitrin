@@ -92,50 +92,61 @@ export function factsOf(offer, ctx) {
 }
 
 // Frames, each written to be true of any offer whose facts it names. A frame that cannot be
-// filled is skipped, never filled with a guess.
+// filled is skipped, never filled with a guess. Each carries `alt`: the sentence it emits
+// instead of its size clause when the title already states the size - a different fact, not
+// a gap, because dropping the clause costs words and an empty description is worse than a
+// clumsy one.
+const katalogClause = (f) => (f.katalog ? 'Katalog: ' + f.katalog + '.' : '');
+const sonClause = (f) => (f.son ? 'Kampanya ' + f.son + ' tarihine kadar geçerli.' : '');
 const FRAMES = [
-  (f) => [f.urun + (f.marka ? ', ' + f.marka + ' markasının ürünü' : '') + (f.kategori ? '; ' + f.kategori + ' kategorisinde listeleniyor' : '') + '.',
+  { fill: (f) => [f.urun + (f.marka ? ', ' + f.marka + ' markasının ürünü' : '') + (f.kategori ? '; ' + f.kategori + ' kategorisinde listeleniyor' : '') + '.',
     f.ambalaj ? 'Ambalajı ' + f.ambalaj + '.' : '',
     f.market ? f.market + ' rafındaki fiyatı ' + f.fiyat + '.' : 'Fiyatı ' + f.fiyat + '.',
     f.eski ? 'Etiket fiyatı ' + f.eski + '.' : '',
     f.indirim ? 'İndirim oranı ' + f.indirim + '.' : '',
     f.birim ? 'Birim fiyatı ' + f.birim + '.' : '',
     f.son ? 'Kampanya ' + f.son + ' tarihine kadar geçerli.' : ''],
-  (f) => [(f.kategori ? f.kategori + ' kategorisinde yer alan ' : '') + f.urun + '.',
+    alt: (f) => katalogClause(f) },
+  { fill: (f) => [(f.kategori ? f.kategori + ' kategorisinde yer alan ' : '') + f.urun + '.',
     f.marka ? 'Marka: ' + f.marka + '.' : '',
     f.ambalaj ? 'Ambalaj: ' + f.ambalaj + '.' : '',
     f.market ? f.market + ' kataloğunda ' + f.fiyat + ' fiyatla listeleniyor.' : 'Fiyat: ' + f.fiyat + '.',
     f.eski ? 'İndirimsiz fiyatı ' + f.eski + '.' : '',
     f.birim ? 'Birim fiyat ' + f.birim + '.' : '',
     f.katalog ? 'Katalog: ' + f.katalog + '.' : ''],
-  (f) => [f.market ? f.market + ' kataloğundan ' : '', f.urun + '.',
+    alt: (f) => sonClause(f) },
+  { fill: (f) => [f.market ? f.market + ' kataloğundan ' : '', f.urun + '.',
     f.marka ? 'Markası ' + f.marka + '.' : '',
     f.kategori ? 'Kategori: ' + f.kategori + '.' : '',
     f.ambalaj ? 'Ambalaj bilgisi ' + f.ambalaj + '.' : '',
     'Güncel fiyat ' + f.fiyat + '.',
     f.indirim ? 'Etiketteki indirim ' + f.indirim + '.' : '',
     f.son ? 'Son geçerlilik ' + f.son + '.' : ''],
-  (f) => [f.urun + (f.ambalaj ? ', ' + f.ambalaj + ' ambalajıyla' : '') + '.',
+    alt: (f) => katalogClause(f) },
+  { fill: (f) => [f.urun + (f.ambalaj ? ', ' + f.ambalaj + ' ambalajıyla' : '') + '.',
     f.marka ? f.marka + ' markasına ait.' : '',
     f.kategori ? f.kategori + ' bölümünde listeleniyor.' : '',
     f.market ? f.market + ' rafında ' + f.fiyat + '.' : 'Fiyatı ' + f.fiyat + '.',
     f.eski && f.indirim ? 'Etiket ' + f.eski + ', indirim ' + f.indirim + '.' : (f.eski ? 'Etiket fiyatı ' + f.eski + '.' : ''),
     f.birim ? 'Birim fiyatı ' + f.birim + '.' : '',
     f.son ? 'Kampanya bitişi ' + f.son + '.' : ''],
-  (f) => [(f.kategori ? f.kategori + ' kategorisinden ' : '') + f.urun + '.',
+    alt: (f) => katalogClause(f) },
+  { fill: (f) => [(f.kategori ? f.kategori + ' kategorisinden ' : '') + f.urun + '.',
     f.market ? f.market + ' kataloğunda listelenen ürünün fiyatı ' + f.fiyat + '.' : 'Liste fiyatı ' + f.fiyat + '.',
     f.ambalaj ? 'Ambalaj ' + f.ambalaj + '.' : '',
     f.marka ? 'Marka ' + f.marka + '.' : '',
     f.birim ? 'Birim fiyat ' + f.birim + '.' : '',
     f.eski ? 'Önceki fiyat ' + f.eski + '.' : '',
     f.son ? 'Kampanya ' + f.son + ' tarihine kadar.' : ''],
-  (f) => [f.urun + '.',
+    alt: (f) => katalogClause(f) },
+  { fill: (f) => [f.urun + '.',
     f.marka ? f.marka + ' markasının ' : '', f.ambalaj ? f.ambalaj + ' ambalajlı ürünü. ' : '',
     f.market && f.kategori ? f.market + ' kataloğunun ' + f.kategori + ' bölümünde yer alıyor. ' : (f.market ? f.market + ' kataloğunda yer alıyor. ' : ''),
     'Fiyat ' + f.fiyat + '.',
     f.indirim ? 'İndirim ' + f.indirim + '.' : '',
     f.birim ? 'Birim fiyat ' + f.birim + '.' : '',
     f.katalog ? 'Katalog ' + f.katalog + '.' : ''],
+    alt: (f) => sonClause(f) },
 ];
 
 // Words a frame itself contributes. Anything outside this set and the offer's own data is a
@@ -191,13 +202,23 @@ export function validate(text, offer, ctx) {
 
 const hash = (s) => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 
+// A title that already states the size ("Banvit Piliç Jumbo Sosis 330 G") makes a size
+// clause a repetition, so the frame emits its `alt` sentence instead. The size still counts
+// as a field used, because it is in the description through the title.
+export const sizeInTitle = (f) => Boolean(f.ambalaj && normalise(f.urun).toLowerCase().includes(normalise(f.ambalaj).toLowerCase()));
+
 export function describe(offer, ctx) {
   const f = factsOf(offer, ctx);
   if (!f.urun || !f.fiyat) return { text: '', why: 'no title or no price to state' };
+  const redundant = sizeInTitle(f);
+  const fill = redundant ? { ...f, ambalaj: '' } : f;
   const start = hash(offer.id || f.urun) % FRAMES.length;
   let first = null;
   for (let i = 0; i < FRAMES.length; i++) {
-    const text = tidy(FRAMES[(start + i) % FRAMES.length](f).filter(Boolean).join(' '));
+    const frame = FRAMES[(start + i) % FRAMES.length];
+    const parts = frame.fill(fill);
+    if (redundant) parts.push(frame.alt(f));
+    const text = tidy(parts.filter(Boolean).join(' '));
     const v = validate(text, offer, ctx);
     if (!v.ok) { if (!first) first = v; continue; }
     return { text, why: 'ok', fields: v.fields, words: v.words };
