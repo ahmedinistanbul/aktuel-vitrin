@@ -2,6 +2,18 @@
 
 Short entries only: what is true, what was measured, what is blocked, and on what.
 
+## A decision that nothing enforces is a note (30 Dec 2026)
+
+`data/drop-allow.json` is where a reviewed drop is written down, and a decision in it now wins: any
+reviewed decision on a chain, dated on or after the day a hold on that chain was taken, supersedes that
+hold (`scripts/hold.mjs`). A hold also expires on its own when the rows it serves are older than the
+chain's own freshness limit, so it cannot outlive the evidence that justified it.
+
+This exists because on 27 Dec the owner reviewed macrocenter's missing 394 rows one by one and wrote the
+decision to publish the 549 - and a 21 Dec hold went on serving the 19 Dec catalogue, printing
+"macrocenter already 943" on every run, for three days. Both mechanisms worked as designed; nothing read
+them together, so the human decision lost to a stale file.
+
 ## The visit page is private and reads Cloudflare's own numbers (27 Dec 2026)
 
 `/istatistik` is served by the worker, and `functions/_middleware.js` forwards that one
