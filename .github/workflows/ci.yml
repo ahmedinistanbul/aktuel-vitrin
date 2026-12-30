@@ -217,6 +217,9 @@ jobs:
       - name: Language control on every page
         run: node scripts/tests/langpick.test.mjs
 
+      - name: Product descriptions
+        run: node scripts/tests/descgen.test.mjs
+
       # The same two questions asked of the built page: the bar a store page owes its
       # visitor, and a size the title states printed again in the meta description.
       - name: The checks that read a built page

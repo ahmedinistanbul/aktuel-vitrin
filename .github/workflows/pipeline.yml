@@ -315,6 +315,9 @@ jobs:
       - name: Language control on every page
         run: node scripts/tests/langpick.test.mjs
 
+      - name: Product descriptions
+        run: node scripts/tests/descgen.test.mjs
+
       # A two-word question used to answer from each word's own matches: the count line
       # described the shelf while the cards came from the word that happened to match.
       # site/searchmatch.js answers a two-word query from the whole shelf and says which
