@@ -330,6 +330,9 @@ jobs:
       - name: Every offer reachable by a word
         run: node scripts/tests/searchrecall.test.mjs
 
+      - name: The week on the catalogue page
+        run: node scripts/tests/weeklabel.test.mjs
+
       # A two-word question used to answer from each word's own matches: the count line
       # described the shelf while the cards came from the word that happened to match.
       # site/searchmatch.js answers a two-word query from the whole shelf and says which

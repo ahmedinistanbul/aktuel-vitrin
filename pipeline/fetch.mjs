@@ -233,16 +233,8 @@ export async function collect(opts = {}) {
 }
 
 // "14–20 Aralık 2026" for the ISO week of d (Mon–Sun)
-export function weekLabel(d) {
-  const dt = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
-  const day = (dt.getUTCDay() + 6) % 7;
-  const mon = new Date(dt.getTime() - day * 864e5);
-  const sun = new Date(mon.getTime() + 6 * 864e5);
-  const mo = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-  const f = (x) => `${x.getUTCDate()} ${mo[x.getUTCMonth()]}`;
-  const range = mon.getUTCMonth() === sun.getUTCMonth() ? `${mon.getUTCDate()}–${f(sun)}` : `${f(mon)} – ${f(sun)}`;
-  return `${range} ${sun.getUTCFullYear()}`;
-}
+import { weekLabel } from './week.mjs';
+export { weekLabel };
 
 // ---- CLI ----
 const isMain = process.argv[1] && process.argv[1].endsWith('fetch.mjs');

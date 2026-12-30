@@ -232,6 +232,9 @@ jobs:
       - name: Every offer reachable by a word
         run: node scripts/tests/searchrecall.test.mjs
 
+      - name: The week on the catalogue page
+        run: node scripts/tests/weeklabel.test.mjs
+
       # The same two questions asked of the built page: the bar a store page owes its
       # visitor, and a size the title states printed again in the meta description.
       - name: The checks that read a built page

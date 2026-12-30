@@ -1,5 +1,6 @@
 // Build the static site: node build.mjs
 import { moneyTR, countTR, setCountLang } from './pipeline/money.mjs';
+import { weekLabel as isoWeekLabel } from './pipeline/week.mjs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import vm from 'node:vm';
@@ -4224,7 +4225,10 @@ if (OWNS_SHARED) writeFileSync('data/published.json', JSON.stringify({
   // The build stamp, not the catalogue's: /api/meta.json is written from this file, and
   // it lagged two hours behind the pages it described (02:55 in meta, 05:04 on the page).
   generated_at: BUILT_AT,
-  week_label: data.week_label,
+  // Recomputed from this build's own stamp. It used to be data.week_label, copied forward
+  // by a spread, and it had been frozen at 14-20 Aralık since 18 December while /tr/aktuel/
+  // showed it to visitors.
+  week_label: isoWeekLabel(new Date(BUILT_AT)),
   sources,
   counts: { total: published.length, ...countsByStore },
   // Per-chain read age against its own cadence: the status endpoint and the alert
