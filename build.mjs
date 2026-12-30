@@ -11,6 +11,7 @@ import { plannedBaseFiles } from './scripts/budget.mjs';
 import { MF_CAT as MFCATS } from './pipeline/mfcats.mjs';
 import { largeImage, chainMaxWidth } from './pipeline/images.mjs';
 import { offerDescOf } from './scripts/offerdesc.mjs';
+import { fillDescriptions } from './scripts/descfill.mjs';
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, rmSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
 import { fixBrandUnit, fixDiscount, brandFromTitle, brandKey } from './scripts/ingest/rowrules.mjs';
 import { offerText, TEXTLANGS } from './pipeline/offertext.mjs';
@@ -92,6 +93,19 @@ const ICON_LINKS = `<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23E11D48'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3E%E2%82%BA%3C/text%3E%3C/svg%3E">`;
 const data = JSON.parse(readFileSync('data/offers.json', 'utf8'));
+// The description slot, filled here rather than committed: 29,518 offers times three
+// languages would add about 18MB to the largest data file in the repo, and a generated
+// sentence should follow the generator, not a commit. Offers that already carry merchant
+// copy in a language are left alone in that language - `descgen` is never written over it,
+// and the page never renders that copy either (scripts/offerdesc.mjs).
+const CHAIN_NAMES = (() => { try { return JSON.parse(readFileSync('data/chains.json', 'utf8')); } catch { return {}; } })();
+const DESC_FILL = fillDescriptions(data.offers, {
+  catNamesFor: (o) => (CAT_BY_SLUG[o.category] ? { ar: CAT_BY_SLUG[o.category].ar, en: CAT_BY_SLUG[o.category].en, tr: CAT_BY_SLUG[o.category].tr } : {}),
+  storeNameFor: (o) => (CHAIN_NAMES[o.store] || {}).name || o.store,
+});
+for (const l of ['tr', 'ar', 'en']) {
+  console.log(`descriptions ${l}: ${DESC_FILL.filled[l]} filled / ${DESC_FILL.left[l]} left alone / ${DESC_FILL.none[l]} none`);
+}
 // A store page whose rows are Market Fiyatı shelf prices rather than catalogue offers
 // must say "shelf price", never "discount", in every sentence it adds about itself. The
 // rows are read from the page's own offers: data.offers is still only the base catalogue

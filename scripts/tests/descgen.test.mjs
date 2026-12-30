@@ -4,7 +4,7 @@
 // "2.879,00" read as three tokens, "500ml" as one word, "TL" as prose. So the normaliser is
 // tested first, and the gate is tested for what it is for: a claim the listing never made.
 import assert from 'node:assert/strict';
-import { parseTrNumber, normalise, describe, validate, factsOf } from '../descgen.mjs';
+import { parseTrNumber, normalise, describe, validate, factsOf, LANGS } from '../descgen.mjs';
 
 let pass = 0;
 const check = (name, got, want) => { assert.deepEqual(got, want, name); pass++; };
@@ -82,6 +82,29 @@ check('an offer with no price gets nothing', describe({ id: 'x', title: 'Bir ür
   const f = factsOf(full, ctx);
   check('the facts are the listing fields', Object.keys(f).sort(), ['ambalaj', 'birim', 'eski', 'fiyat', 'indirim', 'katalog', 'kategori', 'marka', 'market', 'son', 'urun'].sort());
   check('the campaign end is written in Turkish', f.son, '5 Ocak 2027');
+}
+
+// --- three languages, one set of rules
+{
+  const catNames = { tr: 'Süt ve Kahvaltılık', ar: 'ألبان وإفطار', en: 'Dairy & Breakfast' };
+  const c3 = { ...ctx, catNames };
+  check('three languages have frames', LANGS, ['tr', 'ar', 'en']);
+  for (const lang of LANGS) {
+    for (const id of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i']) {
+      const o = { ...full, id };
+      const r = describe(o, c3, lang);
+      ok(`${lang} frame for ${id} validates (${r.why})`, r.text.length > 0 && validate(r.text, o, c3, lang).ok);
+    }
+  }
+  const tr = describe(full, c3, 'tr').text;
+  const ar = describe(full, c3, 'ar').text;
+  const en = describe(full, c3, 'en').text;
+  ok('the three read differently', tr !== ar && tr !== en && ar !== en);
+  ok('the Arabic is Arabic', /[\u0600-\u06FF]/.test(ar) && !/[\u0600-\u06FF]/.test(en));
+  ok('the Turkish words do not appear in the English one', !/kategorisinde|markası|fiyatı/.test(en), en);
+  check('a language with no slot gets nothing', describe(full, c3, 'de').text, '');
+  // the vocabularies are per language: Arabic text is not judged against Turkish words
+  check('Arabic text fails the Turkish vocabulary', validate(ar, full, c3, 'tr').ok, false);
 }
 
 console.log(`${pass} passed, 0 failed`);
