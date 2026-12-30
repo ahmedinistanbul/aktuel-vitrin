@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 // Run: node scripts/tests/parse.test.mjs
 import { trPrice, parseTrDateLabel, decode } from '../../pipeline/parse.mjs';
 import { completeness, dropCheck } from '../ingest/lib.mjs';
@@ -24,6 +25,19 @@ eq('single day label', parseTrDateLabel('16 Aralık Çarşamba', '2026-12-17'), 
 // The completeness gate: the chain's own total is the reference, duplicate cards are
 // explained rather than counted as missing, and a shortfall beyond tolerance fails.
 const c1 = completeness({ chain: 'sok', advertised: 558, parsed: 557, live: 557, published: 318 });
+// The source's total counts cards on its pages, so the comparison happens before dedupe.
+// Measured 30 Dec on macrocenter: 465 cards of an advertised 469 is a whole read, while
+// the 327 offers those cards dedupe to would fail against 469 on every run.
+{
+  const cards = completeness({ chain: 'macrocenter', advertised: 469, parsed: 327, live: 327, published: 943, fetched: 465 });
+  assert.equal(cards.ok, true, 'a whole read passes on the cards it fetched');
+  assert.equal(cards.basis, 'fetched');
+  const short = completeness({ chain: 'macrocenter', advertised: 469, parsed: 200, live: 200, published: 943, fetched: 300 });
+  assert.equal(short.ok, false, 'a read that fetched a third fewer cards still fails');
+  assert.equal(short.got, 300);
+  const noCards = completeness({ chain: 'x', advertised: 500, parsed: 300, live: 300, published: 300 });
+  assert.equal(noCards.basis, 'published', 'a chain with no card count keeps the old basis');
+}
 eq('completeness: short of the chain total fails', { ok: c1.ok, short: c1.short }, { ok: false, short: 240 });
 const c2 = completeness({ chain: 'sok', advertised: 537, parsed: 537, live: 537, published: 537 });
 eq('completeness: exact match passes', { ok: c2.ok, short: c2.short }, { ok: true, short: 0 });

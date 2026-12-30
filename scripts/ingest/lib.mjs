@@ -193,18 +193,25 @@ export function validate(chain, offers, prev, minProducts = 20, opts = {}) {
 // the run fails when the published count is short of the chain's own number beyond
 // a small tolerance. A chain that publishes no total is logged as unknown, never
 // silently passed as complete.
-export function completeness({ chain, advertised, parsed, live, published, tolerance = 0.05 }) {
+export function completeness({ chain, advertised, parsed, live, published, fetched = null, tolerance = 0.05 }) {
   if (!advertised || !Number.isFinite(advertised)) {
     return { ok: true, known: false, reason: 'chain publishes no total' };
   }
   const expected = advertised;
-  const got = published != null ? published : live;
+  // Compare like with like, at the stage the source's number describes: its total is the
+  // number of cards on its pages, so the honest comparison is the cards this read fetched,
+  // before dedupe. Measured 30 Dec on macrocenter: 465 cards over 16 of 16 pages against
+  // an advertised 469, which is a whole read; those 465 cards dedupe to 327 distinct
+  // offers, and comparing 327 against 469 would fail every run and leave the dead rows
+  // published forever. Chains that record no card count keep the published comparison.
+  const basis = fetched != null && fetched > 0 ? 'fetched' : 'published';
+  const got = basis === 'fetched' ? fetched : (published != null ? published : live);
   const short = expected - got;
   const limit = Math.max(5, Math.round(expected * tolerance));
   if (short > limit) {
-    return { ok: false, known: true, expected, got, short, expired: parsed - live, reason: `${got} of ${expected} (${short} short, tolerance ${limit})` };
+    return { ok: false, known: true, expected, got, basis, short, expired: parsed - live, reason: `${got} of ${expected} ${basis} (${short} short, tolerance ${limit})` };
   }
-  return { ok: true, known: true, expected, got, short: Math.max(0, short), expired: parsed - live };
+  return { ok: true, known: true, expected, got, basis, short, expired: parsed - live };
 }
 
 

@@ -1012,7 +1012,14 @@ const FILE_CAP = 19600;
 // Pictures are the only thing that grows the deployment file by file, so the build
 // caps them at this line and leaves the rest of the headroom to pages. The number is
 // recorded here after every build so the next build knows what the pages alone cost.
-const IMAGE_CAP = 19200;
+// Lowered from 19,200 on 30 Dec after run 52781492764 failed the stop line: the build
+// wrote 19,785 files (11,005 page files + 7,774 pictures + 1,006 index and asset files)
+// against a 19,600 line, so nothing was published. Every page file is in the sitemap and
+// therefore indexed - brands alone are 1,003 x 4 languages = 4,012 files - so the only
+// block that can give way without removing an indexed URL or a whole language is pictures.
+// 17,400 leaves the pages untouched and caps pictures near 6,395, which is about 1,200
+// files of headroom: roughly 300 new brands at four languages each.
+const IMAGE_CAP = 17400;
 await step('file-budget', () => {
   if (NO_BUILD || DRY) return 'skipped';
   const n = Number(execFileSync('bash', ['-lc', 'find dist -type f | wc -l']).toString().trim());
@@ -1258,8 +1265,8 @@ await step('completeness-gate', () => {
       // The chain's total counts the same product twice when it lists it on two
       // pages, so compare against advertised minus the duplicate links we saw.
       const expected = st.advertised ? st.advertised - (st.duplicate_links || 0) : null;
-      const c = completeness({ chain: store, advertised: expected, parsed: st.parsed_count, live: st.count, published: n });
-      lines.push(`${store} ${c.known ? `${c.got}/${c.expected} page total` : 'total unknown'}`);
+      const c = completeness({ chain: store, advertised: expected, parsed: st.parsed_count, live: st.count, published: n, fetched: st.cards ? Math.max(0, st.cards - (st.duplicate_links || 0)) : null });
+      lines.push(`${store} ${c.known ? `${c.got}/${c.expected} ${c.basis || 'published'} total` : 'total unknown'}`);
       if (!c.ok) bad.push(`${store}: ${c.reason}`);
     } else if (mode === 'rendered-cards') {
       // No published total: the proof is that every card the chain rendered became
