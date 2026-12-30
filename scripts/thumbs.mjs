@@ -19,7 +19,19 @@ export const THUMB_WIDTHS = [320, 640];
 export async function buildThumbs(items, outDir, widths = THUMB_WIDTHS, opts = {}) {
   const { concurrency = 6, timeoutMs = 5000, budgetMs = 15 * 60 * 1000 } = opts;
   const map = new Map();
-  const stats = { attempted: 0, ok: 0, failed: 0, bytes: 0, budgetHit: false, failures: [] };
+  const stats = { attempted: 0, ok: 0, failed: 0, bytes: 0, budgetHit: false, failures: [], byStore: {} };
+  // Per chain, because the totals cannot answer the question the step exists to answer:
+  // "which chains did we fail to store a picture for?" On 30 Dec the step reported
+  // "tried 308, ok 0, failed 5" while ~4,341 pictures had failed to store across the run,
+  // and nothing named a chain - the failures list is bounded to 40 entries so a chain
+  // that fails wholesale cannot fill the log. The bound is right for the log lines and
+  // wrong for the count, so the count lives here, one bucket per chain.
+  const chainOf = (id) => String(id || '').split('-')[0] || 'unknown';
+  const bucket = (id) => {
+    const c = chainOf(id);
+    if (!stats.byStore[c]) stats.byStore[c] = { tried: 0, ok: 0, failed: 0, cached: 0, local: 0, noPicture: 0, bytes: 0 };
+    return stats.byStore[c];
+  };
   // A count is not a diagnosis: "9 failed (HTTP 200 x3, HTTP 403 x3, HTTP 404 x3)" named
   // none of the nine, so the three that answered 200 could not be looked at without
   // rebuilding the site. Every failure keeps its offer id, its URL and its reason, up to
@@ -57,16 +69,18 @@ export async function buildThumbs(items, outDir, widths = THUMB_WIDTHS, opts = {
   let next = 0;
   const one = async ({ id, url }) => {
     stats.attempted++;
+    const chain = bucket(id);
+    chain.tried++;
     // A picture that is already ours, or an offer that has none, is not a failure. The
     // caller hands this step whatever the card would draw, and a card that already
     // points at a local thumb passes a path, not a URL. Counting those as failures is
     // what made a run report "475 failed" while the site was showing 462 of them.
-    if (!id || !url) { stats.noPicture = (stats.noPicture || 0) + 1; return; }
-    if (!/^https?:/.test(url)) { stats.local = (stats.local || 0) + 1; return; }
+    if (!id || !url) { stats.noPicture = (stats.noPicture || 0) + 1; chain.noPicture++; return; }
+    if (!/^https?:/.test(url)) { stats.local = (stats.local || 0) + 1; chain.local++; return; }
     const had = prev[id];
     if (had && had.files && widths.every((w) => had.files[w] && existsSync(`${outDir}/${had.files[w]}`))) {
       map.set(id, had);
-      stats.cached = (stats.cached || 0) + 1;
+      stats.cached = (stats.cached || 0) + 1; chain.cached++;
       return;
     }
     try {
@@ -91,13 +105,13 @@ export async function buildThumbs(items, outDir, widths = THUMB_WIDTHS, opts = {
         res = await grab();
       }
       if (!res.ok) {
-        stats.failed++; stats.codes = stats.codes || {}; stats.codes[res.status] = (stats.codes[res.status] || 0) + 1;
+        stats.failed++; chain.failed++; stats.codes = stats.codes || {}; stats.codes[res.status] = (stats.codes[res.status] || 0) + 1;
         note(id, url, `HTTP ${res.status}`);
         return;
       }
       stats.codes = stats.codes || {}; stats.codes[res.status] = (stats.codes[res.status] || 0) + 1;
       const buf = Buffer.from(await res.arrayBuffer());
-      if (buf.length < 200) { stats.failed++; note(id, url, `tiny ${buf.length}B ${res.headers.get('content-type') || 'no type'}`); return; } // a 1-byte placeholder is not a picture
+      if (buf.length < 200) { stats.failed++; chain.failed++; note(id, url, `tiny ${buf.length}B ${res.headers.get('content-type') || 'no type'}`); return; } // a 1-byte placeholder is not a picture
       const hash = createHash('sha1').update(buf).digest('hex').slice(0, 12);
       const files = {};
       for (const w of widths) {
@@ -108,14 +122,14 @@ export async function buildThumbs(items, outDir, widths = THUMB_WIDTHS, opts = {
         }
         files[w] = name;
       }
-      map.set(id, { hash, files });
-      stats.ok++;
+      map.set(id, { hash, files, bytes: buf.length });
+      stats.ok++; chain.ok++; chain.bytes += buf.length;
       stats.bytes += buf.length;
     } catch (e) {
       // keep the chain's URL for this one. The reason is kept too: a run that reported
       // "475 failed (HTTP 403 x4)" said nothing about the other 464, and a fetch that
       // never got an HTTP answer is a different fault from one the server refused.
-      stats.failed++;
+      stats.failed++; chain.failed++;
       const why = `${(e && e.name) || 'Error'}:${(e && e.cause && (e.cause.code || e.cause.message)) || (e && e.message) || 'no detail'}`;
       stats.reasons = stats.reasons || {};
       stats.reasons[why] = (stats.reasons[why] || 0) + 1;

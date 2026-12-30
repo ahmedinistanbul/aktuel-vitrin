@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import vm from 'node:vm';
 import { buildThumbs } from './scripts/thumbs.mjs';
+import { heavyFirst, HEAVY_BYTES } from './scripts/pictures.mjs';
 import { keyFile } from './scripts/indexnow.mjs';
 import { matchAll, sameProduct } from './pipeline/match.mjs';
 import { plannedBaseFiles } from './scripts/budget.mjs';
@@ -139,7 +140,10 @@ const isPriceRows = (offers) => offers.some((o) => o.source === 'marketfiyati');
 }
 // data-generated is read by the page to say how fresh it is, and it used to print the
 // catalogue's own stamp: that froze at 21:57 while four builds went out under it.
-const BUILT_AT = new Date().toISOString();
+// The build stamp. Pinnable from the environment so two builds over the same data can be
+// compared byte for byte - the serial-versus-parallel proof the language passes need
+// cannot be run while every page carries a different clock reading.
+const BUILT_AT = process.env.BUILT_AT || new Date().toISOString();
 // The stamp on every page is the last time a catalogue was actually read, not the
 // time this file was written: the two drifted apart when a rebuild republished
 // unchanged data (21:57 while the offers had moved on).
@@ -5435,8 +5439,49 @@ const THUMBS = await (async () => {
   for (const o of sortOffers(data.offers).slice(0, HOME_CARDS)) push(o);
   for (const st of STORES) for (const o of sortOffers(data.offers.filter((o) => o.store === st.id)).slice(0, FIRST_PAGE)) push(o);
   // Everything else by how often search shows it, cheapest first on a tie.
-  const restAll = data.offers.filter((o) => !taken.has(o.id))
+  let restAll = data.offers.filter((o) => !taken.has(o.id))
     .sort((a, b) => rankOf(b) - rankOf(a) || (slowHost(b) - slowHost(a)) || Number(a.price) - Number(b.price));
+  // Weight before visibility, once per run (not once per language pass): the copies stop
+  // at the deployment's own room, so the order decides who gets one, and the heaviest
+  // pictures are the ones costing a phone the most. A HEAD for Content-Length, bounded in
+  // count and in time, and anything over 300 KB moves to the front of its band. A picture
+  // we cannot weigh keeps its place in the visibility order rather than being guessed at.
+  // Only when something is actually going to be left out, and never on a box that cannot
+  // make a thumbnail at all (AV_NO_SHARP): weighing pictures nobody will store is work
+  // spent on a decision that is not being made.
+  if (OWNS_SHARED && !process.env.AV_NO_SHARP && restAll.length > TOP_OFFERS_FOR_PICTURES) {
+    const PROBE_N = 600, PROBE_MS = 15000;
+    const probe = restAll.slice(0, PROBE_N);
+    const weights = new Map();
+    const t0 = Date.now();
+    let pi = 0;
+    const lane = async () => {
+      for (;;) {
+        if (Date.now() - t0 > PROBE_MS) return;
+        const k = pi++;
+        if (k >= probe.length) return;
+        const o = probe[k];
+        try {
+          const r = await fetch(o.image, {
+            method: 'HEAD',
+            signal: AbortSignal.timeout(2500),
+            headers: {
+              'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+              accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
+              'accept-language': 'tr-TR,tr;q=0.9,en;q=0.8',
+              referer: (() => { try { return new URL(o.image).origin + '/'; } catch { return ''; } })(),
+            },
+          });
+          const len = Number(r.headers.get('content-length') || 0);
+          if (r.ok && Number.isFinite(len) && len > 0) weights.set(o.id, len);
+        } catch { /* a picture we cannot weigh keeps its place in the order */ }
+      }
+    };
+    await Promise.all(Array.from({ length: 8 }, lane));
+    const heavy = [...weights.entries()].filter(([, n]) => n > HEAVY_BYTES).length;
+    console.log(`pictures: weighed ${weights.size} of the first ${probe.length} candidates, ${heavy} over ${Math.round(HEAVY_BYTES / 1024)} KB - they go first`);
+    restAll = heavyFirst(restAll, weights);
+  }
   for (const o of restAll) { if (ordered.length >= TOP_OFFERS_FOR_PICTURES) break; push(o); }
   console.log(`pictures: ${searchRank.size} offers are shown by search, ${ordered.length} candidates for a local copy`);
   const wide = ordered.slice(0, TOP_OFFERS_FOR_PICTURES).map((o) => ({ id: o.id, url: o.image }));
@@ -5507,20 +5552,37 @@ const THUMBS = await (async () => {
     // card keeps the chain's own URL. It is named here and written to a report the run
     // carries, so the next reader sees "vatan pictures: 41 of 60 failed" instead of a red
     // build with no reason. A single failed picture never stops a build.
+    // Which chains this step stored a picture for, and which it did not. The totals were
+    // never enough: on 30 Dec the step said "tried 308, ok 0, failed 5" while thousands
+    // of pictures had failed to store, and no line named a chain. The failure list is
+    // bounded to 40 entries on purpose (a chain that fails wholesale must not fill the
+    // log), which is exactly why the count cannot come from it - thumbs.mjs counts per
+    // chain as it goes, and this prints the table.
     try {
-      const per = {};
-      for (const w of wide) { const st = String(w.id || '').split('-')[0]; if (!per[st]) per[st] = { tried: 0, failed: 0 }; per[st].tried++; }
-      for (const f of (res.stats.failures || [])) { const st = String(f.id || '').split('-')[0]; if (!per[st]) per[st] = { tried: 0, failed: 0 }; per[st].failed++; }
-      const bad = Object.entries(per).filter(([, v]) => v.tried >= 5 && v.failed / v.tried > 0.5)
-        .map(([store, v]) => ({ store, tried: v.tried, failed: v.failed, pct: Math.round((v.failed / v.tried) * 100) }));
-      for (const b of bad) console.log(`pictures DEGRADED: ${b.store} ${b.failed} of ${b.tried} failed (${b.pct}%) - the cards keep the chain's own URL`);
-      if (res.stats.failures && res.stats.failures.length) {
-        if (OWNS_SHARED) writeFileSync('data/picture-report.json', JSON.stringify({
-          at: new Date().toISOString(),
-          tried: res.stats.attempted, ok: res.stats.ok, failed: res.stats.failed,
-          codes: res.stats.codes || {}, degraded: bad,
-        }, null, 2));
+      const per = res.stats.byStore || {};
+      const rows = Object.entries(per)
+        .map(([store, v]) => ({ store, tried: v.tried, stored: v.ok, cached: v.cached, local: v.local, none: v.noPicture, failed: v.failed, bytes: v.bytes }))
+        .sort((a, b) => b.failed - a.failed || b.tried - a.tried);
+      const touched = rows.filter((r) => r.tried > 0);
+      const failing = touched.filter((r) => r.failed > 0);
+      for (const r of touched) {
+        if (!r.failed) continue;
+        console.log(`pictures ${r.store}: tried ${r.tried}, stored ${r.stored}, cached ${r.cached}, already ours ${r.local}, no picture ${r.none}, FAILED ${r.failed}`);
       }
+      console.log(`pictures by chain: ${touched.length} chains tried, ${failing.length} with failures, ${touched.reduce((n, r) => n + r.stored, 0)} stored, ${touched.reduce((n, r) => n + r.failed, 0)} failed`);
+      // Half a chain's pictures failing is a fact about the chain: its page and its
+      // prices are real, only the copies are missing, and the card keeps the chain's own
+      // URL - which a visitor's browser may well load even when ours cannot. Named, so
+      // the next person reads "avon pictures: 127 of 807 failed" instead of nothing.
+      const bad = touched.filter((r) => r.tried >= 5 && r.failed / r.tried > 0.5)
+        .map((r) => ({ store: r.store, tried: r.tried, failed: r.failed, pct: Math.round((r.failed / r.tried) * 100) }));
+      for (const b of bad) console.log(`pictures DEGRADED: ${b.store} ${b.failed} of ${b.tried} failed (${b.pct}%) - the cards keep the chain's own URL`);
+      if (OWNS_SHARED) writeFileSync('data/picture-report.json', JSON.stringify({
+        at: new Date().toISOString(),
+        tried: res.stats.attempted, ok: res.stats.ok, failed: res.stats.failed,
+        codes: res.stats.codes || {}, degraded: bad, by_store: rows,
+        failures: (res.stats.failures || []).slice(0, 40),
+      }, null, 2));
     } catch (e) { console.log('picture report: ' + (e && e.message)); }
   }
   thumbCacheOut();

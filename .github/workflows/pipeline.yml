@@ -415,6 +415,11 @@ jobs:
       - name: One writer for the shared files
         run: node scripts/tests/sharedwrites.test.mjs
 
+      # The picture step must say which chains it failed to store a picture for, and the
+      # 12,000 candidates are ordered by weight before visibility.
+      - name: Which pictures were stored
+        run: node scripts/tests/pictureweight.test.mjs
+
       # A catalogue that ended and was not replaced says how many rows ended and when the
       # next one is expected.
       - name: When a catalogue ended
