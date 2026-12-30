@@ -1272,3 +1272,11 @@ body:has(.nav.open) .rubi-fab{opacity:0;pointer-events:none}
 .pv-pages b{background:var(--ink);color:var(--n-0);border-color:var(--ink)}
 @media (max-width:1180px){.pv-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:760px){.pv-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3)}.pv-card img{height:140px}}
+
+/* A brand page renders its first 24 cards and keeps the rest in the page, hidden, until
+   the visitor asks for them: /brand/vestel/ was 784 cards and 104.1 MB of pictures, which
+   a phone cannot open. The rule is here, not in a `hidden` attribute, because the card's
+   own display would win against the attribute's user-agent rule. */
+.card.is-hidden{display:none!important}
+.brandmore-wrap{display:flex;justify-content:center;padding:14px 0 6px}
+.brandmore{font:inherit;font-weight:800;padding:12px 22px;border-radius:999px;border:1px solid #DDE4DE;background:#fff;color:#103D2C;cursor:pointer}

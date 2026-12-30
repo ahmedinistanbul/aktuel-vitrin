@@ -19,7 +19,13 @@ export const THUMB_WIDTHS = [320, 640];
 export async function buildThumbs(items, outDir, widths = THUMB_WIDTHS, opts = {}) {
   const { concurrency = 6, timeoutMs = 5000, budgetMs = 15 * 60 * 1000 } = opts;
   const map = new Map();
-  const stats = { attempted: 0, ok: 0, failed: 0, bytes: 0, budgetHit: false, failures: [], byStore: {} };
+  const stats = { attempted: 0, ok: 0, failed: 0, bytes: 0, budgetHit: false, failures: [], byStore: {}, dead: [] };
+  // A 404 is not a failure to retry: the picture is gone from the chain's own server, on
+  // every URL form (measured 30 Dec on 119 avon URLs). It is kept apart from the failures
+  // so the build can remember it and stop asking - and so the card takes the neutral tile
+  // instead of hotlinking a URL that will never load. A 403 is never recorded here: those
+  // are the CDNs that refuse this host and render fine in a browser (see pictures.mjs).
+  const deadNote = (url) => { if (url && !stats.dead.includes(url)) stats.dead.push(url); };
   // Per chain, because the totals cannot answer the question the step exists to answer:
   // "which chains did we fail to store a picture for?" On 30 Dec the step reported
   // "tried 308, ok 0, failed 5" while ~4,341 pictures had failed to store across the run,
@@ -106,6 +112,7 @@ export async function buildThumbs(items, outDir, widths = THUMB_WIDTHS, opts = {
       }
       if (!res.ok) {
         stats.failed++; chain.failed++; stats.codes = stats.codes || {}; stats.codes[res.status] = (stats.codes[res.status] || 0) + 1;
+        if (res.status === 404) deadNote(url);
         note(id, url, `HTTP ${res.status}`);
         return;
       }

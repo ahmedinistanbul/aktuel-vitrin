@@ -251,6 +251,11 @@ jobs:
       - name: The offer hero's tile
         run: node scripts/tests/offertile.test.mjs
 
+      # A brand page's first screen is bounded, its first 24 pictures are stored locally,
+      # and a 404 picture is remembered instead of hotlinked for ever.
+      - name: Brand page weight
+        run: node scripts/tests/brandcap.test.mjs
+
       # A catalogue that ended and was not replaced says how many rows ended and when the
       # next one is expected.
       - name: When a catalogue ended

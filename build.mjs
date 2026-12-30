@@ -2312,8 +2312,19 @@ const isPlaceholderPic = (url) => PH_PATTERN.test(String(url || ''));
 // Filled once the catalogue is loaded: an offer whose picture is a placeholder or a
 // banner shared by its whole chain renders the neutral tile, never the picture.
 const BAD_PIC = new Set();
+// Pictures the chain's own server answered 404 to, remembered between builds: asking again
+// every run costs a request and changes nothing, and the card has to know before it writes
+// an <img>. Only 404 is recorded - a 403 is this host being refused by a CDN that serves a
+// real browser (scripts/pictures.mjs), and treating that as dead would delete pictures a
+// visitor sees.
+const DEAD_PICS = (() => {
+  try { return new Set(Object.keys((JSON.parse(readFileSync('data/dead-images.json', 'utf8')) || {}).dead || {})); } catch { return new Set(); }
+})();
 const imgOf = (o) => {
   if (!o.image || isPlaceholderPic(o.image) || BAD_PIC.has(String(o.id))) return NO_PHOTO;
+  // A picture the chain's server no longer has is not a picture: the card takes the same
+  // neutral tile a placeholder takes, instead of hotlinking a URL that will never load.
+  if (DEAD_PICS.has(String(o.image))) return NO_PHOTO;
   const local = o.store === 'vatan' ? VATAN_FILE(o.image) : null;
   if (local) return local;
   const own = thumbFileOf(o);
@@ -2747,11 +2758,38 @@ ${missing ? `<div class="bmissing">${esc(t.basketMissingNamed.replace('{n}', mis
   return `<section class="baskets">${cards}</section>`;
 }
 
+// A brand page used to render every offer the brand has, and each card hotlinked the
+// chain's own picture at its full size. /brand/vestel/ was 784 cards and 104.1 MB, and it
+// exists in four languages, so that is 104 MB per visitor per language. Measured 30 Dec
+// over the 200 heaviest pages: the median was 8.57 MB and 82 pages were over 10 MB. A
+// phone cannot open those, and the owner judges the site on a phone.
+//
+// So the first screen renders 24 cards and the rest are in the same page, in the same
+// grid, hidden - revealed 24 at a time by one button. Nothing leaves the catalogue: every
+// offer keeps its card and its link in the HTML, which is what a crawler reads, and the
+// first paint fetches 24 pictures instead of 784.
+const BRAND_FIRST = 24;
+const BRAND_STEP = 24;
 function brandBlock(lang, route) {
   const b = BRAND_BY_SLUG.get(route.slug);
   if (!b) return '';
   const list = b.offers.slice().sort((x, y) => (Number(y.discount_pct || 0) - Number(x.discount_pct || 0)) || (Number(x.price) - Number(y.price)));
-  return `<section class="brandgrid"><div class="grid">${list.map((o) => cardHTML(o, lang)).join('\n')}</div></section>`;
+  const cards = list.map((o, i) => {
+    const c = cardHTML(o, lang);
+    // The class, not the `hidden` attribute: the card's own CSS sets its display, and an
+    // author rule beats the attribute's user-agent rule, so `hidden` would not hide it.
+    // The card's root is <article class="card"> in the modern layout and <a class="card">
+    // in the older one, so the class goes on whichever root the card was built with.
+    return i < BRAND_FIRST ? c : c.replace(/^(<(?:article|a|div) class="card)([" ])/, '$1 is-hidden$2');
+  }).join('\n');
+  const rest = Math.max(0, list.length - BRAND_FIRST);
+  const more = rest ? `<div class="brandmore-wrap"><button class="brandmore" type="button" data-step="${BRAND_STEP}" aria-label="${esc(T[lang].allOffers)}">+ ${rest}</button></div>
+<script>(function(){var b=document.querySelector('.brandmore');if(!b)return;var step=Number(b.getAttribute('data-step'))||24;
+var cards=document.querySelectorAll('.brandgrid .card.is-hidden');
+b.addEventListener('click',function(){var n=0;for(var i=0;i<cards.length&&n<step;i++){if(cards[i].classList.contains('is-hidden')){cards[i].classList.remove('is-hidden');n++;}}
+var left=document.querySelectorAll('.brandgrid .card.is-hidden').length;
+if(!left){b.parentNode.removeChild(b);}else{b.textContent='+ '+left;}});})();</script>` : '';
+  return `<section class="brandgrid"><div class="grid">${cards}</div>${more}</section>`;
 }
 
 // What counts as a best deal, in one place: the list and the number above it must
@@ -5432,12 +5470,22 @@ const THUMBS = await (async () => {
   // picture is the one that costs the visitor the most to wait for.
   const push = (o) => {
     if (!o || taken.has(o.id) || !/^https?:/.test(String(o.image || ''))) return;
+    if (DEAD_PICS.has(String(o.image))) return;
     taken.add(o.id);
     ordered.push(o);
   };
   // The first cards the home page draws, in the same order it draws them.
   for (const o of sortOffers(data.offers).slice(0, HOME_CARDS)) push(o);
   for (const st of STORES) for (const o of sortOffers(data.offers.filter((o) => o.store === st.id)).slice(0, FIRST_PAGE)) push(o);
+  // The first screen of every heavy brand page, in the same order brandBlock draws it. A
+  // brand page now shows 24 cards and hides the rest, so those 24 are the pictures a
+  // visitor actually pays for: stored at the size the layout draws (480 wide, about 15 KB)
+  // instead of hotlinking a 150 KB original each. 193 brands have more than 24 offers, so
+  // this is 4,632 candidates - inside the same 12,000 budget, ahead of the rank fill.
+  for (const b of [...BRANDS].filter((x) => x.offers.length > BRAND_FIRST).sort((x, y) => y.offers.length - x.offers.length)) {
+    const sorted = b.offers.slice().sort((x, y) => (Number(y.discount_pct || 0) - Number(x.discount_pct || 0)) || (Number(x.price) - Number(y.price)));
+    for (const o of sorted.slice(0, BRAND_FIRST)) push(o);
+  }
   // Everything else by how often search shows it, cheapest first on a tie.
   let restAll = data.offers.filter((o) => !taken.has(o.id))
     .sort((a, b) => rankOf(b) - rankOf(a) || (slowHost(b) - slowHost(a)) || Number(a.price) - Number(b.price));
@@ -5577,6 +5625,23 @@ const THUMBS = await (async () => {
       const bad = touched.filter((r) => r.tried >= 5 && r.failed / r.tried > 0.5)
         .map((r) => ({ store: r.store, tried: r.tried, failed: r.failed, pct: Math.round((r.failed / r.tried) * 100) }));
       for (const b of bad) console.log(`pictures DEGRADED: ${b.store} ${b.failed} of ${b.tried} failed (${b.pct}%) - the cards keep the chain's own URL`);
+      // Remember the 404s so the next build does not ask for them and their cards render
+      // the tile instead of an <img> that cannot load.
+      if (OWNS_SHARED && (res.stats.dead || []).length) {
+        const prev = (() => { try { return JSON.parse(readFileSync('data/dead-images.json', 'utf8')) || {}; } catch { return {}; } })();
+        const dead = { ...(prev.dead || {}) };
+        const today = new Date().toISOString().slice(0, 10);
+        for (const u of res.stats.dead) dead[u] = today;
+        if (Object.keys(dead).length > 5000) {
+          // Keep the newest: a URL that came back to life is re-checked the day its entry
+          // ages out, and an unbounded file would grow with every read for ever.
+          const kept = Object.entries(dead).sort((a, b) => String(b[1]).localeCompare(String(a[1]))).slice(0, 5000);
+          writeFileSync('data/dead-images.json', JSON.stringify({ at: new Date().toISOString(), dead: Object.fromEntries(kept) }));
+        } else {
+          writeFileSync('data/dead-images.json', JSON.stringify({ at: new Date().toISOString(), dead }));
+        }
+        console.log(`pictures: ${res.stats.dead.length} URL(s) answered 404 and are remembered, ${Object.keys(dead).length} in total`);
+      }
       if (OWNS_SHARED) writeFileSync('data/picture-report.json', JSON.stringify({
         at: new Date().toISOString(),
         tried: res.stats.attempted, ok: res.stats.ok, failed: res.stats.failed,

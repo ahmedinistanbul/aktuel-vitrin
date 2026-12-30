@@ -7,6 +7,21 @@
 // The image-guard counted only an empty image field, so it reported 57 while 172 live
 // offer pages showed no product picture at all - a gate measuring something the visitor
 // never sees is worse than no gate. Both sides read this module now.
+// Two chains' pictures cannot be fetched from this box, and that is not a picture defect.
+//
+// Measured 30 Dec 2026, every image the built pages actually request (5,165 sitemap
+// pages, 22,020 distinct URLs): www.arcelik.com.tr answered 403 to 1,408 of them and
+// cdn.vatanbilgisayar.com to 599, while the same pages rendered both in a real browser -
+// arcelik at 1000x1000, vatan at 300x300 - with naturalWidth read from the loaded page.
+// watsons answered 403 to 18 and serves a local thumb on its cards. So those 403s are
+// this host being refused by those CDNs, not images a visitor sees broken: a check that
+// counts them as defects will delete working pictures. Re-check them only in a browser.
+//
+// The pictures that are broken for a visitor are 404s: kozmetik.avon.com.tr answered 404
+// to 119 URLs (all URL forms tried, none exists), and those failed in the browser too.
+// A 404 at build time means the picture is gone, so the offer takes the neutral tile the
+// way a placeholder does, rather than being hotlinked into a broken card.
+
 export const PH_PATTERN = /(?:^|\/)(?:yok|placeholder|no[-_]?image|no[-_]?photo|default[-_]?image|image[-_]?default|resim[-_]?yok|bos|empty|missing[-_]?image)\d*\.(?:png|jpe?g|webp|svg)(?:\?|$)/i;
 export const isPlaceholderPic = (url) => PH_PATTERN.test(String(url || ''));
 export const SHARED_MAX = 8;
