@@ -64,7 +64,10 @@ const facts = {
   pct: '%' + Math.round((cagriStats.unit / cagriStats.rows) * 100),
   discounted: fmt(cagriStats.discounted),
   medianPct: '%' + median(discountedRows.map(pctOf)),
-  total: fmt(offers.length),
+  // The catalogue total moves by tens of rows between the run that computes this file
+  // and the build that publishes it, so it is stated as about a rounded figure: on
+  // 30 Dec the post said 29.523 while the same page served 29.495.
+  total: fmt(Math.round(offers.length / 500) * 500),
   chains: String(byStore.size),
   second: ranked[1] ? { name: ranked[1][0], rows: fmt(ranked[1][1].rows) } : null,
   third: ranked[2] ? { name: ranked[2][0], rows: fmt(ranked[2][1].rows) } : null,
@@ -99,7 +102,7 @@ const rules = [
   [/[\d.]+(?= üründe\.)/g, facts.discounted],
   [/(?<=yayımladı: )\d{1,3}(?:\.\d{3})*(?=\.)/g, facts.rows],
   [/[\d.]+(?= üründen hesaplandı)/g, facts.discounted],
-  [/toplam [\d.]+ ürün/g, `toplam ${facts.total} ürün`],
+  [/toplam (?:yaklaşık )?[\d.]+ ürün/g, `toplam yaklaşık ${facts.total} ürün`],
   [/[\d.]+(?= marketin)/g, facts.chains],
   [/[\d.]+(?= meyve-sebze)/g, facts.fresh],
   [/[\d.]+(?= taze ürün)/g, facts.fresh],
