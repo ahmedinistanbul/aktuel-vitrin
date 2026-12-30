@@ -17,6 +17,7 @@
 // data/state/<chain>.json. Nothing here estimates a price or invents a date.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { cadenceHours, LIMIT } from '../freshness-gate.mjs';
+import { holdsByStore } from '../hold.mjs';
 
 const DAY_MS = 86400000;
 export const iso = (v) => String(v || '').slice(0, 10);
@@ -72,7 +73,7 @@ export function overrideMap(env = process.env) {
   return m;
 }
 
-export function chainFreshness({ chains, stateOf, todayIso, override, fileOf }) {
+export function chainFreshness({ chains, stateOf, todayIso, override, fileOf, holds = null }) {
   const out = [];
   for (const [id, cfg] of Object.entries(chains || {})) {
     if (!cfg || cfg.enabled === false) continue;
@@ -116,7 +117,15 @@ export function chainFreshness({ chains, stateOf, todayIso, override, fileOf }) 
     const fileRec = fileOf ? fileOf(id) : null;
     const fileRead = fileRec && fileRec.read_at ? fileRec.read_at : null;
     const stateRead = st.last_read_at || st.last_ok_at || null;
-    const lastReadAt = forced === 'never' ? null : forced ? forced + 'T00:00:00.000Z' : (fileFed ? (fileRead || stateRead) : (stateRead || fileRead));
+    // A held chain serves the rows of its last good read, so the date on its prices is the
+    // hold's read date and not the state's merge date: reporting the state is how the
+    // status feed called macrocenter "read 27 Dec" while the rows it served were from
+    // 19 Dec - the avon and cagri defect with the number on the wrong event. A hold
+    // outranks both files, because neither of them is the date on the prices.
+    const held = holds && holds.get(id);
+    const heldApplies = Boolean(held && held.verdict && held.verdict.applies);
+    const heldAt = heldApplies ? (held.hold.last_ok_at || held.hold.held_at || null) : null;
+    const lastReadAt = heldAt || (forced === 'never' ? null : forced ? forced + 'T00:00:00.000Z' : (fileFed ? (fileRead || stateRead) : (stateRead || fileRead)));
     const lastReadDate = lastReadAt ? istDayOf(lastReadAt) : null;
     const expected = expectedReadDate(days, todayIso);
     const neverRead = !lastReadDate;
@@ -142,6 +151,14 @@ export function chainFreshness({ chains, stateOf, todayIso, override, fileOf }) 
       age_hours: ageHours === null || Number.isNaN(ageHours) ? null : Math.round(ageHours * 10) / 10,
       cadence_unknown: !judged,
       forced: Boolean(forced),
+      // The hold travels with the row: what it serves, since when, and why - and the state
+      // of any hold on this chain, so a hold that has expired is visible as one.
+      held: heldApplies,
+      held_since: heldApplies ? (held.hold.held_at || null) : null,
+      held_offers: heldApplies ? held.hold.count : null,
+      held_reason: heldApplies ? (held.hold.reason || null) : null,
+      hold_state: held ? held.verdict.kind : null,
+      hold_limit_hours: held ? held.verdict.limit_h : null,
       count: st.count || 0,
     });
   }
@@ -171,5 +188,9 @@ export function freshnessFromDisk(root = '.') {
     return null;
   };
   const todayIso = istDay();
-  return chainFreshness({ chains, stateOf, todayIso, override: overrideMap(), fileOf });
+  // The holds are read here, once, so every caller of the status feed sees the same
+  // verdict the pipeline and the build used.
+  let holds = null;
+  try { holds = holdsByStore({ chains, dropAllow: read(root + '/data/drop-allow.json', null), root }); } catch { holds = null; }
+  return chainFreshness({ chains, stateOf, todayIso, override: overrideMap(), fileOf, holds });
 }

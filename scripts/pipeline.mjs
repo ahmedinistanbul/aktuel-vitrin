@@ -35,6 +35,7 @@ import { cleanTitle } from './ingest/titles.mjs';
 import { stampReadAt } from './ingest/readstamp.mjs';
 import { carryPrevious } from './mergecarry.mjs';
 import { maxAgeHoursFor } from './ingest/fileSource.mjs';
+import { holdsByStore, holdLine } from './hold.mjs';
 import { readSize, sizeText, unitPrice, brandFromTitle } from './ingest/packsize.mjs';
 import { enrichOffers } from './ingest/enrich.mjs';
 import { stripUnprintable, stripVerdict } from './ingest/printable.mjs';
@@ -669,27 +670,31 @@ await step('apply-holds', () => {
   // the gates compared against the 468 the latest read produced, and the invariant
   // refused the deploy: "built pages and on-sale offers disagree". One place decides
   // what a held chain serves, and every gate reads that place.
+  //
+  // A hold is a pause with an end, and the end is decided in one place (scripts/hold.mjs):
+  // until 30 Dec this step re-imposed the 21 Dec macrocenter hold on every run and printed
+  // "macrocenter already 943" - a green line describing a hold, not a read, for eleven
+  // days, and it went on overriding a reviewed decision to publish that the owner had
+  // already written on 27 Dec.
   if (DRY) return 'skipped';
-  let files = [];
-  try { files = readdirSync('data/hold').filter((f) => /\.json(\.gz)?(\.b64)?$/.test(f)); } catch { return 'no holds'; }
-  if (!files.length) return 'no holds';
+  const holds = holdsByStore({ chains: readJson('data/chains.json', {}), dropAllow: readJson('data/drop-allow.json', {}), root: '.' });
+  if (!holds.size) return 'no holds';
   const data = readJson(PATHS.offers, { offers: [], sources: [] });
   const done = [];
-  for (const f of files) {
-    let buf = readFileSync('data/hold/' + f);
-    if (f.endsWith('.b64')) buf = Buffer.from(buf.toString('utf8').replace(/\s+/g, ''), 'base64');
-    const hold = JSON.parse((f.includes('.gz') ? gunzipSync(buf) : buf).toString('utf8'));
-    if (!hold || !hold.store || !Array.isArray(hold.offers) || !hold.offers.length) continue;
+  let touched = false;
+  for (const entry of holds.values()) {
+    const { hold, verdict } = entry;
+    if (!verdict.applies) { done.push(holdLine(entry)); continue; }
     const kept = hold.offers.map((o) => ({ ...o, store: hold.store, read_at: o.read_at || hold.last_ok_at, stale: true }));
     const had = (data.offers || []).filter((o) => o.store === hold.store).length;
-    if (had === kept.length) { done.push(`${hold.store} already ${kept.length}`); continue; }
-    data.offers = (data.offers || []).filter((o) => o.store !== hold.store).concat(kept);
-    done.push(`${hold.store} ${had} -> ${kept.length} held`);
+    if (had !== kept.length) { data.offers = (data.offers || []).filter((o) => o.store !== hold.store).concat(kept); touched = true; }
+    done.push(holdLine(entry) + (had === kept.length ? ', unchanged' : `, ${had} -> ${kept.length} rows`));
   }
-  if (!done.length) return 'nothing to hold';
-  const counts = { total: data.offers.length };
-  for (const o of data.offers) counts[o.store] = (counts[o.store] || 0) + 1;
-  writeJson(PATHS.offers, { ...data, counts });
+  if (touched) {
+    const counts = { total: data.offers.length };
+    for (const o of data.offers) counts[o.store] = (counts[o.store] || 0) + 1;
+    writeJson(PATHS.offers, { ...data, counts });
+  }
   return done.join(', ');
 });
 

@@ -24,6 +24,7 @@ import { isOlderThan } from './scripts/ingest/readstamp.mjs';
 import { dedupeSitemapBlocks } from './scripts/sitemap-urls.mjs';
 import { lastReadAt } from './scripts/storepage.mjs';
 import { storeBar } from './scripts/storebar.mjs';
+import { holdsByStore, holdLine } from './scripts/hold.mjs';
 import { calendarRows, chainModuleIds, missingModuleLine } from './scripts/chainset.mjs';
 import { topDiscounts, cheapestPerAisle, publishingDays, renderStoreSeo } from './scripts/storeseo.mjs';
 import { pickCheapest, shelfCounts, matchesShelf } from './scripts/qapages.mjs';
@@ -121,21 +122,28 @@ const isPriceRows = (offers) => offers.some((o) => o.source === 'marketfiyati');
 // are and why: a shop that halves overnight is a number nobody can explain, and an
 // explanation that lives in a chat message is not an explanation the next build can read.
 // The rows are gzipped because the file is data, not code, and it costs one blob.
+//
+// A hold is a pause with an end, decided in one place (scripts/hold.mjs): one that has
+// expired, or that a reviewed drop has already answered, does not apply here either. The
+// build and the pipeline read the same verdict, because a rule kept in two places is the
+// rule that disagrees. HELD keeps the date the prices of a held chain were actually read,
+// so its store page can name it on a day the chain was not due.
+const HELD = new Map();
 {
-  let holds = [];
-  try { holds = readdirSync('data/hold').filter((f) => /\.json(\.gz)?(\.b64)?$/.test(f)); } catch (e) { console.error('data/hold could not be listed (' + e.message + '): no chain is held'); holds = []; }
-  for (const f of holds) {
-    try {
-      let buf = readFileSync('data/hold/' + f);
-      // The web editor can only write text, so the hold file travels as base64 of the
-      // gzipped JSON: still one file, still reviewable, and no binary in the history.
-      if (f.endsWith('.b64')) buf = Buffer.from(buf.toString('utf8').replace(/\s+/g, ''), 'base64');
-      const hold = JSON.parse((f.includes('.gz') ? gunzipSync(buf) : buf).toString('utf8'));
-      if (!hold || !hold.store || !Array.isArray(hold.offers) || !hold.offers.length) continue;
-      const kept = hold.offers.map((o) => ({ ...o, store: hold.store, read_at: o.read_at || hold.last_ok_at, stale: true }));
-      data.offers = data.offers.filter((o) => o.store !== hold.store).concat(kept);
-      console.log(`hold: ${hold.store} serves its last good read, ${kept.length} offers, not updated`);
-    } catch (e) { console.log(`hold: ${f} unreadable - ${e.message}`); }
+  let dropAllow = null;
+  try { dropAllow = JSON.parse(readFileSync('data/drop-allow.json', 'utf8')); } catch { dropAllow = null; }
+  // Read here rather than from CHAINS_CFG: this block runs before that constant is built,
+  // and the hold verdict needs the chain's days to know its own limit.
+  let chainCfg = {};
+  try { chainCfg = JSON.parse(readFileSync('data/chains.json', 'utf8')); } catch { chainCfg = {}; }
+  const holds = holdsByStore({ chains: chainCfg, dropAllow, root: '.' });
+  for (const entry of holds.values()) {
+    const { hold, verdict } = entry;
+    console.log('hold: ' + holdLine(entry));
+    if (!verdict.applies) continue;
+    const kept = hold.offers.map((o) => ({ ...o, store: hold.store, read_at: o.read_at || hold.last_ok_at, stale: true }));
+    data.offers = data.offers.filter((o) => o.store !== hold.store).concat(kept);
+    HELD.set(hold.store, hold.last_ok_at || hold.held_at || null);
   }
 }
 // data-generated is read by the page to say how fresh it is, and it used to print the
@@ -324,6 +332,9 @@ function cheapestSameProduct(o) {
   return best && Number(best.price) < Number(o.price) ? best : null;
 }
 const STALE = new Map(FRESH.filter((f) => f.stale).map((f) => [f.chain, f]));
+// Every chain's freshness, not only the stale ones: the store page needs the last read
+// date of a chain whose prices are gone.
+const FRESH_BY = new Map(FRESH.map((f) => [f.chain, f]));
 const STALE_T = {
   ar: {
     bar: 'آخر قراءة لهذا المتجر كانت في {d}. الكتالوج التالي لم يُقرأ بعد، فتحقّق من السعر في المتجر.',
