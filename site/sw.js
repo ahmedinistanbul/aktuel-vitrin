@@ -23,7 +23,7 @@ const OFFLINE = `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">
 // Precache the shell and the stylesheet/scripts a page needs to render. The offers
 // payload is deliberately NOT here: it is a few megabytes, and installing the worker
 // must not pull it down for a visitor who never scrolls.
-const SHELL = ['/', '/assets/app.css', '/assets/app.js', '/assets/lexicon.js', '/assets/sheets.js', '/assets/list.js', '/manifest.webmanifest'];
+const SHELL = ['/', '/assets/app.css', '/assets/app.js', '/assets/langpick.js', '/assets/lexicon.js', '/assets/sheets.js', '/assets/list.js', '/manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting()));

@@ -565,6 +565,7 @@ ${head}
   <ul class="pv-grid">${cards}</ul>
   <nav class="pv-pages">${nav.join('')}</nav>
 </main>
+<script src="/assets/langpick.js?v=${esc(buildId)}" defer></script>
 ${shell && shell.foots && shell.foots[lang] ? shell.foots[lang] : ''}
 </body>
 </html>`;
@@ -700,6 +701,7 @@ ${head}
   <ul class="pv-grid">${cards}</ul>
   <nav class="pv-pages">${nav.join('')}</nav>
 </main>
+<script src="/assets/langpick.js?v=${esc(buildId)}" defer></script>
 ${shell && shell.foots && shell.foots[lang] ? shell.foots[lang] : ''}
 </body>
 </html>`;
@@ -858,6 +860,7 @@ ${head}
   <ul class="pv-grid">${cards}</ul>
   <nav class="pv-pages">${nav.join('')}</nav>
 </main>
+<script src="/assets/langpick.js?v=${esc(buildId)}" defer></script>
 ${shell && shell.foots && shell.foots[lang] ? shell.foots[lang] : ''}
 </body>
 </html>`;
@@ -1013,6 +1016,7 @@ ${head}
   <ul class="pv-grid">${cards}</ul>
   <nav class="pv-pages">${nav.join('')}</nav>
 </main>
+<script src="/assets/langpick.js?v=${esc(buildId)}" defer></script>
 ${shell && shell.foots && shell.foots[lang] ? shell.foots[lang] : ''}
 </body>
 </html>`;
@@ -1476,6 +1480,7 @@ ${similarHtml ? `<section class="pv-sim"><h2>${esc(t.similar)}</h2><ul class="pv
 ${relatedHtml ? `<section class="pv-kind"><h2>${esc(t.samekind)}</h2><ul class="pv-rel${relRelated ? ' pv-nopic' : ''}">${relatedHtml}
 </ul></section>` : ''}
 </main>
+<script src="/assets/langpick.js?v=${esc(buildId)}" defer></script>
 ${shell && shell.foots && shell.foots[lang] ? shell.foots[lang] : ''}
 </body>
 </html>`;
