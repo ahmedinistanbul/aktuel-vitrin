@@ -217,3 +217,4 @@
 {"at":"2026-12-30T07:00:30.712Z","key":"missing:gurmar:2026-12-30","subject":"Oferta: gurmar has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-30T07:00:30.748Z","key":"late:onurmarket:2026-12-30","subject":"Oferta: onurmarket read at 06:43 UTC, not ingested","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-30T07:00:30.789Z","key":"late:avon:2026-12-30","subject":"Oferta: avon read at 07:19 UTC, not ingested","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-30T07:11:13.786Z","key":"slot:2026-12-30:morning","subject":"pipeline: the 2026-12-30 morning scheduled run did not finish green","result":"sent"}

@@ -1,29 +1,5 @@
 {
  "slots": {
-  "2026-12-28:evening": {
-   "slot": "evening",
-   "day": "2026-12-28",
-   "window": {
-    "open": "2026-12-28T14:30:00.000Z",
-    "closes": "2026-12-28T17:00:00.000Z"
-   },
-   "runs": 1,
-   "ok": true,
-   "kind": "ok",
-   "cause": null,
-   "run_id": "52326322980",
-   "runs_detail": [
-    {
-     "id": "52326322980",
-     "conclusion": "success",
-     "created_at": "2026-12-28T15:29:31Z",
-     "started_at": "2026-12-28T15:29:40Z",
-     "updated_at": "2026-12-28T16:55:52Z",
-     "step": null,
-     "error": null
-    }
-   ]
-  },
   "2026-12-28:morning": {
    "slot": "morning",
    "day": "2026-12-28",
@@ -95,14 +71,39 @@
      "error": null
     }
    ]
+  },
+  "2026-12-30:morning": {
+   "slot": "morning",
+   "day": "2026-12-30",
+   "window": {
+    "open": "2026-12-30T03:30:00.000Z",
+    "closes": "2026-12-30T06:00:00.000Z"
+   },
+   "runs": 1,
+   "ok": false,
+   "kind": "reliability",
+   "cause": "failed at step \"Picture references\"",
+   "run_id": "52680495147",
+   "runs_detail": [
+    {
+     "id": "52680495147",
+     "conclusion": "failure",
+     "created_at": "2026-12-30T04:38:34Z",
+     "started_at": "2026-12-30T04:53:56Z",
+     "updated_at": "2026-12-30T04:58:40Z",
+     "step": "Picture references",
+     "error": null
+    }
+   ]
   }
  },
- "updated_at": "2026-12-29T17:45:50.968Z",
+ "updated_at": "2026-12-30T07:11:13.678Z",
  "sent": {
   "slot:2026-12-26:evening": "2026-12-26T17:34:15.351Z",
   "slot:2026-12-26:morning": "2026-12-26T17:34:15.425Z",
   "slot:2026-12-28:morning": "2026-12-28T07:31:54.232Z",
   "slot:2026-12-29:morning": "2026-12-29T07:24:27.066Z",
-  "slot:2026-12-29:evening": "2026-12-29T17:45:51.104Z"
+  "slot:2026-12-29:evening": "2026-12-29T17:45:51.104Z",
+  "slot:2026-12-30:morning": "2026-12-30T07:11:13.786Z"
  }
 }
