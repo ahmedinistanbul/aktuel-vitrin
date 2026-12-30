@@ -15,6 +15,23 @@ const STOP = new Set([
   'the', 'and', 'with', 'for', 'of',
 ]);
 
+// The words the catalogue index must not carry. Units, suffix fragments and the two
+// conjunctions are not searches: nobody looks for "ml". They are the same words the term
+// list drops, so they live here once rather than twice.
+export const INDEX_STOP = STOP;
+
+// Which words of an offer become index keys. The old rule was "three letters or more",
+// which silently dropped every two-letter word - including su, et, un, ay, el, ev: water,
+// meat, flour, oil, hand, house. On a grocery site "su" carries 290 offers and had no key
+// at all, so the word a shopper is most likely to type was the one word the index could
+// not answer. Two letters is now allowed, minus the units and fragments above and minus
+// bare numbers, which are the other thing the old floor was really filtering.
+export const MIN_KEY_LEN = 2;
+// A number is a search when it names a model (5060, 1000) and noise when it is a pack size
+// (50, 34), so the rule keeps the old floor for digits and the new one for letters.
+export const indexWords = (folded) => String(folded || '').split(' ')
+  .filter((w) => w.length >= MIN_KEY_LEN && !INDEX_STOP.has(w) && !(w.length < 3 && /^\d+$/.test(w)));
+
 export const termSlug = (term) => String(term || '').toLowerCase()
   .replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g')
   .replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c')

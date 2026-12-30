@@ -33,7 +33,7 @@ import { pickCheapest, shelfCounts, matchesShelf } from './scripts/qapages.mjs';
 import { buildPriceHistory, deltaFor } from './scripts/pricehistory.mjs';
 import { enrich as enrichOfferRows } from './scripts/offerextras.mjs';
 import { perUnitOf, sameProductElsewhere as sameProductIn, sameLineKey } from './scripts/unitprice.mjs';
-import { topTerms, termSlug } from './scripts/searchterms.mjs';
+import { topTerms, termSlug, indexWords } from './scripts/searchterms.mjs';
 import { CATEGORIES, CAT_BY_SLUG, normalizeCategory } from './pipeline/taxonomy.mjs';
 import { chunkRow } from './pipeline/chunkrow.mjs';
 import STAPLES from './pipeline/staples.mjs';
@@ -7004,7 +7004,9 @@ const bucketOf = (w) => {
 const MORE_CAP = 600;
 const wordIndex = new Map();
 for (const o of data.offers) {
-  const words = new Set(FOLD([o.title, o.brand, o.category].filter(Boolean).join(' ')).split(' ').filter((w) => w.length >= 3));
+  // Two letters are allowed now: su, et, un, ay. Units and bare numbers are not (see
+  // scripts/searchterms.mjs, which owns the rule so the test can measure the same one).
+  const words = new Set(indexWords(FOLD([o.title, o.brand, o.category].filter(Boolean).join(' '))));
   for (const w of words) {
     if (!wordIndex.has(w)) wordIndex.set(w, { n: 0, top: [] });
     const e = wordIndex.get(w);

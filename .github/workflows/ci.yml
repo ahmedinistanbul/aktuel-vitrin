@@ -229,6 +229,9 @@ jobs:
       - name: A chain's age is the date on its rows
         run: node scripts/tests/rowage.test.mjs
 
+      - name: Every offer reachable by a word
+        run: node scripts/tests/searchrecall.test.mjs
+
       # The same two questions asked of the built page: the bar a store page owes its
       # visitor, and a size the title states printed again in the meta description.
       - name: The checks that read a built page
