@@ -2,7 +2,7 @@
  "chain": "koctas",
  "source_url": "https://www.koctas.com.tr/firsat-urunleri",
  "catalog": "Fırsat Ürünleri",
- "read_at": "2026-12-29T04:27:04Z",
+ "read_at": "2026-12-30T03:53:32Z",
  "read_by": "cloud browser, first page, cards deduped by data-productid, pictures from each card",
  "method": "browser",
  "count": 48,
@@ -20,7 +20,7 @@
    "price": 699.9,
    "old_price": 949.9,
    "url": "https://www.koctas.com.tr/led-berry-zincir-kirmizi-yesil-k-120-lik/p/2000034367",
-   "read_at": "2026-12-29T04:27:04Z",
+   "read_at": "2026-12-30T03:53:32Z",
    "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/2000034367/2000034367_13_MC/9645718274098_1795676284774.jpg",
    "image_from": "the card's own <img> in the listing, read with the price"
   },
@@ -30,7 +30,7 @@
    "price": 399.9,
    "old_price": 577.9,
    "url": "https://www.koctas.com.tr/duracell-optimum-aaa-alkalin-pil-8li-paket/p/1000496631",
-   "read_at": "2026-12-29T04:27:04Z",
+   "read_at": "2026-12-30T03:53:32Z",
    "image": "https://koctas-img.mncdn.com/mnresize/300/300/productimages/1000496631/1000496631_1_MC/8837074976818_1651153620410.jpg",
    "image_from": "the card's own <img> in the listing, read with the price"
   },
@@ -40,7 +40,7 @@
    "price": 5149.0,
    "old_price": 8299.0,
    "url": "https://www.koctas.com.tr/einhell-impaxxo-18-450-solo-komursuz-darbeli-somun-sikma/p/1000779178",
-   "read_at": "2026-12-29T04:27:04Z",
+   "read_at": "2026-12-30T03:53:32Z",
    "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000779178/1000779178_1_MC/8913636753458_1797490506343.jpg",
    "image_from": "the card's own <img> in the listing, read with the price"
   },
@@ -50,18 +50,8 @@
    "price": 489.9,
    "old_price": 544.9,
    "url": "https://www.koctas.com.tr/can-yer-dosemeleri-duvar-panel-atlas-bal-teak-pvc-2-8mt/p/1000789301",
-   "read_at": "2026-12-29T04:27:04Z",
+   "read_at": "2026-12-30T03:53:32Z",
    "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000789301/1000789301_1_MC/9484005441586_1767171722502.jpg",
-   "image_from": "the card's own <img> in the listing, read with the price"
-  },
-  {
-   "id": "2000027505",
-   "title": "Denia Açılabilir Bahçe Masası",
-   "price": 13999.0,
-   "old_price": 14999.0,
-   "url": "https://www.koctas.com.tr/denia-acilabilir-bahce-masasi/p/2000027505",
-   "read_at": "2026-12-29T04:27:04Z",
-   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/2000027505/2000027505_1_MC/8802704162866_1795093706612.jpg",
    "image_from": "the card's own <img> in the listing, read with the price"
   },
   {
@@ -70,7 +60,7 @@
    "price": 322.9,
    "old_price": 379.9,
    "url": "https://www.koctas.com.tr/monogrom-sepet-bej-gri-40x30x33-5-cm/p/2000035119",
-   "read_at": "2026-12-29T04:27:04Z",
+   "read_at": "2026-12-30T03:53:32Z",
    "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/2000035119/2000035119_1_MC/9279302303794_1795093790043.jpg",
    "image_from": "the card's own <img> in the listing, read with the price"
   },
@@ -80,7 +70,7 @@
    "price": 489.9,
    "old_price": 549.9,
    "url": "https://www.koctas.com.tr/can-yer-dosemeleri-duvar-panel-antares-su-yesili-stouch-2-8mt/p/1000789323",
-   "read_at": "2026-12-29T04:27:04Z",
+   "read_at": "2026-12-30T03:53:32Z",
    "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000789323/1000789323_1_MC/9484005605426_1767171722998.jpg",
    "image_from": "the card's own <img> in the listing, read with the price"
   },
@@ -90,28 +80,8 @@
    "price": 3199.0,
    "old_price": 3499.0,
    "url": "https://www.koctas.com.tr/mistique-home-210-cm-lux-yilbasi-agaci-620-dal/p/1000816976",
-   "read_at": "2026-12-29T04:27:04Z",
+   "read_at": "2026-12-30T03:53:32Z",
    "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000816976/1000816976_13_MC/9645716209714_1795676275615.jpg",
-   "image_from": "the card's own <img> in the listing, read with the price"
-  },
-  {
-   "id": "1000831526",
-   "title": "Philips Zylx Sensörlü Solar Aplik",
-   "price": 2399.0,
-   "old_price": 2799.0,
-   "url": "https://www.koctas.com.tr/philips-zylx-sensorlu-solar-aplik/p/1000831526",
-   "read_at": "2026-12-29T04:27:04Z",
-   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000831526/1000831526_1_MC/9526426763314_1784278518143.jpg",
-   "image_from": "the card's own <img> in the listing, read with the price"
-  },
-  {
-   "id": "1000790833",
-   "title": "Grundig 24000 BTU Split Klima GAC24002",
-   "price": 46999.0,
-   "old_price": 61499.0,
-   "url": "https://www.koctas.com.tr/grundig-24000-btu-split-klima-gac24002/p/1000790833",
-   "read_at": "2026-12-29T04:27:04Z",
-   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000790833/1000790833_1_MC/9089825505330_1715782515045.jpg",
    "image_from": "the card's own <img> in the listing, read with the price"
   },
   {
@@ -120,28 +90,8 @@
    "price": 1099.0,
    "old_price": 1249.0,
    "url": "https://www.koctas.com.tr/modelight-nara-30luk-beyaz-hasir-desen-sarkit/p/1000809668",
-   "read_at": "2026-12-29T04:27:04Z",
+   "read_at": "2026-12-30T03:53:32Z",
    "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000809668/1000809668_1_MC/9376878821426_1744288500454.jpg",
-   "image_from": "the card's own <img> in the listing, read with the price"
-  },
-  {
-   "id": "2000034804",
-   "title": "40'lı Karışık Süs Gümüş",
-   "price": 499.9,
-   "old_price": 899.9,
-   "url": "https://www.koctas.com.tr/40li-karisik-sus-gumus/p/2000034804",
-   "read_at": "2026-12-29T04:27:04Z",
-   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/2000034804/2000034804_1_MC/8903152926770_1795093777600.jpg",
-   "image_from": "the card's own <img> in the listing, read with the price"
-  },
-  {
-   "id": "1000815373",
-   "title": "Philips Mauve Pir Sensörlü Plafonyer 16w 4000k",
-   "price": 1799.0,
-   "old_price": 2490.0,
-   "url": "https://www.koctas.com.tr/philips-mauve-pir-sensorlu-plafonyer-16w-4000k/p/1000815373",
-   "read_at": "2026-12-29T04:27:04Z",
-   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000815373/1000815373_1_MC/9443258531890_1757508685584.png",
    "image_from": "the card's own <img> in the listing, read with the price"
   },
   {
@@ -150,18 +100,8 @@
    "price": 8499.0,
    "old_price": 9999.0,
    "url": "https://www.koctas.com.tr/veito-nevada-r2425-karbon-infrared-isitici/p/1000802662",
-   "read_at": "2026-12-29T04:27:04Z",
+   "read_at": "2026-12-30T03:53:32Z",
    "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000802662/1000802662_1_MC/9415153418290_1789969927787.jpg",
-   "image_from": "the card's own <img> in the listing, read with the price"
-  },
-  {
-   "id": "1000467469",
-   "title": "Duracell Alkalin Aaa 8'li Paket Pil",
-   "price": 359.9,
-   "old_price": 503.9,
-   "url": "https://www.koctas.com.tr/duracell-alkalin-aaa-8li-paket-pil/p/1000467469",
-   "read_at": "2026-12-29T04:27:04Z",
-   "image": "https://koctas-img.mncdn.com/mnresize/300/300/productimages/1000467469/1000467469_1_MC/8832169803826_1638512812977.jpg",
    "image_from": "the card's own <img> in the listing, read with the price"
   },
   {
@@ -170,8 +110,18 @@
    "price": 529.9,
    "old_price": 649.9,
    "url": "https://www.koctas.com.tr/tek-is-ip-sarkit-30-cm/p/1000273774",
-   "read_at": "2026-12-29T04:27:04Z",
+   "read_at": "2026-12-30T03:53:32Z",
    "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000273774/1000273774_1_MC/8816278175794_1785136425751.jpg",
+   "image_from": "the card's own <img> in the listing, read with the price"
+  },
+  {
+   "id": "1000467469",
+   "title": "Duracell Alkalin Aaa 8'li Paket Pil",
+   "price": 359.9,
+   "old_price": 503.9,
+   "url": "https://www.koctas.com.tr/duracell-alkalin-aaa-8li-paket-pil/p/1000467469",
+   "read_at": "2026-12-30T03:53:32Z",
+   "image": "https://koctas-img.mncdn.com/mnresize/300/300/productimages/1000467469/1000467469_1_MC/8832169803826_1638512812977.jpg",
    "image_from": "the card's own <img> in the listing, read with the price"
   },
   {
@@ -180,28 +130,8 @@
    "price": 399.9,
    "old_price": 499.9,
    "url": "https://www.koctas.com.tr/nusrat-bilisim-toprakli-ikili-anahtarli-fis-priz/p/1000838402",
-   "read_at": "2026-12-29T04:27:04Z",
+   "read_at": "2026-12-30T03:53:32Z",
    "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000838402/1000838402_1_MC/9636109090866_1793707138117.jpg",
-   "image_from": "the card's own <img> in the listing, read with the price"
-  },
-  {
-   "id": "2000035273",
-   "title": "Hetange Metal Lambader E27",
-   "price": 2199.0,
-   "old_price": 2699.0,
-   "url": "https://www.koctas.com.tr/hetange-metal-lambader-e27/p/2000035273",
-   "read_at": "2026-12-29T04:27:04Z",
-   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/2000035273/2000035273_1_MC/9401946210354_1795093797561.jpg",
-   "image_from": "the card's own <img> in the listing, read with the price"
-  },
-  {
-   "id": "1000391291",
-   "title": "Premier Home Pera Fon Antrasit 150x260 cm",
-   "price": 896.9,
-   "old_price": 943.9,
-   "url": "https://www.koctas.com.tr/premier-home-pera-fon-antrasit-150x260-cm/p/1000391291",
-   "read_at": "2026-12-29T04:27:04Z",
-   "image": "https://koctas-img.mncdn.com/mnresize/300/300/productimages/1000391291/1000391291_1_MC/8829881450546_1622546582135.jpg",
    "image_from": "the card's own <img> in the listing, read with the price"
   },
   {
@@ -210,18 +140,8 @@
    "price": 520.9,
    "old_price": 547.9,
    "url": "https://www.koctas.com.tr/premier-home-mia-tul-gri-300270-20ku/p/1000391286",
-   "read_at": "2026-12-29T04:27:04Z",
+   "read_at": "2026-12-30T03:53:32Z",
    "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000391286/1000391286_1_MC/8907404902450_1691407253218.jpg",
-   "image_from": "the card's own <img> in the listing, read with the price"
-  },
-  {
-   "id": "2000035245",
-   "title": "Good Home Riveo Katlanır Sandalye",
-   "price": 2499.0,
-   "old_price": 2999.0,
-   "url": "https://www.koctas.com.tr/good-home-riveo-katlanir-sandalye/p/2000035245",
-   "read_at": "2026-12-29T04:27:04Z",
-   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/2000035245/2000035245_6_MC/9419232346162_1753793870565.jpg",
    "image_from": "the card's own <img> in the listing, read with the price"
   },
   {
@@ -230,18 +150,8 @@
    "price": 3699.0,
    "old_price": 3899.0,
    "url": "https://www.koctas.com.tr/asz-eftelya-5li-avize-krom-asz-1616/p/1000477574",
-   "read_at": "2026-12-29T04:27:04Z",
+   "read_at": "2026-12-30T03:53:32Z",
    "image": "https://koctas-img.mncdn.com/mnresize/300/300/productimages/1000477574/1000477574_1_MC/8834317025330_1643707672497.jpg",
-   "image_from": "the card's own <img> in the listing, read with the price"
-  },
-  {
-   "id": "1000803348",
-   "title": "Efe mark 2li Duş Rafi Krom",
-   "price": 385.9,
-   "old_price": 787.9,
-   "url": "https://www.koctas.com.tr/efemark-2li-dus-rafi-krom/p/1000803348",
-   "read_at": "2026-12-29T04:27:04Z",
-   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000803348/1000803348_1_MC/9383426752562_1767955697247.jpg",
    "image_from": "the card's own <img> in the listing, read with the price"
   },
   {
@@ -250,28 +160,8 @@
    "price": 489.9,
    "old_price": 544.9,
    "url": "https://www.koctas.com.tr/can-yer-dosemeleri-duvar-panel-atlas-anadolu-ceviz-pvc-2-8mt/p/1000789302",
-   "read_at": "2026-12-29T04:27:04Z",
+   "read_at": "2026-12-30T03:53:32Z",
    "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000789302/1000789302_1_MC/9484005507122_1767171722710.jpg",
-   "image_from": "the card's own <img> in the listing, read with the price"
-  },
-  {
-   "id": "2000035275",
-   "title": "Hayle Siyah Metal Lambader E27",
-   "price": 2799.0,
-   "old_price": 3149.0,
-   "url": "https://www.koctas.com.tr/hayle-siyah-metal-lambader-e27/p/2000035275",
-   "read_at": "2026-12-29T04:27:04Z",
-   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/2000035275/2000035275_1_MC/9463579279410_1795093797760.jpg",
-   "image_from": "the card's own <img> in the listing, read with the price"
-  },
-  {
-   "id": "2000034798",
-   "title": "40'lı Karışık Süs Pembe",
-   "price": 499.9,
-   "old_price": 899.9,
-   "url": "https://www.koctas.com.tr/40li-karisik-sus-pembe/p/2000034798",
-   "read_at": "2026-12-29T04:27:04Z",
-   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/2000034798/2000034798_1_MC/8903148175410_1690816938913.jpg",
    "image_from": "the card's own <img> in the listing, read with the price"
   },
   {
@@ -280,7 +170,7 @@
    "price": 319.9,
    "old_price": 369.9,
    "url": "https://www.koctas.com.tr/scotch-extreme-dis-mekan-ekstra-guclu/p/1000826769",
-   "read_at": "2026-12-29T04:27:04Z",
+   "read_at": "2026-12-30T03:53:32Z",
    "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000826769/1000826769_1_MC/9631152799794_1792738481815.jpg",
    "image_from": "the card's own <img> in the listing, read with the price"
   },
@@ -290,68 +180,8 @@
    "price": 2478.0,
    "old_price": 2616.0,
    "url": "https://www.koctas.com.tr/einhell-expert-brillianto-solo/p/1000818576",
-   "read_at": "2026-12-29T04:27:04Z",
+   "read_at": "2026-12-30T03:53:32Z",
    "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000818576/1000818576_2_MC/9511884619826_1776320277545.jpg",
-   "image_from": "the card's own <img> in the listing, read with the price"
-  },
-  {
-   "id": "1000820762",
-   "title": "Remaks Asimetrik Kitaplık 5 Raflı",
-   "price": 1724.0,
-   "old_price": 2499.0,
-   "url": "https://www.koctas.com.tr/remaks-asimetrik-kitaplik-5-rafli/p/1000820762",
-   "read_at": "2026-12-29T04:27:04Z",
-   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000820762/1000820762_1_MC/9563986427954_1786624134889.jpg",
-   "image_from": "the card's own <img> in the listing, read with the price"
-  },
-  {
-   "id": "2000035274",
-   "title": "Hetange Siyah Metal Lambader E27",
-   "price": 2199.0,
-   "old_price": 2699.0,
-   "url": "https://www.koctas.com.tr/hetange-siyah-metal-lambader-e27/p/2000035274",
-   "read_at": "2026-12-29T04:27:04Z",
-   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/2000035274/2000035274_1_MC/9401946406962_1795093797654.jpg",
-   "image_from": "the card's own <img> in the listing, read with the price"
-  },
-  {
-   "id": "2000033651",
-   "title": "Aphaea Krom Spot E14 Tekli",
-   "price": 699.9,
-   "old_price": 899.9,
-   "url": "https://www.koctas.com.tr/aphaea-krom-spot-e14/p/2000033651",
-   "read_at": "2026-12-29T04:27:04Z",
-   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/2000033651/2000033651_1_MC/8827860058162_1795093756331.jpg",
-   "image_from": "the card's own <img> in the listing, read with the price"
-  },
-  {
-   "id": "2000034705",
-   "title": "Opp Tekli Beyaz Spot",
-   "price": 399.9,
-   "old_price": 499.9,
-   "url": "https://www.koctas.com.tr/opp-tekli-beyaz-spot/p/2000034705",
-   "read_at": "2026-12-29T04:27:04Z",
-   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/2000034705/2000034705_1_MC/8858526187570_1795093774914.jpg",
-   "image_from": "the card's own <img> in the listing, read with the price"
-  },
-  {
-   "id": "2000036726",
-   "title": "Good Home Elland Wc Kağıtlık Siyah",
-   "price": 349.9,
-   "old_price": 449.0,
-   "url": "https://www.koctas.com.tr/good-home-elland-wc-kagitlik-siyah/p/2000036726",
-   "read_at": "2026-12-29T04:27:04Z",
-   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/2000036726/2000036726_1_MC/9641238003762_1794664868118.jpg",
-   "image_from": "the card's own <img> in the listing, read with the price"
-  },
-  {
-   "id": "1000816977",
-   "title": "Mistique Home 210 Cm Beyaz Yılbaşı Ağacı 620 Dal",
-   "price": 3499.0,
-   "old_price": 4399.0,
-   "url": "https://www.koctas.com.tr/mistique-home-210-cm-beyaz-yilbasi-agaci-620-dal/p/1000816977",
-   "read_at": "2026-12-29T04:27:04Z",
-   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000816977/1000816977_13_MC/9645716242482_1796304795097.jpg",
    "image_from": "the card's own <img> in the listing, read with the price"
   },
   {
@@ -360,7 +190,7 @@
    "price": 26999.0,
    "old_price": 27999.0,
    "url": "https://www.koctas.com.tr/grundig-12000-btu-split-klima-gac12004/p/1000790811",
-   "read_at": "2026-12-29T04:27:04Z",
+   "read_at": "2026-12-30T03:53:32Z",
    "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000790811/1000790811_1_MC/9037808697394_1708498206526.jpg",
    "image_from": "the card's own <img> in the listing, read with the price"
   },
@@ -370,18 +200,8 @@
    "price": 454.9,
    "old_price": 699.9,
    "url": "https://www.koctas.com.tr/katlanir-yer-mati/p/2000035192",
-   "read_at": "2026-12-29T04:27:04Z",
+   "read_at": "2026-12-30T03:53:32Z",
    "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/2000035192/2000035192_1_MC/9422451834930_1795093792349.jpg",
-   "image_from": "the card's own <img> in the listing, read with the price"
-  },
-  {
-   "id": "1000160169",
-   "title": "Philips Led Plafonyer 17W 2700K IP20",
-   "price": 1799.0,
-   "old_price": 1925.0,
-   "url": "https://www.koctas.com.tr/philips-led-plafonyer-17w-2700k-ip20/p/1000160169",
-   "read_at": "2026-12-29T04:27:04Z",
-   "image": "https://koctas-img.mncdn.com/mnresize/300/300/productimages/1000160169/1000160169_1_MC/8801160134706_1564679266530.jpg",
    "image_from": "the card's own <img> in the listing, read with the price"
   },
   {
@@ -390,7 +210,7 @@
    "price": 349.9,
    "old_price": 503.9,
    "url": "https://www.koctas.com.tr/duracell-alkalin-aa-kalem-piller-8-li-paket/p/1000467468",
-   "read_at": "2026-12-29T04:27:04Z",
+   "read_at": "2026-12-30T03:53:32Z",
    "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000467468/1000467468_1_MC/8832174194738_1735287047083.jpg",
    "image_from": "the card's own <img> in the listing, read with the price"
   },
@@ -400,28 +220,8 @@
    "price": 399.9,
    "old_price": 577.9,
    "url": "https://www.koctas.com.tr/duracell-optimum-kalem-8li-aa/p/1000496632",
-   "read_at": "2026-12-29T04:27:04Z",
+   "read_at": "2026-12-30T03:53:32Z",
    "image": "https://koctas-img.mncdn.com/mnresize/300/300/productimages/1000496632/1000496632_1_MC/8837075042354_1651153620540.jpg",
-   "image_from": "the card's own <img> in the listing, read with the price"
-  },
-  {
-   "id": "1000785002",
-   "title": "Bosch Gsa 185-Lı Solo Panter Testere",
-   "price": 7868.0,
-   "old_price": 10899.0,
-   "url": "https://www.koctas.com.tr/bosch-gsa-185-li-solo-panter-testere/p/1000785002",
-   "read_at": "2026-12-29T04:27:04Z",
-   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000785002/1000785002_1_MC/8930689384498_1694776937440.jpg",
-   "image_from": "the card's own <img> in the listing, read with the price"
-  },
-  {
-   "id": "2000034803",
-   "title": "40'lı Karışık Süs Kırmızı",
-   "price": 499.9,
-   "old_price": 899.9,
-   "url": "https://www.koctas.com.tr/40li-karisik-sus-kirmizi/p/2000034803",
-   "read_at": "2026-12-29T04:27:04Z",
-   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/2000034803/2000034803_1_MC/8903153614898_1795093777409.jpg",
    "image_from": "the card's own <img> in the listing, read with the price"
   },
   {
@@ -430,18 +230,8 @@
    "price": 399.0,
    "old_price": 499.9,
    "url": "https://www.koctas.com.tr/mistique-home-90-cm-beyaz-yilbasi-agaci/p/1000816973",
-   "read_at": "2026-12-29T04:27:04Z",
+   "read_at": "2026-12-30T03:53:32Z",
    "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000816973/1000816973_13_MC/9645716111410_1796304796037.jpg",
-   "image_from": "the card's own <img> in the listing, read with the price"
-  },
-  {
-   "id": "1000816475",
-   "title": "Minar Mobilya Eva Kitaplik Cam Kapakli Profil Ayakli B",
-   "price": 10287.0,
-   "old_price": 10829.0,
-   "url": "https://www.koctas.com.tr/minar-mobilya-eva-kitaplik-cam-kapakli-profil-ayakli-b/p/1000816475",
-   "read_at": "2026-12-29T04:27:04Z",
-   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000816475/1000816475_1_MC/9459191382066_1759324615224.jpg",
    "image_from": "the card's own <img> in the listing, read with the price"
   },
   {
@@ -450,7 +240,7 @@
    "price": 10999.0,
    "old_price": 13999.0,
    "url": "https://www.koctas.com.tr/inca-oturma-seti/p/2000035248",
-   "read_at": "2026-12-29T04:27:04Z",
+   "read_at": "2026-12-30T03:53:32Z",
    "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/2000035248/2000035248_1_MC/9417966321714_1795093797200.jpg",
    "image_from": "the card's own <img> in the listing, read with the price"
   },
@@ -460,18 +250,8 @@
    "price": 3999.0,
    "old_price": 4499.0,
    "url": "https://www.koctas.com.tr/fly-mutfak-ve-banyo-perla-100-cm-calisma-masasi/p/1000832462",
-   "read_at": "2026-12-29T04:27:04Z",
+   "read_at": "2026-12-30T03:53:32Z",
    "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000832462/1000832462_1_MC/9549827473458_1784278525810.jpg",
-   "image_from": "the card's own <img> in the listing, read with the price"
-  },
-  {
-   "id": "1000178811",
-   "title": "Tekno-Tel 3 Katlı Duşakabin Rafı",
-   "price": 722.9,
-   "old_price": 1625.0,
-   "url": "https://www.koctas.com.tr/tekno-tel-3-katli-dusakabin-rafi/p/1000178811",
-   "read_at": "2026-12-29T04:27:04Z",
-   "image": "https://koctas-img.mncdn.com/mnresize/300/300/productimages/1000178811/1000178811_1_MC/8801426571314_1564678993973.jpg",
    "image_from": "the card's own <img> in the listing, read with the price"
   },
   {
@@ -480,7 +260,7 @@
    "price": 499.9,
    "old_price": 649.9,
    "url": "https://www.koctas.com.tr/yilbasi-aydinlatmasi-120-ledli-sari/p/2000032090",
-   "read_at": "2026-12-29T04:27:04Z",
+   "read_at": "2026-12-30T03:53:32Z",
    "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/2000032090/2000032090_13_MC/9645718208562_1795676284339.jpg",
    "image_from": "the card's own <img> in the listing, read with the price"
   },
@@ -490,8 +270,228 @@
    "price": 1049.0,
    "old_price": 1099.0,
    "url": "https://www.koctas.com.tr/brita-brita-mxpro-all-in-1-yedek-filtre-3lu/p/1000787728",
-   "read_at": "2026-12-29T04:27:04Z",
+   "read_at": "2026-12-30T03:53:32Z",
    "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000787728/1000787728_1_MC/8990840717362_1766759222755.jpg",
+   "image_from": "the card's own <img> in the listing, read with the price"
+  },
+  {
+   "id": "1000826321",
+   "title": "Housera 3F Duş Kolonu-MRG TPS-705",
+   "price": 1999.0,
+   "old_price": 3779.0,
+   "url": "https://www.koctas.com.tr/housera-3f-dus-kolonu-mrg-tps-705/p/1000826321",
+   "read_at": "2026-12-30T03:53:32Z",
+   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000826321/1000826321_1_MC/9598494179378_1795093681046.jpg",
+   "image_from": "the card's own <img> in the listing, read with the price"
+  },
+  {
+   "id": "1000796202",
+   "title": "Grundig MT 3810 Kulak Burun Kılı Kesme Makinesi",
+   "price": 799.9,
+   "old_price": 899.9,
+   "url": "https://www.koctas.com.tr/grundig-mt-3810-kulak-burun-kili-kesme-makinesi/p/1000796202",
+   "read_at": "2026-12-30T03:53:32Z",
+   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000796202/1000796202_1_MC/9342120460338_1736842091932.jpg",
+   "image_from": "the card's own <img> in the listing, read with the price"
+  },
+  {
+   "id": "2000032092",
+   "title": "Yılbaşı Aydınlatması 120 Ledli Renkli",
+   "price": 499.9,
+   "old_price": 669.9,
+   "url": "https://www.koctas.com.tr/yilbasi-aydinlatmasi-120-ledli-renkli/p/2000032092",
+   "read_at": "2026-12-30T03:53:32Z",
+   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/2000032092/2000032092_13_MC/9645718241330_1795676284450.jpg",
+   "image_from": "the card's own <img> in the listing, read with the price"
+  },
+  {
+   "id": "1000792363",
+   "title": "ModeLight Nora 22lik Sarkit Kahve Arti Desenli",
+   "price": 739.9,
+   "old_price": 789.9,
+   "url": "https://www.koctas.com.tr/modelight-nora-22lik-sarkit-kahve-arti-desenli/p/1000792363",
+   "read_at": "2026-12-30T03:53:32Z",
+   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000792363/1000792363_1_MC/9062750814258_1712126917913.jpg",
+   "image_from": "the card's own <img> in the listing, read with the price"
+  },
+  {
+   "id": "2000033179",
+   "title": "Bestway Pavillo Hiberhide 5 (3-8 C) Uyku Tulumu",
+   "price": 1199.0,
+   "old_price": 1399.0,
+   "url": "https://www.koctas.com.tr/bestway-pavillo-hiberhide-5-3-8-c-uyku-tulumu/p/2000033179",
+   "read_at": "2026-12-30T03:53:32Z",
+   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/2000033179/2000033179_1_MC/8822502490162_1795093748324.jpg",
+   "image_from": "the card's own <img> in the listing, read with the price"
+  },
+  {
+   "id": "2000033689",
+   "title": "Verve Spıral Hortum Seti 15 Metre",
+   "price": 889.9,
+   "old_price": 899.9,
+   "url": "https://www.koctas.com.tr/verve-spiral-hortum-seti-15-metre/p/2000033689",
+   "read_at": "2026-12-30T03:53:32Z",
+   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/2000033689/2000033689_1_MC/8833549664306_1795093758337.jpg",
+   "image_from": "the card's own <img> in the listing, read with the price"
+  },
+  {
+   "id": "1000839915",
+   "title": "Nisaluce Çift Camli Sarkit Bal",
+   "price": 579.9,
+   "old_price": 599.9,
+   "url": "https://www.koctas.com.tr/nisaluce-cift-camli-sarkit-bal/p/1000839915",
+   "read_at": "2026-12-30T03:53:32Z",
+   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000839915/1000839915_1_MC/9629052043314_1792408235856.jpg",
+   "image_from": "the card's own <img> in the listing, read with the price"
+  },
+  {
+   "id": "1000813128",
+   "title": "Grundig GPDH 9645 9 KG Kurutma Makinesi Koyu Gri",
+   "price": 26999.0,
+   "old_price": 27649.0,
+   "url": "https://www.koctas.com.tr/grundig-gpdh-9645-9-kg-kurutma-makinesi-koyu-gri/p/1000813128",
+   "read_at": "2026-12-30T03:53:32Z",
+   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000813128/1000813128_1_MC/9410565668914_1751010238521.jpg",
+   "image_from": "the card's own <img> in the listing, read with the price"
+  },
+  {
+   "id": "2000033172",
+   "title": "Bestway Pavillo Coolmount 4 Kişilik Kolay Kurulum Çadır",
+   "price": 2199.0,
+   "old_price": 2999.0,
+   "url": "https://www.koctas.com.tr/bestway-pavillo-coolmount-4-kisilik-kolay-kurulum-cadir/p/2000033172",
+   "read_at": "2026-12-30T03:53:32Z",
+   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/2000033172/2000033172_1_MC/8822500524082_1795093747904.jpg",
+   "image_from": "the card's own <img> in the listing, read with the price"
+  },
+  {
+   "id": "1000786963",
+   "title": "Einhell TP-CD 18/50 Li-i BL (2x2,0Ah), Akülü Darbeli Vidalama",
+   "price": 6999.0,
+   "old_price": 7499.0,
+   "url": "https://www.koctas.com.tr/einhell-tp-cd-18-50-li-i-bl-2x2-0ah-akulu-darbeli-vidalama/p/1000786963",
+   "read_at": "2026-12-30T03:53:32Z",
+   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000786963/1000786963_1_MC/8964456710194_1710485581697.jpg",
+   "image_from": "the card's own <img> in the listing, read with the price"
+  },
+  {
+   "id": "1000787727",
+   "title": "BRİTA Maxtra Pro Pure Performance Filtre 6’Lı",
+   "price": 1899.0,
+   "old_price": 2099.0,
+   "url": "https://www.koctas.com.tr/brita-maxtra-pro-pure-performance-filtre-6li/p/1000787727",
+   "read_at": "2026-12-30T03:53:32Z",
+   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000787727/1000787727_1_MC/8990840684594_1756472879411.jpg",
+   "image_from": "the card's own <img> in the listing, read with the price"
+  },
+  {
+   "id": "1000455231",
+   "title": "Einhell TC-CS 1250, Daire Testere",
+   "price": 3299.0,
+   "old_price": 3999.0,
+   "url": "https://www.koctas.com.tr/einhell-tc-cs-1250-daire-testere/p/1000455231",
+   "read_at": "2026-12-30T03:53:32Z",
+   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000455231/1000455231_1_MC/8829972316210_1710485573319.jpg",
+   "image_from": "the card's own <img> in the listing, read with the price"
+  },
+  {
+   "id": "1000139393",
+   "title": "E Tipi Kapı Pencere Bandı 20 m Beyaz",
+   "price": 399.9,
+   "old_price": 449.9,
+   "url": "https://www.koctas.com.tr/e-tipi-kapi-pencere-bandi-20-m/p/1000139393",
+   "read_at": "2026-12-30T03:53:32Z",
+   "image": "https://koctas-img.mncdn.com/mnresize/300/300/productimages/1000139393/1000139393_1_MC/8814613987378_1564694534184.jpg",
+   "image_from": "the card's own <img> in the listing, read with the price"
+  },
+  {
+   "id": "1000789123",
+   "title": "Grundig GPWM 102643 10 kg 1200 Devir Çamaşır Makinesi",
+   "price": 26499.0,
+   "old_price": 27699.0,
+   "url": "https://www.koctas.com.tr/grundig-gpwm-102643-10-kg-1200-devir-camasir-makinesi/p/1000789123",
+   "read_at": "2026-12-30T03:53:32Z",
+   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000789123/1000789123_1_MC/9015879335986_1707130944909.jpg",
+   "image_from": "the card's own <img> in the listing, read with the price"
+  },
+  {
+   "id": "1000817009",
+   "title": "Mistique Home 160 Cm Garland",
+   "price": 359.9,
+   "old_price": 599.9,
+   "url": "https://www.koctas.com.tr/mistique-home-160-cm-garland/p/1000817009",
+   "read_at": "2026-12-30T03:53:32Z",
+   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000817009/1000817009_13_MC/9645717192754_1797514985553.jpg",
+   "image_from": "the card's own <img> in the listing, read with the price"
+  },
+  {
+   "id": "1000200991",
+   "title": "Ofis Sandalyesi CO 1001 Siyah",
+   "price": 3999.0,
+   "old_price": 5999.0,
+   "url": "https://www.koctas.com.tr/ofis-sandalyesi-co-1001/p/1000200991",
+   "read_at": "2026-12-30T03:53:32Z",
+   "image": "https://koctas-img.mncdn.com/mnresize/300/300/productimages/1000200991/1000200991_1_MC/8808678490162_1652790990625.jpg",
+   "image_from": "the card's own <img> in the listing, read with the price"
+  },
+  {
+   "id": "2000034469",
+   "title": "Bestway Çift Kişilik Şişme Yatak+Pompa 67287",
+   "price": 1599.0,
+   "old_price": 1999.0,
+   "url": "https://www.koctas.com.tr/bestway-cift-kisilik-sisme-yatakpompa-67287/p/2000034469",
+   "read_at": "2026-12-30T03:53:32Z",
+   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/2000034469/2000034469_1_MC/8838431539250_1795093766916.jpg",
+   "image_from": "the card's own <img> in the listing, read with the price"
+  },
+  {
+   "id": "1000790810",
+   "title": "Grundig 9000 BTU Split KLlima GAC09004",
+   "price": 23499.0,
+   "old_price": 26499.0,
+   "url": "https://www.koctas.com.tr/grundig-9000-btu-split-kllima-gac09004/p/1000790810",
+   "read_at": "2026-12-30T03:53:32Z",
+   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000790810/1000790810_1_MC/9037808533554_1708498205702.jpg",
+   "image_from": "the card's own <img> in the listing, read with the price"
+  },
+  {
+   "id": "2000034655",
+   "title": "Alona Şezlong",
+   "price": 3427.0,
+   "old_price": 6499.0,
+   "url": "https://www.koctas.com.tr/alona-sezlong/p/2000034655",
+   "read_at": "2026-12-30T03:53:32Z",
+   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/2000034655/2000034655_1_MC/8857994362930_1795093773164.jpg",
+   "image_from": "the card's own <img> in the listing, read with the price"
+  },
+  {
+   "id": "1000802475",
+   "title": "ModeLight Sarkıt Artı Kahve Desen - Krem",
+   "price": 1899.0,
+   "old_price": 1999.0,
+   "url": "https://www.koctas.com.tr/modelight-sarkit-arti-kahve-desen-krem/p/1000802475",
+   "read_at": "2026-12-30T03:53:32Z",
+   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000802475/1000802475_1_MC/9362835603506_1750171898747.jpg",
+   "image_from": "the card's own <img> in the listing, read with the price"
+  },
+  {
+   "id": "1000200992",
+   "title": "Ofis Sandalyesi CO 1001 Kırmızı",
+   "price": 3999.0,
+   "old_price": 5999.0,
+   "url": "https://www.koctas.com.tr/ofis-sandalyesi-co-1001/p/1000200992",
+   "read_at": "2026-12-30T03:53:32Z",
+   "image": "https://koctas-img.mncdn.com/mnresize/300/300/productimages/1000200992/1000200992_1_MC/8801925890098_1652790990888.jpg",
+   "image_from": "the card's own <img> in the listing, read with the price"
+  },
+  {
+   "id": "1000789310",
+   "title": "Can yer döşemeleri Duvar Panel Atlas Çift Renk Teak Pvc 2,8Mt",
+   "price": 589.9,
+   "old_price": 659.9,
+   "url": "https://www.koctas.com.tr/can-yer-dosemeleri-duvar-panel-atlas-cift-renk-teak-pvc-2-8mt/p/1000789310",
+   "read_at": "2026-12-30T03:53:32Z",
+   "image": "https://koctas-img.mncdn.com/mnpadding/300/300/ffffff/productimages/1000789310/1000789310_1_MC/9484005539890_1767171722785.jpg",
    "image_from": "the card's own <img> in the listing, read with the price"
   }
  ]
