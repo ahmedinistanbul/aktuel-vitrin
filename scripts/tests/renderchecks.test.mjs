@@ -45,13 +45,28 @@ check('a daily chain with yesterday prices and no bar is a finding',
 put('store/arcelik/index.html', page('<p class="stalebar" role="status">x</p>'));
 check('the same page with the bar is clean', scanStaleBars(dir, { offersPath: dataPath, chainsPath }).findings, []);
 
-put('store/bim/index.html', page('<p class="stalebar" role="status">x</p>'));
-check('a bar on a day the chain was not due is a finding',
+// A due day is not the only reason to speak: prices past the chain's own limit are late
+// whatever the calendar says (30 Dec 2026, macrocenter serving 19 Dec prices on a
+// Wednesday with its next read on Thursday).
+put('store/bim/index.html', page());
+check('prices past the chain limit and no bar is a finding even on a day it was not due',
   scanStaleBars(dir, { offersPath: dataPath, chainsPath }).findings.map((f) => [f.rule, f.path]),
   [['stalebar', 'store/bim/index.html']]);
 
+// The other direction still has to hold: a bar on a chain whose prices are inside its
+// limit on a day it was not due is a bar that should not be there.
+const freshPath = join(dir, 'offers-fresh.json');
+writeFileSync(freshPath, JSON.stringify({
+  generated_at: '2026-12-29T08:43:53.812Z',
+  offers: [{ id: 'b1', store: 'bim', read_at: '2026-12-27T10:00:00Z' }],
+}));
+put('store/bim/index.html', page('<p class="stalebar" role="status">x</p>'));
+check('a bar on a chain inside its limit that was not due is a finding',
+  scanStaleBars(dir, { offersPath: freshPath, chainsPath }).findings.map((f) => [f.rule, f.path]),
+  [['stalebar', 'store/bim/index.html']]);
+
 put('store/bim/index.html', page());
-check('and a quiet weekly chain is clean', scanStaleBars(dir, { offersPath: dataPath, chainsPath }).findings, []);
+check('and a quiet chain inside its limit is clean', scanStaleBars(dir, { offersPath: freshPath, chainsPath }).findings, []);
 
 // metro on 29 Dec: paused, page still built, prices from 22 Dec, no bar - and right to
 // have none, because a chain the build leaves out is not making a read to be late for.

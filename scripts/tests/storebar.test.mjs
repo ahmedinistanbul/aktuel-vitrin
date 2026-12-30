@@ -62,5 +62,17 @@ for (const sheet of ['site/app.css', 'site/vitrin.css']) {
   eq(`the bar has a style in ${sheet}`, /\.stalebar\s*\{/.test(readFileSync(sheet, 'utf8')), true);
 }
 
+// A hold is a decision, not a delay: the page speaks every day, not only on the chain's
+// due day. macrocenter served 19 Dec prices for eleven days and said nothing, because
+// its next due read was a Thursday.
+eq('a held chain names the date on its prices on any day', storeBar({ chainDays: [1, 4], generatedAt: NOW, priceReadAt: '2026-12-19T15:51:40Z', heldSince: '2026-12-19T15:51:40Z' }), { kind: 'dated', day: '2026-12-19' });
+// ...and so does a chain whose prices are past the freshness limit, due day or not.
+eq('prices past the chain limit speak on a day it was not due', storeBar({ chainDays: [1, 4], generatedAt: NOW, priceReadAt: '2026-12-19T15:51:40Z' }), { kind: 'dated', day: '2026-12-19' });
+eq('prices inside the limit stay quiet on a day it was not due', storeBar({ chainDays: [6], generatedAt: NOW, priceReadAt: '2026-12-26T10:00:00Z' }), null);
+// A chain that dropped to no offers at all must name the last read that worked instead
+// of showing a blank grid.
+eq('no prices names the last successful read', storeBar({ chainDays: [1, 4], generatedAt: NOW, priceReadAt: null, lastReadAt: '2026-12-28T00:52:28Z' }), { kind: 'empty', day: '2026-12-28' });
+eq('no prices and no read says nothing', storeBar({ chainDays: [1, 4], generatedAt: NOW, priceReadAt: null }), null);
+
 console.log(`${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

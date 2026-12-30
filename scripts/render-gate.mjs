@@ -198,20 +198,29 @@ export function scanStaleBars(dir, { offersPath = 'data/offers.json', chainsPath
   // The build decides `never_read` from the same freshness files it reads for the cards,
   // so the check reads them too: a chain the build calls never read carries the "never"
   // bar, and a check that did not know that would fail a page that is right.
-  let stale = new Map();
-  try { stale = new Map(freshnessFromDisk('.').filter((f) => f.stale).map((f) => [f.chain, f])); } catch { /* no state on disk: judge on the dates alone */ }
+  // Every chain's freshness, not only the late ones: a held chain carries a bar on every
+  // day, not only on its due day, and a check that knew only the stale ones would fail a
+  // page that is right (measured 30 Dec on macrocenter, held since 21 Dec).
+  let fresh = new Map();
+  try { fresh = new Map(freshnessFromDisk('.').map((f) => [f.chain, f])); } catch { /* no state on disk: judge on the dates alone */ }
   const want = new Map();
   for (const chain of Object.keys(chains)) {
     // A paused chain keeps its page and its prices but is out of the build's catalogue
     // (metro, 29 Dec): the page is not the place to date a read nobody is making, and a
     // check that expected a bar there failed a build that was right.
     if (chains[chain] && (chains[chain].paused === true || chains[chain].enabled === false)) continue;
-    const f = stale.get(chain);
+    // A chain with no prices in the data this scan read is not a stale-bar question: the
+    // build decides what an empty store page says, and a gate that guessed at it would
+    // fail a page for being right (measured 30 Dec on the paused-chain fixture).
+    if (!newest.get(chain)) { want.set(chain, undefined); continue; }
+    const f = fresh.get(chain);
     const v = storeBar({
       chainDays: ((chains[chain] || {}).days || []),
       generatedAt: data.generated_at,
       priceReadAt: (newest.get(chain) || {}).at || null,
       neverRead: Boolean(f && f.never_read),
+      heldSince: (f && f.held ? f.last_read_at : null) || null,
+      lastReadAt: (f && f.last_read_at) || null,
     });
     want.set(chain, v);
   }
@@ -228,6 +237,7 @@ export function scanStaleBars(dir, { offersPath = 'data/offers.json', chainsPath
     checked++;
     const has = /class="stalebar"/.test(html);
     const expected = want.get(chain);
+    if (expected === undefined) continue;
     if (expected && !has) {
       findings.push({ rule: 'stalebar', path: rel, lang, text: `${chain} prices dated ${expected.day} and no bar on the page` });
     } else if (!expected && has) {

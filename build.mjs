@@ -482,11 +482,16 @@ const storeExpiredNote = (chainId, lang) => {
 
 const storeReadBar = (chainId, lang) => {
   const f = STALE.get(chainId);
+  const fresh = FRESH_BY.get(chainId);
   const verdict = storeBar({
     chainDays: ((CHAINS_CFG[chainId] || {}).days || []),
     generatedAt: data.generated_at,
     priceReadAt: readAtOf(chainId),
     neverRead: Boolean(f && f.never_read),
+    // A held chain's prices are the hold's read date, and a chain with no prices at all
+    // names the last read that worked instead of leaving a blank grid.
+    heldSince: HELD.get(chainId) || null,
+    lastReadAt: (fresh && fresh.last_read_at) || null,
   });
   if (!verdict) return '';
   const txt = verdict.kind === 'never'
