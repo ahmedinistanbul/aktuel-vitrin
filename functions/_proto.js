@@ -1184,7 +1184,7 @@ export async function protoOffer(request, env, id, lang, plain) {
     //    as its own canonical - two addresses, one page, neither naming the other.
     const offerAlt = (l) => (l === 'ar' ? SITE + offerPath(o.id) : `${SITE}/${l}/offer/${encodeURIComponent(o.id)}/`);
     const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${offerAlt(l)}">`).join('\n')
-      + `\n<link rel="alternate" hreflang="x-default" href="${offerAlt('tr')}">`;
+      + `\n<link rel="alternate" hreflang="x-default" href="${offerAlt('ar')}">`;
     // 3. Title: product, brand, store name, price, site name.
     const title = `${o.title}${o.brand ? ' · ' + o.brand : ''} — ${storeName} ${money(o.price)} | ${brandName}`;
     // 4. Description: the built sentence, cut at 300 characters like the built page.

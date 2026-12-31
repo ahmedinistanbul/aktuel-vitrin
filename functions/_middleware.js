@@ -343,7 +343,7 @@ export function renderLang(html, lang, origin) {
     // the built page and the edge renderer all name /tr/offer/<id>/, so the address the
     // middleware writes for a language route has to name the same one. The plain path is
     // still the Arabic alternate, above.
-    `<link rel="alternate" hreflang="x-default" href="${origin}/tr/offer/${id}/">`,
+    `<link rel="alternate" hreflang="x-default" href="${origin}/offer/${id}/">`,
   ].join('\n');
   out = out.replace(/<\/head>/, `${alts}\n</head>`);
   // The ?lang= address this used to need is no longer how a language is chosen.

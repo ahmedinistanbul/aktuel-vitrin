@@ -8247,7 +8247,7 @@ function pageOfferAll(o, related, langs) {
   // redirects here, and an alternate must not name a redirect.
   const alts = [
     ...LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${l === 'ar' ? SITE + '/offer/' + o.id + '/' : `${SITE}/${l}/offer/${o.id}/`}">`),
-    `<link rel="alternate" hreflang="x-default" href="${SITE}/tr/offer/${o.id}/">`,
+    `<link rel="alternate" hreflang="x-default" href="${SITE}/offer/${o.id}/">`,
   ].join('\n');
   const secs = [];
   const scripts = {};
@@ -8401,7 +8401,7 @@ function pageOffer(lang, o, related) {
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(SITE + offerPath2(lang, o.id))}">${heroHost ? `<link rel="preconnect" href="${esc(heroHost)}" crossorigin>` : ''}
 ${alts}
-<link rel="alternate" hreflang="x-default" href="${esc(SITE + '/tr/offer/' + o.id + '/')}">
+<link rel="alternate" hreflang="x-default" href="${esc(SITE + '/offer/' + o.id + '/')}">
 <meta property="og:type" content="product"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${esc(img && img !== NO_PHOTO ? (/^https?:/.test(img) ? img : SITE + img) : SITE + '/assets/og.png')}"><meta property="og:url" content="${esc(SITE + offerPath2(lang, o.id))}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${esc(img && img !== NO_PHOTO ? (/^https?:/.test(img) ? img : SITE + img) : SITE + '/assets/og.png')}">

@@ -32,8 +32,11 @@ const pageOfferAll = build.slice(build.indexOf('function pageOfferAll'), build.i
 
 check('the default offer page declares every language the middleware serves',
   pageOfferAll.includes('...LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${l === \'ar\' ? SITE + \'/offer/\' + o.id + \'/\' : `${SITE}/${l}/offer/${o.id}/`}">`)'), true);
-check('and names the Turkish path as x-default',
-  pageOfferAll.includes('`<link rel="alternate" hreflang="x-default" href="${SITE}/tr/offer/${o.id}/">`'), true);
+// 31 Dec (Ahmed, via the site owner): Arabic is the default on every page type, so an
+// offer's x-default is the plain address of the same page, /offer/<id>/, not /tr/offer/<id>/.
+// hreflang="tr" still names the Turkish page.
+check('and names the plain Arabic address as x-default',
+  pageOfferAll.includes('`<link rel="alternate" hreflang="x-default" href="${SITE}/offer/${o.id}/">`'), true);
 check('the default page canonicalises to itself',
   pageOfferAll.includes("const url = SITE + '/offer/' + o.id + '/';") && pageOfferAll.includes('`<link rel="canonical" href="${url}">`'), true);
 check('and the document itself writes no redirect',
@@ -46,13 +49,13 @@ check('the redirect runs before the prototype and the static site can answer',
   mw.indexOf('const arPrefix') < mw.indexOf('const m = url.pathname.match(/^\\/(ar|en|tr|ru|fa|de|fr|es|ur)\\/offer\\/'), true);
 check('the middleware strips every alternate before writing its own',
   mw.includes('<link rel="alternate" hreflang="[^"]*" href="[^"]*">'), true);
-check('the middleware writes ten, naming the plain path for Arabic and the Turkish one for x-default',
+check('the middleware writes ten, naming the plain Arabic path for x-default',
   mw.includes('href="${l === \'ar\' ? `${origin}/offer/${id}/` : `${origin}/${l}/offer/${id}/`}"')
-  && mw.includes('hreflang="x-default" href="${origin}/tr/offer/${id}/"'), true);
+  && mw.includes('hreflang="x-default" href="${origin}/offer/${id}/"'), true);
 
 check('the prototype writes the same ten on a rendered page, plain or not',
   proto.includes("const offerAlt = (l) => (l === 'ar' ? SITE + offerPath(o.id) : `${SITE}/${l}/offer/${encodeURIComponent(o.id)}/`);")
-  && proto.includes("+ `\\n<link rel=\"alternate\" hreflang=\"x-default\" href=\"${offerAlt('tr')}\">`"), true);
+  && proto.includes("+ `\\n<link rel=\"alternate\" hreflang=\"x-default\" href=\"${offerAlt('ar')}\">`"), true);
 check('and its category, list and store alternates name the plain path for Arabic',
   proto.includes("const catAlt = (l) => SITE + '/' + (l === 'ar' ? '' : l + '/')")
   && proto.includes("const listAlt = (l) => SITE + '/' + (l === 'ar' ? '' : l + '/')")
