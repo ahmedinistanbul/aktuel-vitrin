@@ -4,6 +4,14 @@ What the deployed site serves, measured nightly after the build. A 403 is never 
 
 ## Current state
 
-no run yet
+34660 pages, 0 not returning 200, 82 over 10 MB, 0 Product blocks without an image, 128 images 404
+
+## Last run
+
+2026-12-31T01:49:01Z - first-run
+
+no baseline existed; wrote one. 34660 pages, 0 not returning 200, 82 over 10 MB, 0 Product blocks without an image, 128 images 404
 
 ## History
+
+- 2026-12-31T01:49:01Z: baseline written
