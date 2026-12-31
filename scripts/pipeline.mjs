@@ -12,6 +12,7 @@ import { JOB_TIMEOUT_MIN, STEP_TIMEOUT_MIN, PASS_BUDGET_MIN, LATEST_PASS_START_M
 import { readFileSync, writeFileSync, existsSync, appendFileSync, readdirSync, statSync, unlinkSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { evaluateFloors } from './chainfloors.mjs';
+import { FILE_CAP, IMAGE_CAP } from './budget.mjs';
 import { imageGuard } from './pictures.mjs';
 import { changedUrls, submitWithRetry, INDEXNOW_KEY } from './indexnow.mjs';
 import { assetGate } from './assetgate.mjs';
@@ -1003,29 +1004,12 @@ await step('render-gate', () => {
   return lines[lines.length - 1] || 'ok';
 });
 
-// Cloudflare Pages refuses a deploy past 20,000 files, and a build that crosses the
-// line is discovered only at the deploy, after half an hour of work. The stop line is
-// 19,600: 400 files of headroom under the hard limit, which is what the picture cap
-// below fills. Two runs in a row stopped here at 18,630 and 18,880 while the site had
-// room for more pictures, so the line and the picture cap are set together now.
-const FILE_CAP = 19600;
-// Pictures are the only thing that grows the deployment file by file, so the build
-// caps them at this line and leaves the rest of the headroom to pages. The number is
-// recorded here after every build so the next build knows what the pages alone cost.
-// Lowered from 19,200 on 30 Dec after run 52781492764 failed the stop line: the build
-// wrote 19,785 files (11,005 page files + 7,774 pictures + 1,006 index and asset files)
-// against a 19,600 line, so nothing was published. Every page file is in the sitemap and
-// therefore indexed - brands alone are 1,003 x 4 languages = 4,012 files - so the only
-// block that can give way without removing an indexed URL or a whole language is pictures.
-// 17,400 leaves the pages untouched and caps pictures near 6,395, which is about 1,200
-// files of headroom: roughly 300 new brands at four languages each.
-// 17,400 -> 16,000 on 31 Dec. The build that reached 19,322 files (12,208 page files +
-// 7,018 pictures + 96 index and asset files) left 278 files of headroom against the
-// 19,600 line - one brand added in four languages is four files, so that was a week, not a
-// quarter. Pictures are the only block that can give way without removing an indexed URL:
-// brands alone are 4,012 files and the five top-only languages are 405. At 16,000 the
-// pictures land near 3,800 and the total near 16,100, about 3,500 files of headroom.
-const IMAGE_CAP = 16000;
+// Cloudflare Pages refuses a deploy past 20,000 files, and a build that crosses the line
+// is discovered only at the deploy, after half an hour of work. FILE_CAP and IMAGE_CAP
+// live in scripts/budget.mjs, one number each, and build.mjs plans the pictures against
+// the same constant - they used to be recorded here after a build and read back by the
+// next one, so a lowered cap never reached the build it was lowered for. This step still
+// counts what the build actually wrote and stops the run over the line.
 await step('file-budget', () => {
   if (NO_BUILD || DRY) return 'skipped';
   const n = Number(execFileSync('bash', ['-lc', 'find dist -type f | wc -l']).toString().trim());

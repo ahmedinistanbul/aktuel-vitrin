@@ -8,7 +8,7 @@ import { buildThumbs } from './scripts/thumbs.mjs';
 import { heavyFirst, HEAVY_BYTES } from './scripts/pictures.mjs';
 import { keyFile } from './scripts/indexnow.mjs';
 import { matchAll, sameProduct } from './pipeline/match.mjs';
-import { plannedBaseFiles } from './scripts/budget.mjs';
+import { plannedBaseFiles, IMAGE_CAP, FILE_CAP } from './scripts/budget.mjs';
 import { MF_CAT as MFCATS } from './pipeline/mfcats.mjs';
 import { largeImage, chainMaxWidth } from './pipeline/images.mjs';
 import { offerDescOf } from './scripts/offerdesc.mjs';
@@ -5589,11 +5589,13 @@ const THUMBS = await (async () => {
   console.log(`pictures: ${searchRank.size} offers are shown by search, ${ordered.length} candidates for a local copy`);
   const wide = ordered.slice(0, TOP_OFFERS_FOR_PICTURES).map((o) => ({ id: o.id, url: o.image }));
   // Pictures are the only part of the deployment that grows a file at a time, and
-  // Cloudflare Pages refuses a deploy past 20,000 files. The last build recorded what
-  // the pages alone cost (data/file-budget.json), so the pictures stop at 18,000 and
-  // the run says how many were left out rather than discovering the wall at deploy.
-  const budget = (() => { try { return JSON.parse(readFileSync('data/file-budget.json', 'utf8')); } catch (e) { console.error('data/file-budget.json could not be read (' + e.message + '): the file stop line is not being checked this run'); return null; } })();
-  const IMAGE_CAP = (budget && budget.image_cap) || 18000;
+  // Cloudflare Pages refuses a deploy past 20,000 files. The pages' cost comes from the
+  // last build's record (data/file-budget.json); the two lines come from
+  // scripts/budget.mjs, so the build and the run that judges it use the same numbers.
+  const budget = (() => { try { return JSON.parse(readFileSync('data/file-budget.json', 'utf8')); } catch (e) { console.error('data/file-budget.json could not be read (' + e.message + '): the picture planner is working from today\'s pages alone'); return null; } })();
+  // The cap is a constant, not a value read back from the last build's record: a cap that
+  // is written after the build it governs cannot govern that build. scripts/budget.mjs
+  // holds it, pipeline.mjs records the same number, and this build plans against it today.
   const countFiles = (dir) => { try { return readdirSync(dir, { withFileTypes: true }).reduce((n, d) => n + (d.isDirectory() ? countFiles(dir + '/' + d.name) : 1), 0); } catch (e) { console.error(dir + ' could not be counted (' + e.message + '): the deployment is planned from a short count'); return 0; } };
   const alreadyPics = countFiles('dist/assets/thumbs') + countFiles('dist/assets/vatan') + countFiles('dist/assets/kim');
   // The pages, not the last build's total: a chain that arrives with 5,050 more offers
@@ -5620,7 +5622,7 @@ const THUMBS = await (async () => {
   // Say the number before refusing. A run that dies at the deploy wall after twenty
   // minutes of pictures costs an hour of diagnosis; the projected total on one line
   // says whether the catalogue fits before anything is written.
-  const FILE_STOP = (budget && Number(budget.file_cap)) || 19600;
+  const FILE_STOP = FILE_CAP;
   if (baseFiles) {
     console.log(`file budget: projected ${baseFiles} page files + up to ${Math.max(0, IMAGE_CAP - baseFiles)} pictures, stop line ${FILE_STOP}`);
     if (baseFiles > FILE_STOP) {
