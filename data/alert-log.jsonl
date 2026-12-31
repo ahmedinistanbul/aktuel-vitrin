@@ -238,3 +238,8 @@
 =======
 {"at":"2026-12-31T07:39:06.029Z","key":"fail:52902652354:chain-floors","subject":"Oferta: run 52902652354 attempt 1 failed at chain-floors","to":"ahmedinistanbul@gmail.com","result":"sent","run_id":"52902652354","run_attempt":"1","step":"chain-floors","reason":"Error: chain below 80% of its own working-day floor - gurmar: 621 today, floor 793 over 7 working days, last 7 days 793 817 813 803 803 793 793 at file:///home/runner/work/aktuel-vitrin/aktuel-vitrin/scripts/pipeline.mjs:1344:27 at step…"}
 >>>>>>> Stashed changes
+{"at":"2026-12-31T07:44:07.088Z","key":"missing:hakmar:2026-12-31","subject":"Oferta: Hakmar has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-31T07:44:07.141Z","key":"missing:bizimtoptan:2026-12-31","subject":"Oferta: Bizim Toptan has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-31T07:44:07.179Z","key":"missing:migros:2026-12-31","subject":"Oferta: migros has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-31T07:44:07.218Z","key":"missing:macrocenter:2026-12-31","subject":"Oferta: macrocenter has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-31T07:44:07.255Z","key":"missing:gratis:2026-12-31","subject":"Oferta: gratis has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}

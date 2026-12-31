@@ -1,5 +1,1 @@
-<<<<<<< Updated upstream
-{"stuck:52902652354":{"since":"2026-12-31T07:04:28.245Z"}}
-=======
-{"fail:52902652354:chain-floors":{"since":"2026-12-31T07:39:05.831Z"},"stale:macrocenter:2026-12-19":{"since":"2026-12-31T06:05:42.989Z"},"stale:vatan:2026-12-29":{"since":"2026-12-31T06:05:42.989Z"},"stale:gurmar:2026-12-29":{"since":"2026-12-31T06:05:42.989Z"},"stale:farmasi:2026-12-25":{"since":"2026-12-31T06:05:42.989Z"}}
->>>>>>> Stashed changes
+{"missing:hakmar:2026-12-31":{"since":"2026-12-31T07:44:06.951Z"},"missing:bizimtoptan:2026-12-31":{"since":"2026-12-31T07:44:06.951Z"},"missing:migros:2026-12-31":{"since":"2026-12-31T07:44:06.951Z"},"missing:macrocenter:2026-12-31":{"since":"2026-12-31T07:44:06.951Z"},"missing:gratis:2026-12-31":{"since":"2026-12-31T07:44:06.951Z"}}
