@@ -1,48 +1,66 @@
-// Pictures that are not in the deployment.
+// Pictures that are not in the deployment - with a way back.
 //
-// The deployment is 20,226 files against a 19,600 stop line, and 7,637 of them are
-// thumbnails. They leave for R2; the pages do not change, because the addresses do not
-// change: a picture is still /assets/thumbs/<file>.webp. Pages serves a static file before
-// it runs a Function, so this only ever sees the requests the deployment cannot answer -
-// which, once the pictures are out of dist, is every picture.
+// The deployment is 20,226 files against a 19,600 stop line and 7,637 of them are
+// thumbnails. They move to R2; the addresses do not change, because a picture is still
+// /assets/thumbs/<file>.webp and the picture names are built in four places in
+// functions/_proto.js and again in site/search.js. A URL rewritten in five places is a URL
+// that is wrong in the fifth.
 //
-// Why a path rewrite was rejected: the picture names are built in four places in
-// functions/_proto.js and again in site/search.js, and a URL that has to be rewritten in
-// five places is a URL that is wrong in the fifth. Here the address stays the same and one
-// file answers it.
+// The order of the two answers is the safety. R2 first; if the object is not there, or the
+// binding is not on this deployment, the request goes on to the static file in dist with
+// context.next(). So a deployment that has the function and not the bucket still answers
+// every picture it shipped, and the pictures can leave dist only after the bucket has been
+// proved - not before.
 //
-// The binding is named IMAGES (wrangler.toml). Without it - a preview deploy, a branch
-// without the binding - this answers 404 for a picture that is not in dist, which is the
-// same answer the deployment would have given before any of this existed.
-const TYPES = { webp: 'image/webp', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', avif: 'image/avif', svg: 'image/svg+xml' };
+// Proving it needs its own address. Pages serves a static file before it runs a Function, so
+// a picture that is still in dist never reaches this file and its headers say nothing about
+// the binding. /assets/__binding asks the bucket directly and answers with what it found, so
+// a deploy can be checked before anything is taken out of it.
+const TYPES = { webp: 'image/webp', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', avif: 'image/avif' };
 const PREFIX = 'oferta';
+const PROBE = '__binding';
+
+const text = (body, status = 200, extra = {}) => new Response(body, { status, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', ...extra } });
 
 export async function onRequestGet(context) {
-  const { params, env, request } = context;
+  const { params, env, request, next } = context;
   const parts = Array.isArray(params.path) ? params.path : [params.path].filter(Boolean);
   const path = parts.map((p) => String(p)).join('/');
+
+  // The probe: is there a bucket behind this deployment, and can it answer for a key.
+  if (path === PROBE) {
+    if (!env || !env.IMAGES) return text('binding=missing\nkey=none\n', 200);
+    const key = `${PREFIX}/assets/${new URL(request.url).searchParams.get('key') || 'thumbs/thumb-1.webp'}`;
+    try {
+      const head = await env.IMAGES.head(key);
+      return text(`binding=ok\nkey=${key}\nsize=${head ? head.size : 'missing'}\n`, 200);
+    } catch (e) {
+      return text(`binding=error\nkey=${key}\nwhy=${String((e && e.message) || e).slice(0, 120)}\n`, 200);
+    }
+  }
+
   const ext = (path.split('.').pop() || '').toLowerCase();
-  // Only pictures, only under /assets/. A Function that will fetch any key a URL names is
-  // a way to read the bucket through the site.
+  // Only pictures, only under /assets/. A Function that fetches any key a URL names is a way
+  // to read the bucket through the site.
   if (!path.startsWith('assets/') || !TYPES[ext] || path.includes('..')) {
-    return new Response('not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    return next ? next() : text('not found', 404);
   }
-  if (!env || !env.IMAGES) {
-    return new Response('picture store not bound', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
-  }
+  if (!env || !env.IMAGES) return next ? next() : text('not found', 404);
+
   const key = `${PREFIX}/${path}`;
-  const object = await env.IMAGES.get(key);
-  if (!object) {
-    return new Response('not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=60' } });
-  }
+  let object = null;
+  try { object = await env.IMAGES.get(key); } catch { object = null; }
+  if (!object) return next ? next() : text('not found', 404);
+
   const headers = new Headers();
   object.writeHttpMetadata(headers);
   headers.set('content-type', TYPES[ext]);
-  // A picture is content-addressed by the chain's own file name and never edited in place:
-  // the build writes a new name, so a cached copy can never be stale.
+  // A picture's name comes from the chain's own file and is never edited in place: the
+  // build writes a new name, so a cached copy can never be stale.
   headers.set('cache-control', 'public, max-age=31536000, immutable');
   headers.set('etag', object.httpEtag);
   headers.set('access-control-allow-origin', '*');
+  headers.set('x-img-source', 'r2');
   const ifNoneMatch = request.headers.get('if-none-match');
   if (ifNoneMatch && ifNoneMatch === object.httpEtag) return new Response(null, { status: 304, headers });
   return new Response(object.body, { headers });
@@ -50,5 +68,5 @@ export async function onRequestGet(context) {
 
 export async function onRequest(context) {
   if (context.request.method === 'GET' || context.request.method === 'HEAD') return onRequestGet(context);
-  return new Response('method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
+  return text('method not allowed', 405, { allow: 'GET, HEAD' });
 }

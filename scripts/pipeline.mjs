@@ -2021,7 +2021,19 @@ await step('verify', async () => {
     const r = await probe(path);
     if (r.status !== 404) throw new Error(`${path} answered ${r.status} ${r.type}, not 404: the fallback is being served at asset URLs (not_found_handling has to be ${NOT_FOUND_MODE})`);
   }
-  return `css real, deploy serves build ${built}, 404 ok, sitemap ${smUrls} URLs as XML${smChildren ? ` (${smChildren} child files)` : ''}, missing .xml/.txt 404, indexnow key served`;
+  // The picture binding, asked of the deployment itself before any run relies on it. Pages
+  // serves a static file before it runs a Function, so a picture that is still in dist says
+  // nothing about the bucket; /assets/__binding asks the bucket and answers what it found.
+  let pics = 'pictures served from the deployment';
+  if (String(process.env.R2_IMAGES || '') === '1') {
+    const b = await probe('/assets/__binding?cb=' + Date.now());
+    const body = String(b.body || '');
+    if (b.status !== 200 || !/^binding=ok/m.test(body)) {
+      throw new Error(`R2_IMAGES is 1 but the deployment cannot answer from the bucket (${b.status}: ${body.split('\n').slice(0, 2).join(' ')}) - the pictures would 404 for every visitor`);
+    }
+    pics = 'pictures served from R2 (' + body.split('\n').filter(Boolean).join(', ') + ')';
+  }
+  return `css real, deploy serves build ${built}, 404 ok, sitemap ${smUrls} URLs as XML${smChildren ? ` (${smChildren} child files)` : ''}, missing .xml/.txt 404, indexnow key served, ${pics}`;
 });
 
 // IndexNow tells Bing, Yandex, Seznam and Naver which URLs changed, with no account and no
