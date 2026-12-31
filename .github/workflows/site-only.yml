@@ -222,7 +222,7 @@ jobs:
       # stay quiet. Everything else is this run's own failure, named from the run's job
       # record because a step without an id never appears in the workflow context.
       - name: Alerts
-        if: (failure() || cancelled()) && steps.jsonclean.outcome == 'success'
+        if: failure() || cancelled()
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           ALERT_TO: ${{ secrets.ALERT_TO }}
@@ -304,12 +304,19 @@ jobs:
               cat /tmp/alert-run/data/alert-log.jsonl >> data/alert-log.jsonl
             fi
           fi
-          # The record dies with the runner unless it is committed, and the commit step
-          # that would have carried it was skipped by the failure itself.
+
+      # The record dies with the runner unless it is committed, and the commit step that
+      # would have carried it was skipped by the failure itself. It is its own step so the
+      # json-clean guard can stop this commit without silencing the email above: a guard
+      # that fails and says nothing is the silent failure this whole change is against.
+      - name: Record the failure
+        if: (failure() || cancelled()) && steps.jsonclean.outcome == 'success'
+        run: |
           git config user.name "aktuel-vitrin-bot"
           git config user.email "bot@users.noreply.github.com"
           git add data/pipeline-runs.jsonl data/alert-log.jsonl || true
-          if [ "$(node -e 'process.stdout.write(String(require("/tmp/alert-decision.json").isWait))')" = "true" ]; then
+          ISWAIT=$(node -e 'try{process.stdout.write(String(require("/tmp/alert-decision.json").isWait))}catch(e){process.stdout.write("false")}')
+          if [ "$ISWAIT" = "true" ]; then
             git diff --cached --quiet || git commit -m "site-only run ${GITHUB_RUN_ID}: skipped (pipeline in flight)"
           else
             git diff --cached --quiet || git commit -m "site-only run ${GITHUB_RUN_ID}: failure record"

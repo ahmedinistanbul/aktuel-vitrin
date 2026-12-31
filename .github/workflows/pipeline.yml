@@ -520,6 +520,14 @@ jobs:
       - name: Picture references
         run: python3 scripts/check-image-refs.py
 
+      # Nothing is built on a data file that does not parse. This sits before the first
+      # commit of the run, so a main that already carries a conflict marker fails the run
+      # in its first minute instead of after forty minutes of fetching and a deploy.
+      - name: Refuse to build on a data file that does not parse
+        id: jsonclean
+        if: always()
+        run: node scripts/check-json-clean.mjs .
+
       - name: Hakmar shelf prices from Market Fiyati (non-fatal)
         if: steps.guard.outputs.skip != 'true'
         continue-on-error: true
@@ -587,6 +595,13 @@ jobs:
       # allowed here. It is deliberately non-fatal: the day's catalogue publishes
       # whether or not this reads, and a failure is named in the log and leaves the
       # chain on its last good file instead of stopping the run.
+      # The same check again before the onur commit: the shelf read's own pull is where a
+      # failed autostash re-apply would put a marker, and this commit stages a data file.
+      - name: Refuse to commit a data file that does not parse (onur read)
+        id: jsonclean-onur
+        if: always()
+        run: node scripts/check-json-clean.mjs .
+
       - name: Onur insert read (non-fatal)
         if: always() && steps.guard.outputs.skip != 'true'
         continue-on-error: true
@@ -806,12 +821,10 @@ jobs:
           console.log('release recorded:', line.commit, line.deploy_id || '(no deploy)', line.routes || '');
           NODE
 
-      # Backstop for the marker incidents (data/file-budget.json 29 Dec,
-      # data/pipeline-runs.jsonl and data/alert-log.jsonl 31 Dec): a rebase that
-      # re-applies a conflicting stash writes conflict markers into the working tree,
-      # and the commit below stages them. This reads the bytes instead of assuming them.
-      - name: Refuse to commit a data file that does not parse
-        id: jsonclean
+      # And again before the run log, which stages everything under data/ with `git add -A`
+      # - the step that committed the markers three times.
+      - name: Refuse to commit a data file that does not parse (run log)
+        id: jsonclean-runlog
         if: always()
         run: node scripts/check-json-clean.mjs .
 
@@ -825,7 +838,7 @@ jobs:
       # failed run; a catalogue is not, because the next build reads main's catalogue
       # as something that was published.
       - name: Commit the run log
-        if: always() && steps.guard.outputs.skip != 'true' && steps.jsonclean.outcome == 'success'
+        if: always() && steps.guard.outputs.skip != 'true' && steps.jsonclean-runlog.outcome == 'success'
         run: |
           git config user.name "aktuel-vitrin-bot"
           git config user.email "bot@users.noreply.github.com"
@@ -863,7 +876,7 @@ jobs:
       # deploy's own word rather than the job's exit code: run #182 deployed aa854423
       # and then failed its verify step, and that site was live and correct.
       - name: Commit the catalogue
-        if: always() && steps.guard.outputs.skip != 'true' && steps.jsonclean.outcome == 'success'
+        if: always() && steps.guard.outputs.skip != 'true' && steps.jsonclean-runlog.outcome == 'success'
         run: |
           git config user.name "aktuel-vitrin-bot"
           git config user.email "bot@users.noreply.github.com"
