@@ -1040,6 +1040,16 @@ await step('file-budget', () => {
   // page growth at all - a build that added a page per slug planned its pictures as if the
   // pages were free, and only the post-build stop line would have caught it.
   const pages = Number(execFileSync('bash', ['-lc', "find dist -name index.html | wc -l"]).toString().trim()) || 0;
+  // The split, before any decision about what to cut. On 31 Dec the run said "20226 files,
+  // over the 19600 stop line" and nothing about which directory had grown: the pages, the
+  // pictures and the data index were one number, and the next hour went on guessing which
+  // of them to look at. Printed every run, whether the build fits or not.
+  const split = (() => {
+    try {
+      return execFileSync('bash', ['-lc', "cd dist && find . -type f | sed 's|^\\./||' | awk -F/ 'NF==1{print \"(root)\"} NF>1{print \$1\"/\"\$2}' | sort | uniq -c | sort -rn | head -14"]).toString().trim();
+    } catch (e) { return 'the file split could not be counted: ' + String((e && e.message) || e).slice(0, 120); }
+  })();
+  console.log('file split:\n' + split);
   writeJson('data/file-budget.json', { total: n, pictures: pics, pages, image_cap: IMAGE_CAP, file_cap: FILE_CAP, at: new Date().toISOString() });
   if (n > FILE_CAP) {
     throw new Error('the build wrote ' + n + ' files, over the ' + FILE_CAP + ' stop line (Cloudflare Pages refuses at 20,000). Nothing was published: cut pages or languages before the next run.');

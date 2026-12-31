@@ -5605,15 +5605,21 @@ const THUMBS = await (async () => {
   // says whether the catalogue fits before anything is written.
   const FILE_STOP = FILE_CAP;
   if (baseFiles) {
-    console.log(`file budget: projected ${baseFiles} page files + up to ${Math.max(0, IMAGE_CAP - baseFiles)} pictures, stop line ${FILE_STOP}`);
+    const pictureLine = Math.min(IMAGE_CAP, Math.max(0, FILE_STOP - baseFiles));
+    console.log(`file budget: projected ${baseFiles} page files + up to ${Math.max(0, pictureLine - alreadyPics)} pictures (${alreadyPics} already on disk, line ${pictureLine} = min(${IMAGE_CAP}, ${FILE_STOP} - ${baseFiles})), stop line ${FILE_STOP}`);
     if (baseFiles > FILE_STOP) {
       console.log(`file budget: projected ${baseFiles} > ${FILE_STOP}, refusing to build (Cloudflare Pages refuses a deployment past 20,000 files)`);
       process.exit(1);
     }
   }
-  const room = baseFiles ? Math.max(0, IMAGE_CAP - baseFiles - alreadyPics) : wide.length;
+  // Two lines that were read as one: IMAGE_CAP is what the pictures may spend, FILE_CAP is
+  // what the deployment may hold, and the pictures' real share is the smaller of the two.
+  // On 31 Dec the build planned against 16,000 pictures on top of 12,430 page files, wrote
+  // 20,226 files, and the post-build gate stopped a run that had already spent 84 minutes.
+  const pictureLine = Math.min(IMAGE_CAP, Math.max(0, FILE_STOP - baseFiles));
+  const room = baseFiles ? Math.max(0, pictureLine - alreadyPics) : wide.length;
   if (wide.length > room) {
-    console.log(`wide pictures: ${wide.length - room} left out, the deployment is at its ${IMAGE_CAP}-file picture line (base ${baseFiles} files + ${alreadyPics} pictures)`);
+    console.log(`wide pictures: ${wide.length - room} left out, the deployment is at its ${pictureLine}-file picture line (base ${baseFiles} files + ${alreadyPics} pictures, of ${FILE_STOP})`);
     wide.length = room;
   }
   const wideLeft = Math.max(0, wideDeadline - Date.now());
