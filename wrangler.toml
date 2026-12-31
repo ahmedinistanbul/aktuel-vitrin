@@ -1,0 +1,20 @@
+# The Pages project's bindings, and nothing else.
+#
+# The pipeline deploys with `wrangler pages deploy dist --project-name aktuel-vitrin`, from
+# this directory, so a binding declared here reaches the deployment that serves the site.
+#
+# IMAGES is the R2 bucket the pictures move to. functions/assets/[[path]].js answers a
+# picture the deployment no longer holds from it, and only from it: with no binding the
+# function answers 404 rather than reaching for anything else.
+#
+# The bucket has to exist before this deploys. A binding to a bucket that is not there is a
+# deploy that fails, and a deploy that fails leaves the previous one live - so the file is
+# added while the pictures are still in dist (R2_IMAGES unset), not together with the switch
+# that empties them out of it.
+name = "aktuel-vitrin"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-01"
+
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "oferta-images"
