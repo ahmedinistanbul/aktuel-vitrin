@@ -203,6 +203,12 @@ function withRubi(html, url, buildId) {
 }
 async function withAlertButton(res, url) {
   if (!res) return res;
+  // Only a plain 200 HTML document is rewritten. A redirect, a 304, an error, or a body
+  // that arrives encoded is handed back untouched: the header was not the only way this
+  // could go wrong, and a wrapper that reads a gzipped body and writes it back is a broken
+  // page that no test would call broken.
+  if (res.status !== 200) return res;
+  if (res.headers.get('content-encoding')) return res;
   const type = res.headers.get('content-type') || '';
   if (!type.includes('text/html')) return res;
   const html = await res.text();

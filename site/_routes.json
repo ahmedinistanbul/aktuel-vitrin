@@ -1,5 +1,23 @@
 {
   "version": 1,
-  "include": ["/*"],
-  "exclude": []
+  "include": [
+    "/*"
+  ],
+  "exclude": [
+    "/data/*",
+    "/sitemap*.xml",
+    "/robots.txt",
+    "/favicon.ico",
+    "/assets/app.css",
+    "/assets/app.js",
+    "/assets/lexicon.js",
+    "/assets/sheets.js",
+    "/assets/chat.js",
+    "/assets/chat.css",
+    "/assets/og.png",
+    "/assets/ph.svg",
+    "/assets/*.woff2",
+    "/assets/fonts/*",
+    "/assets/*.png"
+  ]
 }
