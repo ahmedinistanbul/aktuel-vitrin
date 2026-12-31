@@ -1019,7 +1019,13 @@ const FILE_CAP = 19600;
 // block that can give way without removing an indexed URL or a whole language is pictures.
 // 17,400 leaves the pages untouched and caps pictures near 6,395, which is about 1,200
 // files of headroom: roughly 300 new brands at four languages each.
-const IMAGE_CAP = 17400;
+// 17,400 -> 16,000 on 31 Dec. The build that reached 19,322 files (12,208 page files +
+// 7,018 pictures + 96 index and asset files) left 278 files of headroom against the
+// 19,600 line - one brand added in four languages is four files, so that was a week, not a
+// quarter. Pictures are the only block that can give way without removing an indexed URL:
+// brands alone are 4,012 files and the five top-only languages are 405. At 16,000 the
+// pictures land near 3,800 and the total near 16,100, about 3,500 files of headroom.
+const IMAGE_CAP = 16000;
 await step('file-budget', () => {
   if (NO_BUILD || DRY) return 'skipped';
   const n = Number(execFileSync('bash', ['-lc', 'find dist -type f | wc -l']).toString().trim());
