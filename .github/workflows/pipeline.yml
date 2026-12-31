@@ -384,6 +384,11 @@ jobs:
       - name: IndexNow tests
         run: node scripts/tests/indexnow.test.mjs
 
+      # A wrong picture function does not fail a build - it shows a broken picture to
+      # every visitor, so its answers are checked before the deploy that would rely on it.
+      - name: Picture fallback tests
+        run: node scripts/tests/r2images.test.mjs
+
       # The default offer address is the Arabic one; its hreflang block and the
       # middleware's must agree, and no page may name a language twice.
       - name: Offer alternate tests
@@ -575,6 +580,13 @@ jobs:
           #   CLOUDFLARE_API_TOKEN  - Pages deploy + KV write
           #   CLOUDFLARE_ACCOUNT_ID - the account that owns the Pages project
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          # The pictures leave the deployment for R2 when R2_IMAGES is 1. It stays unset
+          # until a deploy has proved that /assets/<picture> is answered from the bucket:
+          # with the switch on and the binding missing, every picture answers 404.
+          R2_IMAGES: ${{ vars.R2_IMAGES }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           # The pipeline runs scripts/alert.mjs itself on the success path (its own
           # 'alert' step), and without the key alert.mjs falls back to a dry run -

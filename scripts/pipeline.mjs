@@ -1004,6 +1004,21 @@ await step('publish-floor', () => {
 
 await step('build', buildStep);
 
+// Pictures leave the deployment for R2 - but only when the binding is known to be live.
+// The addresses do not change: a page still asks for /assets/thumbs/<file>.webp and
+// functions/assets/[[path]].js answers it from the IMAGES binding. R2_IMAGES is the switch
+// and it is off until a deploy has proved /assets/ is answered from the bucket: with the
+// switch on and the binding missing, every picture on the site answers 404.
+await step('r2-images', () => {
+  if (NO_BUILD || DRY) return 'skipped';
+  if (String(process.env.R2_IMAGES || '') !== '1') return 'skipped (R2_IMAGES is not 1: the pictures stay in the deployment)';
+  if (!process.env.R2_ACCESS_KEY_ID || !process.env.R2_SECRET_ACCESS_KEY) return 'skipped (no R2 credentials in this run: the pictures stay in the deployment)';
+  const out = execFileSync('node', ['scripts/r2-images.mjs', '--bucket', process.env.R2_BUCKET || 'oferta-images', '--delete-after'], { encoding: 'utf8' });
+  for (const line of String(out).trim().split('\n')) if (line.trim()) console.log(line);
+  const done = String(out).split('\n').filter((l) => l.startsWith('r2-images:')).pop() || 'uploaded';
+  return done.replace(/^r2-images:\s*/, '');
+});
+
 // Nothing reaches a visitor with a broken string in it. Two did on 26 Dec and a reader on
 // a phone found both before we did: a commit message written inside the page template and
 // rendered as copy under the search box, and "آخر قراءة للسعر في NaN undefined" on every
