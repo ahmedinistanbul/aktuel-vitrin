@@ -389,6 +389,9 @@ jobs:
       - name: Offer alternate tests
         run: node scripts/tests/offeralts.test.mjs
 
+      - name: Gone offer tests
+        run: node scripts/tests/goneoffers.test.mjs
+
       # The filter's own two counts must follow the filter. Measured 26 Dec on a store
       # page: the chip left 1,803 offers while the header and the sheet's button still
       # said 5,855 - the header span had no id for the client to write to, and the

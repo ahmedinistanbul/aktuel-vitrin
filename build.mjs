@@ -9,6 +9,7 @@ import { heavyFirst, HEAVY_BYTES } from './scripts/pictures.mjs';
 import { keyFile } from './scripts/indexnow.mjs';
 import { matchAll, sameProduct } from './pipeline/match.mjs';
 import { plannedBaseFiles, IMAGE_CAP, FILE_CAP } from './scripts/budget.mjs';
+import { goneOffers, mergeGone, recentlyGone, endedForGood, GONE_AFTER_DAYS, ADVERTISE_GONE_DAYS } from './scripts/prune.mjs';
 import { MF_CAT as MFCATS } from './pipeline/mfcats.mjs';
 import { largeImage, chainMaxWidth } from './pipeline/images.mjs';
 import { offerDescOf } from './scripts/offerdesc.mjs';
@@ -582,7 +583,11 @@ const TODAY = (() => {
   console.error(`BUILD_DAY "${env}" is not a yyyy-mm-dd date: using today (${istDay()}) instead`);
   return istDay();
 })();
-const dropExpired = (list) => list.filter((o) => !(o.valid && o.valid.end && o.valid.end < TODAY));
+// An offer leaves the catalogue when its end date has passed AND the chain has not read it
+// since: a row read after its own end date is still being published, and its date is a data
+// error, not an expiry. Measured 31 Dec: 105 rows carried end 2026-12-29 and had been read
+// again on 30 Dec. scripts/prune.mjs holds the rule so the 410 uses the same one.
+const dropExpired = (list) => list.filter((o) => !endedForGood(o, TODAY));
 // Kim Market's pictures are collected the same way Vatan's are: the file holds the
 // bytes, the build writes them under our own origin, and only an offer that has no
 // picture of its own takes the path. A missing or malformed file leaves every Kim
@@ -590,36 +595,12 @@ const dropExpired = (list) => list.filter((o) => !(o.valid && o.valid.end && o.v
 const KIM_IMAGES = (() => {
   try { return JSON.parse(readFileSync('data/kim-images.json', 'utf8')); } catch (e) { console.error('data/kim-images.json could not be read (' + e.message + '): kim pictures are missing'); return null; }
 })();
-// A chain that renumbers its catalogue mints new ids for the same rows, and the picture
-// collected for a row stays filed under the id it had when it was collected. kimmarket
-// changed every id on 21 December and its 93 pictures stopped being found: the build
-// wrote the files and the cards still showed the placeholder. The redirect map already
-// records old id -> new id, so the picture follows the row to its new address.
-const KIM_BY_CURRENT_ID = (() => {
-  const out = {};
-  if (!KIM_IMAGES || !KIM_IMAGES.images) return out;
-  let redirects = {};
-  try { redirects = JSON.parse(readFileSync('data/id-redirects.json', 'utf8')) || {}; } catch (e) { console.error('data/id-redirects.json could not be read (' + e.message + '): old offer ids will 404 instead of redirecting'); redirects = {}; }
-  for (const id of Object.keys(KIM_IMAGES.images)) {
-    if (KIM_IMAGES.images[id] && !out[id]) out[id] = id;
-    const now = redirects[id];
-    if (now && KIM_IMAGES.images[id] && !out[now]) out[now] = id;
-  }
-  return out;
-})();
-const KIM_FILE = (id) => {
-  const file = KIM_BY_CURRENT_ID[id];
-  return file ? '/assets/kim/' + file + '.jpg' : null;
-};
-
-// A Kim card with a collected picture points at it; a card that already carries an
-// image of its own keeps that one.
-for (const o of data.offers) {
-  if (o.store !== 'kimmarket') continue;
-  if (String(o.image || '').trim()) continue;
-  const kp = KIM_FILE(o.id);
-  if (kp) o.image = kp;
-}
+// The pruning rule lives in scripts/prune.mjs, so it can be tested on its own.
+const GONE_NOW = goneOffers(data.offers, TODAY);
+// The addresses that died in the last week keep one more week in the sitemap, as a <loc> with
+// the day they ended: a crawler that visits sees the 410 for itself, which is how an address
+// leaves an index cleanly instead of being dropped from it.
+const RECENTLY_GONE = recentlyGone(data.offers, TODAY);
 data.offers = dropExpired(data.offers);
 // The chains' list thumbnails are 95-216px wide and were being stretched by the card.
 // Every stored URL is rewritten to the largest file that chain actually serves, which
@@ -7661,7 +7642,7 @@ const lastmodOf = (route) => {
 //
 // The files are per language and per type so Search Console reports a language's coverage
 // on its own, and so a brand layer that is thin in a language cannot hide inside a total.
-const SITEMAP_TYPES = ['brands', 'stores', 'categories', 'catalogs', 'pages'];
+const SITEMAP_TYPES = ['brands', 'stores', 'categories', 'catalogs', 'pages', 'offers'];
 // The four languages that carry a catalogue, the shelf questions and a brand layer. The
 // five top-only languages keep their stores and categories, which stand on their own; a
 // 1,007-brand layer translated over a Turkish offer set is the thin layer this sitemap is
@@ -7788,6 +7769,15 @@ redir.push('/ru/offer/* /offer/:splat?lang=ru 301');
   const map = (() => { try { return JSON.parse(readFileSync('data/id-redirects.json', 'utf8')); } catch (e) { console.error('data/id-redirects.json could not be read (' + e.message + '): no redirect will be written'); return {}; } })();
   const pairs = Object.fromEntries(Object.entries(map).filter(([from, to]) => from && to && from !== to));
   writeFileSync('dist/data/id-redirects.json', JSON.stringify(pairs));
+  // Every ended offer the catalogue has dropped, with the day it ended. The edge answers 410
+  // for an address in here and 301s to the store for one that is merely not in this week's
+  // catalogue yet. Merged with the file on disk, and pruned after a year: an address that has
+  // been gone for a year is not worth carrying, and the file is read on every miss.
+  const gonePath = 'data/gone-offers.json';
+  const gone = mergeGone((() => { try { return JSON.parse(readFileSync(gonePath, 'utf8')); } catch (e) { return {}; } })(), GONE_NOW, TODAY);
+  writeFileSync(gonePath, JSON.stringify(gone));
+  writeFileSync('dist/data/gone-offers.json', JSON.stringify(gone));
+  if (Object.keys(gone).length) console.log(`gone offers: ${Object.keys(gone).length} ended addresses answer 410 (ended more than ${GONE_AFTER_DAYS} days ago)`);
   if (Object.keys(pairs).length) console.log(`id redirects: ${Object.keys(pairs).length} old offer addresses keep working, answered by the edge`);
 }
 // The comparison redirects are NOT rules in this file. A group's address moves whenever
@@ -8722,6 +8712,37 @@ for (const route of routes) {
     }
   }
 }
+// ---- the offer pages, submitted in every language (31 Dec) --------------------------
+//
+// Offer pages have never been submitted. The decision on 29 Dec was to build them, link them
+// and leave them out of the sitemap; Search Console on 31 Dec says how that went: 4,545
+// offer URLs crawled and left out (710 on 29 Dec), 100,712 discovered and never crawled, and
+// none indexed. Leaving them out did not protect the crawl, it stopped it.
+//
+// One file per language, sitemap-<lang>-offers.xml, each naming that language's own address
+// for every offer. The Arabic file names /offer/<id>/ with no prefix: Arabic is the language
+// the site serves without one, /ar/offer/<id>/ answers 301, and the page names the plain path
+// as its ar alternate. No xhtml alternates here: every page declares its own nine plus
+// x-default, and repeating them costs 1,172 bytes an entry against 150 - 34.6 MB for one
+// language's 29,495 offers, over the 25 MiB Cloudflare Pages serves a single file at.
+//
+// An address that died in the last week stays listed with the day it ended, so a crawler
+// comes back and sees the 410 for itself (scripts/prune.mjs).
+{
+  const byId = (a, b) => String(a.id).localeCompare(String(b.id));
+  const offerUrl = (l, id) => (l === 'ar' ? `${SITE}/offer/${encodeURIComponent(id)}/` : `${SITE}/${l}/offer/${encodeURIComponent(id)}/`);
+  for (const o of data.offers.slice().sort(byId)) {
+    const lm = String(o.read_at || data.generated_at).slice(0, 10);
+    for (const l of LANGS) {
+      pushEntry(l, 'offers', `  <url>\n    <loc>${offerUrl(l, o.id)}</loc>\n    <lastmod>${lm}</lastmod>\n  </url>`);
+    }
+  }
+  for (const g of RECENTLY_GONE) {
+    for (const l of LANGS) {
+      pushEntry(l, 'offers', `  <url>\n    <loc>${offerUrl(l, g.id)}</loc>\n    <lastmod>${g.end}</lastmod>\n  </url>`);
+    }
+  }
+}
 // One entry per address per file. The route loop and the category/qa blocks can name the
 // same address (a category route and the top-only list), and a duplicate is not a second
 // page: it is crawl budget spent on nothing.
@@ -8734,6 +8755,26 @@ for (const type of SITEMAP_TYPES) {
     files.push({ lang, type, entries });
   }
 }
+// The gate: every offer in every language, plus the week's dead addresses, and the Arabic
+// file unprefixed. A sitemap that silently drops entries is the failure this ends.
+{
+  const offerFiles = files.filter((f) => f.type === 'offers');
+  const expected = data.offers.length + RECENTLY_GONE.length;
+  for (const f of offerFiles) {
+    if (f.entries.length !== expected) {
+      throw new Error(`sitemap: sitemap-${f.lang}-offers.xml carries ${f.entries.length} addresses, the catalogue has ${data.offers.length} offers plus ${RECENTLY_GONE.length} that died in the last week = ${expected}`);
+    }
+    const bytes = f.entries.reduce((n, e) => n + Buffer.byteLength(e), 0);
+    if (bytes > 20 * 1024 * 1024) {
+      throw new Error(`sitemap: sitemap-${f.lang}-offers.xml is ${Math.round(bytes / 1048576)} MB, over the 25 MiB Cloudflare Pages serves a single file at`);
+    }
+  }
+  const ar = offerFiles.find((f) => f.lang === 'ar');
+  if (ar && ar.entries.some((e) => e.includes('/ar/offer/'))) {
+    throw new Error('sitemap: the Arabic offer file names /ar/offer/<id>/, which answers 301; Arabic is the unprefixed address');
+  }
+}
+
 const xmlHead = '<?xml version="1.0" encoding="UTF-8"?>';
 const urlsetNs = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml"';
 if (process.env.SITEMAP === '1') {
@@ -8754,6 +8795,8 @@ if (process.env.SITEMAP === '1') {
 {
   const total = files.reduce((a, f) => a + f.entries.length, 0);
   console.log(`sitemap: ${files.length} files, ${total} urls`);
+  const offerFilesOut = files.filter((f) => f.type === 'offers');
+  console.log(`sitemap offers: ${offerFilesOut.length} files, ${offerFilesOut.reduce((a, f) => a + f.entries.length, 0)} urls (${offerFilesOut.map((f) => `${f.lang} ${f.entries.length}`).join(', ')}), ${RECENTLY_GONE.length} of them died in the last ${ADVERTISE_GONE_DAYS} days and are advertised once more`);
   for (const l of LANGS) {
     const mine = files.filter((f) => f.lang === l);
     if (!mine.length) continue;

@@ -345,8 +345,39 @@ async function idRedirectMap(env, origin) {
   return ID_MAP || {};
 }
 
+// The addresses the build has declared gone: an offer that ended more than the grace period
+// ago. Written by the build into data/gone-offers.json, read here on a miss, cached for five
+// minutes the way the id map is.
+let GONE_MAP = null;
+let GONE_MAP_AT = 0;
+async function goneOffers(env, origin) {
+  if (GONE_MAP && Date.now() - GONE_MAP_AT < 300000) return GONE_MAP;
+  try {
+    const m = await jsonFrom(env, origin, '/data/gone-offers.json');
+    if (m && typeof m === 'object') { GONE_MAP = m; GONE_MAP_AT = Date.now(); }
+  } catch (e) { /* no map: every miss takes the store bridge below, which is the old answer */ }
+  return GONE_MAP || {};
+}
+
 async function goneToStore(env, origin, id, lang) {
   const prefix = String(id).split('-')[0];
+  // Gone, not moved. An offer that ended more than the grace period ago was a real product
+  // and is not coming back under this id: 410 says exactly that, where a 301 to the store
+  // page says the product page still exists somewhere and is what a soft 404 is made of.
+  // The body is the site's own 404 document - a search box and a way back - served with a
+  // 410 status; nothing here writes a sentence of its own.
+  const gone = await goneOffers(env, origin);
+  if (gone[String(id)]) {
+    let body = '';
+    try {
+      const r = await env.ASSETS.fetch(new Request(new URL('/en/404', origin).toString()));
+      if (r.ok) body = await r.text();
+    } catch (e) { /* a 410 with no body is still a 410 */ }
+    return new Response(body, {
+      status: 410,
+      headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=86400', 'x-proto-gone': '410' },
+    });
+  }
   // Republished under a new id: the visitor keeps the product they came for, in the
   // language they asked in. These pairs used to be five rules each in _redirects - the
   // plain path and four languages - which is how that file reached 6,435 rules and stopped
