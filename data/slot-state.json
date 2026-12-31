@@ -1,29 +1,5 @@
 {
  "slots": {
-  "2026-12-29:morning": {
-   "slot": "morning",
-   "day": "2026-12-29",
-   "window": {
-    "open": "2026-12-29T03:30:00.000Z",
-    "closes": "2026-12-29T06:00:00.000Z"
-   },
-   "runs": 1,
-   "ok": true,
-   "kind": "ok",
-   "cause": null,
-   "run_id": "52457810147",
-   "runs_detail": [
-    {
-     "id": "52457810147",
-     "conclusion": "success",
-     "created_at": "2026-12-29T05:37:05Z",
-     "started_at": "2026-12-29T06:12:03Z",
-     "updated_at": "2026-12-29T07:38:37Z",
-     "step": null,
-     "error": null
-    }
-   ]
-  },
   "2026-12-30:evening": {
    "slot": "evening",
    "day": "2026-12-30",
@@ -72,6 +48,30 @@
     }
    ]
   },
+  "2026-12-31:evening": {
+   "slot": "evening",
+   "day": "2026-12-31",
+   "window": {
+    "open": "2026-12-31T14:30:00.000Z",
+    "closes": "2026-12-31T17:00:00.000Z"
+   },
+   "runs": 1,
+   "ok": false,
+   "kind": "reliability",
+   "cause": "cancelled at step \"Pipeline\" after 105 minutes, actor unknown",
+   "run_id": "52991030341",
+   "runs_detail": [
+    {
+     "id": "52991030341",
+     "conclusion": "cancelled",
+     "created_at": "2026-12-31T15:30:36Z",
+     "started_at": "2026-12-31T15:30:39Z",
+     "updated_at": "2026-12-31T17:15:20Z",
+     "step": "Pipeline",
+     "error": null
+    }
+   ]
+  },
   "2026-12-31:morning": {
    "slot": "morning",
    "day": "2026-12-31",
@@ -82,22 +82,22 @@
    "runs": 1,
    "ok": false,
    "kind": "reliability",
-   "cause": "ended \"unknown\" with no cause recorded",
+   "cause": "failed at step \"Pipeline\"",
    "run_id": "52902652354",
    "runs_detail": [
     {
      "id": "52902652354",
-     "conclusion": null,
+     "conclusion": "failure",
      "created_at": "2026-12-31T04:37:47Z",
      "started_at": "2026-12-31T06:10:36Z",
-     "updated_at": "2026-12-31T06:10:37Z",
-     "step": null,
+     "updated_at": "2026-12-31T07:43:52Z",
+     "step": "Pipeline",
      "error": null
     }
    ]
   }
  },
- "updated_at": "2026-12-31T07:14:11.655Z",
+ "updated_at": "2026-12-31T17:46:17.824Z",
  "sent": {
   "slot:2026-12-26:evening": "2026-12-26T17:34:15.351Z",
   "slot:2026-12-26:morning": "2026-12-26T17:34:15.425Z",
@@ -106,6 +106,7 @@
   "slot:2026-12-29:evening": "2026-12-29T17:45:51.104Z",
   "slot:2026-12-30:morning": "2026-12-30T07:11:13.786Z",
   "slot:2026-12-30:evening": "2026-12-30T17:44:44.808Z",
-  "slot:2026-12-31:morning": "2026-12-31T07:14:11.740Z"
+  "slot:2026-12-31:morning": "2026-12-31T07:14:11.740Z",
+  "slot:2026-12-31:evening": "2026-12-31T17:46:18.029Z"
  }
 }
