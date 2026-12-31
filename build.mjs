@@ -5174,6 +5174,17 @@ for (const lang of LANGS) {
 }
 
 copyFileSync('site/_headers', 'dist/_headers');
+// Which requests run a Function, said out loud instead of left to Pages to generate.
+//
+// Pages writes this file itself when it finds a functions directory, and what it writes
+// excludes the static assets - which is right until a picture stops being a static asset and
+// has to be answered from R2 by functions/assets/[[path]].js. Whether the generated file
+// excludes a directory or lists the files decides whether that fallback ever runs, and it is
+// not a question a deploy should be the experiment for. include /* asks the Functions for
+// every request; the middleware already runs on the pages, the picture handler falls through
+// to the static file with next() when the bucket has nothing, and a request that costs one
+// invocation is cheaper than a site whose pictures 404.
+copyFileSync('site/_routes.json', 'dist/_routes.json');
 // llms.txt: what the site is and how to read an offer page, written for answer engines.
 // A static file in the publish root, served as text/plain, next to robots.txt.
 copyFileSync('site/llms.txt', 'dist/llms.txt');
