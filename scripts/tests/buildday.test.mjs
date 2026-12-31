@@ -27,6 +27,13 @@ for (const dir of ['scripts', 'site', 'pipeline', 'worker', 'functions']) {
 }
 cpSync(join(root, 'build.mjs'), join(tmp, 'build.mjs'));
 cpSync(join(root, 'data'), join(tmp, 'data'), { recursive: true });
+// A hold is real-world state, not the rule this test measures. It replaces a chain's rows
+// with the ones it has already published - whatever day the build is given - so copying the
+// five holds that were taken on 31 Dec into this fixture made both days keep the same 4,534
+// offers and the difference the test exists to see became zero. The day rule is measured on
+// the catalogue alone; what a hold does to a day is a different question, asked by
+// scripts/tests/hold.test.mjs.
+rmSync(join(tmp, 'data', 'hold'), { recursive: true, force: true });
 
 // Twenty offers, and only their end dates matter: five of them end before the two days
 // this test builds, so each day must drop a different number.
