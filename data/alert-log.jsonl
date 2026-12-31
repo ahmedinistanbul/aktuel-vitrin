@@ -232,5 +232,9 @@
 {"at":"2026-12-31T06:05:43.264Z","key":"stale:vatan:2026-12-29","subject":"Oferta: vatan prices are stale (2026-12-29 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-31T06:05:43.301Z","key":"stale:gurmar:2026-12-29","subject":"Oferta: gurmar prices are stale (2026-12-29 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-31T06:05:43.337Z","key":"stale:farmasi:2026-12-25","subject":"Oferta: farmasi prices are stale (2026-12-25 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
+<<<<<<< Updated upstream
 {"at":"2026-12-31T07:04:28.401Z","key":"stuck:52902652354","subject":"Oferta: the pipeline run has been going 147 minutes","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-31T07:14:11.740Z","key":"slot:2026-12-31:morning","subject":"pipeline: the 2026-12-31 morning scheduled run did not finish green","result":"sent"}
+=======
+{"at":"2026-12-31T07:39:06.029Z","key":"fail:52902652354:chain-floors","subject":"Oferta: run 52902652354 attempt 1 failed at chain-floors","to":"ahmedinistanbul@gmail.com","result":"sent","run_id":"52902652354","run_attempt":"1","step":"chain-floors","reason":"Error: chain below 80% of its own working-day floor - gurmar: 621 today, floor 793 over 7 working days, last 7 days 793 817 813 803 803 793 793 at file:///home/runner/work/aktuel-vitrin/aktuel-vitrin/scripts/pipeline.mjs:1344:27 at step…"}
+>>>>>>> Stashed changes
