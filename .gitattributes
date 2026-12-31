@@ -1,0 +1,9 @@
+# Append-only logs under data/ are written by several workflows at once, and a rebase
+# that re-applies a conflicting stash leaves conflict markers in them: three times in
+# three days that reached main (data/file-budget.json 29 Dec, data/pipeline-runs.jsonl
+# and data/alert-log.jsonl 31 Dec). A union merge keeps both sides instead of writing
+# markers, and scripts/check-json-clean.mjs fails the commit if a marker gets in anyway.
+#
+# Only .jsonl. A .json file is one document: union-merging two versions of it produces a
+# file that parses as neither side, which is worse than the conflict.
+data/*.jsonl merge=union
