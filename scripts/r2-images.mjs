@@ -66,6 +66,16 @@ for (const [d, n] of Object.entries(byDir).sort((a, b) => b[1] - a[1])) console.
 const keyOf = (name) => (PREFIX ? `${PREFIX}/assets/${name}` : `assets/${name}`);
 const publicUrl = (name) => `/assets/${name}`;
 
+if (args.includes('--check')) {
+  if (!BUCKET || !ACCOUNT || !KEY_ID || !SECRET) {
+    console.log('r2-check: bucket, account and credentials are all required');
+    process.exit(2);
+  }
+  const r = await checkBucket();
+  console.log(r.ok ? `r2-check: bucket=${BUCKET} put/head/delete ok (${r.bytes} bytes at ${r.key})` : `r2-check: bucket=${BUCKET} failed at ${r.step} (status ${r.status}) ${r.why || ''}`);
+  process.exit(r.ok ? 0 : 1);
+}
+
 if (DRY) {
   console.log(`r2-images: dry run - would upload ${files.length} file(s) to bucket "${BUCKET || '(no bucket named)'}" under "${PREFIX}/assets/", and the site's addresses do not change: /assets/<name> is answered by the IMAGES binding`);
   for (const f of files.slice(0, 3)) console.log(`  ${f.path} -> ${keyOf(f.name)}`);
@@ -83,30 +93,52 @@ const sha256 = (b) => createHash('sha256').update(b).digest('hex');
 const hmac = (k, s) => createHmac('sha256', k).update(s).digest();
 const CONTENT_TYPES = { webp: 'image/webp', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', avif: 'image/avif' };
 
-async function putOne(f) {
-  const key = keyOf(f.name);
-  const body = readFileSync(f.path);
-  const digest = sha256(body);
-  const type = CONTENT_TYPES[f.name.split('.').pop().toLowerCase()] || 'application/octet-stream';
+function signedRequest(method, key, { body = null, type = 'application/octet-stream' } = {}) {
+  const payload = body === null ? Buffer.alloc(0) : body;
+  const digest = sha256(payload);
   const now = new Date();
-  const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
+  const amzDate = now.toISOString().replace(/[:-]|\\.\\d{3}/g, '');
   const day = amzDate.slice(0, 8);
   const canonicalUri = '/' + [BUCKET, ...key.split('/').map(encodeURIComponent)].join('/');
   const canonicalHeaders = `content-type:${type}\nhost:${HOST}\nx-amz-content-sha256:${digest}\nx-amz-date:${amzDate}\n`;
   const signedHeaders = 'content-type;host;x-amz-content-sha256;x-amz-date';
-  const canonicalRequest = ['PUT', canonicalUri, '', canonicalHeaders, signedHeaders, digest].join('\n');
+  const canonicalRequest = [method, canonicalUri, '', canonicalHeaders, signedHeaders, digest].join('\n');
   const scope = `${day}/auto/s3/aws4_request`;
   const toSign = ['AWS4-HMAC-SHA256', amzDate, scope, sha256(canonicalRequest)].join('\n');
   let k = hmac('AWS4' + SECRET, day);
   k = hmac(k, 'auto'); k = hmac(k, 's3'); k = hmac(k, 'aws4_request');
   const signature = createHmac('sha256', k).update(toSign).digest('hex');
   const auth = `AWS4-HMAC-SHA256 Credential=${KEY_ID}/${scope}, SignedHeaders=${signedHeaders}, Signature=${signature}`;
-  const res = await fetch(`https://${HOST}${canonicalUri}`, {
-    method: 'PUT',
+  return fetch(`https://${HOST}${canonicalUri}`, {
+    method,
     headers: { 'content-type': type, 'x-amz-content-sha256': digest, 'x-amz-date': amzDate, authorization: auth },
-    body,
-    signal: AbortSignal.timeout(60000),
+    ...(body === null ? {} : { body: payload }),
+    signal: AbortSignal.timeout(30000),
   });
+}
+
+// The bucket, proved before a single picture leaves the deployment: write a probe object,
+// read it back, delete it. HTTP cannot do this job - before the deploy the function is not
+// live, so a probe of /assets/__binding would answer 404 and fail a run for no reason.
+async function checkBucket() {
+  const key = `${PREFIX}/_probe.txt`;
+  const body = Buffer.from('oferta r2 probe ' + new Date().toISOString());
+  const put = await signedRequest('PUT', key, { body, type: 'text/plain' });
+  if (!put.ok) return { ok: false, step: 'put', status: put.status, why: (await put.text()).slice(0, 200) };
+  const head = await signedRequest('HEAD', key);
+  if (!head.ok) return { ok: false, step: 'head', status: head.status };
+  const size = Number(head.headers.get('content-length') || 0);
+  if (size !== body.length) return { ok: false, step: 'head', status: head.status, why: `size ${size} != ${body.length}` };
+  const del = await signedRequest('DELETE', key);
+  if (!del.ok && del.status !== 204) return { ok: false, step: 'delete', status: del.status };
+  return { ok: true, key, bytes: body.length };
+}
+
+async function putOne(f) {
+  const key = keyOf(f.name);
+  const body = readFileSync(f.path);
+  const type = CONTENT_TYPES[f.name.split('.').pop().toLowerCase()] || 'application/octet-stream';
+  const res = await signedRequest('PUT', key, { body, type });
   return { ok: res.ok, status: res.status, key };
 }
 

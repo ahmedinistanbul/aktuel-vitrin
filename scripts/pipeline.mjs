@@ -1021,6 +1021,18 @@ await step('r2-images', () => {
   if (!uploadOnly && !takeOut) return 'skipped (R2_IMAGES and R2_UPLOAD_ONLY are both unset: the pictures stay in the deployment)';
   if (!process.env.R2_ACCESS_KEY_ID || !process.env.R2_SECRET_ACCESS_KEY) return 'skipped (no R2 credentials in this run: the pictures stay in the deployment)';
   const argv = ['scripts/r2-images.mjs', '--bucket', process.env.R2_BUCKET || 'oferta-images'];
+  // Before the deployment is allowed to rely on the bucket, the bucket is asked directly:
+  // write a probe, read it back, delete it. HTTP cannot answer this question - before the
+  // deploy the function is not live - so the credentials are the only thing that can.
+  if (takeOut) {
+    let check = '';
+    try { check = execFileSync('node', [...argv, '--check'], { encoding: 'utf8' }).trim(); }
+    catch (e) { check = String((e && e.stdout) || (e && e.message) || e).trim(); }
+    console.log(check);
+    if (!/bucket=\S+ put\/head\/delete ok/.test(check)) {
+      return 'the bucket could not be proved (see r2-check above): the pictures stay in the deployment and the run will stop at the file gate';
+    }
+  }
   if (takeOut) argv.push('--delete-after');
   const out = execFileSync('node', argv, { encoding: 'utf8' });
   for (const line of String(out).trim().split('\n')) if (line.trim()) console.log(line);
