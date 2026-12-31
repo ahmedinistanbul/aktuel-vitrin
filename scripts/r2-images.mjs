@@ -66,25 +66,10 @@ for (const [d, n] of Object.entries(byDir).sort((a, b) => b[1] - a[1])) console.
 const keyOf = (name) => (PREFIX ? `${PREFIX}/assets/${name}` : `assets/${name}`);
 const publicUrl = (name) => `/assets/${name}`;
 
-if (args.includes('--check')) {
-  if (!BUCKET || !ACCOUNT || !KEY_ID || !SECRET) {
-    console.log('r2-check: bucket, account and credentials are all required');
-    process.exit(2);
-  }
-  const r = await checkBucket();
-  console.log(r.ok ? `r2-check: bucket=${BUCKET} put/head/delete ok (${r.bytes} bytes at ${r.key})` : `r2-check: bucket=${BUCKET} failed at ${r.step} (status ${r.status}) ${r.why || ''}`);
-  process.exit(r.ok ? 0 : 1);
-}
-
 if (DRY) {
   console.log(`r2-images: dry run - would upload ${files.length} file(s) to bucket "${BUCKET || '(no bucket named)'}" under "${PREFIX}/assets/", and the site's addresses do not change: /assets/<name> is answered by the IMAGES binding`);
   for (const f of files.slice(0, 3)) console.log(`  ${f.path} -> ${keyOf(f.name)}`);
   process.exit(0);
-}
-
-if (!BUCKET || !ACCOUNT || !KEY_ID || !SECRET) {
-  console.error('r2-images: R2_BUCKET, CLOUDFLARE_ACCOUNT_ID, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY are all required for an upload; nothing was sent');
-  process.exit(2);
 }
 
 // ---- SigV4, the only part of S3 that has to be exactly right -------------------------
@@ -140,6 +125,21 @@ async function putOne(f) {
   const type = CONTENT_TYPES[f.name.split('.').pop().toLowerCase()] || 'application/octet-stream';
   const res = await signedRequest('PUT', key, { body, type });
   return { ok: res.ok, status: res.status, key };
+}
+
+if (args.includes('--check')) {
+  if (!BUCKET || !ACCOUNT || !KEY_ID || !SECRET) {
+    console.log('r2-check: bucket, account and credentials are all required');
+    process.exit(2);
+  }
+  const r = await checkBucket();
+  console.log(r.ok ? `r2-check: bucket=${BUCKET} put/head/delete ok (${r.bytes} bytes at ${r.key})` : `r2-check: bucket=${BUCKET} failed at ${r.step} (status ${r.status}) ${r.why || ''}`);
+  process.exit(r.ok ? 0 : 1);
+}
+
+if (!BUCKET || !ACCOUNT || !KEY_ID || !SECRET) {
+  console.error('r2-images: R2_BUCKET, CLOUDFLARE_ACCOUNT_ID, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY are all required for an upload; nothing was sent');
+  process.exit(2);
 }
 
 let ok = 0;

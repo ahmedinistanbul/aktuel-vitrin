@@ -187,8 +187,16 @@ export function scanStaleBars(dir, { offersPath = 'data/offers.json', chainsPath
   } catch (e) {
     return { checked: 0, findings, skipped: String((e && e.message) || e) };
   }
+  // The same drop the build makes before it writes a page. data/offers.json on disk is the
+  // catalogue BEFORE the build removes what has ended, so a chain whose rows all ended on
+  // the build's own day is still in it - and its store page is then the blocked page, which
+  // carries the notice that says we lost the chain. Measured 31 Dec on tarimkredi: 331 rows
+  // ended that day, the build published its blocked page, and this gate read the pre-drop
+  // file, expected no bar, and failed a page that was right.
+  const TODAY_ISO = String(data.generated_at || new Date().toISOString()).slice(0, 10);
+  const live = (data.offers || []).filter((o) => !(o.valid && o.valid.end && String(o.valid.end).slice(0, 10) < TODAY_ISO));
   const newest = new Map();
-  for (const o of data.offers || []) {
+  for (const o of live) {
     if (!o.read_at) continue;
     const t = Date.parse(o.read_at);
     if (Number.isNaN(t)) continue;
