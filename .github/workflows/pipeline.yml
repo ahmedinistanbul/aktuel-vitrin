@@ -539,7 +539,7 @@ jobs:
           git config user.email "bot@users.noreply.github.com"
           git add data/market.json
           git commit -m "hakmar: shelf prices read in run ${GITHUB_RUN_ID} (${ROWS} rows)"
-          if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && git push; then
+          if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && node scripts/check-json-clean.mjs . && git push; then
             echo "hakmar: ${ROWS} rows committed"
           else
             git rebase --abort 2>/dev/null || true
@@ -625,7 +625,7 @@ jobs:
           git config user.email "bot@users.noreply.github.com"
           git add data/onurmarket.json data/onurmarket-images.json
           git commit -m "onurmarket: insert read in run ${GITHUB_RUN_ID} (${ROWS} rows)"
-          if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && git push; then
+          if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && node scripts/check-json-clean.mjs . && git push; then
             echo "onur: ${ROWS} rows committed"
           else
             git rebase --abort 2>/dev/null || true
@@ -806,6 +806,15 @@ jobs:
           console.log('release recorded:', line.commit, line.deploy_id || '(no deploy)', line.routes || '');
           NODE
 
+      # Backstop for the marker incidents (data/file-budget.json 29 Dec,
+      # data/pipeline-runs.jsonl and data/alert-log.jsonl 31 Dec): a rebase that
+      # re-applies a conflicting stash writes conflict markers into the working tree,
+      # and the commit below stages them. This reads the bytes instead of assuming them.
+      - name: Refuse to commit a data file that does not parse
+        id: jsonclean
+        if: always()
+        run: node scripts/check-json-clean.mjs .
+
       # The run log is the record that it ran at all: commit it so the next run,
       # and anyone reading the repo, can see what happened without the dashboard.
       #
@@ -816,7 +825,7 @@ jobs:
       # failed run; a catalogue is not, because the next build reads main's catalogue
       # as something that was published.
       - name: Commit the run log
-        if: always() && steps.guard.outputs.skip != 'true'
+        if: always() && steps.guard.outputs.skip != 'true' && steps.jsonclean.outcome == 'success'
         run: |
           git config user.name "aktuel-vitrin-bot"
           git config user.email "bot@users.noreply.github.com"
@@ -839,7 +848,7 @@ jobs:
           # run's whole record was lost. The files added above are this run's outputs,
           # built minutes ago from the freshest ingest, so they win the conflicting
           # hunks; nothing outside that list is touched.
-          if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && git push; then
+          if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && node scripts/check-json-clean.mjs . && git push; then
             echo "run log pushed"
           else
             git rebase --abort 2>/dev/null || true
@@ -854,7 +863,7 @@ jobs:
       # deploy's own word rather than the job's exit code: run #182 deployed aa854423
       # and then failed its verify step, and that site was live and correct.
       - name: Commit the catalogue
-        if: always() && steps.guard.outputs.skip != 'true'
+        if: always() && steps.guard.outputs.skip != 'true' && steps.jsonclean.outcome == 'success'
         run: |
           git config user.name "aktuel-vitrin-bot"
           git config user.email "bot@users.noreply.github.com"
@@ -870,7 +879,7 @@ jobs:
             git add data/state 2>/dev/null || true
             if ! git diff --cached --quiet; then
               git commit -m "state: reads from run ${GITHUB_RUN_ID}, which did not deploy"
-              if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && git push; then
+              if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && node scripts/check-json-clean.mjs . && git push; then
                 echo "::notice title=state committed::the reads are on main even though this run did not deploy"
               else
                 echo "::error::state push failed after a rebase - the reads are NOT on main"
@@ -888,7 +897,7 @@ jobs:
             exit 0
           fi
           git commit -m "catalogue: run ${GITHUB_RUN_ID} deploy ${DEPLOY_ID} succeeded (${OFFERS} offers, ${PAGES} pages, ${DEPLOY_AT})"
-          if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && git push; then
+          if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && node scripts/check-json-clean.mjs . && git push; then
             echo "catalogue pushed for deploy ${DEPLOY_ID}"
           else
             git rebase --abort 2>/dev/null || true

@@ -223,6 +223,15 @@ jobs:
           echo "chains=$(cut -d' ' -f1 /tmp/accepted | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
           echo "summary=$(awk '{printf "%s%s %s", sep, $1, $2; sep=", "}' /tmp/accepted)" >> "$GITHUB_OUTPUT"
 
+      # Backstop for the marker incidents (data/file-budget.json 29 Dec,
+      # data/pipeline-runs.jsonl and data/alert-log.jsonl 31 Dec): a rebase that
+      # re-applies a conflicting stash writes conflict markers into the working tree,
+      # and the commit below stages them. This reads the bytes instead of assuming them.
+      - name: Refuse to commit a data file that does not parse
+        id: jsonclean
+        if: always()
+        run: node scripts/check-json-clean.mjs .
+
       - name: Commit the reads
         if: steps.check.outputs.chains != ''
         run: |
@@ -242,7 +251,7 @@ jobs:
           for f in $FILES; do [ -f "$f" ] && git add "$f"; done
           git commit -q -m "read $(date -u +%Y-%m-%d): ${{ steps.check.outputs.summary }}"
           for i in 1 2 3; do
-            git pull --rebase --autostash origin main && git push && exit 0
+            git pull --rebase --autostash origin main && node scripts/check-json-clean.mjs . && git push && exit 0
             sleep 5
           done
           echo "::error::the reader commit could not be pushed after three attempts"

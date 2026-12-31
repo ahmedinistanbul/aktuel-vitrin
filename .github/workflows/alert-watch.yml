@@ -72,17 +72,26 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/alert.mjs --watch ${{ inputs.dry && '--dry-run' || '' }}
 
+      # Backstop for the marker incidents (data/file-budget.json 29 Dec,
+      # data/pipeline-runs.jsonl and data/alert-log.jsonl 31 Dec): a rebase that
+      # re-applies a conflicting stash writes conflict markers into the working tree,
+      # and the commit below stages them. This reads the bytes instead of assuming them.
+      - name: Refuse to commit a data file that does not parse
+        id: jsonclean
+        if: always()
+        run: node scripts/check-json-clean.mjs .
+
       # The alert log is the only place a failed send names its cause, and it lives in
       # the working tree, so it dies with the runner unless it is committed. The
       # pipeline's own commit step does not include it; this one does.
       - name: Keep the alert log
-        if: always() && !inputs.dry
+        if: always() && !inputs.dry && steps.jsonclean.outcome == 'success'
         run: |
           git config user.name "aktuel-vitrin-bot"
           git config user.email "bot@users.noreply.github.com"
           git add data/alert-log.jsonl data/alert-state.json || true
           git diff --cached --quiet || git commit -m "alert log $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          if git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push; then
+          if git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && node scripts/check-json-clean.mjs . && git push; then
             echo "alert log pushed"
           else
             git rebase --abort 2>/dev/null || true

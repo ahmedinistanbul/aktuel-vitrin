@@ -56,16 +56,25 @@ jobs:
           ALERT_FROM: ${{ secrets.ALERT_FROM }}
         run: node scripts/slot-watch.mjs ${{ inputs.dry && '--dry-run' || '' }}
 
+      # Backstop for the marker incidents (data/file-budget.json 29 Dec,
+      # data/pipeline-runs.jsonl and data/alert-log.jsonl 31 Dec): a rebase that
+      # re-applies a conflicting stash writes conflict markers into the working tree,
+      # and the commit below stages them. This reads the bytes instead of assuming them.
+      - name: Refuse to commit a data file that does not parse
+        id: jsonclean
+        if: always()
+        run: node scripts/check-json-clean.mjs .
+
       # The verdict is what the status endpoint reads, and the alert log is the only
       # record of a failed send, so both have to survive the runner.
       - name: Keep the slot state
-        if: always() && !inputs.dry
+        if: always() && !inputs.dry && steps.jsonclean.outcome == 'success'
         run: |
           git config user.name "aktuel-vitrin-bot"
           git config user.email "bot@users.noreply.github.com"
           git add data/slot-state.json data/alert-log.jsonl 2>/dev/null || true
           git diff --cached --quiet || git commit -m "slot state $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          if git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push; then
+          if git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && node scripts/check-json-clean.mjs . && git push; then
             echo "slot state pushed"
           else
             git rebase --abort 2>/dev/null || true

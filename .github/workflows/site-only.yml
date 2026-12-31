@@ -199,6 +199,16 @@ jobs:
             echo "run title: (none) - the publish guard decides"
           fi
           node scripts/pipeline.mjs $ARGS
+
+      # Backstop for the marker incidents (data/file-budget.json 29 Dec,
+      # data/pipeline-runs.jsonl and data/alert-log.jsonl 31 Dec): a rebase that
+      # re-applies a conflicting stash writes conflict markers into the working tree,
+      # and the commit below stages them. This reads the bytes instead of assuming them.
+      - name: Refuse to commit a data file that does not parse
+        id: jsonclean
+        if: always()
+        run: node scripts/check-json-clean.mjs .
+
       # A site-only run that dies inside its one long step leaves nothing behind: no line
       # in data/pipeline-runs.jsonl (the pipeline tail writes that, and the tail never
       # ran), no email, and no commit either - "Commit what the build measured" is skipped
@@ -212,7 +222,7 @@ jobs:
       # stay quiet. Everything else is this run's own failure, named from the run's job
       # record because a step without an id never appears in the workflow context.
       - name: Alerts
-        if: failure() || cancelled()
+        if: (failure() || cancelled()) && steps.jsonclean.outcome == 'success'
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           ALERT_TO: ${{ secrets.ALERT_TO }}
@@ -304,7 +314,7 @@ jobs:
           else
             git diff --cached --quiet || git commit -m "site-only run ${GITHUB_RUN_ID}: failure record"
           fi
-          if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && git push; then
+          if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && node scripts/check-json-clean.mjs . && git push; then
             echo "failure record pushed"
           else
             git rebase --abort 2>/dev/null || true
@@ -368,7 +378,7 @@ jobs:
           git config user.email "bot@users.noreply.github.com"
           git add data/file-budget.json data/compare-redirects.json releases.jsonl || git add data/file-budget.json releases.jsonl || true
           git diff --cached --quiet || git commit -m "site-only: record the file budget and the release $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && git push; then
+          if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && node scripts/check-json-clean.mjs . && git push; then
             echo "file budget pushed"
           else
             git rebase --abort 2>/dev/null || true
