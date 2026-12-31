@@ -232,3 +232,4 @@
 {"at":"2026-12-31T06:05:43.264Z","key":"stale:vatan:2026-12-29","subject":"Oferta: vatan prices are stale (2026-12-29 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-31T06:05:43.301Z","key":"stale:gurmar:2026-12-29","subject":"Oferta: gurmar prices are stale (2026-12-29 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-31T06:05:43.337Z","key":"stale:farmasi:2026-12-25","subject":"Oferta: farmasi prices are stale (2026-12-25 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2026-12-31T07:04:28.401Z","key":"stuck:52902652354","subject":"Oferta: the pipeline run has been going 147 minutes","to":"ahmedinistanbul@gmail.com","result":"sent"}
