@@ -251,3 +251,4 @@
 {"at":"2026-12-31T17:15:41.195Z","key":"missing:macrocenter:2026-12-31","subject":"Oferta: macrocenter has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-31T17:15:41.355Z","key":"missing:gratis:2026-12-31","subject":"Oferta: gratis has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2026-12-31T17:46:18.029Z","key":"slot:2026-12-31:evening","subject":"pipeline: the 2026-12-31 evening scheduled run did not finish green","result":"sent"}
+{"at":"2026-12-31T17:49:19.019Z","key":"fail:53009960027:Build day tests","subject":"Oferta: run 53009960027 attempt 1 failed at Build day tests","to":"ahmedinistanbul@gmail.com","result":"sent","run_id":"53009960027","run_attempt":"1","step":"Build day tests","reason":"the run failed at the \"Build day tests\" step, before the pipeline recorded its own failure"}
