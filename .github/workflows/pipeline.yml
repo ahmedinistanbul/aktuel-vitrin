@@ -584,6 +584,7 @@ jobs:
           # until a deploy has proved that /assets/<picture> is answered from the bucket:
           # with the switch on and the binding missing, every picture answers 404.
           R2_IMAGES: ${{ vars.R2_IMAGES }}
+          R2_UPLOAD_ONLY: ${{ vars.R2_UPLOAD_ONLY }}
           R2_BUCKET: ${{ vars.R2_BUCKET }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}

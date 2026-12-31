@@ -1011,9 +1011,18 @@ await step('build', buildStep);
 // switch on and the binding missing, every picture on the site answers 404.
 await step('r2-images', () => {
   if (NO_BUILD || DRY) return 'skipped';
-  if (String(process.env.R2_IMAGES || '') !== '1') return 'skipped (R2_IMAGES is not 1: the pictures stay in the deployment)';
+  // Two steps, never one. R2_UPLOAD_ONLY copies the pictures to the bucket and leaves every
+  // one of them in dist: the upload is proved, and a site whose binding turns out to be
+  // missing is still a site whose pictures are where its pages look for them. Only
+  // R2_IMAGES - set after /assets/<picture> has answered 200 from the bucket - takes them
+  // out of the deployment.
+  const uploadOnly = String(process.env.R2_UPLOAD_ONLY || '') === '1';
+  const takeOut = String(process.env.R2_IMAGES || '') === '1';
+  if (!uploadOnly && !takeOut) return 'skipped (R2_IMAGES and R2_UPLOAD_ONLY are both unset: the pictures stay in the deployment)';
   if (!process.env.R2_ACCESS_KEY_ID || !process.env.R2_SECRET_ACCESS_KEY) return 'skipped (no R2 credentials in this run: the pictures stay in the deployment)';
-  const out = execFileSync('node', ['scripts/r2-images.mjs', '--bucket', process.env.R2_BUCKET || 'oferta-images', '--delete-after'], { encoding: 'utf8' });
+  const argv = ['scripts/r2-images.mjs', '--bucket', process.env.R2_BUCKET || 'oferta-images'];
+  if (takeOut) argv.push('--delete-after');
+  const out = execFileSync('node', argv, { encoding: 'utf8' });
   for (const line of String(out).trim().split('\n')) if (line.trim()) console.log(line);
   const done = String(out).split('\n').filter((l) => l.startsWith('r2-images:')).pop() || 'uploaded';
   return done.replace(/^r2-images:\s*/, '');
