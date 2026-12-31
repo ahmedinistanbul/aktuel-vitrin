@@ -9,6 +9,24 @@ const NUM = (s) => {
   return Number.isFinite(v) && v > 0 ? v : null;
 };
 
+// Turkish writes a thousands separator with a dot, and a size written that way in a
+// small unit is not a decimal: "2.520 ml" is 2,520 ml, "1.080 Ml" is 1,080 ml. Read as
+// a decimal they became 2.52 ml and 1.08 ml, and the per-unit price came out 800x too
+// high - measured 31 Dec 2026 on five rows (2 carrefoursa softeners at 158,316 TL per
+// litre, 3 migros detergents at 0.001 L). The same dot in a LARGE unit stays decimal:
+// "1.485 L" is one and a half litres, not 1,485 of them, so this reading is only ever
+// applied to ml, cl, g and gr.
+const NUM_SMALL = (s) => {
+  const m = String(s || '').match(/(\d+(?:[.,]\d+)?)/);
+  if (!m) return null;
+  const raw = m[1].replace(',', '.');
+  // A dot followed by exactly three digits after a one-to-three digit integer is a
+  // thousands group. "0.500" keeps its decimal reading: a zero integer part is never a
+  // thousands group.
+  const v = /^[1-9]\d{0,2}\.\d{3}$/.test(raw) ? Number(raw.replace('.', '')) : parseFloat(raw);
+  return Number.isFinite(v) && v > 0 ? v : null;
+};
+
 // "500 g", "1,5 kg", "2 lt", "330 ml", "1 L", "6 x 200 ml", "12'li", "36'lı"
 // A chain's own unit field can echo a token from the title instead of stating a
 // weight: vatan and teknosa write "5 g" for a 5G phone, and one vatan card writes
@@ -29,6 +47,20 @@ export function parseSize(title, unit) {
   const fromUnit = parseText(unit);
   if ((fromUnit.grams || fromUnit.litres) && !echoesTitle(fromUnit.grams, title)) {
     const fromTitle = parseText(title);
+    // ...unless the unit field is an order of magnitude smaller than the title says.
+    // A field that turns a 2.52 L softener into "3 ml" is not a field to trust, and the
+    // title is the thing the shopper can read. Measured 31 Dec 2026: two carrefoursa
+    // rows carried "3 ml" for "2.520 ml", and the per-100ml price came out 158,316 TL.
+    const unitL = fromUnit.litres || (fromUnit.grams ? fromUnit.grams / 1000 : null);
+    const titleL = fromTitle.litres || (fromTitle.grams ? fromTitle.grams / 1000 : null);
+    // Never on a multipack: "12 x 500 ml" states the size of one bottle, and the
+    // total the pack rule computes is not the number to compare against it.
+    // Only for the defect this guards: a dot-thousands size in the title ("2.520 ml",
+    // "1.080 Ml"). A bare "3L" in a product name is not a volume and must not win.
+    const thousandsSize = /\d{1,3}\.\d{3}\s*(?:ml|cl|gr|g)(?![a-zçğıöşü0-9])/i.test(String(title || ''));
+    if (thousandsSize && unitL && unitL < 0.05 && titleL && titleL >= 0.1 && !fromTitle.pieces) {
+      return { grams: fromTitle.grams, litres: fromTitle.litres, pieces: fromUnit.pieces || fromTitle.pieces };
+    }
     return { grams: fromUnit.grams, litres: fromUnit.litres, pieces: fromUnit.pieces || fromTitle.pieces };
   }
   return parseText(title);
@@ -69,11 +101,15 @@ function parseText(raw) {
       .replace(/\d+\s?\/\s?\d+\s?g\b/g, ' ')
       .replace(hasStorage ? /\b\d{1,3}g\b/g : /$^/, ' ');
     const w = forWeight.match(/(\d+(?:[.,]\d+)?)\s*(kg|kilo|gr|g)\b/);
-    if (w) grams = NUM(w[1]) * (w[2] === 'kg' || w[2] === 'kilo' ? 1000 : 1);
+    if (w) {
+      const big = w[2] === 'kg' || w[2] === 'kilo';
+      grams = (big ? NUM(w[1]) : NUM_SMALL(w[1])) * (big ? 1000 : 1);
+    }
     const v = text.match(/(\d+(?:[.,]\d+)?)\s*(lt|l|litre|cl|ml)\b/);
     if (v) {
-      const n = NUM(v[1]);
       const u = v[2];
+      const small = u === 'ml' || u === 'cl';
+      const n = small ? NUM_SMALL(v[1]) : NUM(v[1]);
       litres = u === 'ml' ? n / 1000 : u === 'cl' ? n / 100 : n;
     }
   }
