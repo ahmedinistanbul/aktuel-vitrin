@@ -19,12 +19,12 @@
 // The order matters more than the values: a step timeout below the job timeout is what
 // keeps the `if: always()` steps alive, and a pass start line below the step timeout is
 // what stops a pass from being cut in half.
-export const JOB_TIMEOUT_MIN = 100;      // .github/workflows/pipeline.yml, jobs.pipeline
-export const STEP_TIMEOUT_MIN = 94;      // .github/workflows/pipeline.yml, the Pipeline step
+export const JOB_TIMEOUT_MIN = 190;      // .github/workflows/pipeline.yml, jobs.pipeline
+export const STEP_TIMEOUT_MIN = 180;     // .github/workflows/pipeline.yml, the Pipeline step
 // The longest single language pass measured on a full catalogue: ar 739s, en 720s,
 // tr 721s, ru 728s, sitemap 719s on 30 Dec. Rounded up, with room for a catalogue that
 // grows before this number is looked at again.
-export const PASS_BUDGET_MIN = 13;
+export const PASS_BUDGET_MIN = 20;
 export const LATEST_PASS_START_MIN = STEP_TIMEOUT_MIN - PASS_BUDGET_MIN;
 
 export function passFits(elapsedMin) {

@@ -63,7 +63,7 @@ jobs:
 # margin on a normal run is not a ceiling, it is a coin toss. The phase timers in
 # scripts/pipeline.mjs print crawl, ingest, build and deploy in seconds, so the next time
 # this gets close the log names the phase that grew instead of ending mid-step.
-    timeout-minutes: 100
+    timeout-minutes: 190
     env:
       # The KV namespace id is not in the tree. It comes from the repository
       # secret, so a public repo carries no account identifier.
@@ -569,7 +569,7 @@ jobs:
         # The pipeline also stops itself before this: no language pass starts unless it
         # fits inside this limit (scripts/runbudget.mjs). Both numbers live there and a
         # test reads them back out of this file.
-        timeout-minutes: 94
+        timeout-minutes: 180
         env:
           # Named, never filled in here. Set these in the repository settings:
           #   CLOUDFLARE_API_TOKEN  - Pages deploy + KV write
@@ -591,7 +591,7 @@ jobs:
           # 95 minutes, five short of the job's own 100: SIGTERM lets pipeline.mjs print
           # its phase timings and exit 1, which is a failure the Alerts step can see.
           # --kill-after is the backstop if the handler itself hangs.
-          timeout --signal=TERM --kill-after=60 5700 node scripts/pipeline.mjs $ARGS
+          timeout --signal=TERM --kill-after=60 10440 node scripts/pipeline.mjs $ARGS
 
       # Onur Market publishes its insert as flat pictures with no text layer, so the
       # read is OCR over 17 rendered pages and takes longer than one shell call is

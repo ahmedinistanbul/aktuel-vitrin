@@ -594,18 +594,35 @@ const buildStep = () => {
     // partial language tree and the deploy that follows publishes it. The run stops
     // itself instead, says which passes ran and which did not, and leaves the previous
     // deploy live.
-    const timed = (name, fn) => {
-      const elapsedMin = (Date.now() - started) / 60000;
+    // A pass that cannot finish must not take the run with it. Until 31 Dec it threw, and
+    // the catch below rebuilt from a clean dist - so a run that was short of time spent its
+    // last minutes building the same four passes again and published nothing, three times in
+    // one day. A skipped pass is recorded in the run line instead, the passes that did run
+    // are deployed, and the run says which language tree it left out.
+    //
+    // The sitemap pass is not skippable: it writes dist/sitemap.xml and the parts that every
+    // page's crawl path rests on, so a language pass only starts when there is room for it
+    // AND for the sitemap after it.
+    const skipped = [];
+    const timed = (name, fn, { reserve = 0 } = {}) => {
+      // A language pass reserves room for the sitemap pass that must follow it.
+      const elapsedMin = (Date.now() - started) / 60000 + PASS_BUDGET_MIN * reserve;
       if (!passFits(elapsedMin)) {
-        throw new Error(`no room for the ${name} pass: ${Math.round(elapsedMin)} minutes in, a pass needs ${PASS_BUDGET_MIN} and the step timeout is ${STEP_TIMEOUT_MIN} (ran: ${times.join(', ') || 'none'})`);
+        skipped.push(name);
+        console.log(`pass skipped: ${name} - ${Math.round(elapsedMin)} minutes in, a pass needs ${PASS_BUDGET_MIN} and the step timeout is ${STEP_TIMEOUT_MIN}`);
+        return;
       }
       const s = Date.now(); fn(); times.push(name + ' ' + Math.round((Date.now() - s) / 1000) + 's');
     };
-    timed('ar', () => pass('ar'));
-    timed('en', () => pass('en', { CLEAN: '0' }));
-    timed('tr', () => pass('tr', { CLEAN: '0' }));
-    timed('ru', () => pass('ru', { CLEAN: '0' }));
+    // Arabic first, then Turkish: the two trees the site is read in. A run that runs out of
+    // time has then already written the pages most visitors land on.
+    timed('ar', () => pass('ar'), { reserve: 1 });
+    timed('tr', () => pass('tr', { CLEAN: '0' }), { reserve: 1 });
+    timed('en', () => pass('en', { CLEAN: '0' }), { reserve: 1 });
+    timed('ru', () => pass('ru', { CLEAN: '0' }), { reserve: 1 });
     timed('sitemap', () => pass('none', { SITEMAP: '1', CLEAN: '0' }));
+    if (!times.length) throw new Error(`no pass had room to run: ${Math.round((Date.now() - started) / 60000)} minutes in, the step timeout is ${STEP_TIMEOUT_MIN}`);
+    if (skipped.length) console.log(`passes skipped for time: ${skipped.join(', ')} - the deploy carries the passes that ran`);
     const line = 'build passes: ' + times.join(', ') + ' | total ' + Math.round((Date.now() - t0) / 1000) + 's';
     console.log(line);
     return line;
