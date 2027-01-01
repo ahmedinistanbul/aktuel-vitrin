@@ -1,22 +1,69 @@
 {
-  "at": "2027-01-01T00:14:16.176Z",
-  "tried": 126,
-  "ok": 23,
-  "failed": 1,
+  "at": "2027-01-01T06:01:23.013Z",
+  "tried": 727,
+  "ok": 84,
+  "failed": 40,
   "codes": {
-    "200": 23,
-    "403": 1
+    "200": 84,
+    "403": 40
   },
-  "degraded": [],
+  "degraded": [
+    {
+      "store": "vatan",
+      "tried": 40,
+      "failed": 40,
+      "pct": 100
+    }
+  ],
   "by_store": [
     {
       "store": "vatan",
-      "tried": 1,
+      "tried": 40,
       "stored": 0,
       "cached": 0,
       "local": 0,
       "none": 0,
-      "failed": 1,
+      "failed": 40,
+      "bytes": 0
+    },
+    {
+      "store": "yunus",
+      "tried": 40,
+      "stored": 2,
+      "cached": 38,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 506890
+    },
+    {
+      "store": "mf",
+      "tried": 40,
+      "stored": 3,
+      "cached": 37,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 491064
+    },
+    {
+      "store": "gurmar",
+      "tried": 40,
+      "stored": 0,
+      "cached": 40,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 0
+    },
+    {
+      "store": "carrefoursa",
+      "tried": 40,
+      "stored": 0,
+      "cached": 40,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
       "bytes": 0
     },
     {
@@ -30,6 +77,116 @@
       "bytes": 0
     },
     {
+      "store": "migros",
+      "tried": 40,
+      "stored": 0,
+      "cached": 40,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 0
+    },
+    {
+      "store": "mopas",
+      "tried": 40,
+      "stored": 0,
+      "cached": 40,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 0
+    },
+    {
+      "store": "bt",
+      "tried": 40,
+      "stored": 0,
+      "cached": 40,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 0
+    },
+    {
+      "store": "a101",
+      "tried": 40,
+      "stored": 9,
+      "cached": 31,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 816134
+    },
+    {
+      "store": "gratis",
+      "tried": 40,
+      "stored": 0,
+      "cached": 40,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 0
+    },
+    {
+      "store": "macrocenter",
+      "tried": 40,
+      "stored": 0,
+      "cached": 40,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 0
+    },
+    {
+      "store": "rossmann",
+      "tried": 40,
+      "stored": 0,
+      "cached": 40,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 0
+    },
+    {
+      "store": "watsons",
+      "tried": 40,
+      "stored": 0,
+      "cached": 40,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 0
+    },
+    {
+      "store": "ikea",
+      "tried": 40,
+      "stored": 2,
+      "cached": 38,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 12352
+    },
+    {
+      "store": "teknosa",
+      "tried": 40,
+      "stored": 26,
+      "cached": 14,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 1093354
+    },
+    {
+      "store": "mediamarkt",
+      "tried": 31,
+      "stored": 19,
+      "cached": 12,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 89467
+    },
+    {
       "store": "bim",
       "tried": 29,
       "stored": 23,
@@ -40,10 +197,20 @@
       "bytes": 634053
     },
     {
-      "store": "bt",
-      "tried": 25,
+      "store": "happy",
+      "tried": 12,
       "stored": 0,
-      "cached": 25,
+      "cached": 12,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 0
+    },
+    {
+      "store": "karaca",
+      "tried": 5,
+      "stored": 0,
+      "cached": 5,
       "local": 0,
       "none": 0,
       "failed": 0,
@@ -54,136 +221,6 @@
       "tried": 2,
       "stored": 0,
       "cached": 2,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "yunus",
-      "tried": 2,
-      "stored": 0,
-      "cached": 2,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "mf",
-      "tried": 2,
-      "stored": 0,
-      "cached": 2,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "gurmar",
-      "tried": 2,
-      "stored": 0,
-      "cached": 2,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "carrefoursa",
-      "tried": 2,
-      "stored": 0,
-      "cached": 2,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "migros",
-      "tried": 2,
-      "stored": 0,
-      "cached": 2,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "mopas",
-      "tried": 1,
-      "stored": 0,
-      "cached": 1,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "a101",
-      "tried": 1,
-      "stored": 0,
-      "cached": 1,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "happy",
-      "tried": 1,
-      "stored": 0,
-      "cached": 1,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "gratis",
-      "tried": 1,
-      "stored": 0,
-      "cached": 1,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "macrocenter",
-      "tried": 1,
-      "stored": 0,
-      "cached": 1,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "karaca",
-      "tried": 1,
-      "stored": 0,
-      "cached": 1,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "rossmann",
-      "tried": 1,
-      "stored": 0,
-      "cached": 1,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "watsons",
-      "tried": 1,
-      "stored": 0,
-      "cached": 1,
       "local": 0,
       "none": 0,
       "failed": 0,
@@ -211,16 +248,6 @@
     },
     {
       "store": "flormar",
-      "tried": 1,
-      "stored": 0,
-      "cached": 1,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "ikea",
       "tried": 1,
       "stored": 0,
       "cached": 1,
@@ -270,27 +297,7 @@
       "bytes": 0
     },
     {
-      "store": "teknosa",
-      "tried": 1,
-      "stored": 0,
-      "cached": 1,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
       "store": "arcelik",
-      "tried": 1,
-      "stored": 0,
-      "cached": 1,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "mediamarkt",
       "tried": 1,
       "stored": 0,
       "cached": 1,
@@ -304,6 +311,201 @@
     {
       "id": "vatan-https-www-vatanbilgisayar-com-qu-950p-sarjli-kat-1w8q25",
       "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/qu/thumb/0002-146419_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-davidoff-fine-arom-1kccju",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/davidoff/thumb/155673_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-tchibo-barista-esp-16qehv",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/tchibo/thumb/138818-1-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-duracell-dugme-pil-horyzm",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/duracell/thumb/93883-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-vatan-https-www-vatanbilgisayar-com-duracell-dug-sltz3a",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/duracell/thumb/93881-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-instantcharger-20w-y4ov91",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/infinity-lab/thumb/161552-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-cellularline-orbit-18hn3a",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/cellularline/thumb/159601-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-ugreen-20w-gan-hiz-1x4mel",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/ugreen/thumb/155707-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-ugreen-20w-gan-hiz-15m6lh",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/ugreen/thumb/155708-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-philips-sonicare-h-10x6gt",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/philips/thumb/153146-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-cellularline-orbit-1x3j9x",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/cellularline/thumb/159600-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-pro-pen-2-standard-pz121e",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/wacom/thumb/161139-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-lenovo-gx40q17226--jvvhos",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lenovo/thumb/137777-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-anker-select-a8012-wziwsq",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/anker/thumb/135024-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-logitech-m171-mous-83bipz",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/logitech/thumb/137095-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-ugreen-usb-c-240w--ooushj",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/ugreen/thumb/150905-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-steelseries-qck-me-1lixgw",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/steelseries/thumb/138217-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-baseus-usb-c-20w-p-f4nvh1",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/baseus/thumb/155538-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-oral-b-io-clean-wh-cf3gfl",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/oral-b/thumb/149968-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-pro-pen-3-standard-1yi4bp",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/wacom/thumb/161140-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-vatan-https-www-vatanbilgisayar-com-oral-b-io-se-1m8dsh",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/oral-b/thumb/157030-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-vatan-https-www-vatanbilgisayar-com-oral-b-io-cl-ae0qqk",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/oral-b/thumb/149968-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-pro-pen-3-felt-pen-hli3yu",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/wacom/thumb/161141-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-logitech-m190-mous-qnn9il",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/logitech/thumb/110691_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-vatan-https-www-vatanbilgisayar-com-tuncmatik-po-zjaiyk",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/tuncmatik/thumb/v2-85170_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-vatan-https-www-vatanbilgisayar-com-tuncmatik-po-10yub5",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/tuncmatik/thumb/v2-85171_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-ugreen-30w-gan-hiz-qf8z1r",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/ugreen/thumb/153067-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-141196",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/philips/thumb/141196-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-hyperx-pulsefire-m-4g56lf",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/hyperx/thumb/144749-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-revlon-rvir1159-32-1yw3zz",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/revlon/thumb/155606-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-mack-mcc-901-14-1--aw7jdq",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/mack/thumb/160441-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-tp-link-tapo-c211--118kbf",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/tp-link/thumb/159519-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-honor-chocie-watch-16lt8f",
+      "url": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-honor-chocie-watch-1hea0l",
+      "url": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-brita-marella-xl-1-z0ir8k",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/brita/thumb/152556-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-vatan-https-www-vatanbilgisayar-com-oral-b-io-co-1p0s5h",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/oral-b/thumb/154731-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-panzerglass-privac-ae9mil",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/panzerglass/thumb/158171-1-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-panzerglass-ekran--11gusy",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/panzerglass/thumb/158238-1-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-panzerglass-fender-1538kz",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/panzerglass/thumb/158191-1-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-panzerglass-fender-17v1bj",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/panzerglass/thumb/158192-1-1_small.jpg",
       "why": "HTTP 403"
     }
   ]
