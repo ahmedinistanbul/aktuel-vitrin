@@ -23,6 +23,7 @@ import { join, relative } from 'node:path';
 import { distGate } from './distgate.mjs';
 import { assetGate } from './assetgate.mjs';
 import { loadBucket, KEYS_FILE } from './assetexists.mjs';
+import { copyStaticAssets } from './staticassets.mjs';
 
 const args = process.argv.slice(2);
 const BUILD = !args.includes('--no-build');
@@ -49,6 +50,11 @@ if (BUILD) {
   if (r.status !== 0) { say(false, 'build', `build.mjs exited ${r.status}`); report(); }
   say(true, 'build', 'one language built');
 }
+
+// The files the build does not write, copied by the same function the pipeline calls: a
+// pre-flight that skips this step reports /assets/sheets.js as a dead link the run never has.
+const staticCopied = copyStaticAssets(DIST);
+say(true, 'static-assets', `${staticCopied.copied} file(s) copied into ${DIST}/assets${staticCopied.why ? ` (${staticCopied.why})` : ''}`);
 
 // The picture step, simulated: the keys the bucket would hold, then the tree without them.
 const pictures = [];

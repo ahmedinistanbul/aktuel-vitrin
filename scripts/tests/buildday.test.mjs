@@ -35,19 +35,12 @@ cpSync(join(root, 'data'), join(tmp, 'data'), { recursive: true });
 // scripts/tests/hold.test.mjs.
 rmSync(join(tmp, 'data', 'hold'), { recursive: true, force: true });
 
-// Twenty offers, and only their end dates matter: five of them end before the two days
-// this test builds, so each day must drop a different number.
-const cat = JSON.parse(readFileSync(join(tmp, 'data', 'offers.json'), 'utf8'));
-const list = (cat.offers || cat).slice(0, 20);
-const setEnd = (i, end) => { list[i] = { ...list[i], valid: { ...(list[i].valid || {}), end } }; };
-setEnd(0, '2026-12-20');
-setEnd(1, '2026-12-20');
-setEnd(2, '2026-12-27');
-setEnd(3, '2026-12-27');
-setEnd(4, '2026-12-27');
-for (let i = 5; i < list.length; i++) setEnd(i, '2027-01-30');
-writeFileSync(join(tmp, 'data', 'offers.json'), JSON.stringify(cat.offers ? { ...cat, offers: list } : list));
-
+// The twenty offers are taken from the ones the build actually publishes, not from the top
+// of the catalogue. On 1 Jan the first twenty rows of data/offers.json were kimmarket rows
+// that the build drops for a different reason - a chain with no read that day - so both days
+// kept the same 241 offers and the test failed on a fixture that had quietly stopped being
+// about the day at all. The day rule is still the rule; the fixture now starts from rows the
+// build publishes, and only their end dates are changed.
 const build = (env) => {
   rmSync(join(tmp, 'dist'), { recursive: true, force: true });
   const r = spawnSync('node', ['build.mjs'], { cwd: tmp, encoding: 'utf8', env: { ...process.env, AV_NO_SHARP: '1', PAGES: 'tr', ...env } });
@@ -55,7 +48,36 @@ const build = (env) => {
   return { status: r.status, offers: offers === undefined ? null : Number(offers), out: String(r.stdout || ''), err: String(r.stderr || '') };
 };
 
-// 27 Dec: the two offers that ended on the 20th are gone, the three ending that day stay.
+// The twenty offers are taken from the ones a 27 Dec build actually publishes, not from the
+// top of the catalogue. On 1 Jan the first twenty rows of data/offers.json were kimmarket
+// rows that a 27 Dec build drops for a different reason - a chain with no read that day - so
+// both days kept the same 241 offers and the test failed on a fixture that had quietly
+// stopped being about the day at all. The probe build is a 27 Dec build, so it is as quick
+// as the two the test already makes.
+const probe = build({ BUILD_DAY: '2026-12-27' });
+if (probe.status !== 0 || !probe.offers) {
+  console.error('buildday: the probe build published nothing: ' + probe.err.split('\n').slice(-2).join(' '));
+  process.exit(1);
+}
+const publishedIds = new Set((JSON.parse(readFileSync(join(tmp, 'dist', 'data', 'offers.json'), 'utf8')).offers || []).map((o) => o.id));
+const cat = JSON.parse(readFileSync(join(tmp, 'data', 'offers.json'), 'utf8'));
+const all = cat.offers || cat;
+const picked = all.filter((o) => publishedIds.has(o.id)).slice(0, 20);
+if (picked.length < 6) {
+  console.error(`buildday: only ${picked.length} published offer(s) on 27 Dec to work with, the fixture needs six`);
+  process.exit(1);
+}
+const setEnd = (i, end) => { picked[i] = { ...picked[i], valid: { ...(picked[i].valid || {}), end } }; };
+setEnd(0, '2026-12-20');
+setEnd(1, '2026-12-20');
+setEnd(2, '2026-12-27');
+setEnd(3, '2026-12-27');
+setEnd(4, '2026-12-27');
+for (let i = 5; i < picked.length; i++) setEnd(i, '2027-01-30');
+const byId = new Map(picked.map((o) => [o.id, o]));
+const rewritten = all.map((o) => byId.get(o.id) || o);
+writeFileSync(join(tmp, 'data', 'offers.json'), JSON.stringify(cat.offers ? { ...cat, offers: rewritten } : rewritten));
+
 const d27 = build({ BUILD_DAY: '2026-12-27' });
 ok(d27.status === 0, 'the 27 Dec build exits 0: ' + d27.err.split('\n').slice(-2).join(' '));
 // 28 Dec: those three have ended too, so the same build one day later carries three fewer.

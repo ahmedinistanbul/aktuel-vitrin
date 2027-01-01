@@ -17,6 +17,7 @@ import { imageGuard } from './pictures.mjs';
 import { changedUrls, submitWithRetry, INDEXNOW_KEY } from './indexnow.mjs';
 import { assetGate } from './assetgate.mjs';
 import { distGate } from './distgate.mjs';
+import { copyStaticAssets } from './staticassets.mjs';
 import { gunzipSync } from 'node:zlib';
 import { normalizeCategory, CATEGORIES } from '../pipeline/taxonomy.mjs';
 
@@ -650,7 +651,9 @@ const buildStep = () => {
     fullBuild();
   }
   execFileSync('bash', ['-lc', `mkdir -p ${THUMB_CACHE} && cp -a dist/assets/thumbs/. ${THUMB_CACHE}/ 2>/dev/null || true`]);
-  execFileSync('bash', ['-lc', 'cp site/app.css site/app.js site/lexicon.js site/sheets.js site/chat.js site/chat.css site/og.png dist/assets/ && cp site/_headers dist/_headers']);
+  // The static files and the headers, from the one place that knows which they are: the
+  // pre-flight runs the same function, so a file this step copies cannot be a dead link there.
+  copyStaticAssets('dist');
   sh('node', ['chat-build.mjs']);
   const pages = execFileSync('bash', ['-lc', 'find dist -name index.html | wc -l']).toString().trim();
   const published = readJson('data/published.json', { offers: [] });
