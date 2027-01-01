@@ -1,0 +1,171 @@
+name: incremental-check
+
+# Does the page cache produce the site the renderer would have produced?
+#
+# A cache that is fast and wrong is worse than no cache: the site would publish last hour's
+# price with this hour's date on it. This job answers the question with bytes, not with an
+# opinion: it builds the site twice by two different routes and diffs the trees, then changes
+# one store's data and checks that the second route changes exactly the pages that data feeds.
+#
+# It lives on feat/incremental-build and runs on that branch only. It deploys nothing, needs
+# no Cloudflare token and no R2 credentials, and touches no remote state.
+#
+#   (a) cold  = empty cache            -> dist-cold
+#       warm  = same inputs, warm cache-> dist-warm      diff -r must be empty
+#   (b) full  = data changed, cache off-> dist-full2
+#       inc   = same data, cache on    -> dist-inc       diff -r must be empty,
+#                                                        and only that store's pages may move
+#   (c) the three times are printed next to each other.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: incremental-check-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/feat/incremental-build'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      # Every build in this job is given the same clock: the stamp is substituted into copied
+      # pages, so two builds at two different seconds would differ in every document and the
+      # diff would prove nothing.
+      BUILT_AT: '2027-01-01T00:00:00.000Z'
+      PAGES: ar
+      AV_NO_SHARP: '1'
+      TZ: Europe/Istanbul
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: feat/incremental-build
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Restore the picture cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/thumbs
+          key: thumbs-${{ hashFiles('data/offers.json') }}
+          restore-keys: |
+            thumbs-
+
+      # The cache under test. Restored between runs so a warm build is warm for the reason a
+      # real run is warm, and saved at the end so the next dispatch starts warm too.
+      - name: Restore the page cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/pages
+          key: pages-${{ github.sha }}
+          restore-keys: |
+            pages-
+
+      - name: (a) cold build, empty page cache
+        run: |
+          rm -rf .cache/pages dist dist-cold dist-warm
+          /usr/bin/time -f 'cold %e s' -o /tmp/cold.time node build.mjs > /tmp/cold.log 2>&1 || { tail -40 /tmp/cold.log; exit 1; }
+          cp -a dist dist-cold
+          grep -E 'built .* offers|pages' /tmp/cold.log | tail -2
+
+      - name: (a) warm build, same inputs
+        run: |
+          /usr/bin/time -f 'warm %e s' -o /tmp/warm.time node build.mjs > /tmp/warm.log 2>&1 || { tail -40 /tmp/warm.log; exit 1; }
+          cp -a dist dist-warm
+          grep -E 'page cache|copied|rendered' /tmp/warm.log | tail -5
+
+      - name: (a) the warm build is byte-identical to the cold one
+        run: |
+          if diff -r dist-cold dist-warm > /tmp/cold-warm.diff; then
+            echo "ok   cold and warm are byte-identical ($(find dist-cold -type f | wc -l) files)"
+          else
+            echo "FAIL the warm build differs from the cold one:"
+            head -40 /tmp/cold-warm.diff
+            exit 1
+          fi
+
+      - name: (b) change one store's data
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const p = 'data/offers.json';
+          const raw = JSON.parse(fs.readFileSync(p, 'utf8'));
+          const list = raw.offers || raw;
+          const counts = {};
+          for (const o of list) counts[o.store] = (counts[o.store] || 0) + 1;
+          const store = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+          const mine = list.filter((o) => o.store === store);
+          let changed = 0;
+          for (const o of mine.slice(0, 20)) {
+            if (typeof o.price === 'number') { o.price = Math.round(o.price * 1.05 * 100) / 100; changed++; }
+            else if (typeof o.price === 'string') { o.price = String(Number(o.price) + 1); changed++; }
+          }
+          const removed = mine[mine.length - 1];
+          const added = { ...mine[0], id: `${store}-incremental-check-${Date.now()}`, price: 1.23, name: (mine[0].name || 'x') + ' (check)' };
+          const next = list.filter((o) => o.id !== removed.id).concat([added]);
+          fs.writeFileSync(p, JSON.stringify(raw.offers ? { ...raw, offers: next } : next));
+          fs.writeFileSync('/tmp/datachange.json', JSON.stringify({ store, changed, removed: removed.id, added: added.id }));
+          console.log(`changed ${changed} price(s) of ${store}, removed ${removed.id}, added ${added.id}`);
+          NODE
+
+      - name: (b) full build, cache off
+        run: |
+          rm -rf dist
+          /usr/bin/time -f 'full %e s' -o /tmp/full.time env PAGE_CACHE=0 node build.mjs > /tmp/full.log 2>&1 || { tail -40 /tmp/full.log; exit 1; }
+          cp -a dist dist-full2
+
+      - name: (b) incremental build, cache on
+        run: |
+          rm -rf dist
+          /usr/bin/time -f 'inc %e s' -o /tmp/inc.time node build.mjs > /tmp/inc.log 2>&1 || { tail -40 /tmp/inc.log; exit 1; }
+          cp -a dist dist-inc
+
+      - name: (b) the incremental build is byte-identical, and only the store's pages moved
+        run: |
+          if ! diff -r dist-full2 dist-inc > /tmp/full-inc.diff; then
+            echo "FAIL the incremental build differs from the full one:"
+            head -40 /tmp/full-inc.diff
+            exit 1
+          fi
+          echo "ok   full and incremental are byte-identical ($(find dist-full2 -type f | wc -l) files)"
+          node - <<'NODE'
+          const { execSync } = require('child_process');
+          const fs = require('fs');
+          const { store } = JSON.parse(fs.readFileSync('/tmp/datachange.json', 'utf8'));
+          const changed = execSync('diff -rq dist-cold dist-inc || true', { encoding: 'utf8' })
+            .split('\n').filter(Boolean)
+            .map((l) => (l.match(/dist-inc\/([^ ]+)/) || [])[1]).filter(Boolean);
+          const html = changed.filter((f) => f.endsWith('.html'));
+          console.log(`changed files: ${changed.length}, of them ${html.length} page(s), store under test: ${store}`);
+          for (const f of changed.slice(0, 20)) console.log('  ' + f);
+          const outside = html.filter((f) => !f.startsWith(`store/${store}/`) && !f.startsWith('brand/'));
+          if (outside.length) {
+            console.error(`FAIL ${outside.length} page(s) changed outside the store's own pages and its brands:`);
+            for (const f of outside.slice(0, 20)) console.error('  ' + f);
+            process.exit(1);
+          }
+          if (!html.some((f) => f.startsWith(`store/${store}/`))) {
+            console.error(`FAIL no page of ${store} changed, so the change never reached the site`);
+            process.exit(1);
+          }
+          console.log('ok   every changed page belongs to the store or a brand it sells');
+          NODE
+
+      - name: (c) the three times
+        if: always()
+        run: |
+          {
+            echo '### incremental-check'
+            echo ''
+            echo '| build | seconds |'
+            echo '|---|---|'
+            for f in cold warm full inc; do
+              [ -f /tmp/$f.time ] && echo "| $f | $(awk '{print $2}' /tmp/$f.time) |"
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: The cache the next run starts from
+        if: always()
+        run: ls -la .cache/pages 2>/dev/null | head -5 || echo 'no page cache written'
