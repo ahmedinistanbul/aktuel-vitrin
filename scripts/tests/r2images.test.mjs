@@ -9,6 +9,7 @@
 // Run: node scripts/tests/r2images.test.mjs
 import assert from 'node:assert/strict';
 import { onRequestGet } from '../../functions/assets/[[path]].js';
+import { readFileSync } from 'node:fs';
 
 let pass = 0;
 const check = (name, got, want) => { assert.deepEqual(got, want, name); pass++; };
@@ -64,5 +65,14 @@ check('the probe reports a binding that cannot answer', (await probeBroken.text(
 
 const cached = await onRequestGet(ctx(['assets', 'thumbs', 'thumb-1.webp'], { IMAGES: binding }, { 'if-none-match': '"abc123"' }));
 check('a matching etag answers 304', cached.status, 304);
+
+
+// The signature's date, proved on the source because importing the script would run its
+// upload walk. The first version left the milliseconds in and R2 answered SignatureDoesNotMatch
+// to every request while the key lengths said the credentials were fine.
+const src = readFileSync(new URL('../r2-images.mjs', import.meta.url), 'utf8');
+check('the x-amz-date strips the colons, the dashes, the milliseconds and the Z',
+  /replace\(\/\[-:\]\/g, ''\)\.replace\(\/\\\.\\d\{3\}\/, ''\)/.test(src), true);
+check('and the signature date comes only from that helper', /const amzDate = amzDateOf\(now\);/.test(src), true);
 
 console.log(`r2images: ${pass} checks passed`);

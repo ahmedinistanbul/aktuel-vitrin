@@ -78,6 +78,11 @@ if (DRY) {
 
 // ---- SigV4, the only part of S3 that has to be exactly right -------------------------
 const HOST = `${ACCOUNT}.r2.cloudflarestorage.com`;
+// The x-amz-date shape, in one place and proved by a test. The first version of this line
+// stripped the colons and dashes but left the milliseconds and the Z, so every request
+// carried "20270101T000500.000Z" as its date and R2 answered SignatureDoesNotMatch to all
+// of them - twice, before the key lengths showed the credentials were fine.
+export const amzDateOf = (d = new Date()) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 const sha256 = (b) => createHash('sha256').update(b).digest('hex');
 const hmac = (k, s) => createHmac('sha256', k).update(s).digest();
 const CONTENT_TYPES = { webp: 'image/webp', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', avif: 'image/avif' };
@@ -86,7 +91,7 @@ function signedRequest(method, key, { body = null, type = 'application/octet-str
   const payload = body === null ? Buffer.alloc(0) : body;
   const digest = sha256(payload);
   const now = new Date();
-  const amzDate = now.toISOString().replace(/[:-]|\\.\\d{3}/g, '');
+  const amzDate = amzDateOf(now);
   const day = amzDate.slice(0, 8);
   const canonicalUri = '/' + [BUCKET, ...key.split('/').map(encodeURIComponent)].join('/');
   const canonicalHeaders = `content-type:${type}\nhost:${HOST}\nx-amz-content-sha256:${digest}\nx-amz-date:${amzDate}\n`;
