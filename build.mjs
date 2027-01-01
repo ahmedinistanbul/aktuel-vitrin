@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import vm from 'node:vm';
 import { buildThumbs } from './scripts/thumbs.mjs';
 import { heavyFirst, HEAVY_BYTES } from './scripts/pictures.mjs';
+import { pruneManifest } from './scripts/thumbbudget.mjs';
 import { keyFile } from './scripts/indexnow.mjs';
 import { matchAll, sameProduct } from './pipeline/match.mjs';
 import { plannedBaseFiles, IMAGE_CAP, FILE_CAP } from './scripts/budget.mjs';
@@ -5348,20 +5349,20 @@ const thumbCacheIn = () => {
   // shipping the file.
   const live = new Set(data.offers.map((o) => o.id));
   let man = null;
-  try { man = JSON.parse(readFileSync(THUMB_CACHE + '/manifest.json', 'utf8')); }
+  let manFromCache = false;
+  try { man = JSON.parse(readFileSync(THUMB_CACHE + '/manifest.json', 'utf8')); manFromCache = true; }
   catch { try { man = JSON.parse(readFileSync(THUMB_OUT + '/manifest.json', 'utf8')); } catch { man = null; } }
-  const keep = new Set();
-  let archived = 0;
-  if (man) {
-    for (const [id, v] of Object.entries(man)) {
-      if (!v || !v.files) continue;
-      for (const w of ['320', '640']) {
-        if (v.files[w] && OLD_WIDTHS.test(v.files[w])) { delete v.files[w]; archived++; }
-      }
-      if (!live.has(id)) { delete man[id]; archived++; continue; }
-      for (const f of Object.values(v.files)) keep.add(f);
-    }
+  // A picture the manifest names but the cache does not hold is a picture this build cannot
+  // ship, and a card that names it is a broken picture - 558 of them on 1 Jan, every one of
+  // them a file the 30 Dec deployment served. Nothing re-fetches a file the budget has no
+  // room for, so the entry goes and the card keeps the chain's own URL, which paints. The
+  // manifest is only trusted to describe files that are really here: one that names a
+  // picture nobody ships is a manifest that keeps naming it for ever.
+  const present = new Set();
+  if (manFromCache) {
+    try { for (const f of readdirSync(THUMB_CACHE)) if (f !== 'manifest.json' && !OLD_WIDTHS.test(f)) present.add(f); } catch { /* no cache yet */ }
   }
+  const { keep, archived, unsent } = pruneManifest(man, { live, present, trustPresent: manFromCache });
   try {
     mkdirSync(THUMB_OUT, { recursive: true });
     for (const f of readdirSync(THUMB_CACHE)) {
@@ -5379,6 +5380,7 @@ const thumbCacheIn = () => {
     THUMB_MANIFEST = man;
   }
   if (archived) console.log(`thumbs: ${archived} archived with their offer, ${keep.size} picture(s) shipped`);
+  if (unsent) console.log(`thumbs: ${unsent} named a picture the cache does not hold - the entry is dropped and the card keeps the chain's URL (${keep.size} picture(s) shipped)`);
 };
 const thumbCacheOut = () => {
   try {

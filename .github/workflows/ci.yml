@@ -276,6 +276,11 @@ jobs:
       - name: Which pictures were stored
         run: node scripts/tests/pictureweight.test.mjs
 
+      # A manifest that names a picture the cache does not hold names it for ever, and the
+      # card that names it is a broken picture. 558 of them stopped the 1 Jan deploy.
+      - name: Thumb manifest budget
+        run: node scripts/tests/thumbbudget.test.mjs
+
       # The offer page hero: a dead picture or none at all shows the card's neutral tile,
       # not the browser's broken-image glyph with the product name inside the box.
       - name: The offer hero's tile
