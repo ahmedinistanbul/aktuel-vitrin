@@ -263,7 +263,9 @@
   "source": "https://www.kimmarket.com/kurumsal/kim-insert.html",
   "scope": "weekly insert PDF with a live text layer, read by two independent PDF text readers and kept in data/kimmarket.json [weekly: read on Monday only, the insert changes once a week]",
   "min_products": 40,
-  "file_fed": true
+  "file_fed": true,
+  "paused": true,
+  "paused_reason": "1 Jan 2027: the 109 rows it publishes come from the 26-31 Aralık insert, which ended on 31 December - the site was serving prices from an insert that had expired the day before. Two inserts are in circulation and still valid (23 Aralık-3 Ocak Marmara, PDF dosyalar/site_resim/insert/9999523.pdf, and 30 Aralık-8 Ocak Esenler TOKİ, 2993925.pdf), so this is a pause until one of them is read, not a retirement."
  },
  "a101": {
   "name": "A101",
