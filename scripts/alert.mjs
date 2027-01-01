@@ -331,7 +331,14 @@ const allEvents = (WATCH ? await eventsFromWatch() : [...eventsFromRun(), ...eve
 // that cleared, which re-arms it for the next time it happens. Without this, "metro prices
 // are stale" arrived five times in two hours on 24 Dec and taught the reader to ignore the
 // alert that matters.
-const STATE = 'data/alert-state.json';
+// One file per mode. The pipeline and the daily watch answer different questions - "did this
+// run fail, is this price stale" against "did a chain that publishes today run at all" - and
+// they share key prefixes: the watch raises late:/missing:, the pipeline raises fail:/stale:.
+// With one file, each check wrote its own keys over the other's, so every run re-armed the
+// other mode's standing conditions and sent them again: 27 duplicate emails to the user on
+// 1 Jan, nine keys three times each, while the site was down. A mode that owns its file
+// clears only what it can see.
+const STATE = WATCH ? 'data/alert-state-watch.json' : 'data/alert-state.json';
 const prevState = (() => { try { return JSON.parse(readFileSync(STATE, 'utf8')) || {}; } catch { return {}; } })();
 const standing = allEvents.filter((ev) => prevState[ev.key]);
 const events = allEvents.filter((ev) => !prevState[ev.key]);
