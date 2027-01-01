@@ -616,13 +616,40 @@ const buildStep = () => {
       }
       const s = Date.now(); fn(); times.push(name + ' ' + Math.round((Date.now() - s) / 1000) + 's');
     };
-    // Arabic first, then Turkish: the two trees the site is read in. A run that runs out of
-    // time has then already written the pages most visitors land on.
-    timed('ar', () => pass('ar'), { reserve: 1 });
-    timed('tr', () => pass('tr', { CLEAN: '0' }), { reserve: 1 });
-    timed('en', () => pass('en', { CLEAN: '0' }), { reserve: 1 });
-    timed('ru', () => pass('ru', { CLEAN: '0' }), { reserve: 1 });
-    timed('sitemap', () => pass('none', { SITEMAP: '1', CLEAN: '0' }));
+    // One pass, not five.
+    //
+    // Measured on run 53119190283: ar 655s, tr 631s, en 629s, ru 647s, sitemap 644s. Five
+    // passes, each within a minute of the others - because the page loop inside build.mjs
+    // walks all nine languages in every pass and writes the same 7,965 documents each
+    // time. PAGES only decides which shards, which offer-text pack and whether the
+    // sitemap is written; it does not narrow the pages. So four of the five passes were
+    // re-rendering the same site and overwriting it with the same bytes, and the run paid
+    // fifty-four minutes for eleven minutes of work.
+    //
+    // One process with every language and the sitemap does all of it once: the shards are
+    // written by the pass that carries 'ar' (as before), the offer-text packs by the pass
+    // that runs with CLEAN=1 (as before), and the pages once. Same output, one render.
+    //
+    // The five-pass sequence stays behind SINGLE_PASS=0 for a run that needs to fall back
+    // without a deploy.
+    if (process.env.SINGLE_PASS === '0') {
+      // Arabic first, then Turkish: the two trees the site is read in. A run that runs out of
+      // time has then already written the pages most visitors land on.
+      timed('ar', () => pass('ar'), { reserve: 1 });
+      timed('tr', () => pass('tr', { CLEAN: '0' }), { reserve: 1 });
+      timed('en', () => pass('en', { CLEAN: '0' }), { reserve: 1 });
+      timed('ru', () => pass('ru', { CLEAN: '0' }), { reserve: 1 });
+      timed('sitemap', () => pass('none', { SITEMAP: '1', CLEAN: '0' }));
+    } else {
+      const elapsedMin = (Date.now() - started) / 60000;
+      if (!passFits(elapsedMin)) {
+        // There is no second pass to skip to: this one is the build.
+        console.log(`single pass: ${Math.round(elapsedMin)} minutes in, the step timeout is ${STEP_TIMEOUT_MIN} and a pass needs ${PASS_BUDGET_MIN} - running it anyway, it is the only pass`);
+      }
+      const s = Date.now();
+      pass('ar,tr,en,ru', { SITEMAP: '1' });
+      times.push('single ' + Math.round((Date.now() - s) / 1000) + 's');
+    }
     if (!times.length) throw new Error(`no pass had room to run: ${Math.round((Date.now() - started) / 60000)} minutes in, the step timeout is ${STEP_TIMEOUT_MIN}`);
     if (skipped.length) console.log(`passes skipped for time: ${skipped.join(', ')} - the deploy carries the passes that ran`);
     const line = 'build passes: ' + times.join(', ') + ' | total ' + Math.round((Date.now() - t0) / 1000) + 's';
