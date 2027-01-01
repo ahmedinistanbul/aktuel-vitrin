@@ -1,29 +1,5 @@
 {
  "slots": {
-  "2026-12-30:morning": {
-   "slot": "morning",
-   "day": "2026-12-30",
-   "window": {
-    "open": "2026-12-30T03:30:00.000Z",
-    "closes": "2026-12-30T06:00:00.000Z"
-   },
-   "runs": 1,
-   "ok": false,
-   "kind": "reliability",
-   "cause": "failed at step \"Picture references\"",
-   "run_id": "52680495147",
-   "runs_detail": [
-    {
-     "id": "52680495147",
-     "conclusion": "failure",
-     "created_at": "2026-12-30T04:38:34Z",
-     "started_at": "2026-12-30T04:53:56Z",
-     "updated_at": "2026-12-30T04:58:40Z",
-     "step": "Picture references",
-     "error": null
-    }
-   ]
-  },
   "2026-12-31:evening": {
    "slot": "evening",
    "day": "2026-12-31",
@@ -72,6 +48,30 @@
     }
    ]
   },
+  "2027-01-01:evening": {
+   "slot": "evening",
+   "day": "2027-01-01",
+   "window": {
+    "open": "2027-01-01T14:30:00.000Z",
+    "closes": "2027-01-01T17:00:00.000Z"
+   },
+   "runs": 1,
+   "ok": false,
+   "kind": "reliability",
+   "cause": "ended \"unknown\" with no cause recorded",
+   "run_id": "53159244905",
+   "runs_detail": [
+    {
+     "id": "53159244905",
+     "conclusion": null,
+     "created_at": "2027-01-01T15:31:59Z",
+     "started_at": "2027-01-01T16:46:38Z",
+     "updated_at": "2027-01-01T16:46:39Z",
+     "step": null,
+     "error": null
+    }
+   ]
+  },
   "2027-01-01:morning": {
    "slot": "morning",
    "day": "2027-01-01",
@@ -97,7 +97,7 @@
    ]
   }
  },
- "updated_at": "2027-01-01T07:16:37.170Z",
+ "updated_at": "2027-01-01T17:37:55.221Z",
  "sent": {
   "slot:2026-12-26:evening": "2026-12-26T17:34:15.351Z",
   "slot:2026-12-26:morning": "2026-12-26T17:34:15.425Z",
@@ -108,6 +108,7 @@
   "slot:2026-12-30:evening": "2026-12-30T17:44:44.808Z",
   "slot:2026-12-31:morning": "2026-12-31T07:14:11.740Z",
   "slot:2026-12-31:evening": "2026-12-31T17:46:18.029Z",
-  "slot:2027-01-01:morning": "2027-01-01T07:16:37.365Z"
+  "slot:2027-01-01:morning": "2027-01-01T07:16:37.365Z",
+  "slot:2027-01-01:evening": "2027-01-01T17:37:55.330Z"
  }
 }
