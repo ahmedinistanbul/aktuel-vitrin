@@ -24,6 +24,11 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { buildBasket, fallbackSummary } from '../worker/basket.js';
 import { calendarRows, chainModuleIds } from './chainset.mjs';
+import { assetExists, loadBucket } from './assetexists.mjs';
+
+// The bucket, once for the whole gate: the keys this run's upload got a 200 for. Null when
+// nothing was uploaded, and then every check is exactly what it was before the pictures left.
+const bucket = loadBucket();
 
 const LANGS = ['ar', 'en', 'tr', 'ru', 'fa', 'de', 'fr', 'es', 'ur'];
 const LANGSET = new Set(LANGS);
@@ -93,7 +98,10 @@ function checkLinks(dist) {
     const rel = decodeURIComponent(clean).replace(/^\/+/, '');
     if (!rel) return existsSync(join(dist, 'index.html'));
     const p = join(dist, rel);
-    return existsSync(p) || existsSync(join(p, 'index.html')) || existsSync(p + '.html');
+    if (existsSync(p) || existsSync(join(p, 'index.html')) || existsSync(p + '.html')) return true;
+    // A picture the deployment no longer holds is still a picture the visitor gets: the
+    // bucket answers it. See scripts/assetexists.mjs.
+    return assetExists('/' + rel, { dist, bucket });
   };
   const dead = new Map();
   let links = 0;
@@ -172,6 +180,7 @@ function checkLanguages(dist) {
     if (!rel) return existsSync(join(dist, 'index.html'));
     const f = join(dist, rel);
     if (existsSync(f) || existsSync(join(f, 'index.html')) || existsSync(f + '.html')) return true;
+    if (assetExists('/' + rel, { dist, bucket })) return true;
     const seg = clean.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
     if (LANGSET.has(seg[0])) seg.shift();
     const n = seg.length;

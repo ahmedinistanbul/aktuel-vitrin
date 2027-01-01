@@ -276,6 +276,15 @@ jobs:
       - name: Which pictures were stored
         run: node scripts/tests/pictureweight.test.mjs
 
+      # The gates that ask "can a visitor get this file?" ask one resolver, and it knows
+      # about the bucket the pictures moved to. Two gates failed in a row on pictures R2
+      # serves perfectly well: asset-gate on 843, visitor-gate on 3,178 dead links.
+      - name: One resolver for asset existence
+        run: |
+          node scripts/tests/assetexists.test.mjs
+          node scripts/tests/assetgate.test.mjs
+          node scripts/tests/visitorgate.test.mjs
+
       # A manifest that names a picture the cache does not hold names it for ever, and the
       # card that names it is a broken picture. 558 of them stopped the 1 Jan deploy.
       - name: Thumb manifest budget

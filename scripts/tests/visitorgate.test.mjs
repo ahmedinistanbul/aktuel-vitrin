@@ -33,4 +33,12 @@ check('a build log quoting a platform limit is not a hit', numberHits(logged).le
 const mixed = ['// 1.200 offers in a comment', 'const e = `1.200 offers`;'].join('\n');
 check('a comment does not hide the template under it', numberHits(mixed).length, 1);
 
+// The gate asks one resolver, and that resolver knows about the bucket. Without this, the
+// next run with the pictures in R2 fails on 3,178 dead links that are not dead.
+import { readFileSync } from 'node:fs';
+const src = readFileSync('scripts/visitorgate.mjs', 'utf8');
+check('the link check asks the shared resolver', /assetExists\('\/' \+ rel, \{ dist, bucket \}\)/.test(src), true);
+check('so does the language and sitemap check', /if \(assetExists\('\/' \+ rel, \{ dist, bucket \}\)\) return true;/.test(src), true);
+check('and the bucket is loaded once, from the keys file', /^const bucket = loadBucket\(\);$/m.test(src), true);
+
 console.log(`visitorgate: ${pass} checks passed`);

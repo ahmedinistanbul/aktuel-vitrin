@@ -11,6 +11,7 @@
 // made-up tree - a gate that has never been seen to fail is a gate nobody knows works.
 
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { assetExists, loadBucket } from './assetexists.mjs';
 
 const ASSET = /['"`](\/assets\/[A-Za-z0-9._/-]+\.(?:js|css|woff2|png|svg|jpg|webp))['"`]/g;
 const REF = /(?:src|href)="(\/assets\/[A-Za-z0-9._/-]+\.(?:js|css|woff2|png|svg|jpg|webp))(?:\?[^"]*)?"/g;
@@ -52,15 +53,28 @@ export function assetGate({ dist = 'dist', functions = 'functions', sampleSize =
   for (const p of sample) for (const m of readFileSync(p, 'utf8').matchAll(REF)) refs.add(m[1]);
   const missing = [];
   const fromBucket = [];
-  const held = bucket && bucket.keys instanceof Set ? bucket.keys : null;
-  const prefix = bucket && typeof bucket.prefix === 'string' ? bucket.prefix : '';
   const why = (p, reason) => {
-    if (existsSync(dist + p)) return null;
-    // The key shape is the one the uploader wrote: <prefix>/assets/<name>.
-    if (held && held.has(prefix + p)) { fromBucket.push(p); return null; }
+    if (assetExists(p, { dist, bucket, exists: existsSync })) {
+      if (!existsSync(dist + p)) fromBucket.push(p);
+      return null;
+    }
     return { path: p, why: reason };
   };
   for (const p of injected) { const m = why(p, 'injected by the middleware'); if (m) missing.push(m); }
   for (const p of refs) { const m = why(p, 'named by a built page'); if (m) missing.push(m); }
   return { injected: [...injected], refs: [...refs], missing, fromBucket, pagesChecked: sample.length, pagesTotal: pages.length };
+}
+
+const isMain = process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop());
+if (isMain) {
+  const dist = process.argv[2] || 'dist';
+  const bucket = loadBucket();
+  const r = assetGate({ dist, functions: 'functions', bucket });
+  const fromBucket = r.fromBucket ? r.fromBucket.length : 0;
+  if (r.missing.length) {
+    const named = r.missing.slice(0, 6).map((m) => `${m.path} (${m.why})`).join(', ');
+    console.error(`FAIL asset-gate: ${r.missing.length} asset(s) named on a page are neither in ${dist} nor in the bucket: ${named}`);
+    process.exit(1);
+  }
+  console.log(`ok   asset-gate: ${r.injected.length} injected and ${r.refs.length} referenced asset(s) resolve, ${fromBucket} from the bucket, checked across ${r.pagesChecked} of ${r.pagesTotal} page(s)`);
 }
