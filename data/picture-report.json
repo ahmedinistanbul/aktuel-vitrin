@@ -1,10 +1,10 @@
 {
-  "at": "2027-01-01T16:56:44.549Z",
-  "tried": 880,
-  "ok": 130,
+  "at": "2027-01-01T19:59:28.661Z",
+  "tried": 885,
+  "ok": 128,
   "failed": 40,
   "codes": {
-    "200": 130,
+    "200": 128,
     "403": 40
   },
   "degraded": [
@@ -149,12 +149,12 @@
     {
       "store": "karaca",
       "tried": 40,
-      "stored": 11,
-      "cached": 29,
+      "stored": 9,
+      "cached": 31,
       "local": 0,
       "none": 0,
       "failed": 0,
-      "bytes": 556899
+      "bytes": 431951
     },
     {
       "store": "rossmann",
@@ -224,7 +224,7 @@
       "local": 0,
       "none": 0,
       "failed": 0,
-      "bytes": 91278
+      "bytes": 93093
     },
     {
       "store": "bim",
@@ -237,20 +237,20 @@
       "bytes": 634053
     },
     {
-      "store": "happy",
-      "tried": 12,
+      "store": "flormar",
+      "tried": 15,
       "stored": 0,
-      "cached": 12,
+      "cached": 15,
       "local": 0,
       "none": 0,
       "failed": 0,
       "bytes": 0
     },
     {
-      "store": "flormar",
-      "tried": 10,
+      "store": "happy",
+      "tried": 12,
       "stored": 0,
-      "cached": 10,
+      "cached": 12,
       "local": 0,
       "none": 0,
       "failed": 0,
@@ -354,23 +354,23 @@
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-philips-sonicare-h-10x6gt",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/philips/thumb/153146-1_small.jpg",
-      "why": "HTTP 403"
-    },
-    {
       "id": "vatan-https-www-vatanbilgisayar-com-cellularline-orbit-1x3j9x",
       "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/cellularline/thumb/159600-1_small.jpg",
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-lenovo-gx40q17226--jvvhos",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lenovo/thumb/137777-1_small.jpg",
+      "id": "vatan-https-www-vatanbilgisayar-com-philips-sonicare-h-10x6gt",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/philips/thumb/153146-1_small.jpg",
       "why": "HTTP 403"
     },
     {
       "id": "vatan-https-www-vatanbilgisayar-com-pro-pen-2-standard-pz121e",
       "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/wacom/thumb/161139-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-lenovo-gx40q17226--jvvhos",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lenovo/thumb/137777-1_small.jpg",
       "why": "HTTP 403"
     },
     {
@@ -434,13 +434,13 @@
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-ugreen-30w-gan-hiz-qf8z1r",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/ugreen/thumb/153067-1_small.jpg",
+      "id": "vatan-vatan-https-www-vatanbilgisayar-com-tuncmatik-po-10yub5",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/tuncmatik/thumb/v2-85171_small.jpg",
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-vatan-https-www-vatanbilgisayar-com-tuncmatik-po-10yub5",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/tuncmatik/thumb/v2-85171_small.jpg",
+      "id": "vatan-https-www-vatanbilgisayar-com-ugreen-30w-gan-hiz-qf8z1r",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/ugreen/thumb/153067-1_small.jpg",
       "why": "HTTP 403"
     },
     {
