@@ -297,3 +297,8 @@
 {"at":"2027-01-01T01:01:23.692Z","key":"stale:watsons:2026-12-30","subject":"Oferta: watsons prices are stale (2026-12-30 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2027-01-01T01:01:23.768Z","key":"stale:teknosa:2026-12-30","subject":"Oferta: teknosa prices are stale (2026-12-30 (2 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2027-01-01T01:01:23.838Z","key":"stale:vatan:2026-12-29","subject":"Oferta: vatan prices are stale (2026-12-29 (3 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2027-01-01T01:04:52.461Z","key":"missing:bim:2027-01-01","subject":"Oferta: BİM has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2027-01-01T01:04:52.550Z","key":"missing:hakmar:2027-01-01","subject":"Oferta: Hakmar has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2027-01-01T01:04:52.621Z","key":"missing:watsons:2027-01-01","subject":"Oferta: watsons has no successful run today","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2027-01-01T01:04:52.691Z","key":"late:teknosa:2027-01-01","subject":"Oferta: teknosa read at 04:26 UTC, not ingested","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2027-01-01T01:04:52.771Z","key":"late:vatan:2027-01-01","subject":"Oferta: vatan read at 04:28 UTC, not ingested","to":"ahmedinistanbul@gmail.com","result":"sent"}
