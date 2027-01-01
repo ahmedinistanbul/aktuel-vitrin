@@ -10,7 +10,7 @@
 //
 // This pins the fix: the day comes from BUILD_DAY when the pipeline sets it, the same day
 // for every pass, and a malformed value falls back to today instead of building nothing.
-import { readFileSync, rmSync, mkdirSync, cpSync, symlinkSync, writeFileSync } from 'node:fs';
+import { readFileSync, rmSync, mkdirSync, cpSync, symlinkSync, writeFileSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -67,13 +67,24 @@ if (picked.length < 6) {
   console.error(`buildday: only ${picked.length} published offer(s) on 27 Dec to work with, the fixture needs six`);
   process.exit(1);
 }
-const setEnd = (i, end) => { picked[i] = { ...picked[i], valid: { ...(picked[i].valid || {}), end } }; };
-setEnd(0, '2026-12-20');
-setEnd(1, '2026-12-20');
-setEnd(2, '2026-12-27');
-setEnd(3, '2026-12-27');
-setEnd(4, '2026-12-27');
-for (let i = 5; i < picked.length; i++) setEnd(i, '2027-01-30');
+// The rule the build follows now, in three rows:
+//   a row the chain read BEFORE its end date, whose end has passed, is dropped;
+//   a row the chain read AFTER its end date is kept - the date is a data error, not an
+//   expiry, and dropping it would 404 an address the chain is still publishing;
+//   a row that ends later is in both builds.
+// The read date is set explicitly here. It has to be: a fixture that changes only valid.end
+// and leaves read_at alone is a fixture where every row was read after its end, and the
+// build keeps every one of them - which is correct, and which is what the 1 Jan pipeline
+// failure was actually showing.
+const setRow = (i, end, readAt) => { picked[i] = { ...picked[i], read_at: readAt, valid: { ...(picked[i].valid || {}), end } }; };
+setRow(0, '2026-12-20', '2026-12-15T09:00:00Z'); // read before it ended, ended before both days
+setRow(1, '2026-12-20', '2026-12-15T09:00:00Z');
+setRow(2, '2026-12-27', '2026-12-20T09:00:00Z'); // read before it ended, ends on the first day
+setRow(3, '2026-12-27', '2026-12-20T09:00:00Z');
+setRow(4, '2026-12-27', '2026-12-20T09:00:00Z');
+setRow(5, '2026-12-27', '2026-12-30T09:00:00Z'); // read AFTER it ended: kept by the rule
+setRow(6, '2026-12-27', '2026-12-30T09:00:00Z');
+for (let i = 7; i < picked.length; i++) setRow(i, '2027-01-30', '2026-12-20T09:00:00Z');
 const byId = new Map(picked.map((o) => [o.id, o]));
 const rewritten = all.map((o) => byId.get(o.id) || o);
 writeFileSync(join(tmp, 'data', 'offers.json'), JSON.stringify(cat.offers ? { ...cat, offers: rewritten } : rewritten));
@@ -91,17 +102,31 @@ ok(d28.status === 0, 'the 28 Dec build exits 0: ' + d28.err.split('\n').slice(-2
 const day28 = idsOf();
 ok(d27.offers !== null && d28.offers !== null, 'both builds reported their offer count');
 
-const endingOn27 = picked.filter((o) => o.valid.end === '2026-12-27');
-const endingOn20 = picked.filter((o) => o.valid.end === '2026-12-20');
-const endingLater = picked.filter((o) => o.valid.end > '2026-12-28');
-ok(endingOn27.length >= 1, 'the fixture has at least one offer ending on the build day');
-for (const o of endingOn27) ok(day27.has(o.id), `${o.id} ends on 27 Dec and is in the 27 Dec build`);
-for (const o of endingOn27) ok(!day28.has(o.id), `${o.id} ended on 27 Dec and is out of the 28 Dec build`);
-for (const o of endingOn20) ok(!day27.has(o.id) && !day28.has(o.id), `${o.id} ended before both days and is in neither`);
-for (const o of endingLater) ok(day27.has(o.id) && day28.has(o.id), `${o.id} ends later and is in both`);
-// And the count moves by exactly the offers the day took, whatever that number is.
-ok(d27.offers - d28.offers === endingOn27.filter((o) => day27.has(o.id)).length,
-  `the day decides the count: 27 Dec kept ${d27.offers}, 28 Dec kept ${d28.offers}, ${endingOn27.length} offer(s) ended on the 27th`);
+const endedBeforeBoth = picked.filter((o) => o.valid.end === '2026-12-20');
+const endsOnFirst = picked.filter((o) => o.valid.end === '2026-12-27' && o.read_at < '2026-12-27');
+const readAfterEnd = picked.filter((o) => o.valid.end === '2026-12-27' && o.read_at > '2026-12-27');
+const endsLater = picked.filter((o) => o.valid.end > '2026-12-28');
+ok(endsOnFirst.length >= 1, 'the fixture has at least one offer that ends on the first day and was read before it ended');
+ok(readAfterEnd.length >= 1, 'the fixture has at least one offer that was read after it ended');
+
+for (const o of endedBeforeBoth) {
+  ok(!day27.has(o.id) && !day28.has(o.id), `${o.id} ended before both days and was read before it ended: in neither build`);
+  const page = join(tmp, 'dist', 'tr', 'offer', o.id, 'index.html');
+  ok(!existsSync(page), `${o.id} is dropped, so no page is written for it (a page would be a price the chain no longer publishes)`);
+}
+for (const o of endsOnFirst) {
+  ok(day27.has(o.id), `${o.id} ends on 27 Dec and is in the 27 Dec build`);
+  ok(!day28.has(o.id), `${o.id} ended on 27 Dec and is out of the 28 Dec build`);
+  ok(!existsSync(join(tmp, 'dist', 'tr', 'offer', o.id, 'index.html')), `${o.id} is out of the 28 Dec build and has no page in it`);
+}
+for (const o of readAfterEnd) {
+  ok(day27.has(o.id) && day28.has(o.id), `${o.id} was read after it ended, so it stays in both builds`);
+  ok(existsSync(join(tmp, 'dist', 'tr', 'offer', o.id, 'index.html')), `${o.id} stays, and its page is written`);
+}
+for (const o of endsLater) ok(day27.has(o.id) && day28.has(o.id), `${o.id} ends later and is in both`);
+// The count moves by exactly the offers the day took, whatever that number is.
+ok(d27.offers - d28.offers === endsOnFirst.filter((o) => day27.has(o.id)).length,
+  `the day decides the count: 27 Dec kept ${d27.offers}, 28 Dec kept ${d28.offers}, ${endsOnFirst.length} offer(s) ended on the 27th and were read before it`);
 
 // A BUILD_DAY that is not a date must not silently build an empty site: it says so and
 // builds today, which is what the build would have got without the variable at all.
