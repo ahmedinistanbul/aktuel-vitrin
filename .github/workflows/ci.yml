@@ -255,6 +255,12 @@ jobs:
       - name: The run's own day
         run: node scripts/tests/builddayonce.test.mjs
 
+      # The day a build is given decides which offers it drops. This test cost the pipeline a
+      # run on 1 Jan and nothing here ran it, so the only place it could fail was a dispatch.
+      # It builds one language three times, before the long build below, so it fails fast.
+      - name: The day decides what a build drops
+        run: node scripts/tests/buildday.test.mjs
+
       # The three time limits a run lives inside only work as a set: a pass may not start
       # unless it fits, the step must die before the job so the `if: always()` steps still
       # run, and the module's numbers must be the workflow's numbers.
