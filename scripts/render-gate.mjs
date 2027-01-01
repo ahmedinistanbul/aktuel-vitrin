@@ -177,7 +177,14 @@ export function htmlFiles(dir) {
 // So the gate asks the question of the built HTML: for each store page, is this chain's
 // newest price older than today and was it due today? If yes the page must carry the bar,
 // and if no it must not. The date comes from the same data the build read.
-export function scanStaleBars(dir, { offersPath = 'data/offers.json', chainsPath = 'data/chains.json' } = {}) {
+// The catalogue the pages were built FROM, not the one on disk before the build dropped
+// what it would not publish: dist/data/offers.json is what the build wrote and what the
+// offer pages, the API and the counts were all made from. data/offers.json still holds a
+// chain whose rows the pipeline refused (tarimkredi, 31 Dec: skipped, and its 331 rows
+// dropped past the chain's age limit), so a gate that read it expected a price bar on a page
+// the build had correctly turned into the blocked page. Falls back to the pre-build file only
+// when there is no built catalogue to read.
+export function scanStaleBars(dir, { offersPath = 'dist/data/offers.json', chainsPath = 'data/chains.json' } = {}) {
   const findings = [];
   let data;
   let chains;
@@ -185,7 +192,8 @@ export function scanStaleBars(dir, { offersPath = 'data/offers.json', chainsPath
     data = JSON.parse(readFileSync(offersPath, 'utf8'));
     chains = JSON.parse(readFileSync(chainsPath, 'utf8'));
   } catch (e) {
-    return { checked: 0, findings, skipped: String((e && e.message) || e) };
+    try { data = JSON.parse(readFileSync('data/offers.json', 'utf8')); chains = JSON.parse(readFileSync(chainsPath, 'utf8')); }
+    catch (e2) { return { checked: 0, findings, skipped: String((e2 && e2.message) || e2) }; }
   }
   // The same drop the build makes before it writes a page. data/offers.json on disk is the
   // catalogue BEFORE the build removes what has ended, so a chain whose rows all ended on

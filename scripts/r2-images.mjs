@@ -31,8 +31,12 @@ const BUCKET = flag('bucket', process.env.R2_BUCKET || '');
 const PREFIX = String(flag('prefix', process.env.R2_PREFIX || 'oferta')).replace(/^\/+|\/+$/g, '');
 const ROOT = flag('root', 'dist/assets');
 const ACCOUNT = process.env.CLOUDFLARE_ACCOUNT_ID || '';
-const KEY_ID = process.env.R2_ACCESS_KEY_ID || '';
-const SECRET = process.env.R2_SECRET_ACCESS_KEY || '';
+// Trimmed: a secret pasted into a repository secret keeps whatever whitespace came with it,
+// and one trailing newline is the difference between a signature R2 accepts and
+// SignatureDoesNotMatch on every request. The 31 Dec run got exactly that answer from the
+// bucket, so the whitespace is removed before it is signed with, not after.
+const KEY_ID = String(process.env.R2_ACCESS_KEY_ID || '').trim();
+const SECRET = String(process.env.R2_SECRET_ACCESS_KEY || '').trim();
 const MANIFEST = flag('manifest', 'data/r2-manifest.json');
 
 const PICTURE_DIRS = ['thumbs', 'vatan', 'kim', 'hakmarexpress', 'onurmarket', 'metro'];
@@ -133,7 +137,11 @@ if (args.includes('--check')) {
     process.exit(2);
   }
   const r = await checkBucket();
-  console.log(r.ok ? `r2-check: bucket=${BUCKET} put/head/delete ok (${r.bytes} bytes at ${r.key})` : `r2-check: bucket=${BUCKET} failed at ${r.step} (status ${r.status}) ${r.why || ''}`);
+  // The lengths, never the values: a key id is 32 characters and a secret is 64, so a
+  // truncated paste or a stray newline is visible here without the credential ever being
+  // printed. SignatureDoesNotMatch on every request is what a wrong secret looks like.
+  const shape = `key_id=${KEY_ID.length} chars, secret=${SECRET.length} chars`;
+  console.log(r.ok ? `r2-check: bucket=${BUCKET} put/head/delete ok (${r.bytes} bytes at ${r.key}; ${shape})` : `r2-check: bucket=${BUCKET} failed at ${r.step} (status ${r.status}; ${shape}) ${r.why || ''}`);
   process.exit(r.ok ? 0 : 1);
 }
 
