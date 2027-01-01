@@ -17,6 +17,7 @@ import { imageGuard } from './pictures.mjs';
 import { changedUrls, submitWithRetry, INDEXNOW_KEY } from './indexnow.mjs';
 import { assetGate } from './assetgate.mjs';
 import { distGate } from './distgate.mjs';
+import { SIZE_LIMIT, filesBySize, overLimit, mib } from './sizegate.mjs';
 import { copyStaticAssets } from './staticassets.mjs';
 import { chainDrift, isChainOff } from './chaininvariant.mjs';
 import { gunzipSync } from 'node:zlib';
@@ -1697,6 +1698,26 @@ await step('invariant', () => {
   }
   return `${published.length} offers, ${Object.keys(built).length} chains, build and state agree`;
 });
+// Cloudflare Pages refuses a single file over 25 MiB, and it refuses it at the deploy,
+// after the whole build: on 1 Jan run 53190511345 built for 45 minutes and died on
+// dist/data/shard-rows.json at 31.9 MiB - a build intermediate no visitor asks for. The
+// file count had already passed, because a count is not a size. This reads every byte
+// that would be uploaded and names every file over the line at once, so a run never goes
+// red twice for two files it could have seen together; it prints the largest files on
+// every run, so the headroom is visible before a build grows into it.
+await step('size-gate', () => {
+  if (NO_DEPLOY || DRY) return 'skipped';
+  if (!existsSync('dist')) return 'skipped (no dist)';
+  const files = filesBySize('dist');
+  if (!files.length) return 'skipped (dist is empty)';
+  console.log('largest files in dist:\n' + files.slice(0, 6).map((f) => `  ${mib(f.size)} ${f.path}`).join('\n'));
+  const over = files.filter((f) => f.size > SIZE_LIMIT);
+  if (over.length) {
+    throw new Error(`${over.length} file(s) would be refused by Cloudflare Pages (25 MiB a file, line here ${SIZE_LIMIT / 1048576} MiB): ${over.map((f) => `${f.path} = ${mib(f.size)}`).join(', ')}. Nothing was deployed. A file no visitor asks for does not belong in dist; one they do is served compressed.`);
+  }
+  return `${files.length} files, largest ${mib(files[0].size)} ${files[0].path}, line ${SIZE_LIMIT / 1048576} MiB`;
+});
+
 // The deploy is the last thing that can fail the site, so it is the last thing that
 // runs before the checks that only describe it. Every assertion that can be made
 // against the build (state, invariant, sitemap, robots, css) has already passed.

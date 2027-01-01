@@ -508,6 +508,12 @@ jobs:
       - name: Farmasi read tests
         run: node scripts/tests/farmasi.test.mjs
 
+      # A deployment file over Cloudflare's limit is refused at the deploy, after the whole
+      # build: run 53190511345 died on one 31.9 MiB build intermediate. The gate reads every
+      # file in the tree and names all of them at once; this proves the rule it applies.
+      - name: Size gate tests
+        run: node scripts/tests/sizegate.test.mjs
+
       # The Pages Functions bundle carries only functions/. An import that reaches
       # outside it resolves in Node and fails at deploy time, which is how the card-price
       # page shipped a red build: "Could not resolve ../site/cardprice.js".
