@@ -25,27 +25,14 @@ check('the scheduled step pins the commit it resolved',
   yml.includes('echo "BUILD_SHA=$AFTER" >> "$GITHUB_ENV"'), true);
 check('the guard reads the pin, and falls back to main when there is none',
   yml.includes('WANT="${BUILD_SHA:-$MAIN_SHA}"'), true);
-check('and compares against that, not against a freshly fetched main',
-  yml.includes('if [ "$HEAD_SHA" != "$WANT" ]; then'), true);
+check('and the rule it is compared by is scripts/buildguard.sh',
+  yml.includes('bash scripts/buildguard.sh "$HEAD_SHA" "$WANT" "$MAIN_SHA"'), true);
 
-// The decision itself, run as the shell it is. The pin is what makes a scheduled run
-// survive main moving; without it the same inputs fail, which is the behaviour that cost
-// a day of reads.
-const decide = (env) => {
-  const script = 'WANT="${BUILD_SHA:-$MAIN_SHA}"; [ "$HEAD_SHA" = "$WANT" ]';
-  try {
-    execFileSync('bash', ['-c', script], { env: { PATH: process.env.PATH, ...env }, stdio: 'pipe' });
-    return 0;
-  } catch (e) { return e.status; }
-};
-
-check('a scheduled run whose main moved after the reset still builds',
-  decide({ BUILD_SHA: 'aaa', HEAD_SHA: 'aaa', MAIN_SHA: 'bbb' }), 0);
-check('a dispatched run on a commit that is not main is still refused',
-  decide({ HEAD_SHA: 'aaa', MAIN_SHA: 'bbb' }), 1);
-check('a dispatched run on main builds',
-  decide({ HEAD_SHA: 'aaa', MAIN_SHA: 'aaa' }), 0);
-check('a scheduled run whose worktree is not the commit it pinned is refused',
-  decide({ BUILD_SHA: 'aaa', HEAD_SHA: 'ccc', MAIN_SHA: 'aaa' }), 1);
-
+// The decision itself is proved in scripts/tests/buildguard.test.mjs, in a real git
+// repository, because ancestry is a question only git can answer: the synthetic SHAs this
+// file used to compare were never ancestors of anything, so they could not tell a run that
+// was ahead of its pin from one that was on a branch that was never main.
+//
+// What this file owns is the pin: a scheduled run decides what to build from the commit it
+// resolved (BUILD_SHA), not from a main it fetches again a second later.
 console.log(`main lock: ${pass} checks passed`);
