@@ -22,6 +22,7 @@ import { readdirSync, rmSync, writeFileSync, existsSync, statSync } from 'node:f
 import { join, relative } from 'node:path';
 import { distGate } from './distgate.mjs';
 import { assetGate } from './assetgate.mjs';
+import { SIZE_LIMIT, filesBySize, mib } from './sizegate.mjs';
 import { loadBucket, KEYS_FILE } from './assetexists.mjs';
 import { copyStaticAssets } from './staticassets.mjs';
 
@@ -81,6 +82,20 @@ const bucket = loadBucket();
 const gate = (name, fn) => {
   try { say(true, name, fn()); } catch (e) { say(false, name, String((e && e.message) || e)); }
 };
+
+// The deploy's size gate, here: Cloudflare Pages refuses a file over 25 MiB and it refuses
+// it at the deploy, so the run that discovers it has already built for an hour - which is
+// how run 53190511345 died on a 31.9 MiB build intermediate. Run against the tree the
+// deploy would upload (after the picture step), the same line the pipeline applies.
+gate('size-gate', () => {
+  const files = filesBySize(DIST);
+  if (!files.length) throw new Error(`no files in ${DIST} to measure`);
+  const over = files.filter((f) => f.size > SIZE_LIMIT);
+  if (over.length) {
+    throw new Error(`${over.length} file(s) over the ${SIZE_LIMIT / 1048576} MiB line Cloudflare Pages refuses at 25: ${over.map((f) => `${f.path} = ${mib(f.size)}`).join(', ')}. A file no visitor asks for does not belong in ${DIST}; one they do is served compressed.`);
+  }
+  return `${files.length} file(s), largest ${mib(files[0].size)} ${files[0].path}, line ${SIZE_LIMIT / 1048576} MiB`;
+});
 
 gate('dist-gate', () => distGate({ dist: DIST }));
 gate('asset-gate', () => {
