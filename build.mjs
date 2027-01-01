@@ -4138,6 +4138,16 @@ for (const c of CATALOG) routes.push(c);
 // page budget, the sitemap and the cache's scope table all read this list; a run that
 // only wants its shape should not have to render it, and a reviewer asking "how many
 // pages of each kind" should get the answer from the build rather than from a grep.
+// COMPARE_DUMP=1 writes the cross-shop groups this build would make pages of, one row
+// per group with the shops in it, and exits. A store's newsletter re-renders the groups
+// its own rows are in, so this is the number that decides how much of the site one
+// chain's read has to touch.
+if (process.env.COMPARE_DUMP) {
+  const rows = [...COMPARE_BY_SLUG.values()].map((g) => ({ slug: g.slug, stores: [...g.stores].sort(), offers: g.offers.length }));
+  writeFileSync('compare-groups.json', JSON.stringify(rows));
+  console.log(`compare groups: ${rows.length} (${rows.filter((r) => r.stores.length > 1).length} with two shops or more)`);
+  process.exit(0);
+}
 if (process.env.ROUTES) {
   const perLang = {};
   for (const lang of LANGS) {
