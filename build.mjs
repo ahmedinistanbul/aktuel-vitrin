@@ -54,6 +54,7 @@ const AVCARD = globalThis.AVCARD;
 import { mergeShadowed } from './scripts/aliasmerge.mjs';
 import { resolveSynonyms } from './scripts/synonyms.mjs';
 import { blockedChains } from './scripts/blocked.mjs';
+import { PageCache, codeFingerprint, configFingerprint, rowDigests, rowsFingerprint } from './scripts/pagecache.mjs';
 import { isEmptyStorePage, storeEmptyLine } from './scripts/storeempty.mjs';
 
 // A glyph the fonts do not carry is invisible until a shopper reads a word in a
@@ -3719,14 +3720,14 @@ ${NAV_TOGGLE(lang)}</div></header>`}
     ${topCats.map((c) => `<div class="chk" role="checkbox" aria-checked="false" data-f-cat="${esc(c.slug)}"><span class="chk__box"></span><a class="chk__link" href="${esc(pathFor({ kind: 'cat', slug: c.slug }, lang))}">${esc(c[lang])}</a><span class="chk__n num">${countTR(catCounts[c.slug])}</span></div>`).join('')}` : `
     <div class="rail__h">${esc(t.stores)} <span>${countTR(ACTIVE_STORES().length)}</span></div>
     <div class="chk" role="checkbox" aria-checked="true" data-f-store=""><span class="chk__box"></span>${esc(t.allOffers)}<span class="chk__n num">${countTR(data.offers.length)}</span></div>
-    ${ACTIVE_STORES().map((st) => `<div class="chk" role="checkbox" aria-checked="false" data-f-store="${esc(st.id)}"><span class="chk__box"></span>${esc(st.name)}<span class="chk__n num">${countTR(data.offers.filter((o) => o.store === st.id).length)}</span></div>`).join('')}
+    ${ACTIVE_STORES().map((st) => `<div class="chk" role="checkbox" aria-checked="false" data-f-store="${esc(st.id)}"><span class="chk__box"></span>${esc(st.name)}<span class="chk__n num">${countTR(STORE_COUNT.get(st.id) || 0)}</span></div>`).join('')}
     <div class="rail__block" id="cats">
       <div class="rail__h">${esc(t.categories)} <span>${countTR(topCats.length)}</span></div>
       ${topCats.map((c) => `<div class="chk" role="checkbox" aria-checked="false" data-f-cat="${esc(c.slug)}"><span class="chk__box"></span><a class="chk__link" href="${esc(pathFor({ kind: 'cat', slug: c.slug }, lang))}">${esc(c[lang])}</a><span class="chk__n num">${countTR(catCounts[c.slug])}</span></div>`).join('')}
     </div>`}
     ${TOP_ONLY.includes(lang) ? '' : `<div class="rail__block">
       <div class="rail__h">${esc(DISC_T[lang] || DISC_T.en)}</div>
-      ${[30, 40, 50].map((b) => `<a class="rail__link" href="${esc(dealsRailHref(lang, b))}">${esc(lang === 'ar' ? `\u2066${b}%\u2069+` : lang === 'de' ? `ab ${b} %` : lang === 'fr' ? `dès ${b} %` : lang === 'es' ? `${b}%+` : lang === 'ur' ? `\u2066${b}%\u2069+` : lang === 'fa' ? `\u2066${b}%\u2069+` : `%${b}+`)}<span class="num">${countTR(data.offers.filter((o) => Number(o.discount_pct) >= b).length)}</span></a>`).join('')}
+      ${[30, 40, 50].map((b) => `<a class="rail__link" href="${esc(dealsRailHref(lang, b))}">${esc(lang === 'ar' ? `\u2066${b}%\u2069+` : lang === 'de' ? `ab ${b} %` : lang === 'fr' ? `dès ${b} %` : lang === 'es' ? `${b}%+` : lang === 'ur' ? `\u2066${b}%\u2069+` : lang === 'fa' ? `\u2066${b}%\u2069+` : `%${b}+`)}<span class="num">${countTR(BAND_COUNT.get(b) || 0)}</span></a>`).join('')}
     </div>`}
     <div class="rubi">
       <div class="rubi__t"><span class="rubi__av"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span>${esc(t.rubiStrip)}</div>
@@ -6180,7 +6181,50 @@ const storeTitle = (lang, s, count) => (MAKER.has(s.id)
   ? (MAKER_STORE[lang] || MAKER_STORE.en).title(s.name, count)
   : (STORE_CAT[lang] || STORE_CAT.en).title(s.name, count));
 
-let pages = 0;
+// A page's filter rail printed the same thirty numbers on every page: one full pass
+// over the catalogue per store, per page. On a 29,000-row catalogue and 4,000 pages
+// that is a hundred million comparisons to print thirty integers that did not change
+// between them. The values are the same values, computed once.
+const STORE_COUNT = new Map(ACTIVE_STORES().map((s) => [s.id, data.offers.reduce((n, o) => n + (o.store === s.id ? 1 : 0), 0)]));
+const BAND_COUNT = new Map([30, 40, 50].map((b) => [b, data.offers.reduce((n, o) => n + (Number(o.discount_pct) >= b ? 1 : 0), 0)]));
+// ---- page cache ----
+// Which pages this build has to render. scripts/pagecache.mjs owns the rules; this is
+// what the renderer tells it about each page.
+const CACHE_CODE = codeFingerprint();
+const CACHE_CONFIG = configFingerprint();
+const PAGECACHE = new PageCache({ code: CACHE_CODE.hash, config: CACHE_CONFIG, enabled: process.env.PAGE_CACHE !== '0' }).open();
+const ROW_DIGEST = rowDigests(data.offers);
+// A row's card says when its own store was last read, and whether that read is old.
+// Those two values are per store, so a page's key carries them for the stores it shows
+// and not for the ones it does not.
+const STORE_STAMP = new Map(ACTIVE_STORES().map((s) => {
+  const f = FRESH.find((x) => x.store === s.id) || {};
+  return [s.id, (f.stale ? '1' : '0') + '|' + String(lastReadAtOf(s.id) || '')];
+}));
+// Values every page of the site prints and no row carries: the day the catalogue says
+// it was read, the day this build treats as today, the week it covers, the shops that
+// exist. They move once a day, not once a store, so they do not defeat reuse.
+const DAY_FP = [istDayOf(data.generated_at) || '', TODAY, WEEK_END || '', data.week_label || '', ACTIVE_STORES().map((s) => s.id).join(',')].join('|');
+// Counts of the whole catalogue, which the filter rail prints beside every store name.
+const COUNTS_FP = [data.offers.length, [...STORE_COUNT].map(([k, v]) => k + ':' + v).join(','), [...BAND_COUNT].map(([k, v]) => k + ':' + v).join(',')].join('|');
+// A page that lists the whole catalogue, or counts it, is a page of the catalogue and
+// not of one shop: it is rendered every build. They are fifteen pages, and a wrong copy
+// of one is the home page.
+const WHOLE_CATALOGUE_KINDS = new Set(['home', 'stores', 'aktuel', 'cheapest', 'calendar', 'list', 'searchIndex', 'monthly', 'best', 'drops', 'baskets', 'catHub', 'compareHub', 'search', 'deals']);
+const UPDATED_LABEL = {};
+const cacheTokens = (lang) => {
+  if (!UPDATED_LABEL[lang]) UPDATED_LABEL[lang] = updatedLabel(lang);
+  return { pageVersion: PAGE_V, buildStamp: BUILT_AT, updatedLabel: UPDATED_LABEL[lang] };
+};
+const cacheExtra = (route, offers) => {
+  if (WHOLE_CATALOGUE_KINDS.has(route.kind)) return DAY_FP + '|' + COUNTS_FP + '|whole|' + BUILT_AT;
+  const stores = [...new Set(offers.map((o) => o.store).filter(Boolean))].sort();
+  let extra = DAY_FP + '|' + stores.map((st) => st + '=' + (STORE_STAMP.get(st) || '')).join(',');
+  // The store pages and the listing pages carry the rail that counts every shop.
+  if (['store', 'cat', 'page'].includes(route.kind)) extra += '|counts|' + COUNTS_FP;
+  return extra;
+};
+let pages = 0, reused = 0;
 for (const lang of LANGS) {
   const t = T[lang];
   // Every count on a page is written in that page's language from here on.
@@ -6201,6 +6245,21 @@ for (const lang of LANGS) {
     // per brand and per band in five more languages is 1,381 files a language and that
     // does not fit.
     const offers = route.kind === 'search' ? offersFor(route, lang) : sortOffers(offersFor(route));
+    // A page whose rows, store stamps and day are the ones it was rendered from is
+    // copied rather than rendered. Nothing below this line can change a page that the
+    // key above already covers; a key that misses one input is a stale page, so the
+    // inputs are named here and nowhere else.
+    const pagePath = pathFor(route, lang);
+    const pageKey = PAGECACHE.key({ lang, routeId: pagePath, rows: rowsFingerprint(offers, ROW_DIGEST), extra: cacheExtra(route, offers) });
+    const cached = PAGECACHE.take(pageKey, cacheTokens(lang));
+    if (cached !== null) {
+      const cdir = 'dist' + pagePath;
+      mkdirSync(cdir, { recursive: true });
+      writeFileSync(cdir + 'index.html', cached);
+      pages++; reused++;
+      if (pages % 5000 === 0) console.log(`pages: ${pages} written, ${Math.round((Date.now() - PHASE0) / 1000)}s`);
+      continue;
+    }
     let h1 = t.h1, lead = t.lead, title, desc, scope = 'all', body;
     if (route.kind === 'store' && route.blocked) {
       const b = BLOCKED.find((x) => x.id === route.store) || { name: route.store, read: null, stated: null };
@@ -6575,12 +6634,19 @@ for (const lang of LANGS) {
     const dir = 'dist' + pathFor(route, lang);
     mkdirSync(dir, { recursive: true });
     checkInlineScripts(html, dir + 'index.html');
+    PAGECACHE.put(pageKey, html, cacheTokens(lang));
     writeFileSync(dir + 'index.html', html);
     pages++;
     // The page phase writes every language tree and prints nothing until it ends. A
     // line every 5,000 pages costs nothing and tells a killed run how far it got.
     if (pages % 5000 === 0) console.log(`pages: ${pages} written, ${Math.round((Date.now() - PHASE0) / 1000)}s`);
   }
+}
+PAGECACHE.save();
+console.log(PAGECACHE.report() + (reused ? ` of ${pages}` : ''));
+if (process.env.PAGE_CACHE_PRUNE !== '0') {
+  const pruned = PAGECACHE.prune();
+  if (pruned) console.log(`page cache: ${pruned} file(s) no longer named by this build were pruned`);
 }
 phase('pages');
 
