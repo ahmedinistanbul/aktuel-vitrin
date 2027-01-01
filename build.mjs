@@ -6696,15 +6696,22 @@ const shardRows = enrichOfferRows(data.offers, { history: PRICE_FILES, today: PR
   }
   console.log(`similar: ${typed} of ${shardRows.rows.length} rows carry a product type, ${unpictured} row(s) lose a substituted picture`);
 }
-writeFileSync('dist/data/shard-rows.json', JSON.stringify(shardRows.rows));
+// The rows the shards and the related blocks are computed from are a build intermediate:
+// shards.mjs and relblocks.mjs read them once, here, and no visitor ever asks for the file.
+// It used to be written into dist, which is the tree that gets uploaded - 31.9 MiB of it,
+// and Cloudflare Pages refused the deploy on that one file after a 45-minute build
+// (run 53190511345, 1 Jan). A file nothing serves is not written into the deployment.
+const SHARD_ROWS = '.build/shard-rows.json';
+mkdirSync('.build', { recursive: true });
+writeFileSync(SHARD_ROWS, JSON.stringify(shardRows.rows));
 console.log(`offer extras: ${shardRows.withHist} rows with price history, ${shardRows.withAlt} with a cheaper alternative`);
-execFileSync('node', ['scripts/shards.mjs', 'dist/data/shards', 'dist/data/shard-rows.json'], { stdio: 'inherit' });
+execFileSync('node', ['scripts/shards.mjs', 'dist/data/shards', SHARD_ROWS], { stdio: 'inherit' });
 // The two blocks under an offer page, selected once from the whole catalogue: the edge
 // renders from one shard, and a strip chosen inside one shard found something for 83.5%
 // of offers and nothing for the rest. Written in the pass that builds the offer pages,
 // because the file is per shard and does not depend on the language.
 if (ONLY.includes('ar')) {
-  execFileSync('node', ['scripts/relblocks.mjs', 'dist/data/rel', 'dist/data/shards', 'dist/data/shard-rows.json'], { stdio: 'inherit' });
+  execFileSync('node', ['scripts/relblocks.mjs', 'dist/data/rel', 'dist/data/shards', SHARD_ROWS], { stdio: 'inherit' });
 }
 // The words on an offer page, written beside the shards instead of inside them: a shard
 // is cut to 120 KB so a Function can parse one per request, and half a kilobyte of prose

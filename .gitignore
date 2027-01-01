@@ -1,6 +1,8 @@
 node_modules/
 .css-deps/
 dist/
+# build intermediates: written and read inside one build, never uploaded, never committed
+.build/
 .tessdata/
 .cf_token
 .run_key

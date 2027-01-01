@@ -83,7 +83,7 @@ const card = (x, withPrice) => (withPrice
 if (import.meta.url === `file://${process.argv[1]}`) {
   const OUT = process.argv[2] || 'dist/data/rel';
   const SHARD_DIR = process.argv[3] || 'dist/data/shards';
-  const ROWS = process.argv[4] || 'dist/data/shard-rows.json';
+  const ROWS = process.argv[4] || '.build/shard-rows.json';
   if (!existsSync(`${SHARD_DIR}/index.json`)) { console.error('relblocks: no shard set - nothing to write'); process.exit(2); }
   const index = JSON.parse(readFileSync(`${SHARD_DIR}/index.json`, 'utf8'));
   const src = JSON.parse(readFileSync(ROWS, 'utf8'));
