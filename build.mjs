@@ -7,6 +7,7 @@ import vm from 'node:vm';
 import { buildThumbs } from './scripts/thumbs.mjs';
 import { heavyFirst, HEAVY_BYTES } from './scripts/pictures.mjs';
 import { pruneManifest } from './scripts/thumbbudget.mjs';
+import { writeOffersIn } from './scripts/offerfile.mjs';
 import { keyFile } from './scripts/indexnow.mjs';
 import { matchAll, sameProduct } from './pipeline/match.mjs';
 import { plannedBaseFiles, IMAGE_CAP, FILE_CAP } from './scripts/budget.mjs';
@@ -6585,7 +6586,13 @@ for (const lang of LANGS) {
 phase('pages');
 
 // data + robots + sitemap
-writeFileSync('dist/data/offers.json', JSON.stringify(data));
+// The catalogue the gates read back. Over 25 MiB Pages refuses the deployment (27.1 MiB on
+// 1 Jan), so the file is written gzipped when it has to be, and scripts/offerfile.mjs is how
+// everything reads it back.
+{
+  const w = writeOffersIn('dist', data);
+  console.log(`offers file: ${w.path} (${(w.bytes / 1048576).toFixed(1)} MB${w.gz ? ', gzipped to stay under the 25 MiB a Pages file may be' : ''})`);
+}
 // Named so the threshold and the count cannot be confused: on 30 Dec the deploy record
 // carried `unit_absurd: 1000` and it was read as a thousand absurd rows, when 1000 is the
 // multiplier. Every number says what it measures.

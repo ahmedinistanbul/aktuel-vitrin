@@ -1618,7 +1618,7 @@ await step('asset-gate', () => {
 // owns the rules and exits non-zero on any of them; this step refuses to deploy on that,
 // and prints what it caught so the run log carries the evidence rather than a bare exit.
 await step('visitor-gate', () => {
-  if (!existsSync('dist/data/offers.json')) return 'skipped (no dist to check)';
+  if (!existsSync('dist/data/offers.json') && !existsSync('dist/data/offers.json.gz')) return 'skipped (no dist to check)';
   const r = spawnSync('node', ['scripts/visitorgate.mjs', 'dist'], { encoding: 'utf8', ...BIG });
   const lines = String(r.stdout || '').trim().split('\n').filter((l) => /^(FAIL|ok |visitor gate)/.test(l));
   if (r.status !== 0) {

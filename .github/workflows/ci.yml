@@ -296,6 +296,11 @@ jobs:
       - name: A paused chain is in neither side
         run: node scripts/tests/chaininvariant.test.mjs
 
+      # Pages refuses a file over 25 MiB, and the catalogue passed it on 1 Jan. It is written
+      # gzipped when it has to be, and every gate reads it through one module.
+      - name: The catalogue file the gates read
+        run: node scripts/tests/offerfile.test.mjs
+
       # A manifest that names a picture the cache does not hold names it for ever, and the
       # card that names it is a broken picture. 558 of them stopped the 1 Jan deploy.
       - name: Thumb manifest budget

@@ -18,6 +18,7 @@
 // checked as well.
 //
 // Run: node scripts/render-gate.mjs [dist]
+import { readOffersIn } from './offerfile.mjs';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { storeBar } from './storebar.mjs';
@@ -189,7 +190,10 @@ export function scanStaleBars(dir, { offersPath = 'dist/data/offers.json', chain
   let data;
   let chains;
   try {
-    data = JSON.parse(readFileSync(offersPath, 'utf8'));
+    // The built catalogue, plain or gzipped: over 25 MiB Pages refuses the file, so a build
+    // that large writes dist/data/offers.json.gz and every reader goes through offerfile.
+    data = offersPath === 'dist/data/offers.json' ? readOffersIn('dist') : JSON.parse(readFileSync(offersPath, 'utf8'));
+    if (!data) throw new Error('no built catalogue');
     chains = JSON.parse(readFileSync(chainsPath, 'utf8'));
   } catch (e) {
     try { data = JSON.parse(readFileSync('data/offers.json', 'utf8')); chains = JSON.parse(readFileSync(chainsPath, 'utf8')); }

@@ -4,6 +4,7 @@
 // run runs: a gate that only exists inside a 90-minute workflow is a gate you meet once per
 // dispatch, and the last four dispatches each met a different one.
 import { readFileSync, existsSync } from 'node:fs';
+import { readOffersIn } from './offerfile.mjs';
 
 const sitemapLocs = (body) => (body.match(/<loc>/g) || []).length;
 const sitemapChildren = (body) => [...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
@@ -41,7 +42,7 @@ export function distGate({ dist = 'dist' } = {}) {
   // site publishes. It drifted once and nobody noticed: the page said 9,124 because
   // the home shelf dropped the electronics, while /data/offers.json and the filter
   // rail said 9,448. Two numbers on one page, and a phone saw only the smaller one.
-  const publishedData = JSON.parse(readFileSync(dist + '/data/offers.json', 'utf8'));
+  const publishedData = readOffersIn(dist);
   const offerCount = (publishedData.offers || publishedData).length;
   const home = readFileSync(dist + '/index.html', 'utf8');
   // Counts are printed the way prices are printed: 9.466, with the Turkish thousands
