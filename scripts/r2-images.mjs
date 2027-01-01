@@ -128,12 +128,30 @@ async function checkBucket() {
   return { ok: true, key, bytes: body.length };
 }
 
+// One picture, tried twice. A request that throws - a 30s abort, a socket that dies mid
+// upload - used to reject out of the loop and end the whole step: the 1 Jan run died 17.6
+// minutes into 7,623 uploads with no line in the log to say why, because the child's output
+// only reaches the log when it exits 0. A failure that is remembered and named costs one
+// retry; a failure that throws costs the run.
 async function putOne(f) {
   const key = keyOf(f.name);
   const body = readFileSync(f.path);
   const type = CONTENT_TYPES[f.name.split('.').pop().toLowerCase()] || 'application/octet-stream';
-  const res = await signedRequest('PUT', key, { body, type });
-  return { ok: res.ok, status: res.status, key };
+  let last = { ok: false, status: 0, key, why: 'no attempt' };
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const res = await signedRequest('PUT', key, { body, type });
+      if (res.ok) return { ok: true, status: res.status, key };
+      last = { ok: false, status: res.status, key, why: `http ${res.status}` };
+      // A 4xx that is not a rate limit is the bucket's answer, not a blip: retrying it only
+      // spends the run's time.
+      if (res.status < 500 && res.status !== 429) return last;
+    } catch (e) {
+      last = { ok: false, status: 0, key, why: String((e && e.message) || e).slice(0, 120) };
+    }
+    if (attempt === 0) await new Promise((r) => setTimeout(r, 750));
+  }
+  return last;
 }
 
 if (args.includes('--check')) {
@@ -159,7 +177,7 @@ let ok = 0;
 const failed = [];
 for (const f of files) {
   const r = await putOne(f);
-  if (r.ok) ok += 1; else failed.push(`${f.name} ${r.status}`);
+  if (r.ok) ok += 1; else failed.push(`${f.name} ${r.status || r.why}`);
   if ((ok + failed.length) % 500 === 0) console.log(`r2-images: ${ok + failed.length} of ${files.length}`);
 }
 

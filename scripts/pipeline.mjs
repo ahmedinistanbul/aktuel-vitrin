@@ -1098,7 +1098,17 @@ await step('r2-images', () => {
     }
   }
   if (takeOut) argv.push('--delete-after');
-  const out = execFileSync('node', argv, { encoding: 'utf8' });
+  // The child's output reaches the log only when it exits 0, so a run that died mid-upload
+  // said nothing at all: 17.6 minutes of 7,623 uploads on 1 Jan, and the only line was
+  // "Command failed". Print what it managed to say before it threw, then throw.
+  let out = '';
+  try {
+    out = execFileSync('node', argv, { encoding: 'utf8' });
+  } catch (e) {
+    const said = [String((e && e.stdout) || ''), String((e && e.stderr) || '')].join('\n').trim();
+    for (const line of said.split('\n').filter((l) => l.trim()).slice(-25)) console.log(line);
+    throw e;
+  }
   for (const line of String(out).trim().split('\n')) if (line.trim()) console.log(line);
   const done = String(out).split('\n').filter((l) => l.startsWith('r2-images:')).pop() || 'uploaded';
   return done.replace(/^r2-images:\s*/, '');
