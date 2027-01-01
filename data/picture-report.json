@@ -1,10 +1,10 @@
 {
-  "at": "2027-01-01T06:01:23.013Z",
-  "tried": 727,
-  "ok": 84,
+  "at": "2027-01-01T07:39:13.475Z",
+  "tried": 758,
+  "ok": 92,
   "failed": 40,
   "codes": {
-    "200": 84,
+    "200": 92,
     "403": 40
   },
   "degraded": [
@@ -44,7 +44,7 @@
       "local": 0,
       "none": 0,
       "failed": 0,
-      "bytes": 491064
+      "bytes": 418530
     },
     {
       "store": "gurmar",
@@ -177,14 +177,24 @@
       "bytes": 1093354
     },
     {
-      "store": "mediamarkt",
-      "tried": 31,
-      "stored": 19,
-      "cached": 12,
+      "store": "karaca",
+      "tried": 35,
+      "stored": 8,
+      "cached": 27,
       "local": 0,
       "none": 0,
       "failed": 0,
-      "bytes": 89467
+      "bytes": 367229
+    },
+    {
+      "store": "mediamarkt",
+      "tried": 32,
+      "stored": 19,
+      "cached": 13,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 95193
     },
     {
       "store": "bim",
@@ -201,16 +211,6 @@
       "tried": 12,
       "stored": 0,
       "cached": 12,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "karaca",
-      "tried": 5,
-      "stored": 0,
-      "cached": 5,
       "local": 0,
       "none": 0,
       "failed": 0,
@@ -354,13 +354,13 @@
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-philips-sonicare-h-10x6gt",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/philips/thumb/153146-1_small.jpg",
+      "id": "vatan-https-www-vatanbilgisayar-com-cellularline-orbit-1x3j9x",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/cellularline/thumb/159600-1_small.jpg",
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-cellularline-orbit-1x3j9x",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/cellularline/thumb/159600-1_small.jpg",
+      "id": "vatan-https-www-vatanbilgisayar-com-philips-sonicare-h-10x6gt",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/philips/thumb/153146-1_small.jpg",
       "why": "HTTP 403"
     },
     {
@@ -404,6 +404,11 @@
       "why": "HTTP 403"
     },
     {
+      "id": "vatan-https-www-vatanbilgisayar-com-pro-pen-3-felt-pen-hli3yu",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/wacom/thumb/161141-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
       "id": "vatan-https-www-vatanbilgisayar-com-pro-pen-3-standard-1yi4bp",
       "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/wacom/thumb/161140-1_small.jpg",
       "why": "HTTP 403"
@@ -416,11 +421,6 @@
     {
       "id": "vatan-vatan-https-www-vatanbilgisayar-com-oral-b-io-cl-ae0qqk",
       "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/oral-b/thumb/149968-1_small.jpg",
-      "why": "HTTP 403"
-    },
-    {
-      "id": "vatan-https-www-vatanbilgisayar-com-pro-pen-3-felt-pen-hli3yu",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/wacom/thumb/161141-1_small.jpg",
       "why": "HTTP 403"
     },
     {
@@ -474,11 +474,6 @@
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-honor-chocie-watch-1hea0l",
-      "url": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
-      "why": "HTTP 403"
-    },
-    {
       "id": "vatan-https-www-vatanbilgisayar-com-brita-marella-xl-1-z0ir8k",
       "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/brita/thumb/152556-1_small.jpg",
       "why": "HTTP 403"
@@ -494,18 +489,23 @@
       "why": "HTTP 403"
     },
     {
+      "id": "vatan-https-www-vatanbilgisayar-com-honor-chocie-watch-1hea0l",
+      "url": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+      "why": "HTTP 403"
+    },
+    {
       "id": "vatan-https-www-vatanbilgisayar-com-panzerglass-ekran--11gusy",
       "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/panzerglass/thumb/158238-1-1_small.jpg",
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-panzerglass-fender-1538kz",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/panzerglass/thumb/158191-1-1_small.jpg",
+      "id": "vatan-https-www-vatanbilgisayar-com-panzerglass-fender-17v1bj",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/panzerglass/thumb/158192-1-1_small.jpg",
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-panzerglass-fender-17v1bj",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/panzerglass/thumb/158192-1-1_small.jpg",
+      "id": "vatan-https-www-vatanbilgisayar-com-panzerglass-fender-1538kz",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/panzerglass/thumb/158191-1-1_small.jpg",
       "why": "HTTP 403"
     }
   ]
