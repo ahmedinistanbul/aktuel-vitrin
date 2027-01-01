@@ -104,6 +104,41 @@ export const rowsFingerprint = (rows, digests, extra = '') => {
   return h.digest('hex').slice(0, 16);
 };
 
+// What each kind of page is allowed to be keyed on. This table is the whole of the
+// reasoning, in one place, so the next person to add a page kind has to say what it
+// reads instead of inheriting a key that was never about it.
+//
+//   whole   the page lists or counts the catalogue itself: every build renders it
+//   counts  the page prints the filter rail, which counts every shop: keyed on those
+//           counts as well as on its own rows
+//   page    the page shows rows and the values those rows carry: keyed on its own rows
+//
+// A kind that is not in this table is rendered every build, never copied.
+export const PAGE_KINDS = {
+  home: { scope: 'whole', why: 'the front page lists the catalogue and counts every shop' },
+  stores: { scope: 'whole', why: 'the index of every shop and its count' },
+  aktuel: { scope: 'whole', why: 'this week\'s catalogues, from the whole snapshot' },
+  cheapest: { scope: 'whole', why: 'cheapest shop per aisle, computed over the catalogue' },
+  fiyat: { scope: 'page', why: 'one product\'s group: the page shows those rows and their prices' },
+  calendar: { scope: 'whole', why: 'every shop\'s publishing days and read date' },
+  list: { scope: 'whole', why: 'the saved-list page carries the whole catalogue to compare against' },
+  searchIndex: { scope: 'whole', why: 'the search hub lists the terms the catalogue repeats' },
+  monthly: { scope: 'whole', why: 'the price index, over the whole catalogue' },
+  best: { scope: 'whole', why: 'the week\'s highest discounts, over the whole catalogue' },
+  drops: { scope: 'whole', why: 'price drops, computed across every shop' },
+  baskets: { scope: 'whole', why: 'basket totals, priced from the whole catalogue' },
+  catHub: { scope: 'whole', why: 'the index of every aisle and its count' },
+  compareHub: { scope: 'whole', why: 'the index of every cross-shop comparison' },
+  compare: { scope: 'page', why: 'one product across the shops that sell it: those rows' },
+  search: { scope: 'whole', why: 'the result of a query over the whole catalogue, ranked' },
+  brand: { scope: 'page', why: 'one brand\'s rows, and the chips counted from them' },
+  deals: { scope: 'whole', why: 'one discount band, counted over the whole catalogue' },
+  store: { scope: 'counts', why: 'one shop\'s rows, inside a rail that counts every shop' },
+  catalog: { scope: 'page', why: 'one shop\'s week archive: rows that do not change after the week closes' },
+};
+
+export const pageKindScope = (kind) => (PAGE_KINDS[kind] ? PAGE_KINDS[kind].scope : 'whole');
+
 const TOKEN_KEYS = ['pageVersion', 'buildStamp', 'updatedLabel'];
 
 export class PageCache {

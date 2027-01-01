@@ -54,7 +54,7 @@ const AVCARD = globalThis.AVCARD;
 import { mergeShadowed } from './scripts/aliasmerge.mjs';
 import { resolveSynonyms } from './scripts/synonyms.mjs';
 import { blockedChains } from './scripts/blocked.mjs';
-import { PageCache, codeFingerprint, configFingerprint, rowDigests, rowsFingerprint } from './scripts/pagecache.mjs';
+import { PageCache, codeFingerprint, configFingerprint, rowDigests, rowsFingerprint, pageKindScope } from './scripts/pagecache.mjs';
 import { isEmptyStorePage, storeEmptyLine } from './scripts/storeempty.mjs';
 
 // A glyph the fonts do not carry is invisible until a shopper reads a word in a
@@ -4134,6 +4134,24 @@ for (const h of HISTORY) {
   }
 }
 for (const c of CATALOG) routes.push(c);
+// ROUTES=1 prints what this build would write, per language, and writes nothing. The
+// page budget, the sitemap and the cache's scope table all read this list; a run that
+// only wants its shape should not have to render it, and a reviewer asking "how many
+// pages of each kind" should get the answer from the build rather than from a grep.
+if (process.env.ROUTES) {
+  const perLang = {};
+  for (const lang of LANGS) {
+    perLang[lang] = {};
+    for (const route of routes) {
+      if (!writesPage(lang, route)) continue;
+      perLang[lang][route.kind] = (perLang[lang][route.kind] || 0) + 1;
+    }
+  }
+  const totals = {};
+  for (const lang of Object.keys(perLang)) for (const [k, n] of Object.entries(perLang[lang])) totals[k] = (totals[k] || 0) + n;
+  console.log(JSON.stringify({ routes: routes.length, perLang, totals }, null, 1));
+  process.exit(0);
+}
 
 // The whole list a paginated page belongs to. A store page and a category page are
 // the same idea: page 2 of the fruit aisle shows the fruit aisle, not page 2 of
@@ -6210,18 +6228,25 @@ const COUNTS_FP = [data.offers.length, [...STORE_COUNT].map(([k, v]) => k + ':' 
 // A page that lists the whole catalogue, or counts it, is a page of the catalogue and
 // not of one shop: it is rendered every build. They are fifteen pages, and a wrong copy
 // of one is the home page.
-const WHOLE_CATALOGUE_KINDS = new Set(['home', 'stores', 'aktuel', 'cheapest', 'calendar', 'list', 'searchIndex', 'monthly', 'best', 'drops', 'baskets', 'catHub', 'compareHub', 'search', 'deals']);
+// scripts/pagecache.mjs names the scope of every page kind and says why. A kind that
+// is not named there is rendered every build: a page kind added later cannot inherit a
+// key that was never about what it reads.
+const UNKNOWN_KINDS = new Set();
 const UPDATED_LABEL = {};
 const cacheTokens = (lang) => {
   if (!UPDATED_LABEL[lang]) UPDATED_LABEL[lang] = updatedLabel(lang);
   return { pageVersion: PAGE_V, buildStamp: BUILT_AT, updatedLabel: UPDATED_LABEL[lang] };
 };
 const cacheExtra = (route, offers) => {
-  if (WHOLE_CATALOGUE_KINDS.has(route.kind)) return DAY_FP + '|' + COUNTS_FP + '|whole|' + BUILT_AT;
+  const scope = pageKindScope(route.kind);
+  if (scope === 'whole') {
+    if (!UNKNOWN_KINDS.has(route.kind)) { UNKNOWN_KINDS.add(route.kind); console.log(`page cache: no scope named for a "${route.kind}" page - it is rendered every build`); }
+    return DAY_FP + '|' + COUNTS_FP + '|whole|' + BUILT_AT;
+  }
   const stores = [...new Set(offers.map((o) => o.store).filter(Boolean))].sort();
   let extra = DAY_FP + '|' + stores.map((st) => st + '=' + (STORE_STAMP.get(st) || '')).join(',');
-  // The store pages and the listing pages carry the rail that counts every shop.
-  if (['store', 'cat', 'page'].includes(route.kind)) extra += '|counts|' + COUNTS_FP;
+  // A page that prints the rail prints a count for every shop in the catalogue.
+  if (scope === 'counts') extra += '|counts|' + COUNTS_FP;
   return extra;
 };
 let pages = 0, reused = 0;
