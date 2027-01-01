@@ -18,6 +18,7 @@ import { changedUrls, submitWithRetry, INDEXNOW_KEY } from './indexnow.mjs';
 import { assetGate } from './assetgate.mjs';
 import { distGate } from './distgate.mjs';
 import { copyStaticAssets } from './staticassets.mjs';
+import { chainDrift, isChainOff } from './chaininvariant.mjs';
 import { gunzipSync } from 'node:zlib';
 import { normalizeCategory, CATEGORIES } from '../pipeline/taxonomy.mjs';
 
@@ -1673,11 +1674,20 @@ await step('invariant', () => {
   // two counted a decision as a contradiction and turned run #94 red on 24 Dec with
   // "koctas built 0 vs on sale 48, metro built 0 vs on sale 10".
   const chainsCfg = readJson('data/chains.json', {}) || {};
-  const isOff = (id) => !!(chainsCfg[id] && (chainsCfg[id].paused === true || chainsCfg[id].enabled === false));
+  const isOff = (id) => isChainOff(chainsCfg, id);
   const published = readJson('data/published.json', { offers: [] }).offers;
-  const built = perChain(published);
-  const live = perChain(stillOnSale(readJson(PATHS.offers, { offers: [] }).offers, BUILD_DAY).filter((o) => !isOff(o.store)));
-  const drifted = Object.keys({ ...built, ...live }).filter((s) => (built[s] || 0) !== (live[s] || 0));
+  // Both sides of the comparison leave a paused chain out. The left side did not, and on
+  // 1 Jan that was the whole failure: kimmarket was paused on 30 Dec and its 109 rows were
+  // still in the published snapshot, while the build had already dropped them from the
+  // catalogue it renders - so the gate compared 109 pages that do not exist against 0
+  // offers and refused a deploy that was correct. The comment above has said "a paused or
+  // disabled chain is not part of this comparison" since 24 Dec; now the code does.
+  const { built, live, drifted } = chainDrift({
+    published,
+    offers: readJson(PATHS.offers, { offers: [] }).offers,
+    cfg: chainsCfg,
+    onSale: (list) => stillOnSale(list, BUILD_DAY),
+  });
   if (drifted.length) {
     throw new Error('built pages and on-sale offers disagree: ' + drifted.map((s) => `${s} built ${built[s] || 0} vs on sale ${live[s] || 0}`).join(', '));
   }

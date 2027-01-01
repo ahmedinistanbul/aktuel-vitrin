@@ -291,6 +291,11 @@ jobs:
           node scripts/tests/assetgate.test.mjs
           node scripts/tests/visitorgate.test.mjs
 
+      # A paused chain is in neither side of the invariant's comparison. On 1 Jan only one
+      # side knew that, and a correct deploy was refused for 109 pages that do not exist.
+      - name: A paused chain is in neither side
+        run: node scripts/tests/chaininvariant.test.mjs
+
       # A manifest that names a picture the cache does not hold names it for ever, and the
       # card that names it is a broken picture. 558 of them stopped the 1 Jan deploy.
       - name: Thumb manifest budget
