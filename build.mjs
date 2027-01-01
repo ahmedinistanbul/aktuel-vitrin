@@ -6275,7 +6275,11 @@ for (const lang of LANGS) {
     // key above already covers; a key that misses one input is a stale page, so the
     // inputs are named here and nowhere else.
     const pagePath = pathFor(route, lang);
-    const pageKey = PAGECACHE.key({ lang, routeId: pagePath, rows: rowsFingerprint(offers, ROW_DIGEST), extra: cacheExtra(route, offers) });
+    // The route's whole identity, not only its path: two routes that write one file are
+    // already a fault, and a key built from the path alone would quietly serve one of
+    // them for the other instead of showing it.
+    const routeId = [pagePath, route.kind, route.store || '', route.slug || '', route.base || '', route.band || '', route.week || '', route.blocked ? 'blocked' : ''].join('|');
+    const pageKey = PAGECACHE.key({ lang, routeId, rows: rowsFingerprint(offers, ROW_DIGEST), extra: cacheExtra(route, offers) });
     const cached = PAGECACHE.take(pageKey, cacheTokens(lang));
     if (cached !== null) {
       const cdir = 'dist' + pagePath;
