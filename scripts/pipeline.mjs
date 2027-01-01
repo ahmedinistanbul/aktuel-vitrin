@@ -686,6 +686,70 @@ await step('cf-token-check', () => {
   }
 });
 
+// A chain below its floor is held, not fatal.
+//
+// Measured 1 Jan 2027: the site had served 30 Dec prices for 46 hours because one chain
+// (then two) came back thin, and chain-floors failed the whole run each time. A chain we
+// could not read is a chain whose store page should say so - the hold that already exists
+// for gurmar, carrefoursa, ikea, kimmarket and macrocenter - and the other thirty chains
+// have no business waiting for it.
+//
+// What has not changed: the floor is still 80% of the chain's own working-day floor, and it
+// is still a failure when more than half the chains are under it. A run where most chains
+// are thin is not one thin chain, it is a broken run, and publishing it would be worse than
+// stopping.
+//
+// This step runs BEFORE the build, because a hold has to be in place before the pages are
+// drawn: apply-holds (the next step) is what puts the previous rows back in the catalogue.
+await step('chain-floors', () => {
+  const merged = readJson('data/offers.json', { offers: [] }).offers || [];
+  const today = merged.reduce((m, o) => { m[o.store] = (m[o.store] || 0) + 1; return m; }, {});
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date());
+  const hist = readJson('data/chain-floors.json', { rows: [] });
+  const prevRows = (hist.rows || []).filter((r) => r.day !== day);
+  const allowFile = readJson('data/drop-allow.json', {});
+  const allowed = Object.fromEntries(Object.entries(allowFile.chains || {})
+    .filter(([, v]) => v && v.reason && v.checked_at)
+    .map(([k, v]) => [k, `${v.reason} (checked ${v.checked_at})`]));
+  const chainsCfg = readJson('data/chains.json', {});
+  const pctFor = (chain) => Number((chainsCfg[chain] || {}).floor_pct);
+  const { floors, fails, allowedToday } = evaluateFloors(prevRows, today, { allowed, pctFor });
+  const keep = [...prevRows, { day, counts: today }].slice(-7);
+  writeJson('data/chain-floors.json', { at: new Date().toISOString(), floor_pct: 80, rows: keep, floors });
+  const allowedLine = allowedToday.length ? ` | allowed to drop: ${allowedToday.join(' | ')}` : '';
+  if (!fails.length) return `floors written for ${Object.keys(floors).length} chains, judged against ${prevRows.length} previous days${allowedLine}`;
+
+  // More than half the chains under their floor is a broken run, not a thin chain.
+  const judged = Object.keys(today).length;
+  if (fails.length * 2 > judged) {
+    throw new Error(`chain floors: ${fails.length} of ${judged} chains are below 80% of their own floor - that is a broken run, not a thin chain: ${fails.join(' | ')}`);
+  }
+
+  // The hold: the rows this chain published last time, in the format data/hold already uses,
+  // so apply-holds (the next step) puts them back and every gate sees them.
+  const prevOffers = readJson('data/offers.prev.json', { offers: [] }).offers || [];
+  const held = [];
+  for (const fail of fails) {
+    const store = String(fail).split(':')[0].trim();
+    const rows = prevOffers.filter((o) => o.store === store);
+    if (!rows.length) { held.push(`${store} (no previous rows to hold - it will publish what it has)`); continue; }
+    const lastOk = rows.reduce((best, o) => {
+      const t = Date.parse(o.read_at || '');
+      return Number.isFinite(t) && (!best || t > Date.parse(best)) ? (o.read_at || best) : best;
+    }, null);
+    const hold = {
+      store,
+      reason: `1 Jan 2027: the read came back below 80% of this chain's own working-day floor (${fail}), so the rows it has already published stay on the site, marked not updated, and the rest of the catalogue publishes. Written by the pipeline, not by hand.`,
+      held_at: new Date().toISOString(),
+      last_ok_at: lastOk || new Date().toISOString(),
+      offers: rows,
+    };
+    writeJson(`data/hold/${store}.json`, hold);
+    held.push(`${store} (${rows.length} rows held)`);
+  }
+  return `below floor: ${fails.join(' | ')} | held: ${held.join(', ')}${allowedLine}`;
+});
+
 await step('apply-holds', () => {
   // A held chain keeps the rows of its last good read in the site data, not only in the
   // pages the build draws. Without this the build published 943 macrocenter rows while
@@ -1356,49 +1420,6 @@ await step('completeness-gate', () => {
   if (bad.length) throw new Error('catalogue incomplete - ' + bad.join('; '));
   return lines.join(' | ');
 });
-await step('chain-floors', () => {
-  // The guard that replaces a global percentage. Measured on 23 Dec 2026 over seven days
-  // of published snapshots: macrocenter published half its catalogue on 21 Dec - 468
-  // rows against its own 943 - and the old 2%-of-the-whole-catalogue line let it through
-  // because the rest of the catalogue covered for it. A chain is the unit that breaks,
-  // so a chain is the unit that is checked.
-  //
-  // The floor is the lowest count that chain reached on a day it actually returned rows.
-  // Not the lowest over all days: migros is read on Tuesday and Friday and sok on
-  // Wednesday, so a zero on any other day is the calendar. A chain needs three working
-  // days before this applies to it, or every new chain stops the build for its first two.
-  //
-  // 20% below the floor, because the 50% that macrocenter published is the fault itself
-  // and the threshold has to sit clear of it. No healthy chain in that window came near.
-  const builtList = readJson('data/published.json', { offers: [] }).offers;
-  const today = builtList.reduce((m, o) => { m[o.store] = (m[o.store] || 0) + 1; return m; }, {});
-  const day = new Date().toISOString().slice(0, 10);
-  const hist = readJson('data/chain-floors.json', { rows: [] });
-  // Yesterday's rows only: today is never part of its own floor, or a chain that fell to
-  // half its catalogue would set the floor to that half and pass itself.
-  const prevRows = (hist.rows || []).filter((r) => r.day !== day);
-  // One chain at a time, with a sentence: data/drop-allow.json is the owner's own list of
-  // chains whose drop is a real contraction rather than a broken read. A chain in it
-  // publishes its smaller catalogue and the run line says which chain and why; every
-  // other chain is judged exactly as before. There is no catalogue-wide form of this.
-  const allowFile = readJson('data/drop-allow.json', {});
-  const allowed = Object.fromEntries(Object.entries(allowFile.chains || {})
-    .filter(([, v]) => v && v.reason && v.checked_at)
-    .map(([k, v]) => [k, `${v.reason} (checked ${v.checked_at})`]));
-  // A chain whose catalogue is meant to halve carries its own floor percentage in
-  // data/chains.json (floor_pct); every other chain is judged at 80% of its own floor.
-  const chainsCfg = readJson('data/chains.json', {});
-  const pctFor = (chain) => Number((chainsCfg[chain] || {}).floor_pct);
-  const { floors, fails, allowedToday } = evaluateFloors(prevRows, today, { allowed, pctFor });
-  const keep = [...prevRows, { day, counts: today }].slice(-7);
-  // The floors live in the repo, written every build, so the number is visible rather
-  // than recomputed in someone's head.
-  writeJson('data/chain-floors.json', { at: new Date().toISOString(), floor_pct: 80, rows: keep, floors });
-  if (fails.length) throw new Error('chain below 80% of its own working-day floor - ' + fails.join(' | '));
-  const allowedLine = allowedToday.length ? ` | allowed to drop: ${allowedToday.join(' | ')}` : '';
-  return `floors written for ${Object.keys(floors).length} chains, judged against ${prevRows.length} previous days${allowedLine}`;
-});
-
 await step('publish-guard', () => {
   // Never deploy a catalogue that is materially smaller than what is already live
   // unless that is deliberate (--allow-drop).
