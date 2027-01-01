@@ -1744,15 +1744,38 @@ await step('push-catalogue', () => {
   // a brand, a unit or a corrected field to the same catalogue leaves generated_at and
   // the offer count alone, and the old check skipped the write, so the pages carried
   // the change and the API did not. A hash of the offers sees any change at all.
+  // The catalogue that goes to KV is the published snapshot without the two description
+  // fields. KV refuses a value over 25 MiB - "Value size 27255723 bytes exceeds maximum
+  // allowed size of 25MiB", after 28,402,406 was refused with "27MiB" named in the same
+  // message (run 53204335375, 1 Jan) - and the snapshot crossed it the day descriptions
+  // arrived. Neither field is lost to a reader:
+  //   desc     the worker puts it back at read time from descriptions:v1 (worker/index.js:
+  //            "for (const o of snap.offers) { const d = descs[o.id]; if (d) o.desc = d; }")
+  //   descgen  the text the build writes for an offer page, read by scripts/offerdesc.mjs
+  //            and by nothing that serves the API
+  // The hash that decides "unchanged" is taken over the same projection, or a live copy
+  // without them would look different on every run and be rewritten every run.
+  const forKv = { ...published, offers: (published.offers || []).map(({ desc, descgen, ...rest }) => rest) };
   const contentHash = (obj) => createHash('sha1').update(JSON.stringify((obj && obj.offers) || [])).digest('hex');
   const same = Boolean(live && Array.isArray(live.offers)
-    && live.offers.length === (published.offers || []).length
-    && contentHash(live) === contentHash(published));
+    && live.offers.length === forKv.offers.length
+    && contentHash(live) === contentHash(forKv));
   if (same) {
     CATALOGUE_UNCHANGED = true;
     return `catalogue unchanged (${published.generated_at}, ${(published.offers || []).length} offers): no write`;
   }
-  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', ns, 'offers:v1', '--path', 'data/published.json', '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+  // The size is checked here, not discovered as a 413: KV's limit is the one thing that can
+  // refuse this write and leave a deployed site whose API still serves the old catalogue -
+  // which is what happened, and the run said "A request to the Cloudflare API…" and stopped.
+  const kvBody = JSON.stringify(forKv);
+  const KV_MAX = 25 * 1024 * 1024;
+  if (Buffer.byteLength(kvBody) > KV_MAX) {
+    const big = Object.entries(forKv.offers.reduce((m, o) => { for (const [k, v] of Object.entries(o)) m[k] = (m[k] || 0) + JSON.stringify(v).length; return m; }, {}))
+      .sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, n]) => `${k} ${(n / 1048576).toFixed(1)} MiB`).join(', ');
+    throw new Error(`the catalogue is ${(Buffer.byteLength(kvBody) / 1048576).toFixed(1)} MiB and KV refuses a value over 25 MiB: the API would keep serving the previous catalogue while the site published this one. Largest fields: ${big}. A field the API does not serve does not belong in this copy.`);
+  }
+  writeFileSync('/tmp/kv-offers.json', kvBody);
+  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', ns, 'offers:v1', '--path', '/tmp/kv-offers.json', '--remote'], { env, stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
   return `catalogue pushed (${published.generated_at}, ${(published.offers || []).length} offers)`;
 });
 
