@@ -8799,11 +8799,25 @@ if (process.env.SITEMAP === '1') {
   // Search Console already know: an index that lists the parts, still a 200 XML answer.
   // The parts are far under the 50,000-URL and 50 MB limits - the largest is a language's
   // brand layer - so a part never needs splitting again by size.
+  // A child of the index may hold 5,000 URLs: that is the split this sitemap promises and
+  // the dist gate enforces, and an offer file with 29,406 of them is not a sitemap, it is a
+  // wall. 31 Dec: the offer files went in whole and the gate stopped a run that had already
+  // uploaded 7,535 pictures - so the offers are written in chunks of 5,000, each its own
+  // child of the index, and no address is added or lost by the split.
+  const CHUNK = 5000;
+  const written = [];
   for (const f of files) {
-    writeFileSync(`dist/sitemap-${f.lang}-${f.type}.xml`, `${xmlHead}\n<urlset ${urlsetNs}>\n${f.entries.join('\n')}\n</urlset>\n`);
+    const parts = [];
+    for (let i = 0; i < f.entries.length; i += CHUNK) parts.push(f.entries.slice(i, i + CHUNK));
+    if (!parts.length) continue;
+    for (let i = 0; i < parts.length; i += 1) {
+      const name = parts.length === 1 ? `sitemap-${f.lang}-${f.type}.xml` : `sitemap-${f.lang}-${f.type}-${i + 1}.xml`;
+      writeFileSync(`dist/${name}`, `${xmlHead}\n<urlset ${urlsetNs}>\n${parts[i].join('\n')}\n</urlset>\n`);
+      written.push({ name, entries: parts[i].length });
+    }
   }
   const lm = data.generated_at.slice(0, 10);
-  const indexBody = files.map((f) => `  <sitemap>\n    <loc>${SITE}/sitemap-${f.lang}-${f.type}.xml</loc>\n    <lastmod>${lm}</lastmod>\n  </sitemap>`).join('\n');
+  const indexBody = written.map((f) => `  <sitemap>\n    <loc>${SITE}/${f.name}</loc>\n    <lastmod>${lm}</lastmod>\n  </sitemap>`).join('\n');
   writeFileSync('dist/sitemap.xml', `${xmlHead}\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexBody}\n</sitemapindex>\n`);
 }
 // The counts print on every build, not only the pass that writes the files: a structure
