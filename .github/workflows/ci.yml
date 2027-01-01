@@ -301,6 +301,11 @@ jobs:
       - name: The catalogue file the gates read
         run: node scripts/tests/offerfile.test.mjs
 
+      # Which commit a run may build: on main, and not behind the one the dispatch named.
+      # 1 Jan a dispatch lost its whole run to a bot commit that landed between the two.
+      - name: Which commit a run may build
+        run: node scripts/tests/buildguard.test.mjs
+
       # A manifest that names a picture the cache does not hold names it for ever, and the
       # card that names it is a broken picture. 558 of them stopped the 1 Jan deploy.
       - name: Thumb manifest budget

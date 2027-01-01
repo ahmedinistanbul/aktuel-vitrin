@@ -111,10 +111,11 @@ jobs:
           # and keeps the strict comparison.
           WANT="${BUILD_SHA:-$MAIN_SHA}"
           echo "HEAD $HEAD_SHA / want $WANT (main now $MAIN_SHA)"
-          if [ "$HEAD_SHA" != "$WANT" ]; then
-            echo "::error::refusing to build: HEAD $HEAD_SHA is not $WANT"
-            exit 1
-          fi
+          # HEAD may be ahead of the commit the dispatch named - the bot commits to main
+          # continuously - as long as the named commit is an ancestor of HEAD and HEAD is on
+          # main. A commit that was never main is still refused. scripts/buildguard.sh holds
+          # the rule and scripts/tests/buildguard.test.mjs proves it both ways.
+          bash scripts/buildguard.sh "$HEAD_SHA" "$WANT" "$MAIN_SHA"
 
 
       - uses: actions/setup-node@v5
