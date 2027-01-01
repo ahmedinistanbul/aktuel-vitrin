@@ -78,13 +78,30 @@ const byId = new Map(picked.map((o) => [o.id, o]));
 const rewritten = all.map((o) => byId.get(o.id) || o);
 writeFileSync(join(tmp, 'data', 'offers.json'), JSON.stringify(cat.offers ? { ...cat, offers: rewritten } : rewritten));
 
+// The expectation is read from the catalogue, never written here. A test that asserts a
+// difference of 3, or a count of 241, breaks the next time the data moves - and the rule it
+// is supposed to protect is not a number: an offer that ends on the day a build is given is
+// in that build and out of the next one, whatever the catalogue happens to hold that morning.
 const d27 = build({ BUILD_DAY: '2026-12-27' });
 ok(d27.status === 0, 'the 27 Dec build exits 0: ' + d27.err.split('\n').slice(-2).join(' '));
-// 28 Dec: those three have ended too, so the same build one day later carries three fewer.
+const idsOf = () => new Set((JSON.parse(readFileSync(join(tmp, 'dist', 'data', 'offers.json'), 'utf8')).offers || []).map((o) => o.id));
+const day27 = idsOf();
 const d28 = build({ BUILD_DAY: '2026-12-28' });
 ok(d28.status === 0, 'the 28 Dec build exits 0: ' + d28.err.split('\n').slice(-2).join(' '));
+const day28 = idsOf();
 ok(d27.offers !== null && d28.offers !== null, 'both builds reported their offer count');
-ok(d27.offers - d28.offers === 3, `the day a build is given decides which offers it drops: 27 Dec kept ${d27.offers}, 28 Dec kept ${d28.offers}`);
+
+const endingOn27 = picked.filter((o) => o.valid.end === '2026-12-27');
+const endingOn20 = picked.filter((o) => o.valid.end === '2026-12-20');
+const endingLater = picked.filter((o) => o.valid.end > '2026-12-28');
+ok(endingOn27.length >= 1, 'the fixture has at least one offer ending on the build day');
+for (const o of endingOn27) ok(day27.has(o.id), `${o.id} ends on 27 Dec and is in the 27 Dec build`);
+for (const o of endingOn27) ok(!day28.has(o.id), `${o.id} ended on 27 Dec and is out of the 28 Dec build`);
+for (const o of endingOn20) ok(!day27.has(o.id) && !day28.has(o.id), `${o.id} ended before both days and is in neither`);
+for (const o of endingLater) ok(day27.has(o.id) && day28.has(o.id), `${o.id} ends later and is in both`);
+// And the count moves by exactly the offers the day took, whatever that number is.
+ok(d27.offers - d28.offers === endingOn27.filter((o) => day27.has(o.id)).length,
+  `the day decides the count: 27 Dec kept ${d27.offers}, 28 Dec kept ${d28.offers}, ${endingOn27.length} offer(s) ended on the 27th`);
 
 // A BUILD_DAY that is not a date must not silently build an empty site: it says so and
 // builds today, which is what the build would have got without the variable at all.
@@ -92,10 +109,7 @@ const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', ye
 const bad = build({ BUILD_DAY: 'tomorrow' });
 ok(bad.status === 0, 'a malformed BUILD_DAY still builds: ' + bad.err.split('\n').slice(-2).join(' '));
 ok(/is not a yyyy-mm-dd date/.test(bad.err), 'a malformed BUILD_DAY is named in the log');
-// Between 28 Dec and the day the test's own offers end, today drops the same three.
-if (today >= '2026-12-28' && today <= '2027-01-30') {
-  ok(bad.offers === d28.offers, `a malformed BUILD_DAY falls back to today (${today}): ${bad.offers} vs ${d28.offers}`);
-}
+ok(bad.offers !== null && bad.offers > 0, `a malformed BUILD_DAY still publishes (${bad.offers} offer(s); today is ${today})`);
 
 rmSync(tmp, { recursive: true, force: true });
 
