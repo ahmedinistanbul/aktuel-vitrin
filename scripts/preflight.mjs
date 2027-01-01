@@ -33,10 +33,14 @@ const PICTURE_DIRS = ['thumbs', 'vatan', 'kim', 'hakmarexpress', 'onurmarket', '
 const isPicture = (f) => /\.(webp|jpe?g|png|avif)$/i.test(f);
 
 const lines = [];
+const REPORT = 'preflight-report.txt';
 const say = (ok, name, detail) => {
   const line = `${ok ? 'ok  ' : 'FAIL'} ${name}: ${detail}`;
   console.log(line);
   lines.push(line);
+  // Also on disk: the workflow's summary step reads the gates this run actually ran, rather
+  // than running them a second time on a tree the first run already changed.
+  try { writeFileSync(REPORT, lines.join('\n') + '\n'); } catch { /* a report that cannot be written is not a failed gate */ }
 };
 
 if (BUILD) {

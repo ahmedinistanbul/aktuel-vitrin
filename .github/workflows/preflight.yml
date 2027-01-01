@@ -1,0 +1,65 @@
+name: preflight
+
+# Every gate, on a build made here, before anyone spends a dispatch.
+#
+# Five dispatches in a row each met a different gate after a 90-minute build: dist-gate on a
+# 29,406-URL sitemap, asset-gate on 558 pictures, r2-images on a request that threw,
+# asset-gate again on 843 pictures the bucket serves, visitor-gate on 3,178 of the same. The
+# gates were only ever run inside the pipeline, so the first time anyone learned about one
+# was after the run had already spent the build.
+#
+# This runs scripts/preflight.mjs on a runner: one language, every gate, in the run's order,
+# with the picture step simulated exactly as the run does it (keys written, files removed
+# from dist). It needs no Cloudflare token, no R2 credentials, no secrets at all, and it
+# deploys nothing. Green here is the condition for dispatching the pipeline.
+#
+# Manual only, on purpose: a gate that runs on every push is a gate people route around. It
+# is started when someone is about to dispatch, on the commit they are about to dispatch.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: preflight-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    # The pipeline's own build of five languages took 61 minutes on 1 Jan. One language is
+    # about a fifth of the pages, and the gates add seconds, so 40 minutes bounds a hang
+    # without ever being the thing that stopped a good run.
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      # The picture cache the pipeline restores, restored here too - and only restored. A
+      # build with no pictures in it would run every gate on a tree with nothing to move and
+      # prove nothing about the bucket path the pictures now take.
+      - name: Restore the picture cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/thumbs
+          key: thumbs-${{ hashFiles('data/offers.json') }}
+          restore-keys: |
+            thumbs-
+
+      - name: Pre-flight
+        run: node scripts/preflight.mjs
+
+      # The one line a person reads when the job is red, in the summary rather than buried.
+      # It reads what the pre-flight wrote, not a second run of it: the first run already
+      # took the pictures out of dist, so a second one would be gating a different tree.
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo '### pre-flight'
+            echo ''
+            echo '```'
+            cat preflight-report.txt 2>/dev/null || echo 'the pre-flight wrote no report'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -10,6 +10,8 @@ data/offers.prev.json
 data/snapshots/
 # The key list the asset gate reads: this run's bucket, not the repository's state.
 data/r2-keys.txt
+# The pre-flight's own report, read by the workflow summary.
+preflight-report.txt
 
 # local wrangler cache (account ids, temp builds)
 .wrangler/
