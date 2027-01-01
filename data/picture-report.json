@@ -1,35 +1,14 @@
 {
-  "at": "2026-12-30T15:42:37.911Z",
-  "tried": 421,
-  "ok": 0,
-  "failed": 5,
+  "at": "2026-12-31T23:05:13.234Z",
+  "tried": 127,
+  "ok": 23,
+  "failed": 1,
   "codes": {
-    "200": 3,
-    "403": 1,
-    "404": 1
+    "200": 23,
+    "403": 1
   },
   "degraded": [],
   "by_store": [
-    {
-      "store": "tarimkredi",
-      "tried": 40,
-      "stored": 0,
-      "cached": 37,
-      "local": 0,
-      "none": 0,
-      "failed": 3,
-      "bytes": 0
-    },
-    {
-      "store": "avon",
-      "tried": 1,
-      "stored": 0,
-      "cached": 0,
-      "local": 0,
-      "none": 0,
-      "failed": 1,
-      "bytes": 0
-    },
     {
       "store": "vatan",
       "tried": 1,
@@ -38,46 +17,6 @@
       "local": 0,
       "none": 0,
       "failed": 1,
-      "bytes": 0
-    },
-    {
-      "store": "bim",
-      "tried": 40,
-      "stored": 0,
-      "cached": 40,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "yunus",
-      "tried": 40,
-      "stored": 0,
-      "cached": 40,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "mf",
-      "tried": 40,
-      "stored": 0,
-      "cached": 40,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "carrefoursa",
-      "tried": 40,
-      "stored": 0,
-      "cached": 40,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
       "bytes": 0
     },
     {
@@ -91,50 +30,20 @@
       "bytes": 0
     },
     {
-      "store": "migros",
-      "tried": 40,
-      "stored": 0,
-      "cached": 40,
+      "store": "bim",
+      "tried": 29,
+      "stored": 23,
+      "cached": 6,
       "local": 0,
       "none": 0,
       "failed": 0,
-      "bytes": 0
+      "bytes": 634053
     },
     {
       "store": "bt",
-      "tried": 40,
+      "tried": 26,
       "stored": 0,
-      "cached": 40,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "a101",
-      "tried": 40,
-      "stored": 0,
-      "cached": 40,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "rossmann",
-      "tried": 28,
-      "stored": 0,
-      "cached": 28,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "happy",
-      "tried": 12,
-      "stored": 0,
-      "cached": 12,
+      "cached": 26,
       "local": 0,
       "none": 0,
       "failed": 0,
@@ -142,6 +51,26 @@
     },
     {
       "store": "cagri",
+      "tried": 2,
+      "stored": 0,
+      "cached": 2,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 0
+    },
+    {
+      "store": "yunus",
+      "tried": 2,
+      "stored": 0,
+      "cached": 2,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 0
+    },
+    {
+      "store": "mf",
       "tried": 2,
       "stored": 0,
       "cached": 2,
@@ -161,7 +90,47 @@
       "bytes": 0
     },
     {
+      "store": "carrefoursa",
+      "tried": 2,
+      "stored": 0,
+      "cached": 2,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 0
+    },
+    {
+      "store": "migros",
+      "tried": 2,
+      "stored": 0,
+      "cached": 2,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 0
+    },
+    {
       "store": "mopas",
+      "tried": 1,
+      "stored": 0,
+      "cached": 1,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 0
+    },
+    {
+      "store": "a101",
+      "tried": 1,
+      "stored": 0,
+      "cached": 1,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 0
+    },
+    {
+      "store": "happy",
       "tried": 1,
       "stored": 0,
       "cached": 1,
@@ -192,6 +161,16 @@
     },
     {
       "store": "karaca",
+      "tried": 1,
+      "stored": 0,
+      "cached": 1,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 0
+    },
+    {
+      "store": "rossmann",
       "tried": 1,
       "stored": 0,
       "cached": 1,
@@ -261,6 +240,16 @@
       "bytes": 0
     },
     {
+      "store": "avon",
+      "tried": 1,
+      "stored": 0,
+      "cached": 1,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 0
+    },
+    {
       "store": "koctas",
       "tried": 1,
       "stored": 0,
@@ -291,7 +280,7 @@
       "bytes": 0
     },
     {
-      "store": "mediamarkt",
+      "store": "arcelik",
       "tried": 1,
       "stored": 0,
       "cached": 1,
@@ -301,7 +290,7 @@
       "bytes": 0
     },
     {
-      "store": "arcelik",
+      "store": "mediamarkt",
       "tried": 1,
       "stored": 0,
       "cached": 1,
@@ -316,26 +305,6 @@
       "id": "vatan-https-www-vatanbilgisayar-com-qu-950p-sarjli-kat-1w8q25",
       "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/qu/thumb/0002-146419_small.jpg",
       "why": "HTTP 403"
-    },
-    {
-      "id": "avon-27854",
-      "url": "https://kozmetik.avon.com.tr/assets/tr-tr/images/product/prod_1242815D_1_613x613.jpg",
-      "why": "HTTP 404"
-    },
-    {
-      "id": "tarimkredi-tk-arpa-sehriye-500-g",
-      "url": "https://www.tkkoop.com.tr/assets/images/urun/tarim-kredi-arpa-sehriye_1769757351.png",
-      "why": "TimeoutError:The operation was aborted due to timeout"
-    },
-    {
-      "id": "tarimkredi-tk-burgu-makarna-500-g",
-      "url": "https://www.tkkoop.com.tr/assets/images/urun/tarim-kredi-burgu-makarna_1769760929.png",
-      "why": "TimeoutError:The operation was aborted due to timeout"
-    },
-    {
-      "id": "tarimkredi-tk-ince-uzun-makarna-500-g",
-      "url": "https://www.tkkoop.com.tr/assets/images/urun/tarim-kredi-ince-uzun-makarna_1769761239.png",
-      "why": "TimeoutError:The operation was aborted due to timeout"
     }
   ]
 }
