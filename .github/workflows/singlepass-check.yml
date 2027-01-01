@@ -1,0 +1,122 @@
+name: singlepass-check
+
+# One pass instead of five: is the site it builds the site the five passes built?
+#
+# The build used to be run five times - ar, then en, tr, ru and the sitemap - because the
+# first pass owns the shared files and the rest only add their own language. Five passes over
+# one catalogue is five times the work for one site, and the day one of them disagreed with
+# another the site published two builds' worth of pages.
+#
+# The only question that matters is whether the bytes are the same. This job builds the site
+# twice, once down each route, and diffs the trees; then it reports the time and the peak
+# memory each route needed, because a single pass that halves the time and doubles the memory
+# is not obviously a win on a 7 GB runner.
+#
+# It lives on feat/single-pass and runs on that branch only. It deploys nothing and needs no
+# Cloudflare token and no R2 credentials.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: singlepass-check-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/feat/single-pass'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      # Both routes are given the same clock: the stamp is on every document, and two builds
+      # at two different seconds would differ in every file and prove nothing.
+      BUILT_AT: '2027-01-01T00:00:00.000Z'
+      AV_NO_SHARP: '1'
+      TZ: Europe/Istanbul
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: feat/single-pass
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Restore the picture cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/thumbs
+          key: thumbs-${{ hashFiles('data/offers.json') }}
+          restore-keys: |
+            thumbs-
+
+      - name: Restore the page cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/pages
+          key: pages-${{ github.sha }}
+          restore-keys: |
+            pages-
+
+      # SINGLE_PASS lives in pipeline.mjs, not in build.mjs: it decides which sequence of
+      # build.mjs processes a run makes. So this job makes the same sequence, by hand, with
+      # the same arguments the pipeline passes - five processes on one side, one on the other.
+      - name: Five passes, the way it was
+        run: |
+          rm -rf dist dist-old
+          run() { /usr/bin/time -f "%e s  %M KB  $*" -a -o /tmp/old.time env "$@" node build.mjs > /tmp/old.log 2>&1 || { tail -40 /tmp/old.log; exit 1; }; }
+          : > /tmp/old.time
+          run PAGES=ar BUILD_DAY=2027-01-01
+          run PAGES=tr CLEAN=0 BUILD_DAY=2027-01-01
+          run PAGES=en CLEAN=0 BUILD_DAY=2027-01-01
+          run PAGES=ru CLEAN=0 BUILD_DAY=2027-01-01
+          run PAGES=none SITEMAP=1 CLEAN=0 BUILD_DAY=2027-01-01
+          cp -a dist dist-old
+          grep -E 'built .* offers' /tmp/old.log | tail -1
+          cat /tmp/old.time
+
+      - name: One pass
+        run: |
+          rm -rf dist dist-new
+          /usr/bin/time -f "%e s  %M KB  one pass" -o /tmp/new.time env PAGES=ar,tr,en,ru SITEMAP=1 BUILD_DAY=2027-01-01 node build.mjs > /tmp/new.log 2>&1 || { tail -40 /tmp/new.log; exit 1; }
+          cp -a dist dist-new
+          grep -E 'built .* offers' /tmp/new.log | tail -1
+          cat /tmp/new.time
+
+      - name: The one pass built the same site
+        run: |
+          if diff -r dist-old dist-new > /tmp/old-new.diff; then
+            echo "ok   five passes and one pass are byte-identical ($(find dist-new -type f | wc -l) files)"
+          else
+            echo "FAIL the single pass does not build what the five passes built:"
+            head -60 /tmp/old-new.diff
+            exit 1
+          fi
+
+      - name: What the one pass produced
+        run: |
+          echo "pages:    $(find dist-new -name index.html | wc -l)"
+          echo "files:    $(find dist-new -type f | wc -l)"
+          echo "langs:    $(for l in ar en tr ru fa de fr es ur; do [ -f dist-new/$l/index.html ] && printf '%s ' $l; [ "$l" = ar ] && [ -f dist-new/index.html ] && printf 'ar(root) '; done)"
+          echo "sitemaps: $(ls dist-new/sitemap*.xml 2>/dev/null | wc -l)"
+          echo "shards:   $(ls dist-new/data/shards/* 2>/dev/null | wc -l)"
+          echo "texts:    $(ls dist-new/data/idx/* 2>/dev/null | wc -l)"
+          echo "search:   $(ls dist-new/data/search/* 2>/dev/null | wc -l)"
+          test -f dist-new/sitemap.xml || { echo 'FAIL no sitemap.xml in the single pass output'; exit 1; }
+          test -f dist-new/index.html || { echo 'FAIL no root index.html in the single pass output'; exit 1; }
+          test -f dist-new/index.html || { echo 'FAIL no Arabic index.html at the root'; exit 1; }
+          for l in en tr ru fa de fr es ur; do
+            test -f "dist-new/$l/index.html" || { echo "FAIL no $l/index.html in the single pass output"; exit 1; }
+          done
+          echo "ok   every language, the sitemaps and the shard sets are in the single pass output"
+
+      - name: The two routes side by side
+        if: always()
+        run: |
+          {
+            echo '### singlepass-check'
+            echo ''
+            echo '| route | wall clock | peak RSS (KB) |'
+            echo '|---|---|---|'
+            [ -f /tmp/old.time ] && echo "| five passes | $(awk '{s+=$1} END {print s" s (5 processes)"}' /tmp/old.time) | $(awk 'BEGIN{m=0} {if($3>m)m=$3} END{print m}' /tmp/old.time) |"
+            [ -f /tmp/new.time ] && echo "| one pass | $(awk '{print $1" s"}' /tmp/new.time) | $(awk '{print $3}' /tmp/new.time) |"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
