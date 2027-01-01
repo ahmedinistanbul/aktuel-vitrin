@@ -25,6 +25,7 @@ import { join, extname } from 'node:path';
 import { buildBasket, fallbackSummary } from '../worker/basket.js';
 import { calendarRows, chainModuleIds } from './chainset.mjs';
 import { assetExists, loadBucket } from './assetexists.mjs';
+import { readOffersIn } from './offerfile.mjs';
 
 // The bucket, once for the whole gate: the keys this run's upload got a 200 for. Null when
 // nothing was uploaded, and then every check is exactly what it was before the pictures left.
@@ -61,7 +62,7 @@ function htmlPages(dist) {
 
 function checkLinks(dist) {
   const pages = htmlPages(dist);
-  const rows = JSON.parse(readFileSync(join(dist, 'data/offers.json'), 'utf8'));
+  const rows = readOffersIn(dist); // plain or gzipped: over 25 MiB the build writes .gz
   const offers = rows.offers || rows;
   const ids = new Set(offers.map((o) => o.id));
   const stores = new Set(offers.map((o) => o.store));
@@ -156,7 +157,7 @@ function checkLinks(dist) {
 // and all three are read here, so the class fails once instead of three times.
 function checkLanguages(dist) {
   const pages = htmlPages(dist);
-  const rows = JSON.parse(readFileSync(join(dist, 'data/offers.json'), 'utf8'));
+  const rows = readOffersIn(dist); // plain or gzipped: over 25 MiB the build writes .gz
   const offers = rows.offers || rows;
   const ids = new Set(offers.map((o) => o.id));
   const stores = new Set(offers.map((o) => o.store));
@@ -375,7 +376,7 @@ function checkNumbers(root) {
 
 // ---- 4. the sentences carry the code's own numbers -------------------------
 function checkSentences(dist) {
-  const rows = JSON.parse(readFileSync(join(dist, 'data/offers.json'), 'utf8'));
+  const rows = readOffersIn(dist); // plain or gzipped: over 25 MiB the build writes .gz
   const offers = (rows.offers || rows).filter((o) => Number(o.price) > 0).slice(0, 4000);
   const basket = buildBasket(offers, { budget: 1500, period: 'week', people: 2 });
   const bad = [];
@@ -537,7 +538,7 @@ const FOOD = /(süt|yoğurt|peynir|ekmek|yumurta|makarna|pirinç|mercimek|nohut|
 const COSMETIC = /(sabun|şampuan|krem|losyon|boya|maske|serum|sprey|jel|bakım|vücut|saç|yüz|cilt|güneş|makyaj|tonik|oje|maskara|parfüm|kolonya|deodorant|duş|diş|fön|dudak|balm|tırnak|göz|kaş|kirpik|nemlendirici|peeling|temizleme|bebek|banyo)/i;
 const FOOD_CATS = new Set(['fruits-vegetables', 'meat-deli', 'dairy-breakfast', 'bakery', 'frozen', 'pantry', 'snacks', 'drinks', 'ready-food']);
 function checkCategories(dist) {
-  const rows = JSON.parse(readFileSync(join(dist, 'data/offers.json'), 'utf8'));
+  const rows = readOffersIn(dist); // plain or gzipped: over 25 MiB the build writes .gz
   const offers = rows.offers || rows;
   const bad = [];
   for (const o of offers) {
@@ -608,7 +609,7 @@ function checkJsonLd(dist) {
 // built. The gate names the gap, and the calendar no longer links a chain with no page.
 function checkChains(dist) {
   const chains = JSON.parse(readFileSync('data/chains.json', 'utf8'));
-  const rows = JSON.parse(readFileSync(join(dist, 'data/offers.json'), 'utf8'));
+  const rows = readOffersIn(dist); // plain or gzipped: over 25 MiB the build writes .gz
   const offers = rows.offers || rows;
   const counts = {};
   for (const o of offers) counts[o.store] = (counts[o.store] || 0) + 1;

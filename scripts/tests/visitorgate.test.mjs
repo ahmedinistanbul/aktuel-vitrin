@@ -41,4 +41,11 @@ check('the link check asks the shared resolver', /assetExists\('\/' \+ rel, \{ d
 check('so does the language and sitemap check', /if \(assetExists\('\/' \+ rel, \{ dist, bucket \}\)\) return true;/.test(src), true);
 check('and the bucket is loaded once, from the keys file', /^const bucket = loadBucket\(\);$/m.test(src), true);
 
+// Every reader of the built catalogue goes through offerfile, so a build that had to write
+// dist/data/offers.json.gz is still gated. Five of them read it directly and the 1 Jan
+// pre-flight died with "no output" because the file it wanted was not there.
+const readers = src.match(/readFileSync\(join\(dist, 'data\/offers\.json'\), 'utf8'\)/g) || [];
+check('no reader assumes a plain dist/data/offers.json', readers.length, 0);
+check('the catalogue is read through one module', (src.match(/readOffersIn\(dist\)/g) || []).length >= 5, true);
+
 console.log(`visitorgate: ${pass} checks passed`);
