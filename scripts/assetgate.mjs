@@ -25,7 +25,17 @@ function walkPages(dir, out) {
   return out;
 }
 
-export function assetGate({ dist = 'dist', functions = 'functions', sampleSize = 200 } = {}) {
+// A picture the deployment no longer holds is not a missing asset when the bucket holds it:
+// since the pictures moved to R2 (functions/assets/[[path]].js answers them from the IMAGES
+// binding), a page's /assets/thumbs/x.webp is served by the bucket and dist is 11,588 files
+// instead of 19,204. The 1 Jan run uploaded 7,616 pictures, removed every one of them from
+// dist, and then failed this gate on 843 of them - the gate was still asking dist a question
+// dist is no longer the answer to.
+//
+// The bucket is not taken on trust: `keys` is the exact list of keys the uploader got a 200
+// for in this run (data/r2-keys.txt). A page that names a picture nobody uploaded - the 558
+// of the 31 Dec run - is still a broken picture and still fails.
+export function assetGate({ dist = 'dist', functions = 'functions', sampleSize = 200, bucket = null } = {}) {
   const injected = new Set();
   const sources = [functions + '/_middleware.js', functions + '/_proto.js'];
   if (existsSync(functions + '/assets')) {
@@ -41,7 +51,16 @@ export function assetGate({ dist = 'dist', functions = 'functions', sampleSize =
   const refs = new Set();
   for (const p of sample) for (const m of readFileSync(p, 'utf8').matchAll(REF)) refs.add(m[1]);
   const missing = [];
-  for (const p of injected) if (!existsSync(dist + p)) missing.push({ path: p, why: 'injected by the middleware' });
-  for (const p of refs) if (!existsSync(dist + p)) missing.push({ path: p, why: 'named by a built page' });
-  return { injected: [...injected], refs: [...refs], missing, pagesChecked: sample.length, pagesTotal: pages.length };
+  const fromBucket = [];
+  const held = bucket && bucket.keys instanceof Set ? bucket.keys : null;
+  const prefix = bucket && typeof bucket.prefix === 'string' ? bucket.prefix : '';
+  const why = (p, reason) => {
+    if (existsSync(dist + p)) return null;
+    // The key shape is the one the uploader wrote: <prefix>/assets/<name>.
+    if (held && held.has(prefix + p)) { fromBucket.push(p); return null; }
+    return { path: p, why: reason };
+  };
+  for (const p of injected) { const m = why(p, 'injected by the middleware'); if (m) missing.push(m); }
+  for (const p of refs) { const m = why(p, 'named by a built page'); if (m) missing.push(m); }
+  return { injected: [...injected], refs: [...refs], missing, fromBucket, pagesChecked: sample.length, pagesTotal: pages.length };
 }

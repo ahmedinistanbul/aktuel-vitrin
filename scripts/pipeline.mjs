@@ -1644,12 +1644,22 @@ await step('dist-gate', () => {
 // names an asset the deployment does not serve is a broken page, so it fails here.
 await step('asset-gate', () => {
   if (NO_DEPLOY || DRY) return 'skipped';
-  const r = assetGate({ dist: 'dist', functions: 'functions' });
+  // The pictures left dist for the bucket earlier in this run, so the gate asks the bucket
+  // as well as the tree: data/r2-keys.txt is the list of keys this run's upload got a 200
+  // for. Without that file (no upload this run) the gate is exactly what it was.
+  let bucket = null;
+  if (existsSync('data/r2-keys.txt')) {
+    const keys = new Set(readFileSync('data/r2-keys.txt', 'utf8').split('\n').map((l) => l.trim()).filter(Boolean));
+    bucket = { keys, prefix: String(process.env.R2_PREFIX || 'oferta').replace(/^\/+|\/+$/g, '') };
+    if (keys.size) console.log(`asset-gate: ${keys.size} key(s) in the bucket from this run's upload`);
+  }
+  const r = assetGate({ dist: 'dist', functions: 'functions', bucket });
   if (r.missing.length) {
     const named = r.missing.slice(0, 6).map((m) => `${m.path} (${m.why})`).join(', ');
-    throw new Error(`${r.missing.length} asset(s) named on a page are not in dist: ${named}${r.missing.length > 6 ? `, and ${r.missing.length - 6} more` : ''}`);
+    throw new Error(`${r.missing.length} asset(s) named on a page are neither in dist nor in the bucket: ${named}${r.missing.length > 6 ? `, and ${r.missing.length - 6} more` : ''}`);
   }
-  return `${r.injected.length} injected and ${r.refs.length} referenced asset(s) resolve in dist, checked across ${r.pagesChecked} of ${r.pagesTotal} built page(s)`;
+  const inBucket = r.fromBucket && r.fromBucket.length ? `, ${r.fromBucket.length} answered from the bucket` : '';
+  return `${r.injected.length} injected and ${r.refs.length} referenced asset(s) resolve in dist${inBucket}, checked across ${r.pagesChecked} of ${r.pagesTotal} built page(s)`;
 });
 
 // The five classes a person found by hand on 25 Dec, checked against the built output the

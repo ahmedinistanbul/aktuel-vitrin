@@ -42,6 +42,40 @@ check('a stylesheet a page names but dist does not hold is caught', () => {
   assert(r.missing.some((m) => m.path === '/assets/app.css'), 'app.css should be missing: ' + JSON.stringify(r.missing));
 });
 
+// A picture that left dist for the bucket: the key list says it is there, so it is not
+// missing - and a picture nobody uploaded is still missing.
+mk('dist/assets/header.js', 'console.log(1)\n');
+mk('dist/assets/app.css', '.a{color:red}\n');
+const page = (body) => mk('dist/index.html', '<html><head><link rel="stylesheet" href="/assets/app.css"></head><body>' + body + '</body></html>');
+const BUCKET = { keys: new Set(['oferta/assets/thumbs/thumb-aaa-480.webp']), prefix: 'oferta' };
+
+check('a picture the bucket holds is not a missing asset', () => {
+  page('<img src="/assets/thumbs/thumb-aaa-480.webp">');
+  const r = assetGate({ dist: join(root, 'dist'), functions: join(root, 'functions'), bucket: BUCKET });
+  assert(r.missing.length === 0, 'nothing should be missing: ' + JSON.stringify(r.missing));
+  assert(r.fromBucket.includes('/assets/thumbs/thumb-aaa-480.webp'), 'the bucket answered one picture: ' + JSON.stringify(r.fromBucket));
+});
+
+check('a picture nobody uploaded is still a missing asset', () => {
+  page('<img src="/assets/thumbs/thumb-aaa-480.webp"><img src="/assets/thumbs/thumb-bbb-480.webp">');
+  const r = assetGate({ dist: join(root, 'dist'), functions: join(root, 'functions'), bucket: BUCKET });
+  assert(r.missing.some((m) => m.path === '/assets/thumbs/thumb-bbb-480.webp'), 'thumb-bbb was never uploaded and must be reported: ' + JSON.stringify(r.missing));
+  assert(r.missing.every((m) => m.path !== '/assets/thumbs/thumb-aaa-480.webp'), 'thumb-aaa is in the bucket and must not be reported');
+});
+
+check('without a key list the gate is exactly what it was', () => {
+  page('<img src="/assets/thumbs/thumb-aaa-480.webp">');
+  const r = assetGate({ dist: join(root, 'dist'), functions: join(root, 'functions') });
+  assert(r.missing.some((m) => m.path === '/assets/thumbs/thumb-aaa-480.webp'), 'no bucket means the picture is missing: ' + JSON.stringify(r.missing));
+  assert(r.fromBucket.length === 0, 'nothing is answered by a bucket that was not named');
+});
+
+check('a stylesheet a page names is still checked against dist, key list or not', () => {
+  rmSync(join(root, 'dist/assets/app.css'));
+  const r = assetGate({ dist: join(root, 'dist'), functions: join(root, 'functions'), bucket: BUCKET });
+  assert(r.missing.some((m) => m.path === '/assets/app.css'), 'the stylesheet is not in dist and not in the key list: ' + JSON.stringify(r.missing));
+});
+
 rmSync(root, { recursive: true, force: true });
 console.log(failures ? failures + ' failure(s)' : 'asset-gate: all checks passed');
 process.exit(failures ? 1 : 0);

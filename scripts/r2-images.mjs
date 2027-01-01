@@ -175,11 +175,19 @@ if (!BUCKET || !ACCOUNT || !KEY_ID || !SECRET) {
 
 let ok = 0;
 const failed = [];
+// The keys that really arrived, one per line, for the gate that has to know whether a page
+// naming a picture is naming something a visitor can get. The manifest counts; this names.
+// It is written into data/ and is not committed: it describes this run's bucket, not the
+// repository's.
+const KEYS = flag('keys', 'data/r2-keys.txt');
+const uploadedKeys = [];
 for (const f of files) {
   const r = await putOne(f);
-  if (r.ok) ok += 1; else failed.push(`${f.name} ${r.status || r.why}`);
+  if (r.ok) { ok += 1; uploadedKeys.push(r.key); } else failed.push(`${f.name} ${r.status || r.why}`);
   if ((ok + failed.length) % 500 === 0) console.log(`r2-images: ${ok + failed.length} of ${files.length}`);
 }
+try { writeFileSync(KEYS, uploadedKeys.join('\n') + (uploadedKeys.length ? '\n' : '')); }
+catch (e) { console.log(`r2-images: could not write ${KEYS} (${String((e && e.message) || e).slice(0, 80)}) - the gate will not know what the bucket holds`); }
 
 // The pictures are only deleted from dist after every one of them answered 200: a file
 // that failed to upload stays where it is, and a page that names it still finds it.
@@ -193,5 +201,6 @@ const manifest = { bucket: BUCKET, prefix: PREFIX, at: new Date().toISOString(),
 writeFileSync(MANIFEST, JSON.stringify(manifest, null, 0) + '\n');
 console.log(`r2-images: ${removed} picture(s) removed from the deployment tree`);
 console.log(`r2-images: ${ok} uploaded, ${failed.length} failed; record written to ${MANIFEST}`);
+console.log(`r2-images: ${uploadedKeys.length} key(s) listed in ${KEYS} for the asset gate`);
 for (const f of failed.slice(0, 20)) console.log('  failed: ' + f);
 if (failed.length) process.exit(1);
