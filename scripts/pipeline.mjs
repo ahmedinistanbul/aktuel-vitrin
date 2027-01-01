@@ -2063,6 +2063,20 @@ await step('verify', async () => {
       throw new Error(`R2_IMAGES is 1 but the deployment cannot answer from the bucket (${b.status}: ${body.split('\n').slice(0, 2).join(' ')}) - the pictures would 404 for every visitor`);
     }
     pics = 'pictures served from R2 (' + body.split('\n').filter(Boolean).join(', ') + ')';
+    // The binding answering for a key is not the same as a picture a browser asks for: Pages
+    // serves a static file before it runs a Function, so the only proof is a URL the build
+    // itself names, asked with a cache-busting query so the edge cannot answer from a copy it
+    // kept from an earlier deploy. This is the check that would have caught run 53204335375:
+    // the probe answered binding=ok while every picture URL 404'd, because the function
+    // expected /assets/ inside the path it is already mounted on.
+    const pic = (builtHome.match(/\/assets\/[A-Za-z0-9._/-]+\.(?:webp|jpe?g|png)/) || [])[0];
+    if (!pic) throw new Error('R2_IMAGES is 1 but the built home page names no picture to ask for');
+    const picRes = await fetch('https://oferta.com.tr' + pic + '?r2-check=' + Date.now(), { cache: 'no-store', headers: { 'cache-control': 'no-cache' } });
+    const picSrc = picRes.headers.get('x-img-source') || '';
+    if (picRes.status !== 200 || picSrc !== 'r2') {
+      throw new Error(`${pic} answered ${picRes.status}${picSrc ? ` from ${picSrc}` : ' with no x-img-source'}: the pictures left the deployment and the bucket is not answering for them, so every visitor without a cached copy sees a broken image`);
+    }
+    pics += `, ${pic} answered 200 from r2`;;
   }
   return `css real, deploy serves build ${built}, 404 ok, sitemap ${smUrls} URLs as XML${smChildren ? ` (${smChildren} child files)` : ''}, missing .xml/.txt 404, indexnow key served, ${pics}`;
 });

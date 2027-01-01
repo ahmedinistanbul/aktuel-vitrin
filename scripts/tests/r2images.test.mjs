@@ -33,23 +33,23 @@ const staticHit = () => new Response('from dist', { status: 200, headers: { 'x-s
 const req = (headers = {}, url = 'https://oferta.com.tr/assets/__binding') => ({ method: 'GET', url, headers: { get: (k) => headers[k] || null } });
 const ctx = (path, env = { IMAGES: binding }, headers = {}, next = staticHit) => ({ params: { path }, env, request: req(headers), next });
 
-const ok = await onRequestGet(ctx(['assets', 'thumbs', 'thumb-1.webp']));
+const ok = await onRequestGet(ctx(['thumbs', 'thumb-1.webp']));
 check('a picture in the bucket is served', ok.status, 200);
 check('with the type the extension names', ok.headers.get('content-type'), 'image/webp');
 check('and a cache that never expires', ok.headers.get('cache-control'), 'public, max-age=31536000, immutable');
 check('and the header that says where it came from', ok.headers.get('x-img-source'), 'r2');
 check('the body is the object', new TextDecoder().decode(await ok.arrayBuffer()), 'picture-bytes');
 
-const miss = await onRequestGet(ctx(['assets', 'thumbs', 'thumb-2.webp']));
+const miss = await onRequestGet(ctx(['thumbs', 'thumb-2.webp']));
 check('a picture that is not in the bucket falls through to the file in dist', [miss.status, miss.headers.get('x-served')], [200, 'static']);
 
-const noBinding = await onRequestGet(ctx(['assets', 'thumbs', 'thumb-1.webp'], {}));
+const noBinding = await onRequestGet(ctx(['thumbs', 'thumb-1.webp'], {}));
 check('with no binding at all it still falls through, never a crash', [noBinding.status, noBinding.headers.get('x-served')], [200, 'static']);
 
-const broken = await onRequestGet(ctx(['assets', 'thumbs', 'thumb-1.webp'], { IMAGES: throwing }));
+const broken = await onRequestGet(ctx(['thumbs', 'thumb-1.webp'], { IMAGES: throwing }));
 check('a binding that throws falls through too', [broken.status, broken.headers.get('x-served')], [200, 'static']);
 
-const escape = await onRequestGet(ctx(['assets', '..', 'secrets.txt']));
+const escape = await onRequestGet(ctx(['..', 'secrets.txt']));
 check('a path that leaves /assets/ never reaches the bucket', escape.headers.get('x-served'), 'static');
 const other = await onRequestGet(ctx(['data', 'offers.json']));
 check('a non-picture path is handed on untouched', other.headers.get('x-served'), 'static');
@@ -63,7 +63,7 @@ check('the probe reports a missing binding instead of throwing', (await probeMis
 const probeBroken = await onRequestGet(ctx(['__binding'], { IMAGES: throwing }));
 check('the probe reports a binding that cannot answer', (await probeBroken.text()).startsWith('binding=error'), true);
 
-const cached = await onRequestGet(ctx(['assets', 'thumbs', 'thumb-1.webp'], { IMAGES: binding }, { 'if-none-match': '"abc123"' }));
+const cached = await onRequestGet(ctx(['thumbs', 'thumb-1.webp'], { IMAGES: binding }, { 'if-none-match': '"abc123"' }));
 check('a matching etag answers 304', cached.status, 304);
 
 

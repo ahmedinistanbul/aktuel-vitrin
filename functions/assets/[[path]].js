@@ -40,14 +40,18 @@ export async function onRequestGet(context) {
   }
 
   const ext = (path.split('.').pop() || '').toLowerCase();
-  // Only pictures, only under /assets/. A Function that fetches any key a URL names is a way
-  // to read the bucket through the site.
-  if (!path.startsWith('assets/') || !TYPES[ext] || path.includes('..')) {
+  // Only pictures. A Function that fetches any key a URL names is a way to read the bucket
+  // through the site. `path` is what follows /assets/ - the mount point is this file's
+  // directory, not part of the path it is given, which is why the probe above matches
+  // '__binding' and not 'assets/__binding'. Requiring 'assets/' here is what made every
+  // picture 404: the function answered the probe, then refused every real URL it was
+  // mounted for, and the deploy's own check (which asked the probe) passed.
+  if (!TYPES[ext] || path.includes('..')) {
     return next ? next() : text('not found', 404);
   }
   if (!env || !env.IMAGES) return next ? next() : text('not found', 404);
 
-  const key = `${PREFIX}/${path}`;
+  const key = `${PREFIX}/assets/${path}`;
   let object = null;
   try { object = await env.IMAGES.get(key); } catch { object = null; }
   if (!object) return next ? next() : text('not found', 404);
