@@ -12,6 +12,7 @@
 // fails here instead of quietly passing on stale coverage.
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { stripUnprintable } from './ingest/printable.mjs';
 
 const manifest = JSON.parse(readFileSync('site/fonts/coverage.json', 'utf8'));
 const covered = new Set();
@@ -28,7 +29,17 @@ const used = new Set();
 const add = (s) => { for (const ch of String(s || '')) used.add(ch.codePointAt(0)); };
 try {
   const data = JSON.parse(readFileSync('data/offers.json', 'utf8'));
-  for (const o of data.offers || data) {
+  // The catalogue as the build will publish it, not as it sits on disk: ingest cleans a
+  // character no font carries (scripts/ingest/printable.mjs), and a gate that reads the
+  // uncleaned file fails a build that would have printed nothing of the kind. Run
+  // 53204335375's build passed while the committed file still carried U+200B in two
+  // Teknosa titles and U+2264 in five Vestel units, because the strip runs in the pipeline
+  // and the file is written after it; ci, which builds from the committed file alone, died
+  // on the same rows. Cleaning here is the same function, so the two cannot disagree.
+  const rows = data.offers || data;
+  const cleaned = stripUnprintable(rows);
+  if (cleaned.rows) console.log(`font coverage: stripped ${cleaned.chars} character(s) from ${cleaned.rows} row(s) before measuring`);
+  for (const o of rows) {
     for (const k of ['title', 'brand', 'unit', 'category', 'raw_category']) add(o[k]);
     add(o.store);
   }

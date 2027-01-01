@@ -15,6 +15,7 @@ import { goneOffers, mergeGone, recentlyGone, endedForGood, GONE_AFTER_DAYS, ADV
 import { MF_CAT as MFCATS } from './pipeline/mfcats.mjs';
 import { largeImage, chainMaxWidth } from './pipeline/images.mjs';
 import { offerDescOf } from './scripts/offerdesc.mjs';
+import { stripUnprintable, stripVerdict } from './scripts/ingest/printable.mjs';
 import { fillDescriptions } from './scripts/descfill.mjs';
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, rmSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
 import { fixBrandUnit, fixDiscount, brandFromTitle, brandKey } from './scripts/ingest/rowrules.mjs';
@@ -97,6 +98,13 @@ const ICON_LINKS = `<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23E11D48'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3E%E2%82%BA%3C/text%3E%3C/svg%3E">`;
 const data = JSON.parse(readFileSync('data/offers.json', 'utf8'));
+// The same clean the gate measured: a character no shipped font carries never reaches a
+// page, whether the pipeline's ingest ran or a file was committed with it (see
+// scripts/ingest/printable.mjs, and the 7 rows that stopped ci on 2 Jan).
+{
+  const cleaned = stripUnprintable(data.offers || []);
+  if (cleaned.rows) console.log(stripVerdict(cleaned));
+}
 // The description slot, filled here rather than committed: 29,518 offers times three
 // languages would add about 18MB to the largest data file in the repo, and a generated
 // sentence should follow the generator, not a commit. Offers that already carry merchant
