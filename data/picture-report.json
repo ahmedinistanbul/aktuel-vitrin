@@ -1,46 +1,100 @@
 {
-  "at": "2027-01-02T11:58:22.034Z",
-  "tried": 1280,
-  "ok": 327,
-  "failed": 119,
+  "at": "2027-01-02T13:21:19.816Z",
+  "tried": 1710,
+  "ok": 654,
+  "failed": 88,
   "codes": {
-    "200": 327,
-    "403": 119
+    "200": 654,
+    "403": 88
   },
   "degraded": [
     {
-      "store": "arcelik",
-      "tried": 72,
-      "failed": 63,
-      "pct": 88
-    },
-    {
       "store": "vatan",
-      "tried": 56,
-      "failed": 56,
+      "tried": 88,
+      "failed": 88,
       "pct": 100
     }
   ],
   "by_store": [
     {
-      "store": "arcelik",
-      "tried": 72,
-      "stored": 0,
-      "cached": 9,
-      "local": 0,
-      "none": 0,
-      "failed": 63,
-      "bytes": 0
-    },
-    {
       "store": "vatan",
-      "tried": 56,
+      "tried": 88,
       "stored": 0,
       "cached": 0,
       "local": 0,
       "none": 0,
-      "failed": 56,
+      "failed": 88,
       "bytes": 0
+    },
+    {
+      "store": "migros",
+      "tried": 144,
+      "stored": 72,
+      "cached": 72,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 2212182
+    },
+    {
+      "store": "arcelik",
+      "tried": 127,
+      "stored": 118,
+      "cached": 9,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 11449792
+    },
+    {
+      "store": "macrocenter",
+      "tried": 115,
+      "stored": 19,
+      "cached": 96,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 2937188
+    },
+    {
+      "store": "cagri",
+      "tried": 93,
+      "stored": 31,
+      "cached": 62,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 3083069
+    },
+    {
+      "store": "rossmann",
+      "tried": 82,
+      "stored": 21,
+      "cached": 61,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 1046658
+    },
+    {
+      "store": "teknosa",
+      "tried": 82,
+      "stored": 67,
+      "cached": 15,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 2048794
+    },
+    {
+      "store": "sok",
+      "tried": 74,
+      "stored": 8,
+      "cached": 66,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 278896
     },
     {
       "store": "karaca",
@@ -53,44 +107,34 @@
       "bytes": 1466297
     },
     {
-      "store": "teknosa",
-      "tried": 62,
-      "stored": 49,
-      "cached": 13,
+      "store": "mopas",
+      "tried": 59,
+      "stored": 43,
+      "cached": 16,
       "local": 0,
       "none": 0,
       "failed": 0,
-      "bytes": 1546666
+      "bytes": 145994
     },
     {
-      "store": "cagri",
-      "tried": 55,
-      "stored": 9,
+      "store": "flormar",
+      "tried": 56,
+      "stored": 10,
       "cached": 46,
       "local": 0,
       "none": 0,
       "failed": 0,
-      "bytes": 1253753
+      "bytes": 686548
     },
     {
-      "store": "sok",
-      "tried": 49,
-      "stored": 2,
-      "cached": 47,
+      "store": "gurmar",
+      "tried": 54,
+      "stored": 24,
+      "cached": 30,
       "local": 0,
       "none": 0,
       "failed": 0,
-      "bytes": 57582
-    },
-    {
-      "store": "mopas",
-      "tried": 48,
-      "stored": 4,
-      "cached": 44,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 14784
+      "bytes": 1920958
     },
     {
       "store": "vestel",
@@ -101,16 +145,6 @@
       "none": 0,
       "failed": 0,
       "bytes": 5415422
-    },
-    {
-      "store": "migros",
-      "tried": 42,
-      "stored": 10,
-      "cached": 32,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 278619
     },
     {
       "store": "yvesrocher",
@@ -141,16 +175,6 @@
       "none": 0,
       "failed": 0,
       "bytes": 570343
-    },
-    {
-      "store": "gurmar",
-      "tried": 40,
-      "stored": 12,
-      "cached": 28,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 1251978
     },
     {
       "store": "mf",
@@ -203,26 +227,6 @@
       "bytes": 1305138
     },
     {
-      "store": "macrocenter",
-      "tried": 40,
-      "stored": 0,
-      "cached": 40,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "rossmann",
-      "tried": 40,
-      "stored": 0,
-      "cached": 40,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
       "store": "eve",
       "tried": 40,
       "stored": 34,
@@ -234,16 +238,6 @@
     },
     {
       "store": "watsons",
-      "tried": 40,
-      "stored": 0,
-      "cached": 40,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "flormar",
       "tried": 40,
       "stored": 0,
       "cached": 40,
@@ -330,18 +324,18 @@
       "why": "HTTP 403"
     },
     {
+      "id": "vatan-https-www-vatanbilgisayar-com-davidoff-fine-arom-1kccju",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/davidoff/thumb/155673_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
       "id": "vatan-https-www-vatanbilgisayar-com-tchibo-barista-esp-16qehv",
       "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/tchibo/thumb/138818-1-1_small.jpg",
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-instantcharger-20w-y4ov91",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/infinity-lab/thumb/161552-1_small.jpg",
-      "why": "HTTP 403"
-    },
-    {
-      "id": "vatan-https-www-vatanbilgisayar-com-davidoff-fine-arom-1kccju",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/davidoff/thumb/155673_small.jpg",
+      "id": "vatan-https-www-vatanbilgisayar-com-duracell-dugme-pil-horyzm",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/duracell/thumb/93883-1_small.jpg",
       "why": "HTTP 403"
     },
     {
@@ -350,8 +344,8 @@
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-duracell-dugme-pil-horyzm",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/duracell/thumb/93883-1_small.jpg",
+      "id": "vatan-https-www-vatanbilgisayar-com-instantcharger-20w-y4ov91",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/infinity-lab/thumb/161552-1_small.jpg",
       "why": "HTTP 403"
     },
     {
@@ -380,23 +374,23 @@
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-pro-pen-2-standard-pz121e",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/wacom/thumb/161139-1_small.jpg",
-      "why": "HTTP 403"
-    },
-    {
       "id": "vatan-https-www-vatanbilgisayar-com-lenovo-gx40q17226--jvvhos",
       "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lenovo/thumb/137777-1_small.jpg",
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-anker-select-a8012-wziwsq",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/anker/thumb/135024-1_small.jpg",
+      "id": "vatan-https-www-vatanbilgisayar-com-pro-pen-2-standard-pz121e",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/wacom/thumb/161139-1_small.jpg",
       "why": "HTTP 403"
     },
     {
       "id": "vatan-https-www-vatanbilgisayar-com-logitech-m171-mous-83bipz",
       "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/logitech/thumb/137095-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-anker-select-a8012-wziwsq",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/anker/thumb/135024-1_small.jpg",
       "why": "HTTP 403"
     },
     {
@@ -415,11 +409,6 @@
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-oral-b-io-clean-wh-cf3gfl",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/oral-b/thumb/149968-1_small.jpg",
-      "why": "HTTP 403"
-    },
-    {
       "id": "vatan-https-www-vatanbilgisayar-com-pro-pen-3-standard-1yi4bp",
       "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/wacom/thumb/161140-1_small.jpg",
       "why": "HTTP 403"
@@ -430,8 +419,13 @@
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-vatan-https-www-vatanbilgisayar-com-oral-b-io-se-1m8dsh",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/oral-b/thumb/157030-1_small.jpg",
+      "id": "vatan-https-www-vatanbilgisayar-com-oral-b-io-clean-wh-cf3gfl",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/oral-b/thumb/149968-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-logitech-m190-mous-qnn9il",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/logitech/thumb/110691_small.jpg",
       "why": "HTTP 403"
     },
     {
@@ -440,8 +434,8 @@
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-logitech-m190-mous-qnn9il",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/logitech/thumb/110691_small.jpg",
+      "id": "vatan-vatan-https-www-vatanbilgisayar-com-oral-b-io-se-1m8dsh",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/oral-b/thumb/157030-1_small.jpg",
       "why": "HTTP 403"
     },
     {
@@ -455,18 +449,8 @@
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-ugreen-30w-gan-hiz-qf8z1r",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/ugreen/thumb/153067-1_small.jpg",
-      "why": "HTTP 403"
-    },
-    {
       "id": "vatan-141196",
       "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/philips/thumb/141196-1_small.jpg",
-      "why": "HTTP 403"
-    },
-    {
-      "id": "vatan-https-www-vatanbilgisayar-com-hyperx-pulsefire-m-4g56lf",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/hyperx/thumb/144749-1_small.jpg",
       "why": "HTTP 403"
     },
     {
@@ -475,13 +459,13 @@
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-mack-mcc-901-14-1--aw7jdq",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/mack/thumb/160441-1_small.jpg",
+      "id": "vatan-https-www-vatanbilgisayar-com-ugreen-30w-gan-hiz-qf8z1r",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/ugreen/thumb/153067-1_small.jpg",
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-honor-chocie-watch-16lt8f",
-      "url": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+      "id": "vatan-https-www-vatanbilgisayar-com-mack-mcc-901-14-1--aw7jdq",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/mack/thumb/160441-1_small.jpg",
       "why": "HTTP 403"
     },
     {
@@ -490,13 +474,23 @@
       "why": "HTTP 403"
     },
     {
+      "id": "vatan-https-www-vatanbilgisayar-com-honor-chocie-watch-16lt8f",
+      "url": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-hyperx-pulsefire-m-4g56lf",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/hyperx/thumb/144749-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
       "id": "vatan-https-www-vatanbilgisayar-com-honor-chocie-watch-1hea0l",
       "url": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-brita-marella-xl-1-z0ir8k",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/brita/thumb/152556-1_small.jpg",
+      "id": "vatan-https-www-vatanbilgisayar-com-panzerglass-ekran--11gusy",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/panzerglass/thumb/158238-1-1_small.jpg",
       "why": "HTTP 403"
     },
     {
@@ -510,8 +504,8 @@
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-panzerglass-ekran--11gusy",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/panzerglass/thumb/158238-1-1_small.jpg",
+      "id": "vatan-https-www-vatanbilgisayar-com-brita-marella-xl-1-z0ir8k",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/brita/thumb/152556-1_small.jpg",
       "why": "HTTP 403"
     },
     {
