@@ -181,8 +181,26 @@ export function validate(chain, offers, prev, minProducts = 20, opts = {}) {
   // gate, not against yesterday's count: Macrocenter's seasonal list runs 943 one week
   // and 683 the next, and comparing to the old count rejected a read that was whole.
   // Without a stated total the old rule stands, at a 40% tolerance.
+  //
+  // A read that walked the source's own pages to their end is whole whatever its size, and
+  // the reader says so in opts.wholeWalk: how many pages it walked, how many cards the
+  // pages rendered, and how many of them it parsed. Mopaş on 2 Jan is the case - the
+  // discounted listing genuinely held 172 products against 618 on 27 Dec, because the
+  // holiday discounts had ended, and the 40% rule read a real seasonal shrink as a broken
+  // parser and kept three-day-old prices on the site. The drop is still logged, so a chain
+  // that halves is visible; what the reader's own page walk proves is that the walk was
+  // not cut short, and a parser that broke shows up as cards rendered and not parsed, which
+  // is what opts.wholeWalk refuses to vouch for.
+  const wholeWalk = opts.wholeWalk && opts.wholeWalk.pages > 0
+    && opts.wholeWalk.cards > 0
+    && opts.wholeWalk.parsed >= Math.floor(opts.wholeWalk.cards * 0.9);
   if (!partial && !opts.advertised && prevParsed && named.length < prevParsed * 0.6) {
-    problems.push(`product count dropped ${Math.round((1 - named.length / prevParsed) * 100)}% (${prevParsed} -> ${named.length})`);
+    const drop = `product count dropped ${Math.round((1 - named.length / prevParsed) * 100)}% (${prevParsed} -> ${named.length})`;
+    if (wholeWalk) {
+      console.log(`${chain}: ${drop} - accepted, the read walked ${opts.wholeWalk.pages} page(s) to their end and parsed ${opts.wholeWalk.parsed} of ${opts.wholeWalk.cards} card(s)`);
+    } else {
+      problems.push(drop);
+    }
   }
   return { ok: problems.length === 0, problems, dropped };
 }

@@ -450,7 +450,7 @@ await step('fetch-parse-validate', async () => {
     // A chain that publishes its own total is judged against that total, not against
     // yesterday's count: Macrocenter's discounted list runs 943 one week and 683 the
     // next, and the old count made a real catalogue look like a broken read.
-    const check = validate(chain.id, cat.offers, prev, minProductsFor(chain.id), { advertised: cat.advertised || null });
+    const check = validate(chain.id, cat.offers, prev, minProductsFor(chain.id), { advertised: cat.advertised || null, wholeWalk: cat.wholeWalk || null });
     // A chain that failed its own completeness check has already said why. Keep that
     // sentence instead of the generic "no products parsed" it would otherwise log.
     if (cat.error) check.problems = check.problems.map((p) => (p === 'no products parsed' ? cat.error : p));

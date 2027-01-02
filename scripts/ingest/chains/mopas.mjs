@@ -96,10 +96,13 @@ export default {
     const offers = [];
     const seen = new Set();
     let cards = 0;
+    let pages = 0;
+    let ended = 'cap';
     for (let page = 0; page < MAX_PAGES; page++) {
       const html = await get(page ? `${LIST}&page=${page}` : LIST);
       const rendered = (html.match(/class="product-title"/g) || []).length;
-      if (!rendered) break;
+      if (!rendered) { ended = 'empty'; break; }
+      pages++;
       cards += rendered;
       for (const b of html.split('<div class="card">').slice(1)) {
         const o = cardOffer(b);
@@ -124,6 +127,13 @@ export default {
       offers,
       cards,
       duplicates: Math.max(0, cards - offers.length),
+      // This listing carries no total, and it is seasonal: on 2 Jan it held 172 products
+      // against 618 on 27 Dec because the holiday discounts had ended. A walk that reached
+      // the listing's own end, page after page of 24 rendered cards, is a whole read of
+      // whatever the store lists today - so the drop is reported here and the validator
+      // accepts it instead of keeping three-day-old prices on the site. A page that failed
+      // or a run that stopped at the page cap vouches for nothing and says so.
+      wholeWalk: ended === 'empty' ? { pages, cards, parsed: offers.length } : null,
     };
   },
 };
