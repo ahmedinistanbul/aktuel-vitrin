@@ -362,6 +362,13 @@ export function normalizeCategory(raw, title, store) {
   // "Kaşık Maması" is a baby food that names the spoon it is eaten with. A stem match
   // moved 579 rows, most of them wrongly; these four words move only the ware itself.
   for (const w of KITCHENWARE) if (hasWord(t, w)) return 'home-living';
+  // A follow-on milk is baby food whatever aisle it was filed in. gurmar files Aptamil in
+  // its personal-care aisle, and the visitor gate refused the build on 2 Jan with
+  // "personal-care: Aptamil 2 Devam Sütü 800 Gr". The words are the folded ones the title
+  // arrives as (DEVAM SUTU, not DEVAM SÜTÜ), and they name the product, not a scent or an
+  // ingredient, so this reads before any aisle rule - the same place the kitchenware words
+  // are read. "Süt" alone stays dairy.
+  if (/\b(APTAMIL|BEBELAC|PROSYNEO|SMA OPTIPRO)\b/.test(t) || /\b(DEVAM|BEBEK|COCUK) SUT(U)?\b/.test(t)) return 'baby-kids';
   const mapped = KNOWN.has(r) ? r : (RAW_CATEGORY_MAP[r] || 'other');
   const DRINK_WORD = /(?<![A-ZÇĞİÖŞÜ])(SUT|KAHVE|CAY|CAYI|SU|SUYU|SULARI|KOLA|GAZOZ|ICECEK|AYRAN|LIMONATA|SODA|SALGAM|MEYVE SUYU)(?![A-ZÇĞİÖŞÜ])/;
   // "Su" is a drink and also the first word of "Su Bazlı" (water-based) and "Su Geçirmez"
