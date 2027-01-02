@@ -386,3 +386,4 @@
 {"at":"2027-01-02T04:40:57.386Z","key":"stale:hakmar:2026-12-30","subject":"Oferta: Hakmar prices are stale (2026-12-30 (3 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2027-01-02T04:40:57.452Z","key":"stale:watsons:2026-12-30","subject":"Oferta: watsons prices are stale (2026-12-30 (3 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2027-01-02T04:40:57.514Z","key":"stale:teknosa:2026-12-30","subject":"Oferta: teknosa prices are stale (2026-12-30 (3 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2027-01-02T06:58:27.761Z","key":"slot:2027-01-02:morning","subject":"pipeline: the 2027-01-02 morning scheduled run did not finish green","result":"sent"}
