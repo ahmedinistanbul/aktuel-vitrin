@@ -19,13 +19,24 @@ export function countBy(list) {
   return out;
 }
 
-// `onSale` is the rule that decides whether an offer is still being sold today; the caller
-// owns it (scripts/prune.mjs), because a chain reading a row after its end date keeps it.
-export function chainDrift({ published = [], offers = [], cfg = {}, onSale = (l) => l } = {}) {
+// What drift means, decided by main on 2 Jan: an id the snapshot publishes that the
+// catalogue does not hold at all. The comparison used to be counts with an expiry filter on
+// the catalogue side only - hakmar's snapshot kept 251 rows, ten of them past their end date
+// because a chain that reads a row after its end date keeps it, while the filter dropped
+// those ten from the other side and the gate read "built 251 vs on sale 241" as a
+// contradiction. Both sides are now the same set of ids, so a rule about expiry cannot fall
+// on one side and not the other. A catalogue that grew or shrank is not drift: what the
+// snapshot publishes is what the build decided to publish, and publish-guard is the gate
+// that watches a catalogue losing products.
+export function chainDrift({ published = [], offers = [], cfg = {} } = {}) {
   const off = (id) => isChainOff(cfg, id);
   const built = countBy(published.filter((o) => !off(o.store)));
-  const live = countBy(onSale(offers).filter((o) => !off(o.store)));
-  const stores = [...new Set([...Object.keys(built), ...Object.keys(live)])];
-  const drifted = stores.filter((s) => (built[s] || 0) !== (live[s] || 0));
-  return { built, live, drifted };
+  const live = countBy(offers.filter((o) => !off(o.store)));
+  const liveIds = new Set(offers.map((o) => o.id));
+  const orphans = {};
+  for (const o of published) {
+    if (off(o.store)) continue;
+    if (!liveIds.has(o.id)) (orphans[o.store] = orphans[o.store] || []).push(String(o.id));
+  }
+  return { built, live, orphans, drifted: Object.keys(orphans) };
 }

@@ -1664,10 +1664,15 @@ await step('reconcile-state', () => {
       repaired.push(`${store} ${st.count || 0} -> ${n} of ${(snap.offers || []).length} parsed`);
       continue;
     }
-    // No stored snapshot to prove it, so take the published snapshot as the truth:
-    // it is the thing the site serves and the API answers with. A state file that
-    // disagrees with it is a stale cache, not a data problem, and it must not turn
-    // an otherwise good run red.
+    // The published snapshot can prove a state that holds MORE than the site serves: that
+    // is a stale cache. It cannot prove one that holds LESS - a fresh read that dropped
+    // rows, or a real gap - and raising the counter to match an older snapshot is how a
+    // drop gets hidden. On 2 Jan this step raised hakmar's 241 to the snapshot's 251 and
+    // the invariant then failed on the number it had just written.
+    if ((st.count || 0) < n) {
+      repaired.push(`${store} ${st.count || 0} left alone, below the snapshot's ${n} (a read that dropped rows is not a stale cache)`);
+      continue;
+    }
     writeState(store, { ...st, count: n, reconciled_from: 'published.json' });
     repaired.push(`${store} ${st.count || 0} -> ${n} from published snapshot`);
   }
@@ -1692,14 +1697,18 @@ await step('invariant', () => {
   // catalogue it renders - so the gate compared 109 pages that do not exist against 0
   // offers and refused a deploy that was correct. The comment above has said "a paused or
   // disabled chain is not part of this comparison" since 24 Dec; now the code does.
-  const { built, live, drifted } = chainDrift({
+  // Same accounting as publish-guard: ids, not counts. The counts differed by an expiry
+  // filter applied to the catalogue side alone - hakmar's snapshot kept 251 rows, ten of
+  // them past their end date because a chain that reads a row after its end date keeps it,
+  // and the filter dropped those ten from the other side: "built 251 vs on sale 241" read as
+  // a contradiction when both sides described the same catalogue.
+  const { built, orphans, drifted } = chainDrift({
     published,
     offers: readJson(PATHS.offers, { offers: [] }).offers,
     cfg: chainsCfg,
-    onSale: (list) => stillOnSale(list, BUILD_DAY),
   });
   if (drifted.length) {
-    throw new Error('built pages and on-sale offers disagree: ' + drifted.map((s) => `${s} built ${built[s] || 0} vs on sale ${live[s] || 0}`).join(', '));
+    throw new Error('the snapshot publishes ids the catalogue does not hold: ' + drifted.map((s) => `${s} ${orphans[s].length} of ${built[s] || 0} (${orphans[s].slice(0, 3).join(', ')})`).join(', '));
   }
   const mismatched = Object.entries(built).filter(([store, n]) => !isOff(store) && (readState(store).count || 0) !== n);
   if (mismatched.length) {

@@ -1,4 +1,5 @@
-// A paused chain is in neither side of the comparison.
+// A paused chain is in neither side of the comparison, and drift is an id the snapshot
+// publishes that the catalogue does not hold - not a difference in counts.
 //
 // 1 Jan: kimmarket was paused on 30 Dec, its 109 rows were still in the published snapshot,
 // and the build had dropped them from the catalogue it renders. The gate compared 109 pages
@@ -30,7 +31,7 @@ const r2 = chainDrift({
   cfg,
   onSale,
 });
-ok(r2.drifted.includes('bim'), 'a chain that grew is drift');
+ok(r2.drifted.length === 0, 'a catalogue that grew is not drift: the snapshot is what the build published');
 
 const r3 = chainDrift({
   published: [{ store: 'bim' }, { store: 'bim' }],
@@ -38,13 +39,20 @@ const r3 = chainDrift({
   cfg,
   onSale,
 });
-ok(r3.drifted.includes('bim'), 'an offer that ended and is still in the snapshot is drift');
+// 2 Jan: hakmar's snapshot kept 251 rows, ten past their end date, and the count comparison
+// with an expiry filter on one side only called that a contradiction. Both sides are ids now.
+ok(r3.drifted.length === 0, 'an offer past its end date is not drift while the catalogue still holds it');
 
 // A held chain whose offers are still on sale agrees with itself: pages = on sale.
 const held = { offers: [{ store: 'avon' }, { store: 'avon' }] };
 const r4 = chainDrift({ published: held.offers, offers: held.offers, cfg: { avon: { enabled: true } }, onSale });
 ok(r4.drifted.length === 0, 'a held chain that is still on sale agrees with itself');
 ok(r4.built.avon === 2 && r4.live.avon === 2, `pages = on sale for a held chain (${r4.built.avon} vs ${r4.live.avon})`);
+
+// The case drift is for: a page in the snapshot for an id the catalogue does not hold.
+const r6 = chainDrift({ published: [{ store: 'bim', id: 'b1' }, { store: 'bim', id: 'b2' }], offers: [{ store: 'bim', id: 'b1' }], cfg });
+ok(r6.drifted.includes('bim'), 'an id the catalogue does not hold is drift');
+ok(r6.orphans.bim.length === 1 && r6.orphans.bim[0] === 'b2', 'and it is named');
 
 // An excluded chain contributes nothing to either side, whatever it holds.
 const r5 = chainDrift({ published: [{ store: 'metro' }, { store: 'file' }], offers: [{ store: 'metro' }], cfg, onSale });
