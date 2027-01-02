@@ -2215,6 +2215,17 @@ async function pushStatus() {
   // admin table reads.
   const status = {
     updated_at: new Date().toISOString(),
+    // The live deploy, in its own block and under its own name. Everything else in this
+    // file is a snapshot of what the readers and the build measured; this is the one part
+    // that describes the site a visitor is on. Written from the deploy record the deploy
+    // step made in this run, so it cannot describe an older deploy than the one it
+    // shipped, and a run that dies before pushing it leaves the previous one standing
+    // rather than replacing it with a guess.
+    live: (() => {
+      const d = readJson('/tmp/deploy-last.json', null);
+      if (!d) return null;
+      return { deploy: d.id || null, commit: d.commit || null, pages: d.pages ?? null, offers: d.offers ?? null, generated: d.generated || null, at: d.at || null };
+    })(),
     chains: Object.values(CHAINS).map((c) => {
       const st = readState(c.id);
       const d = isDue(c, now);

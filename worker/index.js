@@ -2149,6 +2149,17 @@ export default {
       const deploy = await env.DEALS.get('deploy:last', 'json');
       return json({
         ok: true, updated_at: st.updated_at, published_at: deploy ? deploy.at : null, deploy: deploy || null,
+        // What `deploy` above is, said plainly: the last deploy that managed to write a
+        // record, which is the published catalogue snapshot. It is not proof of what the
+        // site serves right now - on 2 Jan it named a deploy from 30 Dec while the site
+        // served 1d7152c, because the run that shipped 1d7152c died before writing it.
+        snapshot_deploy: deploy ? deploy.id || null : null,
+        snapshot_at: deploy ? deploy.at || null : null,
+        // The deploy the pipeline recorded in this status: deploy id, the commit it
+        // shipped, pages, offers and the catalogue's built_at. Named `live` because that
+        // is what it is - written by the deploy step of the run that made it - while the
+        // page's own data-commit remains the last word for anything that needs proof.
+        live: st.live || null,
         // Was this deploy degraded, and which chains made it so. A boolean at the top
         // and the chains named under it: the old record carried a comma string in
         // deploy.degraded, and a reader had to parse a string to answer a yes/no.
@@ -2159,7 +2170,7 @@ export default {
         },
         // What each part of the payload is, so nothing has to be guessed: the chain
         // rows are live, the snapshot they were built from is not.
-        provenance: { chains: 'mixed', freshness: 'stored', runs: 'stored', heartbeat: 'live', deploy: 'stored', as_of: st.updated_at || null },
+        provenance: { chains: 'mixed', freshness: 'stored', runs: 'stored', heartbeat: 'live', deploy: 'stored (last deploy that wrote a record; see live)', live: 'stored (written by the deploy that shipped)', as_of: st.updated_at || null },
         heartbeat: hb ? hb.at : null,
         chains, freshness: st.freshness || [],
         overdue: chains.filter((c) => c.overdue).map((c) => c.chain),
