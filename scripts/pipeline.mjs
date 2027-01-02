@@ -1755,7 +1755,7 @@ await step('push-catalogue', () => {
   //            and by nothing that serves the API
   // The hash that decides "unchanged" is taken over the same projection, or a live copy
   // without them would look different on every run and be rewritten every run.
-  const forKv = { ...published, offers: (published.offers || []).map(({ desc, descgen, ...rest }) => rest) };
+  const forKv = kvCatalogue(published);
   const contentHash = (obj) => createHash('sha1').update(JSON.stringify((obj && obj.offers) || [])).digest('hex');
   const same = Boolean(live && Array.isArray(live.offers)
     && live.offers.length === forKv.offers.length
@@ -1920,6 +1920,17 @@ await step('push-index', async () => {
 // "Cannot access 'kvPut' before initialization at pushStatus", so the run that most
 // needed to record why it failed recorded a second error instead. The same trap is
 // described below for rowKeyOf, and this is the same fix.
+// The catalogue as it goes to KV: without the two description fields, because Cloudflare
+// refuses a value over 25 MiB ("Value size 27255723 bytes exceeds maximum allowed size of
+// 25MiB", run 53204335375) and neither field is lost to a reader - the worker re-attaches
+// desc from descriptions:v1 when it reads the snapshot, and descgen is the build's text for
+// an offer page (scripts/offerdesc.mjs). Both copies of the catalogue in KV - offers:v1 and
+// the versioned snapshot:<deploy> - are written from this one function, so they cannot
+// disagree about what a reader sees.
+function kvCatalogue(published) {
+  return { ...published, offers: ((published && published.offers) || []).map(({ desc, descgen, ...rest }) => rest) };
+}
+
 function kvPut(key, path, env, attempts = 3) {
   let lastErr;
   for (let i = 1; i <= attempts; i++) {
@@ -1948,7 +1959,13 @@ await step('push-snapshot', () => {
   // back: offers:v1 alone is overwritten and there is nothing to return to.
   const deployId = (readJson('/tmp/deploy-last.json', {}) || {}).id;
   if (deployId) {
-    kvPut('snapshot:' + deployId, 'data/published.json', env);
+    // The same bytes offers:v1 carries: the raw data/published.json is 27.1 MiB and KV
+    // refuses it, which is how run 53253823592 deployed the site and then failed here -
+    // and, because this line threw before deploy:last was written, left /api/ingest-status
+    // reporting the previous deploy.
+    const snapPath = '/tmp/kv-snapshot.json';
+    writeFileSync(snapPath, JSON.stringify(kvCatalogue(readJson('data/published.json', { offers: [] }))));
+    kvPut('snapshot:' + deployId, snapPath, env);
   }
   kvPut('deploy:last', '/tmp/deploy-last.json', env);
   return 'snapshot and deploy record pushed' + (deployId ? ` (versioned as snapshot:${deployId})` : '');
