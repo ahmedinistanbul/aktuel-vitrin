@@ -60,8 +60,15 @@
    "q": "mutlu burgu",
    "lang": "tr",
    "expect": "all",
+   "min": 1,
+   "why": "the query that surfaced the bug and already worked: the regression guard. It was pinned at two rows; on 2 Jan the catalogue held one (cagri-4076 Mutlu Burgu Makarna 500 gr) and the second offer had expired, so the pin failed a run that had not changed the search. The phrase still has to answer, and the multi-row case is carried by the next entry."
+  },
+  {
+   "q": "kaşar peyniri",
+   "lang": "tr",
+   "expect": "all",
    "min": 2,
-   "why": "the query that surfaced the bug and already worked: the regression guard"
+   "why": "a two-word phrase that several offers really share (16 on 2 Jan), so a pin that needs more than one row has something to stand on when a single offer expires"
   },
   {
    "q": "çay şekeri",

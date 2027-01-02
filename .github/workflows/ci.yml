@@ -392,6 +392,12 @@ jobs:
       - name: Search term tests
         run: node scripts/tests/searchterms.test.mjs
 
+      # The search-match fixture pins queries against the catalogue, so it rots when an
+      # offer expires: on 2 Jan "mutlu burgu" was pinned at two rows and the catalogue held
+      # one, and the pipeline died 20 minutes in. Here it is a minute.
+      - name: Search match tests
+        run: node scripts/tests/searchmatch.test.mjs
+
       - name: Chat answer tests
         run: node scripts/tests/assistant.test.mjs
 
