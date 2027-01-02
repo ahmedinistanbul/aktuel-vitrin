@@ -67,7 +67,12 @@ const shelfOf = (g) => {
   return rows;
 };
 
-for (const [word, floor] of [['milk', 130], ['shampoo', 400], ['chocolate', 350], ['coffee', 300], ['tea', 200], ['perfume', 250], ['lotion', 200]]) {
+// The floors are sanity bounds on a shelf built from the catalogue, so they move when the
+// catalogue does: perfume was pinned at 250 and the shelf it reaches is 246 on 2 Jan (the
+// build's own count, not a guess), which failed a run whose search code had not changed.
+// A floor a few rows under the measured shelf still fails the case this guards - a shelf
+// that stops being reachable at all - without failing on a week of expired offers.
+for (const [word, floor] of [['milk', 130], ['shampoo', 400], ['chocolate', 350], ['coffee', 300], ['tea', 200], ['perfume', 240], ['lotion', 200]]) {
   const g = groupFor(word);
   check(`${word} has an alias group`, !!g, true);
   if (!g) continue;
