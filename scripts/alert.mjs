@@ -339,7 +339,26 @@ const allEvents = (WATCH ? await eventsFromWatch() : [...eventsFromRun(), ...eve
 // 1 Jan, nine keys three times each, while the site was down. A mode that owns its file
 // clears only what it can see.
 const STATE = WATCH ? 'data/alert-state-watch.json' : 'data/alert-state.json';
-const prevState = (() => { try { return JSON.parse(readFileSync(STATE, 'utf8')) || {}; } catch { return {}; } })();
+// The state lives in KV as well as in the file, and KV is read first.
+// A file in the checkout is only as current as the commit the run checked out: on 2 Jan a
+// run whose guard refused the build (HEAD was not on main) still ran this step, read the
+// state from its older checkout, and sent stale:migros, stale:gratis, stale:vatan and
+// stale:mopas a second time an hour after the first. A condition that has already been
+// reported must be recognised by every run, whatever commit it is standing on.
+const STATE_KEY = WATCH ? 'alert:state:watch' : 'alert:state';
+const kvState = () => {
+  const ns = process.env.KV_NAMESPACE_ID;
+  const token = process.env.CLOUDFLARE_API_TOKEN;
+  if (!ns || !token) return null;
+  try {
+    const out = execFileSync('npx', ['wrangler', 'kv', 'key', 'get', STATE_KEY, '--namespace-id', ns, '--remote', '--text'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: token }, stdio: 'pipe', maxBuffer: 8 * 1024 * 1024 }).toString().trim();
+    return out ? JSON.parse(out) : null;
+  } catch { return null; }
+};
+const fileState = () => { try { return JSON.parse(readFileSync(STATE, 'utf8')) || {}; } catch { return {}; } };
+const kvPrev = kvState();
+const prevState = kvPrev || fileState();
+if (kvPrev) console.log(`alert state: ${Object.keys(kvPrev).length} key(s) from KV`);
 const standing = allEvents.filter((ev) => prevState[ev.key]);
 const events = allEvents.filter((ev) => !prevState[ev.key]);
 const nextState = {};
@@ -368,7 +387,17 @@ for (const ev of events) {
   }
 }
 if (!DRY) {
-  try { writeFileSync(STATE, JSON.stringify(nextState, null, 0)); } catch { /* a state file that cannot be written must not stop an alert */ }
+  const body = JSON.stringify(nextState);
+  try { writeFileSync(STATE, body); } catch { /* a state file that cannot be written must not stop an alert */ }
+  // The file is for the next local run; KV is what every run in CI reads.
+  const ns = process.env.KV_NAMESPACE_ID;
+  const token = process.env.CLOUDFLARE_API_TOKEN;
+  if (ns && token) {
+    try {
+      writeFileSync('/tmp/alert-state.json', body);
+      execFileSync('npx', ['wrangler', 'kv', 'key', 'put', '--namespace-id', ns, STATE_KEY, '--path', '/tmp/alert-state.json', '--remote'], { env: { ...process.env, CLOUDFLARE_API_TOKEN: token }, stdio: 'pipe', maxBuffer: 8 * 1024 * 1024 });
+    } catch (e) { console.error(`alert state not written to KV: ${(e && e.message) || e}`); }
+  }
 }
 console.log(`alerts: ${allEvents.length} condition(s) true, ${standing.length} already reported, ${events.length} new, ${sent} sent${DRY ? ' (dry run, state not written)' : ''}`);
 for (const ev of standing) console.log(`  standing, not re-sent: ${ev.key}`);
