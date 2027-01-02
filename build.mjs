@@ -7168,7 +7168,10 @@ try {
   // that appear on offers carrying a shelf name inside that shelf's own category.
   // "sirkesi" (vinegar) and "puresi" (puree) are deliberately absent - a form of the
   // product is not the product, which is the whole point of the rule.
-  const DEVICE_HEADS = new Set(['makinesi', 'ekipmanlari', 'takimi', 'kapsul', 'cekirdegi', 'bardagi', 'sebili', 'sisesi', 'torbasi', 'serisi']);
+  // "bardagi" (a drinking glass) came off this list on 2 Jan 2027: it is tableware, not a
+  // device for the shelf's subject. Measured on the 2 Jan catalogue, 27 Karaca "Su Bardağı"
+  // rows sat on the water shelf and made it 58% drinks against 93% on 30 Dec.
+  const DEVICE_HEADS = new Set(['makinesi', 'ekipmanlari', 'takimi', 'kapsul', 'cekirdegi', 'sebili', 'sisesi', 'torbasi', 'serisi']);
   // A word opens a shelf only if it is a product rather than an attribute, and the test is
   // whether the catalogue ever uses it as a head noun. Measured on 29,496 offers, 29 Dec:
   // "elma" heads 20% of its titles, "sut" 59%, "cikolata" 51%, "limon" 35%, "portakal"
@@ -7304,17 +7307,36 @@ try {
       const h = headWordOf(titleOf.get(id) || '');
       if (nameSet.has(h) || DEVICE_HEADS.has(h)) shelfRows.set(id, row);
     }
+    // The rows the shelf holds before the widened membership runs, taken once so the guard
+    // below cannot flip mid-shelf as it grows. Taken here - after the head and device pass and
+    // before the widened one - because the patch that added this line put it above the map's
+    // own declaration, which is a ReferenceError before the first shelf is even built.
+    const agreedRows = shelfRows.size;
     // Widened membership: an offer whose head noun is one of the group's own names joins
-    // the shelf even when its category sits outside the shelf's, because the head noun is
-    // the product and the category agreement was only ever a way to guess at it. Measured
-    // on the 29 Dec catalogue, the ceiling for this is 2,144 offers across 357 names, and
-    // the descriptive heads above are what keep it from being a catch-all. The shelf's
-    // identity is unchanged: only a group that already passed the head test reaches here.
+    // the shelf even when the category filter above dropped it. Measured on the 29 Dec
+    // catalogue, the ceiling for this is 2,144 offers across 357 names.
+    //
+    // It has to keep the category agreement, and that was learned the hard way. Removing
+    // the condition on 29 Dec let any title whose last real word is a shelf name onto that
+    // shelf whatever it is: "Karaca Mito Su Bardağı" is a drinking glass and it joined the
+    // water shelf through the device head, and "Koyu Kahve" is a hair dye whose shade name
+    // is the last word, so 59 personal-care rows joined the coffee shelf. On the 2 Jan
+    // catalogue that took the share of shelf rows sitting in the shelf's own top category
+    // from 79.0% to 67.5%. A row now reaches a shelf this way only when its category is one
+    // of the categories the shelf's own names agree on - the same test the rows above had
+    // to pass - so the widening recovers rows the index missed, never rows from another
+    // aisle.
     for (const k of nameSet) {
       if (ATTRIBUTE_NAMES.has(k)) continue;
       const e = wordIndex.get(k) || shortLookup(k);
       if (!e) continue;
       for (const row of e.top) {
+        // The agreement is skipped only when it would leave the shelf with fewer than five
+        // rows: an empty shelf answers nothing, and a shelf of five rows with one row from
+        // the next aisle still beats no shelf. Above five the agreement holds, because that
+        // is what keeps a drinking glass off the water shelf. The count is taken before the
+        // loop: inside it the shelf grows as rows land and the guard would flip mid-shelf.
+        if (agreedRows >= 5 && !shelfCats.has(catOf.get(row[0]))) continue;
         if (headWordOf(titleOf.get(row[0]) || '') === k) shelfRows.set(row[0], row);
       }
     }
