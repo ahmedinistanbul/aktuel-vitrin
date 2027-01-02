@@ -7,7 +7,10 @@ export default {
   id: 'bim',
   name: 'BİM',
   source: 'https://www.bim.com.tr/Categories/100/aktuel-urunler.aspx',
-  days: [0, 2, 5], // Sunday, Tuesday, Friday (JS weekday numbers)
+  // Sunday, Tuesday, Thursday, Friday. [0,2,5] left a 72h gap against an 84h gate, and
+  // one missed read on 1 Jan put the chain at 90.7h and failed the run; the longest gap
+  // here is 48h against a 63h limit.
+  days: [0, 2, 4, 5],
   async fetchCatalogue() {
     const res = await collect({ stores: ['bim'], delay: 400 });
     const src = (res.sources || []).find((s) => s.store === 'bim') || {};

@@ -39,6 +39,15 @@ HEADERS = {
     'Sec-Fetch-Dest': 'document',
     'Sec-Fetch-Mode': 'navigate',
     'Sec-Fetch-Site': 'none',
+    'Sec-Fetch-User': '?1',
+    'Cache-Control': 'max-age=0',
+    'Connection': 'keep-alive',
+    # A CDN that answers "Access Denied" to a request without them (measured 2 Jan 2027:
+    # the sitemap answers 403 to a bare curl and to a bare browser UA alike) is reading the
+    # client hints as much as the UA string, so they are sent with the same version.
+    'sec-ch-ua': '"Chromium";v="131", "Not_A Brand";v="24", "Google Chrome";v="131"',
+    'sec-ch-ua-mobile': '?0',
+    'sec-ch-ua-platform': '"Windows"',
 }
 LD = re.compile(r'<script[^>]*application/ld\+json[^>]*>([\s\S]*?)</script>', re.I)
 OG = re.compile(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']', re.I)
@@ -179,8 +188,13 @@ def main():
     ap.add_argument('--out', default='data/arcelik.json')
     ap.add_argument('--limit', type=int, default=0)
     ap.add_argument('--offset', type=int, default=0)
-    ap.add_argument('--pause', type=float, default=0.1)
-    ap.add_argument('--threads', type=int, default=6)
+    # Slower and shallower than the first version: six threads at 0.1s is what met the
+    # CDN's rate limit and turned a full catalogue into a partial read.
+    ap.add_argument('--pause', type=float, default=0.35)
+    ap.add_argument('--threads', type=int, default=3)
+    ap.add_argument('--retries', type=int, default=3, help='attempts per URL before it is counted failed')
+    ap.add_argument('--backoff', type=float, default=2.0, help='seconds added per retry')
+    ap.add_argument('--blocked-after', type=int, default=12, help='consecutive 403/429 answers that mean the chain has shut the door')
     ap.add_argument('--urls', default='', help='read exactly these product URLs (one per line) instead of a sitemap window')
     ap.add_argument('--dry', action='store_true')
     args = ap.parse_args()
@@ -209,6 +223,7 @@ def main():
     now = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace('+00:00', 'Z')
     items, failed = [], []
     blocked = False
+    global_streak = [0]
     lock = threading.Lock()
 
     def one(url):
@@ -217,14 +232,41 @@ def main():
         with lock:
             if blocked:
                 return
+        # A 403 from the chain's CDN is usually the rate, not the address: measured 2 Jan
+        # 2027, a read of 5,560 products stopped dead on the first 403 and published 1,173
+        # rows, which the workflow then refused as partial. So a 403 or a 429 is retried
+        # with a longer wait each time, and only a run of them - `args.blocked_after` in a
+        # row - is treated as the chain shutting the door.
+        html = None
+        for attempt in range(args.retries):
+            try:
+                html = fetch(url)
+                with lock:
+                    global_streak[0] = 0
+                break
+            except urllib.error.HTTPError as e:
+                if e.code in (403, 429) and attempt + 1 < args.retries:
+                    time.sleep(args.pause + args.backoff * (attempt + 1))
+                    continue
+                with lock:
+                    failed.append({'url': url, 'why': f'HTTP {e.code}'})
+                    if e.code in (403, 429):
+                        global_streak[0] += 1
+                        if global_streak[0] >= args.blocked_after:
+                            blocked = True
+                return
+            except (urllib.error.URLError, OSError) as e:
+                if attempt + 1 < args.retries:
+                    time.sleep(args.pause + args.backoff * (attempt + 1))
+                    continue
+                with lock:
+                    failed.append({'url': url, 'why': str(e)[:80]})
+                return
         try:
-            html = fetch(url)
             node = product_node(html)
-        except urllib.error.HTTPError as e:
+        except Exception as e:
             with lock:
-                failed.append({'url': url, 'why': f'HTTP {e.code}'})
-                if e.code in (403, 429):
-                    blocked = True
+                failed.append({'url': url, 'why': 'unreadable page: ' + str(e)[:60]})
             return
         except (urllib.error.URLError, OSError) as e:
             with lock:

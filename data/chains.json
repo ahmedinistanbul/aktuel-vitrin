@@ -547,6 +547,8 @@
    6
   ],
   "enabled": true,
+  "paused": true,
+  "paused_reason": "2 Jan 2027: the chain's CDN answers 403 Access Denied to most requests, so the reader could only reach 1,173 of the 1,429 offers still on sale and the workflow refused the partial read. Held rather than published as if it were current: the site keeps the last complete read of 31 Dec 2026 (1,429 offers) and the reader is retried with browser client hints and a slower rate before this is lifted.",
   "comparison": "read",
   "file_fed": true,
   "manufacturer": true,
