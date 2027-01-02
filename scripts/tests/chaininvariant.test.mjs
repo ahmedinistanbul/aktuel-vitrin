@@ -111,6 +111,24 @@ const r11 = chainDrift({
 ok(r11.drifted.length === 0, 'a row the build removed on purpose is not drift');
 ok((r11.dropped.bim || []).length === 2, 'and both are counted as dropped');
 
+// A held chain publishes its last good read while the hold applies: 2 Jan, mediamarkt's
+// Roborock row was on the site and not in that day's read, and the gate called it drift.
+const r12 = chainDrift({
+  published: [{ store: 'mediamarkt', id: 'mediamarkt-agg-1698367736' }],
+  offers: [{ store: 'mediamarkt', id: 'mediamarkt-agg-1226493241' }],
+  cfg,
+  held: new Set(['mediamarkt']),
+});
+ok(r12.drifted.length === 0, 'a held chain is not drift');
+ok((r12.held.mediamarkt || []).length === 1, 'and the row is counted as held');
+// The same row without a hold is drift: the exclusion is the hold, not the chain.
+const r13 = chainDrift({
+  published: [{ store: 'mediamarkt', id: 'mediamarkt-agg-1698367736' }],
+  offers: [{ store: 'mediamarkt', id: 'mediamarkt-agg-1226493241' }],
+  cfg,
+});
+ok(r13.drifted.includes('mediamarkt'), 'without a hold the same row is drift');
+
 ok(isChainOff(cfg, 'kimmarket') && isChainOff(cfg, 'file') && !isChainOff(cfg, 'bim'), 'the predicate reads paused and enabled, not one of them');
 ok(!isChainOff({}, 'anything'), 'an unknown chain is not off');
 ok(countBy([{ store: 'a' }, { store: 'a' }, { store: 'b' }]).a === 2, 'countBy counts per store');

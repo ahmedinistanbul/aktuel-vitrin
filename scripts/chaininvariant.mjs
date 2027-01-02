@@ -53,7 +53,7 @@ export const isRebuiltSample = (id) => /^mf-[a-z0-9]+-/.test(String(id || ''));
 //   about the same catalogue.
 //
 // Only an id with no carried record and no trace of its product in the catalogue is drift.
-export function chainDrift({ published = [], offers = [], cfg = {}, carried = {}, dropped = {} } = {}) {
+export function chainDrift({ published = [], offers = [], cfg = {}, carried = {}, dropped = {}, held = new Set() } = {}) {
   const off = (id) => isChainOff(cfg, id);
   const built = countBy(published.filter((o) => !off(o.store)));
   const live = countBy(offers.filter((o) => !off(o.store)));
@@ -64,9 +64,18 @@ export function chainDrift({ published = [], offers = [], cfg = {}, carried = {}
   const carriedKept = {};
   const droppedKept = {};
   const rebuilt = {};
+  const heldKept = {};
   for (const o of published) {
     if (off(o.store)) continue;
     if (liveIds.has(o.id)) continue;
+    // A held chain publishes the rows of its last good read, not this read's: the hold is a
+    // decision with an end (scripts/hold.mjs), and while it applies the site is supposed to
+    // disagree with the read. On 2 Jan mediamarkt was held and published a Roborock row that
+    // its 1 Jan read no longer carries - one id, and the gate called it drift.
+    if (held.has(String(o.store))) {
+      (heldKept[o.store] = heldKept[o.store] || []).push(String(o.id));
+      continue;
+    }
     const carry = carried[o.store];
     if (carry && carry.has(String(o.id))) {
       (carriedKept[o.store] = carriedKept[o.store] || []).push(String(o.id));
@@ -91,5 +100,5 @@ export function chainDrift({ published = [], offers = [], cfg = {}, carried = {}
     }
     (orphans[o.store] = orphans[o.store] || []).push(String(o.id));
   }
-  return { built, live, orphans, carried: carriedKept, dropped: droppedKept, rebuilt, drifted: Object.keys(orphans) };
+  return { built, live, orphans, carried: carriedKept, dropped: droppedKept, rebuilt, held: heldKept, drifted: Object.keys(orphans) };
 }

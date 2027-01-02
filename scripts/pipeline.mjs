@@ -1710,7 +1710,7 @@ await step('invariant', () => {
   // them past their end date because a chain that reads a row after its end date keeps it,
   // and the filter dropped those ten from the other side: "built 251 vs on sale 241" read as
   // a contradiction when both sides described the same catalogue.
-  const { built, orphans, drifted, carried: carriedKept, dropped: droppedKept, rebuilt } = chainDrift({
+  const { built, orphans, drifted, carried: carriedKept, dropped: droppedKept, rebuilt, held: heldKept } = chainDrift({
     published,
     offers: readJson(PATHS.offers, { offers: [] }).offers,
     cfg: chainsCfg,
@@ -1721,11 +1721,17 @@ await step('invariant', () => {
     // chain's age limit, an ended campaign, or a duplicate of a row this read carries
     // under a new id. Without this the gate called hakmar's twelve dropped mf rows drift.
     dropped: Object.fromEntries(Object.keys(chainsCfg).map((id) => [id, new Set((readState(id).dropped_ids || []).map(String))])),
+    // A chain under an active hold publishes its last good read, so its rows are meant to
+    // disagree with this read until the hold ends.
+    held: new Set([...holdsByStore({ chains: chainsCfg, dropAllow: readJson('data/drop-allow.json', {}), root: '.' }).values()]
+      .filter((e) => e.verdict && e.verdict.applies)
+      .map((e) => String(e.hold.store))),
   });
-  const carriedNote = (Object.keys(carriedKept).length || Object.keys(droppedKept).length || Object.keys(rebuilt).length)
+  const carriedNote = (Object.keys(carriedKept).length || Object.keys(droppedKept).length || Object.keys(rebuilt).length || Object.keys(heldKept).length)
     ? ' (' + Object.entries(carriedKept).map(([s, ids]) => `${s} ${ids.length} carried`)
       .concat(Object.entries(droppedKept).map(([s, ids]) => `${s} ${ids.length} dropped`))
-      .concat(Object.entries(rebuilt).map(([s, ids]) => `${s} ${ids.length} rebuilt from the shelf file`)).join(', ') + ')'
+      .concat(Object.entries(rebuilt).map(([s, ids]) => `${s} ${ids.length} rebuilt from the shelf file`))
+      .concat(Object.entries(heldKept).map(([s, ids]) => `${s} ${ids.length} under a hold`)).join(', ') + ')'
     : '';
   if (drifted.length) {
     throw new Error('the snapshot publishes ids the catalogue does not hold: ' + drifted.map((s) => `${s} ${orphans[s].length} of ${built[s] || 0} (${orphans[s].slice(0, 3).join(', ')})`).join(', ') + carriedNote);
