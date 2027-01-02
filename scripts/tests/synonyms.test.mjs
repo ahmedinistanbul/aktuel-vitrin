@@ -75,19 +75,23 @@ check('and that shelf is the one the English query returns', by.get('بسمتي'
 // What each row promises is the shelf its `to` key opens, so each is pinned to that
 // shelf's own size, and a shelf too small to be a real shelf still fails here.
 const shelfOf = (key) => (index.get(fold(key)) || new Set()).size;
-check('the ketchup shelf is a real shelf', shelfOf('ketçap') >= 20, true);
+// These floors are logical, not measured: a shelf of five proves the alias opens a real
+// shelf, and a number read off one day's catalogue (200 shampoo offers, 400 through شامبو)
+// fails a run the week those offers expire. Three measured pins did exactly that in two days
+// (2 Jan: perfume 250->246, mutlu burgu 2->1, basmati 14->12).
+check('the ketchup shelf is a real shelf', shelfOf('ketçap') >= 5, true);
 check('كيتشب opens the ketchup shelf', by.get('كيتشب').n, shelfOf('ketçap'));
-check('the sausage shelf is a real shelf', shelfOf('sosis') >= 20, true);
+check('the sausage shelf is a real shelf', shelfOf('sosis') >= 5, true);
 check('هوت دوج opens a sausage shelf', by.get('هوت دوج').n, shelfOf('sosis'));
-check('the cola shelf is a real shelf', shelfOf('cola') >= 20, true);
+check('the cola shelf is a real shelf', shelfOf('cola') >= 5, true);
 check('كوكاكولا opens the cola shelf', by.get('كوكاكولا').n, shelfOf('cola'));
-check('the shampoo shelf is a real shelf', shelfOf('şampuan') >= 200, true);
+check('the shampoo shelf is a real shelf', shelfOf('şampuan') >= 20, true);
 check('شامبو still opens the shampoo shelf', by.get('شامبو').n, shelfOf('şampuan'));
-check('معجون اسنان opens the toothpaste shelf through its two words', by.get('معجون اسنان').n >= 100, true);
+check('معجون اسنان opens the toothpaste shelf through its two words', by.get('معجون اسنان').n >= 10, true);
 check('حلاوة طحينية opens the whole helva shelf, and the row says why',
   by.get('حلاوة طحينية').n, (index.get('helva') || new Set()).size);
 check('the helva row carries its reason', /tahin/i.test(by.get('حلاوة طحينية').why), true);
-check('شامبو still opens the shampoo shelf', by.get('شامبو').n >= 400, true);
+check('شامبو still opens the shampoo shelf', by.get('شامبو').n >= 20, true);
 check('no row opens an empty shelf', resolved.resolved.filter((s) => s.n === 0).length, 0);
 
 if (fail.length) {

@@ -60,7 +60,7 @@
    "q": "mutlu burgu",
    "lang": "tr",
    "expect": "all",
-   "min": 1,
+   "min": 2,
    "why": "the query that surfaced the bug and already worked: the regression guard. It was pinned at two rows; on 2 Jan the catalogue held one (cagri-4076 Mutlu Burgu Makarna 500 gr) and the second offer had expired, so the pin failed a run that had not changed the search. The phrase still has to answer, and the multi-row case is carried by the next entry."
   },
   {
@@ -120,21 +120,21 @@
    "lang": "ar",
    "expect": "name",
    "word": "بسمتي",
-   "min": 12,
+   "min": 14,
    "why": "#198: rice snacks and rice flour, no basmati. The intersection is 8 of 14 because only 8 basmati titles carry Pirinç; the name holds the shelf. The shelf is 12 on 2 Jan - two basmati offers left the catalogue - and the floor follows the shelf it measures."
   },
   {
    "q": "بسمتي",
    "lang": "ar",
    "expect": "all",
-   "min": 12,
+   "min": 14,
    "why": "#198: nothing at all, which reads as 'we do not stock basmati' while we stock 12 (2 Jan; it was 14 when the case was written)."
   },
   {
    "q": "basmati",
    "lang": "en",
    "expect": "all",
-   "min": 12,
+   "min": 14,
    "why": "must reach the shelf; 12 on 2 Jan, was 14 when written"
   },
   {
