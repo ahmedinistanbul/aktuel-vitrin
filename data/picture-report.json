@@ -1,70 +1,207 @@
 {
-  "at": "2027-01-01T19:59:28.661Z",
-  "tried": 885,
-  "ok": 128,
-  "failed": 40,
+  "at": "2027-01-02T08:26:11.388Z",
+  "tried": 1453,
+  "ok": 389,
+  "failed": 153,
   "codes": {
-    "200": 128,
-    "403": 40
+    "200": 389,
+    "403": 146,
+    "404": 7
   },
   "degraded": [
     {
       "store": "vatan",
-      "tried": 40,
-      "failed": 40,
+      "tried": 82,
+      "failed": 82,
       "pct": 100
+    },
+    {
+      "store": "arcelik",
+      "tried": 73,
+      "failed": 64,
+      "pct": 88
     }
   ],
   "by_store": [
     {
       "store": "vatan",
-      "tried": 40,
+      "tried": 82,
       "stored": 0,
       "cached": 0,
       "local": 0,
       "none": 0,
-      "failed": 40,
+      "failed": 82,
       "bytes": 0
     },
     {
-      "store": "cagri",
+      "store": "arcelik",
+      "tried": 73,
+      "stored": 0,
+      "cached": 9,
+      "local": 0,
+      "none": 0,
+      "failed": 64,
+      "bytes": 0
+    },
+    {
+      "store": "avon",
       "tried": 40,
-      "stored": 1,
-      "cached": 39,
+      "stored": 19,
+      "cached": 14,
+      "local": 0,
+      "none": 0,
+      "failed": 7,
+      "bytes": 556546
+    },
+    {
+      "store": "migros",
+      "tried": 101,
+      "stored": 40,
+      "cached": 61,
       "local": 0,
       "none": 0,
       "failed": 0,
-      "bytes": 22108
+      "bytes": 1147490
+    },
+    {
+      "store": "teknosa",
+      "tried": 70,
+      "stored": 56,
+      "cached": 14,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 1784518
+    },
+    {
+      "store": "macrocenter",
+      "tried": 64,
+      "stored": 5,
+      "cached": 59,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 449573
+    },
+    {
+      "store": "karaca",
+      "tried": 63,
+      "stored": 31,
+      "cached": 32,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 1467364
+    },
+    {
+      "store": "sok",
+      "tried": 59,
+      "stored": 4,
+      "cached": 55,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 121858
+    },
+    {
+      "store": "rossmann",
+      "tried": 58,
+      "stored": 4,
+      "cached": 54,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 265248
+    },
+    {
+      "store": "flormar",
+      "tried": 56,
+      "stored": 10,
+      "cached": 46,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 676084
+    },
+    {
+      "store": "cagri",
+      "tried": 55,
+      "stored": 9,
+      "cached": 46,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 1253753
+    },
+    {
+      "store": "mopas",
+      "tried": 51,
+      "stored": 7,
+      "cached": 44,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 26128
+    },
+    {
+      "store": "vestel",
+      "tried": 43,
+      "stored": 32,
+      "cached": 11,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 5415422
+    },
+    {
+      "store": "gurmar",
+      "tried": 41,
+      "stored": 13,
+      "cached": 28,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 1260724
+    },
+    {
+      "store": "yvesrocher",
+      "tried": 41,
+      "stored": 1,
+      "cached": 40,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 11278
+    },
+    {
+      "store": "bim",
+      "tried": 40,
+      "stored": 34,
+      "cached": 6,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 984900
     },
     {
       "store": "yunus",
-      "tried": 40,
-      "stored": 2,
-      "cached": 38,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 506890
-    },
-    {
-      "store": "mf",
       "tried": 40,
       "stored": 3,
       "cached": 37,
       "local": 0,
       "none": 0,
       "failed": 0,
-      "bytes": 418530
+      "bytes": 570343
     },
     {
-      "store": "gurmar",
+      "store": "mf",
       "tried": 40,
-      "stored": 0,
-      "cached": 40,
+      "stored": 4,
+      "cached": 36,
       "local": 0,
       "none": 0,
       "failed": 0,
-      "bytes": 0
+      "bytes": 523125
     },
     {
       "store": "carrefoursa",
@@ -77,44 +214,14 @@
       "bytes": 0
     },
     {
-      "store": "sok",
-      "tried": 40,
-      "stored": 0,
-      "cached": 40,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "migros",
-      "tried": 40,
-      "stored": 0,
-      "cached": 40,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "mopas",
-      "tried": 40,
-      "stored": 0,
-      "cached": 40,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
       "store": "bt",
       "tried": 40,
-      "stored": 0,
-      "cached": 40,
+      "stored": 1,
+      "cached": 39,
       "local": 0,
       "none": 0,
       "failed": 0,
-      "bytes": 0
+      "bytes": 36814
     },
     {
       "store": "a101",
@@ -129,42 +236,22 @@
     {
       "store": "gratis",
       "tried": 40,
-      "stored": 0,
-      "cached": 40,
+      "stored": 8,
+      "cached": 32,
       "local": 0,
       "none": 0,
       "failed": 0,
-      "bytes": 0
+      "bytes": 1305138
     },
     {
-      "store": "macrocenter",
+      "store": "eve",
       "tried": 40,
-      "stored": 0,
-      "cached": 40,
+      "stored": 34,
+      "cached": 6,
       "local": 0,
       "none": 0,
       "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "karaca",
-      "tried": 40,
-      "stored": 9,
-      "cached": 31,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 431951
-    },
-    {
-      "store": "rossmann",
-      "tried": 40,
-      "stored": 0,
-      "cached": 40,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
+      "bytes": 1348521
     },
     {
       "store": "watsons",
@@ -179,32 +266,32 @@
     {
       "store": "ikea",
       "tried": 40,
-      "stored": 2,
-      "cached": 38,
+      "stored": 11,
+      "cached": 29,
       "local": 0,
       "none": 0,
       "failed": 0,
-      "bytes": 12352
+      "bytes": 171004
+    },
+    {
+      "store": "farmasi",
+      "tried": 40,
+      "stored": 0,
+      "cached": 40,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 0
     },
     {
       "store": "koctas",
       "tried": 40,
-      "stored": 27,
-      "cached": 13,
+      "stored": 29,
+      "cached": 11,
       "local": 0,
       "none": 0,
       "failed": 0,
-      "bytes": 297272
-    },
-    {
-      "store": "teknosa",
-      "tried": 40,
-      "stored": 27,
-      "cached": 13,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 1051294
+      "bytes": 290462
     },
     {
       "store": "decathlon",
@@ -227,80 +314,10 @@
       "bytes": 93093
     },
     {
-      "store": "bim",
-      "tried": 29,
-      "stored": 23,
-      "cached": 6,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 634053
-    },
-    {
-      "store": "flormar",
-      "tried": 15,
-      "stored": 0,
-      "cached": 15,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
       "store": "happy",
       "tried": 12,
       "stored": 0,
       "cached": 12,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "vestel",
-      "tried": 1,
-      "stored": 0,
-      "cached": 1,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "yvesrocher",
-      "tried": 1,
-      "stored": 0,
-      "cached": 1,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "farmasi",
-      "tried": 1,
-      "stored": 0,
-      "cached": 1,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "avon",
-      "tried": 1,
-      "stored": 0,
-      "cached": 1,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 0
-    },
-    {
-      "store": "arcelik",
-      "tried": 1,
-      "stored": 0,
-      "cached": 1,
       "local": 0,
       "none": 0,
       "failed": 0,
@@ -319,18 +336,13 @@
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-tchibo-barista-esp-16qehv",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/tchibo/thumb/138818-1-1_small.jpg",
+      "id": "vatan-vatan-https-www-vatanbilgisayar-com-duracell-dug-sltz3a",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/duracell/thumb/93881-1_small.jpg",
       "why": "HTTP 403"
     },
     {
       "id": "vatan-https-www-vatanbilgisayar-com-duracell-dugme-pil-horyzm",
       "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/duracell/thumb/93883-1_small.jpg",
-      "why": "HTTP 403"
-    },
-    {
-      "id": "vatan-vatan-https-www-vatanbilgisayar-com-duracell-dug-sltz3a",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/duracell/thumb/93881-1_small.jpg",
       "why": "HTTP 403"
     },
     {
@@ -341,6 +353,11 @@
     {
       "id": "vatan-https-www-vatanbilgisayar-com-cellularline-orbit-18hn3a",
       "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/cellularline/thumb/159601-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-tchibo-barista-esp-16qehv",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/tchibo/thumb/138818-1-1_small.jpg",
       "why": "HTTP 403"
     },
     {
@@ -394,11 +411,6 @@
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-oral-b-io-clean-wh-cf3gfl",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/oral-b/thumb/149968-1_small.jpg",
-      "why": "HTTP 403"
-    },
-    {
       "id": "vatan-https-www-vatanbilgisayar-com-baseus-usb-c-20w-p-f4nvh1",
       "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/baseus/thumb/155538-1_small.jpg",
       "why": "HTTP 403"
@@ -406,6 +418,11 @@
     {
       "id": "vatan-https-www-vatanbilgisayar-com-pro-pen-3-felt-pen-hli3yu",
       "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/wacom/thumb/161141-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-oral-b-io-clean-wh-cf3gfl",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/oral-b/thumb/149968-1_small.jpg",
       "why": "HTTP 403"
     },
     {
@@ -479,13 +496,13 @@
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-brita-marella-xl-1-z0ir8k",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/brita/thumb/152556-1_small.jpg",
+      "id": "vatan-vatan-https-www-vatanbilgisayar-com-oral-b-io-co-1p0s5h",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/oral-b/thumb/154731-1_small.jpg",
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-vatan-https-www-vatanbilgisayar-com-oral-b-io-co-1p0s5h",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/oral-b/thumb/154731-1_small.jpg",
+      "id": "vatan-https-www-vatanbilgisayar-com-brita-marella-xl-1-z0ir8k",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/brita/thumb/152556-1_small.jpg",
       "why": "HTTP 403"
     },
     {
