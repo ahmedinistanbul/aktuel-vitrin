@@ -72,6 +72,22 @@ jobs:
           mkdir -p node_modules
           cp -r .css-deps/node_modules/. node_modules/
 
+      # Two tables of publication days existed once - the chain module's own and
+      # data/chains.json's - and six chains disagreed. On 2 Jan the same class of mistake
+      # got through ci (bim's days changed in the file, not in the module) and died 20
+      # minutes into a pipeline run at "Chain days tests": this is the same check, here.
+      - name: Chain days tests
+        run: node scripts/tests/chaindays.test.mjs
+
+      # The font gate measures the catalogue as the build will publish it, and the size
+      # gate refuses a deployment file over Cloudflare's limit. Both are cheap here and
+      # expensive to discover after a build.
+      - name: Font gate tests
+        run: node scripts/tests/fontgate.test.mjs
+
+      - name: Size gate tests
+        run: node scripts/tests/sizegate.test.mjs
+
       - name: Parser tests
         run: node scripts/tests/parse.test.mjs
 
