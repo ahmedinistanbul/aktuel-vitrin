@@ -276,8 +276,11 @@ const OTHER_RESCUE = [
   ['cleaning', ['DETERJAN', 'YUMUŞATICI', 'ÇAMAŞIR SUYU', 'TEMİZLİK', 'BULAŞIK', 'ODA SPREYİ', 'ÇÖP TORBASI',
     'SÜNGER', 'KİREÇ ÇÖZÜCÜ', 'YAĞ ÇÖZÜCÜ', 'PARLATICI', 'CAM TEMİZLEYİCİ', 'DOMESTOS', 'KOROPLAST', 'YUMOŞ', 'CALGON', 'ASPEROX', 'PERSİL', 'ARIEL', 'FAİRY', 'PORÇÖZ', 'TEMİZLEYİCİ', 'VANISH',
     'BINGO', 'BREF', 'MR OXY', 'FAST SIVI', 'ÇAMAŞIR KAPSÜLÜ']],
+  // Devam sütü and the formula brands: gurmar files Aptamil under its personal-care
+  // aisle, and the visitor gate was right that a follow-on milk is not a cosmetic
+  // (2 Jan: "personal-care: Aptamil 2 Devam Sütü 800 Gr" failed the category check).
   ['baby-kids', ['KIFIDIS', 'PRIMA', 'SLEEPY', 'MOLFIX', 'BEBEK BEZİ', 'ISLAK MENDİL', 'EMZİK', 'BİBERON',
-    'KİNETİK KUM']],
+    'KİNETİK KUM', 'APTAMIL', 'DEVAM SÜTÜ', 'BEBEK SÜTÜ', 'ÇOCUK SÜTÜ', 'PROSYNEO', 'BEBELAC', 'SMA OPTIPRO']],
   ['toys', ['M TOYS', 'MTOYS', 'FISHER PRICE', 'HOT WHEELS', 'HOTWHEELS', 'POLLY POCKET', 'UNO', 'CA GAMES',
     'ZURU', 'SMASHERS', 'SIMBA', 'SMOOSHZEES', 'REDKA', 'RAVENSBURGER', 'PLAY-DOH', 'YAPI KARTI', 'KART OYUNU',
     'OYUN SETİ', 'OYUNU', 'SÜRPRİZ', 'PUZZLE', 'LEGO', 'OYUNCAK', 'BARBİE', 'NARUTO', 'MARVEL', 'MATCHBOX',

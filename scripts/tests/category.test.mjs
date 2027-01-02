@@ -84,4 +84,14 @@ check('a jar of baby food stays in the baby aisle',
 check('a spoon-fed baby food is not a spoon',
   cat('baby-kids', 'Hipp Organik İyi Geceler Elmalı Sütlü Kaşık Maması 250 gr'), 'baby-kids');
 
+// The aisle a chain files a row in does not decide what the product is: gurmar puts
+// Aptamil in its personal-care aisle, and the visitor gate failed the build on 2 Jan with
+// "personal-care: Aptamil 2 Devam Sütü 800 Gr" - a follow-on milk is not a cosmetic.
+check('a follow-on milk is baby food, whatever aisle it was filed in',
+  normalizeCategory('Kişisel Bakım', 'Aptamil 2 Devam Sütü 800 Gr', 'gurmar'), 'baby-kids');
+check('and so is the next brand of it',
+  normalizeCategory('Kişisel Bakım', 'Bebelac 3 Devam Sütü 800 gr', 'gurmar'), 'baby-kids');
+check('while a shampoo stays where it was filed',
+  normalizeCategory('Kişisel Bakım', 'Şampuan 500 ml', 'gurmar'), 'personal-care');
+
 console.log(`category: ${pass} checks passed`);

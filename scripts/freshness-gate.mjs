@@ -35,6 +35,14 @@ export function judge({ chains, stateOf, fileOf, now = new Date(), limit = LIMIT
   for (const [id, cfg] of Object.entries(chains || {})) {
     if (!cfg || typeof cfg !== 'object') continue;
     if (cfg.enabled === false) continue;
+    // A chain can be overdue on purpose, with the reason written down: arcelik's CDN
+    // answers 403 to most requests, so the site keeps its last complete read rather than a
+    // partial one. This is not `paused` - a paused chain leaves the site - and it is not a
+    // silent pass: the verdict says excused and carries the reason into the run log.
+    if (cfg.freshness_excused) {
+      out.push({ chain: id, excused: true, excused_reason: cfg.freshness_reason || null, verdict: 'excused', cadence_h: cadenceHours(cfg.days), read_at: null, age_h: null, limit_h: null });
+      continue;
+    }
     if (cfg.paused) {
       // A paused chain is off the site, so it cannot be overdue. The reason travels with
       // it: a pause with no reason reads as a fault.
@@ -109,6 +117,10 @@ if (isMain) {
   for (const r of rows) {
     if (r.verdict === 'paused') continue;
     const age = r.age_h === null ? 'no read' : `${r.age_h}h`;
+    if (r.verdict === 'excused') {
+      console.log(`  ${r.chain.padEnd(14)} ${'excused'.padEnd(10)} ${'-'.padStart(8)}  cadence ${r.cadence_h}h  ${String(r.excused_reason || '').slice(0, 160)}`);
+      continue;
+    }
     console.log(`  ${r.chain.padEnd(14)} ${r.verdict.padEnd(10)} ${age.padStart(8)}  cadence ${r.cadence_h}h, limit ${r.limit_h}h  ${r.read_at || ''} (${r.read_source})`);
   }
   for (const r of bad) {
