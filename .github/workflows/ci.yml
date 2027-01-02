@@ -398,6 +398,71 @@ jobs:
       - name: Search match tests
         run: node scripts/tests/searchmatch.test.mjs
 
+      # Every test the pipeline runs that ci was missing. The pipeline runs 67 and ci ran 92
+      # of its own list; the ones below were only ever run inside a run, which is where a
+      # pinned number on a moving catalogue costs twenty minutes instead of a minute.
+
+      # The search aliases reach a shelf in the catalogue, so its floors move when the catalogue does: on 2 Jan a 250 floor met a 246 shelf and a pipeline run died at step 71.
+      - name: Alias shelf tests
+        run: node scripts/tests/aliasmerge.test.mjs
+
+      - name: Brand link tests
+        run: node scripts/tests/brandlinks.test.mjs
+
+      - name: Card price tests
+        run: node scripts/tests/cardprice.test.mjs
+
+      - name: Chain floors tests
+        run: node scripts/tests/chainfloors.test.mjs
+
+      - name: Chat canonical tests
+        run: node scripts/tests/chatcanonical.test.mjs
+
+      - name: Duplicate rule tests
+        run: node scripts/tests/dedupe.test.mjs
+
+      - name: Degraded run tests
+        run: node scripts/tests/degraded.test.mjs
+
+      - name: Gone offer tests
+        run: node scripts/tests/goneoffers.test.mjs
+
+      - name: Image guard tests
+        run: node scripts/tests/imageguard.test.mjs
+
+      - name: IndexNow tests
+        run: node scripts/tests/indexnow.test.mjs
+
+      - name: Merge carry tests
+        run: node scripts/tests/mergecarry.test.mjs
+
+      - name: No-sharp build tests
+        run: node scripts/tests/nosharp.test.mjs
+
+      - name: Offer alternate tests
+        run: node scripts/tests/offeralts.test.mjs
+
+      - name: Picture tests
+        run: node scripts/tests/pictures.test.mjs
+
+      - name: Picture fallback tests
+        run: node scripts/tests/r2images.test.mjs
+
+      - name: Render gate tests
+        run: node scripts/tests/rendergate.test.mjs
+
+      - name: Store description tests
+        run: node scripts/tests/storedesc.test.mjs
+
+      - name: Synonym tests
+        run: node scripts/tests/synonyms.test.mjs
+
+      - name: Verification tag tests
+        run: node scripts/tests/verifytag.test.mjs
+
+      - name: Water shelf tests
+        run: node scripts/tests/watershelf.test.mjs
+
       - name: Chat answer tests
         run: node scripts/tests/assistant.test.mjs
 
