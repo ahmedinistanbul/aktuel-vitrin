@@ -371,3 +371,8 @@
 {"at":"2027-01-02T00:46:43.388Z","key":"stale:hakmar:2026-12-30","subject":"Oferta: Hakmar prices are stale (2026-12-30 (3 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2027-01-02T00:46:43.424Z","key":"stale:watsons:2026-12-30","subject":"Oferta: watsons prices are stale (2026-12-30 (3 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2027-01-02T00:46:43.461Z","key":"stale:teknosa:2026-12-30","subject":"Oferta: teknosa prices are stale (2026-12-30 (3 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2027-01-02T02:11:43.244Z","key":"fail:53233434042:Search match tests","subject":"Oferta: run 53233434042 attempt 1 failed at Search match tests","to":"ahmedinistanbul@gmail.com","result":"sent","run_id":"53233434042","run_attempt":"1","step":"Search match tests","reason":"the run failed at the \"Search match tests\" step, before the pipeline recorded its own failure"}
+{"at":"2027-01-02T02:11:43.285Z","key":"stale:bim:2026-12-29","subject":"Oferta: BİM prices are stale (2026-12-29 (1 missed cycle))","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2027-01-02T02:11:43.319Z","key":"stale:hakmar:2026-12-30","subject":"Oferta: Hakmar prices are stale (2026-12-30 (3 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2027-01-02T02:11:43.356Z","key":"stale:watsons:2026-12-30","subject":"Oferta: watsons prices are stale (2026-12-30 (3 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2027-01-02T02:11:43.389Z","key":"stale:teknosa:2026-12-30","subject":"Oferta: teknosa prices are stale (2026-12-30 (3 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
