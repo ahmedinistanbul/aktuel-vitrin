@@ -1,12 +1,12 @@
 {
  "chain": "carrefoursa",
  "source_url": "https://www.carrefoursa.com/firsatlar/indirimli-urunlerr",
- "read_at": "2027-01-01T03:54:38.000Z",
+ "read_at": "2027-01-02T04:16:58.000Z",
  "read_by": "browser (our own session, the listing scrolled to the end, human pace)",
  "catalog": "İndirimli Ürünler",
  "cards": 40,
  "unpriced": 0,
- "count": 289,
+ "count": 283,
  "stated_total": null,
  "partial": false,
  "items": [
@@ -21,7 +21,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30280214/30280214_0_MC/8818878578738_1589356119714.jpg",
    "url": "https://www.carrefoursa.com/carrefour-isil-islem-gormus-sucuk-200-g-p-30280214",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30284498",
@@ -34,7 +34,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30284498/30284498_0_MC/8820899282994_1595589871904.jpg",
    "url": "https://www.carrefoursa.com/carrefour-iyotlu-sofra-tuzu-750-g-p-30284498",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30429917",
@@ -47,7 +47,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30429917/30429917_0_MC/8870953680946_1762869260137.jpg",
    "url": "https://www.carrefoursa.com/carrefour-selulozik-sunger-2-li-p-30429917",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30416635",
@@ -60,7 +60,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30416635/30416635_0_MC/8846995587122_1674818502959.jpg",
    "url": "https://www.carrefoursa.com/carrefour-kucuk-boy-cop-torbasi-40-li-40x47cm-p-30416635",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30389579",
@@ -73,7 +73,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30389579/30389579_0_MC/8842546380850_1658482704879.jpg",
    "url": "https://www.carrefoursa.com/carrefour-cift-kat-kagit-havlu-12-li-p-30389579",
    "card_price": 169.95,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30389384",
@@ -86,7 +86,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30389384/30389384_0_MC/8841233104946_1652174346433.jpg",
    "url": "https://www.carrefoursa.com/carrefour-yesil-5-li-duz-bulasik-sungeri-p-30389384",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30505857",
@@ -99,7 +99,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30505857/30505857_0_MC/8872690319410_1771312280351.jpg",
    "url": "https://www.carrefoursa.com/carrefour-yerli-kuru-fasulye-1-kg-p-30505857",
    "card_price": 69.95,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30469064",
@@ -112,7 +112,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30469064/30469064_0_MC/8860013396018_1713340042259.jpg",
    "url": "https://www.carrefoursa.com/carrefour-lavantali-sivi-sabun-750-ml-p-30469064",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30488110",
@@ -125,7 +125,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30488110/30488110_0_MC/8866799517746_1745915280500.jpg",
    "url": "https://www.carrefoursa.com/bonheur-cekirdek-kahve-250-g-p-30488110",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30280212",
@@ -138,7 +138,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30280212/30280212_0_MC/8818878513202_1589356119573.jpg",
    "url": "https://www.carrefoursa.com/carrefour-hindi-salam-50-g-p-30280212",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30142176",
@@ -151,7 +151,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30142176/30142176_0_MC/8797161652274_1791284989160.jpg",
    "url": "https://www.carrefoursa.com/carrefour-discount-su-1-5-l-p-30142176",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30466101",
@@ -164,7 +164,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30466101/30466101_0_MC/8865110786098_1736845338239.jpg",
    "url": "https://www.carrefoursa.com/carrefour-irmik-500-g-p-30466101",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30383577",
@@ -177,7 +177,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30383577/30383577_0_MC/8841909665842_1654842254546.jpg",
    "url": "https://www.carrefoursa.com/carrefour-bugday-unu-1-kg-p-30383577",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30496930",
@@ -190,7 +190,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30496930/30496930_0_MC/8870954205234_1762935270795.jpg",
    "url": "https://www.carrefoursa.com/bonheur-karamelli-dondurma-500-ml-p-30496930",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30211929",
@@ -203,7 +203,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30211929/30211929_0_MC/8809138716722_1613371787172.jpg",
    "url": "https://www.carrefoursa.com/carrefour-bulasik-makinesi-tableti-50-li-p-30211929",
    "card_price": 149,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30221820",
@@ -216,7 +216,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30221820/30221820_0_MC/8816409935922_1578036750243.jpg",
    "url": "https://www.carrefoursa.com/carrefour-selection-ihlamur-50-g-p-30221820",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30469069",
@@ -229,7 +229,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30469069/30469069_0_MC/8860013461554_1713340042369.jpg",
    "url": "https://www.carrefoursa.com/carrefour-hindistan-cevizi-kokulu-sivi-sabun-2500-ml-p-30469069",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30477742",
@@ -242,7 +242,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30477742/30477742_0_MC/8871423279154_1765367506459.jpg",
    "url": "https://www.carrefoursa.com/les-actions-okyanus-kokulu-dus-jeli-500-ml-p-30477742",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30501747",
@@ -255,7 +255,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30501747/30501747_0_MC/8871921778738_1767098883241.jpg",
    "url": "https://www.carrefoursa.com/les-actions-bambu-oda-kokusu-lila-100-ml-p-30501747",
    "card_price": 85,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30456712",
@@ -268,7 +268,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30456712/30456712_0_MC/8857012174898_1699512061333.jpg",
    "url": "https://www.carrefoursa.com/carrefour-ton-baligi-konservesi-160-g-p-30456712",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30464708",
@@ -281,7 +281,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30464708/30464708_0_MC/8858949713970_1711018162707.jpg",
    "url": "https://www.carrefoursa.com/carrefour-yesil-mercimek-1-kg-p-30464708",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30248190",
@@ -294,7 +294,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30248190/30248190_0_MC/8813574651954_1554359128521.jpg",
    "url": "https://www.carrefoursa.com/carrefour-cilek-receli-380-g-p-30248190",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30248194",
@@ -307,7 +307,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30248194/30248194_0_MC/8813453279282_1554270630264.jpg",
    "url": "https://www.carrefoursa.com/carrefour-cilek-receli-700-g-p-30248194",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30461186",
@@ -320,7 +320,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30461186/30461186_0_MC/8859714584626_1711018162607.jpg",
    "url": "https://www.carrefoursa.com/carrefour-jumbo-cop-torbasi-80x110-10-lu-p-30461186",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30220309",
@@ -333,7 +333,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30220309/30220309_0_MC/8809564307506_1532588128911.jpg",
    "url": "https://www.carrefoursa.com/carrefour-eco-planet-bitkisel-camasir-yumusaticisi-750-ml-p-30220309",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30280213",
@@ -346,7 +346,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30280213/30280213_0_MC/8818878545970_1589356119647.jpg",
    "url": "https://www.carrefoursa.com/carrefour-hindi-fume-50-g-p-30280213",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30464709",
@@ -359,7 +359,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30464709/30464709_0_MC/8858950074418_1711018162836.jpg",
    "url": "https://www.carrefoursa.com/carrefour-nohut-1-kg-p-30464709",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30512090",
@@ -372,7 +372,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30512090/30512090_0_MC/8875208310834_1782822969153.jpg",
    "url": "https://www.carrefoursa.com/bonheur-limonata-sekersiz-nane-aromali-1-l-p-30512090",
    "card_price": 44.5,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30505859",
@@ -385,7 +385,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30505859/30505859_0_MC/8872690450482_1771312280667.jpg",
    "url": "https://www.carrefoursa.com/carrefour-yerli-nohut-1-kg-p-30505859",
    "card_price": 69.95,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30260146",
@@ -398,7 +398,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30260146/30260146_0_MC/8815821193266_1757406287543.jpg",
    "url": "https://www.carrefoursa.com/carrefour-yarim-yagli-sut-1-l-p-30260146",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30479092",
@@ -411,7 +411,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30479092/30479092_0_MC/8864195575858_1730877151262.jpg",
    "url": "https://www.carrefoursa.com/carrefour-kaymakli-tava-yogurt-1000-g-p-30479092",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30483298",
@@ -424,7 +424,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30483298/30483298_0_MC/8869395497010_1756979136760.jpg",
    "url": "https://www.carrefoursa.com/carrefour-cift-katli-tuvalet-kagidi-16-li-p-30483298",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30519700",
@@ -437,7 +437,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/cms/pim/01MB0XCZEYBXRPGR8RJ8FTBKYP.jpg",
    "url": "https://www.carrefoursa.com/carrefour-selection-cinko-propolis-7x7-49-g-p-30519700",
    "card_price": 99.95,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30389446",
@@ -450,7 +450,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30389446/30389446_0_MC/8841220948018_1651213347648.jpg",
    "url": "https://www.carrefoursa.com/carrefour-olgunlastirilmis-beyaz-peynir-dilimli-3x200-g-p-30389446",
    "card_price": 350,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30491673",
@@ -463,7 +463,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30491673/30491673_0_MC/8867774070834_1748869031646.jpg",
    "url": "https://www.carrefoursa.com/bonheur-ananas-meyve-pestili-14-g-p-30491673",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30512364",
@@ -476,7 +476,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30512364/30512364_0_MC/8875684593714_1785326227251.jpg",
    "url": "https://www.carrefoursa.com/edding-360xl-bt30-combo-1li-blister-kirmizi-p-30512364",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30416349",
@@ -489,7 +489,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30416349/30416349_0_MC/8846413922354_1674029704660.jpg",
    "url": "https://www.carrefoursa.com/carrefour-koruklu-pipet-50-li-p-30416349",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30129299",
@@ -502,7 +502,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30129299/30129299_0_MC/8797139009586_1699512061230.jpg",
    "url": "https://www.carrefoursa.com/carrefour-ton-baligi-konservesi-2x160-g-p-30129299",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30423075",
@@ -515,7 +515,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30423075/30423075_0_MC/8849357045810_1711018162337.jpg",
    "url": "https://www.carrefoursa.com/carrefour-tereyag-250-g-p-30423075",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30477741",
@@ -528,7 +528,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30477741/30477741_0_MC/8871423770674_1765367508418.jpg",
    "url": "https://www.carrefoursa.com/les-actions-zeytinyagli-dus-jeli-500-ml-p-30477741",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30304271",
@@ -541,7 +541,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30304271/30304271_0_MC/8836234281010_1630404638900.png",
    "url": "https://www.carrefoursa.com/carrefour-beyaz-sirke-1-litre-p-30304271",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30449681",
@@ -554,7 +554,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30449681/30449681_0_MC/8860092989490_1713533966887.jpg",
    "url": "https://www.carrefoursa.com/carrefour-eco-planet-mangal-komuru-2-kg-p-30449681",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30207270",
@@ -567,7 +567,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30207270/30207270_0_MC/8806685704242_1663836493943.jpg",
    "url": "https://www.carrefoursa.com/carrefour-turk-kahvesi-100-g-p-30207270",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30206391",
@@ -580,7 +580,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30206391/30206391_0_MC/8807399391282_1521460686196.jpg",
    "url": "https://www.carrefoursa.com/carrefour-selection-karabiber-tane-55-g-p-30206391",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30233031",
@@ -593,7 +593,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30233031/30233031_0_MC/8816148054066_1705491472010.jpg",
    "url": "https://www.carrefoursa.com/carrefour-bio-organik-findikli-kayisi-ezmesi-25-g-p-30233031",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30505047",
@@ -606,7 +606,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30505047/30505047_0_MC/8872688025650_1771933687517.jpg",
    "url": "https://www.carrefoursa.com/bonheur-kurutulmus-cennet-hurmasi-dilimleri-100-g-p-30505047",
    "card_price": 79,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30396994",
@@ -619,7 +619,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30396994/30396994_0_MC/8847658516530_1676881618013.jpg",
    "url": "https://www.carrefoursa.com/carrefour-ultra-camasir-suyu-kar-beyazi-1250-ml-p-30396994",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30510085",
@@ -632,7 +632,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30510085/30510085_0_MC/8874696540210_1781099171635.jpg",
    "url": "https://www.carrefoursa.com/carrefour-veggie-yulafli-icecek-1-l-p-30510085",
    "card_price": 89.95,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30323003",
@@ -645,7 +645,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30323003/30323003_0_MC/8831340642354_1620226600442.jpg",
    "url": "https://www.carrefoursa.com/carrefour-galeta-un-250-g-p-30323003",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30238634",
@@ -658,7 +658,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30238634/30238634_0_MC/8812805619762_1549001296952.jpg",
    "url": "https://www.carrefoursa.com/carrefour-islak-havlu-aloe-verali-3x60-adet-p-30238634",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30011484",
@@ -671,7 +671,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30011484/30011484_0_MC/8796357853234_1643465173310.jpg",
    "url": "https://www.carrefoursa.com/carrefour-hellim-peynir-250-g-p-30011484",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30324588",
@@ -684,20 +684,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30324588/30324588_0_MC/8832667254834_1623225139892.jpg",
    "url": "https://www.carrefoursa.com/carrefour-dana-kavurma-150-g-p-30324588",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
-  },
-  {
-   "id": "30478442",
-   "title": "Carrefour Kornişon Turşu 670g",
-   "brand": "",
-   "unit": "670g",
-   "price": 85.5,
-   "was": null,
-   "category": "",
-   "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30478442/30478442_0_MC/8863996674098_1750860559506.jpg",
-   "url": "https://www.carrefoursa.com/carrefour-kornison-tursu-670g-p-30478442",
-   "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30464816",
@@ -710,7 +697,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30464816/30464816_0_MC/8858949845042_1711018163464.jpg",
    "url": "https://www.carrefoursa.com/carrefour-esmer-koftelik-bulgur-1-kg-p-30464816",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30513683",
@@ -723,7 +710,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30513683/30513683_0_MC/8875668996146_1785220272101.jpg",
    "url": "https://www.carrefoursa.com/carrefour-selection-yayla-cicek-ham-bali-400-g-p-30513683",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30297941",
@@ -736,7 +723,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30297941/30297941_0_MC/8822484500530_1601887795525.jpg",
    "url": "https://www.carrefoursa.com/carrefour-kasar-peyniri-500-g-p-30297941",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30258362",
@@ -749,7 +736,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30258362/30258362_0_MC/8815721447474_1571737901236.jpg",
    "url": "https://www.carrefoursa.com/carrefour-islak-havlu-100-lu-p-30258362",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30429916",
@@ -762,7 +749,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30429916/30429916_0_MC/8859714519090_1711018162453.jpg",
    "url": "https://www.carrefoursa.com/carrefour-sari-temizlik-bezi-5-li-p-30429916",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30513090",
@@ -775,20 +762,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30513090/30513090_0_MC/8875793547314_1785419148108.jpg",
    "url": "https://www.carrefoursa.com/carrefour-kozlenmis-kirmizi-biber-680-g-p-30513090",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
-  },
-  {
-   "id": "30280211",
-   "title": "Carrefour Dana Macar Salam 50 g",
-   "brand": "",
-   "unit": "50 g",
-   "price": 37.95,
-   "was": null,
-   "category": "",
-   "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30280211/30280211_0_MC/8818878480434_1589356119474.jpg",
-   "url": "https://www.carrefoursa.com/carrefour-dana-macar-salam-50-g-p-30280211",
-   "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30461365",
@@ -801,7 +775,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30461365/30461365_0_MC/8863903416370_1729692122382.jpg",
    "url": "https://www.carrefoursa.com/carrefour-yuzey-temizleyici-bahar-cicekleri-1-5-l-p-30461365",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30261237",
@@ -814,7 +788,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30261237/30261237_0_MC/8815821226034_1581408069490.jpg",
    "url": "https://www.carrefoursa.com/carrefour-yagli-sut-1-l-p-30261237",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30283982",
@@ -827,7 +801,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30283982/30283982_0_MC/8820410679346_1594622360103.jpg",
    "url": "https://www.carrefoursa.com/carrefour-kasar-peynir-700-g-p-30283982",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30464817",
@@ -840,7 +814,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30464817/30464817_0_MC/8858950139954_1711018163589.jpg",
    "url": "https://www.carrefoursa.com/carrefour-pilavlik-bulgur-1-kg-p-30464817",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30496934",
@@ -853,7 +827,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30496934/30496934_0_MC/8868656447538_1753345492958.jpg",
    "url": "https://www.carrefoursa.com/bonheur-visneli-dondurma-500-g-p-30496934",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30215264",
@@ -866,7 +840,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30215264/30215264_0_MC/8807729987634_1742295312144.jpg",
    "url": "https://www.carrefoursa.com/carrefour-cicek-bali-460-g-p-30215264",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30238632",
@@ -879,7 +853,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30238632/30238632_0_MC/8814582071346_1562221922821.jpg",
    "url": "https://www.carrefoursa.com/carrefour-islak-havlu-papatyali-3x60-adet-p-30238632",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30426267",
@@ -892,7 +866,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30426267/30426267_0_MC/8852008370226_1687248976019.jpg",
    "url": "https://www.carrefoursa.com/carrefour-baby-1-numara-yenidogan-40-adet-p-30426267",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30417083",
@@ -905,7 +879,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30417083/30417083_0_MC/8846999781426_1674818503964.jpg",
    "url": "https://www.carrefoursa.com/carrefour-orta-boy-buzdolabi-poseti-100-lu-24x38cm-p-30417083",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30416373",
@@ -918,7 +892,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30416373/30416373_0_MC/8846413987890_1672995468484.jpg",
    "url": "https://www.carrefoursa.com/carrefour-mikrofiber-temizlik-bezi-3-adet-p-30416373",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30259863",
@@ -931,7 +905,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30259863/30259863_0_MC/8815491743794_1571737901662.jpg",
    "url": "https://www.carrefoursa.com/carrefour-bio-organik-yumurta-10-lu-p-30259863",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30429859",
@@ -944,7 +918,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30429859/30429859_0_MC/8853503803442_1690977821313.jpg",
    "url": "https://www.carrefoursa.com/carrefour-selection-acili-jalapeno-biber-sos-100-ml-p-30429859",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30464815",
@@ -957,7 +931,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30464815/30464815_0_MC/8859708981298_1711018163315.jpg",
    "url": "https://www.carrefoursa.com/carrefour-esmer-pilavlik-bulgur-1-kg-p-30464815",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30058277",
@@ -970,7 +944,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30058277/30058277_0_MC/8796666724402_1499977331203.jpg",
    "url": "https://www.carrefoursa.com/carrefour-ahsap-temizleyici-1-litre-p-30058277",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30424198",
@@ -983,7 +957,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30424198/30424198_0_MC/8849733779506_1682582731720.jpg",
    "url": "https://www.carrefoursa.com/carrefour-klozet-blok-cam-kokulu-2x48-g-p-30424198",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30496931",
@@ -996,7 +970,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30496931/30496931_0_MC/8868656250930_1753345492286.jpg",
    "url": "https://www.carrefoursa.com/bonheur-karadutlu-dondurma-500-g-p-30496931",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30464533",
@@ -1009,7 +983,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30464533/30464533_0_MC/8858979369010_1708339626512.jpg",
    "url": "https://www.carrefoursa.com/carrefour-limon-aromali-dogal-mineralli-gazli-icecek-6x200-ml-p-30464533",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30474189",
@@ -1022,7 +996,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30474189/30474189_0_MC/8862980341810_1725950307288.jpg",
    "url": "https://www.carrefoursa.com/carrefour-cizik-yesil-zeytin-231-260-l-400-g-p-30474189",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30424197",
@@ -1035,7 +1009,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30424197/30424197_0_MC/8850488098866_1683613261770.jpg",
    "url": "https://www.carrefoursa.com/carrefour-camasir-makine-temizleyicisi-250-ml-p-30424197",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30207351",
@@ -1048,7 +1022,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30207351/30207351_0_MC/8806685933618_1521460688538.jpg",
    "url": "https://www.carrefoursa.com/carrefour-2-si-1-arada-12x10-adet-p-30207351",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30464810",
@@ -1061,7 +1035,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30464810/30464810_0_MC/8858949746738_1707831634129.jpg",
    "url": "https://www.carrefoursa.com/carrefour-beyaz-nohut-1-kg-p-30464810",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30130697",
@@ -1074,7 +1048,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30130697/30130697_0_MC/8819887570994_1765365145518.jpg",
    "url": "https://www.carrefoursa.com/carrefour-polyester-camasir-ipi-10-m-p-30130697",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30011161",
@@ -1087,7 +1061,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30011161/30011161_0_MC/8796356542514_1521460669800.jpg",
    "url": "https://www.carrefoursa.com/carrefour-bulasik-sungeri-oluklu-tek-p-30011161",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30119614",
@@ -1100,7 +1074,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30119614/30119614_0_MC/8797088874546_1697191177287.jpg",
    "url": "https://www.carrefoursa.com/carrefour-helva-sade-500-g-p-30119614",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30283981",
@@ -1113,7 +1087,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30283981/30283981_0_MC/8820410646578_1594622360059.jpg",
    "url": "https://www.carrefoursa.com/carrefour-sut-200-ml-p-30283981",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30496064",
@@ -1126,7 +1100,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30496064/30496064_0_MC/8870953549874_1762869259903.jpg",
    "url": "https://www.carrefoursa.com/les-actions-normal-saclar-sampuan-700-ml-p-30496064",
    "card_price": 89.95,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30419289",
@@ -1139,7 +1113,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30419289/30419289_0_MC/8848033284146_1677496193002.jpg",
    "url": "https://www.carrefoursa.com/carrefour-buyuk-boy-buzgulu-cop-torbasi-lavanta-kokulu-15-li-65x70-cm-p-30419289",
    "card_price": 69.95,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30165984",
@@ -1152,7 +1126,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30165984/30165984_0_MC/8807398834226_1639992460845.jpg",
    "url": "https://www.carrefoursa.com/carrefour-osmancik-pirinc-2-5-kg-p-30165984",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30478296",
@@ -1165,7 +1139,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30478296/30478296_0_MC/8863996543026_1757578513599.jpg",
    "url": "https://www.carrefoursa.com/carrefour-tatli-eksi-salatalik-tursusu-670-g-p-30478296",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30509958",
@@ -1178,7 +1152,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30509958/30509958_0_MC/8874686578738_1780312575226.jpg",
    "url": "https://www.carrefoursa.com/bonheur-100-elma-suyu-1-l-p-30509958",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30507789",
@@ -1191,7 +1165,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30507789/30507789_0_MC/8873725820978_1775119434986.jpg",
    "url": "https://www.carrefoursa.com/carrefour-tam-yagli-krem-peynir-500-g-p-30507789",
    "card_price": 140,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30087855",
@@ -1204,7 +1178,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30087855/30087855_0_MC/8817037508658_1582743198681.jpg",
    "url": "https://www.carrefoursa.com/carrefour-cep-mendili-3x15-adet-p-30087855",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30483299",
@@ -1217,7 +1191,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30483299/30483299_0_MC/8865718075442_1741010749192.jpg",
    "url": "https://www.carrefoursa.com/carrefour-cift-katli-32-li-tuvalet-kagidi-p-30483299",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30511967",
@@ -1230,7 +1204,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30511967/30511967_0_MC/8875208245298_1782822968986.jpg",
    "url": "https://www.carrefoursa.com/bonheur-limonata-1-l-p-30511967",
    "card_price": 44.5,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30469060",
@@ -1243,7 +1217,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30469060/30469060_0_MC/8860013363250_1713340042208.jpg",
    "url": "https://www.carrefoursa.com/carrefour-zeytin-cicegi-sivi-sabun-750-ml-p-30469060",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30127387",
@@ -1256,7 +1230,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30127387/30127387_0_MC/8817037639730_1582743199073.jpg",
    "url": "https://www.carrefoursa.com/carrefour-toz-seker-2-kg-p-30127387",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30478097",
@@ -1269,7 +1243,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30478097/30478097_0_MC/8863896404018_1729520890588.jpg",
    "url": "https://www.carrefoursa.com/carrefour-taco-baharatli-misir-cipsi-130-g-p-30478097",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30478274",
@@ -1282,7 +1256,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30478274/30478274_0_MC/8863502303282_1727764770458.png",
    "url": "https://www.carrefoursa.com/bonheur-freeze-dried-elma-dilimleri-15-g-p-30478274",
    "card_price": 79.95,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30512361",
@@ -1295,7 +1269,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30512361/30512361_0_MC/8875812192306_1785843904104.jpg",
    "url": "https://www.carrefoursa.com/edding-244-fosforlu-kalem-2li-blister-sari-mavi-p-30512361",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30461752",
@@ -1308,7 +1282,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30461752/30461752_0_MC/8858992541746_1708669129445.jpg",
    "url": "https://www.carrefoursa.com/bonheur-sutlu-cikolatali-biskuvi-102-g-p-30461752",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30478275",
@@ -1321,7 +1295,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30478275/30478275_0_MC/8863502237746_1727764639646.png",
    "url": "https://www.carrefoursa.com/bonheur-freeze-dried-kavun-dilimleri-15-g-p-30478275",
    "card_price": 79.95,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30416347",
@@ -1334,7 +1308,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30416347/30416347_0_MC/8846413824050_1674029703898.jpg",
    "url": "https://www.carrefoursa.com/carrefour-kagit-tabak-10-lu-p-30416347",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30419287",
@@ -1347,7 +1321,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30419287/30419287_0_MC/8848033153074_1677496192398.jpg",
    "url": "https://www.carrefoursa.com/carrefour-buyuk-boy-buzgulu-cop-torbasi-limon-kokulu-15-li-65x70-cm-p-30419287",
    "card_price": 69.95,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30417087",
@@ -1360,7 +1334,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30417087/30417087_0_MC/8847000043570_1674818505394.jpg",
    "url": "https://www.carrefoursa.com/carrefour-strec-film-50-m-p-30417087",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "20001352",
@@ -1373,7 +1347,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/20001352/20001352_0_MC/8820736458802_1706771275138.jpg",
    "url": "https://www.carrefoursa.com/carrefour-dtc-organik-ekmek-750-g-p-20001352",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30478495",
@@ -1386,20 +1360,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30478495/30478495_0_MC/8866921381938_1747158325033.jpg",
    "url": "https://www.carrefoursa.com/bonheur-kakaolu-meyve-bar-35-g-p-30478495",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
-  },
-  {
-   "id": "30258675",
-   "title": "Carrefour Eski Kaşar Peyniri 350 g",
-   "brand": "",
-   "unit": "350 g",
-   "price": 299.95,
-   "was": null,
-   "category": "",
-   "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30258675/30258675_0_MC/8815721414706_1571737901470.jpg",
-   "url": "https://www.carrefoursa.com/carrefour-eski-kasar-peyniri-350-g-p-30258675",
-   "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30423073",
@@ -1412,7 +1373,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30423073/30423073_0_MC/8849356914738_1680857764737.jpg",
    "url": "https://www.carrefoursa.com/carrefour-tereyag-1000-g-p-30423073",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30207352",
@@ -1425,7 +1386,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30207352/30207352_0_MC/8806685966386_1663836494204.jpg",
    "url": "https://www.carrefoursa.com/carrefour-2-si-1-arada-12-g-p-30207352",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30207276",
@@ -1438,7 +1399,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30207276/30207276_0_MC/8806685868082_1521460687810.jpg",
    "url": "https://www.carrefoursa.com/carrefour-3-u-1-arada-18-grx10-adet-p-30207276",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30113512",
@@ -1451,7 +1412,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30113512/30113512_0_MC/8797060825138_1521460674048.jpg",
    "url": "https://www.carrefoursa.com/carrefour-toz-seker-5-kg-p-30113512",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30461315",
@@ -1464,7 +1425,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30461315/30461315_0_MC/8858194837554_1703767252627.jpg",
    "url": "https://www.carrefoursa.com/carrefour-ecoplanet-dis-fircasi-p-30461315",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30129298",
@@ -1477,7 +1438,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30129298/30129298_0_MC/8817037672498_1711018160079.jpg",
    "url": "https://www.carrefoursa.com/carrefour-ton-baligi-konservesi-3x80-g-p-30129298",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30238631",
@@ -1490,7 +1451,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30238631/30238631_0_MC/8814742863922_1564044724808.jpg",
    "url": "https://www.carrefoursa.com/carrefour-islak-havlu-papatyali-60-adet-p-30238631",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30519701",
@@ -1503,7 +1464,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/cms/pim/01MB0XEWK0M4NDKK0H498MKSWZ.jpg",
    "url": "https://www.carrefoursa.com/carrefour-selection-hindiba-koku-lifi-propolis-7x7-49-g-p-30519701",
    "card_price": 99.95,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30464811",
@@ -1516,7 +1477,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30464811/30464811_0_MC/8859708948530_1711018162964.jpg",
    "url": "https://www.carrefoursa.com/carrefour-patlatmalik-misir-1kg-p-30464811",
    "card_price": 54.9,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30429861",
@@ -1529,7 +1490,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30429861/30429861_0_MC/8853503934514_1690977821790.jpg",
    "url": "https://www.carrefoursa.com/carrefour-selection-peri-peri-aci-sos-100-ml-p-30429861",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30515077",
@@ -1542,7 +1503,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30515077/30515077_0_MC/8875965317170_1787059581628.jpg",
    "url": "https://www.carrefoursa.com/carrefour-haslanmis-nohut-800-g-p-30515077",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30416344",
@@ -1555,7 +1516,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30416344/30416344_0_MC/8846413627442_1674029702466.jpg",
    "url": "https://www.carrefoursa.com/carrefour-plastik-catal-10-lu-p-30416344",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30468997",
@@ -1568,7 +1529,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30468997/30468997_0_MC/8860013330482_1713340042137.jpg",
    "url": "https://www.carrefoursa.com/carrefour-hindistan-cevizi-kokulu-sivi-sabun-750-ml-p-30468997",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30478273",
@@ -1581,7 +1542,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30478273/30478273_0_MC/8863502204978_1727764639583.png",
    "url": "https://www.carrefoursa.com/bonheur-freeze-dried-cilek-dilimleri-15-g-p-30478273",
    "card_price": 79.95,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30471003",
@@ -1594,7 +1555,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30471003/30471003_0_MC/8861537894450_1721738088965.jpg",
    "url": "https://www.carrefoursa.com/carrefour-ultra-bulasik-makinesi-tableti-33-adet-p-30471003",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30517991",
@@ -1607,7 +1568,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30517991/30517991_0_MC/8877397868594_1795504708753.jpg",
    "url": "https://www.carrefoursa.com/carrefour-bio-organik-100-portakal-suyu-250-ml-p-30517991",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30498867",
@@ -1620,7 +1581,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30498867/30498867_0_MC/8870589005874_1761306789150.jpg",
    "url": "https://www.carrefoursa.com/qualt-yuzey-temizlik-havlusu-100-lu-p-30498867",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30478446",
@@ -1633,7 +1594,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30478446/30478446_0_MC/8863996936242_1750860559579.jpg",
    "url": "https://www.carrefoursa.com/carrefour-pancar-tursusu-670-g-p-30478446",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30424199",
@@ -1646,7 +1607,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30424199/30424199_0_MC/8849733812274_1682582731936.jpg",
    "url": "https://www.carrefoursa.com/carrefour-klozet-blok-okyanus-kokulu-2x48-g-p-30424199",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30280297",
@@ -1659,7 +1620,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30280297/30280297_0_MC/8825946570802_1607934652754.jpg",
    "url": "https://www.carrefoursa.com/carrefour-sivi-arap-sabunu-1-litre-p-30280297",
    "card_price": 59.95,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30090469",
@@ -1672,7 +1633,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30090469/30090469_0_MC/8818103418930_1586807393110.jpg",
    "url": "https://www.carrefoursa.com/carrefour-kristal-aski-6-li-p-30090469",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30166006",
@@ -1685,7 +1646,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30166006/30166006_0_MC/8805138432050_1521460679899.jpg",
    "url": "https://www.carrefoursa.com/carrefour-limon-tuzu-100-g-p-30166006",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30426891",
@@ -1698,7 +1659,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30426891/30426891_0_MC/8852014170162_1703162579570.jpg",
    "url": "https://www.carrefoursa.com/carrefour-limon-kolonyasi-pet-400-ml-p-30426891",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30417085",
@@ -1711,7 +1672,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30417085/30417085_0_MC/8846999912498_1674818504593.jpg",
    "url": "https://www.carrefoursa.com/carrefour-yagli-pisirme-kagidi-8-m-p-30417085",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30429221",
@@ -1724,7 +1685,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30429221/30429221_0_MC/8854357737522_1692791026430.jpg",
    "url": "https://www.carrefoursa.com/carrefour-cift-katli-dev-havlu-1-kg-p-30429221",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30078233",
@@ -1737,7 +1698,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30078233/30078233_0_MC/8796796354610_1740999163191.jpg",
    "url": "https://www.carrefoursa.com/carrefour-aycicek-yagi-1-l-p-30078233",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "20001350",
@@ -1750,7 +1711,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/20001350/20001350_0_MC/8820736393266_1706771275026.jpg",
    "url": "https://www.carrefoursa.com/carrefour-dtc-organik-tam-bugday-unlu-ekmek-750-g-p-20001350",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30455968",
@@ -1763,7 +1724,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30455968/30455968_0_MC/8857244860466_1700209197661.jpg",
    "url": "https://www.carrefoursa.com/carrefour-tel-sehriye-500-g-p-30455968",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30418961",
@@ -1776,7 +1737,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30418961/30418961_0_MC/8855086432306_1695647724488.jpg",
    "url": "https://www.carrefoursa.com/carrefour-parfumlu-camasir-suyu-2-5-l-p-30418961",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30354460",
@@ -1789,7 +1750,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30354460/30354460_0_MC/8836563337266_1631691105834.jpg",
    "url": "https://www.carrefoursa.com/carrefour-yarim-yagli-yogurt-2-5-kg-p-30354460",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30496932",
@@ -1802,7 +1763,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30496932/30496932_0_MC/8868656316466_1753345492470.jpg",
    "url": "https://www.carrefoursa.com/bonheur-fistikli-dondurma-500-g-p-30496932",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30267238",
@@ -1815,7 +1776,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30267238/30267238_0_MC/8816410198066_1791284989098.jpg",
    "url": "https://www.carrefoursa.com/carrefour-discount-su-1-l-p-30267238",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30510665",
@@ -1828,7 +1789,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30510665/30510665_0_MC/8875491491890_1783492302813.jpg",
    "url": "https://www.carrefoursa.com/qualt-ekstra-bahar-cicekleri-camasir-yumusaticisi-1500-ml-p-30510665",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30215932",
@@ -1841,7 +1802,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30215932/30215932_0_MC/8854504734770_1694002079646.jpg",
    "url": "https://www.carrefoursa.com/carrefour-selection-kabuk-tarcin-100-g-p-30215932",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30215262",
@@ -1854,7 +1815,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30215262/30215262_0_MC/8807727136818_1742295311662.jpg",
    "url": "https://www.carrefoursa.com/carrefour-cicek-bali-850-g-p-30215262",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30166001",
@@ -1867,7 +1828,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30166001/30166001_0_MC/8797843226674_1711018160576.jpg",
    "url": "https://www.carrefoursa.com/carrefour-nane-30-g-p-30166001",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30165819",
@@ -1880,7 +1841,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30165819/30165819_0_MC/8808190279730_1601292316022.jpg",
    "url": "https://www.carrefoursa.com/carrefour-gonen-baldo-pirinc-1-kg-p-30165819",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30464534",
@@ -1893,7 +1854,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30464534/30464534_0_MC/8858979434546_1708339626626.jpg",
    "url": "https://www.carrefoursa.com/carrefour-elma-aromali-dogal-mineralli-gazli-icecek-6x200-ml-p-30464534",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30397310",
@@ -1906,7 +1867,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30397310/30397310_0_MC/8847658713138_1676881618757.jpg",
    "url": "https://www.carrefoursa.com/carrefour-ultra-camasir-suyu-dag-esintisi-1250-ml-p-30397310",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30491675",
@@ -1919,7 +1880,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30491675/30491675_0_MC/8867774136370_1748869032062.jpg",
    "url": "https://www.carrefoursa.com/bonheur-yaban-mersini-meyve-pestili-14-g-p-30491675",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30142177",
@@ -1932,7 +1893,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30142177/30142177_0_MC/8797161685042_1791284989204.jpg",
    "url": "https://www.carrefoursa.com/carrefour-discount-su-5-l-p-30142177",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30419288",
@@ -1945,7 +1906,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30419288/30419288_0_MC/8848033218610_1677496192703.jpg",
    "url": "https://www.carrefoursa.com/carrefour-buyuk-boy-buzgulu-cop-torbasi-cilek-kokulu-15-li-65x70-cm-p-30419288",
    "card_price": 69.95,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30470798",
@@ -1958,7 +1919,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30470798/30470798_0_MC/8860947152946_1718279139643.jpg",
    "url": "https://www.carrefoursa.com/qual-sivi-deterjan-renkliler-3-l-p-30470798",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30239968",
@@ -1971,7 +1932,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30239968/30239968_0_MC/8812739264562_1554103023703.jpg",
    "url": "https://www.carrefoursa.com/carrefour-yumurta-15-li-l-boy-p-30239968",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30461367",
@@ -1984,7 +1945,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30461367/30461367_0_MC/8863903481906_1729692122514.jpg",
    "url": "https://www.carrefoursa.com/carrefour-yuzey-temizleyici-lavanta-1-5-l-p-30461367",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30248191",
@@ -1997,7 +1958,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30248191/30248191_0_MC/8813574684722_1554359128774.jpg",
    "url": "https://www.carrefoursa.com/carrefour-visne-receli-380-g-p-30248191",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30464535",
@@ -2010,7 +1971,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30464535/30464535_0_MC/8858979500082_1708339626736.jpg",
    "url": "https://www.carrefoursa.com/carrefour-karpuz-cilek-aromali-dogal-mineralli-gazli-icecek-6x200-ml-p-30464535",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30510027",
@@ -2023,7 +1984,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30510027/30510027_0_MC/8874686644274_1780312575337.jpg",
    "url": "https://www.carrefoursa.com/bonheur-100-elma-visne-1-l-p-30510027",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30207278",
@@ -2036,7 +1997,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30207278/30207278_0_MC/8809725198386_1639992461267.jpg",
    "url": "https://www.carrefoursa.com/carrefour-kahve-beyazlaticisi-200-g-p-30207278",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30489841",
@@ -2049,7 +2010,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30489841/30489841_0_MC/8867215245362_1747728497115.jpg",
    "url": "https://www.carrefoursa.com/bonheur-cikolata-kremali-mini-kornet-75-g-p-30489841",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30052871",
@@ -2062,7 +2023,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30052871/30052871_0_MC/8796625862706_1676881615266.jpg",
    "url": "https://www.carrefoursa.com/carrefour-sivi-krem-amonyakli-750-ml-p-30052871",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30470522",
@@ -2075,7 +2036,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30470522/30470522_0_MC/8860580773938_1716274911873.jpg",
    "url": "https://www.carrefoursa.com/carrefour-yarim-yagli-tost-peyniri-600-g-p-30470522",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30510663",
@@ -2088,7 +2049,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30510663/30510663_0_MC/8875491360818_1783492302511.jpg",
    "url": "https://www.carrefoursa.com/qualt-ekstra-okyanus-camasir-yumusaticisi-1500-ml-p-30510663",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30384476",
@@ -2101,7 +2062,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30384476/30384476_0_MC/8840227684402_1743579984736.jpg",
    "url": "https://www.carrefoursa.com/carrefour-tam-yagli-taze-beyaz-peynir-500-g-p-30384476",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30517291",
@@ -2114,7 +2075,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30517291/30517291_0_MC/8877397901362_1795504708859.jpg",
    "url": "https://www.carrefoursa.com/carrefour-bio-organik-100-portakal-suyu-946-ml-p-30517291",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30486392",
@@ -2127,7 +2088,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30486392/30486392_0_MC/8865824604210_1741263577354.jpg",
    "url": "https://www.carrefoursa.com/carrefour-selection-erken-hasat-soguk-sikim-naturel-sizma-zeytinyagi-1-l-p-30486392",
    "card_price": 349.9,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30389449",
@@ -2140,7 +2101,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30389449/30389449_0_MC/8847352397874_1675682429781.jpg",
    "url": "https://www.carrefoursa.com/carrefour-tam-yagli-ayran-200-ml-p-30389449",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30501748",
@@ -2153,7 +2114,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30501748/30501748_0_MC/8871921877042_1767098883390.jpg",
    "url": "https://www.carrefoursa.com/les-actions-bambu-oda-kokusu-mango-100-ml-p-30501748",
    "card_price": 85,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30029684",
@@ -2166,7 +2127,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30029684/30029684_0_MC/8796476112946_1701156935000.jpg",
    "url": "https://www.carrefoursa.com/bonheur-sutlu-findik-draje-60-g-p-30029684",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30461361",
@@ -2179,7 +2140,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30461361/30461361_0_MC/8869395431474_1756979136668.jpg",
    "url": "https://www.carrefoursa.com/carrefour-limon-kokulu-bulasik-deterjani-750-ml-p-30461361",
    "card_price": 54.95,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30427490",
@@ -2192,7 +2153,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30427490/30427490_0_MC/8852002013234_1686906721363.jpg",
    "url": "https://www.carrefoursa.com/carrefour-krema-18-yagli-200-ml-p-30427490",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30267706",
@@ -2205,7 +2166,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30267706/30267706_0_MC/8816480649266_1578662772491.jpg",
    "url": "https://www.carrefoursa.com/carrefour-bio-organik-sut-1-l-p-30267706",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30417084",
@@ -2218,7 +2179,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30417084/30417084_0_MC/8846999846962_1674818504318.jpg",
    "url": "https://www.carrefoursa.com/carrefour-buyuk-boy-buzdolabi-poseti-70-li-30x45cm-p-30417084",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30323002",
@@ -2231,7 +2192,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30323002/30323002_0_MC/8831340609586_1620226600370.jpg",
    "url": "https://www.carrefoursa.com/carrefour-misir-unu-250-g-p-30323002",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30119616",
@@ -2244,7 +2205,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30119616/30119616_0_MC/8797088940082_1716810183872.jpg",
    "url": "https://www.carrefoursa.com/carrefour-antep-fistikli-helva-500-g-p-30119616",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30165980",
@@ -2257,7 +2218,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30165980/30165980_0_MC/8797843161138_1608712314330.jpg",
    "url": "https://www.carrefoursa.com/carrefour-gonen-baldo-pirinc-2-5-kg-p-30165980",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30389387",
@@ -2270,7 +2231,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30389387/30389387_0_MC/8842546315314_1658482704642.jpg",
    "url": "https://www.carrefoursa.com/carrefour-cift-kat-kagit-havlu-6-li-p-30389387",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30474188",
@@ -2283,7 +2244,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30474188/30474188_0_MC/8862980309042_1725950307111.jpg",
    "url": "https://www.carrefoursa.com/carrefour-az-tuzlu-dogal-salamura-yagli-siyah-zeytin-800g-261-320-s-m-p-30474188",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30501346",
@@ -2296,7 +2257,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30501346/30501346_0_MC/8871258652722_1764587261218.jpg",
    "url": "https://www.carrefoursa.com/carrefour-veggie-tatli-barbeku-aromali-cesnili-karabugday-cipsi-56-g-p-30501346",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30127388",
@@ -2309,7 +2270,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30127388/30127388_0_MC/8807398637618_1553260085920.jpg",
    "url": "https://www.carrefoursa.com/carrefour-kup-seker-1-kg-p-30127388",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30469071",
@@ -2322,7 +2283,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30469071/30469071_0_MC/8860013494322_1713340042425.jpg",
    "url": "https://www.carrefoursa.com/carrefour-lavantali-sivi-sabun-2500-ml-p-30469071",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30478272",
@@ -2335,7 +2296,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30478272/30478272_0_MC/8863502172210_1727764639457.png",
    "url": "https://www.carrefoursa.com/bonheur-freeze-dried-incir-dilimleri-20-g-p-30478272",
    "card_price": 79.95,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30474202",
@@ -2348,7 +2309,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30474202/30474202_0_MC/8862980505650_1725950307605.jpg",
    "url": "https://www.carrefoursa.com/carrefour-kirma-biber-dolgulu-yesil-zeytin-400g-161-180-3xl-p-30474202",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30238633",
@@ -2361,7 +2322,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30238633/30238633_0_MC/8814742896690_1564044724971.jpg",
    "url": "https://www.carrefoursa.com/carrefour-islak-havlu-aloe-verali-60-li-p-30238633",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30461362",
@@ -2374,7 +2335,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30461362/30461362_0_MC/8865498300466_1738928532349.jpg",
    "url": "https://www.carrefoursa.com/carrefour-silikonlu-temizlik-spreyi-750-ml-p-30461362",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30464707",
@@ -2387,7 +2348,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30464707/30464707_0_MC/8858950041650_1707831633921.jpg",
    "url": "https://www.carrefoursa.com/carrefour-yerli-kirmizi-mercimek-1-kg-p-30464707",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30092211",
@@ -2400,20 +2361,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30092211/30092211_0_MC/8796921233458_1693831254256.jpg",
    "url": "https://www.carrefoursa.com/carrefour-soya-sosu-250-ml-p-30092211",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
-  },
-  {
-   "id": "30426892",
-   "title": "Carrefour Limon Kolonyası Sprey 150 ml",
-   "brand": "",
-   "unit": "150 ml",
-   "price": 49.95,
-   "was": null,
-   "category": "",
-   "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30426892/30426892_0_MC/8852014202930_1703162579641.jpg",
-   "url": "https://www.carrefoursa.com/carrefour-limon-kolonyasi-sprey-150-ml-p-30426892",
-   "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30207271",
@@ -2426,7 +2374,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30207271/30207271_0_MC/8817037738034_1663836494057.jpg",
    "url": "https://www.carrefoursa.com/carrefour-turk-kahvesi-250-g-p-30207271",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30078251",
@@ -2439,7 +2387,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30078251/30078251_0_MC/8796796616754_1768379758624.jpg",
    "url": "https://www.carrefoursa.com/carrefour-aycicek-yagi-2-l-p-30078251",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30052924",
@@ -2452,7 +2400,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30052924/30052924_0_MC/8796626190386_1676881615473.jpg",
    "url": "https://www.carrefoursa.com/carrefour-sivi-krem-limon-kokulu-750-ml-p-30052924",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30486390",
@@ -2465,7 +2413,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30486390/30486390_0_MC/8865824538674_1741263577192.jpg",
    "url": "https://www.carrefoursa.com/carrefour-selection-naturel-sizma-zeytinyagi-500-ml-p-30486390",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30259864",
@@ -2478,7 +2426,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30259864/30259864_0_MC/8815491776562_1571737901847.jpg",
    "url": "https://www.carrefoursa.com/carrefour-bio-organik-yumurta-6-li-p-30259864",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30497592",
@@ -2491,7 +2439,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30497592/30497592_0_MC/8868920164402_1755160336063.jpg",
    "url": "https://www.carrefoursa.com/bonheur-kakaolu-findik-kremasi-ve-grissini-52-g-p-30497592",
    "card_price": 12.5,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30087859",
@@ -2504,7 +2452,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30087859/30087859_0_MC/8817037541426_1582743198786.jpg",
    "url": "https://www.carrefoursa.com/carrefour-cep-mendil-15-li-p-30087859",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30207353",
@@ -2517,7 +2465,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30207353/30207353_0_MC/8854504669234_1715587815009.jpg",
    "url": "https://www.carrefoursa.com/carrefour-kakao-100-g-p-30207353",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30506932",
@@ -2530,7 +2478,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30506932/30506932_0_MC/8877686751282_1797429931246.jpg",
    "url": "https://www.carrefoursa.com/carrefour-ogutulmus-tatli-kirmizi-biber-100-g-p-30506932",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30416637",
@@ -2543,7 +2491,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30416637/30416637_0_MC/8846999715890_1674818503571.jpg",
    "url": "https://www.carrefoursa.com/carrefour-buyuk-boy-cop-torbasi-20-li-65x80cm-p-30416637",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30512365",
@@ -2556,7 +2504,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30512365/30512365_0_MC/8875684626482_1785326227299.jpg",
    "url": "https://www.carrefoursa.com/edding-360xl-bt30-combo-1li-blister-mavi-p-30512365",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30409033",
@@ -2569,7 +2517,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30409033/30409033_0_MC/8844732235826_1666854881684.jpg",
    "url": "https://www.carrefoursa.com/carrefour-bio-organik-uzum-sirkesi-500-ml-p-30409033",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30455965",
@@ -2582,7 +2530,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30455965/30455965_0_MC/8857244762162_1700209196896.jpg",
    "url": "https://www.carrefoursa.com/carrefour-ince-uzun-makarna-500-g-p-30455965",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30268000",
@@ -2595,7 +2543,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30268000/30268000_0_MC/8816574103602_1579249261339.jpg",
    "url": "https://www.carrefoursa.com/carrefour-elma-sirkesi-750-ml-p-30268000",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30420745",
@@ -2608,7 +2556,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30420745/30420745_0_MC/8848363290674_1790939305528.jpg",
    "url": "https://www.carrefoursa.com/carrefour-tam-yagli-olgunlastirilmis-ezine-peyniri-350-g-p-30420745",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30096385",
@@ -2621,7 +2569,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30096385/30096385_0_MC/8796970385458_1711018159813.jpg",
    "url": "https://www.carrefoursa.com/carrefour-tahin-290-g-p-30096385",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30510093",
@@ -2634,7 +2582,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30510093/30510093_0_MC/8875209719858_1782827141151.jpg",
    "url": "https://www.carrefoursa.com/carrefour-sac-topuz-fircasi-p-30510093",
    "card_price": 99.95,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30464813",
@@ -2647,7 +2595,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30464813/30464813_0_MC/8858949779506_1793108769719.jpg",
    "url": "https://www.carrefoursa.com/carrefour-iri-kuru-fasulye-1-kg-p-30464813",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30464532",
@@ -2660,7 +2608,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30464532/30464532_0_MC/8858987561010_1708523424446.jpg",
    "url": "https://www.carrefoursa.com/carrefour-dogal-maden-suyu-6x200-ml-p-30464532",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30284502",
@@ -2673,7 +2621,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30284502/30284502_0_MC/8821034123314_1687248975774.jpg",
    "url": "https://www.carrefoursa.com/carrefour-baby-5-numara-junior-32-adet-p-30284502",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30456714",
@@ -2685,8 +2633,8 @@
    "category": "",
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30456714/30456714_0_MC/8857087934514_1700224238914.jpg",
    "url": "https://www.carrefoursa.com/carrefour-eco-planet-kagit-havlu-12-li-p-30456714",
-   "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "card_price": 139.95,
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30389385",
@@ -2699,7 +2647,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30389385/30389385_0_MC/8841233137714_1652174346599.jpg",
    "url": "https://www.carrefoursa.com/carrefour-yesil-5-li-oluklu-bulasik-sungeri-p-30389385",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30478096",
@@ -2712,7 +2660,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30478096/30478096_0_MC/8863896338482_1729520890518.jpg",
    "url": "https://www.carrefoursa.com/carrefour-sut-misir-aromali-misir-cerezi-130-g-p-30478096",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30423076",
@@ -2725,7 +2673,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30423076/30423076_0_MC/8849357144114_1680857765122.jpg",
    "url": "https://www.carrefoursa.com/carrefour-tereyag-350-g-p-30423076",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30142293",
@@ -2738,7 +2686,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30142293/30142293_0_MC/8797162438706_1791284989243.jpg",
    "url": "https://www.carrefoursa.com/carrefour-discount-su-0-5-l-p-30142293",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30510664",
@@ -2751,7 +2699,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30510664/30510664_0_MC/8875491426354_1783492302695.jpg",
    "url": "https://www.carrefoursa.com/qualt-ekstra-lavanta-camasir-yumusaticisi-1500-ml-p-30510664",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30383579",
@@ -2764,7 +2712,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30383579/30383579_0_MC/8841624813618_1653919303952.jpg",
    "url": "https://www.carrefoursa.com/carrefour-bugday-unu-5-kg-p-30383579",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30517992",
@@ -2777,7 +2725,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30517992/30517992_0_MC/8877397803058_1795504708509.jpg",
    "url": "https://www.carrefoursa.com/carrefour-bio-organik-100-nar-suyu-250-ml-p-30517992",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30210497",
@@ -2790,7 +2738,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30210497/30210497_0_MC/8809729785906_1533822476124.jpg",
    "url": "https://www.carrefoursa.com/carrefour-kuru-sele-siyah-zeytin-350-g-p-30210497",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30206832",
@@ -2803,7 +2751,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30206832/30206832_0_MC/8805893832754_1521460686851.jpg",
    "url": "https://www.carrefoursa.com/carrefour-kahverengi-toz-seker-500-g-p-30206832",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30284059",
@@ -2816,7 +2764,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30284059/30284059_0_MC/8821034025010_1687248975363.jpg",
    "url": "https://www.carrefoursa.com/carrefour-baby-4-numara-maxi-44-adet-p-30284059",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30011212",
@@ -2829,7 +2777,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30011212/30011212_0_MC/8796356640818_1499976799558.jpg",
    "url": "https://www.carrefoursa.com/carrefour-bulasik-sungeri-klasik-tek-p-30011212",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30207041",
@@ -2842,7 +2790,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30207041/30207041_0_MC/8809725165618_1748335304944.jpg",
    "url": "https://www.carrefoursa.com/carrefour-depolu-sunger-naturel-6-ml-p-30207041",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30365160",
@@ -2855,7 +2803,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30365160/30365160_0_MC/8840008204338_1646810167131.jpg",
    "url": "https://www.carrefoursa.com/carrefour-camasir-suyu-2-5-l-p-30365160",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30220391",
@@ -2868,20 +2816,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30220391/30220391_0_MC/8809564340274_1532588131911.jpg",
    "url": "https://www.carrefoursa.com/carrefour-eco-planet-bitkisel-sirkeli-cok-amacli-yuzey-temizleyici-1000-ml-p-30220391",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
-  },
-  {
-   "id": "30119615",
-   "title": "Carrefour Kakaolu Helva 500 g",
-   "brand": "",
-   "unit": "500 g",
-   "price": 76.5,
-   "was": null,
-   "category": "",
-   "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30119615/30119615_0_MC/8797088907314_1700745873839.jpg",
-   "url": "https://www.carrefoursa.com/carrefour-kakaolu-helva-500-g-p-30119615",
-   "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30241852",
@@ -2894,7 +2829,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30241852/30241852_0_MC/8817037901874_1582743199918.jpg",
    "url": "https://www.carrefoursa.com/carrefour-yatak-koruyucu-ortu-10-lu-p-30241852",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30471009",
@@ -2907,7 +2842,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30471009/30471009_0_MC/8860955213874_1719212440902.jpg",
    "url": "https://www.carrefoursa.com/carrefour-vakumlu-saklama-poseti-2-adet-xl-55x90-cm-p-30471009",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30297473",
@@ -2920,7 +2855,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30297473/30297473_0_MC/8839634812978_1645509878938.jpg",
    "url": "https://www.carrefoursa.com/carrefour-tahin-600-g-p-30297473",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30470799",
@@ -2933,7 +2868,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30470799/30470799_1_MC/8860947251250_1720092030331.jpg",
    "url": "https://www.carrefoursa.com/qual-sivi-deterjan-siyahlar-3-l-p-30470799",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30498441",
@@ -2946,7 +2881,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30498441/30498441_0_MC/8869824331826_1759491915884.jpg",
    "url": "https://www.carrefoursa.com/carrefour-selection-sweet-chili-ekstra-aci-sos-300-g-p-30498441",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30165990",
@@ -2959,7 +2894,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30165990/30165990_0_MC/8809725820978_1601292316145.jpg",
    "url": "https://www.carrefoursa.com/carrefour-kirik-pirinc-1-kg-p-30165990",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30207277",
@@ -2972,7 +2907,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30207277/30207277_0_MC/8806685900850_1663836494132.jpg",
    "url": "https://www.carrefoursa.com/carrefour-3-u-1-arada-18-g-p-30207277",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30498440",
@@ -2985,7 +2920,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30498440/30498440_0_MC/8869824364594_1759491915955.jpg",
    "url": "https://www.carrefoursa.com/carrefour-selection-sweet-chili-tatli-aci-sos-300-g-p-30498440",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30496004",
@@ -2998,7 +2933,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30496004/30496004_0_MC/8868685054002_1754391543881.jpg",
    "url": "https://www.carrefoursa.com/bonheur-kahve-filtre-kagidi-no-4-80-li-p-30496004",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30497906",
@@ -3011,7 +2946,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30497906/30497906_0_MC/8869723275314_1757578513254.jpg",
    "url": "https://www.carrefoursa.com/carrefour-kaya-korugu-tursusu-650-g-p-30497906",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30464818",
@@ -3024,7 +2959,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30464818/30464818_0_MC/8858949877810_1707831634385.jpg",
    "url": "https://www.carrefoursa.com/carrefour-koftelik-bulgur-1-kg-p-30464818",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30389447",
@@ -3037,7 +2972,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30389447/30389447_0_MC/8841221046322_1651213347786.jpg",
    "url": "https://www.carrefoursa.com/carrefour-olgunlastirilmis-beyaz-peynir-350-g-p-30389447",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30474203",
@@ -3050,7 +2985,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30474203/30474203_0_MC/8862980571186_1725950307729.jpg",
    "url": "https://www.carrefoursa.com/carrefour-kokteyl-yesil-zeytin-400g-121-140-5xl-p-30474203",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30498433",
@@ -3063,7 +2998,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30498433/30498433_0_MC/8870584516658_1761208644709.jpg",
    "url": "https://www.carrefoursa.com/carrefour-domates-salcasi-830-g-p-30498433",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30510076",
@@ -3076,7 +3011,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30510076/30510076_0_MC/8874686447666_1780312574956.jpg",
    "url": "https://www.carrefoursa.com/bonheur-100-seftali-elma-suyu-1-l-p-30510076",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30510077",
@@ -3089,7 +3024,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30510077/30510077_0_MC/8874686513202_1780312575078.jpg",
    "url": "https://www.carrefoursa.com/bonheur-100-karisik-meyve-suyu-1-l-p-30510077",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30491674",
@@ -3102,7 +3037,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30491674/30491674_0_MC/8867774103602_1748869031850.jpg",
    "url": "https://www.carrefoursa.com/bonheur-cilek-meyve-pestili-14-g-p-30491674",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30464812",
@@ -3115,7 +3050,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30464812/30464812_0_MC/8858950107186_1711018163099.jpg",
    "url": "https://www.carrefoursa.com/carrefour-kuru-fasulye-1-kg-p-30464812",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30478441",
@@ -3128,7 +3063,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30478441/30478441_0_MC/8863996608562_1750860559540.jpg",
    "url": "https://www.carrefoursa.com/carrefour-salatalik-tursusu-670-g-p-30478441",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30478496",
@@ -3141,7 +3076,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30478496/30478496_0_MC/8866921414706_1746785900232.jpg",
    "url": "https://www.carrefoursa.com/bonheur-cilekli-meyve-bar-35-g-p-30478496",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30429860",
@@ -3154,7 +3089,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30429860/30429860_0_MC/8853503868978_1690977821537.jpg",
    "url": "https://www.carrefoursa.com/carrefour-selection-sarimsakli-aci-biber-sosu-100-g-p-30429860",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30356414",
@@ -3167,7 +3102,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30356414/30356414_0_MC/8838626148402_1640673345474.jpg",
    "url": "https://www.carrefoursa.com/carrefour-tam-yagli-yogurt-1-5-kg-p-30356414",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30207313",
@@ -3180,7 +3115,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30207313/30207313_0_MC/8817037770802_1677054028842.jpg",
    "url": "https://www.carrefoursa.com/carrefour-bulasik-makinesi-tuzu-1500-g-p-30207313",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30470797",
@@ -3193,7 +3128,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30470797/30470797_0_MC/8860947087410_1718279139536.jpg",
    "url": "https://www.carrefoursa.com/qual-sivi-deterjan-hassaslar-3-l-p-30470797",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30283764",
@@ -3206,7 +3141,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30283764/30283764_0_MC/8820215709746_1593686583362.jpg",
    "url": "https://www.carrefoursa.com/carrefour-taze-beyaz-peynir-200-g-p-30283764",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30513682",
@@ -3219,7 +3154,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30513682/30513682_0_MC/8875669094450_1785220272334.jpg",
    "url": "https://www.carrefoursa.com/carrefour-selection-yuksek-yayla-cicek-ham-bali-400-g-p-30513682",
    "card_price": 399.9,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30389445",
@@ -3232,7 +3167,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30389445/30389445_0_MC/8841220849714_1651213347433.jpg",
    "url": "https://www.carrefoursa.com/carrefour-olgunlastirilmis-beyaz-peynir-600-g-p-30389445",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30165983",
@@ -3245,7 +3180,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30165983/30165983_0_MC/8807398801458_1631620247834.jpg",
    "url": "https://www.carrefoursa.com/carrefour-osmancik-pirinc-1-kg-p-30165983",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30501746",
@@ -3258,7 +3193,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30501746/30501746_0_MC/8871921680434_1767098883059.jpg",
    "url": "https://www.carrefoursa.com/les-actions-bambu-oda-kokusu-okyanus-100-ml-p-30501746",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30417086",
@@ -3271,7 +3206,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30417086/30417086_0_MC/8846999978034_1674818505042.jpg",
    "url": "https://www.carrefoursa.com/carrefour-yagli-pisirme-kagidi-16-li-kesilmis-42x37-cm-p-30417086",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30461364",
@@ -3284,7 +3219,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30461364/30461364_0_MC/8863903383602_1729692122331.jpg",
    "url": "https://www.carrefoursa.com/carrefour-banyo-sprey-temizleyici-1-litre-p-30461364",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30477744",
@@ -3297,20 +3232,20 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30477744/30477744_0_MC/8870953484338_1765367506727.jpg",
    "url": "https://www.carrefoursa.com/les-actions-kiraz-cicekli-dus-jeli-500-ml-p-30477744",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30113515",
    "title": "Carrefour Toz Şeker 3 kg",
    "brand": "",
    "unit": "3 kg",
-   "price": 149.95,
+   "price": 169.95,
    "was": null,
    "category": "",
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30113515/30113515_0_MC/8797060890674_1665994142161.jpg",
    "url": "https://www.carrefoursa.com/carrefour-toz-seker-3-kg-p-30113515",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30472067",
@@ -3323,7 +3258,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30472067/30472067_0_MC/8861710319666_1722345738127.jpg",
    "url": "https://www.carrefoursa.com/carrefour-vegie-kajun-baharatli-nohut-cipsi-56-g-p-30472067",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30464706",
@@ -3336,7 +3271,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30464706/30464706_0_MC/8859708915762_1771505745352.jpg",
    "url": "https://www.carrefoursa.com/carrefour-kirmizi-mercimek-1-kg-p-30464706",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30469267",
@@ -3349,7 +3284,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30469267/30469267_0_MC/8860455665714_1737632357740.jpg",
    "url": "https://www.carrefoursa.com/bonheur-hindistan-cevizli-kakaolu-chia-protein-bar-40-g-p-30469267",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "20001351",
@@ -3362,7 +3297,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/20001351/20001351_0_MC/8820736426034_1706771275078.jpg",
    "url": "https://www.carrefoursa.com/carrefour-dtc-organik-kepekli-ekmek-750-g-p-20001351",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30221822",
@@ -3375,7 +3310,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30221822/30221822_0_MC/8814509654066_1652171548432.jpg",
    "url": "https://www.carrefoursa.com/carrefour-baby-yenidogan-islak-pamuk-havlu-40-li-p-30221822",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30501819",
@@ -3388,7 +3323,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30501819/30501819_0_MC/8871257833522_1764585512308.jpg",
    "url": "https://www.carrefoursa.com/bonheur-cekirdek-kahve-1-kg-p-30501819",
    "card_price": 849.9,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30221823",
@@ -3401,7 +3336,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30221823/30221823_0_MC/8810319642674_1652171548626.jpg",
    "url": "https://www.carrefoursa.com/carrefour-baby-carrefour-yenidogan-islak-pamuk-havlu-3x40-li-p-30221823",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30267237",
@@ -3414,7 +3349,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30267237/30267237_0_MC/8816410165298_1791284989292.jpg",
    "url": "https://www.carrefoursa.com/carrefour-discount-su-0-33-l-p-30267237",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30383578",
@@ -3427,7 +3362,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30383578/30383578_0_MC/8841624715314_1653919303319.jpg",
    "url": "https://www.carrefoursa.com/carrefour-bugday-unu-2-kg-p-30383578",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30218174",
@@ -3440,7 +3375,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30218174/30218174_0_MC/8839817789490_1646043569758.jpg",
    "url": "https://www.carrefoursa.com/carrefour-beyaz-sirke-2-l-p-30218174",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30324587",
@@ -3453,7 +3388,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30324587/30324587_0_MC/8832667222066_1623225139785.jpg",
    "url": "https://www.carrefoursa.com/carrefour-cemeni-siyrilmis-dana-pastirma-120-g-p-30324587",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30455967",
@@ -3466,7 +3401,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30455967/30455967_0_MC/8857244827698_1700209197433.jpg",
    "url": "https://www.carrefoursa.com/carrefour-arpa-sehriye-500-g-p-30455967",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30369754",
@@ -3479,7 +3414,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30369754/30369754_0_MC/8837778309170_1637329925280.jpg",
    "url": "https://www.carrefoursa.com/carrefour-tam-yagli-ayran-1-5-l-p-30369754",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30416346",
@@ -3492,7 +3427,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30416346/30416346_0_MC/8846413758514_1674029703521.jpg",
    "url": "https://www.carrefoursa.com/carrefour-plastik-tabak-22-cm-10-lu-p-30416346",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30504232",
@@ -3505,7 +3440,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30504232/30504232_0_MC/8873924198450_1776335961981.jpg",
    "url": "https://www.carrefoursa.com/carrefour-islak-havlu-45-adet-p-30504232",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30416636",
@@ -3518,7 +3453,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30416636/30416636_0_MC/8846999650354_1674818503187.jpg",
    "url": "https://www.carrefoursa.com/carrefour-orta-boy-cop-torbasi-30-lu-55x60cm-p-30416636",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30487909",
@@ -3531,7 +3466,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30487909/30487909_0_MC/8866248261682_1743963666713.jpg",
    "url": "https://www.carrefoursa.com/bonheur-barista-blend-filtre-kahve-250-g-p-30487909",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30471008",
@@ -3544,7 +3479,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30471008/30471008_0_MC/8860955181106_1719212440829.jpg",
    "url": "https://www.carrefoursa.com/carrefour-vakumlu-saklama-poseti-2-adet-xxl-80x100-cm-p-30471008",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30496065",
@@ -3557,20 +3492,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30496065/30496065_0_MC/8870953615410_1762869260020.jpg",
    "url": "https://www.carrefoursa.com/les-actions-kepekli-saclar-sampuan-700-ml-p-30496065",
    "card_price": 89.95,
-   "read_at": "2027-01-01T03:54:38.000Z"
-  },
-  {
-   "id": "30510092",
-   "title": "Carrefour Saç Fön Fırçası",
-   "brand": "",
-   "unit": "",
-   "price": 229.95,
-   "was": null,
-   "category": "",
-   "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30510092/30510092_0_MC/8875209687090_1782827141101.jpg",
-   "url": "https://www.carrefoursa.com/carrefour-sac-fon-fircasi-p-30510092",
-   "card_price": 169.95,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30127386",
@@ -3583,7 +3505,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30127386/30127386_0_MC/8817037606962_1582743198979.jpg",
    "url": "https://www.carrefoursa.com/carrefour-toz-seker-1-kg-p-30127386",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30066865",
@@ -3596,7 +3518,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30066865/30066865_0_MC/8796706930738_1499977421225.jpg",
    "url": "https://www.carrefoursa.com/carrefour-arap-sabunu-3-kg-p-30066865",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30518427",
@@ -3609,7 +3531,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/cms/pim/01MAH0KQYZAMCB9Y4G1D4A0YT3.jpg",
    "url": "https://www.carrefoursa.com/carrefour-aci-baharat-cesnili-patates-cipsi-200-g-p-30518427",
    "card_price": 59,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30469072",
@@ -3622,7 +3544,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30469072/30469072_0_MC/8860013887538_1713345110824.jpg",
    "url": "https://www.carrefoursa.com/carrefour-cilek-kokulu-sivi-sabun-2500-ml-p-30469072",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30469265",
@@ -3635,7 +3557,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30469265/30469265_0_MC/8860455534642_1737632357623.jpg",
    "url": "https://www.carrefoursa.com/bonheur-kakaolu-yer-fistikli-protein-bar-40-g-p-30469265",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30215265",
@@ -3648,7 +3570,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30215265/30215265_0_MC/8807729954866_1742295312284.jpg",
    "url": "https://www.carrefoursa.com/carrefour-cam-bali-460-g-p-30215265",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30504196",
@@ -3661,7 +3583,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30504196/30504196_0_MC/8871853916210_1766731679279.jpg",
    "url": "https://www.carrefoursa.com/carrefour-tam-yagli-taze-tel-peynir-250-g-p-30504196",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30478084",
@@ -3674,7 +3596,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30478084/30478084_0_MC/8864195543090_1730877151153.jpg",
    "url": "https://www.carrefoursa.com/carrefour-ucgen-peynir-120-g-p-30478084",
    "card_price": 50,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30206833",
@@ -3687,7 +3609,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30206833/30206833_0_MC/8805893865522_1521460686968.jpg",
    "url": "https://www.carrefoursa.com/carrefour-kahverengi-kup-seker-500-g-p-30206833",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30505858",
@@ -3700,7 +3622,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30505858/30505858_0_MC/8872690384946_1771312280561.jpg",
    "url": "https://www.carrefoursa.com/carrefour-yerli-yesil-mercimek-1-kg-p-30505858",
    "card_price": 69.95,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30090466",
@@ -3713,7 +3635,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30090466/30090466_0_MC/8818883985458_1699452725364.jpg",
    "url": "https://www.carrefoursa.com/carrefour-plastik-aski-renkli-6-li-p-30090466",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30283763",
@@ -3726,7 +3648,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30283763/30283763_0_MC/8820215676978_1593686583301.jpg",
    "url": "https://www.carrefoursa.com/carrefour-labne-peynir-300-g-p-30283763",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30512363",
@@ -3739,7 +3661,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30512363/30512363_0_MC/8875684560946_1785326227102.jpg",
    "url": "https://www.carrefoursa.com/edding-360xl-bt30-combo-1li-blister-siyah-p-30512363",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30483558",
@@ -3752,7 +3674,7 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30483558/30483558_0_MC/8865513570354_1739529518348.jpg",
    "url": "https://www.carrefoursa.com/carrefour-100-nar-eksisi-250-ml-p-30483558",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   },
   {
    "id": "30491676",
@@ -3765,13 +3687,13 @@
    "image": "https://cdn1.csfour.com/mnresize/300/300/productimage/30491676/30491676_0_MC/8867774169138_1748869032251.jpg",
    "url": "https://www.carrefoursa.com/bonheur-orman-meyveli-meyve-pestili-14-g-p-30491676",
    "card_price": null,
-   "read_at": "2027-01-01T03:54:38.000Z"
+   "read_at": "2027-01-02T04:16:58.000Z"
   }
  ],
- "pictured": 289,
+ "pictured": 283,
  "stats": {
   "pages_read": 8,
   "card_priced_rows": 35,
-  "pictured": 289
+  "pictured": 283
  }
 }
