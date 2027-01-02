@@ -13,6 +13,12 @@
 //   - no address, no numbers and no "healthy" claim that the data does not support
 
 import { readFileSync, appendFileSync, writeFileSync } from 'node:fs';
+// The KV read and write below shell out to wrangler. execFileSync was used in both and never
+// imported: the read threw, was caught, and returned null, so every run fell back to the
+// state file in its own checkout; the write threw too and logged 'alert state not written to
+// KV: execFileSync is not defined'. Alert state has therefore never reached KV, and a run
+// standing on an older commit re-sent conditions another run had already reported.
+import { execFileSync } from 'node:child_process';
 
 const flag = (f) => process.argv.includes(f);
 const WATCH = flag('--watch');
