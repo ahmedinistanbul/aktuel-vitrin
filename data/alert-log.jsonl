@@ -392,3 +392,4 @@
 {"at":"2027-01-02T07:15:57.409Z","key":"stale:gratis:2026-12-28","subject":"Oferta: gratis prices are stale (2026-12-28 (1 missed cycle))","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2027-01-02T07:15:57.474Z","key":"stale:vatan:2026-12-29","subject":"Oferta: vatan prices are stale (2026-12-29 (4 missed cycles))","to":"ahmedinistanbul@gmail.com","result":"sent"}
 {"at":"2027-01-02T07:15:57.540Z","key":"stale:mopas:2026-12-28","subject":"Oferta: Mopaş prices are stale (2026-12-28 (1 missed cycle))","to":"ahmedinistanbul@gmail.com","result":"sent"}
+{"at":"2027-01-02T07:21:04.180Z","key":"late:vatan:2027-01-02","subject":"Oferta: vatan read at 04:22 UTC, not ingested","to":"ahmedinistanbul@gmail.com","result":"sent"}
