@@ -2369,6 +2369,14 @@ const imgOf = (o) => {
   if (local) return local;
   const own = thumbFileOf(o);
   if (own) return '/assets/thumbs/' + own;
+  // Vatan's CDN answers 403 to every client that is not a browser, and to this runner it
+  // answered 403 to 56 of 56 pictures on 2 Jan. 948 of vatan's 1,216 offers carry a CDN URL
+  // we hold no captured bytes for, and every one of them hotlinked a picture that never
+  // loads: a broken image on the card, a third-party request that fails, and the reader
+  // left looking at a grey box. The neutral tile says the same thing honestly. The bytes we
+  // do hold (data/vatan-images.json, captured in a browser) are used above, and the weekly
+  // retry below is how more of them arrive.
+  if (o.store === 'vatan') return NO_PHOTO;
   return o.store === 'sok' ? String(o.image).replace('width=216,height=216', 'width=400,height=400') : o.image;
 };
 const catLabelOf = (o, lang) => {
@@ -5591,7 +5599,20 @@ const THUMBS = await (async () => {
   for (const o of restAll) { if (ordered.length >= TOP_OFFERS_FOR_PICTURES) break; push(o); }
   console.log(`pictures: ${searchRank.size} offers are shown by search, ${ordered.length} candidates for a local copy`);
   const wide = ordered.slice(0, TOP_OFFERS_FOR_PICTURES).map((o) => ({ id: o.id, url: o.image }));
-  // Pictures are the only part of the deployment that grows a file at a time, and
+  // Vatan's pictures are asked for once a week, not on every run. Measured 2 Jan: 56 tried,
+  // 56 answered 403, 0 stored - 56 requests a day to a CDN that refuses this runner buys
+  // nothing, and the step then reports the chain as degraded for a fact that has not
+  // changed since 30 Dec. Saturday is the retry: one run a week asks again in case the CDN
+  // changes its mind, and the cards take the neutral tile the rest of the week.
+  {
+    const VATAN_RETRY_DOW = 6;
+    if (new Date().getUTCDay() !== VATAN_RETRY_DOW) {
+      const before = wide.length;
+      for (let i = wide.length - 1; i >= 0; i--) if (String(wide[i].id).startsWith('vatan-')) wide.splice(i, 1);
+      const skipped = before - wide.length;
+      if (skipped) console.log(`vatan pictures: ${skipped} not tried today - cdn.vatanbilgisayar.com answers 403 to this runner (56 of 56 on 2 Jan), and the retry is on Saturdays`);
+    }
+  }  // Pictures are the only part of the deployment that grows a file at a time, and
   // Cloudflare Pages refuses a deploy past 20,000 files. The pages' cost comes from the
   // last build's record (data/file-budget.json); the two lines come from
   // scripts/budget.mjs, so the build and the run that judges it use the same numbers.
@@ -6700,7 +6721,7 @@ const shardRows = enrichOfferRows(data.offers, { history: PRICE_FILES, today: PR
     // chain's own URL gives the edge page a picture that never loads. The bytes are here
     // (data/vatan-images.json, captured through a browser); point the row at the local
     // file, the way imgOf() already does for the built pages.
-    if (r.store === 'vatan') { const local = VATAN_FILE(r.image); if (local) r.image = local; }
+    if (r.store === 'vatan') { const local = VATAN_FILE(r.image); r.image = local || null; }
   }
   console.log(`similar: ${typed} of ${shardRows.rows.length} rows carry a product type, ${unpictured} row(s) lose a substituted picture`);
 }
@@ -6890,6 +6911,10 @@ const slimAll = data.offers.map((o) => {
   // placeholder or a chain-wide banner is dropped here too: the neutral tile is the
   // honest answer, and leaving the URL in one payload puts it back on the page.
   if (BAD_PIC.has(String(o.id))) delete out.image;
+  // The same for a vatan picture we hold no bytes for: its CDN refuses this build, so the
+  // URL is a picture that never loads. imgOf() gives the built pages the neutral tile; this
+  // file feeds the listing and the search, and a URL left here puts the broken image back.
+  if (o.store === 'vatan' && !VATAN_FILE(o.image)) delete out.image;
   return out;
 });
 writeFileSync('dist/data/page.json', JSON.stringify(slimAll).replace(/</g, '\\u003c'));
