@@ -1,13 +1,19 @@
 {
-  "at": "2027-01-02T10:18:02.672Z",
-  "tried": 1290,
-  "ok": 395,
-  "failed": 56,
+  "at": "2027-01-02T11:58:22.034Z",
+  "tried": 1280,
+  "ok": 327,
+  "failed": 119,
   "codes": {
-    "200": 395,
-    "403": 56
+    "200": 327,
+    "403": 119
   },
   "degraded": [
+    {
+      "store": "arcelik",
+      "tried": 72,
+      "failed": 63,
+      "pct": 88
+    },
     {
       "store": "vatan",
       "tried": 56,
@@ -17,6 +23,16 @@
   ],
   "by_store": [
     {
+      "store": "arcelik",
+      "tried": 72,
+      "stored": 0,
+      "cached": 9,
+      "local": 0,
+      "none": 0,
+      "failed": 63,
+      "bytes": 0
+    },
+    {
       "store": "vatan",
       "tried": 56,
       "stored": 0,
@@ -25,16 +41,6 @@
       "none": 0,
       "failed": 56,
       "bytes": 0
-    },
-    {
-      "store": "arcelik",
-      "tried": 72,
-      "stored": 63,
-      "cached": 9,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 6195314
     },
     {
       "store": "karaca",
@@ -68,23 +74,23 @@
     },
     {
       "store": "sok",
-      "tried": 54,
-      "stored": 3,
-      "cached": 51,
+      "tried": 49,
+      "stored": 2,
+      "cached": 47,
       "local": 0,
       "none": 0,
       "failed": 0,
-      "bytes": 98786
+      "bytes": 57582
     },
     {
       "store": "mopas",
-      "tried": 51,
-      "stored": 7,
+      "tried": 48,
+      "stored": 4,
       "cached": 44,
       "local": 0,
       "none": 0,
       "failed": 0,
-      "bytes": 26128
+      "bytes": 14784
     },
     {
       "store": "vestel",
@@ -105,16 +111,6 @@
       "none": 0,
       "failed": 0,
       "bytes": 278619
-    },
-    {
-      "store": "flormar",
-      "tried": 42,
-      "stored": 1,
-      "cached": 41,
-      "local": 0,
-      "none": 0,
-      "failed": 0,
-      "bytes": 44866
     },
     {
       "store": "yvesrocher",
@@ -247,6 +243,16 @@
       "bytes": 0
     },
     {
+      "store": "flormar",
+      "tried": 40,
+      "stored": 0,
+      "cached": 40,
+      "local": 0,
+      "none": 0,
+      "failed": 0,
+      "bytes": 0
+    },
+    {
       "store": "ikea",
       "tried": 40,
       "stored": 11,
@@ -254,7 +260,7 @@
       "local": 0,
       "none": 0,
       "failed": 0,
-      "bytes": 170984
+      "bytes": 171004
     },
     {
       "store": "farmasi",
@@ -324,13 +330,18 @@
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-davidoff-fine-arom-1kccju",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/davidoff/thumb/155673_small.jpg",
+      "id": "vatan-https-www-vatanbilgisayar-com-tchibo-barista-esp-16qehv",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/tchibo/thumb/138818-1-1_small.jpg",
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-duracell-dugme-pil-horyzm",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/duracell/thumb/93883-1_small.jpg",
+      "id": "vatan-https-www-vatanbilgisayar-com-instantcharger-20w-y4ov91",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/infinity-lab/thumb/161552-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-davidoff-fine-arom-1kccju",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/davidoff/thumb/155673_small.jpg",
       "why": "HTTP 403"
     },
     {
@@ -339,13 +350,8 @@
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-tchibo-barista-esp-16qehv",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/tchibo/thumb/138818-1-1_small.jpg",
-      "why": "HTTP 403"
-    },
-    {
-      "id": "vatan-https-www-vatanbilgisayar-com-instantcharger-20w-y4ov91",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/infinity-lab/thumb/161552-1_small.jpg",
+      "id": "vatan-https-www-vatanbilgisayar-com-duracell-dugme-pil-horyzm",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/duracell/thumb/93883-1_small.jpg",
       "why": "HTTP 403"
     },
     {
@@ -374,13 +380,13 @@
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-lenovo-gx40q17226--jvvhos",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lenovo/thumb/137777-1_small.jpg",
+      "id": "vatan-https-www-vatanbilgisayar-com-pro-pen-2-standard-pz121e",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/wacom/thumb/161139-1_small.jpg",
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-pro-pen-2-standard-pz121e",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/wacom/thumb/161139-1_small.jpg",
+      "id": "vatan-https-www-vatanbilgisayar-com-lenovo-gx40q17226--jvvhos",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/lenovo/thumb/137777-1_small.jpg",
       "why": "HTTP 403"
     },
     {
@@ -394,18 +400,13 @@
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-steelseries-qck-me-1lixgw",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/steelseries/thumb/138217-1_small.jpg",
-      "why": "HTTP 403"
-    },
-    {
       "id": "vatan-https-www-vatanbilgisayar-com-ugreen-usb-c-240w--ooushj",
       "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/ugreen/thumb/150905-1_small.jpg",
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-oral-b-io-clean-wh-cf3gfl",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/oral-b/thumb/149968-1_small.jpg",
+      "id": "vatan-https-www-vatanbilgisayar-com-steelseries-qck-me-1lixgw",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/steelseries/thumb/138217-1_small.jpg",
       "why": "HTTP 403"
     },
     {
@@ -414,13 +415,18 @@
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-pro-pen-3-felt-pen-hli3yu",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/wacom/thumb/161141-1_small.jpg",
+      "id": "vatan-https-www-vatanbilgisayar-com-oral-b-io-clean-wh-cf3gfl",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/oral-b/thumb/149968-1_small.jpg",
       "why": "HTTP 403"
     },
     {
       "id": "vatan-https-www-vatanbilgisayar-com-pro-pen-3-standard-1yi4bp",
       "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/wacom/thumb/161140-1_small.jpg",
+      "why": "HTTP 403"
+    },
+    {
+      "id": "vatan-https-www-vatanbilgisayar-com-pro-pen-3-felt-pen-hli3yu",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/wacom/thumb/161141-1_small.jpg",
       "why": "HTTP 403"
     },
     {
@@ -444,8 +450,8 @@
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-141196",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/philips/thumb/141196-1_small.jpg",
+      "id": "vatan-vatan-https-www-vatanbilgisayar-com-tuncmatik-po-10yub5",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/tuncmatik/thumb/v2-85171_small.jpg",
       "why": "HTTP 403"
     },
     {
@@ -454,8 +460,8 @@
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-vatan-https-www-vatanbilgisayar-com-tuncmatik-po-10yub5",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/tuncmatik/thumb/v2-85171_small.jpg",
+      "id": "vatan-141196",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/philips/thumb/141196-1_small.jpg",
       "why": "HTTP 403"
     },
     {
@@ -474,13 +480,13 @@
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-tp-link-tapo-c211--118kbf",
-      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/tp-link/thumb/159519-1_small.jpg",
+      "id": "vatan-https-www-vatanbilgisayar-com-honor-chocie-watch-16lt8f",
+      "url": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
       "why": "HTTP 403"
     },
     {
-      "id": "vatan-https-www-vatanbilgisayar-com-honor-chocie-watch-16lt8f",
-      "url": "https://cdn.vatanbilgisayar.com/images/frontend/assets/placeHolder.gif",
+      "id": "vatan-https-www-vatanbilgisayar-com-tp-link-tapo-c211--118kbf",
+      "url": "https://cdn.vatanbilgisayar.com/Upload/PRODUCT/tp-link/thumb/159519-1_small.jpg",
       "why": "HTTP 403"
     },
     {
