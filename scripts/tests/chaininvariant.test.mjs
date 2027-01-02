@@ -58,6 +58,37 @@ ok(r6.orphans.bim.length === 1 && r6.orphans.bim[0] === 'b2', 'and it is named')
 const r5 = chainDrift({ published: [{ store: 'metro' }, { store: 'file' }], offers: [{ store: 'metro' }], cfg, onSale });
 ok(r5.drifted.length === 0, 'a disabled chain and a paused chain contribute nothing');
 
+// 2 Jan, run 53282963411: twelve mf-hakmar ids the snapshot published and the catalogue did
+// not hold, because they were rows the chain kept from its previous read. mergecarry names
+// them in the chain's own state; the gate reads that record instead of calling them drift.
+const r7 = chainDrift({
+  published: [{ store: 'hakmar', id: 'mf-hakmar-2CED' }, { store: 'hakmar', id: 'mf-hakmar-16JS' }, { store: 'hakmar', id: 'h1' }],
+  offers: [{ store: 'hakmar', id: 'h1' }],
+  cfg,
+  carried: { hakmar: new Set(['mf-hakmar-2CED', 'mf-hakmar-16JS']) },
+});
+ok(r7.drifted.length === 0, `a carried row is not drift (drifted=${r7.drifted.join(',')})`);
+ok((r7.carried.hakmar || []).length === 2, 'and the count of carried rows is reported');
+
+// publish-guard's rule, the same one: an id is not a product. The same chain and the same
+// title under a new id is a regenerated id, not a page without a catalogue row.
+const r8 = chainDrift({
+  published: [{ store: 'a101', id: 'a101-1', title: 'Süt 1 L' }, { store: 'a101', id: 'a101-2', title: 'Ekmek 200 g' }],
+  offers: [{ store: 'a101', id: 'a101-9', title: 'SÜT 1 L' }],
+  cfg,
+});
+ok(!r8.drifted.includes('a101-2') || r8.orphans.a101.length === 1, 'the regenerated id is not drift');
+ok(r8.orphans.a101.length === 1 && r8.orphans.a101[0] === 'a101-2', 'the id with no trace of its product still is');
+
+// A carried record for one chain says nothing about another chain's ids.
+const r9 = chainDrift({
+  published: [{ store: 'bim', id: 'b1' }],
+  offers: [],
+  cfg,
+  carried: { hakmar: new Set(['b1']) },
+});
+ok(r9.drifted.includes('bim'), 'a carried id is only carried for the chain that recorded it');
+
 ok(isChainOff(cfg, 'kimmarket') && isChainOff(cfg, 'file') && !isChainOff(cfg, 'bim'), 'the predicate reads paused and enabled, not one of them');
 ok(!isChainOff({}, 'anything'), 'an unknown chain is not off');
 ok(countBy([{ store: 'a' }, { store: 'a' }, { store: 'b' }]).a === 2, 'countBy counts per store');

@@ -1373,6 +1373,14 @@ const deployStep = async () => {
     // A count and a threshold, named as such: `unit_absurd: 1000` was read as a thousand
     // rows on 30 Dec when 1000 is the multiplier.
     unit_suppressed_rows: Number(unitGuard.unit_suppressed_rows) || 0,
+    // What this record is, said in the record: the deploy that just went live, the commit
+    // it ships and the catalogue it carries. On 2 Jan /api/ingest-status.json described a
+    // deploy from 30 Dec while the site served 1d7152c, because run 53253823592 deployed
+    // and then died before this file reached KV: a reader had no way to tell a stale
+    // record from a live one. `commit` is the field that answers which deploy is live -
+    // the page's own data-commit is the same value.
+    commit: String(process.env.GITHUB_SHA || '').trim().slice(0, 7) || 'local',
+    generated: snap.generated_at || null,
     unit_absurd_threshold: Number(unitGuard.unit_absurd_threshold) || 0,
     unit_suppressed_by_rule: unitGuard.unit_suppressed_by_rule || null,
     id,
@@ -1702,19 +1710,25 @@ await step('invariant', () => {
   // them past their end date because a chain that reads a row after its end date keeps it,
   // and the filter dropped those ten from the other side: "built 251 vs on sale 241" read as
   // a contradiction when both sides described the same catalogue.
-  const { built, orphans, drifted } = chainDrift({
+  const { built, orphans, drifted, carried: carriedKept } = chainDrift({
     published,
     offers: readJson(PATHS.offers, { offers: [] }).offers,
     cfg: chainsCfg,
+    // The rows each chain says it kept from its previous read, by id. A carried row is
+    // published without being in this read, and the build recorded exactly which ones.
+    carried: Object.fromEntries(Object.keys(chainsCfg).map((id) => [id, new Set((readState(id).carried_ids || []).map(String))])),
   });
+  const carriedNote = Object.keys(carriedKept).length
+    ? ' (' + Object.entries(carriedKept).map(([s, ids]) => `${s} ${ids.length} carried`).join(', ') + ')'
+    : '';
   if (drifted.length) {
-    throw new Error('the snapshot publishes ids the catalogue does not hold: ' + drifted.map((s) => `${s} ${orphans[s].length} of ${built[s] || 0} (${orphans[s].slice(0, 3).join(', ')})`).join(', '));
+    throw new Error('the snapshot publishes ids the catalogue does not hold: ' + drifted.map((s) => `${s} ${orphans[s].length} of ${built[s] || 0} (${orphans[s].slice(0, 3).join(', ')})`).join(', ') + carriedNote);
   }
   const mismatched = Object.entries(built).filter(([store, n]) => !isOff(store) && (readState(store).count || 0) !== n);
   if (mismatched.length) {
     throw new Error('state and published snapshot disagree: ' + mismatched.map(([store, n]) => `${store} state ${readState(store).count || 0} vs published ${n}`).join(', '));
   }
-  return `${published.length} offers, ${Object.keys(built).length} chains, build and state agree`;
+  return `${published.length} offers, ${Object.keys(built).length} chains, build and state agree${carriedNote}`;
 });
 // Cloudflare Pages refuses a single file over 25 MiB, and it refuses it at the deploy,
 // after the whole build: on 1 Jan run 53190511345 built for 45 minutes and died on

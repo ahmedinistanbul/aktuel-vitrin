@@ -28,15 +28,44 @@ export function countBy(list) {
 // on one side and not the other. A catalogue that grew or shrank is not drift: what the
 // snapshot publishes is what the build decided to publish, and publish-guard is the gate
 // that watches a catalogue losing products.
-export function chainDrift({ published = [], offers = [], cfg = {} } = {}) {
+//
+// Two kinds of id are in the snapshot without being in the catalogue, and neither is drift:
+//
+//   carried - a row the chain stopped listing this read but that stays published until its
+//   end date. mergecarry records every one of them in the chain's own state as carried_ids,
+//   so the build has already said, by id, which rows it kept from the previous read. Run
+//   53282963411 on 2 Jan failed on twelve of these: `mf-hakmar-2CED` and its neighbours are
+//   the Market Fiyati shelf sample, and the rows that fell out of this run's sample were
+//   carried, not lost.
+//
+//   regenerated - the same product published under a new id, found by what a shopper sees:
+//   the same chain and the same title. This is publish-guard's own rule ("an id is not a
+//   product"), and the invariant has to count ids the way that gate does or the two disagree
+//   about the same catalogue.
+//
+// Only an id with no carried record and no trace of its product in the catalogue is drift.
+export function chainDrift({ published = [], offers = [], cfg = {}, carried = {} } = {}) {
   const off = (id) => isChainOff(cfg, id);
   const built = countBy(published.filter((o) => !off(o.store)));
   const live = countBy(offers.filter((o) => !off(o.store)));
   const liveIds = new Set(offers.map((o) => o.id));
+  const titleKey = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9\u00e7\u011f\u0131\u00f6\u015f\u00fc]+/g, ' ').trim();
+  const liveTitles = new Set(offers.map((o) => o.store + '|' + titleKey(o.title)));
   const orphans = {};
+  const carriedKept = {};
   for (const o of published) {
     if (off(o.store)) continue;
-    if (!liveIds.has(o.id)) (orphans[o.store] = orphans[o.store] || []).push(String(o.id));
+    if (liveIds.has(o.id)) continue;
+    const carry = carried[o.store];
+    if (carry && carry.has(String(o.id))) {
+      (carriedKept[o.store] = carriedKept[o.store] || []).push(String(o.id));
+      continue;
+    }
+    if (titleKey(o.title) && liveTitles.has(o.store + '|' + titleKey(o.title))) {
+      (carriedKept[o.store] = carriedKept[o.store] || []).push(String(o.id));
+      continue;
+    }
+    (orphans[o.store] = orphans[o.store] || []).push(String(o.id));
   }
-  return { built, live, orphans, drifted: Object.keys(orphans) };
+  return { built, live, orphans, carried: carriedKept, drifted: Object.keys(orphans) };
 }
