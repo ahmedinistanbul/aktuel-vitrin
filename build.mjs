@@ -7284,6 +7284,19 @@ try {
         shelfCats = dominant;
         shelf = dominant;
       }
+      // A shelf may name the categories it draws from itself, in data/aliases.json, when the
+      // agreement above gets them wrong. It did for the shelves of things: "tabak" (a plate)
+      // agreed on home-living while 154 of its rows are kitchenware, and "pamuk" (cotton)
+      // agreed on personal-care while 185 of its rows are textile. The agreement is computed
+      // from the rows the names reach, and for a shelf whose name also appears in another
+      // trade those rows are already the wrong ones - so the shelf filters its own members
+      // out. A named category is added to the agreement, never substituted for it, and it is
+      // added after the dominant rule so that rule cannot overwrite it.
+      for (const c of (Array.isArray(g.cats) ? g.cats : [])) {
+        if (typeof c !== 'string' || !c) continue;
+        shelfCats.add(c);
+        shelf.add(c);
+      }
       for (const k of [...(g.ar || []), ...(g.en || []), ...(g.ru || [])]) {
         const extra = wordIndex.get(FOLD(k)) || shortLookup(k);
         if (!extra) continue;
