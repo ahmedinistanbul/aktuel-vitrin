@@ -327,7 +327,16 @@ function dueToday(chain, now) {
   if (chain.days.includes(istDow(now))) return true;
   const last = mergedAt;
   const maxAgeDays = chain.days.length ? Math.ceil(7 / chain.days.length) + 1 : 7;
-  return !last || (now - last) > maxAgeDays * 864e5;
+  if (!last || (now - last) > maxAgeDays * 864e5) return true;
+  // A chain that is within a day of the freshness gate's limit is read today rather than on
+  // its next scheduled day. On 2 Jan mopas and tarimkredi sat at 129.4h against a 126h gate
+  // with their next scheduled read two days away: the gate was right, the calendar was the
+  // thing that could not answer it, and the run went red for two chains it could have read.
+  // The limit is the gate's own (cadence x 1.5), so this cannot disagree with it.
+  const cadence = chain.days.length ? 24 * (7 / chain.days.length) : 24 * 7;
+  const limitH = cadence * 1.5;
+  const ageH = last ? (now - last) / 3600000 : Infinity;
+  return ageH > limitH - 24;
 }
 
 // Day maths in the user's timezone, not the box's: a catalogue day is a Turkish
@@ -1950,14 +1959,17 @@ await step('push-snapshot', () => {
   if (!CAN_PUBLISH) return 'skipped (not the publisher)';
   // offers:v1 was written before the deploy; this step only versions the snapshot
   // against the deploy id, which does not exist until the deploy has happened. When
-  // the catalogue did not change there is nothing new to version either.
-  if (CATALOGUE_UNCHANGED) return 'catalogue unchanged: no versioned snapshot written';
+  // the catalogue did not change there is nothing new to version - but deploy:last still
+  // has to be written, because it is the record /api/ingest-status.json answers from and
+  // an unchanged catalogue is still a new deploy. Returning early here on 2 Jan left the
+  // status endpoint reporting a deploy from 30 Dec after a site that had shipped twice.
+  const VERSION = !CATALOGUE_UNCHANGED;
   const token = cfToken();
   if (!token) throw new Error('no Cloudflare token in the environment');
   const env = { ...process.env, CLOUDFLARE_API_TOKEN: token };
   // A versioned copy of every snapshot we publish, so a bad catalogue can be put
   // back: offers:v1 alone is overwritten and there is nothing to return to.
-  const deployId = (readJson('/tmp/deploy-last.json', {}) || {}).id;
+  const deployId = VERSION ? (readJson('/tmp/deploy-last.json', {}) || {}).id : null;
   if (deployId) {
     // The same bytes offers:v1 carries: the raw data/published.json is 27.1 MiB and KV
     // refuses it, which is how run 53253823592 deployed the site and then failed here -
@@ -1968,7 +1980,7 @@ await step('push-snapshot', () => {
     kvPut('snapshot:' + deployId, snapPath, env);
   }
   kvPut('deploy:last', '/tmp/deploy-last.json', env);
-  return 'snapshot and deploy record pushed' + (deployId ? ` (versioned as snapshot:${deployId})` : '');
+  return 'deploy record pushed' + (deployId ? ` (versioned as snapshot:${deployId})` : ' (catalogue unchanged: no versioned snapshot)');
 });
 
 await step('verify', async () => {
