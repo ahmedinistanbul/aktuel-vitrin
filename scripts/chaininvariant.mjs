@@ -19,6 +19,15 @@ export function countBy(list) {
   return out;
 }
 
+// Rows that are rebuilt from a file on every build are not ids the build lost. The Market
+// Fiyatı sample lives in data/market.json, a workflow step regenerates it before the build,
+// and build.mjs merges it into the catalogue under ids made from the source's own product
+// ids. When the source's sample rotates - and it rotates with the source's own inventory,
+// not with anything we do - the previous build's ids are gone from the catalogue without a
+// product being lost. On 2 Jan that was 12 of hakmar's 253 rows, and two runs failed on it.
+// The count is reported in the step's own line, never dropped silently.
+export const isRebuiltSample = (id) => /^mf-[a-z0-9]+-/.test(String(id || ''));
+
 // What drift means, decided by main on 2 Jan: an id the snapshot publishes that the
 // catalogue does not hold at all. The comparison used to be counts with an expiry filter on
 // the catalogue side only - hakmar's snapshot kept 251 rows, ten of them past their end date
@@ -44,7 +53,7 @@ export function countBy(list) {
 //   about the same catalogue.
 //
 // Only an id with no carried record and no trace of its product in the catalogue is drift.
-export function chainDrift({ published = [], offers = [], cfg = {}, carried = {} } = {}) {
+export function chainDrift({ published = [], offers = [], cfg = {}, carried = {}, dropped = {} } = {}) {
   const off = (id) => isChainOff(cfg, id);
   const built = countBy(published.filter((o) => !off(o.store)));
   const live = countBy(offers.filter((o) => !off(o.store)));
@@ -53,6 +62,8 @@ export function chainDrift({ published = [], offers = [], cfg = {}, carried = {}
   const liveTitles = new Set(offers.map((o) => o.store + '|' + titleKey(o.title)));
   const orphans = {};
   const carriedKept = {};
+  const droppedKept = {};
+  const rebuilt = {};
   for (const o of published) {
     if (off(o.store)) continue;
     if (liveIds.has(o.id)) continue;
@@ -61,11 +72,24 @@ export function chainDrift({ published = [], offers = [], cfg = {}, carried = {}
       (carriedKept[o.store] = carriedKept[o.store] || []).push(String(o.id));
       continue;
     }
+    // A row the build itself removed: a second consecutive miss, a read older than the
+    // chain's own limit, an ended campaign, or a duplicate of a row this read carries under
+    // a new id. mergecarry returns all four by id and the state now records them, so the
+    // gate reads the build's decision instead of calling it drift.
+    const gone = dropped[o.store];
+    if (gone && gone.has(String(o.id))) {
+      (droppedKept[o.store] = droppedKept[o.store] || []).push(String(o.id));
+      continue;
+    }
+    if (isRebuiltSample(o.id)) {
+      (rebuilt[o.store] = rebuilt[o.store] || []).push(String(o.id));
+      continue;
+    }
     if (titleKey(o.title) && liveTitles.has(o.store + '|' + titleKey(o.title))) {
       (carriedKept[o.store] = carriedKept[o.store] || []).push(String(o.id));
       continue;
     }
     (orphans[o.store] = orphans[o.store] || []).push(String(o.id));
   }
-  return { built, live, orphans, carried: carriedKept, drifted: Object.keys(orphans) };
+  return { built, live, orphans, carried: carriedKept, dropped: droppedKept, rebuilt, drifted: Object.keys(orphans) };
 }

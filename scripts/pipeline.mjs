@@ -556,7 +556,7 @@ await step('fetch-parse-validate', async () => {
       const ageH = (Date.now() - new Date(cat.read_at).getTime()) / 3600000;
       return Number.isFinite(ageH) && ageH > maxAgeHoursFor(chain.id) ? new Date(cat.read_at).toISOString() : null;
     })();
-    writeState(chain.id, { ...prev, failures: 0, last_failure_at: null, last_failure: null, fingerprint: fp, reader: readerHash(chain.id), catalogue_id: cat.catalogueId, catalogue_date: cat.catalogueDate || null, last_ok_at: staleRead || new Date().toISOString(), last_read_at: cat.read_at || new Date().toISOString(), blocked: null, count: live.length, parsed_count: cat.offers.length, expired_count: cat.offers.length - live.length, advertised: advertised, duplicate_links: duplicateLinks, cards: cards, carried_ids: carry.carried.map((o) => o.id), last_result: staleRead ? 'stale' : 'ok' });
+    writeState(chain.id, { ...prev, failures: 0, last_failure_at: null, last_failure: null, fingerprint: fp, reader: readerHash(chain.id), catalogue_id: cat.catalogueId, catalogue_date: cat.catalogueDate || null, last_ok_at: staleRead || new Date().toISOString(), last_read_at: cat.read_at || new Date().toISOString(), blocked: null, count: live.length, parsed_count: cat.offers.length, expired_count: cat.offers.length - live.length, advertised: advertised, duplicate_links: duplicateLinks, cards: cards, carried_ids: carry.carried.map((o) => o.id), dropped_ids: [...carry.droppedSecond, ...carry.tooOld, ...carry.ended, ...carry.skippedDuplicate].map(String), last_result: staleRead ? 'stale' : 'ok' });
     const carryLine = (carry.carried.length ? `, ${carry.carried.length} kept from the previous read` : '')
       + (carry.droppedSecond.length ? `, ${carry.droppedSecond.length} dropped after a second miss` : '')
       + (carry.skippedDuplicate.length ? `, ${carry.skippedDuplicate.length} duplicates in the new read` : '')
@@ -1710,16 +1710,22 @@ await step('invariant', () => {
   // them past their end date because a chain that reads a row after its end date keeps it,
   // and the filter dropped those ten from the other side: "built 251 vs on sale 241" read as
   // a contradiction when both sides described the same catalogue.
-  const { built, orphans, drifted, carried: carriedKept } = chainDrift({
+  const { built, orphans, drifted, carried: carriedKept, dropped: droppedKept, rebuilt } = chainDrift({
     published,
     offers: readJson(PATHS.offers, { offers: [] }).offers,
     cfg: chainsCfg,
     // The rows each chain says it kept from its previous read, by id. A carried row is
     // published without being in this read, and the build recorded exactly which ones.
     carried: Object.fromEntries(Object.keys(chainsCfg).map((id) => [id, new Set((readState(id).carried_ids || []).map(String))])),
+    // And the rows it removed on purpose: a second consecutive miss, a read past the
+    // chain's age limit, an ended campaign, or a duplicate of a row this read carries
+    // under a new id. Without this the gate called hakmar's twelve dropped mf rows drift.
+    dropped: Object.fromEntries(Object.keys(chainsCfg).map((id) => [id, new Set((readState(id).dropped_ids || []).map(String))])),
   });
-  const carriedNote = Object.keys(carriedKept).length
-    ? ' (' + Object.entries(carriedKept).map(([s, ids]) => `${s} ${ids.length} carried`).join(', ') + ')'
+  const carriedNote = (Object.keys(carriedKept).length || Object.keys(droppedKept).length || Object.keys(rebuilt).length)
+    ? ' (' + Object.entries(carriedKept).map(([s, ids]) => `${s} ${ids.length} carried`)
+      .concat(Object.entries(droppedKept).map(([s, ids]) => `${s} ${ids.length} dropped`))
+      .concat(Object.entries(rebuilt).map(([s, ids]) => `${s} ${ids.length} rebuilt from the shelf file`)).join(', ') + ')'
     : '';
   if (drifted.length) {
     throw new Error('the snapshot publishes ids the catalogue does not hold: ' + drifted.map((s) => `${s} ${orphans[s].length} of ${built[s] || 0} (${orphans[s].slice(0, 3).join(', ')})`).join(', ') + carriedNote);

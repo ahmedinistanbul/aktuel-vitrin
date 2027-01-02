@@ -89,6 +89,28 @@ const r9 = chainDrift({
 });
 ok(r9.drifted.includes('bim'), 'a carried id is only carried for the chain that recorded it');
 
+// The Market Fiyatı sample: rebuilt from data/market.json on every build, so the previous
+// build's ids leave the catalogue when the source's sample rotates. 2 Jan: 12 of hakmar's
+// 253, and two runs failed on it.
+const r10 = chainDrift({
+  published: [{ store: 'hakmar', id: 'mf-hakmar-2CED' }, { store: 'hakmar', id: 'mf-hakmar-16JS' }, { store: 'hakmar', id: 'h-real' }],
+  offers: [{ store: 'hakmar', id: 'mf-hakmar-NEW1' }],
+  cfg,
+});
+ok(!(r10.rebuilt.hakmar || []).includes('h-real'), 'a real hakmar row is never counted as a rotated sample');
+ok((r10.rebuilt.hakmar || []).length === 2, 'and the two rotated ids are counted as rebuilt');
+ok(r10.orphans.hakmar.length === 1 && r10.orphans.hakmar[0] === 'h-real', 'a real hakmar row that vanished is still drift');
+
+// The build's own removals: a second miss, an ended campaign, a duplicate under a new id.
+const r11 = chainDrift({
+  published: [{ store: 'bim', id: 'b1' }, { store: 'bim', id: 'b2' }],
+  offers: [],
+  cfg,
+  dropped: { bim: new Set(['b1', 'b2']) },
+});
+ok(r11.drifted.length === 0, 'a row the build removed on purpose is not drift');
+ok((r11.dropped.bim || []).length === 2, 'and both are counted as dropped');
+
 ok(isChainOff(cfg, 'kimmarket') && isChainOff(cfg, 'file') && !isChainOff(cfg, 'bim'), 'the predicate reads paused and enabled, not one of them');
 ok(!isChainOff({}, 'anything'), 'an unknown chain is not off');
 ok(countBy([{ store: 'a' }, { store: 'a' }, { store: 'b' }]).a === 2, 'countBy counts per store');
