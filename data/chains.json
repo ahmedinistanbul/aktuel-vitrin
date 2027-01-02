@@ -559,5 +559,21 @@
   "scope": "Üretici kataloğu: ürün sitemap'i (5,560 ürün) + her ürün sayfasının JSON-LD offers.price değeri; tarayıcı başlıklarıyla düz HTTP (başlıksız istek 403), indirim filtresi yok",
   "group": "diverse",
   "note": "Registered 27 Dec 2026 with a partial read: 742 rows with a price from the first 3,350 of 5,560 sitemap products (391 appliances, 232 small appliances and other, 119 spare parts). The read stopped when the site answered 403, so the remaining 2,210 products are read tomorrow from offset 3350, 3 threads and a 0.5s pause; a second block waits a full day rather than retrying harder. | 28 Dec 2026: every one of the 1,589 rows now carries its own picture and brand from the page Product node, so the image guard passes; the chain is back in the build. Measured that day: of 1,610 pages in the tail, 877 (54%) state no price - sold out or accessory only - so the catalogue is ~1,600 sellable products, not 5,560."
+ },
+ "eve": {
+  "name": "Eve Shop",
+  "days": [
+   6
+  ],
+  "enabled": true,
+  "freshness_excused": true,
+  "freshness_reason": "2 Jan 2027: there is no reader script to schedule - the collection JSON answers 403 to a plain request and is read in our own browser at a human pace. The first read is 2 Jan 2027 (1,345 products). Excused with that written down; lifting it needs a scheduled browser read, not a cron.",
+  "comparison": "read",
+  "source": "https://www.eveshop.com.tr/collections/secili-kategorilerde-indirim",
+  "scope": "the store's own Shopify collection JSON (collections/<handle>/products.json, 250 a page) read in our browser at a human pace and kept in data/eve.json [weekly: read on Saturday only]. No strike price exists on these products, so rows carry a shelf price and no discount",
+  "min_products": 20,
+  "total_source": "api-pages",
+  "file_fed": true,
+  "partial_ok": true
  }
 }
